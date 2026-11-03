@@ -4645,6 +4645,9 @@ var TargetReference = TargetReference || (function () {
                     content = getMessageTarget(content);
                     commandRemoveStatus(msg, content.targets, content.content);
                     break;
+                case "!tshownames":
+                    commandShowNames(msg, TokenReference.GetTokenTargetDataArray(msg), content);
+                    break;
                 case "!tdetails":
                     commandUpdateCombatDetails(msg, TokenReference.GetTokenTargetDataArray(msg));
                     break;
@@ -4777,6 +4780,8 @@ var TargetReference = TargetReference || (function () {
             let output = "";
             output += tokenOptionTitle("Token State");
             output += tokenOptionButton("Update Tooltip", "tdetails");
+            output += tokenOptionButton("Show Names", "tshownames");
+            output += tokenOptionButton("Hide Names", "tshownames hide");
             if (playerIsGM(msg.playerid)) {
                 output += tokenOptionButton("Hard Update", "tharddetails");
                 output += tokenOptionButton("Gen Name", "tgenname");
@@ -5210,6 +5215,17 @@ var TargetReference = TargetReference || (function () {
             });
             
             sendTokenUpdateMessage(msg, targets, `: ${WuxDef.GetTitle(statusType)} status removed`);
+        },
+
+        // !tshownames - shows (or, with "hide", hides) the nameplate of every
+        // selected token. Uses the same showTokenName Prep4 Battle/Social does.
+        commandShowNames = function (msg, targets, content) {
+            let isShown = content.trim().toLowerCase() != "hide";
+            _.each(targets, function (tokenTargetData) {
+                tokenTargetData.showTokenName(isShown);
+            });
+
+            sendTokenUpdateMessage(msg, targets, isShown ? `: nameplate shown` : `: nameplate hidden`);
         },
 
         commandUpdateCombatDetails = function (msg, targets) {

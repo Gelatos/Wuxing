@@ -1773,6 +1773,7 @@ class ItemInspectionPopup extends InspectionPopup {
         let existingRepeater = attrHandler.getRepeatingSection("RepeatingConsumables");
         let itemNameVar = this.getGearVariable("ItemName");
         let itemCountVar = this.getGearVariable("ItemCount");
+        let itemIsVisibleVar = this.getGearVariable("ItemIsVisible");
         let duplicateId = null;
         existingRepeater.iterate(function (id) {
             if (attrHandler.parseString(existingRepeater.getFieldName(id, itemNameVar)) === item.name) {
@@ -1786,63 +1787,67 @@ class ItemInspectionPopup extends InspectionPopup {
         let buyInfoVar = WuxDef.GetVariable("Gear_Buy", WuxDef._info);
         let buyMaxInfoVar = WuxDef.GetVariable("Gear_BuyBulk", WuxDef._info);
 
-        if (duplicateId != null) {
-            Debug.Log(`Consumable ${item.name} already owned, incrementing count`);
-            let countField = existingRepeater.getFieldName(duplicateId, itemCountVar);
-            let currentCount = attrHandler.parseInt(countField) || 1;
-            attrHandler.addUpdate(countField, currentCount + 1);
-            attrHandler.addUpdate(existingRepeater.getFieldName(duplicateId, buyInfoVar), buyDef.getTitle(`1 (${itemValue}J)`));
-            attrHandler.addUpdate(existingRepeater.getFieldName(duplicateId, buyMaxInfoVar), buyBulkDef.getTitle(`10 (${itemValue * 10}J)`));
-            if (attrHandler.parseString(existingRepeater.getFieldName(duplicateId, this.getGearVariable("ItemIsVisible"))) !== "on") {
-                attrHandler.addUpdate(existingRepeater.getFieldName(duplicateId, this.getGearVariable("ItemIsVisible")), "on");
-                attrHandler.addUpdate(WuxDef.GetVariable("Gear_ConsumableIsVisible"), "on");
+        // Evaluated once per unit. Reads Gear_ConsumableSlot's build through attrHandler,
+        // which sees this cycle's pending updates, so each unit of a multi-unit add
+        // re-checks against the slots the previous units just filled.
+        const willAutoEquip = WuxWorkerGear.CanAutoEquipConsumable(attrHandler);
+        Debug.Log(`Adding Consumable ${item.name} (autoEquip: ${willAutoEquip}, owned: ${duplicateId != null})`);
+
+        let rowRepeater = existingRepeater;
+        let rowId = duplicateId;
+        let isNewRow = duplicateId == null;
+
+        if (isNewRow) {
+            rowRepeater = new WorkerRepeatingSectionHandler("RepeatingConsumables");
+            rowId = rowRepeater.generateRowId();
+            this.performAddSelectedInspectElementItem(attrHandler, rowRepeater, rowId, item);
+            this.performAddSelectedInspectElementTechnique(attrHandler, rowRepeater, rowId, item.technique);
+            // Makes this row visible to existingRepeater's own iterate()/ids for the
+            // rest of THIS cycle - needed when this function is called multiple times
+            // in a row for the same item (adding several units at once), so the 2nd+
+            // call's duplicate check above actually finds it instead of creating a
+            // separate row per unit.
+            existingRepeater.ids.push(rowId);
+
+            let consuBuildMaxVar = WuxDef.GetVariable("Gear_ConsumableSlot", WuxDef._build + WuxDef._max);
+            let consuBuildMax = [];
+            try { consuBuildMax = JSON.parse(attrHandler.parseString(consuBuildMaxVar)); } catch (e) {}
+            if (!Array.isArray(consuBuildMax)) consuBuildMax = [];
+            consuBuildMax.push(item.name);
+            attrHandler.addUpdate(consuBuildMaxVar, JSON.stringify(consuBuildMax));
+        }
+        attrHandler.addUpdate(rowRepeater.getFieldName(rowId, buyInfoVar), buyDef.getTitle(`1 (${itemValue}J)`));
+        attrHandler.addUpdate(rowRepeater.getFieldName(rowId, buyMaxInfoVar), buyBulkDef.getTitle(`10 (${itemValue * 10}J)`));
+
+        let countField = rowRepeater.getFieldName(rowId, itemCountVar);
+        if (willAutoEquip) {
+            // The unit goes straight into an equipped slot, so the stored row must not
+            // also hold a copy of it. A brand-new row's count input defaults to 1 in the
+            // sheet HTML, so it has to be written to 0 explicitly or this unit would
+            // exist twice (once equipped, once in storage).
+            if (isNewRow) {
+                attrHandler.addUpdate(countField, 0);
+                attrHandler.addUpdate(rowRepeater.getFieldName(rowId, itemIsVisibleVar), "0");
             }
+            WuxWorkerGear.AutoEquipConsumable(attrHandler, item, existingRepeater, this.consuItemCountAttrMap);
             return;
         }
 
-        const willAutoEquip = WuxWorkerGear.CanAutoEquipConsumable(attrHandler);
-        Debug.Log(`Adding Consumable ${item.name} (autoEquip: ${willAutoEquip})`);
+        // No free slot: the unit goes into storage.
+        let storedCount = isNewRow ? 0 : (attrHandler.parseInt(countField) || 0);
+        attrHandler.addUpdate(countField, storedCount + 1);
+        attrHandler.addUpdate(rowRepeater.getFieldName(rowId, itemIsVisibleVar), "on");
+        attrHandler.addUpdate(WuxDef.GetVariable("Gear_ConsumableIsVisible"), "on");
 
-        let repeater = new WorkerRepeatingSectionHandler("RepeatingConsumables");
-        let newRowId = repeater.generateRowId();
-        this.performAddSelectedInspectElementItem(attrHandler, repeater, newRowId, item);
-        this.performAddSelectedInspectElementTechnique(attrHandler, repeater, newRowId, item.technique);
-        // Makes this row visible to existingRepeater's own iterate()/ids for the
-        // rest of THIS cycle - needed when this function is called multiple times
-        // in a row for the same item (adding several units at once), so the 2nd+
-        // call's duplicate check above actually finds it instead of creating a
-        // separate row per unit.
-        existingRepeater.ids.push(newRowId);
-        attrHandler.addUpdate(repeater.getFieldName(newRowId, buyInfoVar), buyDef.getTitle(`1 (${itemValue}J)`));
-        attrHandler.addUpdate(repeater.getFieldName(newRowId, buyMaxInfoVar), buyBulkDef.getTitle(`10 (${itemValue * 10}J)`));
-
-        if (willAutoEquip) {
-            attrHandler.addUpdate(repeater.getFieldName(newRowId, this.getGearVariable("ItemIsVisible")), "0");
-        } else {
-            attrHandler.addUpdate(WuxDef.GetVariable("Gear_ConsumableIsVisible"), "on");
-
-            let consuBuildVar = WuxDef.GetVariable("Gear_ConsumableSlot", WuxDef._build);
-            let consuBuild = [];
-            try { consuBuild = JSON.parse(attrHandler.parseString(consuBuildVar)); } catch (e) {}
-            if (!Array.isArray(consuBuild)) consuBuild = [];
-            let slotOpenState = consuBuild.length >= attrHandler.parseInt(WuxDef.GetVariable("ConsumableSlots")) ? "on" : "0";
-            let slotOpenVar = this.getGearVariable("ItemSlotOpen");
-            attrHandler.addUpdate(repeater.getFieldName(newRowId, slotOpenVar), slotOpenState);
-            existingRepeater.iterate(function (id) {
-                attrHandler.addUpdate(existingRepeater.getFieldName(id, slotOpenVar), slotOpenState);
-            });
-        }
-
-        let consuBuildMaxVar = WuxDef.GetVariable("Gear_ConsumableSlot", WuxDef._build + WuxDef._max);
-        let consuBuildMax = [];
-        try { consuBuildMax = JSON.parse(attrHandler.parseString(consuBuildMaxVar)); } catch (e) {}
-        if (!Array.isArray(consuBuildMax)) consuBuildMax = [];
-        consuBuildMax.push(item.name);
-        attrHandler.addUpdate(consuBuildMaxVar, JSON.stringify(consuBuildMax));
-
-        if (willAutoEquip) {
-            WuxWorkerGear.AutoEquipConsumable(attrHandler, item, existingRepeater, this.consuItemCountAttrMap);
-        }
+        let consuBuildVar = WuxDef.GetVariable("Gear_ConsumableSlot", WuxDef._build);
+        let consuBuild = [];
+        try { consuBuild = JSON.parse(attrHandler.parseString(consuBuildVar)); } catch (e) {}
+        if (!Array.isArray(consuBuild)) consuBuild = [];
+        let slotOpenState = consuBuild.length >= attrHandler.parseInt(WuxDef.GetVariable("ConsumableSlots")) ? "on" : "0";
+        let slotOpenVar = this.getGearVariable("ItemSlotOpen");
+        existingRepeater.iterate(function (id) {
+            attrHandler.addUpdate(existingRepeater.getFieldName(id, slotOpenVar), slotOpenState);
+        });
     };
     performAddSelectedInspectElementGoods(attrHandler, item) {
         Debug.Log(`Adding Goods ${item.name}`);
