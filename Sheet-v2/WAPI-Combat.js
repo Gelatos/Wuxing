@@ -1903,8 +1903,8 @@ class TechniqueUseResolver extends TechniqueSkillCheckResolver {
     addRequestCheck(techniqueEffect, attrGetters) {
         let roll = this.calculateFormula(techniqueEffect, attrGetters.sender);
         if (techniqueEffect.formula.hasWorker(WuxDef.GetVariable("TargetFavor"))) {
-            let favorValue = this.targetTokenEffect.getFavor();
-            let favorMax = this.targetTokenEffect.getMaxFavor();
+            let favorValue = this.targetTokenEffect.tokenTargetData.getFavor();
+            let favorMax = this.targetTokenEffect.tokenTargetData.getMaxFavor();
             roll.addModToRoll(Math.min(favorValue, favorMax), "Favor");
         }
         let agreeable = this.targetTokenEffect.tokenTargetData.getStatusRank(attrGetters.target, "Stat_Agreeable");
