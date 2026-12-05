@@ -1,0 +1,262 @@
+{
+  "tab": "Jobs",
+  "columns": ["Name","Group","Role","Sub Role","Difficulty","Skills","Description"],
+  "rows": [
+    {
+      "Name": "Vanguard",
+      "Group": "JobClass_Common",
+      "Role": "Vanguard",
+      "Difficulty": 1,
+      "Description": "Vanguards are frontline attackers with strong defenses and self sustain to ensure they stay in the fight."
+    },
+    {
+      "Name": "Fighter",
+      "Group": "JobClass_Simple",
+      "Role": "Vanguard",
+      "Difficulty": 1,
+      "Description": "A weapon specialist built for front-line survival that gains combat bonuses from incoming heals and endures through adversity."
+    },
+    {
+      "Name": "Labourer",
+      "Group": "JobClass_Simple",
+      "Role": "Vanguard",
+      "Sub Role": "Healer",
+      "Difficulty": 1,
+      "Description": "A tough sustain worker with powerful endurance that absorbs punishment, carries more than others, and keeps allies fed and focused."
+    },
+    {
+      "Name": "Brawler",
+      "Group": "JobClass_Intermediate",
+      "Role": "Vanguard",
+      "Sub Role": "Athlete",
+      "Difficulty": 2,
+      "Skills": "Physique",
+      "Description": "A close-range fighter that uses Physique to create openings in foes and overwhelm them with relentless chained melee pressure."
+    },
+    {
+      "Name": "Warden",
+      "Group": "JobClass_Intermediate",
+      "Role": "Vanguard",
+      "Sub Role": "Strategist",
+      "Difficulty": 2,
+      "Skills": "Energize",
+      "Description": "A defensive mage that uses Energize to conjure mantles around themselves and allies, absorbing and redirecting incoming damage."
+    },
+    {
+      "Name": "Sentinel",
+      "Group": "JobClass_Advanced",
+      "Role": "Vanguard",
+      "Sub Role": "Operator",
+      "Difficulty": 3,
+      "Skills": "Martial",
+      "Description": "A mobile melee fighter that intercepts attacks aimed at allies and retaliates with Martial counter-strikes against overextending foes."
+    },
+    {
+      "Name": "Athlete",
+      "Group": "JobClass_Common",
+      "Role": "Athlete",
+      "Difficulty": 1,
+      "Description": "Athletes are highly mobile jobs with the ability to dart in and out of a conflict."
+    },
+    {
+      "Name": "Sniper",
+      "Group": "JobClass_Simple",
+      "Role": "Athlete",
+      "Difficulty": 1,
+      "Skills": "Aim",
+      "Description": "A long-range marksman that uses Aim from maximum distance, growing more dangerous the farther back they stand and punishing approaches."
+    },
+    {
+      "Name": "Rogue",
+      "Group": "JobClass_Simple",
+      "Role": "Athlete",
+      "Sub Role": "Advocate",
+      "Difficulty": 1,
+      "Skills": "Martial",
+      "Description": "A stealth specialist that uses Martial precision to set up devastating sneak attacks from hidden, then slips back into cover."
+    },
+    {
+      "Name": "Exemplar",
+      "Group": "JobClass_Intermediate",
+      "Role": "Athlete",
+      "Difficulty": 2,
+      "Skills": "Martial",
+      "Description": "A martial artist that channels ki into bursts with Martial technique, excelling at high-speed repositioning and displacing foes."
+    },
+    {
+      "Name": "Hunter",
+      "Group": "JobClass_Intermediate",
+      "Role": "Athlete",
+      "Sub Role": "Operator",
+      "Difficulty": 2,
+      "Skills": "Aim; Notice",
+      "Description": "A tracker that selects a quarry and focuses all firepower using Aim and Notice to pinpoint and pursue the target."
+    },
+    {
+      "Name": "Operator",
+      "Group": "JobClass_Common",
+      "Role": "Operator",
+      "Difficulty": 1,
+      "Description": "An operator is an area control specialist that focuses on reducing the area their foes can maintain and ensuring the battlefield is maintained in their control."
+    },
+    {
+      "Name": "Warmage",
+      "Group": "JobClass_Simple",
+      "Role": "Operator",
+      "Sub Role": "Healer",
+      "Difficulty": 1,
+      "Description": "An area magic specialist that sculpts spells to strike multiple targets at once, devastating groups with shaped arcane attacks."
+    },
+    {
+      "Name": "Geomancer",
+      "Group": "JobClass_Intermediate",
+      "Role": "Operator",
+      "Difficulty": 2,
+      "Skills": "Transmute",
+      "Description": "A terrain controller that uses transmutation magic to reshape the battlefield and gains power when enemies enter their created zones."
+    },
+    {
+      "Name": "Kineticist",
+      "Group": "JobClass_Intermediate",
+      "Role": "Operator",
+      "Sub Role": "Athlete",
+      "Difficulty": 2,
+      "Skills": "Flux",
+      "Description": "A ranged attacker that uses kinetic force to knock foes prone and sustain high mobility through kinetic techniques."
+    },
+    {
+      "Name": "Trooper",
+      "Group": "JobClass_Advanced",
+      "Role": "Operator",
+      "Sub Role": "Vanguard",
+      "Difficulty": 3,
+      "Skills": "Aim",
+      "Description": "A ranged zone specialist that uses ranged weapons to establish overwatch areas, denying movement and punishing enemies that enter coverage."
+    },
+    {
+      "Name": "Yaksa",
+      "Group": "JobClass_Spirit",
+      "Role": "Operator",
+      "Sub Role": "Vanguard",
+      "Difficulty": 2,
+      "Skills": "Transmute",
+      "Description": "Spirit Only. Powerful nature spirits that use transmutation magic to shape and defend their domain, growing stronger within the land they inhabit."
+    },
+    {
+      "Name": "Strategist",
+      "Group": "JobClass_Common",
+      "Role": "Strategist",
+      "Difficulty": 1,
+      "Description": "Strategists are support specialists that grant expanded options to their allies in the form of buffs and additional actions."
+    },
+    {
+      "Name": "Tactician",
+      "Group": "JobClass_Intermediate",
+      "Role": "Strategist",
+      "Difficulty": 2,
+      "Skills": "Analyze; Rationalize",
+      "Description": "A battlefield commander that reads foes to identify exploits and coordinate allies with reposition tactics and bonus actions."
+    },
+    {
+      "Name": "Bard",
+      "Group": "JobClass_Intermediate",
+      "Role": "Strategist",
+      "Sub Role": "Advocate",
+      "Difficulty": 2,
+      "Skills": "Inspire",
+      "Description": "An entertainer that uses Inspire to bolster allies, granting advantages and restoring willpower through performance and morale."
+    },
+    {
+      "Name": "Spellwright",
+      "Group": "JobClass_Advanced",
+      "Role": "Strategist",
+      "Sub Role": "Vanguard",
+      "Difficulty": 3,
+      "Skills": "Materialize; Transmute",
+      "Description": "A conjuration mage that uses Materialize and Transmute to shape material into sustained constructs and reshape the terrain."
+    },
+    {
+      "Name": "Shade",
+      "Group": "JobClass_Spirit",
+      "Role": "Strategist",
+      "Sub Role": "Athlete",
+      "Difficulty": 2,
+      "Skills": "Resonance",
+      "Description": "Spirit Only. A shadowy spirit that manifests into objects and shadows to infiltrate and strike targets unseen."
+    },
+    {
+      "Name": "Healer",
+      "Group": "JobClass_Common",
+      "Role": "Healer",
+      "Difficulty": 1,
+      "Description": "A healer specializes at healing damage, removing debilitating status effects, and overall improving the survival of their allies."
+    },
+    {
+      "Name": "Medic",
+      "Group": "JobClass_Simple",
+      "Role": "Healer",
+      "Difficulty": 1,
+      "Skills": "Medicine",
+      "Description": "A reactive healer that treats wounds as they are dealt, converting incoming damage into recovery."
+    },
+    {
+      "Name": "Preacher",
+      "Group": "JobClass_Intermediate",
+      "Role": "Healer",
+      "Sub Role": "Advocate",
+      "Difficulty": 2,
+      "Skills": "Empathy",
+      "Description": "An emotion specialist that uses Empathy to soothe stress, shield allies from manipulation, and restore mental resolve."
+    },
+    {
+      "Name": "Alchemist",
+      "Group": "JobClass_Advanced",
+      "Role": "Healer",
+      "Sub Role": "Strategist",
+      "Difficulty": 3,
+      "Skills": "Aim",
+      "Description": "A consumables expert that uses Aim to hurl bombs and supplies healing items to allies, controlling the field through throwables."
+    },
+    {
+      "Name": "Advocate",
+      "Group": "JobClass_Common",
+      "Role": "Advocate",
+      "Difficulty": 1,
+      "Description": "Advocates are experts at negotiations and grant many options to improve their odds of success in a social combat."
+    },
+    {
+      "Name": "Courtier",
+      "Group": "JobClass_Simple",
+      "Role": "Advocate",
+      "Difficulty": 1,
+      "Skills": "Cunning:group; Persuade:group",
+      "Description": "A socialite that weaves Cunning misdirection and Persuade pressure to imply and maneuver others into following their requests."
+    },
+    {
+      "Name": "Merchant",
+      "Group": "JobClass_Intermediate",
+      "Role": "Advocate",
+      "Difficulty": 2,
+      "Skills": "Persuade:group",
+      "Description": "A savvy negotiator that uses Persuade to frame irresistible offers, securing agreements and influence through charm and goodwill."
+    },
+    {
+      "Name": "Diplomat",
+      "Group": "JobClass_Intermediate",
+      "Role": "Advocate",
+      "Sub Role": "Strategist",
+      "Difficulty": 2,
+      "Skills": "Cunning:group; Persuade:group",
+      "Description": "A high-stakes negotiator that applies Cunning pressure and Persuade tactics to crack willpower and force deals to close on their terms."
+    },
+    {
+      "Name": "Phantasm",
+      "Group": "JobClass_Spirit",
+      "Role": "Advocate",
+      "Sub Role": "Strategist",
+      "Difficulty": 2,
+      "Skills": "Charm",
+      "Description": "Spirit Only. Illusionist spirits that use Charm to weave hallucinations and manipulate emotion and thought."
+    }
+  ]
+}

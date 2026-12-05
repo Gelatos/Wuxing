@@ -1,0 +1,785 @@
+{
+  "tab": "DefinitionTypes",
+  "columns": ["Name","Title","Group","Sub Group","Description","Abbr","Variable","Formula","Modifiers","LinkedGroups","Is Resourse","Extras"],
+  "rows": [
+    {
+      "Name": "Attribute",
+      "Title": "Attributes",
+      "Group": "Type",
+      "Abbr": "Attr",
+      "Variable": "atr",
+      "Formula": "6;CR:_max;BonusAttributePoints",
+      "LinkedGroups": "Attribute"
+    },
+    {
+      "Name": "Skill",
+      "Title": "Skills",
+      "Group": "Type",
+      "Abbr": "Skill",
+      "Variable": "skl",
+      "Formula": "5;CR:_max;AdvancementSkill",
+      "LinkedGroups": "Skill:_rank; Skill:_expertise"
+    },
+    {
+      "Name": "SkillGroup",
+      "Title": "SkillGroup",
+      "Group": "Type",
+      "Abbr": "SkillGroup",
+      "Variable": "sklgrp"
+    },
+    {
+      "Name": "Archetype",
+      "Title": "Archetype",
+      "Group": "Type",
+      "Abbr": "Archetype",
+      "Variable": "arc"
+    },
+    {
+      "Name": "Job",
+      "Title": "Jobs",
+      "Group": "Type",
+      "Abbr": "Job",
+      "Variable": "job",
+      "Formula": "1;AdvancementJob",
+      "LinkedGroups": "Job"
+    },
+    {
+      "Name": "JobStyle",
+      "Title": "Job",
+      "Group": "Type",
+      "Abbr": "JStyle",
+      "Variable": "jbs",
+      "Formula": 1
+    },
+    {
+      "Name": "Knowledge",
+      "Title": "Knowledge",
+      "Group": "Type",
+      "Abbr": "Know",
+      "Variable": "knw",
+      "Formula": "3;CR:_max;TrainingKnowledge",
+      "LinkedGroups": "Language:_rank; Lore:_rank; LoreCategory:_rank"
+    },
+    {
+      "Name": "Language",
+      "Title": "Language",
+      "Group": "Type",
+      "Abbr": "Lang",
+      "Variable": "lng"
+    },
+    {
+      "Name": "LoreCategory",
+      "Title": "Lore Category",
+      "Group": "Type",
+      "Abbr": "LoreCat",
+      "Variable": "lrc"
+    },
+    {
+      "Name": "Lore",
+      "Title": "Lore",
+      "Group": "Type",
+      "Abbr": "Lore",
+      "Variable": "lor"
+    },
+    {
+      "Name": "Style",
+      "Title": "Styles",
+      "Group": "Type",
+      "Abbr": "Style",
+      "Variable": "sty",
+      "Formula": "2;CR:_max; AdvancementTechnique",
+      "LinkedGroups": "Style"
+    },
+    {
+      "Name": "StyleType",
+      "Title": "Styles",
+      "Group": "Type",
+      "Abbr": "StyleType",
+      "Variable": "stt"
+    },
+    {
+      "Name": "Forme",
+      "Title": "Forme",
+      "Group": "Type",
+      "Abbr": "Forme",
+      "Variable": "forme"
+    },
+    {
+      "Name": "Action",
+      "Title": "Action",
+      "Group": "Type",
+      "Abbr": "Action",
+      "Variable": "act"
+    },
+    {
+      "Name": "Technique",
+      "Title": "Techniques",
+      "Group": "Type",
+      "Abbr": "Tech",
+      "Variable": "tch",
+      "Formula": "2;CR:_max; AdvancementTechnique",
+      "LinkedGroups": "Technique"
+    },
+    {
+      "Name": "PageSet",
+      "Title": "Page Set",
+      "Group": "Type",
+      "Abbr": "PageSet",
+      "Variable": "pgs"
+    },
+    {
+      "Name": "Page",
+      "Title": "Page",
+      "Group": "Type",
+      "Abbr": "Page",
+      "Variable": "pag"
+    },
+    {
+      "Name": "Title",
+      "Title": "Title",
+      "Group": "Type",
+      "Abbr": "Title",
+      "Variable": "ttl"
+    },
+    {
+      "Name": "Popup",
+      "Title": "Popup",
+      "Group": "Type",
+      "Abbr": "Popup",
+      "Variable": "popup"
+    },
+    {
+      "Name": "Data",
+      "Title": "Data",
+      "Group": "Type",
+      "Abbr": "Data",
+      "Variable": "data",
+      "Is Resourse": true
+    },
+    {
+      "Name": "Advancement",
+      "Title": "Advancement Points",
+      "Group": "Type",
+      "Description": "Advancement points are a currency used to gain more knowledges or styles. ",
+      "Abbr": "Adv",
+      "Variable": "adv",
+      "Formula": "1; Level;BonusTraining",
+      "Is Resourse": true
+    },
+    {
+      "Name": "Advancement",
+      "Group": "Type",
+      "Description": "Player characters start with two advancement points and gain an additional point whenever they gain a level. You can gain bonus advancement points by gaining training points and converting them to advancement points after reaching 60 of them."
+    },
+    {
+      "Name": "Training",
+      "Title": "Training Points",
+      "Group": "Type",
+      "Description": "Training points are gained through training and whenever you level. You can spend training points on bonus build points for both knowledge and techniques. ",
+      "Abbr": "Trn",
+      "Variable": "trn",
+      "Is Resourse": true
+    },
+    {
+      "Name": "Training",
+      "Group": "Type",
+      "Description": "Whenever you gain 30 PP, you gain one Training Point."
+    },
+    {
+      "Name": "Perk",
+      "Title": "Perk Points",
+      "Group": "Type",
+      "Description": "Perks are bonuses granted to a character to represent special aspects of how they function as a character. To purchase a perk, select it from the list by checking its checkbox.",
+      "Abbr": "Perk",
+      "Variable": "perk",
+      "Formula": "2; Level",
+      "LinkedGroups": "Technique"
+    },
+    {
+      "Name": "Perk",
+      "Group": "Type",
+      "Description": "There is a limit as to how many perks a character may have based on the points they have gained. "
+    },
+    {
+      "Name": "Defense",
+      "Title": "Defenses",
+      "Group": "Type",
+      "Description": "Defenses are used to defend against techniques used against you. Often these stats are compared against to determine what effects the technique can inflict upon you.",
+      "Abbr": "Def",
+      "Variable": "def"
+    },
+    {
+      "Name": "Sense",
+      "Title": "Sense",
+      "Group": "Type",
+      "Abbr": "Def",
+      "Variable": "sen"
+    },
+    {
+      "Name": "DefIcon",
+      "Title": "DefIcon",
+      "Group": "Type",
+      "Abbr": "Deficon",
+      "Variable": "deficon"
+    },
+    {
+      "Name": "InnateDefenseType",
+      "Title": "Innate Defense Type",
+      "Group": "Type",
+      "Abbr": "Def",
+      "Variable": "idf"
+    },
+    {
+      "Name": "InnateSenseType",
+      "Title": "Innate Sense Type",
+      "Group": "Type",
+      "Abbr": "Def",
+      "Variable": "isn"
+    },
+    {
+      "Name": "StatBonus",
+      "Title": "StatBonus",
+      "Group": "Type",
+      "Abbr": "SB",
+      "Variable": "sb"
+    },
+    {
+      "Name": "General",
+      "Title": "General",
+      "Group": "Type",
+      "Abbr": "Gen",
+      "Variable": "gen",
+      "Is Resourse": true
+    },
+    {
+      "Name": "Chat",
+      "Title": "Chat",
+      "Group": "Type",
+      "Abbr": "Chat",
+      "Variable": "chat"
+    },
+    {
+      "Name": "Combat",
+      "Title": "Combat",
+      "Group": "Type",
+      "Description": "These statistics determine how well a character can survive in dangerous situations",
+      "Abbr": "Cmb",
+      "Variable": "cmb"
+    },
+    {
+      "Name": "Social",
+      "Title": "Social",
+      "Group": "Type",
+      "Abbr": "Soc",
+      "Variable": "soc"
+    },
+    {
+      "Name": "Influence",
+      "Title": "Influence",
+      "Group": "Type",
+      "Abbr": "Inf",
+      "Variable": "inf",
+      "Formula": "2;CR:_max",
+      "Modifiers": "_tech"
+    },
+    {
+      "Name": "SeverityRank",
+      "Title": "Severity Rank",
+      "Group": "Type",
+      "Abbr": "Svr",
+      "Variable": "sev"
+    },
+    {
+      "Name": "RequestType",
+      "Title": "Request Type",
+      "Group": "Type",
+      "Abbr": "Request",
+      "Variable": "req"
+    },
+    {
+      "Name": "DamageType",
+      "Title": "Damage Type",
+      "Group": "Type",
+      "Abbr": "Dmg",
+      "Variable": "dmg"
+    },
+    {
+      "Name": "TerrainFxType",
+      "Title": "Terrain Effect Type",
+      "Group": "Type",
+      "Abbr": "Ter",
+      "Variable": "ter"
+    },
+    {
+      "Name": "Trait",
+      "Title": "Traits",
+      "Group": "Type",
+      "Abbr": "Trait",
+      "Variable": "trt"
+    },
+    {
+      "Name": "Status",
+      "Title": "Status",
+      "Group": "Type",
+      "Abbr": "Stat",
+      "Variable": "sts"
+    },
+    {
+      "Name": "Condition",
+      "Title": "Conditions",
+      "Group": "Type",
+      "Abbr": "Stat",
+      "Variable": "cnd"
+    },
+    {
+      "Name": "Emotion",
+      "Title": "Emotions",
+      "Group": "Type",
+      "Abbr": "Stat",
+      "Variable": "emo"
+    },
+    {
+      "Name": "Boon",
+      "Title": "Boon",
+      "Group": "Type",
+      "Abbr": "Boon",
+      "Variable": "boon"
+    },
+    {
+      "Name": "PerkGroup",
+      "Title": "Perk Group",
+      "Group": "Type",
+      "Abbr": "PerkGroup",
+      "Variable": "perkgroup"
+    },
+    {
+      "Name": "JobClass",
+      "Title": "JobClass",
+      "Group": "Type",
+      "Abbr": "JobClass",
+      "Variable": "jobclass"
+    },
+    {
+      "Name": "JobGroup",
+      "Title": "Archetype",
+      "Group": "Type",
+      "Abbr": "JobGroup",
+      "Variable": "jobgroup"
+    },
+    {
+      "Name": "StyleCategory",
+      "Title": "StyleCategory",
+      "Group": "Type",
+      "Abbr": "StyleCategory",
+      "Variable": "stylecategory"
+    },
+    {
+      "Name": "StyleGroup",
+      "Title": "Style Group",
+      "Group": "Type",
+      "Abbr": "StyleGroup",
+      "Variable": "stylegroup"
+    },
+    {
+      "Name": "StyleSubGroup",
+      "Title": "StyleSubGroup",
+      "Group": "Type",
+      "Abbr": "StyleSubGroup",
+      "Variable": "stylesubgroup"
+    },
+    {
+      "Name": "BasicStyleGroup",
+      "Title": "BasicStyleGroup",
+      "Group": "Type",
+      "Abbr": "BasicGroup",
+      "Variable": "basicgroup"
+    },
+    {
+      "Name": "AdvancedGroup",
+      "Title": "Advanced Group",
+      "Group": "Type",
+      "Abbr": "AdvancedGroup",
+      "Variable": "advancedgroup"
+    },
+    {
+      "Name": "BranchGroup",
+      "Title": "Branch",
+      "Group": "Type",
+      "Abbr": "Branch",
+      "Variable": "branch"
+    },
+    {
+      "Name": "GearGroup",
+      "Title": "Gear Group",
+      "Group": "Type",
+      "Abbr": "GearGroup",
+      "Variable": "geargroup"
+    },
+    {
+      "Name": "ResourceType",
+      "Title": "Resource Type",
+      "Group": "Type",
+      "Abbr": "ResourceType",
+      "Variable": "resourcetype"
+    },
+    {
+      "Name": "Goods",
+      "Title": "Goods",
+      "Group": "Type",
+      "Abbr": "Goods",
+      "Variable": "goods"
+    },
+    {
+      "Name": "Gear",
+      "Title": "Gear",
+      "Group": "Type",
+      "Abbr": "Gear",
+      "Variable": "gear"
+    },
+    {
+      "Name": "Consumable",
+      "Title": "Consumable",
+      "Group": "Type",
+      "Abbr": "Consu",
+      "Variable": "consu"
+    },
+    {
+      "Name": "Equipment",
+      "Title": "Equipment",
+      "Group": "Type",
+      "Abbr": "Equipment",
+      "Variable": "equipment"
+    },
+    {
+      "Name": "EquipmentType",
+      "Title": "EquipmentType",
+      "Group": "Type",
+      "Abbr": "EquipType",
+      "Variable": "equiptype"
+    },
+    {
+      "Name": "EquipmentFilterType",
+      "Title": "Equipment Filter",
+      "Group": "Type",
+      "Abbr": "EquipFilter",
+      "Variable": "equipfilter"
+    },
+    {
+      "Name": "ConsuType",
+      "Title": "Consumable Type",
+      "Group": "Type",
+      "Abbr": "ConsuType",
+      "Variable": "consutype"
+    },
+    {
+      "Name": "ConsuFilterType",
+      "Title": "Consumable Filter",
+      "Group": "Type",
+      "Abbr": "ConsuFilter",
+      "Variable": "consufilter"
+    },
+    {
+      "Name": "GearType",
+      "Title": "Gear Type",
+      "Group": "Type",
+      "Abbr": "GearType",
+      "Variable": "geartype"
+    },
+    {
+      "Name": "GoodsType",
+      "Title": "GoodsType",
+      "Group": "Type",
+      "Abbr": "GoodsType",
+      "Variable": "goodstype"
+    },
+    {
+      "Name": "FoodType",
+      "Title": "FoodType",
+      "Group": "Type",
+      "Abbr": "FoodType",
+      "Variable": "foodtype"
+    },
+    {
+      "Name": "IngType",
+      "Title": "IngType",
+      "Group": "Type",
+      "Abbr": "IngType",
+      "Variable": "ingtype"
+    },
+    {
+      "Name": "LocationType",
+      "Title": "LocationType",
+      "Group": "Type",
+      "Abbr": "LocationType",
+      "Variable": "locationtype"
+    },
+    {
+      "Name": "AnimalType",
+      "Title": "AnimalType",
+      "Group": "Type",
+      "Abbr": "AnimalType",
+      "Variable": "animaltype"
+    },
+    {
+      "Name": "Currency",
+      "Title": "Currency",
+      "Group": "Type",
+      "Abbr": "Currency",
+      "Variable": "crn"
+    },
+    {
+      "Name": "ToolSlot",
+      "Title": "Tool Slot",
+      "Group": "Type",
+      "Abbr": "ToolSlot",
+      "Variable": "toolslot"
+    },
+    {
+      "Name": "ConsumableSlot",
+      "Title": "Consumable Slot",
+      "Group": "Type",
+      "Abbr": "ConsuSlot",
+      "Variable": "consuslot"
+    },
+    {
+      "Name": "Note",
+      "Title": "Note",
+      "Group": "Type",
+      "Abbr": "Note",
+      "Variable": "note"
+    },
+    {
+      "Name": "PersonalityType",
+      "Title": "PersonalityType",
+      "Group": "Type",
+      "Abbr": "Personality",
+      "Variable": "personality"
+    },
+    {
+      "Name": "MotivationType",
+      "Title": "MotivationType",
+      "Group": "Type",
+      "Abbr": "Motivation",
+      "Variable": "motivation"
+    },
+    {
+      "Name": "PatternType",
+      "Title": "PatternType",
+      "Group": "Type",
+      "Abbr": "Pattern",
+      "Variable": "pattern"
+    },
+    {
+      "Name": "TechFilterType",
+      "Group": "Type",
+      "Abbr": "TechFilterType",
+      "Variable": "techfiltertype"
+    },
+    {
+      "Name": "TechBaseFilter",
+      "Title": "Technique Filters",
+      "Group": "Type",
+      "Abbr": "TechBaseFilter",
+      "Variable": "techbasefilter"
+    },
+    {
+      "Name": "TechAutoFilter",
+      "Group": "Type",
+      "Abbr": "AutoFilter",
+      "Variable": "autofilter"
+    },
+    {
+      "Name": "PerkAutoFilter",
+      "Group": "Type",
+      "Abbr": "PerkFilter",
+      "Variable": "perkfilter"
+    },
+    {
+      "Name": "TechFilterPopup",
+      "Group": "Type",
+      "Abbr": "TechFilterPopup",
+      "Variable": "techfilterpopup"
+    },
+    {
+      "Name": "GuideCat",
+      "Title": "Category",
+      "Group": "Type",
+      "Abbr": "GuideCat",
+      "Variable": "guidecat"
+    },
+    {
+      "Name": "System",
+      "Title": "System",
+      "Group": "Type",
+      "Abbr": "System",
+      "Variable": "sys"
+    },
+    {
+      "Name": "_max",
+      "Title": "Max",
+      "Group": "VariableMod",
+      "Variable": "_max"
+    },
+    {
+      "Name": "_true",
+      "Group": "VariableMod",
+      "Variable": "_true"
+    },
+    {
+      "Name": "_rank",
+      "Title": "Rank",
+      "Group": "VariableMod",
+      "Variable": "_rank"
+    },
+    {
+      "Name": "_build",
+      "Title": "Build",
+      "Group": "VariableMod",
+      "Variable": "_build"
+    },
+    {
+      "Name": "_filter",
+      "Title": "Filter",
+      "Group": "VariableMod",
+      "Variable": "_filter"
+    },
+    {
+      "Name": "_subfilter",
+      "Title": "Filter",
+      "Group": "VariableMod",
+      "Variable": "_subfilter"
+    },
+    {
+      "Name": "_expand",
+      "Title": "Expand",
+      "Group": "VariableMod",
+      "Variable": "_expand"
+    },
+    {
+      "Name": "_tab",
+      "Title": "Tab",
+      "Group": "VariableMod",
+      "Variable": "_tab"
+    },
+    {
+      "Name": "_page",
+      "Title": "Page",
+      "Group": "VariableMod",
+      "Variable": "_page"
+    },
+    {
+      "Name": "_info",
+      "Title": "Page",
+      "Group": "VariableMod",
+      "Variable": "_info"
+    },
+    {
+      "Name": "_exit",
+      "Title": "Exit",
+      "Group": "VariableMod",
+      "Variable": "_exit"
+    },
+    {
+      "Name": "_finish",
+      "Title": "Finish",
+      "Group": "VariableMod",
+      "Variable": "_finish"
+    },
+    {
+      "Name": "_origin",
+      "Title": "Origin",
+      "Group": "VariableMod",
+      "Variable": "_origin"
+    },
+    {
+      "Name": "_learn",
+      "Title": "Learn",
+      "Group": "VariableMod",
+      "Variable": "_learn"
+    },
+    {
+      "Name": "_pts",
+      "Title": "Points",
+      "Group": "VariableMod",
+      "Variable": "_pts"
+    },
+    {
+      "Name": "_tech",
+      "Title": "Technique Bonus",
+      "Group": "VariableMod",
+      "Variable": "_tech"
+    },
+    {
+      "Name": "_techset",
+      "Title": "Technique Bonus",
+      "Group": "VariableMod",
+      "Variable": "_techset"
+    },
+    {
+      "Name": "_perk",
+      "Title": "Perk Bonus",
+      "Group": "VariableMod",
+      "Variable": "_perk"
+    },
+    {
+      "Name": "_expertise",
+      "Title": "Expertise Bonus",
+      "Group": "VariableMod",
+      "Variable": "_expertise"
+    },
+    {
+      "Name": "_gear",
+      "Title": "Gear Bonus",
+      "Group": "VariableMod",
+      "Variable": "_gear"
+    },
+    {
+      "Name": "_affinity",
+      "Title": "Affinity Bonus",
+      "Group": "VariableMod",
+      "Variable": "_affinity"
+    },
+    {
+      "Name": "_error",
+      "Title": "Error",
+      "Group": "VariableMod",
+      "Variable": "_error"
+    },
+    {
+      "Name": "_refresh",
+      "Title": "Refresh",
+      "Group": "VariableMod",
+      "Variable": "_refresh"
+    },
+    {
+      "Name": "_submenu",
+      "Title": "Submenu",
+      "Group": "VariableMod",
+      "Variable": "_submenu"
+    },
+    {
+      "Name": "_db",
+      "Title": "Database",
+      "Group": "VariableMod",
+      "Variable": "_db"
+    },
+    {
+      "Name": "_visible",
+      "Title": "Visible",
+      "Group": "VariableMod",
+      "Variable": "_visible"
+    },
+    {
+      "Name": "_evaluation",
+      "Title": "Evaluation",
+      "Group": "VariableMod",
+      "Variable": "_evaluation"
+    },
+    {
+      "Name": "_moreinfo",
+      "Title": "More Info...",
+      "Group": "VariableMod",
+      "Variable": "_moreinfo"
+    }
+  ]
+}

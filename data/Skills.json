@@ -1,0 +1,397 @@
+{
+  "tab": "Skills",
+  "columns": ["Name","Group","Subgroup","Ability Score","Ability Score 2","Description","QuickDesc"],
+  "rows": [
+    {
+      "Name": "Acrobatics",
+      "Description": "Acrobatics is an active skill used in feats of balance and quick motion. "
+    },
+    {
+      "Name": "Aesthetics",
+      "Group": "World",
+      "Subgroup": "Craft",
+      "Ability Score": "Attr_INT",
+      "Description": "Aesthetics is the ability to design. This could be used to make an art piece more appealing or make a chair more comfortable to sit on.",
+      "QuickDesc": "Design Objects and Create Art"
+    },
+    {
+      "Name": "Agility",
+      "Group": "Active",
+      "Subgroup": "Athletics",
+      "Ability Score": "Attr_PRC",
+      "Ability Score 2": "Attr_QCK",
+      "Description": "Agility is an active skill used for feats of dexterity and reflex. This skill will most often find use whenever a technique requires swift or reflexive action such as quickly  dodging an attack or keeping your balance.",
+      "QuickDesc": "Fast Martial Arts, Escape tools, and Stealth"
+    },
+    {
+      "Name": "Aim",
+      "Group": "Active",
+      "Subgroup": "Athletics",
+      "Ability Score": "Attr_PRC",
+      "Description": "Aim is an active skill that allows one to pinpoint targets at a distance. It's commonly used with ranged weapon techniques and ranged spells. ",
+      "QuickDesc": "Ranged Weapons and Throwing"
+    },
+    {
+      "Name": "Alchemy",
+      "Group": "World",
+      "Subgroup": "Craft",
+      "Ability Score": "Attr_RSN",
+      "Description": "Alchemy is a technical skill used when making alchemical creations. These creations typically take the form of medicines, poisons, salves, oils, and other consumable crafts.",
+      "QuickDesc": "Craft Medicine, Bombs, and Drugs"
+    },
+    {
+      "Name": "Analyze",
+      "Group": "World",
+      "Subgroup": "Perception",
+      "Ability Score": "Attr_RSN",
+      "Description": "Analyze is a technical skill used when information must be parsed quickly and efficiently. This skill is often used to find hidden clues that would not be in plain sight. It is also used whenever one wishes to quickly learn about a subject written in text or requires one to reason through a problem. ",
+      "QuickDesc": "Perceive Hidden Clues in Information"
+    },
+    {
+      "Name": "Build",
+      "Description": "Build is an active skill used whenever you are creating an object through precise technique. This skill is used mostly when you wish to create through the use of tools but some complicated items will require build to represent the precision required in the object being created.",
+      "QuickDesc": "Craft Objects and Structures through nonmagical"
+    },
+    {
+      "Name": "Channel",
+      "Description": "Channel is a casting skill to create and maintain control over energies. It is most often used when concentrating on maintaining an energy you've created like fire, lighting, or cold."
+    },
+    {
+      "Name": "Charm",
+      "Group": "Social",
+      "Subgroup": "Persuade",
+      "Ability Score": "Attr_INT",
+      "Description": "Charm is a social skill used when attempting to meet another emotionally. This can be done through empathy, support, romance, and allure. Charm is used both for persuasion and deception, as long as the attempt is meant to appeal emotionally. ",
+      "QuickDesc": "Persuade with Flattery and Charisma"
+    },
+    {
+      "Name": "Conjure",
+      "Description": "Conjure is an active skill used to add form to ether by manipulating it into solid material. Many magical techniques spontaneously give form to ether - this skill is for when the ether is made solid and in large amounts."
+    },
+    {
+      "Name": "Cook",
+      "Group": "World",
+      "Subgroup": "Craft",
+      "Ability Score": "Attr_QCK",
+      "Ability Score 2": "Attr_CNV",
+      "Description": "Cook is a technical skill used when dealing with ingredients to be used for consumption and nutrition. This skill is not only used for traditional cooking but anytime food is prepared such as creating beverages. Food is an important resource to survive and keep spirits high. ",
+      "QuickDesc": "Craft Food and Drink"
+    },
+    {
+      "Name": "Deception",
+      "Description": "Deception is a social skill used to tell convincing lies and hide information. Deception can encompass everything from misleading others through ambiguity to telling outright lies. "
+    },
+    {
+      "Name": "Demoralize",
+      "Group": "Social",
+      "Subgroup": "Cunning",
+      "Ability Score": "Attr_CNV",
+      "Description": "Demoralize is a social skill associated with negativity and intimidating behaviour. Techniques that key off this skill usually attack willpower and invoke many negative emotions to control others' behaviour. ",
+      "QuickDesc": "Manipulate with Insults and Intimidation"
+    },
+    {
+      "Name": "Disguise"
+    },
+    {
+      "Name": "Endurance",
+      "Description": "Endurance is an active skill used when an activity requires sustained effort such as climbing, swimming, or flying. It is also often used when a task has been performed for a long time such as long distance running or when lifting or dragging for a prolonged time."
+    },
+    {
+      "Name": "Energize",
+      "Group": "Active",
+      "Subgroup": "Magic",
+      "Ability Score": "Attr_BOD",
+      "Ability Score 2": "Attr_CNV",
+      "Description": "You must have an elemental aspect to use this skill. ",
+      "QuickDesc": "Fire, Lightning, Cold, and Sound Magic"
+    },
+    {
+      "Name": "Energize",
+      "Group": "Active",
+      "Subgroup": "Magic",
+      "Ability Score": "Attr_BOD",
+      "Ability Score 2": "Attr_CNV",
+      "Description": "Energize is a casting skill to create and maintain control over energies. It is most often used when concentrating on maintaining an energy you've created like fire, lighting, or cold."
+    },
+    {
+      "Name": "Engineer",
+      "Group": "World",
+      "Subgroup": "Craft",
+      "Ability Score": "Attr_RSN",
+      "Description": "Engineer is a crafting skill that is a requirement to craft complicated devices that deal with machinery or magic.",
+      "QuickDesc": "Create Machinery"
+    },
+    {
+      "Name": "Empathy",
+      "Group": "World",
+      "Subgroup": "Perception",
+      "Ability Score": "Attr_INT",
+      "Description": "Empathy is a social skill used to actively detect another's emotional state. Empathy will often be used to sense another's convictions and influences. It can also see use when seeing through emotional deception. ",
+      "QuickDesc": "Perceive Emotions of Others"
+    },
+    {
+      "Name": "Enchant",
+      "Description": "Enchant is an active skill that gathers ki from the body and concentrates it to a single point. This is most often used to create temporary enhancements to one's own body or another's. Sometimes Enchant is used to surround an object with one's own ki to provide unique effects. "
+    },
+    {
+      "Name": "Finesse",
+      "Description": "Finesse is an active skill used for fighting with quick and dextrous attacks. This skill is most commonly used as an attacking skill with weapon techniques that rely on a combination of speed and precision."
+    },
+    {
+      "Name": "Flexibility"
+    },
+    {
+      "Name": "Flux",
+      "Group": "Active",
+      "Subgroup": "Magic",
+      "Ability Score": "Attr_PRC",
+      "Description": "You must have an elemental aspect to use this skill. ",
+      "QuickDesc": "Wind, Gravity, and Stasis Magic"
+    },
+    {
+      "Name": "Flux",
+      "Group": "Active",
+      "Subgroup": "Magic",
+      "Ability Score": "Attr_PRC",
+      "Description": "Flux is a casting skill used to create and manipulate forces. This is most often used to move objects but can also generate wind or apply forces to an area like a gravitational effect."
+    },
+    {
+      "Name": "Fortify",
+      "Description": "Fortify is an active skill used to cast performance enhancing effects such as healing or buffing magic. It includes long-term medical support for disease and illness and in circumstances where surgery is required."
+    },
+    {
+      "Name": "Glyphwork",
+      "Group": "World",
+      "Subgroup": "Device",
+      "Ability Score": "Attr_QCK",
+      "Ability Score 2": "Attr_RSN",
+      "Description": "Glyphwork is a technical skill that allows one to create and manipulate pnevmarite technology. If a device requires magical tooling, this skill will often be used to work with it. ",
+      "QuickDesc": "Use and Modify Magitech"
+    },
+    {
+      "Name": "Grappling",
+      "Description": "Grappling is an active skill that represents attacking with one's own body. Wrestling and forcing movement are always grapple skill checks. In addition, many strikes from fists or kicks are often grappling checks."
+    },
+    {
+      "Name": "Heal",
+      "Description": "Heal is an active skill used to perform medical procedures such as first aid and using healing magic. It includes long-term medical support for disease and illness and in circumstances where surgery is required."
+    },
+    {
+      "Name": "Inspire",
+      "Group": "Social",
+      "Subgroup": "Persuade",
+      "Ability Score": "Attr_CNV",
+      "Description": "Inspire is a social skill used to evoke feelings of hope and to counter dispair. Inspire is used when motivating action. Techniques that use inspire often provide emotional boosts and bolster willpower. Inspire is also often used in persuasion attempts to convince another to help. ",
+      "QuickDesc": "Persuade with Hope and Motivation"
+    },
+    {
+      "Name": "Intimidation"
+    },
+    {
+      "Name": "Jump",
+      "Description": "Jump is an active skill used when quick propulsion is required such as when jumping. Most often it is used for jump height and distance but also is used when a technique requires maneuverability in the air."
+    },
+    {
+      "Name": "Kinesis",
+      "Description": "You must have an elemental aspect to use this skill. Kinesis is a casting skill used to create and manipulate forces. This is most often used to move objects but can also generate wind or apply forces to an area like a gravitational effect."
+    },
+    {
+      "Name": "Leadership"
+    },
+    {
+      "Name": "Maneuver"
+    },
+    {
+      "Name": "Martial",
+      "Group": "Active",
+      "Subgroup": "Athletics",
+      "Ability Score": "Attr_BOD",
+      "Ability Score 2": "Attr_PRC",
+      "Description": "Martial is an active skill for striking characters with melee weapons. It is exclusively an attacking skill for techniques that benefit from precise strikes to maximize effectiveness. ",
+      "QuickDesc": "Melee Weapons"
+    },
+    {
+      "Name": "Materialize",
+      "Group": "Active",
+      "Subgroup": "Magic",
+      "Ability Score": "Attr_BOD",
+      "Ability Score 2": "Attr_CNV",
+      "Description": "You must have an elemental aspect to use this skill. ",
+      "QuickDesc": "Wood, Glass, Rock, Metal, and Ice Magic"
+    },
+    {
+      "Name": "Materialize",
+      "Group": "Active",
+      "Subgroup": "Magic",
+      "Ability Score": "Attr_BOD",
+      "Ability Score 2": "Attr_CNV",
+      "Description": "Materialize is a casting skill that creates matter by changing ambient ether into a desired form then stabilizes it. "
+    },
+    {
+      "Name": "Materialize",
+      "Group": "Active",
+      "Subgroup": "Magic",
+      "Ability Score": "Attr_BOD",
+      "Ability Score 2": "Attr_CNV",
+      "Description": "The material you create is determined by your elemental affinity(s). Wood creates pine, fire creates glass, earth creates granite, metal creates iron, and water creates ice. "
+    },
+    {
+      "Name": "Medicine",
+      "Group": "World",
+      "Subgroup": "Device",
+      "Ability Score": "Attr_QCK",
+      "Ability Score 2": "Attr_INT",
+      "Description": "Medicine is used when applying medical procedures like stitching a wound or using curatives.",
+      "QuickDesc": "Use Complex Drugs and Assess Health"
+    },
+    {
+      "Name": "Might",
+      "Description": "Might techniques tend to focus on the application of simple, big damage."
+    },
+    {
+      "Name": "Misdirect",
+      "Group": "Social",
+      "Subgroup": "Cunning",
+      "Ability Score": "Attr_INT",
+      "Ability Score 2": "Attr_RSN",
+      "Description": "Misdirect is a social skill used to obscure information through lies or omitting facts. Misdirect is most often applicable when using outright lies or tactics that try to redirect a conversation or one's attention.",
+      "QuickDesc": "Manipulate with Deception and Omission"
+    },
+    {
+      "Name": "Musicianship",
+      "Group": "World",
+      "Subgroup": "Device",
+      "Ability Score": "Attr_PRC",
+      "Description": "Musicianship is the ability to perform with a musical instrument.",
+      "QuickDesc": "Play Instruments"
+    },
+    {
+      "Name": "Notice",
+      "Group": "World",
+      "Subgroup": "Perception",
+      "Ability Score": "Attr_INT",
+      "Description": "Notice is used to find the hidden and anything that can be found with one's sight, hearing, or smell. Usually this is used to find characters hiding but can also be used to find hidden objects.",
+      "QuickDesc": "Perceive with Audio, Visual, and Sound"
+    },
+    {
+      "Name": "Palming",
+      "Description": "Palming is a technical skill that represents skill with ones' own hands. It is used for any kind of hand tricks most often to conceal items and objects quickly and discretely. "
+    },
+    {
+      "Name": "Perceive",
+      "Description": "Perceive is used to find the hidden and anything that can be found with one's senses. Usually this is used to find characters hiding but can also be used to find hidden objects."
+    },
+    {
+      "Name": "Persuade",
+      "Description": "Persuade is a social skill used when persuading another through reason and logic. Persuade is usually a tool for negotiation when appealing to a logical mindset such as when pragmatism is necessary. It can also be used to deceive using misinformation and selling it as truth or through lies of omission."
+    },
+    {
+      "Name": "Physio",
+      "Group": "Active",
+      "Subgroup": "Magic",
+      "Ability Score": "Attr_QCK",
+      "Ability Score 2": "Attr_INT",
+      "Description": "You must have an elemental aspect to use this skill. ",
+      "QuickDesc": "Health and Empowerment Magic"
+    },
+    {
+      "Name": "Physio",
+      "Group": "Active",
+      "Subgroup": "Magic",
+      "Ability Score": "Attr_QCK",
+      "Ability Score 2": "Attr_INT",
+      "Description": "Physio is a casting skill used to modify creatures and life. It is most often used for healing abilities but can also apply muscle stimulants to grant feats of physical strength."
+    },
+    {
+      "Name": "Physique",
+      "Group": "Active",
+      "Subgroup": "Athletics",
+      "Ability Score": "Attr_BOD",
+      "Description": "Physique is an active skill used for feats of strength using the body. This skill comes into play when a technique requires raw power such as punching, shoving, jumping, climbing, or lifting.",
+      "QuickDesc": "Strong Martial Arts, Mobility, and Endurance"
+    },
+    {
+      "Name": "Pilot",
+      "Group": "World",
+      "Subgroup": "Device",
+      "Ability Score": "Attr_BOD",
+      "Ability Score 2": "Attr_CNV",
+      "Description": "Pilot is an active skill used to maneuver vehicles and machinery. Most complicated machinery will require a pilot check to utilize the device any many techniques with pilot allow you to perform complicated maneuvers with pilot.",
+      "QuickDesc": "Use Vehicles and Machinery"
+    },
+    {
+      "Name": "Rationalize",
+      "Group": "Social",
+      "Subgroup": "Persuade",
+      "Ability Score": "Attr_RSN",
+      "Description": "Rationalize is a social skill used when persuading another through reason and logic. Rationalize is usually a tool for negotiation when appealing to a logical mindset such as when pragmatism is necessary. It can also be used to deceive using misinformation and selling it as truth.",
+      "QuickDesc": "Persuade with Reason and Logic"
+    },
+    {
+      "Name": "Resonance",
+      "Group": "World",
+      "Subgroup": "Perception",
+      "Ability Score": "Attr_BOD",
+      "Ability Score 2": "Attr_CNV",
+      "Description": "Resonance is a skill used to detect the presence of ether. This can be used to detect density of ether in an area but also can be used to determine if a material was made through ether. Complicated techniques can rely on resonance to remove the ether completely.",
+      "QuickDesc": "Perceive Ether and Magic"
+    },
+    {
+      "Name": "Search",
+      "Description": "Search is a technical skill used to find the hidden and anything that can be found with one's senses. Usually this is used to find characters hiding but can also be used to find hidden objects."
+    },
+    {
+      "Name": "Shape",
+      "Description": "Shape is an active skill used to transmute material into new objects and items through magic. Many building techniques require one to use shape to manipulate a material to accurately represent the intended form and ensure its durability."
+    },
+    {
+      "Name": "Shoot",
+      "Description": "Shoot is an active skill focused on aiming at targets at a distance. It's commonly used with ranged weapon techniques and ranged spells. "
+    },
+    {
+      "Name": "Skirmish",
+      "Description": "Skirmish is an active skill for striking characters with melee attacks. It is exclusively an attacking skill for techniques that benefit from precise strikes to maximize effectiveness. "
+    },
+    {
+      "Name": "Sneak",
+      "Description": "Sneak is an active skill to conceal your presence. This will often be used to keep yourself hidden while performing other actions such as quick movement or stealthy attacks."
+    },
+    {
+      "Name": "Survival"
+    },
+    {
+      "Name": "Throw",
+      "Description": "Throw is an active skill that allows one to throw objects accurately and far. This can be used to throw objects but also whenever a spell requires one to toss or lob an effect."
+    },
+    {
+      "Name": "Tinker",
+      "Group": "World",
+      "Subgroup": "Device",
+      "Ability Score": "Attr_PRC",
+      "Ability Score 2": "Attr_QCK",
+      "Description": "Tinker is a technical skill that allows one to manipulate machinery and technology. This skill can be used to disarm traps and locks. Otherwise, this will also be used when constructing complicated technology that require gears, pulleys, or other devices that require moving parts.",
+      "QuickDesc": "Use and Modify Machinery"
+    },
+    {
+      "Name": "Transmute",
+      "Group": "Active",
+      "Subgroup": "Magic",
+      "Ability Score": "Attr_PRC",
+      "Ability Score 2": "Attr_RSN",
+      "Description": "You must have an elemental aspect to use this skill and available material to affect of which you have an elemental affinity it is composed of. ",
+      "QuickDesc": "Plant, Terrain, and Water Magic"
+    },
+    {
+      "Name": "Transmute",
+      "Group": "Active",
+      "Subgroup": "Magic",
+      "Ability Score": "Attr_PRC",
+      "Ability Score 2": "Attr_RSN",
+      "Description": "This skill allows you to reshape the material into new forms like modifying terrain or changing the shape of dust into objects. This skill cannot modify material that is being resonated by another mage."
+    },
+    {
+      "Name": "Traversal",
+      "Description": "Traversal is an active skill that governs a character's movement. This can be used to do complex acts of climbing, running, swimming, or even flying."
+    }
+  ]
+}

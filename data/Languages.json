@@ -1,0 +1,132 @@
+{
+  "tab": "Languages",
+  "columns": ["Name","Group","Location","Description"],
+  "rows": [
+    {
+      "Name": "Minere",
+      "Group": "Walthair",
+      "Location": "Common",
+      "Description": "The common language used in Minerva and the lands surrounding it. Minere is made up of three root languages that were once spoken commonly amongst the coastal civilizations of the area."
+    },
+    {
+      "Name": "Junal",
+      "Group": "Aridsha",
+      "Location": "Common",
+      "Description": "Juno's major language and the official language of the Guidance. Those who live within or below the city of Juno are expected to learn and speak this language to fully integrate into society."
+    },
+    {
+      "Name": "Apollen",
+      "Group": "Khem",
+      "Location": "Common",
+      "Description": "The common tongue of Apollo, this language uses a variety of symbols in written works. It is one of the oldest languages still in use in modern times. In the Blessed lands it is known as Mons, the language of the mountainous people, the Monsen."
+    },
+    {
+      "Name": "Emotion",
+      "Group": "Animal/Spirit",
+      "Location": "Common",
+      "Description": "The language of animals and spirits. This language is incredibly simplistic as it is communicated entirely through emotions."
+    },
+    {
+      "Name": "Dustell",
+      "Group": "Aridsha",
+      "Location": "Aridsha",
+      "Description": "This language has many derrivatives across the tribes of the desert. However each version, while distinct in its pronunciations, share a common written form derrived from the Shira language. Due to its use throughout the desert, it is Juno's second most common language."
+    },
+    {
+      "Name": "Muralic",
+      "Group": "Aridsha",
+      "Location": "Aridsha",
+      "Description": "The language of the Murali people in the deserts of Aridsha. Its roots in Shira are clear and may be even closer to the ancient language than Junal."
+    },
+    {
+      "Name": "Shira",
+      "Group": "Aridsha",
+      "Location": "Ancient",
+      "Description": "An old language that evolved into both the Junal and Muralic languages. Usage can still be found in ancient Guidance relics."
+    },
+    {
+      "Name": "Cert",
+      "Group": "Ceres",
+      "Location": "Ceres",
+      "Description": "The most commonly spoken language in all of Ceres, this language is the original tongue used by the Choi clan. To most in modern times, this connection to the Choi clan is lost but it can often be made clear in the company of those of the clan."
+    },
+    {
+      "Name": "Ciel",
+      "Group": "Ceres",
+      "Location": "Capitol",
+      "Description": "This language is used almost exclusively by Clan Par, the historians of Ceres. Those who learn the language often do so to share in the clan's protection and love of the stories and values of Ceres."
+    },
+    {
+      "Name": "Citeq",
+      "Group": "Ceres",
+      "Location": "South West Ceres",
+      "Description": "A spoken language used mostly by the Ceresian tribes that roam the south western plains of Ceres. "
+    },
+    {
+      "Name": "Manstan",
+      "Group": "Ceres",
+      "Location": "Southern Ceres",
+      "Description": "The spoken language used in Southern Ceresian tribes. It has mostly fallen out of favor due to many of the tribes in this location having settled into Sanctum life, however many who wish to remember older times still speak this language."
+    },
+    {
+      "Name": "Salkan",
+      "Group": "Ceres",
+      "Location": "North West Ceres",
+      "Description": "An entirely spoken language used by the Ceresian tribes located in the North west Salkandu region. It is most commonly known as the language of Clan Han."
+    },
+    {
+      "Name": "Sansic",
+      "Group": "Ceres",
+      "Location": "Eastern Ceres",
+      "Description": "The spoken language used in Eastern Ceresian tribes. It has mostly fallen out of favor due to many of the tribes in this location having settled into Sanctum life, however many who wish to remember older times still speak this language."
+    },
+    {
+      "Name": "Silq",
+      "Group": "Ceres",
+      "Location": "Western Ceres",
+      "Description": "The spoken language used in Western Ceresian forest tribes. This language is not often heard due to the forest peoples' exclusion from most of Ceres society in modern times."
+    },
+    {
+      "Name": "Lib",
+      "Group": "Colswei",
+      "Location": "Liber",
+      "Description": "This language is commonly used in Liber. Its roots seem entirely locked to the region, however the age of the language itself are unclear due to it not being used in written form until much later than its equivalents."
+    },
+    {
+      "Name": "Kleikan",
+      "Group": "Khem",
+      "Location": "Klef",
+      "Description": "This spoken language was once the language of the Suntouched people that lived west of the Khembalung Mountain range. It's largely fallen out of favor but pockets of people still try to keep the language alive."
+    },
+    {
+      "Name": "Shorespeak",
+      "Group": "Walthair",
+      "Location": "East Sea",
+      "Description": "A spoken language used by those living along the east coast and in island nations across the sea. While it has no written language, its similarities to both Minere and ancient Vulca make it easy to communicate across cultures regardless."
+    },
+    {
+      "Name": "Verdeni",
+      "Group": "Walthair",
+      "Location": "Verdant Key",
+      "Description": "The spoken language of the island of Verdant Key. Its peoples' isolation from most of modern society has kept this language in tact to ancient times."
+    },
+    {
+      "Name": "Empathy",
+      "Group": "Special",
+      "Location": "Ancient Spirit",
+      "Description": "A language of the spirits. This language is communicated through thought and ether, allowing creatures of any type to understand."
+    },
+    {
+      "Name": "Jovean",
+      "Group": "Special",
+      "Location": "Ancient",
+      "Description": "The common language of Novus, this language has been used across the blessed lands for as long as its people were aware. In the mainland, it is known as the language of the civilization of Jove and has largely fallen out of use."
+    },
+    {
+      "Name": "Mytikan",
+      "Group": "Special",
+      "Location": "Ancient",
+      "Description": "The root language of both Novan and Apollen, Mytikan is a language lost to time in the mainland. Ancient relics still use the language in the Blessed Lands and as such isn't surprising to find it still learned by scholars in Novus society."
+    }
+  ]
+}

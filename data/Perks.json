@@ -1,0 +1,289 @@
+{
+  "tab": "Perks",
+  "columns": ["Name","Group","Cost","Increase","Max","Variable","Description"],
+  "rows": [
+    {
+      "Name": "Bonus Vitality",
+      "Group": "Character Perks",
+      "Cost": "0",
+      "Increase": "1",
+      "Max": "10",
+      "Variable": "Cmb_Vitality",
+      "Description": "Gain +1 Vitality per rank. Player characters should start with at least 1 Vitality."
+    },
+    {
+      "Name": "Bonus Potency",
+      "Group": "Character Perks",
+      "Cost": "0",
+      "Increase": "1",
+      "Max": "50",
+      "Variable": "Potency",
+      "Description": "Gain +1 Potency per rank.This perk is not intended for player characters."
+    },
+    {
+      "Name": "Bonus Round EN",
+      "Group": "Character Perks",
+      "Cost": "0",
+      "Increase": "1",
+      "Max": "6",
+      "Variable": "RoundEN",
+      "Description": "Gain +1 Round EN per rank. This perk is not intended for player characters."
+    },
+    {
+      "Name": "Second Affinity",
+      "Group": "Branch Perks",
+      "Cost": "1",
+      "Description": "Human Only. Gain a second elemental affinity."
+    },
+    {
+      "Name": "Corrosion Magic",
+      "Group": "Branch Perks",
+      "Cost": "3",
+      "Variable": "Corrosion",
+      "Description": "Wood Affinity Only. You can now learn Corrosion affinity techniques granting access to acids and poisons."
+    },
+    {
+      "Name": "Light Magic",
+      "Group": "Branch Perks",
+      "Cost": "3",
+      "Variable": "Light",
+      "Description": "Fire Affinity Only. You can now learn Light affinty techniques that can blind and create illusions."
+    },
+    {
+      "Name": "Shadow Magic",
+      "Group": "Branch Perks",
+      "Cost": "3",
+      "Variable": "Shadow",
+      "Description": "Earth Affinity Only. You can now learn Shadow affinity techniques that can blind and hide."
+    },
+    {
+      "Name": "Blood Magic",
+      "Group": "Branch Perks",
+      "Cost": "3",
+      "Variable": "Blood",
+      "Description": "Metal Affinity Only. You can now learn Blood affinty techniques that both heal and paralyze targets."
+    },
+    {
+      "Name": "Time Magic",
+      "Group": "Branch Perks",
+      "Cost": "3",
+      "Variable": "Time",
+      "Description": "Water Affinity Only. You can now learn Time affinity techniques that allow specialized movement actions."
+    },
+    {
+      "Name": "Spirit Conduit",
+      "Group": "Branch Perks",
+      "Cost": "2",
+      "Description": "Unaspected Human Only. You can hold multiple spirits inside of your body. You are able to swap your active spirit as a swift action for the cost of 2 EN."
+    },
+    {
+      "Name": "Increase HP",
+      "Group": "Stat Boost Perks",
+      "Cost": "1",
+      "Increase": "15",
+      "Max": "CR:_max*2",
+      "Variable": "HP",
+      "Description": "Gain 15 HP"
+    },
+    {
+      "Name": "Increase WILL",
+      "Group": "Stat Boost Perks",
+      "Cost": "1",
+      "Increase": "15",
+      "Max": "CR:_max*2",
+      "Variable": "WILL",
+      "Description": "Gain 15 WILL"
+    },
+    {
+      "Name": "Increase Base Speed",
+      "Group": "Stat Boost Perks",
+      "Cost": "2",
+      "Increase": "1",
+      "Max": "2",
+      "Variable": "Cmb_Mv",
+      "Description": "Gain +1 Base Speed"
+    },
+    {
+      "Name": "Increase Dash Speed",
+      "Group": "Stat Boost Perks",
+      "Cost": "2",
+      "Increase": "1",
+      "Max": "2",
+      "Variable": "Cmb_MvDash",
+      "Description": "Gain +1 Dash Speed"
+    },
+    {
+      "Name": "Increase Starting EN",
+      "Group": "Stat Boost Perks",
+      "Cost": "2",
+      "Increase": "1",
+      "Max": "2",
+      "Variable": "StartEN",
+      "Description": "Gain +1 Starting EN"
+    },
+    {
+      "Name": "Bonus Equipment Slots",
+      "Group": "Stat Boost Perks",
+      "Cost": "1",
+      "Increase": "1",
+      "Max": "4",
+      "Variable": "EquipmentSlots",
+      "Description": "Gain +1 Equipment Slot"
+    },
+    {
+      "Name": "Light Sleeper",
+      "Group": "Perk Technique",
+      "Cost": 1
+    },
+    {
+      "Name": "Iron Stomach",
+      "Group": "Perk Technique",
+      "Cost": 1
+    },
+    {
+      "Name": "Sea Legs",
+      "Group": "Perk Technique",
+      "Cost": 2
+    },
+    {
+      "Name": "Darkvision",
+      "Group": "Perk Technique",
+      "Cost": 2
+    },
+    {
+      "Name": "Steel Nerves",
+      "Group": "Perk Technique",
+      "Cost": 2
+    },
+    {
+      "Name": "Blind Sense",
+      "Group": "Perk Technique",
+      "Cost": 2
+    },
+    {
+      "Name": "Time Sensitivity",
+      "Group": "Perk Technique",
+      "Cost": 2
+    },
+    {
+      "Name": "Permanent Creations",
+      "Group": "Perk Technique",
+      "Cost": 2
+    },
+    {
+      "Name": "Expel Spirit",
+      "Group": "Perk Technique",
+      "Cost": 3
+    },
+    {
+      "Name": "Spirit Sense",
+      "Group": "Perk Technique",
+      "Cost": 2
+    },
+    {
+      "Name": "Loosen Vines",
+      "Group": "Perk Technique",
+      "Cost": 3
+    },
+    {
+      "Name": "Extinguish Fire",
+      "Group": "Perk Technique",
+      "Cost": 3
+    },
+    {
+      "Name": "Clean Mud",
+      "Group": "Perk Technique",
+      "Cost": 3
+    },
+    {
+      "Name": "Demagnetize",
+      "Group": "Perk Technique",
+      "Cost": 3
+    },
+    {
+      "Name": "Quick-Dry",
+      "Group": "Perk Technique",
+      "Cost": 3
+    },
+    {
+      "Name": "Resilient Mind",
+      "Group": "Perk Technique",
+      "Cost": 3
+    },
+    {
+      "Name": "Cool Head",
+      "Group": "Perk Technique",
+      "Cost": 3
+    },
+    {
+      "Name": "Fast Climb",
+      "Group": "Perk Technique",
+      "Cost": 3
+    },
+    {
+      "Name": "Fast Swim",
+      "Group": "Perk Technique",
+      "Cost": 3
+    },
+    {
+      "Name": "Earthglide",
+      "Group": "Perk Technique",
+      "Cost": 3
+    },
+    {
+      "Name": "Windwalker",
+      "Group": "Perk Technique",
+      "Cost": 3
+    },
+    {
+      "Name": "Stonegrip",
+      "Group": "Perk Technique",
+      "Cost": 3
+    },
+    {
+      "Name": "Duskstep",
+      "Group": "Perk Technique",
+      "Cost": 3
+    },
+    {
+      "Name": "Ice Skate",
+      "Group": "Perk Technique",
+      "Cost": 3
+    },
+    {
+      "Name": "Cooking Expertise",
+      "Group": "Perk Technique",
+      "Cost": 3
+    },
+    {
+      "Name": "Tinker Expertise",
+      "Group": "Perk Technique",
+      "Cost": 3
+    },
+    {
+      "Name": "Build Expertise",
+      "Group": "Perk Technique",
+      "Cost": 3
+    },
+    {
+      "Name": "Joyful Meal",
+      "Group": "Perk Technique",
+      "Cost": 2
+    },
+    {
+      "Name": "Steadfast Meal",
+      "Group": "Perk Technique",
+      "Cost": 2
+    },
+    {
+      "Name": "Find Ether Signature",
+      "Group": "Perk Technique",
+      "Cost": 1
+    },
+    {
+      "Name": "Trace Ether Signature",
+      "Group": "Perk Technique",
+      "Cost": 2
+    }
+  ]
+}

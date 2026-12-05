@@ -1,0 +1,2930 @@
+{
+  "tab": "GroupDefinitions",
+  "columns": ["Name","Title","Group","Sub Group","Description","Abbr","Variable","Formula","Modifiers","LinkedGroups","Is Resourse","Extras"],
+  "rows": [
+    {
+      "Title": "Guide Categories"
+    },
+    {
+      "Name": "Basics",
+      "Title": "Basics",
+      "Group": "GuideCat",
+      "Sub Group": "BaseGroup"
+    },
+    {
+      "Name": "Basics1",
+      "Group": "GuideCat",
+      "Sub Group": "Basics",
+      "Description": "SubGroup:SysBasics"
+    },
+    {
+      "Name": "Encounters",
+      "Title": "Encounters",
+      "Group": "GuideCat",
+      "Sub Group": "BaseGroup"
+    },
+    {
+      "Name": "Encounters1",
+      "Group": "GuideCat",
+      "Sub Group": "Encounters",
+      "Description": "SubGroup:SysEncounter"
+    },
+    {
+      "Name": "Encounters2",
+      "Group": "GuideCat",
+      "Sub Group": "Encounters",
+      "Description": "Group:RequestType"
+    },
+    {
+      "Name": "Encounters3",
+      "Group": "GuideCat",
+      "Sub Group": "Encounters",
+      "Description": "SubGroup:SysEncounter2"
+    },
+    {
+      "Name": "Encounters4",
+      "Group": "GuideCat",
+      "Sub Group": "Encounters",
+      "Description": "Definitions: Stat_Agreeable; Stat_Oppositional"
+    },
+    {
+      "Name": "Encounters5",
+      "Group": "GuideCat",
+      "Sub Group": "Encounters",
+      "Description": "SubGroup:SysEncounter3"
+    },
+    {
+      "Name": "Techniques",
+      "Title": "Techniques",
+      "Group": "GuideCat",
+      "Sub Group": "BaseGroup"
+    },
+    {
+      "Name": "Techniques1",
+      "Group": "GuideCat",
+      "Sub Group": "Techniques",
+      "Description": "SubGroup:SysTech Header"
+    },
+    {
+      "Name": "Techniques2",
+      "Group": "GuideCat",
+      "Sub Group": "Techniques",
+      "Description": "TechniqueGroup:Example"
+    },
+    {
+      "Name": "Techniques3",
+      "Group": "GuideCat",
+      "Sub Group": "Techniques",
+      "Description": "SubGroup:SysTech Properties"
+    },
+    {
+      "Name": "Techniques4",
+      "Group": "GuideCat",
+      "Sub Group": "Techniques",
+      "Description": "SubGroup:Action Type"
+    },
+    {
+      "Name": "Techniques5",
+      "Group": "GuideCat",
+      "Sub Group": "Techniques",
+      "Description": "SubGroup:SysTech Properties2"
+    },
+    {
+      "Name": "Techniques6",
+      "Group": "GuideCat",
+      "Sub Group": "Techniques",
+      "Description": "Group:PatternType"
+    },
+    {
+      "Name": "Techniques7",
+      "Group": "GuideCat",
+      "Sub Group": "Techniques",
+      "Description": "SubGroup:SysTech Properties3"
+    },
+    {
+      "Name": "Techniques8",
+      "Group": "GuideCat",
+      "Sub Group": "Techniques",
+      "Description": "Definitions: EN; WILL"
+    },
+    {
+      "Name": "Techniques9",
+      "Group": "GuideCat",
+      "Sub Group": "Techniques",
+      "Description": "SubGroup:SysTech Properties4"
+    },
+    {
+      "Name": "Techniques10",
+      "Group": "GuideCat",
+      "Sub Group": "Techniques",
+      "Description": "TechniqueGroup:Basic"
+    },
+    {
+      "Name": "CharacterCreation",
+      "Title": "Character Creation",
+      "Group": "System",
+      "Sub Group": "BaseGroup"
+    },
+    {
+      "Name": "CharacterCreation1",
+      "Group": "GuideCat",
+      "Sub Group": "Character Creation",
+      "Description": "Definitions: Page_Origin; Page_Jobs; Page_Attributes; Page_Skills; Page_Language; Page_Lore; Page_LearnTechniques"
+    },
+    {
+      "Name": "StatusEffects",
+      "Title": "Status Effects",
+      "Group": "GuideCat",
+      "Sub Group": "BaseGroup"
+    },
+    {
+      "Name": "StatusEffects1",
+      "Group": "GuideCat",
+      "Sub Group": "Status Effects",
+      "Description": "AlphabeticalGroup:Status"
+    },
+    {
+      "Title": "Ancestries"
+    },
+    {
+      "Name": "Human",
+      "Title": "Human",
+      "Group": "AncestryType",
+      "Variable": "Human"
+    },
+    {
+      "Name": "Spirit",
+      "Title": "Spirit",
+      "Group": "AncestryType",
+      "Variable": "Spirit"
+    },
+    {
+      "Title": "Affinities"
+    },
+    {
+      "Name": "Unaspected",
+      "Title": "Unaspected",
+      "Group": "Untyped",
+      "Description": "Some creatures have no elemental affinity and are considered unaspected. Such creatures can be manifested into by spirits and given an elemental affinity.",
+      "Variable": 0
+    },
+    {
+      "Name": "Wood",
+      "Title": "Wood Affinity",
+      "Group": "AffinityType",
+      "Description": "People born to Wood tend to be patient, compassionate, and focused on growth. They value harmony and nurturing others, often acting as caretakers or guides.",
+      "Variable": "Wood"
+    },
+    {
+      "Name": "Wood",
+      "Group": "AffinityType",
+      "Description": "Wood magic nurtures and sustains life while also quietly weakening enemies. It can mend wounds, strengthen allies, or spread toxins that sap vitality. Wood also commands plants and bends the winds, allowing its bearer to guide growth, stir the air, and entangle the battlefield with living roots and leaves."
+    },
+    {
+      "Name": "WoodF",
+      "Group": "AffinityTypeDesc",
+      "Description": "A Wood affinity grants the following:\nHP bonus equal to your Character Rank x 5.\nWillpower bonus equal to your Character Rank x 5.\nRegen Value bonus equal to 10 + your Character Rank x 10.\nEnergy Resistance bonus equal to your Potency."
+    },
+    {
+      "Name": "Fire",
+      "Title": "Fire Affinity",
+      "Group": "AffinityType",
+      "Description": "Those born to Fire are passionate, expressive, and driven. Their emotions burn brightly, giving them confidence, ambition, and a strong desire to act. They thrive on intensity and inspiration, though their energy can sometimes become impulsive or overwhelming.",
+      "Variable": "Fire"
+    },
+    {
+      "Name": "Fire",
+      "Group": "AffinityType",
+      "Description": "Fire magic embodies destructive force and radiant brilliance. It commands flame and heat, allowing its bearer to ignite the battlefield and unleash waves of burning power. Fire also shapes light and molten glass, producing blinding flashes, searing beams, or razor-edged crystalline forms."
+    },
+    {
+      "Name": "FireF",
+      "Group": "AffinityTypeDesc",
+      "Description": "A Fire affinity grants the following:\nStarting EN bonus equal to 2.\nMove Speed bonus equal to 1.\nDash Speed bonus equal to 2.\nBurn Resistance bonus equal to your Potency."
+    },
+    {
+      "Name": "Earth",
+      "Title": "Earth Affinity",
+      "Group": "AffinityType",
+      "Description": "People born to Earth are steady, dependable, and grounded. They value stability, protection, and endurance, often becoming the pillars others rely upon. Their patience and resilience allow them to remain firm even when the world around them shifts.",
+      "Variable": "Earth"
+    },
+    {
+      "Name": "Earth",
+      "Group": "AffinityType",
+      "Description": "Earth magic shapes stone and soil into barriers, armor, or crushing projectiles. It excels at defense and control, reinforcing positions and shielding allies. Its influence also reaches deeper forces, allowing the manipulation of gravity and the creation of dense shadows and darkness."
+    },
+    {
+      "Name": "EarthF",
+      "Group": "AffinityTypeDesc",
+      "Description": "An Earth affinity grants the following:\nHP bonus equal to your 10 + Character Rank x 5.\nSurge bonus equal to 1.\nForce Resistance bonus equal to your Potency."
+    },
+    {
+      "Name": "Metal",
+      "Title": "Metal Affinity",
+      "Group": "AffinityType",
+      "Description": "Those born to Metal are disciplined, precise, and efficient. They value structure, clarity, and purposeful action, approaching challenges with careful thought and determination. Their focus and practicality often make them highly reliable and formidable when they set their mind to a task.",
+      "Variable": "Metal"
+    },
+    {
+      "Name": "Metal",
+      "Group": "AffinityType",
+      "Description": "Metal magic forms durable materials with remarkable efficiency, producing strong tools, weapons, and structures with little waste. It also governs conductive forces, allowing the creation of electricity. Its control over structure extends into living bodies as well, granting the ability to influence the flow of blood."
+    },
+    {
+      "Name": "MetalF",
+      "Group": "AffinityTypeDesc",
+      "Description": "A Metal affinity grants the following:\nStarting EN bonus equal to 1.\nArmor bonus equal to your Character Rank x 2.\nPiercing Resistance bonus equal to your Potency."
+    },
+    {
+      "Name": "Water",
+      "Title": "Water Affinity",
+      "Group": "AffinityType",
+      "Description": "People born to Water are adaptable, perceptive, and introspective. They shift easily with circumstances and are comfortable navigating uncertainty. Beneath their calm surface often lies deep emotional strength and keen awareness of the world around them.",
+      "Variable": "Water"
+    },
+    {
+      "Name": "Water",
+      "Group": "AffinityType",
+      "Description": "Water magic is fluid and versatile. It can heal wounds, shape water into currents that push or pull, and freeze it into cutting ice. It also influences vibration and movement through liquid and air, allowing subtle control over sound and the flow of motion around it."
+    },
+    {
+      "Name": "WaterF",
+      "Group": "AffinityTypeDesc",
+      "Description": "A Water affinity grants the following:\nHP bonus equal to your 5 + Character Rank x 5.\nWillpower bonus equal to 5 + your Character Rank x 5.\nDash Speed bonus equal to 2.\nCold Resistance bonus equal to your Potency."
+    },
+    {
+      "Title": "Attributes"
+    },
+    {
+      "Name": "BOD",
+      "Title": "Body",
+      "Group": "InnateDefenseType",
+      "Variable": "BOD"
+    },
+    {
+      "Name": "PRC",
+      "Title": "Precision",
+      "Group": "InnateDefenseType",
+      "Variable": "PRC"
+    },
+    {
+      "Name": "QCK",
+      "Title": "Quickness",
+      "Group": "InnateDefenseType",
+      "Variable": "QCK"
+    },
+    {
+      "Name": "CNV",
+      "Title": "Conviction",
+      "Group": "InnateSenseType",
+      "Variable": "CNV"
+    },
+    {
+      "Name": "INT",
+      "Title": "Intuition ",
+      "Group": "InnateSenseType",
+      "Variable": "INT"
+    },
+    {
+      "Name": "RSN",
+      "Title": "Reason",
+      "Group": "InnateSenseType",
+      "Variable": "RSN"
+    },
+    {
+      "Title": "Skill Groups"
+    },
+    {
+      "Name": "ActiveSkills",
+      "Title": "Active Skills",
+      "Group": "Page",
+      "Description": "Skills used in direct action for combat, movement, and spellcasting."
+    },
+    {
+      "Name": "Athletics",
+      "Title": "Athletics",
+      "Group": "SkillGroup",
+      "Sub Group": "ActiveSkills",
+      "Description": "Physical combat and movement"
+    },
+    {
+      "Name": "Magic",
+      "Title": "Magic",
+      "Group": "SkillGroup",
+      "Sub Group": "ActiveSkills",
+      "Description": "Active manipulation of magical energy"
+    },
+    {
+      "Name": "SocialSkills",
+      "Title": "Social Skills",
+      "Group": "Page",
+      "Description": "Skills used to influence, pressure, or navigate other people."
+    },
+    {
+      "Name": "Persuade",
+      "Title": "Persuade",
+      "Group": "SkillGroup",
+      "Sub Group": "SocialSkills",
+      "Description": "Positive influence through charm, inspiration, and reasoned argument."
+    },
+    {
+      "Name": "Cunning",
+      "Title": "Cunning",
+      "Group": "SkillGroup",
+      "Sub Group": "SocialSkills",
+      "Description": "Pressure tactics to undermine confidence, misdirection, manipulation."
+    },
+    {
+      "Name": "WorldSkills",
+      "Title": "World Skills",
+      "Group": "Page",
+      "Description": "Skills used to interact with, understand, and shape the environment."
+    },
+    {
+      "Name": "Craft",
+      "Title": "Craft",
+      "Group": "SkillGroup",
+      "Sub Group": "WorldSkills",
+      "Description": "Making things"
+    },
+    {
+      "Name": "Device",
+      "Title": "Device",
+      "Group": "SkillGroup",
+      "Sub Group": "WorldSkills",
+      "Description": "Operating tools and systems — medical, mechanical, and musical."
+    },
+    {
+      "Name": "Perception",
+      "Title": "Perception",
+      "Group": "SkillGroup",
+      "Sub Group": "WorldSkills",
+      "Description": "Reading the world and people — assessing, sensing, and detecting."
+    },
+    {
+      "Title": "Stat Bonuses"
+    },
+    {
+      "Name": "LowDef",
+      "Title": "Small Bonus",
+      "Group": "StatBonus",
+      "Description": "Increase this defense by a small amount (1). ",
+      "Variable": "lowdef",
+      "Formula": 1
+    },
+    {
+      "Name": "MedDef",
+      "Title": "Average Bonus",
+      "Group": "StatBonus",
+      "Description": "Increase this defense by an average amount (2)",
+      "Variable": "meddef",
+      "Formula": 2
+    },
+    {
+      "Name": "GoodDef",
+      "Title": "Good Bonus",
+      "Group": "StatBonus",
+      "Description": "Increase this defense by a good amount (3)",
+      "Variable": "gooddef",
+      "Formula": 3
+    },
+    {
+      "Name": "GreatDef",
+      "Title": "Large Bonus",
+      "Group": "StatBonus",
+      "Description": "Increase this defense by a large amount (4)",
+      "Variable": "greatdef",
+      "Formula": 4
+    },
+    {
+      "Name": "ExcellentDef",
+      "Title": "Huge Bonus",
+      "Group": "StatBonus",
+      "Description": "Increase this defense by a huge amount (5)",
+      "Variable": "excellentdef",
+      "Formula": 5
+    },
+    {
+      "Title": "Tiers and Values"
+    },
+    {
+      "Name": "AttributeValueMediocre",
+      "Title": "Mediocre (+0)",
+      "Group": "AttributeValue",
+      "Variable": 0
+    },
+    {
+      "Name": "AttributeValueGreat",
+      "Title": "Great (+3)",
+      "Group": "AttributeValue",
+      "Variable": 3
+    },
+    {
+      "Name": "AttributeValueGood",
+      "Title": "Good (+2)",
+      "Group": "AttributeValue",
+      "Variable": 2
+    },
+    {
+      "Name": "AttributeValueAverage",
+      "Title": "Average (+1)",
+      "Group": "AttributeValue",
+      "Variable": 1
+    },
+    {
+      "Name": "AttributeValueBad",
+      "Title": "Bad (-1)",
+      "Group": "AttributeValue",
+      "Variable": -1
+    },
+    {
+      "Name": "LoreTier0",
+      "Title": "Choose Tier",
+      "Group": "LoreTier",
+      "Variable": 0
+    },
+    {
+      "Name": "LoreTier1",
+      "Title": "+1 Skilled",
+      "Group": "LoreTier",
+      "Variable": 1
+    },
+    {
+      "Name": "LoreTier2",
+      "Title": "+2 Professional",
+      "Group": "LoreTier",
+      "Variable": 2
+    },
+    {
+      "Name": "LoreTier3",
+      "Title": "+3 Expert",
+      "Group": "LoreTier",
+      "Variable": 3
+    },
+    {
+      "Name": "GeneralLoreTier0",
+      "Title": "-",
+      "Group": "GeneralLoreTier",
+      "Variable": 0
+    },
+    {
+      "Name": "GeneralLoreTier1",
+      "Title": "Tier 1",
+      "Group": "GeneralLoreTier",
+      "Variable": 1
+    },
+    {
+      "Title": "Request Types"
+    },
+    {
+      "Name": "Simple",
+      "Title": "Simple DC 20",
+      "Group": "RequestType",
+      "Description": "These are tasks a character could perform without a lot of effort or risk on their part. Examples include offering information, gaining access to a relatively insecure location, or being given an insignificant amount of coin or dust.",
+      "Formula": 10
+    },
+    {
+      "Name": "Inconvenient",
+      "Title": "Inconvenient DC 30",
+      "Group": "RequestType",
+      "Description": "Inconvenient Tasks - DC 30 (max Favor 15). These tasks pose some kind of non-physical hindrance to the character. These may minorly impact their social lives or cause them to anger an authority without seriously disrupting their lives. Persuading a character to offer information that may be difficult to trace back to the character or getting them to ask another for a favor are some examples of this task.",
+      "Formula": 15
+    },
+    {
+      "Name": "Disruptive",
+      "Title": "Disruptive DC 40",
+      "Group": "RequestType",
+      "Description": "Disruptive Tasks - DC 40 (max Favor 20). These are tasks that are risky to the character. These tasks can delve into possible physical harm such as guarding a location that isn't currently hostile. These requests can also involve the performance of crime or subterfuge, as long as the character believes the risks are not grave enough to lead to imprisonment or ostracization.",
+      "Formula": 20
+    },
+    {
+      "Name": "Serious",
+      "Title": "Serious DC 50",
+      "Group": "RequestType",
+      "Description": "Serious Tasks - DC 50 (max Favor 25). These tasks can cause serious harm to a character. These can be physical in nature such as a task to actively engage in battle. They can also be societal such as performing a crime that could face imprisonment. These tasks should not appear to be out of the skillset of the character but should obviously provide serious risk to their person.",
+      "Formula": 25
+    },
+    {
+      "Name": "Life-Changing",
+      "Title": "Life-Changing DC 60",
+      "Group": "RequestType",
+      "Description": "Life-Changing Tasks - DC 60 (max Favor 30). These tasks are daunting and require great will to be convinced of performing. These tasks can motivate a character to risk death or a complete change in their place in society. ",
+      "Formula": 30
+    },
+    {
+      "Title": "Region Types"
+    },
+    {
+      "Name": "Walthair",
+      "Title": "Walthair",
+      "Group": "RegionType",
+      "Description": "Situated on the eastern coast of the main continent, Walthair is a region of hilly grassland, lush forests, and mountains. The most notable settlement is the Citystate of Minerva which takes up much of Walthair's coastline.",
+      "Variable": "Walthair"
+    },
+    {
+      "Name": "EastSea",
+      "Title": "East Sea",
+      "Group": "RegionType",
+      "Variable": "EastSea"
+    },
+    {
+      "Name": "Khem",
+      "Title": "Khem",
+      "Group": "RegionType",
+      "Variable": "Khem"
+    },
+    {
+      "Name": "Aridsha",
+      "Title": "Aridsha",
+      "Group": "RegionType",
+      "Variable": "Aridsha"
+    },
+    {
+      "Name": "Ceres",
+      "Title": "Ceres",
+      "Group": "RegionType",
+      "Variable": "Ceres"
+    },
+    {
+      "Name": "Colswei",
+      "Title": "Colswei",
+      "Group": "RegionType",
+      "Variable": "Colswei"
+    },
+    {
+      "Name": "Dowfeng",
+      "Title": "Dowfeng",
+      "Group": "RegionType",
+      "Variable": "Dowfeng"
+    },
+    {
+      "Name": "Wayling",
+      "Title": "Wayling",
+      "Group": "RegionType",
+      "Variable": "Wayling"
+    },
+    {
+      "Name": "Novus",
+      "Title": "Novus",
+      "Group": "RegionType",
+      "Variable": "Novus"
+    },
+    {
+      "Title": "Races"
+    },
+    {
+      "Name": "Coastborne",
+      "Title": "Coastborne",
+      "Group": "RaceType",
+      "Sub Group": "Human",
+      "Variable": "Coastborne"
+    },
+    {
+      "Name": "Suntouched",
+      "Title": "Suntouched",
+      "Group": "RaceType",
+      "Sub Group": "Human",
+      "Variable": "Suntouched"
+    },
+    {
+      "Name": "Sandfolk",
+      "Title": "Sandfolk",
+      "Group": "RaceType",
+      "Sub Group": "Human",
+      "Variable": "Sandfolk"
+    },
+    {
+      "Name": "Plains-kin",
+      "Title": "Plains-kin",
+      "Group": "RaceType",
+      "Sub Group": "Human",
+      "Variable": "Plains-kin"
+    },
+    {
+      "Name": "Frostcloaked",
+      "Title": "Frostcloaked",
+      "Group": "RaceType",
+      "Sub Group": "Human",
+      "Variable": "Frostcloaked"
+    },
+    {
+      "Name": "Earthblood",
+      "Title": "Earthblood",
+      "Group": "RaceType",
+      "Sub Group": "Human",
+      "Variable": "Earthblood"
+    },
+    {
+      "Name": "Other",
+      "Title": "Other",
+      "Group": "RaceType",
+      "Sub Group": "Human",
+      "Variable": "Other"
+    },
+    {
+      "Title": "Genders"
+    },
+    {
+      "Name": "Male",
+      "Title": "Male",
+      "Group": "GenderType",
+      "Variable": "Male"
+    },
+    {
+      "Name": "Female",
+      "Title": "Female",
+      "Group": "GenderType",
+      "Variable": "Female"
+    },
+    {
+      "Name": "NonBinary",
+      "Title": "Non Binary",
+      "Group": "GenderType",
+      "Variable": "Non Binary"
+    },
+    {
+      "Title": "NotebookTypes"
+    },
+    {
+      "Name": "Notebook",
+      "Title": "Notebook",
+      "Group": "NotebookType",
+      "Variable": 0
+    },
+    {
+      "Name": "Category",
+      "Title": "Category",
+      "Group": "NotebookType",
+      "Variable": 1
+    },
+    {
+      "Title": "Post Types"
+    },
+    {
+      "Name": "post-Notes",
+      "Title": "Notes",
+      "Group": "PostType",
+      "Variable": 0
+    },
+    {
+      "Name": "post-Info",
+      "Title": "Info",
+      "Group": "PostType",
+      "Variable": "infoBox"
+    },
+    {
+      "Name": "post-Location",
+      "Title": "Location",
+      "Group": "PostType",
+      "Variable": "locationBox"
+    },
+    {
+      "Name": "post-System",
+      "Title": "System",
+      "Group": "PostType",
+      "Variable": "systemInfoBox"
+    },
+    {
+      "Name": "post-Chapter",
+      "Title": "Chapter",
+      "Group": "PostType",
+      "Variable": "chapter"
+    },
+    {
+      "Name": "post-History",
+      "Title": "History",
+      "Group": "PostType",
+      "Variable": "historyBox"
+    },
+    {
+      "Name": "post-Speak",
+      "Title": "Speak",
+      "Group": "PostType",
+      "Variable": "ctmsg"
+    },
+    {
+      "Name": "post-Whisper",
+      "Title": "Whisper",
+      "Group": "PostType",
+      "Variable": "ctwsp"
+    },
+    {
+      "Name": "post-Yell",
+      "Title": "Yell",
+      "Group": "PostType",
+      "Variable": "ctyell"
+    },
+    {
+      "Name": "post-Comms",
+      "Title": "Comms",
+      "Group": "PostType",
+      "Variable": "ctcomms"
+    },
+    {
+      "Name": "post-Think",
+      "Title": "Think",
+      "Group": "PostType",
+      "Variable": "ctthk"
+    },
+    {
+      "Name": "post-Describe",
+      "Title": "Describe",
+      "Group": "PostType",
+      "Variable": "ctdesc"
+    },
+    {
+      "Title": "Chat Types"
+    },
+    {
+      "Name": "Speak",
+      "Title": "Speak",
+      "Group": "ChatType",
+      "Variable": "ctmsg"
+    },
+    {
+      "Name": "Whisper",
+      "Title": "Whisper",
+      "Group": "ChatType",
+      "Variable": "ctwsp"
+    },
+    {
+      "Name": "Yell",
+      "Title": "Yell",
+      "Group": "ChatType",
+      "Variable": "ctyell"
+    },
+    {
+      "Name": "Comms",
+      "Title": "Comms",
+      "Group": "ChatType",
+      "Variable": "ctcomms"
+    },
+    {
+      "Name": "Think",
+      "Title": "Think",
+      "Group": "ChatType",
+      "Variable": "ctthk"
+    },
+    {
+      "Name": "Describe",
+      "Title": "Describe",
+      "Group": "ChatType",
+      "Variable": "ctdesc"
+    },
+    {
+      "Title": "EmotePost Types"
+    },
+    {
+      "Name": "PostToChat",
+      "Title": "Post To Chat",
+      "Group": "EmotePostType",
+      "Variable": 0
+    },
+    {
+      "Name": "PostToNotebook",
+      "Title": "Post To Notebook",
+      "Group": "EmotePostType",
+      "Variable": 1
+    },
+    {
+      "Title": "TimeType"
+    },
+    {
+      "Name": "Dawn",
+      "Title": "Dawn",
+      "Group": "TimeType",
+      "Variable": "Dawn"
+    },
+    {
+      "Name": "Morning",
+      "Title": "Morning",
+      "Group": "TimeType",
+      "Variable": "Morning"
+    },
+    {
+      "Name": "Midday",
+      "Title": "Midday",
+      "Group": "TimeType",
+      "Variable": "Midday"
+    },
+    {
+      "Name": "Evening",
+      "Title": "Evening",
+      "Group": "TimeType",
+      "Variable": "Evening"
+    },
+    {
+      "Name": "Night",
+      "Title": "Night",
+      "Group": "TimeType",
+      "Variable": "Night"
+    },
+    {
+      "Name": "Deepnight",
+      "Title": "Deepnight",
+      "Group": "TimeType",
+      "Variable": "Deepnight"
+    },
+    {
+      "Title": "Boons"
+    },
+    {
+      "Name": "Rest",
+      "Title": "Rest",
+      "Group": "Boon",
+      "Description": "A boon representing restfulness. This boon is usually gained after finishing a night's rest with at least 6 hours of sleep. This boon can only be gained once every 24 hours. This boon is lost after 24 hours without sleep.",
+      "Variable": "rest"
+    },
+    {
+      "Name": "Savor",
+      "Title": "Food",
+      "Group": "Boon",
+      "Description": "A boon for being well fed. This boon is usually gained not just by eating but rather after enjoying a satisfying, well-cooked meal. See the rules of cooking for more information. This boon can only be gained once every 6 hours. This boon is lost after 24 hours of not eating.",
+      "Variable": "savor"
+    },
+    {
+      "Title": "Influence and Severity"
+    },
+    {
+      "Name": "InfluenceTrait",
+      "Title": "Trait",
+      "Group": "InfluenceType",
+      "Variable": "trait"
+    },
+    {
+      "Name": "InfluenceIdeal",
+      "Title": "Ideal",
+      "Group": "InfluenceType",
+      "Variable": "ideal"
+    },
+    {
+      "Name": "InfluenceBond",
+      "Title": "Bond",
+      "Group": "InfluenceType",
+      "Variable": "bond"
+    },
+    {
+      "Name": "InfluenceGoal",
+      "Title": "Goal",
+      "Group": "InfluenceType",
+      "Variable": "goal"
+    },
+    {
+      "Name": "LowSeverity",
+      "Title": "+1 Low",
+      "Group": "SeverityRank",
+      "Description": "A low severity influence is usually notable in the short term and not important to who that character is. These influences can be long term goals but are also often fleeting desires from the moment they are formed. ",
+      "Variable": "low"
+    },
+    {
+      "Name": "ModerateSeverity",
+      "Title": "+2 Moderate",
+      "Group": "SeverityRank",
+      "Description": "A moderate severity influence are typically formed long term and have a hold on the character's convictions and desires. These influences can sway decisions even when tangentially related to a situation. Moderate influences often dicate how the character lives their daily lives. These influences can usually be leveraged to persuade a character to work outside of their self interest and stick their neck out for a greater cause.",
+      "Variable": "moderate"
+    },
+    {
+      "Name": "HighSeverity",
+      "Title": "+3 High",
+      "Group": "SeverityRank",
+      "Description": "High severity influences are the most important beliefs, relationships, and goals of a character. These define who they are as a person, often guiding their behavior in all aspects of their lives. They can persuade a character to take great action that may even alter their own lives.",
+      "Variable": "high"
+    },
+    {
+      "Title": "Damage Types"
+    },
+    {
+      "Name": "Burn",
+      "Title": "Burn",
+      "Group": "DamageType"
+    },
+    {
+      "Name": "Cold",
+      "Title": "Cold",
+      "Group": "DamageType"
+    },
+    {
+      "Name": "Energy",
+      "Title": "Energy",
+      "Group": "DamageType"
+    },
+    {
+      "Name": "Force",
+      "Title": "Force",
+      "Group": "DamageType"
+    },
+    {
+      "Name": "Piercing",
+      "Title": "Piercing",
+      "Group": "DamageType"
+    },
+    {
+      "Name": "Psyche",
+      "Title": "Will",
+      "Group": "DamageType"
+    },
+    {
+      "Name": "Tension",
+      "Title": "Tension",
+      "Group": "DamageType"
+    },
+    {
+      "Name": "Weapon",
+      "Title": "Weapon",
+      "Group": "DamageType"
+    },
+    {
+      "Title": "Terrain FX"
+    },
+    {
+      "Name": "Darkness",
+      "Title": "Darkness",
+      "Group": "TerrainFxType",
+      "Description": "This area is covered in shadow that is difficult to see through. Everything within is considered to be in soft cover and dim light.",
+      "Variable": "darkness",
+      "Formula": 6
+    },
+    {
+      "Name": "Fog",
+      "Title": "Fog",
+      "Group": "TerrainFxType",
+      "Description": "This area is covered in fine particles that are difficult to see through. Everything within is considered to be in soft cover.",
+      "Variable": "fog",
+      "Formula": 6
+    },
+    {
+      "Name": "Harsh",
+      "Title": "Harsh",
+      "Group": "TerrainFxType",
+      "Description": "When entering a space that is harsh, you spend an additional space of movement.",
+      "Variable": "harsh",
+      "Formula": 4
+    },
+    {
+      "Name": "Heavy",
+      "Title": "Heavy",
+      "Group": "TerrainFxType",
+      "Description": "When entering a space that is heavy, you spend an additional space of movement.",
+      "Variable": "heavy",
+      "Formula": 4
+    },
+    {
+      "Name": "Liftstream",
+      "Title": "Liftstream",
+      "Group": "TerrainFxType",
+      "Description": "Characters who make a vertical jump increase their jump height by up to 3 spaces. ",
+      "Variable": "liftstream",
+      "Formula": 5
+    },
+    {
+      "Name": "Liftstream",
+      "Group": "TerrainFxType",
+      "Description": "Characters that end a fall within the area treat falls as 4 spaces shorter."
+    },
+    {
+      "Name": "Light",
+      "Title": "Light",
+      "Group": "TerrainFxType",
+      "Description": "This area is bathed in light. This eliminates darkness in the area.",
+      "Variable": "light",
+      "Formula": 3
+    },
+    {
+      "Name": "Slippery",
+      "Title": "Slippery",
+      "Group": "TerrainFxType",
+      "Description": "Once per round, when you move over a space that is slippery, make a DC10 Agility check. On failure, your movement ends and you gain the Prone condition.",
+      "Variable": "slippery",
+      "Formula": 8
+    },
+    {
+      "Name": "Sodden",
+      "Title": "Sodden",
+      "Group": "TerrainFxType",
+      "Description": "Once per round, when you enter a space that is sodden you lose all remaining spaces of movement as the ground causes you to cling to it. ",
+      "Variable": "sodden",
+      "Formula": 7
+    },
+    {
+      "Title": "Perk Groups"
+    },
+    {
+      "Name": "Origin Perks",
+      "Title": "Origin Perks",
+      "Group": "PerkGroup",
+      "Variable": "originperk"
+    },
+    {
+      "Name": "Stat Boost Perks",
+      "Title": "Stat Boost Perks",
+      "Group": "PerkGroup",
+      "Variable": "statboostperk"
+    },
+    {
+      "Title": "Job Groups"
+    },
+    {
+      "Name": "Simple",
+      "Title": "Low Complexity Jobs",
+      "Group": "JobClass",
+      "Description": "These Jobs have simple mechanics and will perform their roles well. During conflicts they are often focused on their own turn and managing their own actions.",
+      "Variable": "jobdifficulty1"
+    },
+    {
+      "Name": "Intermediate",
+      "Title": "Intermediate Complexity Jobs",
+      "Group": "JobClass",
+      "Description": "These Jobs often have techniques that require tracking during a conflict. To play these jobs optimally you often will need to look for opportunities to capitalize on your actions.",
+      "Variable": "jobdifficulty2"
+    },
+    {
+      "Name": "Advanced",
+      "Title": "Advanced Complexity Jobs",
+      "Group": "JobClass",
+      "Description": "These Jobs are intended for players that enjoy utilizing a lot of information at once. They often employ mechanics that need to be continuously maintained and to track specific triggers to play at their full potential.",
+      "Variable": "jobdifficulty3"
+    },
+    {
+      "Name": "Spirit",
+      "Title": "Spirit Only Jobs",
+      "Group": "JobClass"
+    },
+    {
+      "Name": "Common",
+      "Title": "Commoner Jobs",
+      "Group": "JobClass",
+      "Description": "These jobs are intended for simpler characters like minions and common characters."
+    },
+    {
+      "Name": "Vanguard",
+      "Title": "Vanguard",
+      "Group": "JobGroup",
+      "Description": "Fontline attackers with strong defenses and sustain options to ensure they stay in the fight."
+    },
+    {
+      "Name": "Athlete",
+      "Title": "Athlete",
+      "Group": "JobGroup",
+      "Description": "Highly mobile, these characters have a lot of freedom to maneuver their team in battle."
+    },
+    {
+      "Name": "Operator",
+      "Title": "Operator",
+      "Group": "JobGroup",
+      "Description": "An area control specialist that limits the options of foes and excel in battlefield control."
+    },
+    {
+      "Name": "Strategist",
+      "Title": "Strategist",
+      "Group": "JobGroup",
+      "Description": "Support specialists that grant buffs and additional actions to their team."
+    },
+    {
+      "Name": "Healer",
+      "Title": "Healer",
+      "Group": "JobGroup",
+      "Description": "Damage reduction specialists that can remove debilitating status effects."
+    },
+    {
+      "Name": "Advocate",
+      "Title": "Advocate",
+      "Group": "JobGroup",
+      "Description": "Experts at negotiations and specialists in social combat."
+    },
+    {
+      "Title": "Styles Groups"
+    },
+    {
+      "Name": "Forme",
+      "Title": "Forme Techniques",
+      "Group": "StyleCategory"
+    },
+    {
+      "Name": "Gear",
+      "Title": "Gear Techniques",
+      "Group": "StyleCategory"
+    },
+    {
+      "Name": "Basic",
+      "Title": "Basic Techniques",
+      "Group": "StyleCategory"
+    },
+    {
+      "Name": "Combat",
+      "Title": "Combat Techniques",
+      "Group": "StyleCategory"
+    },
+    {
+      "Name": "Social",
+      "Title": "Social Techniques",
+      "Group": "StyleCategory"
+    },
+    {
+      "Name": "Deprecated",
+      "Title": "Deprecated Sections",
+      "Group": "StyleCategory"
+    },
+    {
+      "Name": "BasicAction",
+      "Title": "Basic Actions",
+      "Group": "BasicStyleGroup",
+      "Sub Group": "StyleCategory_Basic"
+    },
+    {
+      "Name": "BasicDetection",
+      "Title": "Detection and Hiding",
+      "Group": "BasicStyleGroup",
+      "Sub Group": "StyleCategory_Basic"
+    },
+    {
+      "Name": "BasicSpirit",
+      "Title": "Spirit Actions",
+      "Group": "BasicStyleGroup",
+      "Sub Group": "StyleCategory_Basic"
+    },
+    {
+      "Name": "BasicAttack",
+      "Title": "Basic Attacks",
+      "Group": "BasicStyleGroup",
+      "Sub Group": "StyleCategory_Combat"
+    },
+    {
+      "Name": "BasicMovement",
+      "Title": "Basic Movement",
+      "Group": "BasicStyleGroup",
+      "Sub Group": "StyleCategory_Combat"
+    },
+    {
+      "Name": "BasicRecovery",
+      "Title": "Basic Recovery",
+      "Group": "BasicStyleGroup",
+      "Sub Group": "StyleCategory_Combat"
+    },
+    {
+      "Name": "BasicAgitation",
+      "Title": "Agitation",
+      "Group": "BasicStyleGroup",
+      "Sub Group": "StyleCategory_Social"
+    },
+    {
+      "Name": "BasicInfluence",
+      "Title": "Favor and Influence",
+      "Group": "BasicStyleGroup",
+      "Sub Group": "StyleCategory_Social"
+    },
+    {
+      "Name": "BasicRequest",
+      "Title": "Requests",
+      "Group": "BasicStyleGroup",
+      "Sub Group": "StyleCategory_Social"
+    },
+    {
+      "Name": "Combat Arts",
+      "Title": "Combat Arts",
+      "Group": "StyleGroup"
+    },
+    {
+      "Name": "Control Arts",
+      "Title": "Control Arts",
+      "Group": "StyleGroup"
+    },
+    {
+      "Name": "Social Arts",
+      "Title": "Social Arts",
+      "Group": "StyleGroup"
+    },
+    {
+      "Title": "Style Sub Groups"
+    },
+    {
+      "Name": "Fast Melee Attacks",
+      "Title": "Fast Melee Attacks",
+      "Group": "StyleSubGroup",
+      "Sub Group": "Combat Arts",
+      "Description": "These styles contain exceptionally accurate close-range attacks that foes must avoid without a chance to defend themselves."
+    },
+    {
+      "Name": "Forceful Melee Attacks",
+      "Title": "Forceful Melee Attacks",
+      "Group": "StyleSubGroup",
+      "Sub Group": "Combat Arts",
+      "Description": "These styles contain slower but more powerful close-range attacks that foes can attempt to block should they fail to dodge."
+    },
+    {
+      "Name": "Resonant Melee Attacks",
+      "Title": "Resonant Melee Attacks",
+      "Group": "StyleSubGroup",
+      "Sub Group": "Combat Arts",
+      "Description": "These styles contain fast magical close-range attacks that foes can try to disrupt through ether manipulation before it reaches them."
+    },
+    {
+      "Name": "Fast Ranged Attacks",
+      "Title": "Fast Ranged Attacks",
+      "Group": "StyleSubGroup",
+      "Sub Group": "Combat Arts",
+      "Description": "These styles contain exceptionally accurate ranged attacks that foes must avoid without a chance to defend themselves."
+    },
+    {
+      "Name": "Forceful Ranged Attacks",
+      "Title": "Forceful Ranged Attacks",
+      "Group": "StyleSubGroup",
+      "Sub Group": "Combat Arts",
+      "Description": "These styles contain slower but more powerful ranged attacks that foes can attempt to block should they fail to dodge."
+    },
+    {
+      "Name": "Resonant Ranged Attacks",
+      "Title": "Resonant Ranged Attacks",
+      "Group": "StyleSubGroup",
+      "Sub Group": "Combat Arts",
+      "Description": "These styles contain fast magical ranged attacks that foes can try to disrupt through ether manipulation before it reaches them."
+    },
+    {
+      "Name": "Area Control",
+      "Title": "Area Control",
+      "Group": "StyleSubGroup",
+      "Sub Group": "Control Arts",
+      "Description": "Styles that control an area by creating walls or clouds to restrict movement or discourage moving through them."
+    },
+    {
+      "Name": "Terrain Molding",
+      "Title": "Terrain Molding",
+      "Group": "StyleSubGroup",
+      "Sub Group": "Control Arts",
+      "Description": "Styles that modify existing terrain to help or hinder a battlefield"
+    },
+    {
+      "Name": "Energy Control",
+      "Title": "Energy Control",
+      "Group": "StyleSubGroup",
+      "Sub Group": "Control Arts",
+      "Description": "Styles that manipulate energy to create illusions or disperse energy."
+    },
+    {
+      "Name": "Material Control",
+      "Title": "Material Control",
+      "Group": "StyleSubGroup",
+      "Sub Group": "Control Arts",
+      "Description": "Styles that can cause matter to change their shape or be pulled to the caster."
+    },
+    {
+      "Name": "Enhanced Transmutation",
+      "Title": "Enhanced Transmutation",
+      "Group": "StyleSubGroup",
+      "Sub Group": "Control Arts",
+      "Description": "Styles that enhance the capabilities of transmutation magic so that more complicated matter can be manipulated."
+    },
+    {
+      "Name": "Damage Mitigation",
+      "Title": "Damage Mitigation",
+      "Group": "StyleSubGroup",
+      "Sub Group": "Support Arts",
+      "Description": "Styles that heal or reduce damage taken."
+    },
+    {
+      "Name": "Positioning",
+      "Title": "Positioning",
+      "Group": "StyleSubGroup",
+      "Sub Group": "Support Arts",
+      "Description": "Styles that help with repositioning, increase movement options, or just prevent movement restrictions."
+    },
+    {
+      "Name": "Enhancement",
+      "Title": "Enhancement",
+      "Group": "StyleSubGroup",
+      "Sub Group": "Support Arts",
+      "Description": "Styles that add enhancements to the caster that don't fall into any of the above categories."
+    },
+    {
+      "Name": "Mythical",
+      "Title": "Mythical",
+      "Group": "StyleSubGroup",
+      "Sub Group": "Support Arts",
+      "Description": "Mythical styles are mythical in lore and are intended for those with special and rare talents. These require GM approval to take. These styles provide a variety of effects from hindering to support."
+    },
+    {
+      "Name": "Magical Assistance",
+      "Title": "Magical Assistance",
+      "Group": "StyleSubGroup",
+      "Sub Group": "Social Arts",
+      "Description": "Styles that help in socializing by enhancing communication options."
+    },
+    {
+      "Name": "Charming Influence",
+      "Title": "Charming Influence",
+      "Group": "StyleSubGroup",
+      "Sub Group": "Social Arts",
+      "Description": "You appeal, targetting their ego with these socializing styles in order to gain their favor."
+    },
+    {
+      "Name": "Compelling Influence",
+      "Title": "Compelling Influence",
+      "Group": "StyleSubGroup",
+      "Sub Group": "Social Arts",
+      "Description": "You appeal to their convictions and resolve with these socializing styles in order to gain their favor."
+    },
+    {
+      "Name": "Subtle Influence",
+      "Title": "Subtle Influence",
+      "Group": "StyleSubGroup",
+      "Sub Group": "Social Arts",
+      "Description": "You appeal to their insight with these socializing styles in order to gain their favor and gain influence."
+    },
+    {
+      "Title": "Gear Types"
+    },
+    {
+      "Name": "HeadGear",
+      "Title": "Head Gear",
+      "Group": "GearGroup",
+      "Variable": "headgear"
+    },
+    {
+      "Name": "FaceGear",
+      "Title": "Face Gear",
+      "Group": "GearGroup",
+      "Variable": "facegear"
+    },
+    {
+      "Name": "ChestGear",
+      "Title": "Chest Gear",
+      "Group": "GearGroup",
+      "Variable": "chestgear"
+    },
+    {
+      "Name": "ArmGear",
+      "Title": "Arm Gear",
+      "Group": "GearGroup",
+      "Variable": "armgear"
+    },
+    {
+      "Name": "LegGear",
+      "Title": "Leg Gear",
+      "Group": "GearGroup",
+      "Variable": "leggear"
+    },
+    {
+      "Name": "FootGear",
+      "Title": "Foot Gear",
+      "Group": "GearGroup",
+      "Variable": "footgear"
+    },
+    {
+      "Title": "Personalities"
+    },
+    {
+      "Name": "Cultivator",
+      "Title": "Cultivator",
+      "Group": "PersonalityType",
+      "Sub Group": "Wood",
+      "Description": "Nurtures potential in others; deeply invested in long-term growth over quick results.",
+      "Variable": "Cultivator"
+    },
+    {
+      "Name": "Pioneer",
+      "Title": "Pioneer",
+      "Group": "PersonalityType",
+      "Sub Group": "Wood",
+      "Description": "Driven to break new ground; thrives when charting paths no one has taken before.",
+      "Variable": "Pioneer"
+    },
+    {
+      "Name": "Visionary",
+      "Title": "Visionary",
+      "Group": "PersonalityType",
+      "Sub Group": "Wood",
+      "Description": "Sees what could exist before it does; plants ideas that others will later inherit.",
+      "Variable": "Visionary"
+    },
+    {
+      "Name": "Idealist",
+      "Title": "Idealist",
+      "Group": "PersonalityType",
+      "Sub Group": "Wood",
+      "Description": "Holds firmly to the belief that better is possible; optimistic and forward-looking.",
+      "Variable": "Idealist"
+    },
+    {
+      "Name": "Zealot",
+      "Title": "Zealot",
+      "Group": "PersonalityType",
+      "Sub Group": "Fire",
+      "Description": "Burns with conviction; willing to sacrifice anything for what they believe in.",
+      "Variable": "Zealot"
+    },
+    {
+      "Name": "Charmer",
+      "Title": "Charmer",
+      "Group": "PersonalityType",
+      "Sub Group": "Fire",
+      "Description": "Radiates warmth and presence; draws others in through natural charisma.",
+      "Variable": "Charmer"
+    },
+    {
+      "Name": "Catalyst",
+      "Title": "Catalyst",
+      "Group": "PersonalityType",
+      "Sub Group": "Fire",
+      "Description": "Restless until things are in motion; sparks action and change in those around them.",
+      "Variable": "Catalyst"
+    },
+    {
+      "Name": "Leader",
+      "Title": "Leader",
+      "Group": "PersonalityType",
+      "Sub Group": "Fire",
+      "Description": "Commands through inspiration; rallies others with vision and contagious confidence.",
+      "Variable": "Leader"
+    },
+    {
+      "Name": "Bastion",
+      "Title": "Bastion",
+      "Group": "PersonalityType",
+      "Sub Group": "Earth",
+      "Description": "Steadfast and protective; consistently places others' safety above their own.",
+      "Variable": "Bastion"
+    },
+    {
+      "Name": "Realist",
+      "Title": "Realist",
+      "Group": "PersonalityType",
+      "Sub Group": "Earth",
+      "Description": "Grounded in what is rather than what could be; keeps ambition anchored to reach.",
+      "Variable": "Realist"
+    },
+    {
+      "Name": "Traditionalist",
+      "Title": "Traditionalist",
+      "Group": "PersonalityType",
+      "Sub Group": "Earth",
+      "Description": "Values established ways; consistent, reliable, and slow to abandon the proven.",
+      "Variable": "Traditionalist"
+    },
+    {
+      "Name": "Provider",
+      "Title": "Provider",
+      "Group": "PersonalityType",
+      "Sub Group": "Earth",
+      "Description": "Ensures those around them have what they need; finds meaning in shared security.",
+      "Variable": "Provider"
+    },
+    {
+      "Name": "Stoic",
+      "Title": "Stoic",
+      "Group": "PersonalityType",
+      "Sub Group": "Metal",
+      "Description": "Unmoved by chaos; finds clarity and control where others find only noise.",
+      "Variable": "Stoic"
+    },
+    {
+      "Name": "Purist",
+      "Title": "Purist",
+      "Group": "PersonalityType",
+      "Sub Group": "Metal",
+      "Description": "Holds everything to an exacting standard; integrity is non-negotiable at any cost.",
+      "Variable": "Purist"
+    },
+    {
+      "Name": "Arbiter",
+      "Title": "Arbiter",
+      "Group": "PersonalityType",
+      "Sub Group": "Metal",
+      "Description": "Judges with impartial precision; cuts through emotion to reach the truth.",
+      "Variable": "Arbiter"
+    },
+    {
+      "Name": "Blade",
+      "Title": "Blade",
+      "Group": "PersonalityType",
+      "Sub Group": "Metal",
+      "Description": "Cuts through hesitation with decisive action; takes the first step so others need not.",
+      "Variable": "Blade"
+    },
+    {
+      "Name": "Sage",
+      "Title": "Sage",
+      "Group": "PersonalityType",
+      "Sub Group": "Water",
+      "Description": "Deep and unhurried; draws on vast inner knowledge to know when to act and when to wait.",
+      "Variable": "Sage"
+    },
+    {
+      "Name": "Mystic",
+      "Title": "Mystic",
+      "Group": "PersonalityType",
+      "Sub Group": "Water",
+      "Description": "Drawn to the unseen and unknown; operates on intuition others find difficult to follow.",
+      "Variable": "Mystic"
+    },
+    {
+      "Name": "Schemer",
+      "Title": "Schemer",
+      "Group": "PersonalityType",
+      "Sub Group": "Water",
+      "Description": "Patient and deliberate; their depths hide far more than they reveal to the world.",
+      "Variable": "Schemer"
+    },
+    {
+      "Name": "Adapter",
+      "Title": "Adapter",
+      "Group": "PersonalityType",
+      "Sub Group": "Water",
+      "Description": "Flows to fit any situation without losing their core; thrives where others are lost.",
+      "Variable": "Adapter"
+    },
+    {
+      "Title": "Motivations"
+    },
+    {
+      "Name": "Change",
+      "Title": "Change",
+      "Group": "MotivationType",
+      "Sub Group": "Wood",
+      "Description": "Driven to transform; refuses to accept the world as fixed.",
+      "Variable": "Change"
+    },
+    {
+      "Name": "Discovery",
+      "Title": "Discovery",
+      "Group": "MotivationType",
+      "Sub Group": "Wood",
+      "Description": "Compelled to find what's new; thrives where no path yet exists.",
+      "Variable": "Discovery"
+    },
+    {
+      "Name": "Growth",
+      "Title": "Growth",
+      "Group": "MotivationType",
+      "Sub Group": "Wood",
+      "Description": "Compelled to nurture potential — in themselves, others, or the world around them.",
+      "Variable": "Growth"
+    },
+    {
+      "Name": "Legacy",
+      "Title": "Legacy",
+      "Group": "MotivationType",
+      "Sub Group": "Wood",
+      "Description": "Works to plant something that will outlast them and take root long after they're gone.",
+      "Variable": "Legacy"
+    },
+    {
+      "Name": "Devotion",
+      "Title": "Devotion",
+      "Group": "MotivationType",
+      "Sub Group": "Fire",
+      "Description": "Commits completely to a cause or person; holds nothing back.",
+      "Variable": "Devotion"
+    },
+    {
+      "Name": "Glory",
+      "Title": "Glory",
+      "Group": "MotivationType",
+      "Sub Group": "Fire",
+      "Description": "Needs to be part of something great; achievement without recognition is hollow.",
+      "Variable": "Glory"
+    },
+    {
+      "Name": "Momentum",
+      "Title": "Momentum",
+      "Group": "MotivationType",
+      "Sub Group": "Fire",
+      "Description": "Cannot stand still; finds purpose in keeping things moving and igniting what's next.",
+      "Variable": "Momentum"
+    },
+    {
+      "Name": "Warmth",
+      "Title": "Warmth",
+      "Group": "MotivationType",
+      "Sub Group": "Fire",
+      "Description": "Driven to connect; finds purpose in being the force that draws others together.",
+      "Variable": "Warmth"
+    },
+    {
+      "Name": "Preservation",
+      "Title": "Preservation",
+      "Group": "MotivationType",
+      "Sub Group": "Earth",
+      "Description": "Driven to preserve what works; holds the line so earned ground isn't lost.",
+      "Variable": "Preservation"
+    },
+    {
+      "Name": "Protection",
+      "Title": "Protection",
+      "Group": "MotivationType",
+      "Sub Group": "Earth",
+      "Description": "Places others' safety before their own; purpose is bound to those in their care.",
+      "Variable": "Protection"
+    },
+    {
+      "Name": "Stability",
+      "Title": "Stability",
+      "Group": "MotivationType",
+      "Sub Group": "Earth",
+      "Description": "Seeks solid ground; works to build and maintain what others can rely on.",
+      "Variable": "Stability"
+    },
+    {
+      "Name": "Sustenance",
+      "Title": "Sustenance",
+      "Group": "MotivationType",
+      "Sub Group": "Earth",
+      "Description": "Ensures those around them have what they need; finds meaning in others' security.",
+      "Variable": "Sustenance"
+    },
+    {
+      "Name": "Excellence",
+      "Title": "Excellence",
+      "Group": "MotivationType",
+      "Sub Group": "Metal",
+      "Description": "Holds everything to an exacting standard; anything less than the best is not enough.",
+      "Variable": "Excellence"
+    },
+    {
+      "Name": "Mastery",
+      "Title": "Mastery",
+      "Group": "MotivationType",
+      "Sub Group": "Metal",
+      "Description": "Pursues complete command of their craft; being anything less than capable is unacceptable.",
+      "Variable": "Mastery"
+    },
+    {
+      "Name": "Order",
+      "Title": "Order",
+      "Group": "MotivationType",
+      "Sub Group": "Metal",
+      "Description": "Driven to impose structure; cannot function where rules and boundaries are absent.",
+      "Variable": "Order"
+    },
+    {
+      "Name": "Truth",
+      "Title": "Truth",
+      "Group": "MotivationType",
+      "Sub Group": "Metal",
+      "Description": "Will not rest until they know what's real; deception and illusion are personal offenses.",
+      "Variable": "Truth"
+    },
+    {
+      "Name": "Absolution",
+      "Title": "Absolution",
+      "Group": "MotivationType",
+      "Sub Group": "Water",
+      "Description": "Seeks to be cleansed of what they carry; pursues forgiveness from the world or themselves.",
+      "Variable": "Absolution"
+    },
+    {
+      "Name": "Enlightenment",
+      "Title": "Enlightenment",
+      "Group": "MotivationType",
+      "Sub Group": "Water",
+      "Description": "Seeks a state of understanding that transcends ordinary perception; never satisfied with the surface.",
+      "Variable": "Enlightenment"
+    },
+    {
+      "Name": "Knowledge",
+      "Title": "Knowledge",
+      "Group": "MotivationType",
+      "Sub Group": "Water",
+      "Description": "Draws meaning from understanding; there is always more to learn and uncover.",
+      "Variable": "Knowledge"
+    },
+    {
+      "Name": "Mystery",
+      "Title": "Mystery",
+      "Group": "MotivationType",
+      "Sub Group": "Water",
+      "Description": "Pulled toward what's hidden, unexplained, and beyond ordinary sight.",
+      "Variable": "Mystery"
+    },
+    {
+      "Title": "Technique Filters"
+    },
+    {
+      "Name": "TechCategory",
+      "Title": "Category",
+      "Group": "TechFilterType",
+      "Sub Group": "BaseGroup",
+      "Description": "group"
+    },
+    {
+      "Name": "Combat",
+      "Title": "Combat",
+      "Group": "TechFilterType",
+      "Sub Group": "Category"
+    },
+    {
+      "Name": "Social",
+      "Title": "Social",
+      "Group": "TechFilterType",
+      "Sub Group": "Category"
+    },
+    {
+      "Name": "Utility",
+      "Title": "Utility",
+      "Group": "TechFilterType",
+      "Sub Group": "Category"
+    },
+    {
+      "Name": "TechSource",
+      "Title": "Source",
+      "Group": "TechFilterType",
+      "Sub Group": "BaseGroup",
+      "Description": "style"
+    },
+    {
+      "Name": "Basic",
+      "Title": "Basic",
+      "Group": "TechFilterType",
+      "Sub Group": "Source",
+      "Abbr": "Basic"
+    },
+    {
+      "Name": "Job",
+      "Title": "Job",
+      "Group": "TechFilterType",
+      "Sub Group": "Source",
+      "Abbr": "Job"
+    },
+    {
+      "Name": "Style",
+      "Title": "Style",
+      "Group": "TechFilterType",
+      "Sub Group": "Source",
+      "Abbr": "Style"
+    },
+    {
+      "Name": "Gear",
+      "Title": "Gear",
+      "Group": "TechFilterType",
+      "Sub Group": "Source",
+      "Abbr": "Gear"
+    },
+    {
+      "Name": "Perk",
+      "Title": "Perk",
+      "Group": "TechFilterType",
+      "Sub Group": "Source",
+      "Abbr": "Perk"
+    },
+    {
+      "Name": "ActionType",
+      "Title": "Action Type",
+      "Group": "TechFilterType",
+      "Sub Group": "BaseGroup",
+      "Description": "action"
+    },
+    {
+      "Name": "SwiftAction",
+      "Title": "Swift Action",
+      "Group": "TechFilterType",
+      "Sub Group": "Action Type",
+      "Description": "In a conflict, a Swift action can only be used on your turn.",
+      "Abbr": "Swift"
+    },
+    {
+      "Name": "SwiftAction",
+      "Group": "TechFilterType",
+      "Sub Group": "Action Type",
+      "Description": "When it is your turn you may use any number of swift actions unless otherwise specified."
+    },
+    {
+      "Name": "AssistAction",
+      "Title": "Assist Action",
+      "Group": "TechFilterType",
+      "Sub Group": "Action Type",
+      "Description": "An Assist action is a fast technique that generates EN for the user.",
+      "Abbr": "Assist"
+    },
+    {
+      "Name": "AssistAction",
+      "Group": "TechFilterType",
+      "Sub Group": "Action Type",
+      "Description": "In a conflict, an Assist action can be used in place of a Quick action. When it is your turn you may either use two Quick actions or one Full action unless otherwise specified."
+    },
+    {
+      "Name": "AssistAction",
+      "Group": "TechFilterType",
+      "Sub Group": "Action Type",
+      "Description": "Assist actions have the special quality of being able to be used on allies' turns when they grant an ally the ability to use an Assist action."
+    },
+    {
+      "Name": "QuickAction",
+      "Title": "Quick Action",
+      "Group": "TechFilterType",
+      "Sub Group": "Action Type",
+      "Description": "In a conflict, a Quick action can only be used on your turn.",
+      "Abbr": "Quick"
+    },
+    {
+      "Name": "QuickAction",
+      "Group": "TechFilterType",
+      "Sub Group": "Action Type",
+      "Description": "When it is your turn you may either use two Quick actions or one Full action unless otherwise specified."
+    },
+    {
+      "Name": "FullAction",
+      "Title": "Full Action",
+      "Group": "TechFilterType",
+      "Sub Group": "Action Type",
+      "Description": "In a conflict, a Full action can only be used on your turn.",
+      "Abbr": "Full"
+    },
+    {
+      "Name": "FullAction",
+      "Group": "TechFilterType",
+      "Sub Group": "Action Type",
+      "Description": "When it is your turn you may either use two Quick actions or one Full action unless otherwise specified."
+    },
+    {
+      "Name": "ReactionAction",
+      "Title": "Reaction",
+      "Group": "TechFilterType",
+      "Sub Group": "Action Type",
+      "Description": "In a conflict, a Reaction may be used when its trigger condition is fullfilled, regardless of whether it is your turn. Refer to the Trigger section to determine the condition.",
+      "Abbr": "Reaction"
+    },
+    {
+      "Name": "BriefAction",
+      "Title": "Brief Action",
+      "Group": "TechFilterType",
+      "Sub Group": "Action Type",
+      "Description": "This technique cannot be used while in a conflict. It takes the duration of a Brief rest to complete.",
+      "Abbr": "Brief"
+    },
+    {
+      "Name": "ShortAction",
+      "Title": "Short Action",
+      "Group": "TechFilterType",
+      "Sub Group": "Action Type",
+      "Description": "This technique cannot be used while in a conflict. It takes the duration of a Short rest to complete.",
+      "Abbr": "Short"
+    },
+    {
+      "Name": "LongAction",
+      "Title": "Long Action",
+      "Group": "TechFilterType",
+      "Sub Group": "Action Type",
+      "Description": "This technique cannot be used while in a conflict. It takes the duration of a Long rest to complete.",
+      "Abbr": "Long"
+    },
+    {
+      "Name": "PassiveAction",
+      "Title": "Passive",
+      "Group": "TechFilterType",
+      "Sub Group": "Action Type",
+      "Description": "This technique's effects are always active.",
+      "Abbr": "Passive"
+    },
+    {
+      "Name": "Targeting",
+      "Title": "Targeting",
+      "Group": "TechFilterType",
+      "Sub Group": "BaseGroup",
+      "Description": "rangeType"
+    },
+    {
+      "Name": "RangeSelf",
+      "Title": "Self",
+      "Group": "TechFilterType",
+      "Sub Group": "Targeting",
+      "Description": "This value represents the range and targetting pattern for this technique. A range of Self means this technique can only target the user."
+    },
+    {
+      "Name": "RangeMelee",
+      "Title": "Melee",
+      "Group": "TechFilterType",
+      "Sub Group": "Targeting",
+      "Description": "This value represents the range and targetting pattern for this technique. The numbers specified indicate how many spaces away from the user the target may be to be a valid target."
+    },
+    {
+      "Name": "RangeClose",
+      "Title": "Close Range",
+      "Group": "TechFilterType",
+      "Sub Group": "Targeting",
+      "Description": "This value represents the range and targetting pattern for this technique. The numbers specified indicate how many spaces away from the user the target may be to be a valid target."
+    },
+    {
+      "Name": "RangeClose",
+      "Title": "Close Range Area",
+      "Group": "TechFilterType",
+      "Sub Group": "Targeting",
+      "Description": "This value represents the range and targetting pattern for this technique. The numbers specified indicate how many spaces away from the user the target may be to be a valid target."
+    },
+    {
+      "Name": "RangeShort",
+      "Title": "Short Range",
+      "Group": "TechFilterType",
+      "Sub Group": "Targeting",
+      "Description": "This value represents the range and targetting pattern for this technique. The numbers specified indicate how many spaces away from the user the target may be to be a valid target."
+    },
+    {
+      "Name": "RangeShort",
+      "Group": "TechFilterType",
+      "Sub Group": "Targeting",
+      "Description": "Range values that don't include 1 in their range are not allowed to be used in melee range. If a target is directly adjacent to the user the target is invalid."
+    },
+    {
+      "Name": "RangeShortArea",
+      "Title": "Short Range Area",
+      "Group": "TechFilterType",
+      "Sub Group": "Targeting",
+      "Description": "This value represents the range and targetting pattern for this technique. The numbers specified indicate how many spaces away from the user the target may be to be a valid target."
+    },
+    {
+      "Name": "RangeShortArea",
+      "Group": "TechFilterType",
+      "Sub Group": "Targeting",
+      "Description": "Range values that don't include 1 in their range are not allowed to be used in melee range. If a target is directly adjacent to the user the target is invalid."
+    },
+    {
+      "Name": "RangeLong",
+      "Title": "Long Range",
+      "Group": "TechFilterType",
+      "Sub Group": "Targeting",
+      "Description": "This value represents the range and targetting pattern for this technique. The numbers specified indicate how many spaces away from the user the target may be to be a valid target."
+    },
+    {
+      "Name": "RangeLong",
+      "Group": "TechFilterType",
+      "Sub Group": "Targeting",
+      "Description": "Range values that don't include 1 in their range are not allowed to be used in melee range. If a target is directly adjacent to the user the target is invalid."
+    },
+    {
+      "Name": "RangeLongArea",
+      "Title": "Long Range Area",
+      "Group": "TechFilterType",
+      "Sub Group": "Targeting",
+      "Description": "This value represents the range and targetting pattern for this technique. The numbers specified indicate how many spaces away from the user the target may be to be a valid target."
+    },
+    {
+      "Name": "RangeLongArea",
+      "Group": "TechFilterType",
+      "Sub Group": "Targeting",
+      "Description": "Range values that don't include 1 in their range are not allowed to be used in melee range. If a target is directly adjacent to the user the target is invalid."
+    },
+    {
+      "Name": "RangeSpecial",
+      "Title": "Special Range",
+      "Group": "TechFilterType",
+      "Sub Group": "Targeting",
+      "Description": "This value represents the range and targetting pattern for this technique. The numbers specified indicate how many spaces away from the user the target may be to be a valid target."
+    },
+    {
+      "Name": "CombatKeywords",
+      "Title": "Combat Keywords",
+      "Group": "TechFilterType",
+      "Sub Group": "BaseGroup",
+      "Description": "keywords"
+    },
+    {
+      "Name": "SocialKeywords",
+      "Title": "Social Keywords",
+      "Group": "TechFilterType",
+      "Sub Group": "BaseGroup",
+      "Description": "keywords"
+    },
+    {
+      "Name": "SupportKeywords",
+      "Title": "Support Keywords",
+      "Group": "TechFilterType",
+      "Sub Group": "BaseGroup",
+      "Description": "keywords"
+    },
+    {
+      "Name": "UtilityKeywords",
+      "Title": "Utility Keywords",
+      "Group": "TechFilterType",
+      "Sub Group": "BaseGroup",
+      "Description": "keywords"
+    },
+    {
+      "Name": "Defense",
+      "Title": "Target Defense",
+      "Group": "TechFilterType",
+      "Sub Group": "BaseGroup",
+      "Description": "coreDefense"
+    },
+    {
+      "Name": "DamageType",
+      "Title": "Damage Types",
+      "Group": "TechFilterType",
+      "Sub Group": "BaseGroup",
+      "Description": "damageTypes"
+    },
+    {
+      "Name": "StatusGood",
+      "Title": "Status (Beneficial)",
+      "Group": "TechFilterType",
+      "Sub Group": "BaseGroup",
+      "Description": "group"
+    },
+    {
+      "Name": "StatusBad",
+      "Title": "Status (Harmful)",
+      "Group": "TechFilterType",
+      "Sub Group": "BaseGroup",
+      "Description": "group"
+    },
+    {
+      "Name": "WeaponKeywords",
+      "Title": "Weapon Keywords",
+      "Group": "TechFilterType",
+      "Sub Group": "BaseGroup",
+      "Description": "keywords"
+    },
+    {
+      "Name": "AthleticSkills",
+      "Title": "Athletic Skills",
+      "Group": "TechFilterType",
+      "Sub Group": "BaseGroup",
+      "Description": "skill"
+    },
+    {
+      "Name": "MagicSkills",
+      "Title": "Magic Skills",
+      "Group": "TechFilterType",
+      "Sub Group": "BaseGroup",
+      "Description": "skill"
+    },
+    {
+      "Name": "SocialSkills",
+      "Title": "Social Skills",
+      "Group": "TechFilterType",
+      "Sub Group": "BaseGroup",
+      "Description": "skill"
+    },
+    {
+      "Name": "WorldSkills",
+      "Title": "World Skills",
+      "Group": "TechFilterType",
+      "Sub Group": "BaseGroup",
+      "Description": "skill"
+    },
+    {
+      "Title": "Style Quick Filters"
+    },
+    {
+      "Name": "MeleeWeapons",
+      "Title": "Melee Weapon Technique Filters",
+      "Group": "TechAutoFilter",
+      "Sub Group": "BaseGroup"
+    },
+    {
+      "Name": "LightBlade",
+      "Title": "Light Blade Styles",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Melee Weapon Technique Filters",
+      "Description": "keywords:Trait_LightBlade"
+    },
+    {
+      "Name": "HeavyBlade",
+      "Title": "Heavy Blade Styles",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Melee Weapon Technique Filters",
+      "Description": "keywords:Trait_HeavyBlade"
+    },
+    {
+      "Name": "Hammer",
+      "Title": "Hammer Styles",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Melee Weapon Technique Filters",
+      "Description": "keywords:Trait_Hammer"
+    },
+    {
+      "Name": "Polearm",
+      "Title": "Polearm Styles",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Melee Weapon Technique Filters",
+      "Description": "keywords:Trait_Polearm"
+    },
+    {
+      "Name": "Whip",
+      "Title": "Whip Styles",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Melee Weapon Technique Filters",
+      "Description": "keywords:Trait_Whip"
+    },
+    {
+      "Name": "RangedWeapons",
+      "Title": "Ranged Weapon Technique Filters",
+      "Group": "TechAutoFilter",
+      "Sub Group": "BaseGroup"
+    },
+    {
+      "Name": "Bow",
+      "Title": "Bow Styles",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Ranged Weapon Technique Filters",
+      "Description": "keywords:Trait_Bow"
+    },
+    {
+      "Name": "Handgun",
+      "Title": "Handgun Styles",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Ranged Weapon Technique Filters",
+      "Description": "keywords:Trait_Handgun"
+    },
+    {
+      "Name": "Longshot",
+      "Title": "Longshot Styles",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Ranged Weapon Technique Filters",
+      "Description": "keywords:Trait_Longshot"
+    },
+    {
+      "Name": "ThrownBlade",
+      "Title": "Thrown Blade Styles",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Ranged Weapon Technique Filters",
+      "Description": "keywords:Trait_ThrownBlade"
+    },
+    {
+      "Name": "Athletics",
+      "Title": "Athletics Technique Filters",
+      "Group": "TechAutoFilter",
+      "Sub Group": "BaseGroup"
+    },
+    {
+      "Name": "ForcefulFist",
+      "Title": "Forceful Fist Style",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Athletics Technique Filters",
+      "Description": "group:Style_ForcefulFist"
+    },
+    {
+      "Name": "Grappler",
+      "Title": "Grappler Style",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Athletics Technique Filters",
+      "Description": "group:Style_Grappler"
+    },
+    {
+      "Name": "Swiftform",
+      "Title": "Swiftform Arts",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Athletics Technique Filters",
+      "Description": "group:Style_Swiftform"
+    },
+    {
+      "Name": "Mobility",
+      "Title": "Mobility",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Athletics Technique Filters",
+      "Description": "group:Style_Mobility"
+    },
+    {
+      "Name": "Acrobatics",
+      "Title": "Acrobatics",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Athletics Technique Filters",
+      "Description": "group:Style_Acrobatics"
+    },
+    {
+      "Name": "Stealth",
+      "Title": "Stealth",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Athletics Technique Filters",
+      "Description": "group:Style_Stealth"
+    },
+    {
+      "Name": "Social",
+      "Title": "Negotiation Technique Filters",
+      "Group": "TechAutoFilter",
+      "Sub Group": "BaseGroup"
+    },
+    {
+      "Name": "FavorBuilding",
+      "Title": "Favor Building",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Negotiation Technique Filters",
+      "Description": "group:Style_FavorBuilding"
+    },
+    {
+      "Name": "Request",
+      "Title": "Request Actions",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Negotiation Technique Filters",
+      "Description": "group:Style_Request"
+    },
+    {
+      "Name": "Influence",
+      "Title": "Influence Modifying",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Negotiation Technique Filters",
+      "Description": "group:Style_Influence"
+    },
+    {
+      "Name": "Emotion",
+      "Title": "Emotion Manipulation",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Negotiation Technique Filters",
+      "Description": "group:Style_EmotionManip"
+    },
+    {
+      "Name": "WoodMagic",
+      "Title": "Wood Magic Technique Filters",
+      "Group": "TechAutoFilter",
+      "Sub Group": "BaseGroup"
+    },
+    {
+      "Name": "PlantMartial",
+      "Title": "Martial Plants",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Wood Magic Technique Filters",
+      "Description": "group:Branch_GrowthEnergy, Branch_BindingMatter"
+    },
+    {
+      "Name": "Plants",
+      "Title": "Plants",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Wood Magic Technique Filters",
+      "Description": "group:Branch_Plant"
+    },
+    {
+      "Name": "Wood",
+      "Title": "Wood Material",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Wood Magic Technique Filters",
+      "Description": "group:Branch_Wood, Branch_Material"
+    },
+    {
+      "Name": "Wind",
+      "Title": "Wind Flux",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Wood Magic Technique Filters",
+      "Description": "group:Branch_Wind, Branch_Force"
+    },
+    {
+      "Name": "Mana",
+      "Title": "Mana",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Wood Magic Technique Filters",
+      "Description": "group:Branch_Mana"
+    },
+    {
+      "Name": "WoodSound",
+      "Title": "Sound",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Wood Magic Technique Filters",
+      "Description": "group:Branch_Sound; affinity:Wood"
+    },
+    {
+      "Name": "WoodHealing",
+      "Title": "Healing",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Wood Magic Technique Filters",
+      "Description": "group:Branch_Heal; affinity:Wood"
+    },
+    {
+      "Name": "WoodEmpowering",
+      "Title": "Empowerment",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Wood Magic Technique Filters",
+      "Description": "group:Branch_Empower, Branch_Flight; affinity:Wood"
+    },
+    {
+      "Name": "FireMagic",
+      "Title": "Fire Magic Technique Filters",
+      "Group": "TechAutoFilter",
+      "Sub Group": "BaseGroup"
+    },
+    {
+      "Name": "FlameMartial",
+      "Title": "Martial Flames",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Fire Magic Technique Filters",
+      "Description": "group:Branch_NobleMartialEnergy, Branch_GenEnergy"
+    },
+    {
+      "Name": "Flames",
+      "Title": "Flame Energy",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Fire Magic Technique Filters",
+      "Description": "group:Branch_Flame, Branch_NobleEnergy"
+    },
+    {
+      "Name": "Glass",
+      "Title": "Glass Material",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Fire Magic Technique Filters",
+      "Description": "group:Branch_Glass, Branch_Material"
+    },
+    {
+      "Name": "Smoke",
+      "Title": "Smoke Materialization",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Fire Magic Technique Filters",
+      "Description": "group:Branch_Smoke"
+    },
+    {
+      "Name": "FireHealing",
+      "Title": "Healing",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Fire Magic Technique Filters",
+      "Description": "group:Branch_Heal; affinity:Fire"
+    },
+    {
+      "Name": "FireEmpowering",
+      "Title": "Empowerment",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Fire Magic Technique Filters",
+      "Description": "group:Branch_Empower, Branch_Flight; affinity:Fire"
+    },
+    {
+      "Name": "EarthMagic",
+      "Title": "Earth Magic Technique Filters",
+      "Group": "TechAutoFilter",
+      "Sub Group": "BaseGroup"
+    },
+    {
+      "Name": "SandMartial",
+      "Title": "Martial Sand",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Earth Magic Technique Filters",
+      "Description": "group:Branch_Sand, Branch_GrowthEnergy, Branch_BindingMatter"
+    },
+    {
+      "Name": "Rock",
+      "Title": "Rock Material",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Earth Magic Technique Filters",
+      "Description": "group:Branch_Rock, Branch_Material"
+    },
+    {
+      "Name": "Terrain",
+      "Title": "Terrain Transmutation",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Earth Magic Technique Filters",
+      "Description": "group:Branch_Terrain"
+    },
+    {
+      "Name": "Gravity",
+      "Title": "Gravity Flux",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Earth Magic Technique Filters",
+      "Description": "group:Branch_Gravity, Branch_Force"
+    },
+    {
+      "Name": "EarthEmpowering",
+      "Title": "Empowerment",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Earth Magic Technique Filters",
+      "Description": "group:Branch_Empower, Branch_Flight; affinity:Earth"
+    },
+    {
+      "Name": "MetalMagic",
+      "Title": "Metal Magic Technique Filters",
+      "Group": "TechAutoFilter",
+      "Sub Group": "BaseGroup"
+    },
+    {
+      "Name": "LightningMartial",
+      "Title": "Martial Lightning",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Metal Magic Technique Filters",
+      "Description": "group:Branch_NobleMartialEnergy, Branch_GrowthEnergy"
+    },
+    {
+      "Name": "Ironsand",
+      "Title": "Ironsand Martial",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Metal Magic Technique Filters",
+      "Description": "group:Branch_GenEnergy, Branch_RestrictingMatter"
+    },
+    {
+      "Name": "Metal",
+      "Title": "Metal Material",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Metal Magic Technique Filters",
+      "Description": "group:Branch_Metal, Branch_Material"
+    },
+    {
+      "Name": "Lightning",
+      "Title": "Lightning Energy",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Metal Magic Technique Filters",
+      "Description": "group:Branch_Lightning, Branch_NobleEnergy"
+    },
+    {
+      "Name": "Stasis",
+      "Title": "Stasis Flux",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Metal Magic Technique Filters",
+      "Description": "group:Branch_Stasis, Branch_Force"
+    },
+    {
+      "Name": "MetalEmpowering",
+      "Title": "Empowerment",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Metal Magic Technique Filters",
+      "Description": "group:Branch_Empower, Branch_Flight; affinity:Metal"
+    },
+    {
+      "Name": "WaterMagic",
+      "Title": "Water Magic Technique Filters",
+      "Group": "TechAutoFilter",
+      "Sub Group": "BaseGroup"
+    },
+    {
+      "Name": "IceMartial",
+      "Title": "Martial Ice",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Water Magic Technique Filters",
+      "Description": "group:Branch_NobleMartialEnergy, Branch_GrowthEnergy"
+    },
+    {
+      "Name": "Water",
+      "Title": "Water",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Water Magic Technique Filters",
+      "Description": "group:Branch_Water, Branch_RestrictingMatter"
+    },
+    {
+      "Name": "Cold",
+      "Title": "Cold Energy",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Water Magic Technique Filters",
+      "Description": "group:Branch_Cold, Branch_NobleEnergy"
+    },
+    {
+      "Name": "Ice",
+      "Title": "Ice Material",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Water Magic Technique Filters",
+      "Description": "group:Branch_Ice, Branch_Material"
+    },
+    {
+      "Name": "WaterHealing",
+      "Title": "Healing",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Water Magic Technique Filters",
+      "Description": "group:Branch_Heal; affinity:Water"
+    },
+    {
+      "Name": "WaterSound",
+      "Title": "Sound",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Water Magic Technique Filters",
+      "Description": "group:Branch_Sound; affinity:Water"
+    },
+    {
+      "Name": "WaterEmpowering",
+      "Title": "Empowerment",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Water Magic Technique Filters",
+      "Description": "group:Branch_Empower, Branch_Flight; affinity:Water"
+    },
+    {
+      "Name": "SpecialMagic",
+      "Title": "Special Magic Technique Filters",
+      "Group": "TechAutoFilter",
+      "Sub Group": "BaseGroup"
+    },
+    {
+      "Name": "Ether",
+      "Title": "Ether",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Special Magic Technique Filters",
+      "Description": "group:Branch_Ether"
+    },
+    {
+      "Name": "Corrosion",
+      "Title": "Corrosion",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Special Magic Technique Filters",
+      "Description": "group:Branch_Corrosion"
+    },
+    {
+      "Name": "Light",
+      "Title": "Light",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Special Magic Technique Filters",
+      "Description": "group:Branch_Light, Branch_LumenEnergy"
+    },
+    {
+      "Name": "Shadow",
+      "Title": "Shadow",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Special Magic Technique Filters",
+      "Description": "group:Branch_Shadow, Branch_LumenEnergy"
+    },
+    {
+      "Name": "Blood",
+      "Title": "Blood",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Special Magic Technique Filters",
+      "Description": "group:Branch_Blood"
+    },
+    {
+      "Name": "Time",
+      "Title": "Time",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Special Magic Technique Filters",
+      "Description": "group:Branch_Time"
+    },
+    {
+      "Title": "Technique Quick Filters"
+    },
+    {
+      "Name": "GeneralCategory",
+      "Title": "General Usage",
+      "Group": "TechBaseFilter",
+      "Sub Group": "BaseGroup",
+      "Description": "group"
+    },
+    {
+      "Name": "Combat",
+      "Title": "Combat Techniques",
+      "Group": "TechBaseFilter",
+      "Sub Group": "General Usage",
+      "Description": "TechFilterType_Combat"
+    },
+    {
+      "Name": "Social",
+      "Title": "Social Techniques",
+      "Group": "TechBaseFilter",
+      "Sub Group": "General Usage",
+      "Description": "TechFilterType_Social"
+    },
+    {
+      "Name": "Utility",
+      "Title": "Utility Techniques",
+      "Group": "TechBaseFilter",
+      "Sub Group": "General Usage",
+      "Description": "TechFilterType_Utility"
+    },
+    {
+      "Name": "GeneralType",
+      "Title": "General Type",
+      "Group": "TechBaseFilter",
+      "Sub Group": "BaseGroup",
+      "Description": "style"
+    },
+    {
+      "Name": "Basic",
+      "Title": "Basic Techniques",
+      "Group": "TechBaseFilter",
+      "Sub Group": "General Type",
+      "Description": "Basic"
+    },
+    {
+      "Name": "Style",
+      "Title": "Job + Style",
+      "Group": "TechBaseFilter",
+      "Sub Group": "General Type"
+    },
+    {
+      "Name": "Gear",
+      "Title": "Gear Techniques",
+      "Group": "TechBaseFilter",
+      "Sub Group": "General Type",
+      "Description": "Gear"
+    },
+    {
+      "Title": "Perk Quick Filters"
+    },
+    {
+      "Name": "Cost1Perk",
+      "Title": "Cost 1 Perks",
+      "Group": "PerkAutoFilter",
+      "Sub Group": "BaseGroup",
+      "Description": "group:Perk Technique; cost:1"
+    },
+    {
+      "Name": "Cost2Perk",
+      "Title": "Cost 2 Perks",
+      "Group": "PerkAutoFilter",
+      "Sub Group": "BaseGroup",
+      "Description": "group:Perk Technique; cost:2"
+    },
+    {
+      "Name": "Cost3Perk",
+      "Title": "Cost 3 Perks",
+      "Group": "PerkAutoFilter",
+      "Sub Group": "BaseGroup",
+      "Description": "group:Perk Technique; cost:3"
+    },
+    {
+      "Title": "Equipment Types"
+    },
+    {
+      "Name": "Weapon",
+      "Title": "Weapon",
+      "Group": "EquipmentType",
+      "Description": "group:Weapon"
+    },
+    {
+      "Name": "Apparel",
+      "Title": "Apparel",
+      "Group": "EquipmentType",
+      "Description": "group:Apparel"
+    },
+    {
+      "Name": "Tool",
+      "Title": "Tool",
+      "Group": "EquipmentType",
+      "Description": "group:Tool"
+    },
+    {
+      "Name": "WeaponType",
+      "Title": "Weapon Category",
+      "Group": "EquipmentFilterType",
+      "Sub Group": "BaseGroup",
+      "Description": "category"
+    },
+    {
+      "Name": "Melee",
+      "Title": "Melee",
+      "Group": "EquipmentFilterType",
+      "Sub Group": "Weapon Category"
+    },
+    {
+      "Name": "Ranged",
+      "Title": "Ranged",
+      "Group": "EquipmentFilterType",
+      "Sub Group": "Weapon Category"
+    },
+    {
+      "Name": "WeaponKeywords",
+      "Title": "Weapon Keywords",
+      "Group": "EquipmentFilterType",
+      "Sub Group": "BaseGroup",
+      "Description": "traits"
+    },
+    {
+      "Name": "ToolType",
+      "Title": "Tool Category",
+      "Group": "EquipmentFilterType",
+      "Sub Group": "BaseGroup",
+      "Description": "category"
+    },
+    {
+      "Name": "Comms",
+      "Title": "Comms",
+      "Group": "EquipmentFilterType",
+      "Sub Group": "Tool Category"
+    },
+    {
+      "Name": "Bindings",
+      "Title": "Bindings",
+      "Group": "EquipmentFilterType",
+      "Sub Group": "Tool Category"
+    },
+    {
+      "Name": "Light",
+      "Title": "Light",
+      "Group": "EquipmentFilterType",
+      "Sub Group": "Tool Category"
+    },
+    {
+      "Name": "Misc",
+      "Title": "Misc",
+      "Group": "EquipmentFilterType",
+      "Sub Group": "Tool Category"
+    },
+    {
+      "Name": "ToolKeywords",
+      "Title": "Tool Keywords",
+      "Group": "EquipmentFilterType",
+      "Sub Group": "BaseGroup",
+      "Description": "traits"
+    },
+    {
+      "Name": "ApparelType",
+      "Title": "Apparel Category",
+      "Group": "EquipmentFilterType",
+      "Sub Group": "BaseGroup",
+      "Description": "category"
+    },
+    {
+      "Name": "Chest",
+      "Title": "Chest",
+      "Group": "EquipmentFilterType",
+      "Sub Group": "Apparel Category"
+    },
+    {
+      "Name": "Head",
+      "Title": "Head",
+      "Group": "EquipmentFilterType",
+      "Sub Group": "Apparel Category"
+    },
+    {
+      "Name": "Eyes",
+      "Title": "Eyes",
+      "Group": "EquipmentFilterType",
+      "Sub Group": "Apparel Category"
+    },
+    {
+      "Name": "Back",
+      "Title": "Back",
+      "Group": "EquipmentFilterType",
+      "Sub Group": "Apparel Category"
+    },
+    {
+      "Name": "Arms",
+      "Title": "Arms",
+      "Group": "EquipmentFilterType",
+      "Sub Group": "Apparel Category"
+    },
+    {
+      "Name": "Legs",
+      "Title": "Legs",
+      "Group": "EquipmentFilterType",
+      "Sub Group": "Apparel Category"
+    },
+    {
+      "Name": "Feet",
+      "Title": "Feet",
+      "Group": "EquipmentFilterType",
+      "Sub Group": "Apparel Category"
+    },
+    {
+      "Title": "Item Types"
+    },
+    {
+      "Name": "Recovery",
+      "Title": "Recovery",
+      "Group": "ConsuType",
+      "Description": "group:Recovery"
+    },
+    {
+      "Name": "Tonic",
+      "Title": "Tonics",
+      "Group": "ConsuType",
+      "Description": "group:Tonic"
+    },
+    {
+      "Name": "Bomb",
+      "Title": "Bombs",
+      "Group": "ConsuType",
+      "Description": "group:Bomb"
+    },
+    {
+      "Name": "Supplies",
+      "Title": "Supplies",
+      "Group": "GearType",
+      "Description": "group:Supplies"
+    },
+    {
+      "Name": "Implements",
+      "Title": "Implements",
+      "Group": "GearType",
+      "Description": "group:Implements"
+    },
+    {
+      "Name": "Records",
+      "Title": "Records",
+      "Group": "GearType",
+      "Description": "group:Records"
+    },
+    {
+      "Name": "Material",
+      "Title": "Materials",
+      "Group": "GoodsType",
+      "Description": "group:Material"
+    },
+    {
+      "Name": "Goods",
+      "Title": "Goods",
+      "Group": "GoodsType",
+      "Description": "group:Goods"
+    },
+    {
+      "Name": "Animal Good",
+      "Title": "Animal Goods",
+      "Group": "GoodsType",
+      "Description": "group:Animal Good"
+    },
+    {
+      "Name": "Beverage",
+      "Title": "Beverages",
+      "Group": "FoodType",
+      "Description": "group:Beverage"
+    },
+    {
+      "Name": "Compound",
+      "Title": "Compounds",
+      "Group": "IngType",
+      "Description": "group:Compound"
+    },
+    {
+      "Name": "Supplement",
+      "Title": "Supplements",
+      "Group": "IngType",
+      "Description": "group:Supplement"
+    },
+    {
+      "Name": "Protein",
+      "Title": "Protein",
+      "Group": "IngType",
+      "Description": "group:Protein"
+    },
+    {
+      "Name": "Starch",
+      "Title": "Starches",
+      "Group": "IngType",
+      "Description": "group:Starch"
+    },
+    {
+      "Name": "Sugar",
+      "Title": "Sugars",
+      "Group": "IngType",
+      "Description": "group:Sugar"
+    },
+    {
+      "Name": "Fruit",
+      "Title": "Fruits",
+      "Group": "IngType",
+      "Description": "group:Fruit"
+    },
+    {
+      "Name": "Vegetable",
+      "Title": "Vegetables",
+      "Group": "IngType",
+      "Description": "group:Vegetable"
+    },
+    {
+      "Name": "Coastal",
+      "Title": "Coastal",
+      "Group": "LocationType",
+      "Description": "location:Coastal, Any"
+    },
+    {
+      "Name": "Cold",
+      "Title": "Cold",
+      "Group": "LocationType",
+      "Description": "location:Cold, Any"
+    },
+    {
+      "Name": "Desert",
+      "Title": "Desert",
+      "Group": "LocationType",
+      "Description": "location:Desert, Any"
+    },
+    {
+      "Name": "Forest",
+      "Title": "Forest",
+      "Group": "LocationType",
+      "Description": "location:Forest, Any"
+    },
+    {
+      "Name": "Grassland",
+      "Title": "Grassland",
+      "Group": "LocationType",
+      "Description": "location:Grassland, Any"
+    },
+    {
+      "Name": "Jungle",
+      "Title": "Jungle",
+      "Group": "LocationType",
+      "Description": "location:Jungle, Any"
+    },
+    {
+      "Name": "Mountain",
+      "Title": "Mountain",
+      "Group": "LocationType",
+      "Description": "location:Mountain, Any"
+    },
+    {
+      "Name": "Plains",
+      "Title": "Plains",
+      "Group": "LocationType",
+      "Description": "location:Plains, Any"
+    },
+    {
+      "Name": "Swamp",
+      "Title": "Swamp",
+      "Group": "LocationType",
+      "Description": "location:Swamp, Any"
+    },
+    {
+      "Name": "Tropical",
+      "Title": "Tropical",
+      "Group": "LocationType",
+      "Description": "location:Tropical, Any"
+    },
+    {
+      "Name": "Volcanic",
+      "Title": "Volcanic",
+      "Group": "LocationType",
+      "Description": "location:Volcanic, Any"
+    },
+    {
+      "Name": "Beast",
+      "Title": "Beast",
+      "Group": "AnimalType",
+      "Description": "location:Beast"
+    },
+    {
+      "Name": "Bird",
+      "Title": "Bird",
+      "Group": "AnimalType",
+      "Description": "location:Bird"
+    },
+    {
+      "Name": "Lizard",
+      "Title": "Lizard",
+      "Group": "AnimalType",
+      "Description": "location:Lizard"
+    }
+  ]
+}

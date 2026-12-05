@@ -1,0 +1,161 @@
+{
+  "tab": "Lores",
+  "columns": ["Name","Group","Description"],
+  "rows": [
+    {
+      "Name": "Academic",
+      "Group": "Academic",
+      "Description": "This represents general education for academic study for the purposes of functioning in modern society."
+    },
+    {
+      "Name": "Health",
+      "Group": "Academic",
+      "Description": "This covers the study of human physiology and health."
+    },
+    {
+      "Name": "Mana",
+      "Group": "Academic",
+      "Description": "The study of ki, ether, and magic. "
+    },
+    {
+      "Name": "Mathematics",
+      "Group": "Academic",
+      "Description": "Mathematics knowledge represents an understanding of math and calculations."
+    },
+    {
+      "Name": "Nature",
+      "Group": "Academic",
+      "Description": "Nature knowledge grants an understanding of various types of plant life and their uses."
+    },
+    {
+      "Name": "School",
+      "Group": "Academic",
+      "Description": "This knowledge represents information related to schools, famous educators, and forms of education used in the lands."
+    },
+    {
+      "Name": "Spirit",
+      "Group": "Academic",
+      "Description": "Spirit knowledge represents an understanding of how spirits behave, their various forms, their interactions with magic and ether, and their abilities to manifest into the material plane."
+    },
+    {
+      "Name": "Warfare",
+      "Group": "Academic",
+      "Description": "Warfare knowledge covers various tactics used in war and the management of an army."
+    },
+    {
+      "Name": "Zoology",
+      "Group": "Academic",
+      "Description": "This knowledge represents physiological knowledge of living creatures of the world."
+    },
+    {
+      "Name": "Profession",
+      "Group": "Profession",
+      "Description": "Profession is the general knowledge of any kind of job, what they do, and how it is performed."
+    },
+    {
+      "Name": "Arboriculture",
+      "Group": "Profession",
+      "Description": "Arboriculture is the knowledge of trees, shrubs, and their care, maintenance, and gathering."
+    },
+    {
+      "Name": "Farming",
+      "Group": "Profession",
+      "Description": "Farming knowledge covers all aspects of growing and nurturing plantlife in order to provide food"
+    },
+    {
+      "Name": "Fishing",
+      "Group": "Profession",
+      "Description": "Fishing knowledge covers all aspects of fishing."
+    },
+    {
+      "Name": "Hunting",
+      "Group": "Profession",
+      "Description": "Hunting knowledge imparts wisdom related to tracking, catching, and killing various creatures."
+    },
+    {
+      "Name": "Legal",
+      "Group": "Profession",
+      "Description": "Legal knowledge imparts a knowledge of general laws common amongst civilizations and the penalties that may be gained from disobeying them."
+    },
+    {
+      "Name": "Mercantile",
+      "Group": "Profession",
+      "Description": "Mercantile knowledge grants wisdom related to the buying and selling of goods."
+    },
+    {
+      "Name": "Mining",
+      "Group": "Profession",
+      "Description": "Mining knowledge represents information related to breaking apart rock for material."
+    },
+    {
+      "Name": "Craftmanship",
+      "Group": "Craftmanship",
+      "Description": "The knowledge of creating items through manipulation of substances and materials. A knowledge check here will help one identify techniques used to create an object but not necessarily how to recreate it."
+    },
+    {
+      "Name": "Alchemy",
+      "Group": "Craftmanship",
+      "Description": "Alchemy is the science of substances and how they can change. When working with chemicals and material that on their own should not be consumed, Alchemy will typically apply. Alchemy is typically used in the creation of drugs and substances."
+    },
+    {
+      "Name": "Architecture",
+      "Group": "Craftmanship",
+      "Description": "This knowledge represents a general knowledge about building design, general points of entry, and potential weaknesses."
+    },
+    {
+      "Name": "Brewing",
+      "Group": "Craftmanship",
+      "Description": "Brewing is the skill that governs any kind of skill the requires the mixing of ingredients into a drink or broth."
+    },
+    {
+      "Name": "Cooking",
+      "Group": "Craftmanship",
+      "Description": "Food is important for survival, so making it enjoyable is a craft of great appreciation. Cooking knowledge gives you the knowledge of different cooking techniques to create meals."
+    },
+    {
+      "Name": "Engineering",
+      "Group": "Craftmanship",
+      "Description": "Engineering knowledge represents an understanding of mechanisms and systems to build complex structures and items."
+    },
+    {
+      "Name": "Glassblowing",
+      "Group": "Craftmanship",
+      "Description": "When working with and shaping glass, the skill of glassblowing is required."
+    },
+    {
+      "Name": "Leatherworking",
+      "Group": "Craftmanship",
+      "Description": "Leatherworking entails any skills related to skinning and using animal skins for clothing, and items. "
+    },
+    {
+      "Name": "Sculpting",
+      "Group": "Craftmanship",
+      "Description": "Sculpting allows one to use soft material like clay and shape it into a desired form."
+    },
+    {
+      "Name": "Smithing",
+      "Group": "Craftmanship",
+      "Description": "Smithing is the skill that allows you to shape various materials, usually metal, into tools of combat or other larger metalic items. "
+    },
+    {
+      "Name": "Weaving",
+      "Group": "Craftmanship",
+      "Description": "Weaving is the skill for putting together and shaping fabrics and cloths into useful material and objects."
+    },
+    {
+      "Name": "Geography",
+      "Group": "Geography",
+      "Description": "Geography represents general knowledge of terrains and locations within an area."
+    },
+    {
+      "Name": "History",
+      "Group": "History",
+      "Description": "History knowledges represent known history of civilizations and any legends that may exist."
+    },
+    {
+      "Name": "Culture",
+      "Group": "Culture",
+      "Description": "Culture knowledge represents information on societal customs, art, and entertainment options."
+    }
+  ]
+}

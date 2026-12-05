@@ -11,7 +11,8 @@
     "generate": "node build/build.mjs generate",
     "assemble": "node build/build.mjs assemble",
     "workbook": "node build/build.mjs workbook",
-    "compare-workbooks": "node build/build.mjs compare-workbooks"
+    "compare-workbooks": "node build/build.mjs compare-workbooks",
+    "export-data": "node build/build.mjs export-data"
   },
   "dependencies": {
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"

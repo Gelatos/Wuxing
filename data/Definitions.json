@@ -1,0 +1,1596 @@
+{
+  "tab": "Definitions",
+  "columns": ["Name","Title","Group","Sub Group","Description","Abbr","Variable","Formula","Modifiers","LinkedGroups","Is Resourse","Extras"],
+  "rows": [
+    {
+      "Name": "BOD",
+      "Title": "Body",
+      "Group": "Attribute",
+      "Description": "Body is a representation of your overall health and physical strength. It is used as a base stat for feats of physical strength or when the body must be tested.",
+      "Abbr": "BOD",
+      "Variable": "bod"
+    },
+    {
+      "Name": "PRC",
+      "Title": "Precision",
+      "Group": "Attribute",
+      "Description": "Precision is how flexible and accurate you are with your body. It is used for feats that require careful aim or stability.",
+      "Abbr": "PRC",
+      "Variable": "prc"
+    },
+    {
+      "Name": "QCK",
+      "Title": "Quickness",
+      "Group": "Attribute",
+      "Description": "Quickness is your reflexes and your ability to react quickly to situations. It is used when quick reactions are required.",
+      "Abbr": "QCK",
+      "Variable": "qck"
+    },
+    {
+      "Name": "STR",
+      "Title": "Strength",
+      "Abbr": "STR",
+      "Variable": "str"
+    },
+    {
+      "Name": "CNV",
+      "Title": "Conviction",
+      "Group": "Attribute",
+      "Description": "Conviction is how strongly you hold onto beliefs. It drives your resolve and helps with skills related to concentration or strong wills.",
+      "Abbr": "CNV",
+      "Variable": "cnv"
+    },
+    {
+      "Name": "ESS",
+      "Title": "Essence",
+      "Abbr": "ESS",
+      "Variable": "ess"
+    },
+    {
+      "Name": "RSN",
+      "Title": "Reason",
+      "Group": "Attribute",
+      "Description": "Reason is how you assess information. It helps you when logic or rational thinking is required for a skill and helps in your ability to recall information.",
+      "Abbr": "RSN",
+      "Variable": "rsn"
+    },
+    {
+      "Name": "INT",
+      "Title": "Intuition ",
+      "Group": "Attribute",
+      "Description": "Intuition is how quickly you can assess a situation and come to conclusions. It is the basis of your ego and helps in situations that require quick thinking and perception.",
+      "Abbr": "INT",
+      "Variable": "int"
+    },
+    {
+      "Name": "Check",
+      "Title": "Checks",
+      "Group": "Untyped",
+      "Variable": "check"
+    },
+    {
+      "Name": "CombatDetails",
+      "Title": "Combat Details",
+      "Group": "Untyped",
+      "Variable": "cmbdtls"
+    },
+    {
+      "Name": "FlatDC",
+      "Title": "Flat DC",
+      "Group": "Untyped",
+      "Description": "A flat DC is a term used to represent a DC that is a consistent DC and is not in opposition to a character. "
+    },
+    {
+      "Name": "Boon",
+      "Title": "Boon",
+      "Group": "Untyped"
+    },
+    {
+      "Name": "Boon",
+      "Title": "Boons",
+      "Group": "Title",
+      "Description": "Boons are resources that can be called upon in critical moments via powerful techniques. These boons are usually gained by performing acts of self care and motivation."
+    },
+    {
+      "Name": "Boon",
+      "Group": "Title",
+      "Description": "Boons come in three different variations; Boons of Rest, Savor, and Impulse. These three types of boons have different conditions when they become available. Once a boon is gained you cannot gain another boon of that type until that boon is spent or is expired. As such, you can at most have three boons available at a time. "
+    },
+    {
+      "Name": "Boon",
+      "Group": "Title",
+      "Description": "When a technique requires that a boon is spent you may choose to spend any boon you currently have available. If none are available you cannot use the technique. "
+    },
+    {
+      "Name": "BoostStyleTech",
+      "Group": "Untyped",
+      "Variable": "booststyletech"
+    },
+    {
+      "Name": "BoostGearTech",
+      "Group": "Untyped",
+      "Variable": "boostgeartech"
+    },
+    {
+      "Name": "BoostPerkTech",
+      "Group": "Untyped",
+      "Variable": "boostperktech"
+    },
+    {
+      "Name": "KeySkills",
+      "Group": "Untyped",
+      "Variable": "keyskills"
+    },
+    {
+      "Title": "Advancement"
+    },
+    {
+      "Name": "Level",
+      "Title": "Character Level",
+      "Group": "Advancement",
+      "Description": "A trait that determines a character's general level of experience in the world. It increases as a character receives experience points (XP).",
+      "Abbr": "Lv.",
+      "Variable": "level"
+    },
+    {
+      "Name": "CR",
+      "Title": "CR",
+      "Group": "Advancement",
+      "Description": "Your character rank applies to many of the values you record on your character sheet. This value limits the maximum tier of techniques a style can grant and also increases many statistics.",
+      "Abbr": "CR",
+      "Variable": "cr",
+      "Is Resourse": true
+    },
+    {
+      "Name": "CR",
+      "Group": "Advancement",
+      "Description": "Usually, this value is equal to its maximum value. It may be reduced in special situations where power is restricted. For example, a character may have the experience of a higher leveled character but lacks the power. Alternatively they may simply be holding back or are depowered for whatever reason."
+    },
+    {
+      "Name": "MaxCR",
+      "Title": "Max CR",
+      "Group": "Advancement",
+      "Description": "Your character rank applies to many of the values you record on your character sheet. ",
+      "Variable": "effcr"
+    },
+    {
+      "Name": "MaxCR",
+      "Group": "Advancement",
+      "Description": "Your max character rank also increases many of the points given at character creation and through advancement. "
+    },
+    {
+      "Name": "MaxCR",
+      "Group": "Advancement",
+      "Description": "Max character rank increases as you level. \nAt 1st level, it begins at 1. \nAt 4th Level it increases to 2.\nAt 9th Level it increases to 3.\nAt 15th Level it increases to 4.\nAt 22nd Level it increases to 5.\nAt 30th Level it increases to 6.\nAt 39th Level it increases to 7.\nAt 49th Level it increases to 8.\nAt 60th Level it increases to 9."
+    },
+    {
+      "Name": "SB_MAX",
+      "Title": "Potency",
+      "Group": "Untyped",
+      "Description": "This is a bonus added to damage values. ",
+      "Variable": "sb-max{0}",
+      "Formula": "CR*3",
+      "Modifiers": "_techset; _tech"
+    },
+    {
+      "Name": "Potency",
+      "Title": "Potency",
+      "Group": "Untyped",
+      "Description": "This value is used as a bonus to most forms of damage.",
+      "Abbr": "PT",
+      "Variable": "potency{0}",
+      "Formula": "CR*3",
+      "Modifiers": "_techset; _tech"
+    },
+    {
+      "Name": "SkillExpertise",
+      "Title": "Skill Expertise",
+      "Group": "Untyped",
+      "Description": "When gaining expertise in a skill you treat any attribute bonuses associated with the skill as if they are at the maximum value (3).",
+      "Variable": "potencyskill{0}",
+      "Formula": 3
+    },
+    {
+      "Name": "DamageBonus",
+      "Title": "Potency",
+      "Group": "Untyped",
+      "Variable": "potencydmg{0}",
+      "Formula": "CR+2",
+      "Modifiers": "_techset"
+    },
+    {
+      "Name": "TechENLimit",
+      "Title": "Potency",
+      "Group": "Untyped",
+      "Variable": "potencyen{0}",
+      "Formula": "CR+2",
+      "Modifiers": "_techset"
+    },
+    {
+      "Name": "XP",
+      "Title": "Experience",
+      "Group": "Advancement",
+      "Description": "Experience is a resource that is gained after completing challenges in a plot. When you gain enough experience you level up.",
+      "Abbr": "XP",
+      "Variable": "xp",
+      "Formula": 60,
+      "Is Resourse": true
+    },
+    {
+      "Name": "AdvancementJob",
+      "Title": "Job Points",
+      "Group": "Advancement",
+      "Description": "Job Points lets you pick additional jobs. You can only ever have one job equipped. You can swap jobs as a swift action that costs 3 EN.",
+      "Variable": "ap_job"
+    },
+    {
+      "Name": "AdvancementSkill",
+      "Title": "Skill Points",
+      "Group": "Advancement",
+      "Description": "Skill Points are used to gain new skills or skill augments.",
+      "Variable": "ap_skill"
+    },
+    {
+      "Name": "AdvancementTechnique",
+      "Title": "Style Points",
+      "Group": "Advancement",
+      "Description": "You can spend advancement points to gain Style Points. These style points can be used to learn a new style. You must spend 1 advancement points to gain 1 technique point.",
+      "Variable": "ap_technique"
+    },
+    {
+      "Name": "AdvancementPerkTransfer",
+      "Title": "Convert Perks to Advancement Points",
+      "Group": "Advancement",
+      "Description": "You can convert perk points to advancement points at a 1:1 ratio.",
+      "Variable": "ap_perktransfer"
+    },
+    {
+      "Name": "JobTier",
+      "Title": "Job Tier",
+      "Group": "Advancement",
+      "Description": "Your job tier represents your skill in this job. Any tier above 0 allows you to choose this job as a set job style. Each tier will unlock the use of additional techniques as shown below."
+    },
+    {
+      "Name": "JobTier",
+      "Group": "Advancement",
+      "Description": "Your maximum job tier in any job is equal to your Character Rank."
+    },
+    {
+      "Name": "JobTechniques",
+      "Title": "Job Techniques",
+      "Group": "Advancement",
+      "Description": "These techniques are gained when reaching the listed tier in the job. These techniques often help you perform tasks related to your job."
+    },
+    {
+      "Name": "LearnStyle",
+      "Title": "Learn Style",
+      "Group": "Advancement",
+      "Description": "In order to learn techniques in a style, the style must first be learned. To learn this style, check the box to the left. This box may be disabled if you lack the requirements necessary to learn this style, as shown in the style's requirements."
+    },
+    {
+      "Name": "LearnStyle",
+      "Group": "Advancement",
+      "Description": "Learning a style always costs one Style Point. "
+    },
+    {
+      "Name": "StyleTechniques",
+      "Title": "Technique Requirements",
+      "Group": "Advancement",
+      "Description": "Most techniques require you to reach certain requirements to learn them. These requirements are listed here above a list of techniques that meet these restrictions. "
+    },
+    {
+      "Name": "StyleTechniques",
+      "Group": "Advancement",
+      "Description": "To learn techniques in this category, check the box in the technique's entry. This checkbox may be disabled if you lack the requirements necessary to learn this technique."
+    },
+    {
+      "Name": "TrainingKnowledge",
+      "Title": "Knowledge Points",
+      "Group": "Training",
+      "Description": "You can spend training points to gain Knowledge Points. These knowledge points can be used to increase tier in a job. You must spend 1 training points to gain 1 knowledge point.",
+      "Variable": "tp_knowledge"
+    },
+    {
+      "Name": "TrainingTechniques",
+      "Title": "Style Points",
+      "Group": "Training",
+      "Description": "You can spend training points to gain Style Points. These style points can be used to learn a new style. You must spend 1 training points to gain 1 style point.",
+      "Variable": "tp_technique"
+    },
+    {
+      "Name": "PP",
+      "Title": "Training Points",
+      "Group": "Training",
+      "Description": "TP is gained when a character spends time learning new knowledge, styles, or techniques. This is usually gained by practicing a task during freetime at a rate of 1 per day. You may gain an additional TP if a character devotes an entire day to training. ",
+      "Variable": "pp",
+      "Formula": 60
+    },
+    {
+      "Name": "PP",
+      "Group": "Training",
+      "Description": "Once a character reaches 60 TP, they may spend their TP to gain an advancement point."
+    },
+    {
+      "Name": "BonusTraining",
+      "Title": "Bonus Advancement Points",
+      "Group": "Training",
+      "Description": "Bonus advancement points are gained by spending TP - experience gained when performing tasks.",
+      "Variable": "bonustraining",
+      "Is Resourse": true
+    },
+    {
+      "Name": "BonusTraining",
+      "Group": "Training",
+      "Description": "Whenever you gain 60 TP, you gain one Advancement Point."
+    },
+    {
+      "Title": "Defenses"
+    },
+    {
+      "Name": "Brace",
+      "Title": "Brace",
+      "Group": "Defense",
+      "Description": "Defenses are used to defend against techniques used against you. Often these stats are compared against to determine what effects the technique can inflict upon you.",
+      "Abbr": "Brce",
+      "Variable": "brace",
+      "Formula": "7;CR;Attr_BOD",
+      "Modifiers": "_expertise; _tech;_gear"
+    },
+    {
+      "Name": "Brace",
+      "Group": "Defense",
+      "Description": "Brace is your ability to resist a physical force by holding strong and blocking. It is most often associated with physical attacks or slow magical attacks."
+    },
+    {
+      "Name": "Warding",
+      "Title": "Warding",
+      "Group": "Defense",
+      "Description": "Defenses are used to defend against techniques used against you. Often these stats are compared against to determine what effects the technique can inflict upon you.",
+      "Abbr": "Ward",
+      "Variable": "disruption",
+      "Formula": "7;CR;Attr_PRC",
+      "Modifiers": "_expertise; _tech;_gear"
+    },
+    {
+      "Name": "Warding",
+      "Group": "Defense",
+      "Description": "Warding defense represents an attempt to disrupt the ether of a magical effect. It is most often associated with resisting energy attacks."
+    },
+    {
+      "Name": "Evasion",
+      "Title": "Evasion",
+      "Group": "Defense",
+      "Description": "Defenses are used to defend against techniques used against you. Often these stats are compared against to determine what effects the technique can inflict upon you.",
+      "Abbr": "Eva",
+      "Variable": "evasion",
+      "Formula": "4;CR;Attr_QCK",
+      "Modifiers": "_expertise; _tech;_gear"
+    },
+    {
+      "Name": "Evasion",
+      "Group": "Defense",
+      "Description": "Evasion is your ability to completely evade an attack. Some especially slow attacks can be evaded and will check against evasion. Most physical damage will also compare against Evasion to determine if they can deal half damage to their target."
+    },
+    {
+      "Name": "Resolve",
+      "Title": "Resolve",
+      "Group": "Sense",
+      "Description": "Defenses are used to defend against techniques used against you. Often these stats are compared against to determine what effects the technique can inflict upon you.",
+      "Abbr": "Reslv",
+      "Variable": "resolve",
+      "Formula": "7;CR;Attr_CNV",
+      "Modifiers": "_expertise; _tech"
+    },
+    {
+      "Name": "Resolve",
+      "Group": "Sense",
+      "Description": "Resolve is a representation of your courage and determination. It is used in cases when you need to hold firm to your convictions."
+    },
+    {
+      "Name": "Insight",
+      "Title": "Insight",
+      "Group": "Sense",
+      "Description": "Defenses are used to defend against techniques used against you. Often these stats are compared against to determine what effects the technique can inflict upon you.",
+      "Abbr": "Inst",
+      "Variable": "insight",
+      "Formula": "4;CR;Attr_INT",
+      "Modifiers": "_expertise; _tech"
+    },
+    {
+      "Name": "Insight",
+      "Group": "Sense",
+      "Description": "Insight is your sense of self and character. Most will damage will also compare against Insight to determine if they can deal half damage to their target."
+    },
+    {
+      "Name": "Logic",
+      "Title": "Logic",
+      "Group": "Sense",
+      "Description": "Defenses are used to defend against techniques used against you. Often these stats are compared against to determine what effects the technique can inflict upon you.",
+      "Abbr": "Log",
+      "Variable": "logic",
+      "Formula": "7;CR;Attr_RSN",
+      "Modifiers": "_expertise; _tech"
+    },
+    {
+      "Name": "Logic",
+      "Group": "Sense",
+      "Description": "Logic is your ability to assess a situation. It is used when seeing through lies or deeper meanings behind arguments."
+    },
+    {
+      "Name": "WillBreak",
+      "Title": "Will Break",
+      "Group": "Result",
+      "Description": "When a character's Willpower depletes to zero they can suffer from a technique's will break effects. You can choose to not trigger a technique's will break effects. When a will break is triggered, the effects listed occur to the target and then their Willpower restores to full."
+    },
+    {
+      "Title": "Origin"
+    },
+    {
+      "Name": "CharSheetName",
+      "Title": "Sheet Name",
+      "Group": "Origin",
+      "Description": "The name of the character sheet. This is the name of the character as written in the character's Journal entry.",
+      "Variable": "charsheetname"
+    },
+    {
+      "Name": "SheetName",
+      "Title": "Sheet Name",
+      "Group": "Origin",
+      "Description": "The name of the character sheet. This is the name of the character as written in the character's Journal entry.",
+      "Variable": "sheetname"
+    },
+    {
+      "Name": "FullName",
+      "Title": "Full Name",
+      "Group": "Origin",
+      "Description": "A character's full name. This is for self referential use and is not used anywhere except on this character sheet page.",
+      "Variable": "full_name"
+    },
+    {
+      "Name": "DisplayName",
+      "Title": "Display Name",
+      "Group": "Origin",
+      "Description": "This is the name that is displayed when your character speaks.",
+      "Variable": "display_name"
+    },
+    {
+      "Name": "Title",
+      "Title": "Title",
+      "Group": "Origin",
+      "Description": "This is a title given to the character to briefly describe them. Shown when an introduction call is made.",
+      "Variable": "title"
+    },
+    {
+      "Name": "QuickDescription",
+      "Title": "Quick Description",
+      "Group": "Origin",
+      "Description": "A short description of what this character is about",
+      "Variable": "quickdescription"
+    },
+    {
+      "Name": "Backstory",
+      "Title": "Backstory",
+      "Group": "Origin",
+      "Description": "This is the background story of your character. Add any details on the character's past here.",
+      "Variable": "backstory"
+    },
+    {
+      "Name": "Age",
+      "Title": "Age",
+      "Group": "Origin",
+      "Description": "This represents how old the character is in years.",
+      "Variable": "age"
+    },
+    {
+      "Name": "Gender",
+      "Title": "Gender",
+      "Group": "Origin",
+      "Description": "The gender the character identifies as.",
+      "Variable": "gender"
+    },
+    {
+      "Name": "HomeRegion",
+      "Title": "Home Region",
+      "Group": "Origin",
+      "Description": "The region of Wuxing where the character hails from.",
+      "Variable": "homeregion"
+    },
+    {
+      "Name": "Homeland",
+      "Title": "Homeland",
+      "Group": "Origin",
+      "Description": "Where this character originated. This will usually shape their perspectives in the world.",
+      "Variable": "homeland"
+    },
+    {
+      "Name": "Ethnicity",
+      "Title": "Ethnicity",
+      "Group": "Origin",
+      "Description": "The ethnicity the character is a part of.",
+      "Variable": "ethnicity"
+    },
+    {
+      "Title": "Resources"
+    },
+    {
+      "Name": "Ancestry",
+      "Title": "Ancestry",
+      "Group": "Untyped",
+      "Description": "Ancestry represents your characters species and background. This unlocks certain techniques and styles which are locked to specific ancestries. ",
+      "Variable": "ancestry"
+    },
+    {
+      "Name": "Affinity",
+      "Title": "Elemental Affinity",
+      "Group": "Untyped",
+      "Description": "Characters that are able to cast spells have an elemental affinity that ties them to one of the five primary elements. Some techniques require an elemental affinity before they may be taken.",
+      "Variable": "affinity{0}"
+    },
+    {
+      "Name": "Affinity",
+      "Group": "Untyped",
+      "Description": "There are five elemental affinities, Wood, Fire, Earth, Metal, and Water"
+    },
+    {
+      "Name": "AdvancedAffinity",
+      "Title": "Advanced Affinity",
+      "Group": "Untyped",
+      "Description": "An advanced affinity is a special trait the character may have that allows them to use more magic. This is typically reserved for special characters or player characters. An advanced affinity either comes as an advanced elemental branch allowing the character to cast special magic, or as a secondary element.",
+      "Variable": "affinity2{0}"
+    },
+    {
+      "Name": "SecondaryAffinity",
+      "Title": "SecondaryAffinity",
+      "Group": "Untyped",
+      "Variable": "secondAffinity"
+    },
+    {
+      "Name": "AffinityAspect",
+      "Title": "Spirit Affinity",
+      "Group": "Untyped",
+      "Description": "Unaspected characters can have their primary aspect changed if a spirit manifests into them.",
+      "Variable": "affinityaspect{0}"
+    },
+    {
+      "Name": "BonusAttributePoints",
+      "Title": "Bonus Attribute Points",
+      "Group": "Untyped",
+      "Description": "These are bonus points granted to spend on Attributes. ",
+      "Variable": "bonusattrpt"
+    },
+    {
+      "Name": "BonusAttributePoints",
+      "Group": "Untyped",
+      "Description": "Player characters typically start with 1 point here"
+    },
+    {
+      "Name": "JobSlots",
+      "Title": "Job Slots",
+      "Group": "Untyped",
+      "Variable": "jobslotcount{0}",
+      "Formula": 1,
+      "Modifiers": "_expertise; _tech"
+    },
+    {
+      "Name": "AdvancedSlots",
+      "Title": "Advanced Slots",
+      "Group": "Untyped",
+      "Variable": "advancedslotcount{0}",
+      "Formula": 0,
+      "Modifiers": "_expertise; _tech"
+    },
+    {
+      "Name": "StyleSlots",
+      "Title": "Style Slots",
+      "Group": "Untyped",
+      "Variable": "styleslotcount{0}",
+      "Formula": 3,
+      "Modifiers": "_expertise; _tech"
+    },
+    {
+      "Name": "EquipmentSlots",
+      "Title": "Equipment Slots",
+      "Group": "Untyped",
+      "Description": "The number of Equipment Slots this character has available. All equipped gear is always considered Resonated by the user. This means your equipment cannot be targeted by others' magic unless you are unconscious.",
+      "Variable": "equipmentslotcount{0}{1}",
+      "Formula": 4,
+      "Modifiers": "_tech;_gear;_affinity;_perk"
+    },
+    {
+      "Name": "ConsumableSlots",
+      "Title": "Consumable Slots",
+      "Group": "Untyped",
+      "Description": "The number of Consumable Slots the character has available. These items can be quickly accessed via pockets or pouches.",
+      "Variable": "consumableslotcount{0}{1}",
+      "Formula": 2,
+      "Modifiers": "_tech;_gear;_affinity;_perk"
+    },
+    {
+      "Name": "Jin",
+      "Title": "Jin",
+      "Group": "Untyped",
+      "Description": "The currency of the modern age. Originating in Minerva, this is paper money accepted throughout the continent of Wuxing due to Minerva's trade agreements throughout the land.",
+      "Variable": "jin{0}{1}"
+    },
+    {
+      "Title": "General"
+    },
+    {
+      "Name": "HP",
+      "Title": "Hit Points",
+      "Group": "General",
+      "Sub Group": "CoreResource",
+      "Description": "Hit Points (HP) are the number of hits a character can take in combat. Your character’s hit points is a representation of your character maintaining their barrier to take hits, resisting harm with their toughness, and general ability to avoid harm. A character may be taking attacks from multiple sources that can be easily shrugged off, but once they run out of HP to do so is when the big hits make their way through. ",
+      "Abbr": "HP",
+      "Variable": "hp",
+      "Formula": "15; CR*10; Attr_BOD",
+      "Modifiers": "_tech;_gear;_affinity;_perk",
+      "Is Resourse": true
+    },
+    {
+      "Name": "WILL",
+      "Title": "Will",
+      "Group": "General",
+      "Sub Group": "CoreResource",
+      "Description": "Will is a representation of a character's mental fortitude. Techniques that use magic will often consume this as a resource. Some attacks will target Will to deal damage to it as well. When Will drops to 0, harmful effects will often occur, depending on the type of action that dealt damage to your Will. Will is a resource that continuously replenishes. When it drops to 0 it will immediately return to full by consuming a Surge. ",
+      "Abbr": "WILL",
+      "Variable": "will",
+      "Formula": "10;CR*10; Attr_CNV",
+      "Modifiers": "_tech;_gear;_affinity;_perk",
+      "Is Resourse": true
+    },
+    {
+      "Name": "Surge",
+      "Title": "Surge",
+      "Group": "General",
+      "Sub Group": "CoreResource",
+      "Description": "Surge is a resource that allows a character to tap into their resolve to continue a fight. It is most often spent to restore their HP and Willpower.",
+      "Abbr": "Surge",
+      "Variable": "surge",
+      "Formula": 3,
+      "Modifiers": "_tech;_gear;_affinity;_perk",
+      "Is Resourse": true
+    },
+    {
+      "Name": "Surge",
+      "Group": "General",
+      "Description": "Whenever a will break is caused, a Surge is consumed and the character's Willpower restores to full. If you cannot consume a Surge, your Willpower remains at 0. "
+    },
+    {
+      "Name": "Surge",
+      "Group": "General",
+      "Description": "After completing a short rest, 1 surge is restored. After completing a full rest, all surge is restored."
+    },
+    {
+      "Name": "EN",
+      "Title": "Qi",
+      "Group": "General",
+      "Description": "Qi is a resource that is spent when using powerful techniques. Usually you will generate some at the start of a combat. Some techniques can also generate Qi.",
+      "Abbr": "Qi",
+      "Variable": "en",
+      "Formula": 9,
+      "Is Resourse": true
+    },
+    {
+      "Name": "StartEN",
+      "Title": "Resting Qi",
+      "Group": "General",
+      "Sub Group": "EnStat",
+      "Description": "This is the amount of Qi you have when you start a conflict.",
+      "Variable": "starten",
+      "Formula": 5,
+      "Modifiers": "_tech;_gear;_affinity;_perk"
+    },
+    {
+      "Name": "RoundEN",
+      "Title": "Jing",
+      "Group": "General",
+      "Sub Group": "EnStat",
+      "Description": "Jing is a representation of how much EN you can gain with your actions. You will often add your Jing to your Qi when you perform Assist Techniques.",
+      "Abbr": "Jing",
+      "Variable": "rounden",
+      "Formula": "CR*0.5$1",
+      "Modifiers": "_tech;_perk"
+    },
+    {
+      "Name": "Recall",
+      "Title": "Recall",
+      "Group": "General",
+      "Sub Group": "Skill",
+      "Description": "Recall is your ability to remember information learned in the past. It is used as a modifier whenever making Lore checks to remember knowledge.",
+      "Variable": "recall",
+      "Formula": "CR;Attr_RSN",
+      "Modifiers": "_techset"
+    },
+    {
+      "Name": "Initiative",
+      "Title": "Initiative",
+      "Group": "General",
+      "Sub Group": "Skill",
+      "Description": "The Initiative skill is used to determine whoever acts first in a conflict. ",
+      "Variable": "initiative",
+      "Formula": "CR;Attr_QCK;Attr_INT",
+      "Modifiers": "_tech;_gear;_affinity;_perk"
+    },
+    {
+      "Title": "Combat"
+    },
+    {
+      "Name": "Vitality",
+      "Title": "Vitality",
+      "Group": "Combat",
+      "Sub Group": "CoreResource",
+      "Description": "Whenever you are reduced to zero HP, your HP restores to full and you lose one vitality. Unlike most resources, vitality can be reduced below 0.",
+      "Abbr": "Vitality",
+      "Variable": "vitality",
+      "Formula": 1,
+      "Modifiers": "_tech;_gear;_perk",
+      "Is Resourse": true
+    },
+    {
+      "Name": "Vitality",
+      "Group": "Combat",
+      "Description": "Whenever vitality is lost check if it is below 1. If it is, you gain the Downed status. If the character already had the Downed status, they also gain the Dying and Unconscious statuses which may ultimately kill them."
+    },
+    {
+      "Name": "Vitality",
+      "Group": "Combat",
+      "Description": "Most characters will have a max vitality of 1. Player characters will usually start with 3 while special characters can have any amount."
+    },
+    {
+      "Name": "Vitality",
+      "Group": "Combat",
+      "Description": "After completing a full rest, 1 vitality is healed."
+    },
+    {
+      "Name": "HV",
+      "Title": "Regen Value",
+      "Group": "Combat",
+      "Sub Group": "CombatStat",
+      "Description": "This value is a standard amount of HP you recover from some healing abilities.",
+      "Abbr": "Regen",
+      "Variable": "hv",
+      "Formula": "15;CR*10;Attr_CNV",
+      "Modifiers": "_tech;_gear;_affinity;_perk"
+    },
+    {
+      "Name": "TargetHV",
+      "Title": "Target's Regen Value",
+      "Group": "Untyped",
+      "Variable": "targethv",
+      "Formula": 0
+    },
+    {
+      "Name": "DamageResist",
+      "Title": "Damage Resist",
+      "Group": "Combat",
+      "Description": "Resistance reduces up to half of incoming damage from a specific damage type by an amount equal to its rating.",
+      "Variable": "damageresist",
+      "Modifiers": "_tech;_gear;_affinity;_perk"
+    },
+    {
+      "Name": "DamageResist",
+      "Group": "Combat",
+      "Description": "Damage Resistance reduces damage from all sources."
+    },
+    {
+      "Name": "BurnResist",
+      "Title": "Burn Resist",
+      "Group": "Combat",
+      "Description": "Resistance reduces up to half of incoming damage from a specific damage type by an amount equal to its rating.",
+      "Variable": "burnresist",
+      "Modifiers": "_tech;_gear;_affinity;_perk"
+    },
+    {
+      "Name": "ColdResist",
+      "Title": "Cold Resist",
+      "Group": "Combat",
+      "Description": "Resistance reduces up to half of incoming damage from a specific damage type by an amount equal to its rating.",
+      "Variable": "coldresist",
+      "Modifiers": "_tech;_gear;_affinity;_perk"
+    },
+    {
+      "Name": "EnergyResist",
+      "Title": "Energy Resist",
+      "Group": "Combat",
+      "Description": "Resistance reduces up to half of incoming damage from a specific damage type by an amount equal to its rating.",
+      "Variable": "energyresist",
+      "Modifiers": "_tech;_gear;_affinity;_perk"
+    },
+    {
+      "Name": "ForceResist",
+      "Title": "Force Resist",
+      "Group": "Combat",
+      "Description": "Resistance reduces up to half of incoming damage from a specific damage type by an amount equal to its rating.",
+      "Variable": "forceresist",
+      "Modifiers": "_tech;_gear;_affinity;_perk"
+    },
+    {
+      "Name": "PiercingResist",
+      "Title": "Piercing Resist",
+      "Group": "Combat",
+      "Description": "Resistance reduces up to half of incoming damage from a specific damage type by an amount equal to its rating.",
+      "Variable": "piercingresist",
+      "Modifiers": "_tech;_gear;_affinity;_perk"
+    },
+    {
+      "Name": "PsycheResist",
+      "Title": "Will Resist",
+      "Group": "Combat",
+      "Description": "Resistance reduces up to half of incoming damage from a specific damage type by an amount equal to its rating.",
+      "Variable": "psycheresist",
+      "Modifiers": "_tech;_gear;_affinity;_perk"
+    },
+    {
+      "Name": "Mv",
+      "Title": "Base Speed",
+      "Group": "Combat",
+      "Sub Group": "MoveStat",
+      "Description": "During conflict, the first time you act during your turn you may move a number of spaces equal to your base speed. If you use any action other than Swift actions or Reactions you lose this movement. You also do not gain your base speed movement when starting additional turns in a round or when you are Downed.",
+      "Abbr": "Mv",
+      "Variable": "movespeed",
+      "Formula": 4,
+      "Modifiers": "_tech;_gear;_affinity;_perk"
+    },
+    {
+      "Name": "MvDash",
+      "Title": "Dash Speed",
+      "Group": "Combat",
+      "Sub Group": "MoveStat",
+      "Description": "Some techniques allow you to move a number of spaces equal to your Dash Speed. Generally, if a technique allows you to move as part of its effects, you will be referencing your Dash Speed to determine how far you move.",
+      "Abbr": "Dash",
+      "Variable": "movedash",
+      "Formula": 2,
+      "Modifiers": "_tech;_gear;_affinity;_perk"
+    },
+    {
+      "Title": "Social"
+    },
+    {
+      "Name": "Favor",
+      "Title": "Favor",
+      "Group": "Social",
+      "Description": "Favor is a measure of how much a character is agreeable to you during a diplomatic request. Favor is most often used as a bonus when making a request check.",
+      "Variable": "favor",
+      "Formula": 30,
+      "Is Resourse": true
+    },
+    {
+      "Name": "Favor",
+      "Group": "Social",
+      "Description": "There is a cap to the amount of favor that can be added during a request check. This cap is equal to half of the DC of your request."
+    },
+    {
+      "Name": "TargetFavor",
+      "Title": "Target's Favor",
+      "Group": "Untyped",
+      "Variable": "targetfavor",
+      "Formula": 0
+    },
+    {
+      "Name": "RepeatingInfluences",
+      "Group": "Untyped",
+      "Variable": "repeating_influences"
+    },
+    {
+      "Name": "Influence",
+      "Title": "Influences",
+      "Group": "Social",
+      "Description": "Influences determine how a character interacts in a social situation and what motivates their decisions. Influence coes in two core forms, Personality and Motivation. "
+    },
+    {
+      "Name": "Influence",
+      "Group": "Social",
+      "Description": "Personality determines how a character attacks with a social technique. A character's core personality is how they attack by default. It is also what determines their own defense when others wish to manipulate them. Techniques can also come with their own forms of attacking, allowing a character to use a personality that does not match their own core personality."
+    },
+    {
+      "Name": "Influence",
+      "Group": "Social",
+      "Description": "Motivations determine a character's goals and desires. Their Core Motivation helps shape how strongly they feel about the motivation at a base level. Motivations are always leveraged against to make requests of the character."
+    },
+    {
+      "Name": "Influence",
+      "Group": "Social",
+      "Description": "All Personalities and Motivations have an elemental association. A character's core personality and motivation need not reflect their elemental affinity. However there is always a strong bias for them to match."
+    },
+    {
+      "Name": "Personality",
+      "Title": "Core Personality",
+      "Group": "Social",
+      "Description": "A character's core personality reflects how they think, feel, and engage with the world. Every personality belongs to one of the five elements: Wood (growth, vision), Fire (passion, action), Earth (stability, care), Metal (precision, discipline), or Water (depth, flow).  A character's core personality need not reflect their elemental affinity, however there is always a strong bias for them to match."
+    },
+    {
+      "Name": "Personality",
+      "Group": "Social",
+      "Description": "A character's element shapes how their approach lands with others when attacking their Will or making requests. It is also used to determine how effective a social attack is on their Will. The flow goes in two cycles:"
+    },
+    {
+      "Name": "Personality",
+      "Group": "Social",
+      "Description": "Generating (Wood → Fire → Earth → Metal → Water → Wood): Your element nourishes the target's — social skills gain advantage."
+    },
+    {
+      "Name": "Personality",
+      "Group": "Social",
+      "Description": "Controlling (Wood controls Earth → Water → Fire → Metal → Wood): Your element conflicts with the target's — social skills suffer disadvantage."
+    },
+    {
+      "Name": "Motivation",
+      "Title": "Core Motivation",
+      "Group": "Social",
+      "Description": "A character's core motivation is the force that drives why they take risks, form alliances, and pursue goals at all. Every motivation belongs to one of the five Wu Xing elements: Wood (growth, legacy), Fire (passion, recognition), Earth (community, security), Metal (order, authority), or Water (wisdom, the hidden). A character's core motivation need not reflect their elemental affinity, however there is always a strong bias for them to match."
+    },
+    {
+      "Name": "Motivation",
+      "Group": "Social",
+      "Description": "A character's core motivation is rarely used directly, but rather it helps shape how their day to day motivations are shifted."
+    },
+    {
+      "Name": "Motivation",
+      "Group": "Social",
+      "Description": "When a character gains a motivation it always gains a severity. These severities are +1 Low, +2 Moderate, and +3 High. A motivation's starting point is determined by how well it matches with their core motivation. One that loosely matches gains a +1. A motivation that matches gain a +2 and one that is a strong match gains a +3. A motivation must always be something the character desires otherwise it is not a motivation at all."
+    },
+    {
+      "Name": "Severity",
+      "Title": "Using Influences",
+      "Group": "Social",
+      "Description": "All Influences are given a severity associated with them. This represents how much of an effect the specific influence has on the character. These severities are +1 Low, +2 Moderate, and +3 High.",
+      "Variable": "severity"
+    },
+    {
+      "Name": "RequestCheck",
+      "Title": "Request Check",
+      "Group": "Social",
+      "Description": "When making a request check restate what you want from this request. The nature of the request will set the difficulty class (DC) of the request check. "
+    },
+    {
+      "Name": "RequestCheck",
+      "Group": "Social",
+      "Description": "The request check then gets calculated. When adding favor you are capped to half of the DC of the request."
+    },
+    {
+      "Name": "RequestCheck",
+      "Group": "Social",
+      "Description": "In addition to the values displayed here, you will also add 5 x the target's agreeable rank and you will subtract 5 x the target's oppositional rank. If the target has the Flustered condition you will also add 5 to your check."
+    },
+    {
+      "Name": "Impatience",
+      "Title": "Impatience",
+      "Group": "Social",
+      "Description": "Impatience measures a character's willingness to continue speaking on a subject. Once Impatience reaches 8, a character has a chance to end their involvement in a diplomatic request. And once it reaches 18 they may end their invovlement at their own will.",
+      "Variable": "impatience",
+      "Is Resourse": true
+    },
+    {
+      "Title": "Combat Keywords"
+    },
+    {
+      "Name": "Accurate",
+      "Title": "Accurate",
+      "Group": "Trait",
+      "Sub Group": "Combat Keyword",
+      "Description": "This technique's skill rolls increase by 2."
+    },
+    {
+      "Name": "AP",
+      "Title": "AP",
+      "Group": "Trait",
+      "Sub Group": "Combat Keyword",
+      "Description": "Armor reduces incoming damage. This technique's damage ignore all armor on the target.",
+      "Extras": true
+    },
+    {
+      "Name": "Break",
+      "Title": "Break",
+      "Group": "Trait",
+      "Description": "This technique breaks apart an object by targeting its materials and reducing it to dust."
+    },
+    {
+      "Name": "Break",
+      "Group": "Trait",
+      "Description": "In order to affect a material with this technique, you must have an affinity to all elements of the material. If you do not, a caster that uses the same technique in the same round on the same material who has access to any missing elements may supplement for the use of this technique."
+    },
+    {
+      "Name": "Brutal",
+      "Title": "Brutal",
+      "Group": "Trait",
+      "Description": "When rolling dice for this effect, roll all dice twice and take only the highest results."
+    },
+    {
+      "Name": "Truehit",
+      "Title": "Truehit",
+      "Group": "Trait",
+      "Sub Group": "Combat Keyword",
+      "Description": "This technique cannot be evaded. If this technique deals damage, the targets always receive half damage even when successfully defending."
+    },
+    {
+      "Title": "Social Keywords"
+    },
+    {
+      "Name": "Favor",
+      "Title": "Favor",
+      "Group": "Trait",
+      "Sub Group": "Social Keyword",
+      "Description": "Favor is how much your social opponent(s) are being likeable to you. Favor can be leveraged to encourage a more favorable decision from another. This technique will modify favor."
+    },
+    {
+      "Name": "Influence",
+      "Title": "Influence",
+      "Group": "Trait",
+      "Sub Group": "Social Keyword",
+      "Description": "This technique will modify the severity of an influence. Influences are the the aspects of a character that connect them to the world. Influences can be leveraged to make an argument more likely to appeal to another character. "
+    },
+    {
+      "Name": "Request",
+      "Title": "Request",
+      "Group": "Trait",
+      "Sub Group": "Social Keyword",
+      "Description": "A request check is performed when a character attempts to convince another to do something. When making a request check a character must first make a request of the target. The nature of the request will set the difficulty class (DC) of the request check. Most request checks will require that you roll some dice and add relevant modifiers such as favor. "
+    },
+    {
+      "Name": "Request",
+      "Group": "Trait",
+      "Description": "You will always add any relevant influence modifiers to the check. An influence may support or oppose a request. If the influence is supportive of a request, you will add its severity modifier to the request check. An opposing influence will likewise subtract its severity modifier from the request check. Only one influence can support or oppose a request. If multiple influences apply to support or oppose a request, only the highest severity influence will count each for support and oppose."
+    },
+    {
+      "Name": "Request",
+      "Group": "Trait",
+      "Description": "Usually some kind of influence is required over the target in order to convince them to do anything more complicated than a simple request. Most of the DCs for more complicated requests require the bonuses granted from a supporting influence."
+    },
+    {
+      "Name": "Request",
+      "Group": "Trait",
+      "Description": "A request check is always performed with a request to be made of the target. This usually comes in the form of a task. The nature of the task will determine the DC of the request check."
+    },
+    {
+      "Title": "Support Keywords"
+    },
+    {
+      "Name": "Cleanse",
+      "Title": "Cleanse",
+      "Group": "Trait",
+      "Sub Group": "Support Keyword",
+      "Description": "This technique removes a status effect on the target."
+    },
+    {
+      "Name": "EN",
+      "Title": "EN Generation",
+      "Group": "Trait",
+      "Sub Group": "Support Keyword",
+      "Description": "This technique generates EN for the user."
+    },
+    {
+      "Name": "Heal",
+      "Title": "Heal",
+      "Group": "Trait",
+      "Sub Group": "Support Keyword",
+      "Description": "This technique heals the target."
+    },
+    {
+      "Title": "Utility Keywords"
+    },
+    {
+      "Name": "BreakFocus",
+      "Title": "Break Focus",
+      "Group": "Trait",
+      "Sub Group": "Utility Keyword",
+      "Description": "This technique allows you to choose a technique that is being focused on by the target to end."
+    },
+    {
+      "Name": "ForceMove",
+      "Title": "Forced Movement",
+      "Group": "Trait",
+      "Sub Group": "Utility Keyword",
+      "Description": "When you are force moved your movement is controlled by another source. You will move as the source dictates until you have moved all of the spaces of movement. This movement does not trigger the Engaged status until you finish moving. "
+    },
+    {
+      "Name": "ForceMove-ForceMove",
+      "Title": "Force Move",
+      "Group": "Trait",
+      "Description": "When you are force moved your movement is controlled by another source. You will move as the source dictates until you have moved all of the spaces of movement. This movement does not trigger the Engaged status until you finish moving. "
+    },
+    {
+      "Name": "ForceMove-Pulled",
+      "Title": "Pulled",
+      "Group": "Trait",
+      "Description": "When you are pulled you always have a source. You will move in a straight line towards the source until you have moved all of the spaces of movement or are stopped by an obstruction. This movement does not trigger the Engaged status until you finish moving. "
+    },
+    {
+      "Name": "ForceMove-Pulled",
+      "Group": "Trait",
+      "Description": "If a pulled character is stopped by an obstruction they are injured by the impact. The character takes 1d6+1 force damage for each additional space they would have moved."
+    },
+    {
+      "Name": "ForceMove-Pushed",
+      "Title": "Pushed",
+      "Group": "Trait",
+      "Description": "When you are pushed you always have a source. You will move in a straight line away from the source until you have moved all of the spaces of movement or are stopped by an obstruction. This movement does not trigger the Engaged status until you finish moving. "
+    },
+    {
+      "Name": "ForceMove-Pushed",
+      "Group": "Trait",
+      "Description": "If a pushed character is stopped by an obstruction they are injured by the impact. The character takes 1d6+1 force damage for each additional space they would have moved."
+    },
+    {
+      "Name": "ForceMove-Fall",
+      "Title": "Falling",
+      "Group": "Trait",
+      "Description": "Characters fall when they are in the open air and do not have a way to remain there such as by flying or floating. In standard circumstances, characters fall 10 spaces per round."
+    },
+    {
+      "Name": "ForceMove-Fall",
+      "Group": "Trait",
+      "Description": "Unless specified otherwise, characters fall when a character that caused the movement decides it is appropriate or at the end of the active character's turn, whichever happens first. For example, a character that jumps may choose to stay in the air until they finish an attack before landing. Alternatively, a character that pushes another over a ledge gets to choose whether the character falls immediately or lingers in the air so that they may be attacked further before falling."
+    },
+    {
+      "Name": "ForceMove-Fall",
+      "Group": "Trait",
+      "Description": "This movement does not trigger the Engaged status until you finish moving. "
+    },
+    {
+      "Name": "ForceMove-Fall",
+      "Group": "Trait",
+      "Description": "Characters take damage when they fall three or more spaces and cannot recover before hitting the ground. A character that lands on the ground after a fall take 1d6+1 force damage for every two spaces fallen, to a maximum of 10d6+10."
+    },
+    {
+      "Name": "Illusion",
+      "Title": "Illusion",
+      "Group": "Trait",
+      "Sub Group": "Utility Keyword",
+      "Description": "This uses energy to create a visual effect in the target location. The illusion blocks line of sight and provides soft cover to those behind it."
+    },
+    {
+      "Name": "Illusion",
+      "Group": "Trait",
+      "Description": "Characters with reason to immediately suspect the illusion is false (such as when the illusion appears in front of them) disbelieve it. Otherwise, a character may make a DC 12 Analyze skill check to understand the illusion is false."
+    },
+    {
+      "Name": "Move",
+      "Title": "Move",
+      "Group": "Trait",
+      "Sub Group": "Utility Keyword",
+      "Description": "When a character moves, that character can move into any adjacent space, as long as the space isn’t occupied by an obstruction and is one that they would be able to move in. For example, characters can't move straight up unless they can fly."
+    },
+    {
+      "Name": "Move",
+      "Group": "Trait",
+      "Description": "Each space you move consumes 1 space of your movement on conpletion of the move. When moving diagonally, you must consume 1 additional space of movement upon entering the space. You are unable to move any more spaces once you are at 0 movement."
+    },
+    {
+      "Name": "Move",
+      "Group": "Trait",
+      "Description": "Sometimes a character will be required to swim to enter a large body of liquid or climb when moving across a terrain vertically. These are special forms of movement done as part of any Move action."
+    },
+    {
+      "Name": "Move",
+      "Group": "Trait",
+      "Description": "When swimming or climbing you must consume 1 additional space of movement upon entering the space. A successful DC 10 Physique skill check may be required before entering a space if it is especially difficult to swim or climb."
+    },
+    {
+      "Name": "Move-FreeMove",
+      "Title": "Free Move",
+      "Group": "Trait",
+      "Description": "This is a normal move action however it does not force you to become Engaged until you finish moving and you may move through enemy spaces."
+    },
+    {
+      "Name": "Move-Jump",
+      "Title": "Jump",
+      "Group": "Trait",
+      "Description": "To perform a jump you must start from solid ground. When a character jumps they are moving in the air. They are not subjected to terrain effects, however are still subject to on enter effects in any spaces they share. "
+    },
+    {
+      "Name": "Move-Jump",
+      "Group": "Trait",
+      "Description": "After finishing a jump the character will naturally fall. You may choose to have the character immediately fall or fall at the end of the turn."
+    },
+    {
+      "Name": "Move-Sneak",
+      "Title": "Sneak",
+      "Group": "Trait",
+      "Sub Group": "Utility Keyword"
+    },
+    {
+      "Name": "Move-Special",
+      "Title": "Special Movement",
+      "Group": "Trait",
+      "Sub Group": "Utility Keyword"
+    },
+    {
+      "Name": "Move-Fly",
+      "Title": "Fly",
+      "Group": "Trait",
+      "Description": "When a character flies they are moving in the air. They are not subjected to terrain effects, however are still subject to on enter effects in any spaces they share. "
+    },
+    {
+      "Name": "Move-Fly",
+      "Group": "Trait",
+      "Description": "After finishing flight the character will naturally fall. The technique user can choose to have the character immediately fall or fall at the end of the turn."
+    },
+    {
+      "Name": "Move-Teleport",
+      "Title": "Teleport",
+      "Group": "Trait",
+      "Description": "When a character teleports they immediately move to their destination space without impedement."
+    },
+    {
+      "Name": "Move-Temporal",
+      "Title": "Temporal Movement",
+      "Group": "Trait",
+      "Description": "Temporal Movement Actions can only be used to perform the Dash, Jump, and Interact techniques. As soon as you perform any other technique you lose all Temporal Movement Actions."
+    },
+    {
+      "Name": "Move-Temporal",
+      "Group": "Trait",
+      "Description": "While performing Temporal Movement Action, you become imperceivable to anyone except those with Time Sensitivity."
+    },
+    {
+      "Name": "Structure",
+      "Title": "Structure",
+      "Group": "Trait",
+      "Sub Group": "Utility Keyword",
+      "Description": "This technique creates a structure"
+    },
+    {
+      "Name": "Terrain",
+      "Title": "Terrain",
+      "Group": "Trait",
+      "Sub Group": "Utility Keyword",
+      "Description": "This technique applies a terrain effect in the target area."
+    },
+    {
+      "Title": "Technique Traits"
+    },
+    {
+      "Name": "Damage",
+      "Title": "Damage",
+      "Group": "Trait",
+      "Description": "This technique deals damage to the target's HP or Willpower, decreasing their current value."
+    },
+    {
+      "Name": "DamageTrue",
+      "Title": "Damage Truehit",
+      "Group": "Trait",
+      "Description": "This technique deals damage to the target's HP or Willpower, decreasing their current value. If you fail to pass the skill check versus the target's defense, you still do half damage."
+    },
+    {
+      "Name": "DamageEvasion",
+      "Title": "Damage",
+      "Group": "Trait",
+      "Description": "This technique deals damage to the target's HP or Willpower, decreasing their current value. If you fail to pass the skill check versus the target's defense, you then check if you pass against their evasion defense. If you pass you still deal half damage."
+    },
+    {
+      "Name": "DamageEgo",
+      "Title": "Damage",
+      "Group": "Trait",
+      "Description": "This technique deals damage to the target's HP or Willpower, decreasing their current value. If you fail to pass the skill check versus the target's defense, you then check if you pass against their ego defense. If you pass you still deal half damage."
+    },
+    {
+      "Name": "Delayed",
+      "Title": "Delayed",
+      "Group": "Trait",
+      "Description": "When this technique is used the resource costs are consumed immediately and a target character or object is chosen. All other effects do not occur until later. "
+    },
+    {
+      "Name": "Delayed",
+      "Group": "Trait",
+      "Description": "Once the next round starts, the technique may only be triggered after three turns have passed. All other effects of the technique can be performed on the user's turn as a Swift action. "
+    },
+    {
+      "Name": "Delayed",
+      "Group": "Trait",
+      "Description": "Only one Delayed technique may be activated per turn."
+    },
+    {
+      "Name": "Focus",
+      "Title": "Focus",
+      "Group": "Trait",
+      "Description": "Some techniques require you to maintain focus on a technique. "
+    },
+    {
+      "Name": "Focus",
+      "Group": "Trait",
+      "Description": "At the start of each round you must choose one technique to maintain your focus on if you have any active techniques. You then must spend 1 EN to maintain the effect. You may not maintain focus on more than one technique. Any technique that lacks focus immediately ends."
+    },
+    {
+      "Name": "Focus",
+      "Group": "Trait",
+      "Description": "You automatically lose focus after 10 minutes of focusing on a technique."
+    },
+    {
+      "Name": "OnEnter",
+      "Title": "On Enter",
+      "Group": "Trait",
+      "Description": "As long as this effect persists the effects below this entry all occur to any character in the area immediately on casting. These effects also occur to every character in the area at the start of every subsequent round - this happens after all sustained effects have been determined. These effects also occur for any character that enters the affected spaces. These effects can only trigger on a character once per round."
+    },
+    {
+      "Name": "PerRound",
+      "Title": "X / Round",
+      "Group": "Trait",
+      "Description": "This technique can only be used X number of times per round."
+    },
+    {
+      "Name": "PerTurn",
+      "Title": "X / Turn",
+      "Group": "Trait",
+      "Description": "This technique can only be used X number of times per turn."
+    },
+    {
+      "Name": "PerConflict",
+      "Title": "X / Conflict",
+      "Group": "Trait",
+      "Description": "This technique can only be used X number of times in a conflict. A conflict ends as the GM specifies."
+    },
+    {
+      "Name": "Permanent",
+      "Title": "Permanent",
+      "Group": "Trait",
+      "Description": "When you learn this technique it becomes available even when the associated job or style is not equipped."
+    },
+    {
+      "Name": "Resonator",
+      "Title": "Resonator",
+      "Group": "Trait",
+      "Description": "You must have an elemental aspect to use this technique. This technique requires a material source, usually required to be an object. This technique imparts ether into the target, allowing you to manipulate it in some way. Usually this means it can be moved or activated. "
+    },
+    {
+      "Name": "Resonator",
+      "Group": "Trait",
+      "Description": "You grant the target the Resonant trait with you as a source. Other characters are prevented from using a resonating technique on the target while you are the source. If the object is in your space or adjacent to you, you are treated as if you are holding the object. The Resonant trait is removed at the start of the next round unless you maintain focus, or if you dismiss it freely. "
+    },
+    {
+      "Name": "Resonator",
+      "Group": "Trait",
+      "Description": "In order to affect a material with this technique, you must have an affinity to the material."
+    },
+    {
+      "Name": "Social",
+      "Title": "Social",
+      "Group": "Trait",
+      "Description": "This technique can be affected by a target's opinion of you. Agreeable and Oppositional emotions apply to this technique."
+    },
+    {
+      "Name": "Soc-Wood",
+      "Title": "Socialize-Wood",
+      "Group": "Trait",
+      "Description": "When you use this technique you will use your core personality or an argument based in a Wood personality, whichever is more advantageous to you. If this technique's element matches your core personality, you instead cannot gain disadvantage based on the personality of the target."
+    },
+    {
+      "Name": "Soc-Fire",
+      "Title": "Socialize-Fire",
+      "Group": "Trait",
+      "Description": "When you use this technique you will use your core personality or an argument based in a Fire personality, whichever is more advantageous to you. If this technique's element matches your core personality, you instead cannot gain disadvantage based on the personality of the target."
+    },
+    {
+      "Name": "Soc-Earth",
+      "Title": "Socialize-Earth",
+      "Group": "Trait",
+      "Description": "When you use this technique you will use your core personality or an argument based in a Earth personality, whichever is more advantageous to you. If this technique's element matches your core personality, you instead cannot gain disadvantage based on the personality of the target."
+    },
+    {
+      "Name": "Soc-Metal",
+      "Title": "Socialize-Metal",
+      "Group": "Trait",
+      "Description": "When you use this technique you will use your core personality or an argument based in a Metal personality, whichever is more advantageous to you. If this technique's element matches your core personality, you instead cannot gain disadvantage based on the personality of the target."
+    },
+    {
+      "Name": "Soc-Water",
+      "Title": "Socialize-Water",
+      "Group": "Trait",
+      "Description": "When you use this technique you will use your core personality or an argument based in a Water personality, whichever is more advantageous to you. If this technique's element matches your core personality, you instead cannot gain disadvantage based on the personality of the target."
+    },
+    {
+      "Name": "SkillCheck-DC",
+      "Title": "DC X Skill Check",
+      "Group": "Trait",
+      "Description": "When you use this technique make a skill check by rolling 2d6 and adding it to your appropriate skill's value. If this value is equal to or greater than X you pass the check and all of the effects listed in this block occur."
+    },
+    {
+      "Name": "SkillCheck-Defense",
+      "Title": "Skill Check vs. X",
+      "Group": "Trait",
+      "Description": "When you use this technique make a skill check by rolling 2d6 and adding it to your appropriate skill's value. If this total value is equal to or greater than the target's X defense you pass the check and all of the effects listed in this block occur."
+    },
+    {
+      "Name": "Trigger",
+      "Title": "Trigger",
+      "Group": "Trait",
+      "Description": "This technique triggers the effects of a status effect on the target."
+    },
+    {
+      "Title": "Item Traits"
+    },
+    {
+      "Name": "MeleeWeapon",
+      "Title": "Melee",
+      "Group": "Trait",
+      "Description": "A weapon that can be used to attack single targets in melee."
+    },
+    {
+      "Name": "Hammer",
+      "Title": "Hammer",
+      "Group": "Trait",
+      "Sub Group": "Martial Trait",
+      "Description": "A blunt-force weapon with a heavy head, often designed to crush armor or break bones."
+    },
+    {
+      "Name": "HeavyBlade",
+      "Title": "Heavy Blade",
+      "Group": "Trait",
+      "Sub Group": "Martial Trait",
+      "Description": "A large bladed weapon with a sharp edge mounted on a handle, used for chopping."
+    },
+    {
+      "Name": "LightBlade",
+      "Title": "Light Blade",
+      "Group": "Trait",
+      "Sub Group": "Martial Trait",
+      "Description": "A small, bladed weapon used for cutting, stabbing, or throwing."
+    },
+    {
+      "Name": "Polearm",
+      "Title": "Polearm",
+      "Group": "Trait",
+      "Sub Group": "Martial Trait",
+      "Description": "A weapon with a long shaft and often a combat head, which may include a blade, spike, or hammer."
+    },
+    {
+      "Name": "Whip",
+      "Title": "Whip",
+      "Group": "Trait",
+      "Sub Group": "Martial Trait",
+      "Description": "A  long, flexible weapon made of braided leather, chain, or cord. Usually ends with a sharp or blunt tip."
+    },
+    {
+      "Name": "RangedWeapon",
+      "Title": "Marksman",
+      "Group": "Trait",
+      "Description": "A weapon that can be used to attack single targets at a distance."
+    },
+    {
+      "Name": "Bow",
+      "Title": "Bow",
+      "Group": "Trait",
+      "Sub Group": "Aim Trait",
+      "Description": "A ranged weapon that uses the elasticity of a string and a curved piece of wood or other material to launch arrows."
+    },
+    {
+      "Name": "Handgun",
+      "Title": "Handgun",
+      "Group": "Trait",
+      "Sub Group": "Aim Trait",
+      "Description": "A small, portable firearm designed for use with one or both hands."
+    },
+    {
+      "Name": "Longshot",
+      "Title": "Longshot",
+      "Group": "Trait",
+      "Sub Group": "Aim Trait",
+      "Description": "This weapon is capable of firing ammunition at a long range."
+    },
+    {
+      "Name": "Scattershot",
+      "Title": "Scattershot",
+      "Group": "Trait",
+      "Sub Group": "Aim Trait",
+      "Description": "This weapon is capable of firing ammunition that scatters in a large burst."
+    },
+    {
+      "Name": "ThrownBlade",
+      "Title": "Thrown Blade",
+      "Group": "Trait",
+      "Sub Group": "Aim Trait",
+      "Description": "A bladed weapon made to be thrown to do damage."
+    },
+    {
+      "Name": "Ingested",
+      "Title": "Ingested",
+      "Group": "Trait",
+      "Sub Group": "Consumable Trait",
+      "Description": "This consumable must be eaten to take effect. This cannot be done if the character has the Sickened condition or are prevented from eating in some way. "
+    },
+    {
+      "Name": "Inhalent",
+      "Title": "Inhalent",
+      "Group": "Trait",
+      "Sub Group": "Consumable Trait",
+      "Description": "This item is meant to be activated (usually by burning it) then breathed deeply to have its effects occur. "
+    },
+    {
+      "Name": "Magitech",
+      "Title": "Magitech",
+      "Group": "Trait",
+      "Sub Group": "Tool Trait",
+      "Description": "This item contains pnevmarite and requires the use of ki to function. Usually, an item that requires ki only requires input once every minute."
+    },
+    {
+      "Name": "Medkit",
+      "Title": "Medkit",
+      "Group": "Trait",
+      "Sub Group": "Tool Trait",
+      "Description": "A box full of supplies for the purposes of treating injuries."
+    },
+    {
+      "Name": "DustContainer",
+      "Title": "Dust Container",
+      "Group": "Trait",
+      "Sub Group": "Tool Trait",
+      "Description": "This is a container that can hold up to 15 motes (1.5 feet³) of resonated Dust."
+    },
+    {
+      "Name": "DustContainer",
+      "Group": "Trait",
+      "Sub Group": "Tool Trait",
+      "Description": "Dust is a physical material that can be either a liquid like water or fine material like sand. "
+    },
+    {
+      "Name": "FishingTool",
+      "Title": "Fishing Tool",
+      "Group": "Trait",
+      "Sub Group": "Tool Trait",
+      "Description": "A fishing rod, net, and tackle to make catching fish easier"
+    },
+    {
+      "Name": "Edible",
+      "Title": "Edible",
+      "Group": "Trait",
+      "Sub Group": "Item Trait",
+      "Description": "This item is consumable and provides nutrition."
+    },
+    {
+      "Name": "Flammable",
+      "Title": "Flammable",
+      "Group": "Trait",
+      "Sub Group": "Item Trait",
+      "Description": "This material will gain the aflame condition when exposed to fire."
+    },
+    {
+      "Name": "Flexible",
+      "Title": "Flexible",
+      "Group": "Trait",
+      "Sub Group": "Item Trait",
+      "Description": "Flexible materials are malleable and often are able to fold to the shape of whatever it is on top of or inside of. Flexible material is resistant to force damage."
+    },
+    {
+      "Name": "Frozen",
+      "Title": "Frozen",
+      "Group": "Trait",
+      "Sub Group": "Item Trait",
+      "Description": "Frozen items in temperatures between 32°F (0°C) and 70°F (21°C) melt, losing 10 lb. of material within 4 hours - becoming worthless. In temperatures above 70°F they melt within 1 hour."
+    },
+    {
+      "Name": "Loud",
+      "Title": "Loud",
+      "Group": "Trait",
+      "Sub Group": "Item Trait",
+      "Description": "This weapon creates a loud booming noise, audible to those within 300 feet of the source."
+    },
+    {
+      "Name": "Resonant",
+      "Title": "Resonant",
+      "Group": "Trait",
+      "Sub Group": "Item Trait",
+      "Description": "This object has ether affecting it and can be sensed with the Resonance skill. Usually an object with the Resonant trait will have a source."
+    },
+    {
+      "Name": "Sharp",
+      "Title": "Sharp",
+      "Group": "Trait",
+      "Sub Group": "Item Trait",
+      "Description": "Sharp items have a bladed edge and are durable enough to cut through soft material."
+    },
+    {
+      "Name": "Sturdy",
+      "Title": "Sturdy",
+      "Group": "Trait",
+      "Sub Group": "Item Trait",
+      "Description": "Sturdy items are especially durable and resilient."
+    },
+    {
+      "Name": "Transparent",
+      "Title": "Transparent",
+      "Group": "Trait",
+      "Sub Group": "Item Trait",
+      "Description": "A transparent material can be seen through due to its translucency. "
+    }
+  ]
+}

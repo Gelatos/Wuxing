@@ -1,0 +1,3446 @@
+{
+  "tab": "SystemDefinitions",
+  "columns": ["Name","Title","Group","Sub Group","Description","Abbr","Variable","Formula","Modifiers","LinkedGroups","Is Resourse","Extras"],
+  "rows": [
+    {
+      "Name": "Character Creator",
+      "Title": "Character Creator",
+      "Group": "PageSet"
+    },
+    {
+      "Name": "Core",
+      "Title": "Core",
+      "Group": "PageSet"
+    },
+    {
+      "Name": "TechType",
+      "Title": "TechType",
+      "Group": "PageSet"
+    },
+    {
+      "Name": "Advancement",
+      "Title": "Advancement",
+      "Group": "PageSet"
+    },
+    {
+      "Name": "Training",
+      "Title": "Training",
+      "Group": "PageSet"
+    },
+    {
+      "Name": "Origin",
+      "Title": "Origin",
+      "Group": "Page",
+      "Description": "These are the details of your character's background. Fill in information as it pertains to this character."
+    },
+    {
+      "Name": "Origin",
+      "Group": "Page",
+      "Description": "When creating a new character, you are also able to set your character's starting level, whether this is an NPC or PC, and other core stats."
+    },
+    {
+      "Name": "Origin",
+      "Group": "Page",
+      "Description": "The background generator allows you to set some statistics to help generate a name and some personality quirks to help you decide on this character's background."
+    },
+    {
+      "Description": "There are also some prebuild options to allow you to quickly build a character by choosing a Background and Archetype. These are optional choices to help build your character if you have an idea for what you want to do but don't wish to delve into specifics. You are always able to ignore these and just take on character creation without prebuilding."
+    },
+    {
+      "Name": "Jobs",
+      "Title": "Jobs",
+      "Group": "Page",
+      "Description": "A job represents what a character does. When learning a job you immediately gain a set of techniques that help perform these roles. On this page you can spend a job point by selecting one of these jobs. "
+    },
+    {
+      "Name": "Jobs",
+      "Group": "Page",
+      "Description": "A character is capable of learning multiple jobs but only one can ever be active at one time. If you learn multiple jobs you are abile to swap between them by spending energy."
+    },
+    {
+      "Name": "Jobs",
+      "Group": "Page",
+      "Description": "Every Job has a list of Roles to describe broadly their capabilities."
+    },
+    {
+      "Name": "Skills",
+      "Title": "Skills",
+      "Group": "Page",
+      "Description": "Skills represent a broad application of techniques and ability. Anytime you do anything complex in Wuxing you will be making a skill check to determine your success. In addition, most techniques will require the use of a skill to function."
+    },
+    {
+      "Name": "Skills",
+      "Group": "Page",
+      "Description": "Skills are all tied to at least one of the six attributes. Some have two and the skill will take the better of the two. As a base, a skill modifier is equal to its associated attribute. When you are trained in a skill your modifier increases to 2 + your CR."
+    },
+    {
+      "Name": "Skills",
+      "Group": "Page",
+      "Description": "You begin play with 6 skill points. You gain an additional skill point whenever you increase your CR. You may choose to gain additional skill points by spending advancement points on level up."
+    },
+    {
+      "Name": "Skills",
+      "Group": "Page",
+      "Description": "Some skills in this section may have a red color. That means a job or a style you have learned uses that skill. You should prioritize training these skills."
+    },
+    {
+      "Name": "Knowledge",
+      "Title": "Knowledge",
+      "Group": "Page",
+      "Description": "Knowledge represents information a character knows on a subject. Knowledge can be divided into two categories, languages and lore. "
+    },
+    {
+      "Name": "Knowledge",
+      "Group": "Page",
+      "Description": "Languages are divided by the locations of the world where they are used. Learning a language allows one to speak, read, and write the language. "
+    },
+    {
+      "Name": "Knowledge",
+      "Group": "Page",
+      "Description": "Lore is knowledge of a single broad topic. Whenever you use the Recall Knowledge technique, you will roll with the modifier of an appropriate lore knowledge for the subject you wish to recall knowledge for. When you make a lore check your modifier is equal to your lore's rank + your Character Rank."
+    },
+    {
+      "Name": "Knowledge",
+      "Group": "Page",
+      "Description": "Lore is divided into categories based on the context of their usage. Each category has a General knowledge that can be trained. Normally, you cannot make a lore check without having an associated lore, however having the general knowledge of the subject will allow it. When making a general lore check, your modifier is equal to your Character Rank."
+    },
+    {
+      "Name": "Knowledge",
+      "Group": "Page",
+      "Description": "On this page you can see the number of knowledge points you have available to spend on the left column. Each time you spend a knowledge point you may raise the rank of any lore or learn a language. To raise the rank of a lore, you may change the value of a lore with its dropdown. To learn a language you must check the language off on the checkbox."
+    },
+    {
+      "Name": "Knowledge",
+      "Group": "Page",
+      "Description": "You gain a number of skill points equal to 6 + your Character Rank. You may choose to gain additional knowledge points by spending training points through training on level up."
+    },
+    {
+      "Name": "Language",
+      "Title": "Language",
+      "Group": "Page",
+      "Description": "Languages are a type of knowledge that allows a character to communicate with others that share a language. Languages are divided by the locations of the world where they are used. Learning a language allows one to speak, read, and write the language. "
+    },
+    {
+      "Name": "Language",
+      "Group": "Page",
+      "Description": "Learning a language always costs one knowledge point. You always begin play with 4 knowledge points and gain an additional 1 every time you increase your Character Rank."
+    },
+    {
+      "Name": "Lore",
+      "Title": "Lore",
+      "Group": "Page",
+      "Description": "Lore is knowledge of a single broad topic. You use lore whenever you make a Lore check. This check will always be in reference to a type of subject. If you have training in that subject you will be able to make a Lore check to determine if you have information on the subject."
+    },
+    {
+      "Name": "Lore",
+      "Group": "Page",
+      "Description": "Lore is divided into categories based on the context of their usage. Each category has a General knowledge that can be trained. Normally, you cannot make a lore check without having an associated lore, however having the general knowledge of the subject will allow it. When making a general lore check, your modifier is equal to your Character Rank."
+    },
+    {
+      "Name": "Lore",
+      "Group": "Page",
+      "Description": "Specialized Lores can also be added on this page. If you have training in one, when making a Lore check you also add the rank of the specialized lore if it is appropriate."
+    },
+    {
+      "Name": "Lore",
+      "Group": "Page",
+      "Description": "Learning a lore, both specialized and general, always costs one knowledge point. You always begin play with 4 knowledge points and gain an additional 1 every time you increase your Character Rank."
+    },
+    {
+      "Name": "Attributes",
+      "Title": "Attributes",
+      "Group": "Page",
+      "Description": "Attributes are the inherent characteristics of your character. Characters have a numerical rating for each attribute, which determines the modifier they grant to skills and defenses."
+    },
+    {
+      "Name": "Attributes",
+      "Group": "Page",
+      "Description": "Attributes range from a +3 bonus to a -1 penalty. Whenever you raise an attribute to a rank you spend an equal number of attribute points."
+    },
+    {
+      "Name": "Attributes",
+      "Group": "Page",
+      "Description": "By reducing an attribute below 0, you gain an equal number of attribute points. At most, a character can gain only one attribute point in this way."
+    },
+    {
+      "Name": "Attributes",
+      "Group": "Page",
+      "Description": "You gain a number of attribute points equal to 6 + your Character Rank."
+    },
+    {
+      "Name": "Styles",
+      "Title": "Styles",
+      "Group": "Page",
+      "Description": "A Style is a collection of techniques. You may learn a number of styles equal to your Style Points. A Style Point is gained every time your Character Rank is raised."
+    },
+    {
+      "Name": "Styles",
+      "Group": "Page",
+      "Description": "Styles are divided into categories based on theming and how they are used. You can open pages containing styles you may wish to learn by opening one of these categories. You may also choose to allow the system to recommend styles for you to use by using the Recommended Styles button. This will curate a small selection of styles that match the skills you've selected in the Attributes page."
+    },
+    {
+      "Name": "Styles",
+      "Group": "Page",
+      "Description": "Each style you select costs one style point. You start with three style points and gain an additional one every time you gain CR. You may purchase more points in the Advancement section by spending Advancement points."
+    },
+    {
+      "Name": "LearnTechniques",
+      "Title": "Styles",
+      "Group": "Page",
+      "Description": "Each technique allows a character to perform a variety of actions including granting bonuses to the character, performing attacks, manipulate others, or maneuvering around the world."
+    },
+    {
+      "Name": "LearnTechniques",
+      "Group": "Page",
+      "Description": "All techniques are grouped into Styles. Broadly, a style is simply a group of techniques united by a theme. When entering a conflict, a character is limited in the number of styles they are able to set. When a style is set, the character has access to all techniques associated with that style."
+    },
+    {
+      "Name": "LearnTechniques",
+      "Group": "Page",
+      "Description": "On this page you can learn general styles and techniques. This page contains general styles and techniques that are available to all characters as long as they meet the requirements to learn the style or technique."
+    },
+    {
+      "Name": "LearnTechniques",
+      "Group": "Page",
+      "Description": "When learning a style often the style will grant a set of techniques that are learned as part of the style. These are listed as Free Techniques in the Style's entry."
+    },
+    {
+      "Name": "LearnTechniques",
+      "Group": "Page",
+      "Description": "You begin play with 4 technique points and gain an additional point at 2nd, 3rd, and 4th level. You gain an additional 3 technique points whenever you increase in Character Rank. You may choose to gain additional technique points by spending advancement points on level up. You may also choose to gain additional technique points by spending training points through training on level up."
+    },
+    {
+      "Name": "AdvancedStyles",
+      "Title": "Adv. Styles",
+      "Group": "Page",
+      "Description": "Advanced styles are special styles that grant more techniques than a normal style. As such, a character typically can equip fewer advanced styles."
+    },
+    {
+      "Name": "Forme",
+      "Title": "Forme",
+      "Group": "Page",
+      "Description": "All techniques are grouped into Styles. Broadly, a style is simply a group of techniques united by a theme. When entering a conflict, a character is limited in the number of styles they are able to set. When a style is set, the character has access to all techniques associated with that style."
+    },
+    {
+      "Name": "Forme",
+      "Group": "Page",
+      "Description": "On this page you can set which styles are currently active on the character, allowing them to be used in the Actions Page. You can set both job styles and general styles. Basic styles are always set. "
+    },
+    {
+      "Name": "JobStyles",
+      "Title": "Jobs",
+      "Group": "Page"
+    },
+    {
+      "Name": "Character",
+      "Title": "Character",
+      "Group": "Page"
+    },
+    {
+      "Name": "Overview",
+      "Title": "Overview",
+      "Group": "Page",
+      "Description": "The Overview section shows quick information about your character. In addition, this is where you access both Advancement and Training to improve or change your character's build."
+    },
+    {
+      "Name": "OverviewCharacter",
+      "Title": "Character Data",
+      "Group": "Page",
+      "Description": "This section holds basic information on the character."
+    },
+    {
+      "Name": "OverviewCharacter",
+      "Group": "Page",
+      "Description": "You can enter the Advancement section from here to update or change character statistics and level up your character. You can also update core resources on your character such as Vitality, boons, or status effects."
+    },
+    {
+      "Name": "OverviewResources",
+      "Title": "Resources",
+      "Group": "Page"
+    },
+    {
+      "Name": "OverviewStatus",
+      "Title": "Status",
+      "Group": "Page"
+    },
+    {
+      "Name": "Details",
+      "Title": "Details",
+      "Group": "Page",
+      "Description": "The Details section contains all of your character's vital statistics. You can use this page to see exact numbers of each of their stats."
+    },
+    {
+      "Name": "Post",
+      "Title": "Post",
+      "Group": "Page",
+      "Description": "This is the Post section. Here you can set your character emotes for the chat's messaging system. You can also use the Chat Post Box to send messages to the chat and select which language you are speaking from the language selection."
+    },
+    {
+      "Name": "Options",
+      "Title": "Options",
+      "Group": "Page",
+      "Description": "This is the Options section. Here you will find various display options in the character sheet."
+    },
+    {
+      "Name": "Gear",
+      "Title": "Gear",
+      "Group": "Page"
+    },
+    {
+      "Name": "Equipped",
+      "Title": "Equipped",
+      "Group": "Page"
+    },
+    {
+      "Name": "GearCurrency",
+      "Title": "Currency",
+      "Group": "Page"
+    },
+    {
+      "Name": "GearEquipment",
+      "Title": "Gear",
+      "Group": "Page",
+      "Description": "This section is divided into two categories, Equipment and Gear."
+    },
+    {
+      "Name": "GearEquipment",
+      "Group": "Page",
+      "Description": "Equipment are items that must be equipped to give any kind of benefit. These items must be equipped into Equipment slots in order to be used during a conflict. You always have a base of 4 Consumable slots but can gain more by spending Perk Points or by wearing specific types of equipment."
+    },
+    {
+      "Name": "GearEquipment",
+      "Group": "Page",
+      "Description": "Equipment is divided into three types, Weapons, Apparel, and Tools. Weapons generally provide new techniques for you to use in combat and provide keywords to allow the use of weapon styles. Tools also grant keywords and techniques but have a support theme. Apparel will usually offer stat bonuses and always have a slot associated with them. You can only equip one item of each Apparel type."
+    },
+    {
+      "Name": "GearEquipment",
+      "Group": "Page",
+      "Description": "Gear are items that do not need to be equipped. These will usually be used for crafting or provide other unique benefits."
+    },
+    {
+      "Name": "GearItems",
+      "Title": "Items",
+      "Group": "Page"
+    },
+    {
+      "Name": "GearConsumables",
+      "Title": "Consumables",
+      "Group": "Page",
+      "Description": "This section is divided into two categories, Consumables and Food/Reageants. "
+    },
+    {
+      "Name": "GearConsumables",
+      "Group": "Page",
+      "Description": "Consumables always grant some kind of effect when you use them. These items must be equipped into Consumable slots in order to be used during a conflict. You always have a base of 2 Consumable slots but can gain more by wearing specific types of equipment."
+    },
+    {
+      "Name": "GearConsumables",
+      "Group": "Page",
+      "Description": "Food and Reageants are items that can be combined to create meals or consumables. Meals allow you to gain temporary bonuses and allow you to check your Savor Boon."
+    },
+    {
+      "Name": "GearGoods",
+      "Title": "Goods",
+      "Group": "Page"
+    },
+    {
+      "Name": "SlotEmpty",
+      "Title": "Empty",
+      "Group": "Page"
+    },
+    {
+      "Name": "AddItem",
+      "Title": "Add Item",
+      "Group": "Page"
+    },
+    {
+      "Name": "AddMeleeWeapon",
+      "Title": "Add Melee Weapon",
+      "Group": "Page"
+    },
+    {
+      "Name": "AddRangedWeapon",
+      "Title": "Add Ranged Weapon",
+      "Group": "Page"
+    },
+    {
+      "Name": "AddTool",
+      "Title": "Add Tool",
+      "Group": "Page"
+    },
+    {
+      "Name": "AddCommsTool",
+      "Title": "Add Comms Tool",
+      "Group": "Page"
+    },
+    {
+      "Name": "AddLightTool",
+      "Title": "Add Light Tool",
+      "Group": "Page"
+    },
+    {
+      "Name": "AddBindingsTool",
+      "Title": "Add Bindings Tool",
+      "Group": "Page"
+    },
+    {
+      "Name": "AddMiscTool",
+      "Title": "Add Misc Tool",
+      "Group": "Page"
+    },
+    {
+      "Name": "AddHeadGear",
+      "Title": "Add Head Gear",
+      "Group": "Page"
+    },
+    {
+      "Name": "AddFaceGear",
+      "Title": "Add Vision Gear",
+      "Group": "Page"
+    },
+    {
+      "Name": "AddChestGear",
+      "Title": "Add Chest Gear",
+      "Group": "Page"
+    },
+    {
+      "Name": "AddArmGear",
+      "Title": "Add Arm Gear",
+      "Group": "Page"
+    },
+    {
+      "Name": "AddLegGear",
+      "Title": "Add Leg Gear",
+      "Group": "Page"
+    },
+    {
+      "Name": "AddFootGear",
+      "Title": "Add Foot Gear",
+      "Group": "Page"
+    },
+    {
+      "Name": "AddMiscGear",
+      "Title": "Add Misc Gear",
+      "Group": "Page"
+    },
+    {
+      "Name": "AddRecoveryItem",
+      "Title": "Add Recovery",
+      "Group": "Page"
+    },
+    {
+      "Name": "AddTonicItem",
+      "Title": "Add Tonic",
+      "Group": "Page"
+    },
+    {
+      "Name": "AddBombItem",
+      "Title": "Add Bomb",
+      "Group": "Page"
+    },
+    {
+      "Name": "AddBeverageItem",
+      "Title": "Add Beverage",
+      "Group": "Page"
+    },
+    {
+      "Name": "AddMaterial",
+      "Title": "Add Material",
+      "Group": "Page"
+    },
+    {
+      "Name": "AddCompound",
+      "Title": "Add Compound",
+      "Group": "Page"
+    },
+    {
+      "Name": "AddAnimalGood",
+      "Title": "Add Animal Good",
+      "Group": "Page"
+    },
+    {
+      "Name": "AddSupplement",
+      "Title": "Add Supplement",
+      "Group": "Page"
+    },
+    {
+      "Name": "AddFruit",
+      "Title": "Add Fruit",
+      "Group": "Page"
+    },
+    {
+      "Name": "AddVegetable",
+      "Title": "Add Vegetable",
+      "Group": "Page"
+    },
+    {
+      "Name": "AddStarch",
+      "Title": "Add Starch",
+      "Group": "Page"
+    },
+    {
+      "Name": "Actions",
+      "Title": "Actions",
+      "Group": "Page",
+      "Description": "This is the Actions section. Here you can use any action available to your character."
+    },
+    {
+      "Name": "Techniques",
+      "Title": "Techniques",
+      "Group": "Page"
+    },
+    {
+      "Name": "Training",
+      "Title": "Training",
+      "Group": "Page",
+      "Description": "Characters can spend time learning new skills in their own free time. In this page you can track your progress learning and potentially gain ranks in knowledge or learn new techniques."
+    },
+    {
+      "Name": "Advancement",
+      "Title": "Advancement",
+      "Group": "Page",
+      "Description": "As a character adventures, learns, and grows, they become more experienced in the world. Advancement tracks this progress through the character's level and experience. "
+    },
+    {
+      "Name": "Advancement",
+      "Group": "Page",
+      "Description": "Whenever you level up or gain enough training points you can gain an advancement point. Advancement points can be spent to give you additional knowledge or styles. Fill in the slots in the appropriate sections to spend these points."
+    },
+    {
+      "Name": "Perks",
+      "Title": "Perks",
+      "Group": "Page",
+      "Description": "Perks are bonuses granted to a character to represent special aspects of a character. You gain one perk point whenever you level up and can bank it for future use."
+    },
+    {
+      "Name": "Perks",
+      "Group": "Page",
+      "Description": "Perks are mostly used to gain small stat upgrades for your character. There are also ways to use them to expand what elemental magic your character can use."
+    },
+    {
+      "Name": "Sidebar",
+      "Title": "Sidebar",
+      "Group": "Page",
+      "Variable": "sidebar"
+    },
+    {
+      "Name": "NPC",
+      "Title": "NPC",
+      "Group": "Page"
+    },
+    {
+      "Name": "Notes",
+      "Title": "Notes",
+      "Group": "Page"
+    },
+    {
+      "Name": "Origin",
+      "Title": "Origin",
+      "Group": "Title",
+      "Description": "These are the details of your character's background. Fill in information as it pertains to this character."
+    },
+    {
+      "Name": "Origin",
+      "Group": "Title",
+      "Description": "When creating a new character, you are also able to set your character's starting level, whether this is an NPC or PC, and other core stats."
+    },
+    {
+      "Name": "Origin",
+      "Group": "Title",
+      "Description": "The background generator allows you to set some statistics to help generate a name and some personality quirks to help you decide on this character's background."
+    },
+    {
+      "Name": "Background",
+      "Title": "Background",
+      "Group": "Title",
+      "Description": "Background established additional details on your character including backstory, physical traits, how they prefer to be called, and other details."
+    },
+    {
+      "Name": "BackgroundGenerator",
+      "Title": "Background Generator",
+      "Group": "Title"
+    },
+    {
+      "Name": "StatSummary",
+      "Title": "Stat Summary",
+      "Group": "Title",
+      "Description": "This displays a summary of all of your character's core stats. You can hover over each stat to get details of where it is used or over their value to get a detailed breakdown of how that stat is calculated."
+    },
+    {
+      "Name": "StatSummary",
+      "Group": "Title",
+      "Description": "Each stat may appear colored. These colors represent how close to the average the stat is."
+    },
+    {
+      "Name": "StatSummary",
+      "Group": "Title",
+      "Description": "Blue represents above average, Orange is a below average stat, and White is a stat around average."
+    },
+    {
+      "Name": "Conflict",
+      "Title": "Conflict Stats",
+      "Group": "Title"
+    },
+    {
+      "Name": "OriginAdvancement",
+      "Title": "Advancement",
+      "Group": "Title",
+      "Description": "As a character adventures, learns, and grows, they become more experienced in the world. Advancement tracks this progress through the character's level and experience. "
+    },
+    {
+      "Name": "OriginAdvancement",
+      "Group": "Title",
+      "Description": "Here you can set your character's level. You may also spend any advancement points gained from increasing your character level on additional build points for jobs, skills, or techniques."
+    },
+    {
+      "Name": "OriginTraining",
+      "Title": "Training",
+      "Group": "Title",
+      "Description": "The pursuit of skill and knowledge is an ever flowing river. Training is a system to track your progress in learning knowledge and new techniques apart from Advancement."
+    },
+    {
+      "Name": "OriginTraining",
+      "Group": "Title",
+      "Description": "Here you can set any training points your character may have gained prior to character creation. You may also immediately spend these points on further build points."
+    },
+    {
+      "Name": "Advancement",
+      "Title": "Advancement",
+      "Group": "Title",
+      "Description": "As a character adventures, learns, and grows, they become more experienced in the world. Advancement tracks this progress through the character's level and experience. "
+    },
+    {
+      "Name": "Advancement",
+      "Group": "Title",
+      "Description": "In this section you can see your current level and track their experience. When you are ready, you may also access the advancement menu which will allow you to spend gained build points from leveling up."
+    },
+    {
+      "Name": "AdvancementConversion",
+      "Title": "Conversion",
+      "Group": "Title",
+      "Description": "Experience Points are used to grant levels to your character. You can convert experience points (XP) into levels by using the convert to levels button below."
+    },
+    {
+      "Name": "Training",
+      "Title": "Training",
+      "Group": "Title",
+      "Description": "The pursuit of skill and knowledge is an ever flowing river. Training is a system to track your progress in learning knowledge and new techniques apart from Advancement."
+    },
+    {
+      "Name": "Training",
+      "Group": "Title",
+      "Description": "In this section you can see how many training points you have gained along with your current PP values. When you are ready, you may also access the training menu which will calculate your current training points and allow you to spend them to learn new knowledge and techniques."
+    },
+    {
+      "Name": "TrainingConversion",
+      "Title": "Training Points",
+      "Group": "Title",
+      "Description": "PP is used to gain Training Points for your character. You can convert PP into Training Points by using the convert to TP button below."
+    },
+    {
+      "Name": "ShowTechnique",
+      "Title": "Show Technique",
+      "Group": "Title",
+      "Description": "Clicking this button will send the technique information to chat, allowing others to see its details."
+    },
+    {
+      "Name": "ShowTechnique",
+      "Group": "Title",
+      "Description": "Showing the technique in this way does not consume any resources. It is purely for display."
+    },
+    {
+      "Name": "UseTechnique",
+      "Title": "Use Technique",
+      "Group": "Title",
+      "Description": "Clicking this button will use the technique, automatically consuming any resources the technique uses. The technique will be sent to the DM and then targets may be selected."
+    },
+    {
+      "Name": "LearnNewStyles",
+      "Title": "Learn New Styles",
+      "Group": "Title"
+    },
+    {
+      "Name": "PerkTechniques",
+      "Title": "Perk Techniques",
+      "Group": "Title",
+      "Description": "Perk Techniques are unique techniques that can only be learned by using Perk Points. These are segmented based on how many perk points they cost."
+    },
+    {
+      "Name": "StyleFilterOption",
+      "Title": "Filter Options",
+      "Group": "Title"
+    },
+    {
+      "Name": "QuickStyleFilter",
+      "Title": "Choose a Style Filter",
+      "Group": "Title"
+    },
+    {
+      "Name": "PerkStyleFilter",
+      "Title": "Choose a Perk Technique Filter",
+      "Group": "Title"
+    },
+    {
+      "Name": "ExpandedStyleFilters",
+      "Title": "Additional Filters",
+      "Group": "Title"
+    },
+    {
+      "Name": "Chat",
+      "Title": "Chat",
+      "Group": "Title",
+      "Description": "This is the chat post box system. Here you can write posts for your character to say and then send the messages to chat."
+    },
+    {
+      "Name": "Chat",
+      "Group": "Title",
+      "Description": "To use the post box, first select the type of message you would like to send. You have access to all the standard emote messages of Speak, Whisper, Yell, Think, and Describe."
+    },
+    {
+      "Name": "Chat",
+      "Group": "Title",
+      "Description": "You may then write what you wish to be included in your message in the large textarea below. Once your message is complete, you may press one of the emote buttons below to send your message. If you do not see any emote buttons, be sure to select an outfit first."
+    },
+    {
+      "Name": "Chat",
+      "Group": "Title",
+      "Description": "If you would rather use the standard keyword system as used in the chat, you may also begin your chat message with !m, !w, and the like. The system will detect your tag and then change the emote message type accordingly."
+    },
+    {
+      "Name": "Emotes",
+      "Title": "Emotes",
+      "Group": "Title"
+    },
+    {
+      "Name": "LanguageSelect",
+      "Title": "Language Select",
+      "Group": "Title",
+      "Description": "Select your language from the options below. This will change how your message is displayed in chat and also show what language you are using.",
+      "Abbr": "Lang."
+    },
+    {
+      "Name": "LanguageCommon",
+      "Title": "Common Languages",
+      "Group": "Title"
+    },
+    {
+      "Name": "GeneralLore",
+      "Title": "General Lore Trained",
+      "Group": "Title"
+    },
+    {
+      "Name": "LoreCategory",
+      "Title": "{0} Lore",
+      "Group": "Title"
+    },
+    {
+      "Name": "SpecializedLore",
+      "Title": "Specialized {0} Lore",
+      "Group": "Title"
+    },
+    {
+      "Name": "Skills",
+      "Title": "Skills",
+      "Group": "Title"
+    },
+    {
+      "Name": "Emotes",
+      "Title": "Emotes",
+      "Group": "Title",
+      "Description": "Emotes allow you to store custom emotes for your character."
+    },
+    {
+      "Name": "Outfits",
+      "Title": "Outfits",
+      "Group": "Title",
+      "Description": "You can add in your character art from here to populate your character's emotes."
+    },
+    {
+      "Name": "Outfits",
+      "Group": "Title",
+      "Description": "Press the Plus (+) button below to add a new instance of an outfit. From there you can populate the outfit data with emotes."
+    },
+    {
+      "Name": "EquippedGear",
+      "Title": "Equipped Gear",
+      "Group": "Title",
+      "Description": "This is the gear you currently have equipped. You can see what techniques they grant you on the Actions tab."
+    },
+    {
+      "Name": "Notebook",
+      "Title": "Notebook",
+      "Group": "Title",
+      "Description": "Notebooks are ways to store notes for this character. You can use this section to keep track of data or store posts to be used in the future."
+    },
+    {
+      "Name": "Techniques",
+      "Title": "Techniques",
+      "Group": "Title",
+      "Description": "Here are all of the techniques your character is capable of using. You can filter the displayed techniques by using the Quick Filters below or by setting Custom Filters with the Custom Filter Button. "
+    },
+    {
+      "Name": "Techniques",
+      "Group": "Title",
+      "Description": "When you wish to use a technique you can click on the Technique's name. This will post the technique to chat and allow you to consume resources to use the technique or target a token on the map."
+    },
+    {
+      "Name": "TechniqueChange",
+      "Title": "Equip Techniques",
+      "Group": "Title",
+      "Description": "This section allows you to quickly swap your job or Elemental Affinity if you have the ability to do so. You must use the technique associated with the action to perofrm this while in a conflict."
+    },
+    {
+      "Name": "ChangeAffinity",
+      "Title": "Change Affinity",
+      "Group": "Title"
+    },
+    {
+      "Name": "Debug",
+      "Title": "Debug",
+      "Group": "Title"
+    },
+    {
+      "Name": "InstantConsumables",
+      "Title": "Consumables",
+      "Group": "Title"
+    },
+    {
+      "Name": "EquippedInstantConsumables",
+      "Title": "Equipped Consumables",
+      "Group": "Title"
+    },
+    {
+      "Name": "Name",
+      "Title": "Name",
+      "Group": "Title"
+    },
+    {
+      "Name": "FamilyName",
+      "Title": "Family Name",
+      "Group": "Title"
+    },
+    {
+      "Name": "StartingData",
+      "Title": "Starting Data",
+      "Group": "Title",
+      "Description": "The character's starting values for Level and Wealth. "
+    },
+    {
+      "Name": "StartingData",
+      "Group": "Title",
+      "Description": "A character's level determines how much experience the character has gained in the world. It will affect the number of points they are given to expand their character and grants them less restrictions on what they can learn. Importantly, it also icreases the character's Character Rank (CR) which is a base modifier to all of the character's major stats."
+    },
+    {
+      "Name": "StartingData",
+      "Group": "Title",
+      "Description": "Wealth is how much money the character has when starting out. "
+    },
+    {
+      "Name": "StartingJin",
+      "Title": "Starting Wealth",
+      "Group": "Title",
+      "Description": "The character's amount of wealth they start with."
+    },
+    {
+      "Name": "YourJin",
+      "Title": "Your Wealth",
+      "Group": "Title",
+      "Description": "The character's wealth in the form of currency. This is usually measured in Jin or Gold."
+    },
+    {
+      "Name": "InspectionItemCost",
+      "Title": "Cost",
+      "Group": "Title"
+    },
+    {
+      "Name": "JobsByDifficulty",
+      "Title": "Jobs",
+      "Group": "Title",
+      "Description": "A job represents what a character does. When learning a job you immediately gain a set of techniques that help perform these roles. On this page you can spend a job point by selecting one of these jobs. "
+    },
+    {
+      "Name": "JobsByDifficulty",
+      "Group": "Title",
+      "Description": "A character is capable of learning multiple jobs but only one can ever be active at one time. If you learn multiple jobs you are abile to swap between them by spending energy."
+    },
+    {
+      "Name": "JobsByDifficulty",
+      "Group": "Title",
+      "Description": "Every Job has a list of Roles to describe broadly their capabilities."
+    },
+    {
+      "Name": "MainRole",
+      "Title": "Role",
+      "Group": "Title"
+    },
+    {
+      "Name": "SubRole",
+      "Title": "Sub-Role",
+      "Group": "Title"
+    },
+    {
+      "Name": "NextSection",
+      "Title": "Next Section",
+      "Group": "Title"
+    },
+    {
+      "Name": "PrevSection",
+      "Title": "Previous Section",
+      "Group": "Title"
+    },
+    {
+      "Name": "AddSpecialization",
+      "Title": "Add Specialization",
+      "Group": "Title"
+    },
+    {
+      "Name": "AddOutfit",
+      "Title": "Add Outfit",
+      "Group": "Title"
+    },
+    {
+      "Name": "AddTechFilter",
+      "Title": "Add Custom Filter",
+      "Group": "Title"
+    },
+    {
+      "Name": "Delete",
+      "Title": "Delete",
+      "Group": "Untyped",
+      "Variable": "delete"
+    },
+    {
+      "Name": "LessInfo",
+      "Title": "Less Info",
+      "Group": "Untyped"
+    },
+    {
+      "Title": "IsPlayer"
+    },
+    {
+      "Name": "IsPlayer",
+      "Title": "Type of Character Sheet",
+      "Group": "Title",
+      "Description": "Is this character a player character. Setting this to Yes will automatically setup the sheet with default player character values."
+    },
+    {
+      "Name": "IsPlayer_No",
+      "Title": "Non-Player Character",
+      "Group": "IsPlayer",
+      "Variable": 0
+    },
+    {
+      "Name": "IsPlayer_Yes",
+      "Title": "Heroic Character",
+      "Group": "IsPlayer",
+      "Variable": 1
+    },
+    {
+      "Name": "IsPlayer_Generic",
+      "Title": "Generic",
+      "Group": "IsPlayer",
+      "Variable": 2
+    },
+    {
+      "Title": "Popup"
+    },
+    {
+      "Name": "Loading",
+      "Title": "Loading",
+      "Group": "Untyped",
+      "Variable": "loading"
+    },
+    {
+      "Name": "PopupActive",
+      "Title": "PopupActive",
+      "Group": "Popup",
+      "Variable": "popupactive"
+    },
+    {
+      "Name": "PopupName",
+      "Title": "PopupName",
+      "Group": "Popup"
+    },
+    {
+      "Name": "SubMenuActive",
+      "Group": "Popup",
+      "Variable": "submenuactive"
+    },
+    {
+      "Name": "SubMenuActiveId",
+      "Group": "Popup",
+      "Variable": "submenuactiveid"
+    },
+    {
+      "Title": "Inspect Popup"
+    },
+    {
+      "Name": "InspectPopupActive",
+      "Title": "InspectPopupActive",
+      "Group": "Popup",
+      "Variable": "inspectpopupactive"
+    },
+    {
+      "Name": "ItemInspectionName",
+      "Title": "Item Inspection",
+      "Group": "Popup"
+    },
+    {
+      "Name": "EquipmentInspectionName",
+      "Title": "Equipment Inspection",
+      "Group": "Popup"
+    },
+    {
+      "Name": "ConsumablesInspectionName",
+      "Title": "Consumable Inspection",
+      "Group": "Popup"
+    },
+    {
+      "Name": "GearInspectionName",
+      "Title": "Gear Inspection",
+      "Group": "Popup"
+    },
+    {
+      "Name": "GoodsInspectionName",
+      "Title": "Goods Inspection",
+      "Group": "Popup"
+    },
+    {
+      "Name": "TechniqueInspectionName",
+      "Title": "Technique Inspection",
+      "Group": "Popup"
+    },
+    {
+      "Name": "PerkInspectionName",
+      "Title": "Perk Inspection",
+      "Group": "Popup"
+    },
+    {
+      "Name": "InspectSelectGroup",
+      "Title": "Items In Group",
+      "Group": "Popup",
+      "Variable": "itemselectgroup"
+    },
+    {
+      "Name": "InspectSelectType",
+      "Group": "Popup",
+      "Variable": "inspectselecttype"
+    },
+    {
+      "Name": "InspectSelectId",
+      "Group": "Popup",
+      "Variable": "inspectselectid"
+    },
+    {
+      "Name": "ItemSelectCount",
+      "Group": "Popup"
+    },
+    {
+      "Name": "InspectSelectedList",
+      "Title": "Selected Items",
+      "Group": "Popup"
+    },
+    {
+      "Name": "InspectDraftSnapshot",
+      "Group": "Popup"
+    },
+    {
+      "Name": "LoadMore",
+      "Title": "Load {0} More Items",
+      "Group": "Popup"
+    },
+    {
+      "Name": "TechPopupValues",
+      "Title": "Style Techniques",
+      "Group": "Untyped",
+      "Variable": "repeating_techpopupvalues"
+    },
+    {
+      "Name": "ItemPopupValues",
+      "Title": "Group Items",
+      "Group": "Untyped",
+      "Variable": "repeating_itempopupvalues"
+    },
+    {
+      "Name": "InspectShowAdd",
+      "Group": "Popup",
+      "Variable": "inspectshowadd"
+    },
+    {
+      "Name": "InspectAddType",
+      "Group": "Popup",
+      "Variable": "inspectaddtype"
+    },
+    {
+      "Name": "InspectAddClick",
+      "Group": "Popup",
+      "Variable": "inspectaddclick"
+    },
+    {
+      "Name": "ItemSelectName",
+      "Group": "Popup"
+    },
+    {
+      "Name": "ItemSelectDisplay",
+      "Group": "Popup"
+    },
+    {
+      "Name": "ItemSelectDisplayNeutral",
+      "Group": "Popup"
+    },
+    {
+      "Name": "ItemSelectDisplayWood",
+      "Group": "Popup"
+    },
+    {
+      "Name": "ItemSelectDisplayFire",
+      "Group": "Popup"
+    },
+    {
+      "Name": "ItemSelectDisplayEarth",
+      "Group": "Popup"
+    },
+    {
+      "Name": "ItemSelectDisplayMetal",
+      "Group": "Popup"
+    },
+    {
+      "Name": "ItemSelectDisplayWater",
+      "Group": "Popup"
+    },
+    {
+      "Name": "ItemSelectType",
+      "Group": "Popup"
+    },
+    {
+      "Name": "ItemSelectIsOn",
+      "Group": "Popup"
+    },
+    {
+      "Name": "ItemSelectVisible",
+      "Group": "Popup"
+    },
+    {
+      "Name": "ManualName",
+      "Title": "Game Guide",
+      "Group": "Popup"
+    },
+    {
+      "Name": "ManualActive",
+      "Group": "Popup"
+    },
+    {
+      "Name": "ManualCategory",
+      "Group": "Popup"
+    },
+    {
+      "Name": "ManualOpen",
+      "Group": "Popup"
+    },
+    {
+      "Name": "ManualSidebar",
+      "Group": "Popup"
+    },
+    {
+      "Name": "GuideMoreInfoValues",
+      "Title": "More Info Entries",
+      "Group": "Untyped",
+      "Variable": "repeating_guidemoreinfo"
+    },
+    {
+      "Name": "GuideInfoTitle",
+      "Group": "Popup"
+    },
+    {
+      "Name": "GuideInfoSubGroup",
+      "Group": "Popup"
+    },
+    {
+      "Name": "GuideInfoDesc",
+      "Group": "Popup"
+    },
+    {
+      "Title": "Filter Popup"
+    },
+    {
+      "Name": "FilterPopupActive",
+      "Title": "FilterPopupActive",
+      "Group": "Popup"
+    },
+    {
+      "Name": "FilterPopupName",
+      "Title": "FilterPopupName",
+      "Group": "Popup"
+    },
+    {
+      "Name": "FilterTechniquePopupName",
+      "Title": "Technique Filter",
+      "Group": "Popup"
+    },
+    {
+      "Name": "CustomStylesFilterName",
+      "Title": "Custom Styles Filter",
+      "Group": "Popup"
+    },
+    {
+      "Name": "CustomItemsFilter",
+      "Title": "Items Filter",
+      "Group": "Popup"
+    },
+    {
+      "Name": "CustomItemTechFilter",
+      "Title": "Item Techniques Filter",
+      "Group": "Popup"
+    },
+    {
+      "Name": "ApplyFilter",
+      "Title": "Apply Filter",
+      "Group": "Popup"
+    },
+    {
+      "Name": "ClearFilter",
+      "Title": "Clear Selection",
+      "Group": "Popup"
+    },
+    {
+      "Name": "FilterPopupType",
+      "Group": "Popup"
+    },
+    {
+      "Name": "FilterPopupDisplayType",
+      "Group": "Popup"
+    },
+    {
+      "Name": "FindItemsByFilter",
+      "Title": "Custom Filter Items",
+      "Group": "Popup"
+    },
+    {
+      "Name": "FindItemsByTechnique",
+      "Title": "Custom Filter Items By Technique",
+      "Group": "Popup"
+    },
+    {
+      "Name": "SearchButton",
+      "Title": "Search {0}",
+      "Group": "Popup"
+    },
+    {
+      "Name": "FindGearByFilter",
+      "Title": "Custom Filter Items",
+      "Group": "Popup"
+    },
+    {
+      "Title": "Chat"
+    },
+    {
+      "Name": "Type",
+      "Title": "ChatType",
+      "Group": "Chat",
+      "Variable": "type"
+    },
+    {
+      "Name": "PostTarget",
+      "Title": "PostTarget",
+      "Group": "Chat",
+      "Variable": "posttarget"
+    },
+    {
+      "Name": "Target",
+      "Title": "ChatTarget",
+      "Group": "Chat",
+      "Variable": "target"
+    },
+    {
+      "Name": "Message",
+      "Title": "ChatMessage",
+      "Group": "Chat",
+      "Variable": "message"
+    },
+    {
+      "Name": "Language",
+      "Title": "Language",
+      "Group": "Chat",
+      "Variable": "language"
+    },
+    {
+      "Name": "LanguageTag",
+      "Title": "Language",
+      "Group": "Chat",
+      "Variable": "languagetag"
+    },
+    {
+      "Name": "PostContent",
+      "Title": "ChatContent",
+      "Group": "Chat",
+      "Variable": "postcontent"
+    },
+    {
+      "Name": "RepeatingActiveEmotes",
+      "Title": "RepeatingActiveEmotes",
+      "Group": "Untyped",
+      "Variable": "repeating_activeemotes"
+    },
+    {
+      "Name": "RepeatingActiveEmotesNotes",
+      "Title": "RepeatingActiveEmotesNotes",
+      "Group": "Untyped",
+      "Variable": "repeating_activeemotesnotes"
+    },
+    {
+      "Name": "SetId",
+      "Title": "SetId",
+      "Group": "Chat",
+      "Variable": "emoteset_id"
+    },
+    {
+      "Name": "Emotes",
+      "Title": "Emotes",
+      "Group": "Chat",
+      "Variable": "emoteset"
+    },
+    {
+      "Name": "DefaultEmote",
+      "Title": "DefaultEmote",
+      "Group": "Chat",
+      "Variable": "default_emote"
+    },
+    {
+      "Name": "PostName",
+      "Title": "PostName",
+      "Group": "Chat",
+      "Variable": "post_name"
+    },
+    {
+      "Name": "PostURL",
+      "Title": "PostURL",
+      "Group": "Chat",
+      "Variable": "post_url"
+    },
+    {
+      "Name": "PostEmoteNote",
+      "Title": "PostEmoteNote",
+      "Group": "Chat",
+      "Variable": "post_emotenote"
+    },
+    {
+      "Name": "OutfitName",
+      "Title": "Outfit Name",
+      "Group": "Chat",
+      "Description": "This is the name of the outfit or emote set. Give it a name to differentiate it from other emote sets.",
+      "Variable": "outfit_name"
+    },
+    {
+      "Name": "OutfitEmotes",
+      "Title": "Outfit Emotes",
+      "Group": "Chat",
+      "Description": "This is a JSON file of the emote set. This is used to populate chat data. You can either replace the text here with data containing the emote set's data or you may fill in each emote individually below.",
+      "Variable": "outfit_emotes"
+    },
+    {
+      "Name": "EmoteName",
+      "Title": "Emote Name",
+      "Group": "Chat",
+      "Description": "This is the name of an individual emote. This is what this emote will be referred to when selecting it from this character's available emotes.",
+      "Variable": "emote_name"
+    },
+    {
+      "Name": "EmoteURL",
+      "Title": "Emote URL",
+      "Group": "Chat",
+      "Description": "This is a URL that references the emote's image. This is the image that will be shown when this emote is used.",
+      "Variable": "emote_url"
+    },
+    {
+      "Name": "RepeatingOutfits",
+      "Group": "Untyped",
+      "Variable": "repeating_emotes"
+    },
+    {
+      "Name": "OutfitDefault",
+      "Title": "Default Emote Name",
+      "Group": "Chat",
+      "Description": "This is the name of an individual emote. This is what this emote will be referred to when selecting it from this character's available emotes.",
+      "Variable": "outfit_default_name"
+    },
+    {
+      "Name": "OutfitDefault",
+      "Group": "Chat",
+      "Description": "The default emote name is the emote that will be shown whenever the character appears in various UIs where the character is not speaking."
+    },
+    {
+      "Name": "OutfitDefaultURL",
+      "Title": "Default Emote URL",
+      "Group": "Chat",
+      "Description": "This is a URL that references the emote's image. This is the image that will be shown when this emote is used.",
+      "Variable": "outfit_default_url"
+    },
+    {
+      "Name": "OutfitDefaultURL",
+      "Group": "Chat",
+      "Description": "The default emote url is the emote that will be shown whenever the character appears in various UIs where the character is not speaking."
+    },
+    {
+      "Title": "Knowledges"
+    },
+    {
+      "Name": "RepeaterAcademic",
+      "Title": "Academic Knowledge",
+      "Group": "Untyped",
+      "Variable": "repeating_academicknowledge"
+    },
+    {
+      "Name": "RepeaterProfession",
+      "Title": "Profession Knowledge",
+      "Group": "Untyped",
+      "Variable": "repeating_professionknowledge"
+    },
+    {
+      "Name": "RepeaterCraftmanship",
+      "Title": "Craftmanship Knowledge",
+      "Group": "Untyped",
+      "Variable": "repeating_craftmanshipknowledge"
+    },
+    {
+      "Name": "RepeaterGeography",
+      "Title": "Geography Knowledge",
+      "Group": "Untyped",
+      "Variable": "repeating_geographyknowledge"
+    },
+    {
+      "Name": "RepeaterHistory",
+      "Title": "History Knowledge",
+      "Group": "Untyped",
+      "Variable": "repeating_historyknowledge"
+    },
+    {
+      "Name": "RepeaterCulture",
+      "Title": "Culture Knowledge",
+      "Group": "Untyped",
+      "Variable": "repeating_cultureknowledge"
+    },
+    {
+      "Name": "Tier",
+      "Title": "Tier",
+      "Group": "Lore"
+    },
+    {
+      "Name": "SubType",
+      "Title": "Type",
+      "Group": "Lore"
+    },
+    {
+      "Name": "Name",
+      "Title": "Specialization Name",
+      "Group": "Lore"
+    },
+    {
+      "Name": "Description",
+      "Title": "Description",
+      "Group": "Lore",
+      "Description": "Description"
+    },
+    {
+      "Title": "Formes"
+    },
+    {
+      "Name": "SeeTechniques",
+      "Title": "See Techniques",
+      "Group": "Forme",
+      "Variable": "seetechniques"
+    },
+    {
+      "Name": "ShowFromNonElement",
+      "Title": "Show Element-Restricted Techniques",
+      "Group": "Forme",
+      "Description": "Many techniques require the user to have a specific elemental aspect to use it. By default, the filter options below will not show any techniques you cannot use. Activating this option will not hide techniques you cannot learn because of your lack of the appropriate elemental aspect."
+    },
+    {
+      "Name": "ShowLevelRestricted",
+      "Title": "Show Techniques Above Your Level",
+      "Group": "Forme",
+      "Description": "Many techniques require a minimum level to be learned. By default, the filter options below will not show any techniques you are too low level to learn. Activating this option will not hide techniques you are too low leveled to learn."
+    },
+    {
+      "Name": "RecommendedStyles",
+      "Title": "Recommended Styles",
+      "Group": "Forme"
+    },
+    {
+      "Name": "CustomStyleFilter",
+      "Title": "Custom Style Filter",
+      "Group": "Forme"
+    },
+    {
+      "Name": "RepeatingTechFilters",
+      "Title": "Jobs",
+      "Group": "Untyped",
+      "Variable": "repeating_techfilters"
+    },
+    {
+      "Name": "RepeatingStyles",
+      "Title": "Learned Styles",
+      "Group": "Untyped",
+      "Variable": "repeating_styles"
+    },
+    {
+      "Name": "RepeatingPerks",
+      "Title": "Learned Perks",
+      "Group": "Untyped",
+      "Variable": "repeating_perks"
+    },
+    {
+      "Name": "StyleIsVisible",
+      "Group": "Action"
+    },
+    {
+      "Name": "PerkIsVisible",
+      "Group": "Action"
+    },
+    {
+      "Name": "Name",
+      "Title": "Name",
+      "Group": "Forme",
+      "Variable": "name"
+    },
+    {
+      "Name": "Inspect",
+      "Title": "Inspect",
+      "Group": "Forme"
+    },
+    {
+      "Name": "Delete",
+      "Title": "Delete",
+      "Group": "Forme"
+    },
+    {
+      "Name": "Tier",
+      "Title": "Tier",
+      "Group": "Forme",
+      "Variable": "tier"
+    },
+    {
+      "Name": "IsAdvanced",
+      "Group": "Forme",
+      "Variable": "isadvanced"
+    },
+    {
+      "Name": "Actions",
+      "Group": "Forme",
+      "Variable": "actions"
+    },
+    {
+      "Name": "IsEquipped",
+      "Group": "Forme",
+      "Variable": "isequipped"
+    },
+    {
+      "Name": "Equip",
+      "Title": "Equip",
+      "Group": "Forme",
+      "Variable": "equip"
+    },
+    {
+      "Name": "EquipAdvanced",
+      "Title": "Equip Adv. Style",
+      "Group": "Forme",
+      "Variable": "equipadvanced"
+    },
+    {
+      "Name": "Unequip",
+      "Title": "Unequip",
+      "Group": "Forme",
+      "Variable": "unequip"
+    },
+    {
+      "Name": "ActionCount",
+      "Title": "ActionCount",
+      "Group": "Forme",
+      "Formula": 9
+    },
+    {
+      "Name": "SelectJob",
+      "Title": "Equip Job",
+      "Group": "Forme"
+    },
+    {
+      "Name": "JobSlot",
+      "Title": "Job Slot",
+      "Group": "Forme",
+      "Variable": "jobslot{1}"
+    },
+    {
+      "Name": "JobSlotCount",
+      "Group": "Forme",
+      "Formula": 1
+    },
+    {
+      "Name": "AdvancedSlot",
+      "Title": "Advanced or Normal Style Slot",
+      "Group": "Forme",
+      "Variable": "advancedslot{1}"
+    },
+    {
+      "Name": "AdvancedSlotCount",
+      "Group": "Forme",
+      "Formula": 0
+    },
+    {
+      "Name": "StyleSlot",
+      "Title": "Style Slot",
+      "Group": "Forme",
+      "Variable": "styleslot{1}"
+    },
+    {
+      "Name": "StyleSlotCount",
+      "Group": "Forme",
+      "Formula": 9
+    },
+    {
+      "Name": "DeleteAllStyles",
+      "Title": "Delete All Styles",
+      "Group": "Forme"
+    },
+    {
+      "Name": "CustomFilterDetails",
+      "Title": "Custom Filter Details",
+      "Group": "Title"
+    },
+    {
+      "Name": "CustomFilterName",
+      "Title": "Filter Name",
+      "Group": "Forme"
+    },
+    {
+      "Name": "EditFilter",
+      "Title": "Edit Filter",
+      "Group": "Forme"
+    },
+    {
+      "Name": "DeleteFilter",
+      "Title": "Delete Filter",
+      "Group": "Forme"
+    },
+    {
+      "Name": "FilterData",
+      "Title": "Filter Data",
+      "Group": "Forme"
+    },
+    {
+      "Name": "Hide",
+      "Title": "Hide",
+      "Group": "Forme"
+    },
+    {
+      "Name": "Show",
+      "Title": "Show",
+      "Group": "Forme"
+    },
+    {
+      "Name": "SwapPosition",
+      "Title": "Swap Position",
+      "Group": "Forme"
+    },
+    {
+      "Name": "FilterEditMode",
+      "Title": "Filter Edit Mode",
+      "Group": "Title",
+      "Description": "In this mode you can select which techniques to show when you activate this filter. You can use the buttons below to hide/show multiple techniques at once. You can also choose each technique individually below. When you are done, click Finish Editing to leave Edit Mode."
+    },
+    {
+      "Name": "FinishFilter",
+      "Title": "Finish Editing",
+      "Group": "Forme"
+    },
+    {
+      "Name": "HideAll",
+      "Title": "Hide All",
+      "Group": "Forme"
+    },
+    {
+      "Name": "ShowAll",
+      "Title": "Show All",
+      "Group": "Forme"
+    },
+    {
+      "Name": "SetCustomFilter",
+      "Title": "Select By Filter",
+      "Group": "Forme"
+    },
+    {
+      "Name": "ShowAllEffects",
+      "Title": "Show All Effects",
+      "Group": "Forme"
+    },
+    {
+      "Name": "HideAllEffects",
+      "Title": "Hide All Effects",
+      "Group": "Forme"
+    },
+    {
+      "Title": "Actions"
+    },
+    {
+      "Name": "Use",
+      "Title": "Use",
+      "Group": "Action",
+      "Variable": "use"
+    },
+    {
+      "Name": "Inspect",
+      "Title": "Inspect",
+      "Group": "Action",
+      "Variable": "inspect"
+    },
+    {
+      "Name": "Delete",
+      "Title": "Delete",
+      "Group": "Action",
+      "Variable": "delete"
+    },
+    {
+      "Name": "Actions",
+      "Title": "Actions",
+      "Group": "Action",
+      "Variable": "actions"
+    },
+    {
+      "Name": "SetData",
+      "Title": "SetData",
+      "Group": "Action",
+      "Variable": "setdata"
+    },
+    {
+      "Name": "Techniques",
+      "Title": "Techniques",
+      "Group": "Action",
+      "Variable": "techniques"
+    },
+    {
+      "Name": "ClearFilter",
+      "Title": "Clear Selection",
+      "Group": "Action"
+    },
+    {
+      "Name": "CustomFilter",
+      "Title": "Custom Filter",
+      "Group": "Action"
+    },
+    {
+      "Name": "RepeatingFormeTech",
+      "Title": "Techniques",
+      "Group": "Untyped",
+      "Variable": "repeating_formetech"
+    },
+    {
+      "Name": "FormeLoadCount",
+      "Group": "Action"
+    },
+    {
+      "Name": "FormeLoad",
+      "Title": "Load Techs ({0} more)",
+      "Group": "Action"
+    },
+    {
+      "Name": "FormeTechDisplayVer",
+      "Group": "Untyped"
+    },
+    {
+      "Name": "FormeTechniques",
+      "Title": "Techniques",
+      "Group": "Action"
+    },
+    {
+      "Name": "RepeatingPermaTech",
+      "Title": "Permanent Techniques",
+      "Group": "Untyped",
+      "Variable": "repeating_permatech"
+    },
+    {
+      "Name": "ActionsPermaTech",
+      "Title": "Permanent Techniques",
+      "Group": "Untyped",
+      "Variable": "_action_permatech"
+    },
+    {
+      "Name": "ActionsJobTech",
+      "Title": "Job Techniques",
+      "Group": "Untyped",
+      "Variable": "_action_jobtech{0}"
+    },
+    {
+      "Name": "ActionsAdvTech",
+      "Group": "Untyped",
+      "Variable": "_action_advtech{0}"
+    },
+    {
+      "Name": "ActionsPassiveTech",
+      "Title": "Passive Techniques",
+      "Group": "Untyped",
+      "Variable": "_action_passivetech"
+    },
+    {
+      "Name": "ActionsGearTech",
+      "Title": "Gear Techniques",
+      "Group": "Untyped",
+      "Variable": "_action_geartech{0}"
+    },
+    {
+      "Name": "ActionsBasicActions",
+      "Title": "Basic Action Techniques",
+      "Group": "Untyped",
+      "Variable": "_action_basicaction{0}"
+    },
+    {
+      "Name": "ActionsBasicRecovery",
+      "Title": "Basic Recovery Techniques",
+      "Group": "Untyped",
+      "Variable": "_action_basicrecovery{0}"
+    },
+    {
+      "Name": "ActionsBasicAttack",
+      "Title": "Basic Attack Techniques",
+      "Group": "Untyped",
+      "Variable": "_action_basicattack{0}"
+    },
+    {
+      "Name": "ActionsBasicSocial",
+      "Title": "Basic Social Techniques",
+      "Group": "Untyped",
+      "Variable": "_action_basicsocial{0}"
+    },
+    {
+      "Name": "ActionsBasicSpirit",
+      "Title": "Basic Spirit Techniques",
+      "Group": "Untyped",
+      "Variable": "_action_basicspirit{0}"
+    },
+    {
+      "Name": "RefreshTech",
+      "Title": "Delete All Techniques",
+      "Group": "Untyped",
+      "Variable": "refresh_all_techniques"
+    },
+    {
+      "Name": "GearTech",
+      "Title": "Gear Techniques",
+      "Group": "Untyped",
+      "Variable": "geartech{0}"
+    },
+    {
+      "Name": "BasicActions",
+      "Title": "Basic Action Techniques",
+      "Group": "Untyped",
+      "Variable": "basicaction{0}"
+    },
+    {
+      "Name": "BasicRecovery",
+      "Title": "Basic Recovery Techniques",
+      "Group": "Untyped",
+      "Variable": "basicrecovery{0}"
+    },
+    {
+      "Name": "BasicAttack",
+      "Title": "Basic Attack Techniques",
+      "Group": "Untyped",
+      "Variable": "basicattack{0}"
+    },
+    {
+      "Name": "BasicSocial",
+      "Title": "Basic Social Techniques",
+      "Group": "Untyped",
+      "Variable": "basicsocial{0}"
+    },
+    {
+      "Name": "BasicSpirit",
+      "Title": "Basic Spirit Techniques",
+      "Group": "Untyped",
+      "Variable": "basicspirit{0}"
+    },
+    {
+      "Name": "RepeatingCustomTech",
+      "Title": "Custom Techniques",
+      "Group": "Untyped",
+      "Variable": "repeating_customtech"
+    },
+    {
+      "Name": "CustomTech",
+      "Title": "Custom Techniques",
+      "Group": "Untyped",
+      "Variable": "customtech{0}"
+    },
+    {
+      "Title": "Items"
+    },
+    {
+      "Name": "TechHeader",
+      "Group": "Untyped",
+      "Variable": "techheader{0}{1}"
+    },
+    {
+      "Name": "TechDisplayType",
+      "Group": "Untyped",
+      "Variable": "techdisplaytype{0}{1}"
+    },
+    {
+      "Name": "TechTrueName",
+      "Group": "Untyped",
+      "Variable": "techtruename{0}{1}"
+    },
+    {
+      "Name": "TechActionType",
+      "Group": "Untyped",
+      "Variable": "techactiontype{0}{1}"
+    },
+    {
+      "Name": "TechActionName",
+      "Group": "Untyped",
+      "Variable": "techactionname{0}{1}"
+    },
+    {
+      "Name": "TechActionTooltip",
+      "Group": "Untyped",
+      "Variable": "techactiontooltip{0}{1}"
+    },
+    {
+      "Name": "TechName",
+      "Group": "Untyped",
+      "Variable": "techname{0}{1}"
+    },
+    {
+      "Name": "TechVersion",
+      "Group": "Untyped",
+      "Variable": "techversion{0}{1}"
+    },
+    {
+      "Name": "TechIsVisible",
+      "Group": "Untyped",
+      "Variable": "techisvisible{0}{1}"
+    },
+    {
+      "Name": "TechVariant",
+      "Group": "Untyped",
+      "Variable": "techvariant{0}{1}"
+    },
+    {
+      "Name": "TechRequirement",
+      "Group": "Untyped",
+      "Variable": "techrequirement{0}{1}"
+    },
+    {
+      "Name": "TechAffinity",
+      "Group": "Untyped",
+      "Variable": "techaffinity{0}{1}"
+    },
+    {
+      "Name": "TechTier",
+      "Group": "Untyped",
+      "Variable": "techtier{0}{1}"
+    },
+    {
+      "Name": "TechRank",
+      "Group": "Untyped",
+      "Variable": "techrank{0}{1}"
+    },
+    {
+      "Name": "TechRankUp",
+      "Group": "Untyped",
+      "Variable": "techrankup{0}{1}"
+    },
+    {
+      "Name": "TechRankDown",
+      "Group": "Untyped",
+      "Variable": "techrankdown{0}{1}"
+    },
+    {
+      "Name": "TechDisplayName",
+      "Group": "Untyped",
+      "Variable": "techdisplayname{0}{1}"
+    },
+    {
+      "Name": "TechResourceData",
+      "Group": "Untyped",
+      "Variable": "techresourcedata{0}{1}"
+    },
+    {
+      "Name": "TechEnCost",
+      "Group": "Untyped",
+      "Variable": "techencost{0}{1}"
+    },
+    {
+      "Name": "TechWillCost",
+      "Group": "Untyped",
+      "Variable": "techwillcost{0}{1}"
+    },
+    {
+      "Name": "TechBoonCost",
+      "Group": "Untyped",
+      "Variable": "techbooncost{0}{1}"
+    },
+    {
+      "Name": "TechTargetingData",
+      "Group": "Untyped",
+      "Variable": "techtargetingdata{0}{1}"
+    },
+    {
+      "Name": "TechTargetDesc",
+      "Group": "Untyped",
+      "Variable": "techtargetdesc{0}{1}"
+    },
+    {
+      "Name": "TechTargetType",
+      "Group": "Untyped",
+      "Variable": "techtargettype{0}{1}"
+    },
+    {
+      "Name": "TechRange",
+      "Group": "Untyped",
+      "Variable": "techrange{0}{1}"
+    },
+    {
+      "Name": "TechLimit",
+      "Group": "Untyped",
+      "Variable": "techlimit{0}{1}"
+    },
+    {
+      "Name": "TechForm",
+      "Group": "Untyped",
+      "Variable": "techform{0}{1}"
+    },
+    {
+      "Name": "TechTrait",
+      "Group": "Untyped",
+      "Variable": "techtrait{0}{1}"
+    },
+    {
+      "Name": "TechCoreDefense",
+      "Group": "Untyped",
+      "Variable": "techcoredef{0}{1}"
+    },
+    {
+      "Name": "TechTrigger",
+      "Group": "Untyped",
+      "Variable": "techtrigger{0}{1}"
+    },
+    {
+      "Name": "TechTraits",
+      "Group": "Untyped",
+      "Variable": "techtraits{0}{1}"
+    },
+    {
+      "Name": "TechTraitsDesc",
+      "Group": "Untyped",
+      "Variable": "techtraitsdesc{0}{1}"
+    },
+    {
+      "Name": "TechFlavorText",
+      "Group": "Untyped",
+      "Variable": "techflavortext{0}{1}"
+    },
+    {
+      "Name": "TechShowEffects",
+      "Group": "Untyped",
+      "Variable": "techshoweffects{0}{1}"
+    },
+    {
+      "Name": "TechCoreEffect",
+      "Group": "Untyped",
+      "Variable": "techcoreeffect{0}{1}"
+    },
+    {
+      "Name": "TechOnEnter",
+      "Group": "Untyped",
+      "Variable": "techonenter{0}{1}"
+    },
+    {
+      "Name": "TechCheckTitle",
+      "Group": "Untyped",
+      "Variable": "techchecktitle{0}{1}"
+    },
+    {
+      "Name": "TechCheckEffect",
+      "Group": "Untyped",
+      "Variable": "techcheckeffect{0}{1}"
+    },
+    {
+      "Name": "TechEndEffect",
+      "Group": "Untyped",
+      "Variable": "techendeffect{0}{1}"
+    },
+    {
+      "Name": "TechWillBreakEffect",
+      "Group": "Untyped",
+      "Variable": "techwillbreakeffect{0}{1}"
+    },
+    {
+      "Name": "TechEnhanceEffect",
+      "Group": "Untyped",
+      "Variable": "techenhanceeffect{0}{1}"
+    },
+    {
+      "Name": "TechDef",
+      "Group": "Untyped",
+      "Variable": "techdef{0}{1}"
+    },
+    {
+      "Name": "ItemIsVisible",
+      "Group": "Untyped",
+      "Variable": "itemisvisible{0}{1}"
+    },
+    {
+      "Name": "ItemName",
+      "Group": "Untyped",
+      "Variable": "itemname{0}{1}"
+    },
+    {
+      "Name": "ItemAction",
+      "Group": "Untyped",
+      "Variable": "itemaction{0}{1}"
+    },
+    {
+      "Name": "ItemCount",
+      "Group": "Untyped",
+      "Variable": "itemcount{0}{1}"
+    },
+    {
+      "Name": "ItemMainGroup",
+      "Group": "Untyped",
+      "Variable": "itemmaingroup{0}{1}"
+    },
+    {
+      "Name": "ItemGroup",
+      "Group": "Untyped",
+      "Variable": "itemgroup{0}{1}"
+    },
+    {
+      "Name": "ItemSubGroup",
+      "Group": "Untyped",
+      "Variable": "itemsubgroup{0}{1}"
+    },
+    {
+      "Name": "ItemBulk",
+      "Group": "Untyped",
+      "Variable": "itembulk{0}{1}"
+    },
+    {
+      "Name": "ItemBaseValue",
+      "Group": "Untyped",
+      "Variable": "itembasevalue{0}{1}"
+    },
+    {
+      "Name": "ItemTrait",
+      "Group": "Untyped",
+      "Variable": "itemtrait{0}{1}"
+    },
+    {
+      "Name": "ItemDescription",
+      "Group": "Untyped",
+      "Variable": "itemdescription{0}{1}"
+    },
+    {
+      "Name": "ItemCraft",
+      "Group": "Untyped",
+      "Variable": "itemcraft{0}{1}"
+    },
+    {
+      "Name": "ItemSlotOpen",
+      "Group": "Untyped",
+      "Variable": "itemslotopen{0}{1}"
+    },
+    {
+      "Name": "ItemPerFive",
+      "Title": "per 5",
+      "Group": "Untyped",
+      "Variable": "itemperfive{0}{1}"
+    },
+    {
+      "Title": "Gear"
+    },
+    {
+      "Name": "AutoEquipItems",
+      "Title": "Auto Equip Items",
+      "Group": "Gear",
+      "Description": "If this is on, when purchasing or adding items in this section, the item will automatically be equipped. If you are out of equipment slots the item will instead be added to storage."
+    },
+    {
+      "Name": "Equip",
+      "Title": "Equip {0}",
+      "Group": "Gear"
+    },
+    {
+      "Name": "Unequip",
+      "Title": "Unequip",
+      "Group": "Gear"
+    },
+    {
+      "Name": "Delete",
+      "Title": "Delete",
+      "Group": "Gear"
+    },
+    {
+      "Name": "Inspect",
+      "Title": "Inspect",
+      "Group": "Gear"
+    },
+    {
+      "Name": "Buy",
+      "Title": "Buy {0}",
+      "Group": "Gear"
+    },
+    {
+      "Name": "BuyBulk",
+      "Title": "Buy {0}",
+      "Group": "Gear"
+    },
+    {
+      "Name": "Remove",
+      "Title": "Remove",
+      "Group": "Gear"
+    },
+    {
+      "Name": "Use",
+      "Title": "Use",
+      "Group": "Gear"
+    },
+    {
+      "Name": "Cook",
+      "Title": "Cook",
+      "Group": "Gear"
+    },
+    {
+      "Name": "UnequipAll",
+      "Title": "Unequip All",
+      "Group": "Gear"
+    },
+    {
+      "Name": "EquipmentSlot",
+      "Title": "Equipment Slot",
+      "Group": "Gear",
+      "Variable": "equipmentslot"
+    },
+    {
+      "Name": "ConsumableSlot",
+      "Title": "Consumable Slot",
+      "Group": "Gear",
+      "Variable": "consumableslot"
+    },
+    {
+      "Name": "ConsumeIngredients",
+      "Title": "Lock In Ingredients",
+      "Group": "Gear"
+    },
+    {
+      "Name": "EquippedItemTraits",
+      "Title": "Equipped Item Traits",
+      "Group": "Gear",
+      "Description": "A list of item traits that exist in your equipped items. Some techniques require that you have an item trait in your equipment to be used."
+    },
+    {
+      "Name": "RepeatingEquipment",
+      "Title": "Stored Equipment",
+      "Group": "Untyped",
+      "Variable": "repeating_equipment"
+    },
+    {
+      "Name": "RepeatingConsumables",
+      "Title": "Stored Consumables",
+      "Group": "Untyped",
+      "Variable": "repeating_consumables"
+    },
+    {
+      "Name": "RepeatingSyncedEquipment",
+      "Title": "Equipped Items",
+      "Group": "Untyped",
+      "Variable": "repeating_syncequipment"
+    },
+    {
+      "Name": "RepeatingGear",
+      "Title": "Stored Gear",
+      "Group": "Untyped",
+      "Variable": "repeating_gear"
+    },
+    {
+      "Name": "RepeatingFoods",
+      "Title": "Stored Food and Reageants",
+      "Group": "Untyped",
+      "Variable": "repeating_foods"
+    },
+    {
+      "Name": "RepeatingCooking",
+      "Title": "Your Contributions",
+      "Group": "Untyped",
+      "Variable": "repeating_cooking"
+    },
+    {
+      "Name": "EquipmentIsVisible",
+      "Group": "Gear"
+    },
+    {
+      "Name": "ConsumableIsVisible",
+      "Group": "Gear"
+    },
+    {
+      "Name": "GearIsVisible",
+      "Group": "Gear"
+    },
+    {
+      "Name": "FoodIsVisible",
+      "Group": "Gear"
+    },
+    {
+      "Name": "AddEquipment",
+      "Title": "Add Equipment",
+      "Group": "Title"
+    },
+    {
+      "Name": "AddConsumable",
+      "Title": "Add Consumable",
+      "Group": "Title"
+    },
+    {
+      "Name": "AddGear",
+      "Title": "Add Gear",
+      "Group": "Title"
+    },
+    {
+      "Name": "AddFoodReageant",
+      "Title": "Add Food or Reageant",
+      "Group": "Title"
+    },
+    {
+      "Name": "ItemName",
+      "Title": "Name",
+      "Group": "Gear"
+    },
+    {
+      "Name": "ItemType",
+      "Title": "Type",
+      "Group": "Gear"
+    },
+    {
+      "Name": "ItemIsEquipped",
+      "Title": "Equip",
+      "Group": "Gear"
+    },
+    {
+      "Name": "ItemEquipMenu",
+      "Group": "Gear"
+    },
+    {
+      "Name": "ItemGroup",
+      "Group": "Gear"
+    },
+    {
+      "Name": "ItemStats",
+      "Group": "Gear"
+    },
+    {
+      "Name": "ItemTrait",
+      "Group": "Gear"
+    },
+    {
+      "Name": "ItemDescription",
+      "Group": "Gear"
+    },
+    {
+      "Name": "UpdateEquipment",
+      "Title": "Update Equipment",
+      "Group": "Gear"
+    },
+    {
+      "Name": "RemoveEquipment",
+      "Title": "Remove All Equipment",
+      "Group": "Gear"
+    },
+    {
+      "Name": "UpdateConsumables",
+      "Title": "Update Consumables",
+      "Group": "Gear"
+    },
+    {
+      "Name": "RemoveConsumables",
+      "Title": "Remove All Consumables",
+      "Group": "Gear"
+    },
+    {
+      "Name": "CookingEvent",
+      "Title": "Cooking Event",
+      "Group": "Gear"
+    },
+    {
+      "Name": "ActiveRecipe",
+      "Title": "Active Recipe",
+      "Group": "Gear"
+    },
+    {
+      "Name": "MealCount",
+      "Title": "Meal Count",
+      "Group": "Gear"
+    },
+    {
+      "Name": "UpdateCooking",
+      "Title": "Cook Meal",
+      "Group": "Gear"
+    },
+    {
+      "Name": "CookingScore",
+      "Title": "Cooking Score",
+      "Group": "Gear"
+    },
+    {
+      "Name": "ActiveIngredientList",
+      "Title": "Full Contribution List",
+      "Group": "Gear"
+    },
+    {
+      "Title": "Crafting"
+    },
+    {
+      "Name": "CraftingBlueprint",
+      "Title": "Blueprint Crafting",
+      "Group": "System",
+      "Sub Group": "Crafting",
+      "Description": "These are the crafting rules to create one of this item."
+    },
+    {
+      "Name": "CraftingBlueprint",
+      "Group": "System",
+      "Description": "When crafting you will make a series of skill checks to determine your success in crafting. In addition, you will need the listed materials and components to successfully make this item."
+    },
+    {
+      "Name": "CraftingRecipe",
+      "Title": "Recipe Crafting",
+      "Group": "System",
+      "Sub Group": "Crafting",
+      "Description": "These are the crafting rules to create one of this item. Because this is a recipe you can batch these items when crafting, allowing you to make multiples of this item with one crafting check."
+    },
+    {
+      "Name": "CraftingRecipe",
+      "Group": "System",
+      "Description": "When crafting you will make a series of skill checks to determine your success in crafting. In addition, you will need the listed materials and components to successfully make this item."
+    },
+    {
+      "Name": "CraftSkillCheck",
+      "Title": "Craft Check",
+      "Group": "System",
+      "Sub Group": "Crafting",
+      "Description": "This item requires that you pass a skill check. Make the listed skill check to pass the check."
+    },
+    {
+      "Name": "CraftSkillCheckBlueprint",
+      "Title": "Craft Check",
+      "Group": "System",
+      "Sub Group": "Crafting",
+      "Description": "This item requires that you pass a Build skill check. Pass the listed DC to pass a crafting check. You must instead use the Transmute skill when crafting a blueprint with magic."
+    },
+    {
+      "Name": "CraftSkillCheckTraining",
+      "Title": "Craft Check",
+      "Group": "System",
+      "Sub Group": "Crafting",
+      "Description": "This item requires that you simply have training in the listed skill. If you are not trained you automatically fail at the crafting check."
+    },
+    {
+      "Name": "CraftSkillCheckBlueprintTraining",
+      "Title": "Craft Check",
+      "Group": "System",
+      "Sub Group": "Crafting",
+      "Description": "This item requires that you simply have training in the Build skill. If you are not trained you automatically fail at the crafting check. You must instead have training in the Transmute skill when crafting a blueprint with magic."
+    },
+    {
+      "Name": "CraftTimeBlueprint",
+      "Title": "Craft Time",
+      "Group": "System",
+      "Sub Group": "Crafting",
+      "Description": "The time listed is an interval for how many crafting checks you must make."
+    },
+    {
+      "Name": "CraftTimeBlueprint",
+      "Group": "System",
+      "Description": "For blueprints, you will spend the duration of one long rest when making a check or one round when crafting with magic."
+    },
+    {
+      "Name": "CraftTime",
+      "Title": "Craft Time",
+      "Group": "System",
+      "Sub Group": "Crafting",
+      "Description": "The time listed is an interval for how many crafting checks you must make. Each time you make a check an amount of time will pass."
+    },
+    {
+      "Name": "CraftTime",
+      "Group": "System",
+      "Description": "For recipes, you will spend the duration of one short rest when making a check. "
+    },
+    {
+      "Name": "CraftingComponent",
+      "Title": "Crafting Components",
+      "Group": "System",
+      "Sub Group": "Crafting",
+      "Description": "Most items have some components listed. These are required items that must be consumed to create your item."
+    },
+    {
+      "Name": "CraftMaterials",
+      "Title": "X bulk Materials",
+      "Group": "System",
+      "Sub Group": "Crafting",
+      "Description": "X is how many units of materials are needed to craft the item. The materials used for crafting the item are up to the crafter."
+    },
+    {
+      "Title": "Cooking"
+    },
+    {
+      "Name": "Cooking",
+      "Title": "Cooking",
+      "Group": "System",
+      "Sub Group": "Cooking",
+      "Description": "Cooking allows the creation of food for nutrition and if done well enough, to improve morale. The rules of cooking are very similar to crafting. You will begin by choosing ingredients and then consume them all in the process of cooking by making a Cook skill check. "
+    },
+    {
+      "Name": "Cooking",
+      "Group": "System",
+      "Description": "When starting to cook, you may choose to follow a recipe or go freestyle. A recipe will determine what ingredients you require, the dc of your skill check, and how many skill checks you will need to make. "
+    },
+    {
+      "Name": "Cooking",
+      "Group": "System",
+      "Description": "Choosing to go freestyle only requires that you add at least one edible goods item. However, to cook a high quality meal you need to add at least one edible goods from at least four different groups of items. "
+    },
+    {
+      "Name": "Cooking",
+      "Group": "System",
+      "Description": "Once all goods are prepared, make a Cook skill check. You always pass and create edible food on a roll of 6 or higher. Listed DCs for recipes are always for high quality variants of a meal. The DC for a freestyle meal is 14."
+    },
+    {
+      "Name": "Cooking",
+      "Group": "System",
+      "Description": "A high quality meal always requires that the cook has access to Kitchen's Tools. Some locations to prepare a meal can make a DC easier to pass or be required for a recipe."
+    },
+    {
+      "Name": "Cooking",
+      "Group": "System",
+      "Description": "When cooking, you may cook multiple meals at once. When doing this you multiply the number of ingredients spent by the number of meals you are making. However you still roll just one roll. You can make a maximum of 10 meals in this way per roll."
+    },
+    {
+      "Name": "Cooking",
+      "Group": "System",
+      "Description": "Usually eating happens shortly after a meal has been cooked. Cooking and eating a Freestyle meal always takes the length of a Short Rest. Meals prepared from a recipe sometimes requires a longer period of time before the meal is ready for consumption."
+    },
+    {
+      "Name": "Cooking",
+      "Group": "System",
+      "Description": "A character can only consume one meal every 4-6 hours."
+    },
+    {
+      "Name": "HighQualityMeals",
+      "Title": "High Quality Meals",
+      "Group": "System",
+      "Sub Group": "Cooking",
+      "Description": "A high quality meal is made and served at ideal temperatures, is well prepared, and nutritious. These meals always need to be consumed as soon as they are finished being prepared, otherwise they lose the high quality trait."
+    },
+    {
+      "Name": "HighQualityMeals",
+      "Group": "System",
+      "Description": "A character that consumes a high quality meal always gains their Savor Boon. Some recipes and preparations from certain character abilities may add additional benefits to consuming a high quality meal."
+    },
+    {
+      "Title": "Basics"
+    },
+    {
+      "Name": "GoldenRules",
+      "Title": "Golden Rules",
+      "Group": "System",
+      "Sub Group": "SysBasics",
+      "Description": "There are three golden rules to remember when playing:"
+    },
+    {
+      "Name": "GoldenRules",
+      "Group": "System",
+      "Sub Group": "SysBasics",
+      "Description": "• Specific rules override general statements and rules. "
+    },
+    {
+      "Name": "GoldenRules",
+      "Group": "System",
+      "Sub Group": "SysBasics",
+      "Description": "• Always round down (to the nearest whole number)."
+    },
+    {
+      "Name": "GoldenRules",
+      "Group": "System",
+      "Sub Group": "SysBasics",
+      "Description": "• Ties favor the aggressor. Whoever initiates an action wins in the result of a tie."
+    },
+    {
+      "Name": "SkillChecks",
+      "Title": "Skill Checks",
+      "Group": "System",
+      "Sub Group": "SysBasics",
+      "Description": "Skill Checks are the most common type of check in the game."
+    },
+    {
+      "Name": "SkillChecks",
+      "Group": "System",
+      "Sub Group": "SysBasics",
+      "Description": "You make skill checks when your character is in a challenging or tense situation that requires effort to overcome. When you want to act in such a situation, state your objective (e.g., break down the door, scale a building, or sweet-talk the guard), then roll 2 six-sided dice. You then add any relevant bonuses.On a total of 10 or higher, you succeed on most challenges. A total of 15 or higher will succeed on difficult challenges. "
+    },
+    {
+      "Name": "SkillChecks",
+      "Group": "System",
+      "Sub Group": "SysBasics",
+      "Description": "When using Techniques you will often be required to make a Skill check vs. either a defense or a DC."
+    },
+    {
+      "Name": "SkillChecks",
+      "Group": "System",
+      "Sub Group": "SysBasics",
+      "Description": "When a technique calls for a DC check the technique's effects only occur if the skill check meets or beats the listed DC."
+    },
+    {
+      "Name": "SkillChecks",
+      "Group": "System",
+      "Sub Group": "SysBasics",
+      "Description": "When a techniques says it is vs. a defense, the skill check must meet or beat the target's listed defense."
+    },
+    {
+      "Name": "ChoosingToFail",
+      "Title": "Choosing to Fail",
+      "Group": "System",
+      "Sub Group": "SysBasics",
+      "Description": "You may always choose to fail a skill check. You might do this if an ally is trying to help you out or even just because you think failing would create a more interesting story."
+    },
+    {
+      "Name": "Bonuses",
+      "Title": "Bonuses",
+      "Group": "System",
+      "Sub Group": "SysBasics",
+      "Description": "There are three kinds of bonuses that can be applied to rolls:"
+    },
+    {
+      "Name": "Bonuses",
+      "Group": "System",
+      "Sub Group": "SysBasics",
+      "Description": "• Statistic Bonuses"
+    },
+    {
+      "Name": "Bonuses",
+      "Group": "System",
+      "Sub Group": "SysBasics",
+      "Description": "• Advantage"
+    },
+    {
+      "Name": "Bonuses",
+      "Group": "System",
+      "Sub Group": "SysBasics",
+      "Description": "• Disadvantage "
+    },
+    {
+      "Name": "Bonuses",
+      "Group": "System",
+      "Sub Group": "SysBasics",
+      "Description": "Statistic bonuses come from three sources: your character's ability scores, skill modifiers, and technique modifiers."
+    },
+    {
+      "Name": "AdvantageDisadvantage",
+      "Title": "Advantage and Disadvantage",
+      "Group": "System",
+      "Sub Group": "SysBasics",
+      "Description": "Advantage and Disadvantage are temporary modifiers gained and lost in rapid, chaotic moments of action."
+    },
+    {
+      "Name": "AdvantageDisadvantage",
+      "Group": "System",
+      "Sub Group": "SysBasics",
+      "Description": "• Each point of Advantage adds 1d6 to a skill check.\n• Each point of Disadvantage subtracts 1d6 from a skill check.\n• Advantage and Disadvantage cancel each other out on a 1:1 basis."
+    },
+    {
+      "Name": "AdvantageDisadvantage",
+      "Group": "System",
+      "Sub Group": "SysBasics",
+      "Description": "When rolling any skill check with advantage or disadvantage, you will never keep more than 2 dice for the die roll. If you have advantage, you keep the two highest values. When rolling with disadvantage you keep the two lowest die rolls."
+    },
+    {
+      "Title": "Encounters"
+    },
+    {
+      "Name": "Encounters",
+      "Title": "Encounters",
+      "Group": "System",
+      "Sub Group": "SysEncounter",
+      "Description": "Encounters are a mode of gameplay used to track the passage of time when every action made matters. This game offers two different uses of it, Combat Encounters and Negotiation Encounters. Both will be explained below."
+    },
+    {
+      "Name": "Round",
+      "Title": "Round",
+      "Group": "System",
+      "Sub Group": "SysEncounter",
+      "Description": "During an Encounter, time is divided into segments called rounds. When a round begins, many status effects can take effect. Also, every character in the encounter gains an amount of Qi equal to their Jing. "
+    },
+    {
+      "Name": "Round",
+      "Group": "System",
+      "Sub Group": "SysEncounter",
+      "Description": "A round ends when all characters that have turns available have taken their turn and each Phase Shift has had an equal number of phases."
+    },
+    {
+      "Name": "Phase",
+      "Title": "Phase",
+      "Group": "System",
+      "Sub Group": "SysEncounter",
+      "Description": "Every character in a conflict is designated a phase team. Allied player characters will all be on the same phase team along with any other non-player allied characters. This will determine how many turns every phase team will get during a round."
+    },
+    {
+      "Name": "Phase",
+      "Group": "System",
+      "Sub Group": "SysEncounter",
+      "Description": "When a phase starts, the team will nominate one character to take a turn. This character must be chosen from characters who have yet to take their turn during the round. If all characters have taken their turn, any character may take an additional turn during the phase. "
+    },
+    {
+      "Name": "Phase",
+      "Group": "System",
+      "Sub Group": "SysEncounter",
+      "Description": "Once a character completes their turn, the phase transitions to the next team. Once every turn of every phase has been made, the round ends."
+    },
+    {
+      "Name": "TakingATurn",
+      "Title": "Taking a Turn",
+      "Group": "System",
+      "Sub Group": "SysEncounter",
+      "Description": "Characters take turns during an encounter. When a character takes their turn they will use their techniques. All techniques have an action cost, this determines how the technique is used. The types of action costs a technique will use are detailed in the Techniques Guide."
+    },
+    {
+      "Name": "TakingATurn",
+      "Group": "System",
+      "Sub Group": "SysEncounter",
+      "Description": "On a character's turn, they can either use a Full action or two Quick actions and may use any number of Swift actions."
+    },
+    {
+      "Name": "ChannelingQi",
+      "Title": "Channeling Qi",
+      "Group": "System",
+      "Sub Group": "SysEncounter",
+      "Description": "When an encounter begins, all character start creating Qi in anticipation. As long as a character starts an encounter at rest they will begin an enconuter with an amount of Qi equal to their Resting Qi (usually 5)."
+    },
+    {
+      "Name": "ChannelingQi",
+      "Group": "System",
+      "Sub Group": "SysEncounter",
+      "Description": "Many techniques will interact with Qi by spending it to fuel the technique. Some techniques like Assist techniques will help you generate Qi. You will also generate Qi whenever you start a future round."
+    },
+    {
+      "Name": "TheGrid",
+      "Title": "Grid Movement and Range",
+      "Group": "System",
+      "Sub Group": "SysEncounter",
+      "Description": "Combat Encounters in Wuxing are played on a square grid. When determining range of a technique you count the distance in numbers of squares. A square is always 1 square away on the horizontal and vertical planes. Diagonal squares always cost 2 spaces of range."
+    },
+    {
+      "Name": "TheGrid",
+      "Group": "System",
+      "Sub Group": "SysEncounter",
+      "Description": "The one exception to the above rule is when you are calculating the cost of the final space of range or movement. You always count all spaces as possible to move into if you have at least 1 space of movement. This means diagonal squares become a 1 cost space when it is the last square in range. "
+    },
+    {
+      "Name": "Adjacency",
+      "Title": "Adjacency",
+      "Group": "System",
+      "Sub Group": "SysEncounter",
+      "Description": "Characters are considered adjacent to another character or object when they are within one space of it in any direction - even diagonal and vertical."
+    },
+    {
+      "Name": "Adjacency",
+      "Group": "System",
+      "Sub Group": "SysEncounter",
+      "Description": "Some techniques do not allow a character to target characters that are within 1 square of range. This means you cannot target characters that are adjacent to you."
+    },
+    {
+      "Name": "Attacking",
+      "Title": "Attacking",
+      "Group": "System",
+      "Sub Group": "SysEncounter",
+      "Description": "Performing a Technique against another character and dealing damage - whether it is HP or Will damage - is considered an Attack."
+    },
+    {
+      "Name": "Attacking",
+      "Group": "System",
+      "Sub Group": "SysEncounter",
+      "Description": "When attacking a creature, you will often target one of their defenses. "
+    },
+    {
+      "Group": "System",
+      "Sub Group": "SysEncounter",
+      "Description": "If the attack is physical in nature you will attack a physical defense - Evasion, Brace, or Warding. If your skill check is successful you will do the full damage of the attack. If you fail you will then check your skill check against the target's Evasion defense. If you pass this you will still deal half damage to the target's HP and reduce it by the damage you deal."
+    },
+    {
+      "Name": "Attacking",
+      "Group": "System",
+      "Sub Group": "SysEncounter",
+      "Description": "If the attack is mental in nature you will attack a mental defense - Insight, Resolve, or Logic. If your skill check is successful you will do the full damage of the attack. If you fail you will then check your skill check against the target's Insight defense. If you pass this you will still deal half damage to the target's Will."
+    },
+    {
+      "Name": "HealthDamage",
+      "Title": "Health Damage",
+      "Group": "System",
+      "Sub Group": "SysEncounter",
+      "Description": "Whenever a character's HP is reduced below 1:"
+    },
+    {
+      "Name": "HealthDamage",
+      "Group": "System",
+      "Sub Group": "SysEncounter",
+      "Description": "• Reduce their Vitality by 1. "
+    },
+    {
+      "Name": "HealthDamage",
+      "Group": "System",
+      "Sub Group": "SysEncounter",
+      "Description": "• If the character's Vitality is below 1, they immediately receive a rank in the Downed status. If the character already has the Downed Status they receive the Dying condition."
+    },
+    {
+      "Name": "HealthDamage",
+      "Group": "System",
+      "Sub Group": "SysEncounter",
+      "Description": "• Restore an amount of HP equal to the character's maximum HP. "
+    },
+    {
+      "Name": "WillDamage",
+      "Title": "Will Damage",
+      "Group": "System",
+      "Sub Group": "SysEncounter",
+      "Description": "Whenever a character's Will is reduced below 1:"
+    },
+    {
+      "Name": "WillDamage",
+      "Group": "System",
+      "Sub Group": "SysEncounter",
+      "Description": "• Perform the Willbreak effects. All techniques that deal will damage will have a Willbreak effect. If you are reduced below 1 Will by using a technique that has Will as a cost, you will take an amount of HP damage equal to 5 + [5 x CR]."
+    },
+    {
+      "Name": "WillDamage",
+      "Group": "System",
+      "Sub Group": "SysEncounter",
+      "Description": "• If the character has at lesat 1 Surge, the character loses 1 Surge and then regain Will equal to the character's maximum Will."
+    },
+    {
+      "Name": "CombatEncounters",
+      "Title": "Combat Encounters",
+      "Group": "System",
+      "Sub Group": "SysEncounter",
+      "Description": "In a cmobat encounter, characters engage in battle and attempt to force others to end the fight - usually through incapacitation. "
+    },
+    {
+      "Description": "The usual goal of a combat encouner is to cause all combatants not on your team to gain the Downed status. This is done by reducing a character's HP and Vitality totals to 0."
+    },
+    {
+      "Name": "PhaseRouted",
+      "Title": "Phase Routed",
+      "Group": "System",
+      "Sub Group": "SysEncounter",
+      "Description": "Generally, when all members of a Phase Team have the Downed status, the team is considered defeated and the encounter is over. However, in some situations the encounter may continue if members of the team refuse to give up."
+    },
+    {
+      "Name": "PhaseRouted",
+      "Group": "System",
+      "Sub Group": "SysEncounter",
+      "Description": "When all characters on a Phase Team have the Downed status, they are considered Routed. Whenever a character on a routed team takes damage, the damage is multiplied by 10. "
+    },
+    {
+      "Name": "NegotiationEncounters",
+      "Title": "Negotiation Encounters",
+      "Group": "System",
+      "Sub Group": "SysEncounter",
+      "Description": "In a negotiation, a team is usually trying to convince another party to agree to the terms of a request. "
+    },
+    {
+      "Name": "NegotiationEncounters",
+      "Group": "System",
+      "Sub Group": "SysEncounter",
+      "Description": "This style of encounter is reserved for situations where it is possible to convince another character to agree to a request. A character may always refuse the terms and up and leave if they do not find the negotiation to their taste. None of the rules outlined here are binding. "
+    },
+    {
+      "Name": "Requests",
+      "Title": "Requests",
+      "Group": "System",
+      "Sub Group": "SysEncounter",
+      "Description": "A request is made through the use of the Bargain technique, although some other techniques exist that do similar actions. A Request is a check made against a target with a DC set by the target's difficulty in performing that request. This is determined by the GM."
+    },
+    {
+      "Name": "ImprovingFavor",
+      "Title": "Improving Favor",
+      "Group": "System",
+      "Sub Group": "SysEncounter2",
+      "Description": "Most Requests' checks can be bolstered by improving Favor with the target through techniques like Gain Favor. All requests have a maximum favor value - usually half the DC of the Request."
+    },
+    {
+      "Name": "Personality",
+      "Title": "Playing To Character",
+      "Group": "System",
+      "Sub Group": "SysEncounter2",
+      "Description": "When using techniques during a Negotiation, it is expected that characters say or do something to appeal to the target. This is required whenever using a Technique that has the Social keyword."
+    },
+    {
+      "Name": "Personality",
+      "Group": "System",
+      "Sub Group": "SysEncounter2",
+      "Description": "Social techniques can be improved by playing to the target's wants and needs by making statements that are agreeable to the target. You may also make statements that insult the target. When these are made, the target gains the Agreeable or Oppositional status before your technique takes effect."
+    },
+    {
+      "Name": "Impatience",
+      "Title": "Impatience",
+      "Group": "System",
+      "Sub Group": "SysEncounter3",
+      "Description": "During a negotiation, one being requested upon will grow their impatience. Most Social techniques increase Impatience. "
+    },
+    {
+      "Name": "Impatience",
+      "Group": "System",
+      "Sub Group": "SysEncounter3",
+      "Description": "On their turn, a target may wish to use the End Conversation technique. This gives a chance for them to grow frustrated enough to leave the conversation. This technique gains a bonus on its check if the target has a lot of Impatience."
+    },
+    {
+      "Name": "OutOfStyleAction",
+      "Title": "Handling Non-Social Techniques",
+      "Group": "System",
+      "Sub Group": "SysEncounter3",
+      "Description": "Generally during a negotiation, a character is expected to use Techniques with the Social keyword but not always. Many techniques will target Willpower and are acceptable for a Negotiation. "
+    },
+    {
+      "Name": "OutOfStyleAction",
+      "Group": "System",
+      "Sub Group": "SysEncounter3",
+      "Description": "Techniques that deal HP damage are rarely acceptable. Techniques that show physical hostility are likewise rarely tolerated. But situations may very. Sometimes a fireball can end a negotiation or make it more exciting."
+    },
+    {
+      "Title": "Techniques"
+    },
+    {
+      "Name": "FormatOfTechniques",
+      "Title": "Format of Techniques",
+      "Group": "System",
+      "Sub Group": "SysTech Header",
+      "Description": "Characters use Techniques to act upon the world. When you use a Technique, you generate an effect. Below is an example of a technique."
+    },
+    {
+      "Name": "TechniqueName",
+      "Title": "Technique Name",
+      "Group": "System",
+      "Sub Group": "SysTech Properties",
+      "Description": "The name of the technique to identify it."
+    },
+    {
+      "Name": "ActionCost",
+      "Title": "Action Cost",
+      "Group": "System",
+      "Sub Group": "SysTech Properties",
+      "Description": "An action is a slot of time that describes when and how this technique can be used."
+    },
+    {
+      "Name": "TargettingStyle",
+      "Title": "Targeting Style",
+      "Group": "System",
+      "Sub Group": "SysTech Properties2",
+      "Description": "This segment details the rules for how you can select valid targets for the technique. "
+    },
+    {
+      "Name": "TargettingStyle",
+      "Group": "System",
+      "Sub Group": "SysTech Properties2",
+      "Description": "The numbers on top designate the range of the attack. Combat Encounters in Wuxing are played on a square grid. When determining range of a technique you count the distance in numbers of squares. A square is always 1 square away on the horizontal and vertical planes. Diagonal squares always cost 2 spaces of range."
+    },
+    {
+      "Name": "TargettingStyle",
+      "Group": "System",
+      "Sub Group": "SysTech Properties2",
+      "Description": "The one exception to the above rule is when you are calculating the cost of the final space of range or movement. You always count all spaces as possible to move into if you have at least 1 space of movement. This means diagonal squares become a 1 cost space when it is the last square in range. "
+    },
+    {
+      "Name": "TargettingStyle",
+      "Group": "System",
+      "Sub Group": "SysTech Properties2",
+      "Description": "The bottom segment details the target format. This is detailed below."
+    },
+    {
+      "Name": "ResourceCost",
+      "Title": "Resource Costs",
+      "Group": "System",
+      "Sub Group": "SysTech Properties3",
+      "Description": "The top right section of a Technique details resource costs to use the Technique. You must consume these resources before the Technique can be used. The two Resource Costs that will appear here are Qi and Will."
+    },
+    {
+      "Name": "Variants",
+      "Title": "Variants",
+      "Group": "System",
+      "Sub Group": "SysTech Properties4",
+      "Description": "Some Techniques offer multiple variant techniques all in one. You can swap between these techniques by using the buttons listed here."
+    },
+    {
+      "Name": "Effects",
+      "Title": "Effects",
+      "Group": "System",
+      "Sub Group": "SysTech Properties4",
+      "Description": "At the bottom of every Technique is a list of Effects. These effects occur as long as you meet the conditions of the effect headers. There are 5 types of effect headers: Free, Skill Check, On Enter, WillBreak, and Increase Rank."
+    },
+    {
+      "Name": "FreeEffects",
+      "Title": "Free Effects",
+      "Group": "System",
+      "Sub Group": "SysTech Properties4",
+      "Description": "These effects will activate on the targets unconditionally."
+    },
+    {
+      "Name": "SkillCheckEffects",
+      "Title": "Skill Check Effects",
+      "Group": "System",
+      "Sub Group": "SysTech Properties4",
+      "Description": "These effects require a skill check be made. These come in two variants, a DC check and a Defense check. "
+    },
+    {
+      "Name": "SkillCheckEffects",
+      "Group": "System",
+      "Sub Group": "SysTech Properties4",
+      "Description": "DC check: Your skill check must be equal to or greater than the DC listed"
+    },
+    {
+      "Name": "SkillCheckEffects",
+      "Group": "System",
+      "Sub Group": "SysTech Properties4",
+      "Description": "Defense check: Your skill check must be equal to or greater than the listed defense stat of each of your targets."
+    },
+    {
+      "Name": "OnEnterEffects",
+      "Title": "On Enter Effects",
+      "Group": "System",
+      "Sub Group": "SysTech Properties4",
+      "Description": "These Techniques will always create a persistent effect that lingers in the area it targets."
+    },
+    {
+      "Name": "OnEnterEffects",
+      "Group": "System",
+      "Sub Group": "SysTech Properties4",
+      "Description": "As long as this effect persists the effects below this entry all occur to any character in the area immediately on casting. These effects also occur to every character in the area at the start of every subsequent round - this happens after all sustained effects have been determined. These effects also occur for any character that enters the affected spaces. These effects can only trigger on a character once per round."
+    },
+    {
+      "Name": "WillbreakEffects",
+      "Title": "WillBreak Effects",
+      "Group": "System",
+      "Sub Group": "SysTech Properties4",
+      "Description": "When a character's Willpower depletes to zero they can suffer from a technique's will break effects. You can choose to not trigger a technique's will break effects. When a will break is triggered, the effects listed occur to the target and then their Willpower restores to full."
+    },
+    {
+      "Name": "IncreaseRankEffects",
+      "Title": "Increase Rank Effects",
+      "Group": "System",
+      "Sub Group": "SysTech Properties4",
+      "Description": "Some Techniques allow you to increase their base power by spending more Qi on the effect. You gain the effects listed every time you increase the amount of Qi you spend on the Technique. "
+    },
+    {
+      "Name": "IncreaseRankEffects",
+      "Group": "System",
+      "Sub Group": "SysTech Properties4",
+      "Description": "On any single Technique you can spend a maximum amount of Qi equal to your CR + 1"
+    },
+    {
+      "Name": "BasicTech",
+      "Title": "Basic Techniques",
+      "Group": "System",
+      "Sub Group": "SysTech Properties4",
+      "Description": "Below are a list of every Basic Technique. These are techniques every character has access to."
+    },
+    {
+      "Name": "Targetting",
+      "Title": "Targetting",
+      "Group": "Title",
+      "Sub Group": "Technique",
+      "Description": "To attack a creature or object, the target must be within range and within the attacker's line of sight. "
+    },
+    {
+      "Name": "Target",
+      "Title": "Target",
+      "Group": "PatternType",
+      "Description": "A range of Target has a single specified target character or object for the technique. This technique may have special qualities that also affect the user."
+    },
+    {
+      "Name": "Targets",
+      "Title": "Multiple Targets",
+      "Group": "PatternType",
+      "Description": "A range of Targets has multiple specified target character or object for the technique. This technique may have special qualities that also affect the user."
+    },
+    {
+      "Name": "Target/Self",
+      "Title": "Target or Self",
+      "Group": "PatternType",
+      "Description": "A range of Target/Self has a specified target character or object for the technique that may also be used to target the user. This technique may have special qualities that also affect the user."
+    },
+    {
+      "Name": "Object",
+      "Title": "Object",
+      "Group": "PatternType",
+      "Description": "A range of Object has a single specified target object for the technique. This technique may have special qualities that also affect the user."
+    },
+    {
+      "Name": "Objects",
+      "Title": "Multiple Objects",
+      "Group": "PatternType",
+      "Description": "A range of Objects has multiple target objects for the technique. This technique may have special qualities that also affect the user."
+    },
+    {
+      "Name": "Space",
+      "Title": "Space",
+      "Group": "PatternType",
+      "Description": "A range of Space has a specified space as a target for the technique and often targets the ground. "
+    },
+    {
+      "Name": "Spaces",
+      "Title": "Multiple Spaces",
+      "Group": "PatternType",
+      "Description": "A range of Spaces has multipe spaces as the targets for the technique and often targets the ground. "
+    },
+    {
+      "Name": "Line",
+      "Title": "Line X",
+      "Group": "PatternType",
+      "Description": "This technique affects all characters in a straight line, X spaces long."
+    },
+    {
+      "Name": "Wide Line",
+      "Title": "Wide Line X",
+      "Group": "PatternType",
+      "Description": "This technique affects all characters in a straight line, X spaces long. The spaces adjacent to these spaces are also affected. The target spaces never include the user's space."
+    },
+    {
+      "Name": "Cone",
+      "Title": "Cone X",
+      "Group": "PatternType",
+      "Description": "This technique affects all characters within a cone, X spaces long and X spaces wide at its furthest point. The cone begins at one space wide and increases the width by 1 as distance increases."
+    },
+    {
+      "Name": "Blast",
+      "Title": "Blast X",
+      "Group": "PatternType",
+      "Description": "Choose a point within the defined range. This technique affects all characters within a radius of X spaces. Cover and line of sight for the technique are calculated based on the center of the blast, rather than the position of the user."
+    },
+    {
+      "Name": "Blast(5H)",
+      "Title": "Blast(5H) X",
+      "Group": "PatternType",
+      "Description": "Choose a point within the defined range. This technique affects all characters within a radius of X spaces and all targets up to 5 spaces high within this area. Cover and line of sight for the technique are calculated based on the center of the blast, rather than the position of the user."
+    },
+    {
+      "Name": "Radial",
+      "Title": "Radial X",
+      "Group": "PatternType",
+      "Description": "This technique affects all characters within a radius of X spaces, centered on but not including the user."
+    },
+    {
+      "Name": "LineOfSight",
+      "Title": "Line of Sight",
+      "Group": "Title",
+      "Description": "Characters can only target targets that they can see, at least partially. If it’s not possible to trace a line to some part of a target – perhaps because it’s completely blocked by cover or terrain – then they can’t be targetted."
+    },
+    {
+      "Name": "LineOfSight",
+      "Group": "Title",
+      "Description": "Line of sight doesn’t imply visibility alone, but also a clear path for your attack – line of effect. Even if you can somehow see an area that’s behind a solid wall, you can’t attack targets within."
+    },
+    {
+      "Name": "Cover",
+      "Title": "Cover",
+      "Group": "Title",
+      "Description": "On the battlefield, all sorts of obstructions can separate an attacker from their target. The two that matter most are soft cover and hard cover."
+    },
+    {
+      "Name": "Cover",
+      "Group": "Title",
+      "Description": "Soft cover includes smoke, foliage, trees, blinding light, dust clouds, low hills, and low walls. As the name implies, soft cover isn’t solid enough to reliably block enemy fire, but it does cause visual interference or profile reduction sufficient to make aiming difficult. Any time a target is obscured or obstructed somehow, it has soft cover, adding 1 disadvantage to any ranged attacks."
+    },
+    {
+      "Name": "Cover",
+      "Group": "Title",
+      "Description": "Hard cover includes ruined buildings, tall walls, reinforced emplacements, and destroyed vehicles. Hard cover is solid enough to block shots and hide behind, and adds 2 disadvantage to any ranged attacks. Characters only benefit from hard cover if they are adjacent to whatever they’re using for cover and are the same Size or smaller. A Size 2 character couldn’t get hard cover while hiding behind a Size 1 rock, for example. If a character is obscured by hard cover but isn’t adjacent, they don’t get hard cover; however, they might still get soft cover."
+    },
+    {
+      "Name": "Cover",
+      "Group": "Title",
+      "Description": "Characters can only benefit from one type of cover at a time – their benefits don’t stack."
+    },
+    {
+      "Name": "Cover",
+      "Group": "Title",
+      "Description": "Unless specified, characters never grant cover to objects or other characters. "
+    },
+    {
+      "Name": "Cover",
+      "Group": "Title",
+      "Description": "To determine if a character has soft cover, simply draw a line from the center of one character to the center of another. If a line can be drawn mostly unbroken, it’s a clear shot and neither character has soft cover. If the line is significantly obstructed or is broken up by smoke, trees, or fences the target has soft cover. Targets also have soft cover if they are obstructed by objects that would give hard cover, but which they aren’t adjacent to."
+    },
+    {
+      "Name": "Cover",
+      "Group": "Title",
+      "Description": "If a character is adjacent to hard cover, they benefit from that cover against all characters – except for characters that flank them. When using a grid map, targets are flanked if it is possible to draw a line that is totally clear of hard cover between one of the spaces occupied by the attacker and one occupied by the target."
+    },
+    {
+      "Name": "Cover",
+      "Group": "Title",
+      "Description": "If a character in hard cover could shoot over, through, or around the source of their cover, the cover does not block their line of sight or obscure their attacks."
+    },
+    {
+      "Name": "TechEffect",
+      "Title": "Effects",
+      "Group": "Title",
+      "Description": "This contains the effects that will occur when this technique is used. There is no skill check necessary. "
+    },
+    {
+      "Name": "TechDC",
+      "Title": "DC ",
+      "Group": "Title",
+      "Description": "Your skill check must meet or exceed this value for the following effects to occur. "
+    },
+    {
+      "Name": "TechDefense",
+      "Title": "vs. {0}",
+      "Group": "Title",
+      "Description": "Your skill check must meet or exceed the target's listed defense or sense value in order for the below effects to occur."
+    },
+    {
+      "Name": "TechOnRound",
+      "Group": "Title",
+      "Description": "At the start of the next round, "
+    },
+    {
+      "Name": "TechOnTurn",
+      "Group": "Title",
+      "Description": "When your turn ends, "
+    },
+    {
+      "Name": "TechOnEndFocus",
+      "Group": "Title",
+      "Description": "When focus ends on this technique, "
+    },
+    {
+      "Name": "TechEnhancement",
+      "Title": "Increased Rank Effects",
+      "Group": "Title",
+      "Description": "You may increase the rank of this technique so that it becomes more powerful. Each time you increase the rank you spend 1 additional Qi to gain the effects listed below."
+    },
+    {
+      "Title": "Notes"
+    },
+    {
+      "Name": "GenName",
+      "Title": "Name",
+      "Group": "Note",
+      "Sub Group": "Generator"
+    },
+    {
+      "Name": "GenFullName",
+      "Title": "Full Name",
+      "Group": "Note",
+      "Sub Group": "Generator"
+    },
+    {
+      "Name": "GenGender",
+      "Title": "Gender",
+      "Group": "Note",
+      "Sub Group": "Generator"
+    },
+    {
+      "Name": "GenHomeRegion",
+      "Title": "Home Region",
+      "Group": "Note",
+      "Sub Group": "Generator"
+    },
+    {
+      "Name": "GenRace",
+      "Title": "Race",
+      "Group": "Note",
+      "Sub Group": "Generator"
+    },
+    {
+      "Name": "GenPersonality",
+      "Title": "Personality",
+      "Group": "Note",
+      "Sub Group": "Generator"
+    },
+    {
+      "Name": "GenMotivation",
+      "Title": "Motivation",
+      "Group": "Note",
+      "Sub Group": "Generator"
+    },
+    {
+      "Name": "GenerateCharacter",
+      "Title": "Generate Character",
+      "Group": "Note",
+      "Sub Group": "Generator"
+    },
+    {
+      "Name": "UseGeneration",
+      "Title": "Use This Character",
+      "Group": "Note",
+      "Sub Group": "Generator"
+    },
+    {
+      "Name": "ClearBackground",
+      "Title": "Unlock All Fields",
+      "Group": "Note",
+      "Sub Group": "Generator"
+    },
+    {
+      "Name": "Notebooks",
+      "Title": "Notebooks",
+      "Group": "Untyped",
+      "Variable": "repeating_notebooks"
+    },
+    {
+      "Name": "NotebookCount",
+      "Title": "NotebookCount",
+      "Group": "Note",
+      "Formula": 4
+    },
+    {
+      "Name": "NotebookActions",
+      "Title": "Actions",
+      "Group": "Note"
+    },
+    {
+      "Name": "NotebookName",
+      "Title": "Name",
+      "Group": "Note"
+    },
+    {
+      "Name": "NotebookContents",
+      "Title": "Contents",
+      "Group": "Note"
+    },
+    {
+      "Name": "NotebookOpen",
+      "Title": "Open",
+      "Group": "Note"
+    },
+    {
+      "Name": "NotebookDelete",
+      "Title": "Delete",
+      "Group": "Note"
+    },
+    {
+      "Name": "NotebookReload",
+      "Title": "Reload",
+      "Group": "Note"
+    },
+    {
+      "Name": "NotebookClose",
+      "Title": "Close",
+      "Group": "Note"
+    },
+    {
+      "Name": "NotebookSave",
+      "Title": "Save",
+      "Group": "Note"
+    },
+    {
+      "Name": "NotebookIsDirty",
+      "Title": "IsDirty",
+      "Group": "Note"
+    },
+    {
+      "Name": "OpenNotebook",
+      "Title": "Opened Notebook",
+      "Group": "Note"
+    },
+    {
+      "Name": "OpenNotebookActions",
+      "Title": "Actions",
+      "Group": "Note"
+    },
+    {
+      "Name": "NotebookPages",
+      "Title": "Notebook Pages",
+      "Group": "Untyped",
+      "Variable": "repeating_notebookpages{0}"
+    },
+    {
+      "Name": "PageType",
+      "Title": "Type",
+      "Group": "Note"
+    },
+    {
+      "Name": "PageDisplay",
+      "Title": "Display",
+      "Group": "Note"
+    },
+    {
+      "Name": "PagePost",
+      "Title": "Post",
+      "Group": "Note"
+    },
+    {
+      "Name": "PageDelete",
+      "Title": "Del",
+      "Group": "Note"
+    },
+    {
+      "Name": "PageTemplateData",
+      "Title": "Template Data",
+      "Group": "Note"
+    },
+    {
+      "Name": "PageContents",
+      "Title": "Contents",
+      "Group": "Note"
+    },
+    {
+      "Name": "PageLocation",
+      "Title": "Location Name",
+      "Group": "Note"
+    },
+    {
+      "Name": "PageArea",
+      "Title": "Area Name",
+      "Group": "Note"
+    },
+    {
+      "Name": "PageDate",
+      "Title": "Date",
+      "Group": "Note"
+    },
+    {
+      "Name": "PageTime",
+      "Title": "Time",
+      "Group": "Note"
+    },
+    {
+      "Name": "PageCharName",
+      "Title": "Character Name",
+      "Group": "Note"
+    },
+    {
+      "Name": "PageCharURL",
+      "Title": "URL",
+      "Group": "Note"
+    },
+    {
+      "Name": "PageCharEmote",
+      "Title": "Emote",
+      "Group": "Note"
+    },
+    {
+      "Name": "PageCharLanguage",
+      "Title": "Language",
+      "Group": "Note"
+    },
+    {
+      "Name": "PageQuestName",
+      "Title": "Quest Name",
+      "Group": "Note"
+    },
+    {
+      "Name": "PageChapter",
+      "Title": "Chapter",
+      "Group": "Note"
+    },
+    {
+      "Name": "PagePart",
+      "Title": "Part",
+      "Group": "Note"
+    }
+  ]
+}

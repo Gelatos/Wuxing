@@ -1,0 +1,63 @@
+{
+  "tab": "RacesByRegion",
+  "columns": ["Name","Coastborne","Suntouched","Sandfolk","Plains-kin","Frostcloaked","Earthblood","#H","  "],
+  "headers": {"#H":""},
+  "rows": [
+    {
+      "Name": "Walthair",
+      "Coastborne": 70,
+      "Suntouched": 15,
+      "Sandfolk": 15,
+      "Plains-kin": 25,
+      "Frostcloaked": 5,
+      "Earthblood": 15
+    },
+    {
+      "Name": "EastSea",
+      "Coastborne": 70,
+      "Plains-kin": 5,
+      "Frostcloaked": 10,
+      "Earthblood": 5
+    },
+    {
+      "Name": "Khem",
+      "Coastborne": 15,
+      "Suntouched": 150,
+      "Plains-kin": 25
+    },
+    {
+      "Name": "Aridsha",
+      "Sandfolk": 120,
+      "Plains-kin": 10,
+      "Frostcloaked": 5
+    },
+    {
+      "Name": "Ceres",
+      "Coastborne": 10,
+      "Suntouched": 35,
+      "Sandfolk": 10,
+      "Plains-kin": 75
+    },
+    {
+      "Name": "Colswei",
+      "Frostcloaked": 80,
+      "Earthblood": 10
+    },
+    {
+      "Name": "Dowfeng",
+      "Coastborne": 5,
+      "Sandfolk": 50,
+      "Plains-kin": 30
+    },
+    {
+      "Name": "Wayling",
+      "Coastborne": 30,
+      "Sandfolk": 5,
+      "Plains-kin": 30
+    },
+    {
+      "Name": "Novus",
+      "Earthblood": 120
+    }
+  ]
+}
