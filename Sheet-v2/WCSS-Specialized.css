@@ -1071,7 +1071,7 @@ input[type=hidden].wuxCatalogCard-selected-flag:not([value="0"]) + .wuxFeature
 }
 
 /* Filter Edit Mode's own "would this be visible if the filter being edited
-   were applied right now?" indicator (GoogleSheets/WuxGS-FeatureDisplayBuilder.js's
+   were applied right now?" indicator (Generator/WuxGS-FeatureDisplayBuilder.js's
    TechniqueRepeaterDisplayBuilderUsable.print(), Worker-Actions.js's
    setFilterEditMode/setTechniqueInFilter) - same border+glow as the catalog
    card's selected state above. */

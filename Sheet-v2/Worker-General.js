@@ -721,7 +721,7 @@ var WuxWorkerGeneral = WuxWorkerGeneral || (function () {
             attributeHandler.run();
         },
         // Character Details page's Stat Summary tooltips (printStat,
-        // GoogleSheets/WuxGS-CharacterDetailsBuilder.js) - both the label and
+        // Generator/WuxGS-CharacterDetailsBuilder.js) - both the label and
         // the value-side breakdown button now open the same combined view
         // (the definition's own description, then its live calculation
         // breakdown) instead of two separate ones. eventinfo carries no info
@@ -757,7 +757,7 @@ var WuxWorkerGeneral = WuxWorkerGeneral || (function () {
             attributeHandler.run();
         },
         // Character Details page's Lore entries (printLoreStat,
-        // GoogleSheets/WuxGS-CharacterDetailsBuilder.js) - the character's own
+        // Generator/WuxGS-CharacterDetailsBuilder.js) - the character's own
         // free-text Lore_SubType/Lore_Description, not a WuxDef description,
         // so this reads the row's own live text instead of calling
         // OpenManualWithDefinitions. Same structural shape as Worker-Gear.js's

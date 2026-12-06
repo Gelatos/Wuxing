@@ -1,5 +1,5 @@
-// The game data as plain files in data/, one JSON file per former spreadsheet tab.
-// This replaces the workbook as the build's source of truth.
+// The game data as plain files in data/, one JSON file per tab (the tabs of the retired
+// Features-Wux2 spreadsheet). This is the build's source of truth; edit it with `npm run editor`.
 //
 // File shape (data/Gear.json):
 //   {
@@ -15,53 +15,16 @@
 // header becomes "#<column letter>" (e.g. "#K"). Row order is kept, and so are rows whose first
 // column is blank (the build skips those, as it always did). Values keep their types: 3.1 and "3.1"
 // stay different, because the generated files print them differently.
-import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, readdirSync } from "node:fs";
 import path from "node:path";
-import { DATA_SHEETS } from "./workbook.mjs";
-
 export const DATA_DIR = "data";
 
-function columnLetter(index) {
-    let s = "";
-    for (let n = index + 1; n > 0; n = Math.floor((n - 1) / 26)) s = String.fromCharCode(65 + ((n - 1) % 26)) + s;
-    return s;
-}
-
-function uniqueKeys(headers) {
-    const seen = new Map();
-    return headers.map((h, i) => {
-        if (h === "" || h === null || h === undefined) return `#${columnLetter(i)}`;
-        const text = String(h);
-        const count = (seen.get(text) ?? 0) + 1;
-        seen.set(text, count);
-        return count === 1 ? text : `${text}#${count}`;
-    });
-}
-
-function toJsonValue(v) {
-    if (v instanceof Date) throw new Error(`Date values aren't supported in data files (${v.toISOString()})`);
-    return v;
-}
-
-// Workbook tab -> data file object.
-export function tabToData(workbook, tab) {
-    const grid = workbook.grid(tab);
-    const headers = grid[0] ?? [];
-    const columns = uniqueKeys(headers);
-    const headerOverrides = {};
-    columns.forEach((key, i) => { if (key !== headers[i]) headerOverrides[key] = headers[i] ?? ""; });
-    const rows = [];
-    for (const line of grid.slice(1)) {
-        if (!line.some((v) => v !== "")) continue; // fully empty row
-        const row = {};
-        columns.forEach((key, i) => { if (line[i] !== "" && line[i] !== undefined) row[key] = toJsonValue(line[i]); });
-        rows.push(row);
-    }
-    const out = { tab, columns };
-    if (Object.keys(headerOverrides).length) out.headers = headerOverrides;
-    out.rows = rows;
-    return out;
-}
+// Every tab the generator reads (see Generator/DataFormatter.js readDatabase calls).
+export const DATA_SHEETS = [
+    "Techniques", "Skills", "Languages", "Lores", "Jobs", "Gear", "Goods", "Consumables",
+    "Status", "Perks", "DefinitionTypes", "GroupDefinitions", "Definitions", "SystemDefinitions",
+    "Names", "RacesByRegion",
+];
 
 // Pretty enough to read and diff: one field per line inside each row.
 export function formatData(data) {
@@ -87,20 +50,7 @@ export function hasDataFiles(root) {
     return existsSync(dir) && DATA_SHEETS.every((t) => existsSync(dataFilePath(root, t)));
 }
 
-// Writes data/<tab>.json for every tab the build reads.
-export function exportWorkbook(root, workbook) {
-    mkdirSync(path.join(root, DATA_DIR), { recursive: true });
-    const written = [];
-    for (const tab of DATA_SHEETS) {
-        const data = tabToData(workbook, tab);
-        writeFileSync(dataFilePath(root, tab), formatData(data));
-        written.push({ tab, rows: data.rows.length, columns: data.columns.length });
-    }
-    return written;
-}
-
-// Same interface as Workbook (read / header / lastColumn / grid / source), so the generator
-// doesn't know or care which one it's reading.
+// Reads (and, for Version write-back, edits) the data files.
 export class DataFiles {
     constructor(root) {
         this.root = root;

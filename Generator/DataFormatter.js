@@ -4,10 +4,10 @@
 var Debug = Debug || (function () {
     'use strict';
     const log = function (msg) {
-            Logger.log(msg);
+            console.log(msg);
         },
         logError = function (msg) {
-            Logger.log(`ERROR! ${msg}`);
+            console.log(`ERROR! ${msg}`);
         };
 
     return {
@@ -15,119 +15,6 @@ var Debug = Debug || (function () {
         LogError: logError
     };
 }());
-
-function SplitLargeEntry(output, splitCharacter, fallbackSplitCharacter) {
-    if (splitCharacter == undefined) {
-        splitCharacter = "\n";
-    }
-
-    let outputArray = [];
-    let splitString = "";
-    let splitIndex = 0;
-    if (output.length > 50000) {
-        while (output.length > 0) {
-            if (output.length > 50000) {
-                splitString = output.substring(0, 50000);
-
-                if (splitCharacter != "") {
-                    let activeSplitCharacter = splitCharacter;
-                    let triedFallback = false;
-                    let foundSplit = false;
-                    while (!foundSplit) {
-                        let matchIndex = splitString.lastIndexOf(activeSplitCharacter);
-                        if (matchIndex !== -1) {
-                            splitIndex = matchIndex + activeSplitCharacter.length;
-                            // A raw quote in valid JSON output can only be a real string delimiter
-                            // (embedded quotes are always escaped), so this check only applies to
-                            // splitters that don't already end the match on a quote themselves.
-                            let landsInsideQuotedText = !activeSplitCharacter.includes(`"`)
-                                && splitString.substring(splitIndex, splitIndex + 1).includes(`"`);
-                            if (landsInsideQuotedText) {
-                                splitString = splitString.substring(0, splitIndex - 1 - activeSplitCharacter.length);
-                            }
-                            else {
-                                foundSplit = true;
-                            }
-                        }
-                        // The active splitter never found a safe occurrence in this window — retry
-                        // the same window with the fallback splitter before resorting to a hard cut.
-                        else if (!triedFallback && fallbackSplitCharacter != undefined && fallbackSplitCharacter !== "" && fallbackSplitCharacter !== activeSplitCharacter) {
-                            triedFallback = true;
-                            activeSplitCharacter = fallbackSplitCharacter;
-                            splitString = output.substring(0, 50000);
-                        }
-                        else {
-                            splitIndex = 50000 - activeSplitCharacter.length;
-                            foundSplit = true;
-                        }
-                    }
-                    splitString = output.substring(0, splitIndex);
-                    output = output.substring(splitIndex);
-                }
-                else {
-                    output = output.substring(50000);
-                }
-                outputArray.push(splitString);
-            }
-            else {
-                outputArray.push(output.substring(0));
-                output = "";
-            }
-        }
-    }
-    else
-    {
-        outputArray[0] = output;
-    }
-    return outputArray;
-}
-
-function ColumnToLetter(col) {
-    let letter = "";
-    while (col > 0) {
-        letter = String.fromCharCode((col - 1) % 26 + 65) + letter;
-        col = Math.floor((col - 1) / 26);
-    }
-    return letter;
-}
-
-function Test() {
-    return JSON.stringify(WuxDef.Get("Tech_Overhead Chop").jsonData);
-    // let data = new DefinitionData(definitionArray[0]);
-    // return JSON.stringify(data);
-    // return PrintLargeEntry(DisplayTechniquesSheet.PrintTest(SheetsDatabase.CreateStyles(stylesArray), SheetsDatabase.CreateTechniques(JSON.parse(techniqueDatabaseString))), "t");
-}
-
-function ConcatSheetsDatabase(arr0, arr1, arr2, arr3, arr4, arr5, arr6, arr7, arr8, arr9) {
-    if (arr1 != undefined) {
-        arr0 = arr0.concat(arr1);
-    }
-    if (arr2 != undefined) {
-        arr0 = arr0.concat(arr2);
-    }
-    if (arr3 != undefined) {
-        arr0 = arr0.concat(arr3);
-    }
-    if (arr4 != undefined) {
-        arr0 = arr0.concat(arr4);
-    }
-    if (arr5 != undefined) {
-        arr0 = arr0.concat(arr5);
-    }
-    if (arr6 != undefined) {
-        arr0 = arr0.concat(arr6);
-    }
-    if (arr7 != undefined) {
-        arr0 = arr0.concat(arr7);
-    }
-    if (arr8 != undefined) {
-        arr0 = arr0.concat(arr8);
-    }
-    if (arr9 != undefined) {
-        arr0 = arr0.concat(arr9);
-    }
-    return arr0;
-}
 
 var NameDatabase = NameDatabase || (function () {
     const setNameData = function (data) {
@@ -367,11 +254,12 @@ var SheetsDatabase = SheetsDatabase || (function () {
     }
 }());
 
+// Reads the data tabs through a data source (build/datafiles.mjs in the local build):
+//   source.read(sheetName, startRow)              -> rows from startRow down whose first column isn't empty
+//   source.changedVersionRows(sheetName, startRow) -> [[rowNumber], ...] for rows whose Version is "CHANGE"
 class SheetDatabaseObject {
-    constructor(ss) {
-        this.ss = ss;
-        this.filterSheet = this.ss.getSheetByName("Filter");
-        this.filterCells = this.filterSheet.getRange("A1");
+    constructor(source) {
+        this.source = source;
         this.techniques;
         this.styles;
         this.skills;
@@ -386,40 +274,13 @@ class SheetDatabaseObject {
     }
 
     readDatabase(sheetName, startRow) {
-        let sheet = this.ss.getSheetByName(sheetName);
-        let lastColLetter = ColumnToLetter(sheet.getLastColumn());
-        return this.readFilteredThenClear(
-            `=FILTER(${sheetName}!A${startRow}:${lastColLetter}, NOT(${sheetName}!A${startRow}:A=""))`, lastColLetter);
+        return this.source.read(sheetName, startRow);
     }
 
-    readFilteredThenClear(filter, columnRange) {
-        this.filterCells.setFormula(filter);
-
-        // 2. Flush so the formula calculates before reading
-        SpreadsheetApp.flush();
-
-        // 3. Get the filtered values
-        const lastRow = this.filterSheet.getLastRow();
-        const filteredData = this.filterSheet
-            .getRange(`A1:${columnRange}${lastRow}`)
-            .getValues()
-            .filter(row => row.some(cell => cell !== ""));
-
-        // 4. Clear the temporary range (formula + results)
-        this.filterSheet.getRange(`A1:${columnRange}${lastRow}`).clearContent();
-
-        return filteredData;
-    }
-    
     getChangedVersionRows(sheetName, startRow) {
-        let sheet = this.ss.getSheetByName(sheetName);
-        let lastColLetter = "A";
-        let versionColumnLetter = ColumnToLetter(getNamedColumn(sheet, "Version"));
-        let filterRow = `${sheetName}!${versionColumnLetter}${startRow}:${versionColumnLetter}`;
-        let filter = `=FILTER(ROW(${filterRow}), ${filterRow}="CHANGE")`;
-        return this.readFilteredThenClear(filter, lastColLetter);
+        return this.source.changedVersionRows(sheetName, startRow);
     }
-    
+
     setTechniques() {
         this.techniques = SheetsDatabase.CreateTechniques(this.readDatabase("Techniques", 2));
     }
@@ -704,135 +565,6 @@ var JavascriptDatabase = JavascriptDatabase || (function () {
     };
 }());
 
-function onOpen() {
-    SpreadsheetApp.getUi()
-        .createMenu('Assessment')
-        .addItem('Assess This', 'AssessThis')
-        .addItem('Assess All', 'AssessAll')
-        .addItem('Assess All From Here', 'AssessAllFromPosition')
-        .addToUi();
-}
-
-function onEdit(e) {
-    const sheet = e.range.getSheet();
-    if (TryTechniqueAssessment(sheet, e)) {
-        return;
-    }
-    if (TryGearAssessment(sheet, e)) {
-        return;
-    }
-    if (TryConsumableAssessment(sheet, e)) {
-        return;
-    }
-    TryDatabaseAssessment(sheet, e);
-}
-
-function TryTechniqueAssessment(sheet, e) {
-    if (sheet.getSheetName() == "Techniques" || sheet.getSheetName() == "CustomTechniques") {
-        AssessTechniqueAtRow(sheet, e.range.getRow());
-        return true;
-    }
-    return false;
-}
-
-function TryGearAssessment(sheet, e) {
-    if (sheet.getSheetName() == "Gear") {
-        AssessGearAtRow(sheet, e.range.getRow());
-        return true;
-    }
-    return false;
-}
-
-function TryConsumableAssessment(sheet, e) {
-    if (sheet.getSheetName() == "Consumables") {
-        AssessConsumableAtRow(sheet, e.range.getRow());
-        return true;
-    }
-    return false;
-}
-
-function TryDatabaseAssessment(sheet) {
-    if (sheet.getSheetName() == "Database") {
-        SetDatabaseFromPosition(SpreadsheetApp.getActiveSpreadsheet(), sheet);
-        return true;
-    }
-    return false;
-}
-
-function AssessAll() {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
-    const sheet = ss.getActiveSheet();
-    if (TryAssessAllTechniques(sheet)) {
-        return;
-    }
-    if (TryAssessAllGear(sheet)) {
-        return;
-    }
-    if (SetStyleEffects(sheet)) {
-        return;
-    }
-
-    SetDatabase(ss, sheet);
-}
-
-function AssessAllFromPosition() {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
-    const sheet = ss.getActiveSheet();
-    if (AssessAllTechniquesFromPosition(sheet)) {
-        return;
-    }
-    if (TryAssessAllGearFromPosition(sheet)) {
-        return;
-    }
-    if (SetStyleEffectsFromPosition(sheet)) {
-        return;
-    }
-
-    SetDatabaseFromPosition(ss, sheet);
-}
-
-function AssessThis() {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
-    const sheet = ss.getActiveSheet();
-    if (AssessTechniquesFromPosition(sheet)) {
-        return;
-    }
-    if (SetStyleEffectFromPosition(sheet)) {
-        return;
-    }
-
-    SetDatabaseFromPosition(ss, sheet);
-}
-
-function TryAssessAllTechniques(sheet) {
-    if (sheet.getSheetName() == "Techniques" || sheet.getSheetName() == "CustomTechniques") {
-        AssessAllTechniquesByStartRow(sheet, 2);
-        return true;
-    }
-    return false;
-}
-
-function AssessTechniquesFromPosition(sheet) {
-    if (sheet.getSheetName() == "Techniques" || sheet.getSheetName() == "CustomTechniques") {
-        const range = sheet.getActiveRange();
-        let row = range.getRow();
-        AssessTechniqueAtRow(sheet, row);
-        return true;
-    }
-    return false;
-}
-
-function AssessAllTechniquesFromPosition(sheet) {
-    if (sheet.getSheetName() == "Techniques" || sheet.getSheetName() == "CustomTechniques") {
-        const range = sheet.getActiveRange();
-        let row = range.getRow();
-        row = AssessTechniqueAtRow(sheet, row);
-        AssessAllTechniquesByStartRow(sheet, row);
-        return true;
-    }
-    return false;
-}
-
 function AssessTechniqueAtRow(sheet, rowIndex) {
     if (rowIndex == 1) {
         return;
@@ -890,75 +622,6 @@ function AssessGearAtRow(sheet, rowIndex) {
 
 function AssessConsumableAtRow(sheet, rowIndex) {
     return AssessGearAtRow(sheet, rowIndex);
-}
-
-function TryAssessAllGear(sheet) {
-    if (sheet.getSheetName() == "Gear" || sheet.getSheetName() == "Consumables") {
-        AssessAllGearByStartRow(sheet, 2);
-        return true;
-    }
-    return false;
-}
-
-function TryAssessAllGearFromPosition(sheet) {
-    if (sheet.getSheetName() == "Gear" || sheet.getSheetName() == "Consumables") {
-        const range = sheet.getActiveRange();
-        let row = range.getRow();
-        row = AssessGearAtRow(sheet, row);
-        AssessAllGearByStartRow(sheet, row);
-        return true;
-    }
-    return false;
-}
-
-function AssessAllGearByStartRow(sheet, startRow) {
-    const lastRow = sheet.getLastRow();
-    let versionColumn = getNamedColumn(sheet, "Version");
-    let assessColumn = getNamedColumn(sheet, "Assessment");
-    let groupsColumn = getNamedColumn(sheet, "Generated Groups");
-    let rowIndex = startRow;
-    let itemData;
-    while (rowIndex < lastRow) {
-        let assessingCell = sheet.getRange(rowIndex, assessColumn, 1, 1);
-        assessingCell.setValue("Calculating...")
-
-        itemData = GetGearForAssessment(sheet, rowIndex, assessColumn);
-        if (itemData != undefined) {
-            rowIndex = itemData.finalRow;
-            if (itemData.item.hasTechnique) {
-                let assessment = new TechniqueAssessment(
-                    itemData.item.technique, sheet, itemData.row, versionColumn, assessColumn, groupsColumn);
-                assessment.printCellValues();
-            }
-        } else {
-            assessingCell.setValue("");
-            rowIndex++;
-        }
-    }
-}
-
-function AssessAllTechniquesByStartRow(sheet, startRow) {
-    const lastRow = sheet.getLastRow();
-    let versionColumn = getNamedColumn(sheet, "Version");
-    let assessColumn = getNamedColumn(sheet, "Assessment");
-    let groupsColumn = getNamedColumn(sheet, "Generated Groups");
-    let rowIndex = startRow;
-    let techniqueData;
-    while (rowIndex < lastRow) {
-        let assessingCell = sheet.getRange(rowIndex, assessColumn, 1, 1);
-        assessingCell.setValue("Calculating...")
-
-        techniqueData = GetTechniqueForAssessment(sheet, rowIndex, assessColumn);
-        if (techniqueData != undefined) {
-            rowIndex = techniqueData.finalRow;
-            let assessment = new TechniqueAssessment(
-                techniqueData.tech, sheet, techniqueData.row, versionColumn, assessColumn, groupsColumn);
-            assessment.printCellValues();
-        } else {
-            assessingCell.setValue("");
-            rowIndex++;
-        }
-    }
 }
 
 function GetTechniqueForAssessment(sheet, row, assessColumn) {
@@ -1202,335 +865,15 @@ class GearValueAssessment {
     }
 }
 
-function SetStyleEffects(sheet) {
-    if (sheet.getSheetName() == "Styles") {
-        SetAllStyleKeywords(sheet, 2);
-        return true;
-    }
-    return  false;
-}
-
-function SetStyleEffectFromPosition(sheet) {
-    if (sheet.getSheetName() == "Styles") {
-        const range = sheet.getActiveRange();
-        let row = range.getRow();
-        SetStyleKeywordAtRow(sheet, row);
-        return true;
-    }
-    return false;
-}
-
-function SetStyleEffectsFromPosition(sheet) {
-    if (sheet.getSheetName() == "Styles") {
-        const range = sheet.getActiveRange();
-        let row = range.getRow();
-        SetAllStyleKeywords(sheet, row);
-        return true;
-    }
-    return false;
-}
-
-function SetAllStyleKeywords(sheet, startRow) {
-    const lastRow = sheet.getLastRow();
-    const lastCol = sheet.getLastColumn();
-    let effectColumn = getNamedColumn(sheet, "Effects");
-    let skillColumn = getNamedColumn(sheet, "Skills");
-    let affinityColumn = getNamedColumn(sheet, "Affinity");
-    let permanentColumn = getNamedColumn(sheet, "IsPermanent");
-    let rowIndex = startRow;
-    while (rowIndex <= lastRow) {
-        let rowData = sheet.getRange(rowIndex, 1, 1, lastCol).getValues()[0];
-        if (rowData[0] == "" || rowData[0].startsWith("#")) {
-            let effectCell = sheet.getRange(rowIndex, effectColumn, 1, 1);
-            effectCell.setValue("");
-            rowIndex++;
-            continue;
-        }
-
-        SetStyleKeywords(sheet, rowIndex, rowData, effectColumn, skillColumn, affinityColumn, permanentColumn);
-        rowIndex++;
-    }
-}
-
-function SetStyleKeywordAtRow(sheet, startRow) {
-    const lastCol = sheet.getLastColumn();
-    let effectColumn = getNamedColumn(sheet, "Effects");
-    let skillColumn = getNamedColumn(sheet, "Skills");
-    let affinityColumn = getNamedColumn(sheet, "Affinity");
-    let permanentColumn = getNamedColumn(sheet, "IsPermanent");
-    let rowData = sheet.getRange(startRow, 1, 1, lastCol).getValues()[0];
-    SetStyleKeywords(sheet, startRow, rowData, effectColumn, skillColumn, affinityColumn, permanentColumn);
-}
-
-function SetStyleKeywords(sheet, rowIndex, rowData, effectColumn, skillColumn, affinityColumn, permanentColumn) {
-    
-    let effectCell = sheet.getRange(rowIndex, effectColumn, 1, 1);
-    effectCell.setValue("Calculating...")
-    let skillCell = sheet.getRange(rowIndex, skillColumn, 1, 1);
-    let affinityCell = undefined;
-    if (affinityColumn >= 0) {
-        affinityCell = sheet.getRange(rowIndex, affinityColumn, 1, 1);
-    }
-    let permanentCell = undefined;
-    if (permanentColumn >= 0) {
-        permanentCell = sheet.getRange(rowIndex, permanentColumn, 1, 1);
-    }
-    
-    let style = new TechniqueStyle(rowData);
-    let techniqueFilter = WuxTechs.Filter(new DatabaseFilterData("style", style.name));
-
-    if (techniqueFilter.length == 0) {
-        effectCell.setValue("");
-    } else {
-        let styleAssessment = new StyleAssessment(
-            style, techniqueFilter, effectCell, skillCell, affinityCell, permanentCell);
-        styleAssessment.print();
-    }
-}
-
-class StyleAssessment {
-    
-    constructor (style, techniqueFilter, effectCell, skillCell, affinityCell, permanentCell) {
-        this.style = style;
-        this.baseTechniqueKeywords = {};
-        this.effectCell = effectCell;
-        this.skillCell = skillCell;
-        this.affinityCell = affinityCell;
-        this.permanentCell = permanentCell;
-        this.skills = [];
-        this.affinities = [];
-        this.isPermanent = false;
-        
-        if (style.baseStyle != "") {
-            let baseTechniqueFilters = WuxTechs.Filter(new DatabaseFilterData("style", style.baseStyle));
-            this.baseTechniqueKeywords = this.getStyleTechniqueKeywords(baseTechniqueFilters);
-        }
-        this.techniqueKeywords = this.getStyleTechniqueKeywords(techniqueFilter);
-
-        if (this.skillCell != undefined) {
-            this.skills = this.getStyleTechniqueSkills(techniqueFilter);
-        }
-
-        if (this.affinityCell != undefined) {
-            this.affinities = this.getStyleTechniqueAffinities(techniqueFilter);
-        }
-
-        if (this.permanentCell != undefined) {
-            this.isPermanent = this.getStyleTechniqueIsPermanent(techniqueFilter);
-        }
-    }
-
-    print() {
-        this.effectCell.setValue(this.printKeywords());
-        this.skillCell.setValue(this.printSkills());
-        if (this.affinityCell != undefined) {
-            this.affinityCell.setValue(this.printAffinity());
-        }
-        this.permanentCell.setValue(this.printIsPermanent())
-    }
-
-    printKeywords() {
-        let output = "";
-
-        Object.keys(this.techniqueKeywords)
-            .sort()
-            .forEach(key => {
-                if (Object.hasOwn(this.baseTechniqueKeywords, key)) {
-                    return;
-                }
-                if (key == "Trait_Impatience") {
-                    return;
-                }
-                if (output != "") {
-                    output += "; ";
-                }
-                if (this.techniqueKeywords[key] == "") {
-                    output += key;
-                }
-                else {
-                    output += `${key}-${this.techniqueKeywords[key]}`
-                }
-            });
-        return output;
-    }
-
-    printSkills() {
-        let output = "";
-        for(let i = 0; i < this.skills.length; i++)
-        {
-            if (this.skills[i].trim() == "") {
-                continue;
-            }
-            if (output != "") {
-                output += "; ";
-            }
-            output += this.skills[i];
-        }
-        return output;
-    }
-
-    printIsPermanent() {
-        return this.isPermanent ? "TRUE" : "";
-    }
-
-    printAffinity() {
-        let output = "";
-        for(let i = 0; i < this.affinities.length; i++)
-        {
-            if (this.affinities[i].trim() == "") {
-                continue;
-            }
-            if (output != "") {
-                output += "; ";
-            }
-            output += this.affinities[i];
-        }
-        return output;
-    }
-
-    getStyleTechniqueKeywords(techniqueFilters) {
-        let keywords = [];
-        for (let i = 0; i < techniqueFilters.length; i++) {
-            let technique = techniqueFilters[i];
-            this.addTechniqueCoreDefenseToKeywords(technique, keywords);
-            this.addTechniqueImpactTraitsToKeywordsArray(technique, keywords);
-        }
-        return keywords;
-    }
-    
-    addTechniqueCoreDefenseToKeywords(technique, keywords) {
-        if (technique.coreDefense == "") {
-            return;
-        }
-        let impactType = `Trait_A-${technique.coreDefense}`;
-        if (keywords[impactType] == undefined || keywords[impactType] == "") {
-            keywords[impactType] = "";
-        }
-    }
-
-    addTechniqueImpactTraitsToKeywordsArray(technique, keywords) {
-        let impacts = technique.traits.split(";");
-        for (let i = 0; i < impacts.length; i++) {
-            let impact = impacts[i].trim().split("-");
-            let impactType = impact[0];
-            if (keywords[impactType] == undefined || keywords[impactType] == "") {
-                if (impact.length > 1) {
-                    keywords[impactType] = impact[1];
-                }
-                else {
-                    keywords[impactType] = "";
-                }
-            }
-        }
-    }
-
-    getStyleTechniqueSkills(techniqueFilters) {
-        let skills = [];
-        for (let i = 0; i < techniqueFilters.length; i++) {
-            if (!skills.includes(techniqueFilters[i].skill)) {
-                skills.push(techniqueFilters[i].skill);
-
-            }
-        }
-        return skills;
-    }
-
-    getStyleTechniqueAffinities(techniqueFilters) {
-        let affinities = [];
-        for (let i = 0; i < techniqueFilters.length; i++) {
-            let affinitySplit = techniqueFilters[i].affinity.split(";");
-            for (let j = 0; j < affinitySplit.length; j++) {
-                let affinity = affinitySplit[j].trim();
-                if (!affinities.includes(affinity)) {
-                    affinities.push(affinity);
-                }
-            }
-        }
-        return affinities;
-    }
-
-    getStyleTechniqueIsPermanent(techniqueFilters) {
-        if (this.isPermanent) {
-            return true;
-        }
-        for (let i = 0; i < techniqueFilters.length; i++) {
-            if (techniqueFilters[i].forms.includes("Permanent")) {
-                return true;
-            }
-        }
-        return false;
-    }
-}
-
-function SetDatabase(ss, sheet) {
-    if (sheet.getSheetName() == "Database") {
-        let dbAssessment = new DatabaseAssessment(ss, sheet);
-        dbAssessment.printAllDatabases();
-        return true;
-    }
-    return  false;
-}
-
-function SetDatabaseFromPosition(ss, sheet) {
-    if (sheet.getSheetName() == "Database") {
-        const range = sheet.getActiveRange();
-        let col = range.getColumn();
-        
-        let dbAssessment = new DatabaseAssessment(ss, sheet);
-        dbAssessment.printDataBasedOnColumn(col);
-        return true;
-    }
-    return  false;
-}
-
+// Builds the three generated files. Each print* method returns the file's text.
+// ss: the data source (see SheetDatabaseObject) plus getSheetByName(name), used to write bumped
+// Version numbers back over "CHANGE" markers.
 class DatabaseAssessment {
-    constructor(ss, sheet) {
+    constructor(ss) {
         this.ss = ss;
         this.sheetsDb = new SheetDatabaseObject(ss);
-        this.sheet = sheet;
-        this.definitionColumn = getNamedColumn(sheet, "Definitions");
-        this.techColumn = getNamedColumn(sheet, "Tech");
-        this.sheetColumn = getNamedColumn(sheet, "Sheet");
     }
-    
-    printAllDatabases() {
-        this.setSheetDb(true, true, true);
-        this.printDefinitionDatabase();
-        this.printTechniqueDatabase();
-        this.printCharacterSheetBase();
-    }
-    
-    printDataBasedOnColumn(column) {
-        if (column == this.definitionColumn) {
-            this.setSheetDb(true, false, false);
-            this.printDefinitionDatabase();
-        }
-        else if (column == this.techColumn) {
-            this.setSheetDb(false, true, false);
-            this.printTechniqueDatabase();
-        }
-        else if (column == this.sheetColumn) {
-            this.setSheetDb(false, false, true);
-            this.printCharacterSheetBase();
-        }
-    }
-    
-    printDataToColumn(data, splitCharacter, row, column, fallbackSplitCharacter) {
-        let arr = SplitLargeEntry(data, splitCharacter, fallbackSplitCharacter);
-        let output = [];
-        for (let i = 0; i < 150; i++) {
-            if (i < arr.length) {
-                output.push([arr[i]]);
-            }
-            else {
-                output.push([""]);
-            }
-        }
 
-        let range = this.sheet.getRange(row, column, 150, 1);
-        range.setValues(output);
-    }
-    
     setSheetDb(setDefinitions, setTech, setCharacterSheet) {
 
         if (setTech) {
@@ -1593,22 +936,18 @@ class DatabaseAssessment {
     
     updateChangedTechniqueVersion(sheetName, startRow, getTechniqueCallback) {
         let sheet = this.ss.getSheetByName(sheetName);
-        let versionCol = ColumnToLetter(getNamedColumn(sheet, "Version"));
+        let versionColumn = getNamedColumn(sheet, "Version");
         let rowIds = this.sheetsDb.getChangedVersionRows(sheetName, startRow);
-        
+
         for (let index = 0; index < rowIds.length; index++) {
             let rowIndex = parseInt(rowIds[index][0]);
             if (isNaN(rowIndex)) {
                 continue;
             }
-            let nameId = `A${rowIndex}`;
-            let nameRange = sheet.getRange(nameId);
-            let tech = getTechniqueCallback(nameRange.getValue());
+            let tech = getTechniqueCallback(sheet.getRange(rowIndex, 1).getValue());
             if (tech != undefined) {
                 tech.incrementVersion();
-                let versionId = `${versionCol}${rowIndex}`;
-                let versionRange = sheet.getRange(versionId);
-                versionRange.setValue(tech.version);
+                sheet.getRange(rowIndex, versionColumn).setValue(tech.version);
             }
         }
     }
@@ -1662,7 +1001,7 @@ class DatabaseAssessment {
             this.sheetsDb.readDatabase("RacesByRegion", 2));
         output += "\n" + nameDatabase.print("WuxNames");
 
-        this.printDataToColumn(output, "]", 3, this.definitionColumn, `",`);
+        return output;
     }
 
     printTechniqueDatabase() {
@@ -1743,12 +1082,11 @@ class DatabaseAssessment {
         let itemClassData = JavascriptDatabase.Create(itemsDatabase, WuxDefinition.GetItem);
         output += itemClassData.print("WuxItems") + "\n";
 
-        this.printDataToColumn(output, "}", 3, this.techColumn, `",`);
+        return output;
     }
 
     printCharacterSheetBase() {
-        let output = BuildCharacterSheet.PrintBase(this.sheetsDb);
-        this.printDataToColumn(output, "\n", 3, this.sheetColumn, `",`);
+        return BuildCharacterSheet.PrintBase(this.sheetsDb);
     }
     
     importBasicDefinitions(definitionDatabase, sheetName) {

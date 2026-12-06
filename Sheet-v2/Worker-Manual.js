@@ -32,7 +32,7 @@ var WuxWorkerManual = WuxWorkerManual || (function () {
     'use strict';
 
     var
-        // Must match ManualPopup's own moreInfoCategoryValue (GoogleSheets/
+        // Must match ManualPopup's own moreInfoCategoryValue (Generator/
         // WuxGS-Base.js) verbatim - generator and worker are separate execution
         // contexts with no shared constant, only this comment pair.
         moreInfoCategoryValue = "MoreInfo",
@@ -115,7 +115,7 @@ var WuxWorkerManual = WuxWorkerManual || (function () {
         // takes a list since the page itself (GuideMoreInfoValues, a repeating
         // section) supports printing several at once. Status-group definitions go
         // through StatusData.getDescriptions() rather than their raw descriptions,
-        // same as ManualPopup.getDescriptions (GoogleSheets/WuxGS-Base.js) does for
+        // same as ManualPopup.getDescriptions (Generator/WuxGS-Base.js) does for
         // the normal Status Effects category page, so the rider-effect sentences
         // ("This Status ends when it is triggered.") show up here too.
         openManualWithDefinitions = function (definitionNames) {

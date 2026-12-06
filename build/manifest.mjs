@@ -2,7 +2,7 @@
 // Every output is an exact byte-for-byte concatenation of its parts, in this order.
 
 const S = (f) => `Sheet-v2/${f}`;
-const G = (f) => `GoogleSheets/${f}`;
+const G = (f) => `Generator/${f}`;
 
 export const OUTPUT_DIR = "Sheet-v2/Character Sheet";
 
@@ -49,19 +49,21 @@ export const outputs = {
         S("WCSS-RollTemplates.css"),
         S("WCSS-Footer.css"),
     ],
-    // Apps Script project. Retired in step 5 of the local build migration.
-    "WuxGScript.js": [
-        S("WAPI-Database.js"),
-        S("WAPI-Filter.js"),
-        G("DataFormatter.js"),
-        G("WuxGS-TechniqueAssessment.js"),
-        G("WuxGS-MainSheet.js"),
-        G("WuxGS-Base.js"),
-        G("WuxGS-Backend.js"),
-        G("WuxGS-Advancement.js"),
-        G("WuxGS-FeatureDisplayBuilder.js"),
-        G("WuxGS-CharacterDetailsBuilder.js"),
-        G("WuxGS-FilterDisplayBuilder.js"),
-        G("WuxGS-JobDisplayBuilder.js"),
-    ],
 };
+
+// The sheet generator, in load order: two shared libraries from the sheet, then the generator.
+// build/generate.mjs and build/assess.mjs load these (they're not part of any output file).
+export const GENERATOR_FILES = [
+    S("WAPI-Database.js"),
+    S("WAPI-Filter.js"),
+    G("DataFormatter.js"),
+    G("WuxGS-TechniqueAssessment.js"),
+    G("WuxGS-MainSheet.js"),
+    G("WuxGS-Base.js"),
+    G("WuxGS-Backend.js"),
+    G("WuxGS-Advancement.js"),
+    G("WuxGS-FeatureDisplayBuilder.js"),
+    G("WuxGS-CharacterDetailsBuilder.js"),
+    G("WuxGS-FilterDisplayBuilder.js"),
+    G("WuxGS-JobDisplayBuilder.js"),
+];

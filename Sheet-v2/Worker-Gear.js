@@ -1962,7 +1962,7 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
     };
 
     // Reached from the "More Info" buttons that replaced item cards' hover
-    // tooltips (Traits, Crafting - GoogleSheets/WuxGS-FeatureDisplayBuilder.js)
+    // tooltips (Traits, Crafting - Generator/WuxGS-FeatureDisplayBuilder.js)
     // in both the Gear Page's five owned-item repeaters and the Inspect
     // Popup's item catalog ("ItemPopupValues", shared by all 7 catalog types).
     // WuxGS-Backend.js's listenerOpenItemMoreInfo always passes both the

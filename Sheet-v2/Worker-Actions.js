@@ -465,7 +465,7 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
         },
 
         // The Techniques section's All/Basic Actions/Basic Social/Job + Style
-        // radio buttons (GoogleSheets/WuxGS-Base.js's buildFilterPresetButtons)
+        // radio buttons (Generator/WuxGS-Base.js's buildFilterPresetButtons)
         // - reads the technique-name list straight out of the persisted
         // FormeTechniqueFilterPresets JSON (FilterPresets attribute, written by
         // FormeTechniqueDatabase.updateFilterPresets).
@@ -537,7 +537,7 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
         },
 
         // A custom filter row's own "select this filter" checkbox
-        // (GoogleSheets/WuxGS-Base.js's buildFilterPresetButtons, bound across
+        // (Generator/WuxGS-Base.js's buildFilterPresetButtons, bound across
         // every RepeatingTechFilters row by WuxGS-Backend.js's
         // listenerSelectTechFilter). No eventinfo.newValue guard, same as
         // RepeatingOutfits' own selectOutfit - both checking and unchecking
@@ -562,7 +562,7 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
             attributeHandler.run();
         },
 
-        // Title_AddTechFilter (GoogleSheets/WuxGS-Base.js's
+        // Title_AddTechFilter (Generator/WuxGS-Base.js's
         // buildFilterPresetButtons, styled like the Emotes section's Add
         // Outfit button) - creates a new RepeatingTechFilters row starting
         // with every technique the character currently has visible (per
@@ -994,7 +994,7 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
 
     // Reached from the "More Info" buttons that replaced every technique
     // repeater row's hover tooltips (Range/Traits/Core Effects/Check
-    // Effects/Will Break/Action - GoogleSheets/WuxGS-FeatureDisplayBuilder.js).
+    // Effects/Will Break/Action - Generator/WuxGS-FeatureDisplayBuilder.js).
     // repeaterId defaults to the live FormeTechniques repeater, but the
     // generator's listener (WuxGS-Backend.js's listenerOpenTechniqueMoreInfo)
     // always passes it explicitly - confirmed every technique repeater
@@ -2131,7 +2131,7 @@ class FormeTechniqueDatabase extends FormeTechniqueDatabaseBase {
     // already run (styleWorker/equippedSlots), same precondition
     // registerTechDictionary itself has at every call site. Also persists the
     // whole dictionary to Action_FormeTechniques' own FilterPresets attribute
-    // (a hidden field, GoogleSheets/WuxGS-Base.js's buildFilterPresetButtons)
+    // (a hidden field, Generator/WuxGS-Base.js's buildFilterPresetButtons)
     // so applyTechniqueFilterPreset can read it back without recomputing -
     // an in-memory-only object never survives past this one worker call.
     updateFilterPresets(attrHandler) {

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Wuxing Data Editor</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="app">
+    <aside id="sidebar">
+        <h1>Wuxing Data</h1>
+        <nav id="tabList" aria-label="Data tabs"></nav>
+        <div id="buildBox">
+            <button id="buildBtn" type="button" title="Regenerate the sheet files from data/">Rebuild sheet</button>
+        </div>
+    </aside>
+
+    <main id="main">
+        <header id="toolbar">
+            <div class="group">
+                <input id="search" type="search" placeholder="Search this tab…" autocomplete="off" spellcheck="false">
+                <span id="count" class="muted"></span>
+            </div>
+            <div class="group">
+                <button id="addBtn" type="button" title="Insert an empty row after the selected one">Add</button>
+                <button id="dupBtn" type="button" title="Copy the selected row, insert it right after">Duplicate</button>
+                <button id="upBtn" type="button" title="Move the selected row up">▲</button>
+                <button id="downBtn" type="button" title="Move the selected row down">▼</button>
+                <button id="delBtn" type="button" class="danger" title="Delete the selected row">Delete</button>
+            </div>
+            <div class="group">
+                <button id="colsBtn" type="button" title="Choose which columns the table shows">Columns</button>
+                <button id="revertBtn" type="button" title="Throw away unsaved changes in this tab">Revert</button>
+                <button id="saveBtn" type="button" class="primary">Save</button>
+                <button id="saveBuildBtn" type="button" class="primary">Save &amp; rebuild</button>
+            </div>
+        </header>
+
+        <div id="colPicker" hidden></div>
+
+        <div id="content">
+            <div id="tableWrap">
+                <table id="grid">
+                    <thead></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            <section id="form" aria-label="Selected row">
+                <div id="formEmpty" class="muted">Select a row to edit it.</div>
+                <div id="formBody" hidden>
+                    <div id="formHead">
+                        <h2 id="formTitle"></h2>
+                        <label class="toggle"><input id="showEmpty" type="checkbox"> Show empty fields</label>
+                    </div>
+                    <div id="rating" hidden>
+                        <div class="ratingTop"><span class="muted">Rating</span> <strong id="ratingValue"></strong></div>
+                        <div id="ratingExtra" class="muted"></div>
+                        <details id="ratingNoteBox"><summary>Breakdown</summary><pre id="ratingNote"></pre></details>
+                    </div>
+                    <div id="fields"></div>
+                </div>
+            </section>
+        </div>
+    </main>
+</div>
+
+<dialog id="dialog">
+    <form method="dialog">
+        <h2 id="dialogTitle"></h2>
+        <pre id="dialogText"></pre>
+        <menu>
+            <button value="cancel" id="dialogCancel">Cancel</button>
+            <button value="ok" id="dialogOk" class="primary">OK</button>
+        </menu>
+    </form>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="/app.js"></script>
+</body>
+</html>

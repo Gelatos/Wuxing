@@ -158,7 +158,7 @@ var DisplayCoreCharacterSheet = DisplayCoreCharacterSheet || (function () {
                                     }
                                     // Ends on round start/trigger notes dropped from here -
                                     // now covered by the Manual's own richer description
-                                    // (ManualPopup.getTopics, GoogleSheets/WuxGS-Base.js),
+                                    // (ManualPopup.getTopics, Generator/WuxGS-Base.js),
                                     // which uses StatusData.getDescriptions() to include
                                     // that same "ends when..." sentence automatically.
                                     return WuxSheetMain.Table.FlexTableGroup(

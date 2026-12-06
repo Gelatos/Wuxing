@@ -1000,7 +1000,7 @@ var ActionBuilder = ActionBuilder || (function () {
             return WuxSheetBackend.OnChange(groupVariableNames, `WuxWorkerInspectPopup.OpenStyleFilterTechniqueInspection(eventinfo)`, true);
         },
         // The Techniques section's All/Basic Actions/Basic Social/Job + Style
-        // radio group (GoogleSheets/WuxGS-Base.js's buildFilterPresetButtons) -
+        // radio group (Generator/WuxGS-Base.js's buildFilterPresetButtons) -
         // one shared attribute, so this fires once per click with eventinfo.newValue
         // already holding the clicked preset's own name.
         listenerFilterPresetButtons = function () {
@@ -1452,7 +1452,7 @@ var PopupBuilder = PopupBuilder || (function () {
             return listenerOpenManualForDefinitions(presetStatusDefs);
         },
         // Filter Edit Mode section's own help button
-        // (GoogleSheets/WuxGS-Base.js's buildFilterEditModeSection, Actions
+        // (Generator/WuxGS-Base.js's buildFilterEditModeSection, Actions
         // page) - lives here rather than in ActionBuilder because
         // listenerOpenManualForDefinitions above is private to this module.
         listenerOpenManualForFilterEditMode = function () {
@@ -1509,7 +1509,7 @@ var PopupBuilder = PopupBuilder || (function () {
             return listenerOpenManualForDefinitions([WuxDef.Get("Forme_ShowFromNonElement"), WuxDef.Get("Forme_ShowLevelRestricted")]);
         },
         // Character Details page's Origin tab (CharacterBackgroundBuilder,
-        // GoogleSheets/WuxGS-CharacterDetailsBuilder.js) - every Build* field
+        // Generator/WuxGS-CharacterDetailsBuilder.js) - every Build* field
         // label there was converted to a Manual button (useManualButton=true
         // passed through WuxDefinition.BuildHeader). This is a fixed,
         // explicit list matching that builder's own field definitions one for
@@ -1620,7 +1620,7 @@ var PopupBuilder = PopupBuilder || (function () {
             return output;
         },
         // FormeTechniques' technique tooltips (Range/Traits/Core Effects/Check
-        // Effects/Will Break/Action - GoogleSheets/WuxGS-FeatureDisplayBuilder.js)
+        // Effects/Will Break/Action - Generator/WuxGS-FeatureDisplayBuilder.js)
         // are now More Info buttons instead of hover tooltips, each bound to a
         // per-row, per-section _moreinfo trigger minted off that section's own
         // content-holding definition (TechTraits, TechCoreEffect, etc.) - see
