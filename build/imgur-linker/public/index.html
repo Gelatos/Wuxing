@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Imgur Linker</title>
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="app">
+    <aside id="sidebar">
+        <h1>Imgur Linker</h1>
+        <input id="filter" type="search" placeholder="Filter folders">
+        <label class="side-opt"><input id="onlyEmpty" type="checkbox"> Only folders missing links</label>
+        <label class="side-opt"><input id="hideUploaded" type="checkbox"> Hide folders in ~Uploaded</label>
+        <div id="folderList"></div>
+        <button id="moveFinishedBtn" class="side-btn">Move finished folders to ~Uploaded…</button>
+    </aside>
+
+    <main id="main">
+        <section id="movePanel" class="panel" hidden>
+            <h2>Move finished folders to ~Uploaded</h2>
+            <p id="moveIntro" class="muted"></p>
+            <ul id="moveList"></ul>
+            <div id="moveSkipped"></div>
+            <div class="row">
+                <button id="moveConfirm" class="primary">Move them</button>
+                <button id="moveCancel">Close</button>
+            </div>
+        </section>
+
+        <section id="empty" class="panel">
+            <p class="muted">Choose a character folder on the left.</p>
+        </section>
+
+        <section id="editor" hidden>
+            <div class="panel">
+                <div class="title-row">
+                    <h2 id="folderTitle"></h2>
+                    <span id="folderPath" class="muted"></span>
+                </div>
+                <div class="row">
+                    <label>Name <input id="dataName" type="text"></label>
+                </div>
+                <div class="row">
+                    <input id="albumUrl" type="text" placeholder="Imgur album link, e.g. https://imgur.com/a/3cgRUuE">
+                    <button id="fetchBtn" class="primary">Fetch album</button>
+                </div>
+                <details id="pasteBox">
+                    <summary>Album won't load? Paste image links instead</summary>
+                    <p class="muted">Paste the album's image links in album order (any text containing i.imgur.com links works).</p>
+                    <textarea id="pasteText" rows="4"></textarea>
+                    <button id="pasteBtn">Use these links</button>
+                </details>
+                <div id="status" class="status"></div>
+            </div>
+
+            <div class="panel">
+                <table id="emoteTable">
+                    <thead><tr>
+                        <th title="Write this emote to 0-Data.txt">Keep</th>
+                        <th title="Default emote">Default</th>
+                        <th>Local art</th>
+                        <th>Emote</th>
+                        <th>Album image</th>
+                        <th>Imgur</th>
+                        <th>URL</th>
+                    </tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <div class="panel">
+                <h3>0-Data.txt preview</h3>
+                <pre id="preview"></pre>
+                <div class="row">
+                    <button id="saveBtn" class="primary">Save 0-Data.txt</button>
+                    <label class="inline"><input id="moveToUploaded" type="checkbox"> Move folder into ~Uploaded after saving</label>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>

@@ -9,6 +9,45 @@ const ASSESSED = ["Techniques", "Gear", "Consumables"];
 const COMPUTED = ["Assessment", "Pts", "Generated Groups", "Version"];
 const WINDOW = 16;
 
+// Tabs where one entry spans several rows. The entry's first row holds the entry and its first
+// effect; each row right after it with the same name and no action adds one more effect (that's
+// how the generator reads them). An optional "title" row (just the name, repeated) can sit above.
+// The editor shows such an entry as one row with an Effects section; the data stays row-shaped.
+const GROUPED = {
+    Techniques: {
+        actionKey: "Action#2",
+        effectKeys: ["Defense", "E_Target", "E_Type", "E_SubType", "E_Enhance", "D_Val", "D_Type", "Formula", "D_Effect", "D_Traits"],
+        perEffect: ["Pts"], // computed per effect row
+    },
+};
+const filled = (v) => v !== undefined && v !== "";
+
+// Assessed tabs always show the rating and points right after the name, so they're left out of
+// the column picker.
+const PINNED = ["Assessment", "Pts"];
+
+// Colour band for a rating, from cool (too weak) through green (average) to red (too strong).
+function ratingClass(text) {
+    const t = String(text ?? "").trim();
+    if (/^invalid/i.test(t)) return "r-invalid";
+    if (/^too strong/i.test(t)) return "r-toostrong";
+    if (/^strong 3/i.test(t)) return "r-strong3";
+    if (/^strong/i.test(t)) return "r-strong";
+    if (/^average/i.test(t)) return "r-average";
+    if (/^weak/i.test(t)) return "r-weak";
+    if (/^too weak/i.test(t)) return "r-tooweak";
+    if (t === "???") return "r-unknown";
+    return "";
+}
+
+// The entry row's Pts reads "<point range>\n<total>; <first effect's points>".
+function pointsSummary(pts) {
+    if (!filled(pts)) return null;
+    const [first, second] = String(pts).split("\n");
+    if (second === undefined) return { total: first.split(";")[0].trim(), range: "" };
+    return { total: second.split(";")[0].trim(), range: first.trim() };
+}
+
 const state = {
     tabs: [],             // [{ tab, rows, columns }] from the server
     loaded: new Map(),    // tab -> TabState (kept while switching tabs, so unsaved edits survive)
@@ -27,20 +66,49 @@ class TabState {
         this.headers = payload.headers ?? {};
         this.hash = payload.hash;
         this.rows = payload.rows.map((r) => ({ _id: state.nextId++, ...r }));
+        this.group = GROUPED[this.tab] ?? null;
         this.resetBaseline();
         this.colTypes = inferTypes(this.columns, payload.rows);
-        this.visible = loadVisibleColumns(this.tab, this.columns, payload.rows);
         this.assessed = ASSESSED.includes(this.tab);
+        this.visible = loadVisibleColumns(this.tab, this.columns, payload.rows).filter((c) => !this.assessed || !PINNED.includes(c));
         this.suggestions = buildSuggestions(this.columns, payload.rows, this.assessed);
-        this.manualVersion = new Set(); // row ids whose Version you typed yourself: never auto-bumped
     }
     resetBaseline() {
         this.original = new Map(this.rows.map((r) => [r._id, rowJson(r, this.columns)]));
         this.originalOrder = this.rows.map((r) => r._id);
+        this.regroup();
+        this.originalEntryIds = new Map(this.entries.map((e) => [e.head._id, entryIds(e)]));
+    }
+    // Splits the rows into entries: { title, head, effects, rows }. Without grouping, one row = one entry.
+    regroup() {
+        const rows = this.rows, g = this.group, first = this.columns[0];
+        this.entries = [];
+        this.entryOf = new Map();
+        for (let i = 0; i < rows.length;) {
+            const entry = { title: null, head: rows[i], effects: [] };
+            if (g) {
+                const name = entry.head[first];
+                if (filled(name) && rows[i + 1]?.[first] === name && onlyName(entry.head, first)) entry.title = rows[i++];
+                entry.head = rows[i++];
+                while (i < rows.length && filled(name) && rows[i][first] === name && !filled(rows[i][g.actionKey])) entry.effects.push(rows[i++]);
+            } else i++;
+            entry.rows = [entry.title, entry.head, ...entry.effects].filter(Boolean);
+            for (const r of entry.rows) this.entryOf.set(r._id, entry);
+            this.entries.push(entry);
+        }
     }
     label(row) {
         const first = row[this.columns[0]];
-        return first !== undefined && first !== "" ? String(first) : `(row ${this.rows.indexOf(row) + 1}, no ${this.columns[0]})`;
+        const base = first !== undefined && first !== "" ? String(first) : `(row ${this.rows.indexOf(row) + 1}, no ${this.columns[0]})`;
+        const entry = this.group && this.entryOf.get(row._id);
+        if (entry && row === entry.title) return `${base} (title row)`;
+        if (entry && entry.effects.includes(row)) return `${base} — effect ${entry.effects.indexOf(row) + 2}`;
+        return base;
+    }
+    entryStatus(entry) {
+        if (!this.original.has(entry.head._id)) return "added";
+        if (this.originalEntryIds.get(entry.head._id) !== entryIds(entry)) return "changed";
+        return entry.rows.some((r) => this.rowStatus(r) !== "") ? "changed" : "";
     }
     rowStatus(row) {
         if (!this.original.has(row._id)) return "added";
@@ -60,6 +128,10 @@ class TabState {
         });
     }
 }
+
+function entryIds(entry) { return entry.rows.map((r) => r._id).join(","); }
+function onlyName(row, first) { return Object.keys(row).every((k) => k === "_id" || k === first || !filled(row[k])); }
+function hasEffect(ts, row) { return ts.group.effectKeys.some((k) => filled(row[k])); }
 
 function rowJson(row, columns) {
     const out = {};
@@ -152,11 +224,12 @@ function renderTabList() {
     }).join("");
 }
 
-function filteredRows() {
+function filteredEntries() {
     const ts = state.current;
     const q = state.search.trim().toLowerCase();
-    if (!q) return ts.rows;
-    return ts.rows.filter((r) => ts.columns.some((k) => r[k] !== undefined && String(r[k]).toLowerCase().includes(q)));
+    if (!q) return ts.entries;
+    const match = (r) => ts.columns.some((k) => r[k] !== undefined && String(r[k]).toLowerCase().includes(q));
+    return ts.entries.filter((e) => e.rows.some(match));
 }
 
 function cellText(v) {
@@ -164,84 +237,153 @@ function cellText(v) {
     return String(v).replace(/\n/g, " ⏎ ");
 }
 
-function rowHtml(ts, row, index, prev) {
-    const status = ts.rowStatus(row);
+function rowHtml(ts, entry, index) {
+    const row = entry.head;
+    const status = ts.entryStatus(entry);
     const first = ts.columns[0];
-    const cont = prev && row[first] !== undefined && row[first] === prev[first];
-    const cls = [status, row._id === state.selectedId ? "selected" : "", cont ? "cont" : ""].join(" ");
-    const cells = ts.visible.map((k) => `<td title="${esc(row[k] ?? "")}">${esc(cellText(row[k]))}</td>`).join("");
-    return `<tr data-id="${row._id}" class="${cls}"><td class="num">${index + 1}</td>${cells}</tr>`;
+    const prev = ts.entries[index - 1]?.head;
+    const cont = !ts.group && prev && row[first] !== undefined && row[first] === prev[first];
+    const rating = ts.assessed ? ratingClass(row.Assessment) : "";
+    const cls = [status, row._id === state.selectedId ? "selected" : "", cont ? "cont" : "", rating].join(" ");
+    let pinned = "";
+    if (ts.assessed) {
+        const pts = pointsSummary(row.Pts);
+        pinned = `<td class="rating ${rating}">${esc(row.Assessment ?? "")}</td>`
+            + `<td class="pts" title="${esc(pts?.range ? `Total ${pts.total}; point range ${pts.range}` : row.Pts ?? "")}">${pts ? `<b>${esc(pts.total)}</b>${pts.range ? ` <span class="muted">${esc(pts.range)}</span>` : ""}` : ""}</td>`;
+    }
+    const cells = shownColumns(ts).map((k) => `<td title="${esc(row[k] ?? "")}">${esc(cellText(row[k]))}</td>`).join("");
+    const effects = ts.group ? (hasEffect(ts, row) || entry.effects.length ? entry.effects.length + 1 : "") : null;
+    const fx = effects === null ? "" : `<td class="num" title="Effects">${effects}</td>`;
+    return `<tr data-id="${row._id}" class="${cls}"><td class="num">${index + 1}</td>${fx}${firstCell(ts, row)}${pinned}${cells}</tr>`;
+}
+
+// With pinned columns, the name column comes first, then rating + points, then the rest you picked.
+function shownColumns(ts) {
+    return ts.assessed ? ts.visible.filter((k) => k !== ts.columns[0]) : ts.visible;
+}
+function firstCell(ts, row) {
+    if (!ts.assessed) return "";
+    const k = ts.columns[0];
+    return `<td title="${esc(row[k] ?? "")}">${esc(cellText(row[k]))}</td>`;
 }
 
 function renderTable() {
     const ts = state.current;
-    $("#grid thead").innerHTML = `<tr><th>#</th>${ts.visible.map((k) => `<th title="${esc(k)}">${esc(ts.headerText(k))}</th>`).join("")}</tr>`;
-    const rows = filteredRows();
-    const html = [];
-    for (const row of rows) {
-        const index = ts.rows.indexOf(row);
-        html.push(rowHtml(ts, row, index, ts.rows[index - 1]));
-    }
+    ts.regroup();
+    const fx = ts.group ? `<th title="Number of effects">Effects</th>` : "";
+    const th = (k) => `<th title="${esc(k)}">${esc(ts.headerText(k))}</th>`;
+    const pinned = ts.assessed ? `${th(ts.columns[0])}<th>Rating</th><th title="Total points, then the point range for this kind of entry">Points</th>` : "";
+    $("#grid thead").innerHTML = `<tr><th>#</th>${fx}${pinned}${shownColumns(ts).map(th).join("")}</tr>`;
+    const entries = filteredEntries();
+    const html = entries.map((e) => rowHtml(ts, e, ts.entries.indexOf(e)));
     $("#grid tbody").innerHTML = html.join("");
-    $("#count").textContent = state.search ? `${rows.length} of ${ts.rows.length}` : `${ts.rows.length} rows`;
+    const unit = ts.group ? "entries" : "rows";
+    $("#count").textContent = state.search ? `${entries.length} of ${ts.entries.length}` : `${ts.entries.length} ${unit}`;
     updateButtons();
 }
 
+// Redraws the table row of the entry `row` belongs to.
 function refreshRow(row) {
-    const tr = $(`#grid tbody tr[data-id="${row._id}"]`);
-    if (!tr) return;
     const ts = state.current;
-    const index = ts.rows.indexOf(row);
-    tr.outerHTML = rowHtml(ts, row, index, ts.rows[index - 1]);
+    const entry = ts.entryOf.get(row._id);
+    if (!entry) return;
+    const tr = $(`#grid tbody tr[data-id="${entry.head._id}"]`);
+    if (tr) tr.outerHTML = rowHtml(ts, entry, ts.entries.indexOf(entry));
 }
 
+function selectedEntry() {
+    return state.current?.entryOf.get(state.selectedId) ?? null;
+}
 function selectedRow() {
-    return state.current?.rows.find((r) => r._id === state.selectedId) ?? null;
+    return selectedEntry()?.head ?? null;
+}
+function rowById(id) {
+    return state.current?.rows.find((r) => r._id === Number(id)) ?? null;
+}
+
+function originalOf(ts, row) {
+    return ts.original.has(row._id) ? JSON.parse(ts.original.get(row._id)) : {};
+}
+
+function fieldHtml(ts, row, key, lists) {
+    const v = row[key];
+    const original = originalOf(ts, row);
+    const changed = JSON.stringify(original[key]) !== JSON.stringify(v) ? " changed" : "";
+    const type = ts.colTypes[key];
+    const typeNote = typeof v === "number" ? "number" : typeof v === "boolean" ? "true/false" : "";
+    const attrs = `data-key="${esc(key)}" data-row="${row._id}" aria-label="${esc(ts.headerText(key))}"`;
+    let input;
+    if (ts.assessed && COMPUTED.includes(key)) {
+        input = `<div class="readonly${key === "Assessment" ? " " + ratingClass(v) : ""}" ${attrs}>${esc(v ?? "")}</div>`;
+    } else if (type === "boolean" || typeof v === "boolean") {
+        const opt = (val, text) => `<option value="${val}"${String(v ?? "") === val ? " selected" : ""}>${text}</option>`;
+        input = `<select ${attrs}>${opt("", "")}${opt("true", "TRUE")}${opt("false", "FALSE")}</select>`;
+    } else if (ts.suggestions[key] && !String(v ?? "").includes("\n")) {
+        lists.add(key);
+        const unknown = v !== undefined && v !== "" && !ts.suggestions[key].includes(String(v));
+        input = `<input type="text" ${attrs} list="dl-${ts.columns.indexOf(key)}" value="${esc(v ?? "")}" spellcheck="false" autocomplete="off">`
+            + `<div class="hint"${unknown ? "" : " hidden"}>Not one of this column's existing values</div>`;
+    } else {
+        input = `<textarea ${attrs} rows="1" spellcheck="false">${esc(v ?? "")}</textarea>`;
+    }
+    return `<div class="field${changed}${ts.assessed && COMPUTED.includes(key) ? " computed" : ""}"><label><span>${esc(ts.headerText(key))}${key !== ts.headerText(key) ? ` <span class="muted">(${esc(key)})</span>` : ""}</span><span class="type">${typeNote}</span></label>${input}</div>`;
+}
+
+function effectsHtml(ts, entry, showEmpty, lists) {
+    const g = ts.group;
+    const list = [entry.head, ...entry.effects];
+    const showFirst = hasEffect(ts, entry.head) || entry.effects.length || state.openEffect === entry.head._id;
+    const own = [...g.effectKeys, ...g.perEffect];
+    const cards = (showFirst ? list : []).map((row, k) => {
+        const empty = !hasEffect(ts, row);
+        // Effect rows normally hold only effect fields; anything else on them is shown too, so nothing is hidden.
+        const extra = k === 0 ? [] : ts.columns.slice(1).filter((c) => !own.includes(c) && filled(row[c]));
+        const keys = [...own.filter((c) => showEmpty || empty || filled(row[c])), ...extra];
+        const status = k > 0 && !ts.original.has(row._id) ? " added" : "";
+        const btn = (act, text, title, disabled) => `<button type="button" data-act="${act}" data-k="${k}" title="${title}"${disabled ? " disabled" : ""}>${text}</button>`;
+        return `<div class="effect${status}" data-row="${row._id}">
+            <div class="effectHead"><strong>Effect ${k + 1}</strong>${k === 0 ? `<span class="muted">on the entry's own row</span>` : ""}
+            <span class="effectBtns">${btn("effUp", "▲", "Move this effect up", k === 0)}${btn("effDown", "▼", "Move this effect down", k === list.length - 1)}${btn("effDel", "Remove", "Remove this effect", false)}</span></div>
+            ${keys.map((key) => fieldHtml(ts, row, key, lists)).join("")}
+        </div>`;
+    });
+    const none = cards.length ? "" : `<div class="muted">No effects.</div>`;
+    return `<section class="effects"><h3>Effects</h3>${none}${cards.join("")}
+        <button type="button" data-act="effAdd" title="Add another effect to this entry">+ Add effect</button></section>`;
 }
 
 function renderForm() {
     const ts = state.current;
-    const row = selectedRow();
+    const entry = selectedEntry();
+    const row = entry?.head;
     $("#formEmpty").hidden = !!row;
     $("#formBody").hidden = !row;
     if (!row) return;
     $("#formTitle").textContent = ts.label(row);
     const showEmpty = $("#showEmpty").checked;
-    const original = ts.original.has(row._id) ? JSON.parse(ts.original.get(row._id)) : {};
+    const g = ts.group;
+    const lists = new Set();
     const html = [];
     ts.columns.forEach((key, i) => {
-        const v = row[key];
-        if (!showEmpty && i > 0 && (v === undefined || v === "")) return;
-        const changed = JSON.stringify(original[key]) !== JSON.stringify(v) ? " changed" : "";
-        const type = ts.colTypes[key];
-        const typeNote = typeof v === "number" ? "number" : typeof v === "boolean" ? "true/false" : "";
-        let input;
-        if (type === "boolean" || typeof v === "boolean") {
-            const opt = (val, text) => `<option value="${val}"${String(v ?? "") === val ? " selected" : ""}>${text}</option>`;
-            input = `<select data-key="${esc(key)}" aria-label="${esc(ts.headerText(key))}">${opt("", "")}${opt("true", "TRUE")}${opt("false", "FALSE")}</select>`;
-        } else if (ts.suggestions[key] && !String(v ?? "").includes("\n")) {
-            const listId = `dl-${ts.columns.indexOf(key)}`;
-            const unknown = v !== undefined && v !== "" && !ts.suggestions[key].includes(String(v));
-            input = `<input type="text" data-key="${esc(key)}" aria-label="${esc(ts.headerText(key))}" list="${listId}" value="${esc(v ?? "")}" spellcheck="false" autocomplete="off">`
-                + `<datalist id="${listId}">${ts.suggestions[key].map((o) => `<option value="${esc(o)}">`).join("")}</datalist>`
-                + `<div class="hint"${unknown ? "" : " hidden"}>Not one of this column's existing values</div>`;
-        } else {
-            input = `<textarea data-key="${esc(key)}" aria-label="${esc(ts.headerText(key))}" rows="1" spellcheck="false">${esc(v ?? "")}</textarea>`;
-        }
-        html.push(`<div class="field${changed}${ts.assessed && COMPUTED.includes(key) ? " computed" : ""}"><label><span>${esc(ts.headerText(key))}${key !== ts.headerText(key) ? ` <span class="muted">(${esc(key)})</span>` : ""}</span><span class="type">${typeNote}</span></label>${input}</div>`);
+        if (g && (g.effectKeys.includes(key) || g.perEffect.includes(key))) return;
+        if (!showEmpty && i > 0 && !filled(row[key])) return;
+        html.push(fieldHtml(ts, row, key, lists));
     });
+    if (g) html.push(effectsHtml(ts, entry, showEmpty, lists));
+    for (const key of lists) html.push(`<datalist id="dl-${ts.columns.indexOf(key)}">${ts.suggestions[key].map((o) => `<option value="${esc(o)}">`).join("")}</datalist>`);
     $("#fields").innerHTML = html.join("");
     if (ts.assessed) runAssess(row, false); else $("#rating").hidden = true;
 }
 
 function updateButtons() {
     const ts = state.current;
-    const row = selectedRow();
+    const entry = selectedEntry();
     const dirty = !!ts?.isDirty();
-    $("#dupBtn").disabled = !row;
-    $("#delBtn").disabled = !row;
-    $("#upBtn").disabled = !row || ts.rows.indexOf(row) === 0;
-    $("#downBtn").disabled = !row || ts.rows.indexOf(row) === ts.rows.length - 1;
+    const at = entry ? ts.entries.indexOf(entry) : -1;
+    $("#dupBtn").disabled = !entry;
+    $("#delBtn").disabled = !entry;
+    $("#upBtn").disabled = !entry || at === 0;
+    $("#downBtn").disabled = !entry || at === ts.entries.length - 1;
     $("#saveBtn").disabled = !dirty;
     $("#saveBuildBtn").disabled = !dirty;
     $("#revertBtn").disabled = !dirty;
@@ -250,7 +392,8 @@ function updateButtons() {
 
 function renderColumnPicker() {
     const ts = state.current;
-    $("#colPicker").innerHTML = ts.columns.map((k) =>
+    const pickable = ts.assessed ? ts.columns.filter((k, i) => i > 0 && !PINNED.includes(k)) : ts.columns;
+    $("#colPicker").innerHTML = pickable.map((k) =>
         `<label><input type="checkbox" data-col="${esc(k)}"${ts.visible.includes(k) ? " checked" : ""}> ${esc(ts.headerText(k))}</label>`).join("");
 }
 
@@ -276,6 +419,7 @@ async function openTab(tab) {
 }
 
 function selectRow(id, scroll) {
+    if (state.openEffect !== id) state.openEffect = null;
     state.selectedId = id;
     document.querySelectorAll("#grid tbody tr.selected").forEach((tr) => tr.classList.remove("selected"));
     const tr = $(`#grid tbody tr[data-id="${id}"]`);
@@ -285,41 +429,125 @@ function selectRow(id, scroll) {
     updateButtons();
 }
 
-function insertAfterSelected(newRow) {
+// Inserts rows (a whole entry) after the selected entry, and selects the new entry's main row.
+function insertAfterSelected(newRows, head = newRows[0]) {
     const ts = state.current;
-    const row = selectedRow();
-    const at = row ? ts.rows.indexOf(row) + 1 : ts.rows.length;
-    ts.rows.splice(at, 0, newRow);
-    if (state.search && !filteredRows().includes(newRow)) { state.search = ""; $("#search").value = ""; }
+    const entry = selectedEntry();
+    const at = entry ? ts.rows.indexOf(entry.rows[entry.rows.length - 1]) + 1 : ts.rows.length;
+    ts.rows.splice(at, 0, ...newRows);
+    ts.regroup();
+    if (state.search && !filteredEntries().includes(ts.entryOf.get(head._id))) { state.search = ""; $("#search").value = ""; }
     renderTable();
-    selectRow(newRow._id, true);
-    $("#showEmpty").checked = Object.keys(newRow).length <= 1;
-    renderForm();
+    $("#showEmpty").checked = Object.keys(head).length <= 1;
+    selectRow(head._id, true);
     $("#fields textarea")?.focus();
 }
 
 function moveSelected(delta) {
     const ts = state.current;
-    const row = selectedRow();
-    const i = ts.rows.indexOf(row);
+    const entry = selectedEntry();
+    if (!entry) return;
+    const i = ts.entries.indexOf(entry);
     const j = i + delta;
-    if (!row || j < 0 || j >= ts.rows.length) return;
-    [ts.rows[i], ts.rows[j]] = [ts.rows[j], ts.rows[i]];
+    if (j < 0 || j >= ts.entries.length) return;
+    const entries = ts.entries.slice();
+    [entries[i], entries[j]] = [entries[j], entries[i]];
+    ts.rows.splice(0, ts.rows.length, ...entries.flatMap((e) => e.rows));
     renderTable();
-    selectRow(row._id, true);
+    selectRow(entry.head._id, true);
 }
 
 async function deleteSelected() {
     const ts = state.current;
-    const row = selectedRow();
-    if (!row) return;
-    if (!(await confirmDialog("Delete row?", `${ts.label(row)}\n\nThis only changes the editor until you save.`, "Delete"))) return;
-    const i = ts.rows.indexOf(row);
-    ts.rows.splice(i, 1);
-    const next = ts.rows[i] ?? ts.rows[i - 1];
+    const entry = selectedEntry();
+    if (!entry) return;
+    const extra = entry.rows.length > 1 ? ` (${entry.rows.length} rows: the entry and its effects)` : "";
+    if (!(await confirmDialog("Delete?", `${ts.label(entry.head)}${extra}\n\nThis only changes the editor until you save.`, "Delete"))) return;
+    const i = ts.entries.indexOf(entry);
+    const gone = new Set(entry.rows);
+    ts.rows.splice(0, ts.rows.length, ...ts.rows.filter((r) => !gone.has(r)));
+    const next = ts.entries[i + 1] ?? ts.entries[i - 1];
     renderTable();
     state.selectedId = null;
-    if (next) selectRow(next._id, true); else renderForm();
+    if (next) selectRow(next.head._id, true); else renderForm();
+}
+
+function duplicateSelected() {
+    const ts = state.current;
+    const entry = selectedEntry();
+    if (!entry) return;
+    const first = ts.columns[0];
+    // Two entries with one name would be merged by the generator, so a grouped copy gets a new name.
+    const name = ts.group && filled(entry.head[first]) ? `${entry.head[first]} (copy)` : undefined;
+    const copies = entry.rows.map((r) => {
+        const c = { ...structuredClone(r), _id: state.nextId++ };
+        if (name !== undefined) c[first] = name;
+        return c;
+    });
+    insertAfterSelected(copies, copies[entry.rows.indexOf(entry.head)]);
+}
+
+// ---------- Effects (grouped tabs) ----------
+
+function effectChanged(entry, focusRow) {
+    const ts = state.current;
+    ts.regroup();
+    refreshRow(entry.head);
+    renderForm();
+    updateButtons();
+    if (focusRow) document.querySelector(`#fields .effect[data-row="${focusRow._id}"] [data-key]`)?.focus();
+    if (ts.assessed) scheduleAssess(entry.head);
+}
+
+function addEffect(entry) {
+    const ts = state.current;
+    const first = ts.columns[0];
+    if (!hasEffect(ts, entry.head) && !entry.effects.length) {
+        // The first effect lives on the entry's own row: just open its (empty) card.
+        state.openEffect = entry.head._id;
+        renderForm();
+        document.querySelector(`#fields .effect [data-key]`)?.focus();
+        return;
+    }
+    if (!filled(entry.head[first])) { toast(`Give it a ${ts.headerText(first)} first`, true); return; }
+    const row = { _id: state.nextId++, [first]: entry.head[first] };
+    ts.rows.splice(ts.rows.indexOf(entry.rows[entry.rows.length - 1]) + 1, 0, row);
+    effectChanged(entry, row);
+}
+
+function moveEffectFields(from, to) {
+    for (const key of [...state.current.group.effectKeys, ...state.current.group.perEffect]) {
+        if (filled(from[key])) to[key] = from[key]; else delete to[key];
+    }
+}
+
+function removeEffect(entry, k) {
+    const ts = state.current;
+    const list = [entry.head, ...entry.effects];
+    if (k === 0) {
+        // Effect 1 is on the entry's own row: pull effect 2 up into it (or just clear it).
+        if (entry.effects.length) {
+            moveEffectFields(entry.effects[0], entry.head);
+            ts.rows.splice(ts.rows.indexOf(entry.effects[0]), 1);
+        } else {
+            moveEffectFields({}, entry.head);
+            state.openEffect = null;
+        }
+    } else {
+        ts.rows.splice(ts.rows.indexOf(list[k]), 1);
+    }
+    effectChanged(entry);
+}
+
+function moveEffect(entry, k, delta) {
+    const list = [entry.head, ...entry.effects];
+    const a = list[k], b = list[k + delta];
+    if (!a || !b) return;
+    const tmp = {};
+    moveEffectFields(a, tmp);
+    moveEffectFields(b, a);
+    moveEffectFields(tmp, b);
+    effectChanged(entry, b);
 }
 
 function describeChanges(ts) {
@@ -341,7 +569,8 @@ function describeChanges(ts) {
         if (!byId.has(id)) {
             const before = JSON.parse(ts.original.get(id));
             const name = before[ts.columns[0]];
-            lines.push(`- Deleted: ${name !== undefined ? name : "(row with no " + ts.columns[0] + ")"}`);
+            const what = ts.group && !(ts.group.actionKey in before) ? (ts.group.effectKeys.some((k) => k in before) ? " — an effect" : " (title row)") : "";
+            lines.push(`- Deleted: ${name !== undefined ? name + what : "(row with no " + ts.columns[0] + ")"}`);
         }
     }
     const kept = ts.rows.filter((r) => ts.original.has(r._id)).map((r) => r._id);
@@ -446,14 +675,15 @@ async function runAssess(row, apply) {
     if (apply) {
         for (const c of res.changes) {
             const r = ts.rows[c.index];
-            if (!r || (c.key === "Version" && ts.manualVersion.has(r._id))) continue;
+            if (!r) continue;
             if (c.value === "" || c.value === undefined) delete r[c.key]; else r[c.key] = c.value;
             touched.add(r);
         }
-        const entryUnchanged = [...touched, row].every((r) => ts.original.has(r._id) && withoutComputed(r) === withoutComputed(ts.original.get(r._id)));
+        const entry = ts.entryOf.get(row._id);
+        const entryUnchanged = (!entry || ts.originalEntryIds.get(entry.head._id) === entryIds(entry))
+            && [...touched, ...(entry?.rows ?? [row])].every((r) => ts.original.has(r._id) && withoutComputed(r) === withoutComputed(ts.original.get(r._id)));
         if (entryUnchanged) {
             for (const r of touched) {
-                if (ts.manualVersion.has(r._id)) continue;
                 const before = JSON.parse(ts.original.get(r._id));
                 for (const k of COMPUTED) { if (k in before) r[k] = before[k]; else delete r[k]; }
             }
@@ -469,7 +699,7 @@ async function runAssess(row, apply) {
         assessment: apply || !assessmentRow ? findAssessment(ts, row) : assessmentRow.value,
         stored: !apply && assessmentRow ? findAssessment(ts, row) : null,
         note: res.note,
-        version: apply && res.version && head && !ts.manualVersion.has(head._id) && ts.original.has(head._id) ? res.version : null,
+        version: apply && res.version && head && ts.original.has(head._id) ? res.version : null,
     });
 }
 
@@ -482,15 +712,15 @@ function findAssessment(ts, row) {
 }
 
 function refreshComputedFields() {
-    const row = selectedRow();
-    if (!row) return;
     const ts = state.current;
-    const original = ts.original.has(row._id) ? JSON.parse(ts.original.get(row._id)) : {};
-    for (const key of COMPUTED) {
-        const el = document.querySelector(`#fields [data-key="${CSS.escape(key)}"]`);
-        if (!el || el === document.activeElement) continue;
-        el.value = row[key] ?? "";
-        el.closest(".field").classList.toggle("changed", JSON.stringify(original[key]) !== JSON.stringify(row[key]));
+    for (const el of document.querySelectorAll("#fields [data-key][data-row]")) {
+        const key = el.dataset.key;
+        if (!COMPUTED.includes(key)) continue;
+        const row = rowById(el.dataset.row);
+        if (!row) continue;
+        el.textContent = row[key] ?? "";
+        if (key === "Assessment") el.className = `readonly ${ratingClass(row[key])}`;
+        el.closest(".field").classList.toggle("changed", JSON.stringify(originalOf(ts, row)[key]) !== JSON.stringify(row[key]));
     }
 }
 
@@ -508,8 +738,8 @@ function showRating({ assessment, stored, note, version, error }) {
     if (!assessment && !note && !version) { box.hidden = true; return; } // section headings and other unrated rows
     const text = assessment || "(no rating)";
     $("#ratingValue").textContent = text;
-    if (/too strong|invalid/i.test(text)) box.classList.add("bad");
-    else if (/^strong/i.test(text)) box.classList.add("warn");
+    const band = ratingClass(text);
+    if (band) box.classList.add(band);
     const extra = [];
     if (text === "???") extra.push("\"???\" means this entry's points add up to exactly 0, so the rating code can't place it.");
     if (stored && stored !== assessment) extra.push(`Stored rating was "${stored}"; it updates when you next edit this entry.`);
@@ -561,9 +791,10 @@ $("#search").addEventListener("input", (e) => {
 
 $("#fields").addEventListener("input", (e) => {
     const el = e.target.closest("[data-key]");
-    const row = selectedRow();
+    const row = el && rowById(el.dataset.row);
     if (!el || !row) return;
     const ts = state.current;
+    const entry = ts.entryOf.get(row._id);
     const key = el.dataset.key;
     let value;
     if (el.tagName === "SELECT") value = el.value === "" ? undefined : el.value === "true";
@@ -578,19 +809,30 @@ $("#fields").addEventListener("input", (e) => {
         const hint = el.closest(".field").querySelector(".hint");
         if (hint) hint.hidden = el.value === "" || ts.suggestions[key].includes(el.value);
     }
-    if (ts.assessed && key === "Version") ts.manualVersion.add(row._id);
-    if (ts.assessed && !COMPUTED.includes(key)) scheduleAssess(row);
+    // Renaming an entry renames its title row and effect rows too, so they stay part of it.
+    if (ts.group && key === ts.columns[0] && entry?.head === row) {
+        for (const r of entry.rows) if (r !== row) { if (value === undefined) delete r[key]; else r[key] = value; }
+    }
+    if (ts.assessed && !COMPUTED.includes(key)) scheduleAssess(entry?.head ?? row);
     if (key === ts.columns[0]) $("#formTitle").textContent = ts.label(row);
     refreshRow(row);
     updateButtons();
 });
 
-$("#showEmpty").addEventListener("change", renderForm);
-$("#addBtn").addEventListener("click", () => insertAfterSelected({ _id: state.nextId++ }));
-$("#dupBtn").addEventListener("click", () => {
-    const row = selectedRow();
-    if (row) insertAfterSelected({ ...structuredClone(row), _id: state.nextId++ });
+$("#fields").addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-act]");
+    const entry = selectedEntry();
+    if (!btn || !entry) return;
+    const k = Number(btn.dataset.k);
+    if (btn.dataset.act === "effAdd") addEffect(entry);
+    if (btn.dataset.act === "effDel") removeEffect(entry, k);
+    if (btn.dataset.act === "effUp") moveEffect(entry, k, -1);
+    if (btn.dataset.act === "effDown") moveEffect(entry, k, 1);
 });
+
+$("#showEmpty").addEventListener("change", renderForm);
+$("#addBtn").addEventListener("click", () => insertAfterSelected([{ _id: state.nextId++ }]));
+$("#dupBtn").addEventListener("click", duplicateSelected);
 $("#upBtn").addEventListener("click", () => moveSelected(-1));
 $("#downBtn").addEventListener("click", () => moveSelected(1));
 $("#delBtn").addEventListener("click", deleteSelected);
@@ -608,7 +850,7 @@ $("#colPicker").addEventListener("change", (e) => {
     const key = e.target.dataset.col;
     if (!key) return;
     ts.visible = e.target.checked ? ts.columns.filter((c) => c === key || ts.visible.includes(c)) : ts.visible.filter((c) => c !== key);
-    if (!ts.visible.length) ts.visible = [ts.columns[0]];
+    if (!ts.visible.length && !ts.assessed) ts.visible = [ts.columns[0]];
     saveVisibleColumns(ts);
     renderTable();
 });

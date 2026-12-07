@@ -10,6 +10,7 @@
     "build:check": "node build/build.mjs build --check",
     "generate": "node build/build.mjs generate",
     "assemble": "node build/build.mjs assemble",
-    "editor": "node build/editor/server.mjs"
+    "editor": "node build/editor/server.mjs",
+    "imgur": "node build/imgur-linker/server.mjs"
   }
 }

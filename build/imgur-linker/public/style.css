@@ -1,0 +1,78 @@
+:root {
+    --bg: #f6f5f2;
+    --panel: #ffffff;
+    --line: #dcd9d2;
+    --text: #23211d;
+    --muted: #77736a;
+    --accent: #2f6f6a;
+    --accent-soft: #e2efed;
+    --warn: #fff4d6;
+    --danger: #a33a2a;
+    font: 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: var(--text);
+    background: var(--bg);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+.muted { color: var(--muted); }
+[hidden] { display: none !important; }
+
+#app { display: grid; grid-template-columns: 260px 1fr; height: 100vh; }
+
+#sidebar { background: #2b2a27; color: #ece9e2; display: flex; flex-direction: column; min-height: 0; }
+#sidebar h1 { font-size: 15px; margin: 0; padding: 14px 16px 10px; }
+#filter { margin: 0 12px 6px; padding: 5px 8px; border-radius: 4px; border: 0; color: var(--text); }
+.side-opt { padding: 0 14px 8px; font-size: 12px; color: #bdb8ad; }
+#folderList { overflow-y: auto; flex: 1; padding: 0 8px 8px; }
+#folderList .group { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: #8d887d; padding: 10px 8px 4px; }
+#folderList button {
+    display: flex; justify-content: space-between; gap: 6px; width: 100%; text-align: left;
+    background: none; border: 0; color: inherit; padding: 5px 8px; border-radius: 4px; cursor: pointer;
+}
+#folderList button:hover { background: #3a3935; }
+#folderList button.active { background: var(--accent); }
+#folderList .count { font-size: 11px; color: #a9a497; white-space: nowrap; }
+#folderList .count.done { color: #8fc7a0; }
+#folderList .count.none { color: #e0a36a; }
+
+#main { overflow-y: auto; padding: 16px 20px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; margin-bottom: 14px; }
+.panel h2 { margin: 0; font-size: 17px; }
+.panel h3 { margin: 0 0 8px; font-size: 14px; }
+.title-row { display: flex; align-items: baseline; gap: 12px; margin-bottom: 10px; }
+.row { display: flex; align-items: center; gap: 8px; margin: 8px 0; flex-wrap: wrap; }
+.row input[type=text], .row input[type=password] { padding: 6px 8px; border: 1px solid var(--line); border-radius: 4px; }
+#albumUrl { flex: 1; min-width: 280px; }
+label.inline { display: inline-flex; align-items: center; gap: 6px; }
+button { padding: 6px 12px; border-radius: 4px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button:disabled { opacity: .5; cursor: default; }
+textarea { width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 4px; margin: 4px 0; }
+details { margin: 8px 0; }
+summary { cursor: pointer; color: var(--muted); }
+
+.status { margin-top: 6px; min-height: 1.4em; }
+.status.error { color: var(--danger); }
+.status.ok { color: var(--accent); }
+.status.warn { color: #8a6412; }
+
+#emoteTable { border-collapse: collapse; width: 100%; }
+#emoteTable th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 600; padding: 4px 8px; border-bottom: 1px solid var(--line); }
+#emoteTable td { padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+#emoteTable tr.off td { opacity: .45; }
+#emoteTable tr.changed td { background: var(--accent-soft); }
+#emoteTable tr.nofile .emote::after { content: " (no image file)"; color: var(--muted); font-size: 12px; }
+.thumb { width: 64px; height: 64px; object-fit: contain; background: repeating-conic-gradient(#eee 0 25%, #fff 0 50%) 0 0 / 12px 12px; border: 1px solid var(--line); border-radius: 4px; display: block; }
+.thumb.blank { background: #f2f1ee; }
+.emote { font-weight: 600; }
+#emoteTable select { max-width: 220px; }
+#emoteTable input.url { width: 100%; min-width: 220px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 4px; font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
+
+#preview { background: #f2f1ee; border-radius: 4px; padding: 10px; white-space: pre-wrap; word-break: break-all; font-size: 12px; margin: 0 0 8px; }
+
+.side-btn { margin: 8px 12px 12px; padding: 6px; border-radius: 4px; border: 1px solid #4a4843; background: #34332f; color: #ece9e2; cursor: pointer; }
+.side-btn:hover { background: #3f3e39; }
+#moveList { max-height: 50vh; overflow-y: auto; margin: 8px 0; padding-left: 20px; }
+#moveList li, #moveSkipped li { margin: 2px 0; }
+#moveSkipped { color: #8a6412; }

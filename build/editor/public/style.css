@@ -113,7 +113,6 @@ dialog menu { display: flex; justify-content: flex-end; gap: 8px; padding: 0; ma
 
 /* Rating panel + suggestions */
 #rating { margin: 10px 16px 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: #f4f8f7; }
-#rating.warn { background: #fff7e6; border-color: #ecd29a; }
 #rating.bad { background: #fbeceb; border-color: #e3b1aa; }
 #rating .ratingTop { display: flex; gap: 8px; align-items: baseline; }
 #ratingValue { font-size: 15px; }
@@ -126,3 +125,41 @@ dialog menu { display: flex; justify-content: flex-end; gap: 8px; padding: 0; ma
 .field.changed input[type="text"] { background: var(--changed); }
 .field .hint { font-size: 11.5px; color: #9a6a00; margin-top: 2px; }
 .field.computed label span:first-child::after { content: " · filled in by the assessment"; color: var(--muted); font-weight: normal; }
+
+/* Effects (grouped entries such as Techniques) */
+.effects { display: grid; gap: 10px; margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--line); }
+.effects h3 { margin: 0; font-size: 14px; }
+.effects > button[data-act="effAdd"] { justify-self: start; }
+.effect { display: grid; gap: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fbfaf7; }
+.effect.added { background: #f3faf2; border-color: #bfe0ba; }
+.effectHead { display: flex; align-items: center; gap: 8px; }
+.effectHead .muted { font-size: 12px; }
+.effectBtns { margin-left: auto; display: flex; gap: 4px; }
+.effectBtns button { padding: 2px 8px; font-size: 12px; }
+.effectHead strong { white-space: nowrap; }
+
+/* Rating colours: cool = too weak, green = average, warm = too strong. The rating cell is tinted,
+   and the row gets a stripe at its left edge so warnings stand out while scrolling. */
+.r-tooweak   { --band: #dfe6f5; --stripe: #4a63a8; }
+.r-weak      { --band: #e8f1fa; --stripe: #86acd9; }
+.r-average   { --band: #e3f1e0; --stripe: #5c9a55; }
+.r-strong    { --band: #fbf0c9; --stripe: #d4a52a; }
+.r-strong3   { --band: #fde0bf; --stripe: #e07b20; }
+.r-toostrong { --band: #f8d0ca; --stripe: #c0392b; }
+.r-invalid   { --band: #c0392b; --stripe: #7d1f15; }
+.r-unknown   { --band: #ebeae6; --stripe: #9a968e; }
+#grid tbody tr[class*="r-"] td:first-child { box-shadow: inset 4px 0 0 var(--stripe); }
+#grid tbody td.rating[class*="r-"] { background: var(--band); font-weight: 600; }
+#grid tbody td.rating.r-invalid, #rating.r-invalid { color: #fff; }
+#grid td.pts b { font-weight: 600; font-variant-numeric: tabular-nums; }
+#grid td.pts .muted { font-size: 12px; }
+#rating[class*="r-"] { background: var(--band); border-color: var(--stripe); }
+#rating.r-invalid .muted, #rating.r-invalid #ratingExtra { color: #fbe3df; }
+#rating.r-invalid summary { color: #fbe3df; }
+.readonly {
+    padding: 5px 8px; border: 1px dashed var(--line-strong); border-radius: 5px; background: #f6f5f2;
+    white-space: pre-wrap; min-height: 32px; overflow-wrap: anywhere; color: var(--text);
+}
+.readonly[class*="r-"] { background: var(--band); border-style: solid; border-color: var(--stripe); font-weight: 600; }
+.readonly.r-invalid { color: #fff; }
+.field.computed label span:first-child::after { content: " · set by the assessment"; }

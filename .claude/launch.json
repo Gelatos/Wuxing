@@ -4,8 +4,20 @@
     {
       "name": "wuxing-editor",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "editor"],
+      "runtimeArgs": [
+        "run",
+        "editor"
+      ],
       "port": 5178
+    },
+    {
+      "name": "imgur-linker",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "imgur"
+      ],
+      "port": 5179
     }
   ]
 }
