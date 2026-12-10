@@ -27,6 +27,7 @@ const filled = (v) => v !== undefined && v !== "";
 // Assessed tabs always show the rating and points right after the name, so they're left out of
 // the column picker.
 const PINNED = ["Assessment", "Pts"];
+const PIN_LABELS = { "Action#2": "Action Type", "Action": "Action Type", "EN Cst": "EN" };
 
 // Colour band for a rating, from cool (too weak) through green (average) to red (too strong).
 function ratingClass(text) {
@@ -72,7 +73,10 @@ class TabState {
         this.resetBaseline();
         this.colTypes = inferTypes(this.columns, payload.rows);
         this.assessed = ASSESSED.includes(this.tab);
-        this.visible = loadVisibleColumns(this.tab, this.columns, payload.rows).filter((c) => !this.assessed || !PINNED.includes(c));
+        // Grouped tabs also pin the action type and EN cost next to the points.
+        this.extraPinned = this.group ? [this.group.actionKey, "EN Cst"] : [];
+        this.visible = loadVisibleColumns(this.tab, this.columns, payload.rows)
+            .filter((c) => !(this.assessed && PINNED.includes(c)) && !this.extraPinned.includes(c));
         this.suggestions = buildSuggestions(this.columns, payload.rows, this.assessed);
     }
     resetBaseline() {
@@ -253,6 +257,7 @@ function rowHtml(ts, entry, index) {
         pinned = `<td class="rating ${rating}">${esc(row.Assessment ?? "")}</td>`
             + `<td class="pts" title="${esc(pts?.range ? `Total ${pts.total}; point range ${pts.range}` : row.Pts ?? "")}">${pts ? `<b>${esc(pts.total)}</b>${pts.range ? ` <span class="muted">${esc(pts.range)}</span>` : ""}` : ""}</td>`;
     }
+    pinned += ts.extraPinned.map((k) => `<td class="pin" title="${esc(row[k] ?? "")}">${esc(cellText(row[k]))}</td>`).join("");
     const cells = shownColumns(ts).map((k) => `<td title="${esc(row[k] ?? "")}">${esc(cellText(row[k]))}</td>`).join("");
     const effects = ts.group ? (hasEffect(ts, row) || entry.effects.length ? entry.effects.length + 1 : "") : null;
     const fx = effects === null ? "" : `<td class="num" title="Effects">${effects}</td>`;
@@ -274,7 +279,8 @@ function renderTable() {
     ts.regroup();
     const fx = ts.group ? `<th title="Number of effects">Effects</th>` : "";
     const th = (k) => `<th title="${esc(k)}">${esc(ts.headerText(k))}</th>`;
-    const pinned = ts.assessed ? `${th(ts.columns[0])}<th>Rating</th><th title="Total points, then the point range for this kind of entry">Points</th>` : "";
+    const pinned = (ts.assessed ? `${th(ts.columns[0])}<th>Rating</th><th title="Total points, then the point range for this kind of entry">Points</th>` : "")
+        + ts.extraPinned.map((k) => `<th title="${esc(k)}">${PIN_LABELS[k] ?? esc(ts.headerText(k))}</th>`).join("");
     $("#grid thead").innerHTML = `<tr><th>#</th>${fx}${pinned}${shownColumns(ts).map(th).join("")}</tr>`;
     const entries = filteredEntries();
     const html = entries.map((e) => rowHtml(ts, e, ts.entries.indexOf(e)));
@@ -394,7 +400,7 @@ function updateButtons() {
 
 function renderColumnPicker() {
     const ts = state.current;
-    const pickable = ts.assessed ? ts.columns.filter((k, i) => i > 0 && !PINNED.includes(k)) : ts.columns;
+    const pickable = ts.assessed ? ts.columns.filter((k, i) => i > 0 && !PINNED.includes(k) && !ts.extraPinned.includes(k)) : ts.columns.filter((k) => !ts.extraPinned.includes(k));
     $("#colPicker").innerHTML = pickable.map((k) =>
         `<label><input type="checkbox" data-col="${esc(k)}"${ts.visible.includes(k) ? " checked" : ""}> ${esc(ts.headerText(k))}</label>`).join("");
 }
