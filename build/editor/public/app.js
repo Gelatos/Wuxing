@@ -20,6 +20,8 @@ const GROUPED = {
         perEffect: ["Pts"], // computed per effect row
     },
 };
+// Gear items carry a technique in the same columns; their action column is plain "Action".
+GROUPED.Gear = { ...GROUPED.Techniques, actionKey: "Action" };
 const filled = (v) => v !== undefined && v !== "";
 
 // Assessed tabs always show the rating and points right after the name, so they're left out of
@@ -607,7 +609,9 @@ async function rebuild() {
     $("#buildBtn").textContent = "Building…";
     try {
         const res = await api("POST", "/api/build");
-        await confirmDialog(res.ok ? "Rebuild finished" : "Rebuild failed", res.output, "OK", true);
+        // A failure keeps the dialog so the error can be read; success is just a message.
+        if (res.ok) toast(rebuildSummary(res.output), false, 4000);
+        else await confirmDialog("Rebuild failed", res.output, "OK", true);
         // A build can write bumped Versions back into data files; reload any clean tabs so the editor shows them.
         for (const [tab, ts] of state.loaded) {
             if (ts.isDirty()) continue;
@@ -623,6 +627,15 @@ async function rebuild() {
         $("#buildBtn").disabled = false;
         $("#buildBtn").textContent = "Rebuild sheet";
     }
+}
+
+// One line for the success message, from the build's output.
+function rebuildSummary(output) {
+    const wrote = (output.match(/^\s*wrote\b/gm) ?? []).length;
+    const bumped = output.match(/Bumped (\d+) version/);
+    const parts = [wrote ? `Sheet rebuilt: ${wrote} file${wrote === 1 ? "" : "s"} updated` : "Sheet rebuilt: no changes"];
+    if (bumped) parts.push(`${bumped[1]} version${bumped[1] === "1" ? "" : "s"} bumped`);
+    return parts.join(", ");
 }
 
 async function revertCurrent() {
@@ -763,12 +776,12 @@ function confirmDialog(title, text, okText = "OK", alertOnly = false) {
 }
 
 let toastTimer;
-function toast(msg, error = false) {
+function toast(msg, error = false, ms = 2600) {
     const el = $("#toast");
     el.textContent = msg;
     el.className = `show${error ? " error" : ""}`;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => (el.className = ""), 2600);
+    toastTimer = setTimeout(() => (el.className = ""), ms);
 }
 
 // ---------- Events ----------

@@ -10,16 +10,23 @@
 //   GET  /api/tab/:tab             { tab, columns, headers, rows, hash }
 //   PUT  /api/tab/:tab             body { rows, hash } -> { hash } ; 409 if the file changed on disk since `hash`
 //   POST /api/build                runs `npm run build`, returns { ok, output }
+//   GET  /api/roll20               the combined Roll20 files: { files: [{ name, bytes, modified, git }] }
+//                                  git: { state: "changed" | "same" | "new" | "unknown", commit: { hash, date, subject } }
+//   GET  /api/roll20/:name         one of them, as plain text (for the /roll20 copy page)
 //   POST /api/assess               body { tab, rows, offset, index } -> { changes, note, version }
 //                                  (live assessment; see build/assess.mjs)
 import http from "node:http";
-import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { execFile } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { DATA_SHEETS, dataFilePath, formatData } from "../datafiles.mjs";
 import { Assessor, ASSESSED_TABS } from "../assess.mjs";
+import { OUTPUT_DIR } from "../manifest.mjs";
+
+// The files pasted into Roll20, in the order the copy page shows them.
+const ROLL20_FILES = ["Wux2Sheet.html", "Wux2Styles.css", "Wux2API.js"];
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "../..");
@@ -30,6 +37,8 @@ const STATIC = {
     "/": ["index.html", "text/html; charset=utf-8"],
     "/app.js": ["app.js", "text/javascript; charset=utf-8"],
     "/style.css": ["style.css", "text/css; charset=utf-8"],
+    "/roll20": ["roll20.html", "text/html; charset=utf-8"],
+    "/roll20.js": ["roll20.js", "text/javascript; charset=utf-8"],
 };
 
 const hashOf = (text) => createHash("sha1").update(text).digest("hex");
@@ -73,6 +82,22 @@ function cleanRows(rows, columns) {
 }
 
 const assessor = new Assessor(root);
+// Whether a file differs from the last commit (staged or not), and that commit.
+function git(args) {
+    return new Promise((resolve) => execFile("git", args, { cwd: root }, (err, stdout) => resolve(err ? null : stdout)));
+}
+async function gitState(rel) {
+    const [status, log] = await Promise.all([
+        git(["status", "--porcelain", "--", rel]),
+        git(["log", "-1", "--format=%h%x00%cI%x00%s", "--", rel]),
+    ]);
+    if (status === null) return { state: "unknown", commit: null };
+    const [hash, date, subject] = (log ?? "").trim().split("\0");
+    const commit = hash ? { hash, date, subject } : null;
+    if (status.trim() === "") return { state: commit ? "same" : "new", commit };
+    return { state: status.startsWith("??") ? "new" : "changed", commit };
+}
+
 let building = false;
 function runBuild() {
     return new Promise((resolve) => {
@@ -138,6 +163,25 @@ const server = http.createServer(async (req, res) => {
             } finally {
                 building = false;
             }
+        }
+
+        if (req.method === "GET" && p === "/api/roll20") {
+            const files = await Promise.all(ROLL20_FILES.map(async (name) => {
+                const file = path.join(root, OUTPUT_DIR, name);
+                if (!existsSync(file)) return { name, bytes: null, modified: null, git: null };
+                const st = statSync(file);
+                return { name, bytes: st.size, modified: st.mtime.toISOString(), git: await gitState(`${OUTPUT_DIR}/${name}`) };
+            }));
+            return send(res, 200, { dir: OUTPUT_DIR, files });
+        }
+
+        const roll20 = p.match(/^\/api\/roll20\/([^/]+)$/);
+        if (req.method === "GET" && roll20) {
+            const name = decodeURIComponent(roll20[1]);
+            if (!ROLL20_FILES.includes(name)) return send(res, 404, { error: `Unknown file ${name}` });
+            const file = path.join(root, OUTPUT_DIR, name);
+            if (!existsSync(file)) return send(res, 404, { error: `${name} hasn't been built yet. Press Rebuild sheet.` });
+            return send(res, 200, readFileSync(file, "utf8"), "text/plain; charset=utf-8");
         }
 
         send(res, 404, { error: "Not found" });

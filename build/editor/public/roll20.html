@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Roll20 files · Wuxing</title>
+    <link rel="stylesheet" href="/style.css">
+    <style>
+        body { height: 100vh; display: flex; flex-direction: column; }
+        #r20Head {
+            display: flex; align-items: center; gap: 14px; padding: 10px 14px;
+            background: #2b2a27; color: #ece9e2;
+        }
+        #r20Head h1 { font-size: 15px; margin: 0; }
+        #r20Head .muted { color: #a9a59b; font-size: 13px; }
+        #r20Head button { margin-left: auto; background: #3a3935; border-color: #4a4944; color: #ece9e2; }
+        #columns { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line); }
+        .col { display: flex; flex-direction: column; min-height: 0; background: var(--panel); }
+        .colHead { padding: 10px 12px; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center; }
+        .colHead h2 { margin: 0; font-size: 15px; }
+        .colHead .where { font-size: 12.5px; }
+        .colHead .meta { font-size: 12px; grid-column: 1; }
+        .colHead button { grid-column: 2; grid-row: 1 / span 3; }
+        .badge { grid-column: 1 / -1; margin-top: 6px; padding: 4px 8px; border-radius: 5px; font-size: 12.5px; background: #ebeae6; }
+        .badge.same { background: var(--added); color: #2f5f2a; }
+        .badge.changed { background: #fde0bf; color: #7a3d00; font-weight: 600; }
+        #summary { font-size: 13px; padding: 2px 8px; border-radius: 5px; }
+        #summary.changed { background: #e07b20; color: #fff; }
+        .colHead button.done { background: var(--added); border-color: #8cc485; }
+        .col textarea {
+            flex: 1; min-height: 0; width: 100%; resize: none; border: 0; padding: 8px 10px;
+            font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre; background: #fbfaf7;
+        }
+        .col textarea:focus { outline: 2px solid var(--accent); outline-offset: -2px; }
+        .col .error { padding: 16px; color: var(--danger); }
+    </style>
+</head>
+<body>
+<header id="r20Head">
+    <h1>Roll20 files</h1>
+    <span id="summary"></span>
+    <span class="muted">Copy each one into Roll20. This page picks up a new build when you come back to it.</span>
+    <button id="reloadBtn" type="button">Reload</button>
+</header>
+<main id="columns"></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="/roll20.js"></script>
+</body>
+</html>

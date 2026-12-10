@@ -38,7 +38,13 @@ button, input, select, textarea { font: inherit; color: inherit; }
 #tabList button.active .n { color: #d8ebe8; }
 #tabList button.dirty::after { content: "●"; color: #f0c04a; margin-left: 6px; }
 #buildBox { padding: 10px; border-top: 1px solid #3a3935; }
-#buildBox button { width: 100%; }
+#buildBox { display: grid; gap: 6px; }
+#buildBox button, #buildBox a.button { width: 100%; }
+#buildBox a.button {
+    display: block; text-align: center; text-decoration: none; padding: 6px 11px; border-radius: 6px;
+    background: #3a3935; border: 1px solid #4a4944; color: #ece9e2;
+}
+#buildBox a.button:hover { border-color: var(--accent); }
 
 /* Toolbar */
 #main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
