@@ -169,3 +169,15 @@ dialog menu { display: flex; justify-content: flex-end; gap: 8px; padding: 0; ma
 .readonly[class*="r-"] { background: var(--band); border-style: solid; border-color: var(--stripe); font-weight: 600; }
 .readonly.r-invalid { color: #fff; }
 .field.computed label span:first-child::after { content: " · set by the assessment"; }
+
+/* Action Type cells: same gradients as the sheet's technique headers (Wux2Styles.css, wuxFeatureHeader-*). */
+#grid td.act { font-weight: bold; color: #000; }
+#grid td.act-Swift    { background: linear-gradient(to right, #ffdf29 80%, #cfaf0400); }
+#grid td.act-Quick    { background: linear-gradient(to right, #00ffd9 80%, #5cd39c00); }
+#grid td.act-Full     { background: linear-gradient(to right, #0adf00 80%, #2cb12800); }
+#grid td.act-Assist   { background: linear-gradient(to right, #fb93e7 80%, #ff80ee00); }
+#grid td.act-Reaction { background: linear-gradient(to right, #ffabab 80%, #ff808000); }
+#grid td.act-Passive  { background: linear-gradient(to right, #9f9f9f 80%, #9f9f9f00); }
+#grid td.act-Brief,
+#grid td.act-Short,
+#grid td.act-Long     { background: linear-gradient(to right, #5a7dba, #0E307033); }

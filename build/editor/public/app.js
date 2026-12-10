@@ -257,7 +257,10 @@ function rowHtml(ts, entry, index) {
         pinned = `<td class="rating ${rating}">${esc(row.Assessment ?? "")}</td>`
             + `<td class="pts" title="${esc(pts?.range ? `Total ${pts.total}; point range ${pts.range}` : row.Pts ?? "")}">${pts ? `<b>${esc(pts.total)}</b>${pts.range ? ` <span class="muted">${esc(pts.range)}</span>` : ""}` : ""}</td>`;
     }
-    pinned += ts.extraPinned.map((k) => `<td class="pin" title="${esc(row[k] ?? "")}">${esc(cellText(row[k]))}</td>`).join("");
+    pinned += ts.extraPinned.map((k) => {
+        const act = k === ts.group.actionKey && filled(row[k]) ? ` act act-${String(row[k]).trim().split(/\s/)[0]}` : "";
+        return `<td class="pin${act}" title="${esc(row[k] ?? "")}">${esc(cellText(row[k]))}</td>`;
+    }).join("");
     const cells = shownColumns(ts).map((k) => `<td title="${esc(row[k] ?? "")}">${esc(cellText(row[k]))}</td>`).join("");
     const effects = ts.group ? (hasEffect(ts, row) || entry.effects.length ? entry.effects.length + 1 : "") : null;
     const fx = effects === null ? "" : `<td class="num" title="Effects">${effects}</td>`;
