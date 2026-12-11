@@ -110,29 +110,26 @@ var WuxSheetMain = WuxSheetMain || (function () {
     'use strict';
 
     const build = function (contents) {
-            return `<input type="hidden" class="wuxSideBarExtend-flag" name="${WuxDef.GetAttribute("Page_Sidebar")}" />
-        <div class="wuxMainContent">
+            return `<div class="wuxMainContent">
         <div class="wuxMainContentScroll">
         ${contents}
         </div>
-        ${WuxSheet.PageSetPageDisplayInput()}
-        ${WuxSheet.PageDisplay("Builder", buildMainFooter())}
+        ${WuxSheet.PageSetDisplay("Builder", buildMainFooter())}
         </div>`;
         },
 
         buildMainFooter = function () {
             let nextSectionDef = WuxDef.Get("Title_NextSection");
             let nextSectionButton = `<div class="wuxMainFooter">
-            ${WuxSheetNavigation.BuildTabButton("checkbox", nextSectionDef.getAttribute(), nextSectionDef.getTitle(), nextSectionDef.getTitle(), false, "")}
+            ${WuxSheetNavigation.BuildTabButton("checkbox", nextSectionDef.getAttribute(), nextSectionDef.getTitle(), nextSectionDef.getTitle(), "")}
             </div>`;
 
             let finishFieldName = `${WuxDef.GetAttribute("PageSet_Character Creator")}${WuxDef._finish}`;
             let finishButton = `<div class="wuxMainFooter">
-            ${WuxSheetNavigation.BuildTabButton("checkbox", finishFieldName, "Finish", "Finish", false, "")}
+            ${WuxSheetNavigation.BuildTabButton("checkbox", finishFieldName, "Finish", "Finish", "")}
             </div>`;
 
-            return `${WuxSheet.MainPageDisplayInput()}
-            ${WuxSheet.PageDisplay("Origin", nextSectionButton)}
+            return `${WuxSheet.PageDisplay("Origin", nextSectionButton)}
             ${WuxSheet.PageDisplay("Jobs", nextSectionButton)}
             ${WuxSheet.PageDisplay("Attributes", nextSectionButton)}
             ${WuxSheet.PageDisplay("Knowledge", nextSectionButton)}
@@ -1094,30 +1091,21 @@ var WuxDefinition = WuxDefinition || (function () {
 }());
 
 var WuxSheetSidebar = WuxSheetSidebar || (function () {
-    // Always-visible header (both collapsed 15px sliver and expanded 240px) - the whole bar
-    // is a <label> wrapping a plain checkbox, so it's a natural two-way toggle: click to pull
-    // out while collapsed, click again to close while expanded. This is in addition to the
-    // nav header's own hamburger toggle (WuxSheetNavigation.buildSidebarToggleButton) - both
-    // are bound to the same Page_Sidebar attribute.
-    const tabHeader = function () {
-        return `<label class="wuxFloatSidebarHeader">
+    // The sidebar's own open/close control: one <label> wrapping a plain checkbox, so it's
+    // a natural two-way toggle. Collapsed, it stretches over the whole sliver so any click
+    // on it pulls the sidebar out; expanded, it shrinks back to just the ">>" header bar, so
+    // it can't swallow clicks meant for Roll Skill/Chat/etc (see WCSS-Base.css). In addition
+    // to the nav header's hamburger toggle (WuxSheetNavigation.buildSidebarToggleButton) -
+    // both are bound to the same Page_Sidebar attribute.
+    const sidebarToggle = function () {
+        return `<label class="wuxFloatSidebarToggle">
         <input type="checkbox" name="${WuxDef.GetAttribute("Page_Sidebar")}">
-        <span>&#10217;&#10217;</span>
-        </label>`;
-    };
-    // Covers the whole panel so the entire 15px sliver is clickable to expand, not just the
-    // header - hidden again once expanded (see CSS) so it doesn't sit on top of the real
-    // content and swallow clicks meant for Roll Skill/Chat/etc. Placed before tabHeader in the
-    // markup so the header still paints on top of it and keeps its own hover behavior.
-    const pullOutHandle = function () {
-        return `<label class="wuxSidebarPullOutHandle">
-        <input type="checkbox" name="${WuxDef.GetAttribute("Page_Sidebar")}">
+        <span class="wuxFloatSidebarHeader">&#10217;&#10217;</span>
         </label>`;
     };
     const expandableTab = function (contents) {
         return `<div class="wuxSegment">
-        ${pullOutHandle()}
-        ${tabHeader()}
+        ${sidebarToggle()}
         ${WuxSheetMain.Tab(`<div class="wuxFloatSidebarContents">${contents}</div>`)}
         </div>`;
     };
@@ -1176,8 +1164,7 @@ var WuxSheetSidebar = WuxSheetSidebar || (function () {
             let overlayBackdrop = `<div class="wuxSidebarOverlayBackdrop">
         <input type="checkbox" name="${WuxDef.GetAttribute("Page_Sidebar")}" value="0">
         </div>`;
-            return `<input type="hidden" class="wuxSideBarExtend-flag" name="${WuxDef.GetAttribute("Page_Sidebar")}" />
-        ${overlayBackdrop}
+            return `${overlayBackdrop}
         <div class="wuxFloatSidebar">
         ${expandableTab(contents)}
         </div>`;
@@ -1217,29 +1204,13 @@ var WuxSheetSidebar = WuxSheetSidebar || (function () {
 
         buildChatSection = function () {
             let titleDefinition = WuxDef.Get("Title_Chat");
-            // The chat controls (type/target selects, message box, emote buttons) are
-            // unusable at the sidebar's collapsed width - show a placeholder message there
-            // instead, and only render the real controls once expanded. Needs its own local
-            // copy of the sidebar-extend flag: the global one (emitted once by
-            // WuxSheetSidebar.build) is several DOM levels above this section, out of reach
-            // of the CSS sibling-selector match.
-            let contents = `<input type="hidden" class="wuxSideBarExtend-flag" name="${WuxDef.GetAttribute("Page_Sidebar")}">
-                <div class="wuxSidebarCollapsedOnly" style="color:#d0d0d0;">Expand the side bar to use chat features</div>
-                <div class="wuxSidebarExpandedOnly">${WuxSheetMain.Chat.Build()}</div>`;
-            return collapsibleHeader(titleDefinition.getTitle(), titleDefinition.getAttribute(), contents, true);
+            return collapsibleHeader(titleDefinition.getTitle(), titleDefinition.getAttribute(),
+                `<div class="wuxSidebarChat">${WuxSheetMain.Chat.Build()}</div>`, true);
         },
 
         buildLanguageSection = function () {
             let titleDefinition = WuxDef.Get("Title_LanguageSelect");
-            // "Language Select" doesn't fit the collapsed sidebar's width (unlike Chat/Checks/
-            // Boons) - show the shorter abbreviation there instead, full title once expanded.
-            // Needs its own local copy of the sidebar-extend flag: the global one (emitted once
-            // by WuxSheetSidebar.build) is several DOM levels above this header, out of reach
-            // of the CSS sibling-selector match.
-            let header = `<input type="hidden" class="wuxSideBarExtend-flag" name="${WuxDef.GetAttribute("Page_Sidebar")}">
-                <span class="wuxSidebarExpandedOnly">${titleDefinition.getTitle()}</span>
-                <span class="wuxSidebarCollapsedOnly">${titleDefinition.abbreviation}</span>`;
-            return collapsibleHeader(header, titleDefinition.getAttribute(), WuxSheetMain.Language.Build(), true);
+            return collapsibleHeader(titleDefinition.getTitle(), titleDefinition.getAttribute(), WuxSheetMain.Language.Build(), true);
         },
 
         // Bare button only, no "Checks" title/collapsible wrapper - reused directly by other
@@ -1307,31 +1278,18 @@ var WuxSheetSidebar = WuxSheetSidebar || (function () {
         },
 
         // ONE sidebar shell, built once. Every sub-component below is always present in the
-        // DOM and individually shown/hidden via the same Page/PageSet PageDisplay CSS
-        // convention used everywhere else - so anything that must exist exactly once on the
+        // DOM and individually shown/hidden via WuxSheet.PageDisplay/PageSetDisplay, the same
+        // as everywhere else - so anything that must exist exactly once on the
         // sheet (e.g. the Language Select radio group, which is a single mutually-exclusive
         // radio input group by name and breaks if duplicated) can safely live in here.
         buildAll = function () {
             let contents = "";
 
-            contents += WuxSheet.MainPageDisplayInput();
-
             // Roll Skill: normal play only (PageSet=="Core"), always the very first thing in
-            // the sidebar, bare (no title/collapsible wrapper). Own isolated PageSet flag
-            // copy, scoped to just this block, so it can't collide with the Page-only
-            // widgets below (Page and PageSet share value names - see comment there).
-            contents += `<div>
-                ${WuxSheet.PageSetPageDisplayInput()}
-                <div class="wuxPageDisplay-Core">${buildRollSkillButton()}</div>
-            </div>`;
+            // the sidebar, bare (no title/collapsible wrapper).
+            contents += WuxSheet.PageSetDisplay("Core", buildRollSkillButton());
 
-            // Page-scoped points widgets. Deliberately NOT given a PageSet flag as a
-            // sibling anywhere in this section: Page and PageSet share value names
-            // ("Training"/"Advancement"), and wuxPageDisplay-X's CSS class-naming is purely
-            // value-based, not attribute-scoped - a PageSet flag sitting here would let
-            // PageSet=="Advancement"/"Training" (true for the whole Jobs/Attributes/
-            // Knowledge/Advancement or the whole Styles/Training build flow) incorrectly
-            // reveal a single specific sub-page's own widget everywhere in that flow.
+            // Points widgets for the current build page (keyed on Page, not PageSet).
             contents += WuxSheet.PageDisplay("Training",
                 `<div class="wuxPointsRow">${buildPointsSection(WuxDef.GetAttribute("Training"))}</div>`);
             contents += WuxSheet.PageDisplay("Advancement", `<div class="wuxPointsRow">
@@ -1348,26 +1306,18 @@ var WuxSheetSidebar = WuxSheetSidebar || (function () {
                 `<div class="wuxPointsRow">${buildPointsSection(WuxDef.GetAttribute("Knowledge"), "Know. Pts")}</div>`);
             contents += WuxSheet.PageDisplay("Styles",
                 `<div class="wuxPointsRow">${buildPointsSection(WuxDef.GetAttribute("Technique"), "Style Pts")}</div>`);
-            contents += WuxSheet.PageDisplay("StylesData",
-                `<div class="wuxPointsRow">${buildPointsSection(WuxDef.GetAttribute("Technique"), "Style Pts")}</div>`);
 
             // Chat + Language Select + Boon: normal play only - shown exclusively
             // when PageSet=="Core", never while inside any build flow (Builder/Training/
-            // Advancement). Its own isolated PageSet flag copy, scoped to just this block,
-            // so it can't collide with the Page-only widgets above.
-            contents += `<div>
-                ${WuxSheet.PageSetPageDisplayInput()}
-                <div class="wuxPageDisplay-Core">
-                    ${buildChatSection()}
+            // Advancement).
+            contents += WuxSheet.PageSetDisplay("Core", `${buildChatSection()}
                     ${buildLanguageSection()}
-                    ${buildBoonSection()}
-                </div>
-            </div>`;
+                    ${buildBoonSection()}`);
 
             // Debug sections: always last, regardless of Page/PageSet, so they never crowd
             // out Chat/Language/Boon above them.
             contents += WuxSheet.PageDisplay("Gear", buildGearDebugSection());
-            let techDebugClasses = ["ActionsData", "StylesData"].map(name => `wuxPageDisplay-${name}`).join(" ");
+            let techDebugClasses = ["ActionsData", "StylesData"].map(name => `wuxPage-${name}`).join(" ");
             contents += `<div class="${techDebugClasses}">${buildTechDebugSection()}</div>`;
 
             return build(contents);
@@ -1390,87 +1340,42 @@ var WuxSheetSidebar = WuxSheetSidebar || (function () {
 }());
 
 var WuxSheetNavigation = WuxSheetNavigation || (function () {
-    const mainPageNavigation = function (tabTitle, subheader, sideBarButtons) {
-        let mainContents = ""
-        mainContents += buildTabs(WuxDef.GetAttribute("Page"), ["Actions", "Gear", "Character"]);
-        mainContents += sideBarButtons;
-        mainContents += buildMainSheetHeader(subheader);
-
-        return mainContents;
-    };
-    const buildMainSheetHeader = function (subheader) {
-        let header = `<input type="text" name="${WuxDef.GetAttribute("DisplayName")}" placeholder="Display Name" />`;
-        return buildHeader(header, subheader);
-    };
-    const trainingPageNavigation = function (definition, subheader) {
-        let fieldName = WuxDef.GetAttribute("PageSet_Training");
-        let mainContents = "";
-        mainContents += buildTabs(WuxDef.GetAttribute("Page"), ["Knowledge", "Styles", "Training"]);
-        mainContents += buildExitStickyButtons(fieldName, true);
-        mainContents += buildHeader("Training", subheader);
-        return mainContents;
-    };
-    const advancementPageNavigation = function (definition, subheader) {
-        let fieldName = WuxDef.GetAttribute("PageSet_Advancement");
-        let mainContents = buildTabs(WuxDef.GetAttribute("Page"), ["Styles", "Knowledge", "Attributes", "Jobs", "Advancement"]);
-        mainContents += buildExitStickyButtons(fieldName, true);
-        mainContents += buildHeader("Advancement", subheader);
-        return mainContents;
-    };
-    const techniquesCorePageNavigation = function () {
-        let tabFieldName = WuxDef.GetAttribute("Page");
-        let setStyleDefinition = WuxDef.Get("Page_SetStyles");
-        let actionsDefinition = WuxDef.Get("Page_Actions");
-        return `${WuxSheet.PageDisplayInput(tabFieldName, "Styles")}
-        ${WuxSheet.PageDisplay("Styles", mainPageNavigation(setStyleDefinition.title, setStyleDefinition.title, ""))}
-        ${WuxSheet.PageDisplay("Actions", mainPageNavigation(actionsDefinition.title, actionsDefinition.title, ""))}`;
-    };
-    const characterCreationNavigation = function (definition, subheader) {
-        let mainContents = buildCharacterCreationTabs(definition.title);
-        mainContents += buildExitStickyButtons(WuxDef.GetAttribute("PageSet_Character Creator"), false);
-        mainContents += buildHeader("Character Creation", subheader);
-        return mainContents;
-    };
-    const buildCharacterCreationTabs = function (sheetName) {
-        let output = "";
-        let tabNames = ["Advancement",  "Styles", "Gear", "Knowledge", "Attributes", "Jobs", "Origin"];
-        let fieldName = WuxDef.GetAttribute("Page");
-
-        for (let i = 0; i < tabNames.length; i++) {
-            output += buildTabButton("radio", fieldName, tabNames[i], tabNames[i], "") + "\n";
-        }
-        return buildNavRow(buildTabButtonRow(output), buildTabDropdown(fieldName, tabNames));
-    };
-    const buildExitStickyButtons = function (fieldName, showExit) {
-        let output = "";
-        // if (showExit) {
-        //     output += buildTabButton("checkbox", `${fieldName}${WuxDef._exit}`, "Exit", "Exit", false, "") + "\n";
-        // }
-        output += buildTabButton("checkbox", `${fieldName}${WuxDef._finish}`, "Finish", "Finish", "") + "\n";
-        output = buildTabButtonRow(output);
-
-        return buildStickySideTab(output);
-    };
-    const partyManagerNavigation = function (tabTitle, subheader, sideBarButtons) {
-        let mainContents = ""
-        mainContents += buildTabs(WuxDef.GetAttribute("Page"), ["NPC", "Notes"]);
-        mainContents += sideBarButtons;
-        mainContents += buildMainSheetHeader(subheader);
-
-        return mainContents;
-    };
     'use strict';
+
+    // ONE navigation header for the whole sheet, built once (BuildAll) and placed at the
+    // top of .wuxSheetBody. Its parts are switched independently through the sheet-wide
+    // flags (WuxSheet.DisplayFlags):
+    //   tab row        - by PageSet (Builder / Training / Advancement / Core)
+    //   side area      - Jin (Page Gear), Finish (per build PageSet), Overview/Details/Post
+    //                    (Page Character)
+    //   subtitle       - by Page (and the core tab on the Character page)
+    //   title          - by PageSet ("Character Creation" / "Training" / "Advancement" /
+    //                    the Display Name input in normal play)
+    // The workers always set Page and PageSet together (Origin with Builder, Character with
+    // Core - see WJS-Advancement.js / WJS-Loader.js), so keying the tab row on PageSet alone
+    // covers every page.
+    const tabSets = {
+        // Listed right-to-left: .wuxTabButtonRow is row-reverse.
+        Builder: ["Advancement", "Styles", "Gear", "Knowledge", "Attributes", "Jobs", "Origin"],
+        Training: ["Knowledge", "Styles", "Training"],
+        Advancement: ["Styles", "Knowledge", "Attributes", "Jobs", "Advancement"],
+        Core: ["Actions", "Gear", "Character"]
+    };
+    const titles = {
+        Builder: "Character Creation",
+        Training: "Training",
+        Advancement: "Advancement"
+    };
+    const finishFields = {
+        Builder: "PageSet_Character Creator",
+        Training: "PageSet_Training",
+        Advancement: "PageSet_Advancement"
+    };
 
     const buildSection = function (contents) {
             return `<div class="wuxFloatHeader wuxStickyHeader">\n<div class="wuxSectionBlock wuxLargeLayoutItem">
         ${contents}
         </div>\n</div>`;
-        },
-
-        buildCharacterCreationSplit = function (fieldName, mainContents, characterCreationContents) {
-            return `${WuxSheet.PageSetPageDisplayInput()}
-            ${WuxSheet.PageDisplay(fieldName, mainContents)}
-            ${WuxSheet.PageDisplay("Builder", characterCreationContents)}`;
         },
 
         buildStickySideTab = function (contents) {
@@ -1481,260 +1386,176 @@ var WuxSheetNavigation = WuxSheetNavigation || (function () {
             return `<div class="wuxTabButtonRow">\n${contents}\n</div>`;
         },
 
-        // Wraps the sidebar toggle alongside (not inside) .wuxTabButtonRow, so the toggle
-        // stays fixed and always visible even when the tab row itself scrolls horizontally
-        // (.wuxTabButtonRow has its own overflow-x:auto for when there isn't room for every
-        // tab button) - previously the toggle was the row's own last child, and would scroll
-        // out of view along with everything else. The dropdown lives here too (as a flex
-        // sibling, not an absolutely-positioned overlay) so it stretches to fill whatever
-        // space is left next to the toggle, rather than being capped to some fixed width.
-        buildNavRow = function (tabButtonRowContents, dropdownContents) {
-            return `<div class="wuxNavRow">${buildSidebarToggleButton()}${buildManualOpenButton()}${tabButtonRowContents}${dropdownContents}</div>`;
-        },
-
-        // Below wuxNavCollapseWidth (see WCSS-Base.css), the individual tab buttons hide and
-        // this dropdown takes over instead - same fieldName/options as the button row it
-        // stands in for, so picking an option here drives the exact same attribute. A plain
-        // <select> already shows whichever option matches the attribute's current value, so
-        // "display the active page" comes for free.
-        buildTabDropdown = function (fieldName, tabNames) {
-            // Reversed from the button row's own order - the row is row-reverse (see
-            // .wuxTabButtonRow), so this puts the dropdown's top-to-bottom order in line with
-            // the row's actual left-to-right visual order instead of its underlying array order.
-            let options = tabNames.slice().reverse().map(name => `<option value="${name}">${name}</option>`).join("\n");
-            return `<select class="wuxInput wuxNavDropdown" name="${fieldName}">${options}</select>`;
-        },
-
         // Size/highlight is driven by WCSS-Base.css matching this button's own
-        // wuxTabButtonValue-<value> class against the live wuxTabHighlight-Flag/
-        // wuxTabHighlight-CoreTabFlag value, not by this radio's own :checked state - Roll20
-        // doesn't reliably keep every duplicate copy of a same-named radio's checked state in
-        // sync the instant the attribute changes (this same "Page"/"Character" tab button
-        // exists in 5+ separate nav blocks), so the button one click away from active would
-        // stay visually unselected until a second interaction forced a fuller resync. The
-        // single global flag input doesn't have that problem, so keying off it instead
-        // sidesteps the issue entirely.
+        // wuxTabButtonValue-<value> class against the sheet-wide wuxPage-Flag/
+        // wuxCoreTab-Flag value (WuxSheet.DisplayFlags), not by this radio's own :checked
+        // state - Roll20 doesn't reliably keep every duplicate copy of a same-named radio's
+        // checked state in sync the instant the attribute changes, and the same tab value
+        // still appears in more than one tab set.
         buildTabButton = function (type, fieldName, value, name, buttonClasses) {
             return `<div class="wuxTabButton wuxTabButtonValue-${value}">
             <input type="${type}" class="wuxTabButton ${buttonClasses}" name="${fieldName}" value="${value}"><span>${name}</span>
             </div>`;
         },
 
+        // Below wuxNavCollapseWidth (see WCSS-Base.css), the individual tab buttons hide and
+        // this dropdown takes over instead - same fieldName/options as the button row it
+        // stands in for, so picking an option here drives the exact same attribute.
+        buildTabDropdown = function (fieldName, tabNames) {
+            // Reversed from the button row's own order - the row is row-reverse, so this puts
+            // the dropdown's top-to-bottom order in line with the row's visual left-to-right.
+            let options = tabNames.slice().reverse().map(name => `<option value="${name}">${name}</option>`).join("\n");
+            return `<select class="wuxInput wuxNavDropdown" name="${fieldName}">${options}</select>`;
+        },
+
         // Sidebar show/hide toggle, bound to the same attribute the sidebar itself watches
-        // (WuxSheetSidebar's wuxSideBarExtend-flag). Lives in the nav header (via buildNavRow)
-        // instead of the sidebar so it still works once the sidebar is fully hidden
-        // (display:none) rather than just shrunk.
+        // (the sheet-wide wuxSidebar-Flag). Lives in the nav header instead of the
+        // sidebar so it still works once the sidebar is fully hidden. The new-character
+        // default for Page_Sidebar is seeded in WJS-Loader.js's upgrade_to_1_0_0.
         buildSidebarToggleButton = function () {
-            // New-character default for Page_Sidebar is seeded in WJS-Loader.js's
-            // upgrade_to_1_0_0 (brand-new sheets only), not via a checked="checked" default
-            // here - with multiple same-named checkboxes for this one attribute scattered
-            // across the sidebar/nav, relying on this markup's own default was unreliable.
             return `<div class="wuxSidebarToggleButton">
             <input type="checkbox" name="${WuxDef.GetAttribute("Page_Sidebar")}"><span>&#9776;</span>
             </div>`;
         },
 
         // Opens the Manual popup (Worker-Manual.js, via on(change:...) on this same
-        // attribute) - momentary trigger, not a toggle, so the worker resets it back to
-        // "0" after handling the click rather than this markup carrying any state.
+        // attribute) - momentary trigger, not a toggle, so the worker resets it back to "0".
         buildManualOpenButton = function () {
             return `<div class="wuxManualOpenButton">
             <input type="checkbox" name="${WuxDef.GetAttribute("Popup_ManualOpen")}"><span>?</span>
             </div>`;
         },
 
-        buildTabs = function (fieldName, tabNames) {
-            let output = "";
-            for (let i = 0; i < tabNames.length; i++) {
-                output += buildTabButton("radio", fieldName, tabNames[i], tabNames[i], "") + "\n";
-            }
-            return buildNavRow(buildTabButtonRow(output), buildTabDropdown(fieldName, tabNames));
+        // Toggle and Manual buttons once, then one tab set per PageSet. Each tab set is a
+        // .wuxNavTabs-<PageSet> flex box (its own show rule in WCSS-Base.css, display:flex
+        // rather than the generic PageSetDisplay's display:block) so its button row and
+        // dropdown lay out exactly as direct children of .wuxNavRow used to.
+        buildNavRow = function () {
+            let pageField = WuxDef.GetAttribute("Page");
+            let tabs = Object.keys(tabSets).map(pageSet => {
+                let buttons = tabSets[pageSet].map(name => buildTabButton("radio", pageField, name, name, "")).join("\n");
+                return `<div class="wuxNavTabs wuxNavTabs-${pageSet}">${buildTabButtonRow(buttons)}${buildTabDropdown(pageField, tabSets[pageSet])}</div>`;
+            }).join("\n");
+            return `<div class="wuxNavRow">${buildSidebarToggleButton()}${buildManualOpenButton()}${tabs}</div>`;
         },
 
-        buildHeader = function (header, subheader) {
-            return `<div class="wuxHeader2">${subheader}</div>\n<div class="wuxHeader">${header}</div>`;
-        },
-
-        buildOverviewPageNavigation = function (selectedTab) {
-            let sideBarButtons = "";
-            let tabFieldName = WuxDef.GetAttribute("PageSet_Core", WuxDef._tab);
-            // sideBarButtons += buildTabButton("radio", tabFieldName, "Options", "Options", selectedTab == "Options", "") + "\n";
-            sideBarButtons += buildTabButton("radio", tabFieldName, "Post", "Post", "") + "\n";
-            sideBarButtons += buildTabButton("radio", tabFieldName, "Details", "Details", "") + "\n";
-            sideBarButtons += buildTabButton("radio", tabFieldName, "Overview", "Overview", "") + "\n";
-
-            let definition = WuxDef.Get("Page_Character");
-            return buildSection(mainPageNavigation(definition.title, WuxDef.GetTitle(`Page_${selectedTab}`), buildStickySideTab(buildTabButtonRow(sideBarButtons))));
-        },
-
-        buildGearPageNavigation = function () {
-            let definition = WuxDef.Get("Page_Gear");
+        buildSideTab = function () {
             let jinDisplay = `<div class="wuxSlotSection"><span class="wuxSlotLabel">${WuxDef.GetTitle("Title_YourJin")}</span><span class="wuxSlotData"><span name="${WuxDef.GetAttribute("Jin")}"></span><span> J</span></span></div>`;
+            let contents = WuxSheet.PageDisplay("Gear", jinDisplay);
 
-            let finishButton = buildTabButton("checkbox", `${WuxDef.GetAttribute("PageSet_Character Creator")}${WuxDef._finish}`, "Finish", "Finish", "") + "\n";
-            let gearCharacterCreationContents = buildCharacterCreationTabs(definition.title) +
-                buildStickySideTab(jinDisplay + buildTabButtonRow(finishButton)) +
-                buildHeader("Character Creation", definition.title);
+            for (let pageSet of Object.keys(finishFields)) {
+                let finishField = `${WuxDef.GetAttribute(finishFields[pageSet])}${WuxDef._finish}`;
+                contents += WuxSheet.PageSetDisplay(pageSet,
+                    buildTabButtonRow(buildTabButton("checkbox", finishField, "Finish", "Finish", "")));
+            }
 
-            let output = buildCharacterCreationSplit("Core",
-                mainPageNavigation(definition.title, definition.title, buildStickySideTab(jinDisplay)),
-                gearCharacterCreationContents);
-            return buildSection(output);
+            let coreTabField = WuxDef.GetAttribute("PageSet_Core", WuxDef._tab);
+            let coreTabs = ["Post", "Details", "Overview"]
+                .map(name => buildTabButton("radio", coreTabField, name, name, "")).join("\n");
+            contents += WuxSheet.PageDisplay("Character", buildTabButtonRow(coreTabs));
+
+            return buildStickySideTab(contents);
         },
 
-        buildActionsPageNavigation = function () {
-            let actionsDefinition = WuxDef.Get("Page_Actions");
-            let techniquesDefinition = WuxDef.Get("Page_Styles");
-            let output = `${WuxSheet.PageSetPageDisplayInput()}
-            ${WuxSheet.PageDisplay("Core",
-                mainPageNavigation(actionsDefinition.title, actionsDefinition.title, ""))}
-            ${WuxSheet.PageDisplay("Builder",
-                characterCreationNavigation(techniquesDefinition, techniquesDefinition.title))}
-            ${WuxSheet.PageDisplay("Advancement",
-                advancementPageNavigation(techniquesDefinition, techniquesDefinition.title))}`;
-            return buildSection(output);
-        },
-
-        buildNpcPageNavigation = function () {
-            let definition = WuxDef.Get("Page_NPC");
-            return buildSection(partyManagerNavigation(definition.title, definition.title, ""));
-        },
-
-        buildNotesPageNavigation = function () {
-            let definition = WuxDef.Get("Page_Notes");
-            return buildSection(partyManagerNavigation(definition.title, definition.title, ""));
-        },
-
-        buildOriginPageNavigation = function (definition) {
-            return buildSection(characterCreationNavigation(definition, definition.title));
-        },
-
-        buildTrainingPageNavigation = function (definition) {
-            let characterCreationContents = characterCreationNavigation(definition, definition.title);
-            let output = buildCharacterCreationSplit("Training", trainingPageNavigation(definition, definition.title), characterCreationContents);
-            return buildSection(output);
-        },
-
-        buildAdvancementPageNavigation = function (definition) {
-            let characterCreationContents = characterCreationNavigation(definition, definition.title);
-            let output = buildCharacterCreationSplit("Advancement", advancementPageNavigation(definition, definition.title), characterCreationContents);
-            return buildSection(output);
-        },
-
-        buildTechniquesNavigation = function () {
-            let learnDefinition = WuxDef.Get("Page_LearnTechniques");
-            let tabFieldName = WuxDef.GetAttribute("PageSet");
-            let learnSubtitle = learnDefinition.title;
-            let output = `${WuxSheet.PageDisplayInput(tabFieldName, "Builder")}
-            ${WuxSheet.PageDisplay("Builder", characterCreationNavigation(learnDefinition, learnSubtitle))}
-            ${WuxSheet.PageDisplay("Training", trainingPageNavigation(learnDefinition, learnSubtitle))}
-            ${WuxSheet.PageDisplay("Advancement", advancementPageNavigation(learnDefinition, learnSubtitle))}
-            ${WuxSheet.PageDisplay("Core", techniquesCorePageNavigation())}`;
-
-            return buildSection(output);
-        },
-
-        buildStylesNavigation = function (styleDefinitionName) {
-            let styleDefinition = WuxDef.Get(styleDefinitionName);
-            let tabFieldName = WuxDef.GetAttribute("PageSet");
-            let learnSubtitle = styleDefinition.title;
-            let output = `${WuxSheet.PageDisplayInput(tabFieldName, "Builder")}
-            ${WuxSheet.PageDisplay("Builder", characterCreationNavigation(styleDefinition, learnSubtitle))}
-            ${WuxSheet.PageDisplay("Training", trainingPageNavigation(styleDefinition, learnSubtitle))}
-            ${WuxSheet.PageDisplay("Advancement", advancementPageNavigation(styleDefinition, learnSubtitle))}`;
-
-            return buildSection(output);
-        },
-
-        // Dedicated flag (own class, not the shared "wuxPageDisplay-Flag") for driving tab
-        // button highlighting off the live "Page" value - see the .wuxTabHighlight-Flag rules
-        // in WCSS-Base.css for why this needs to be separate from a tab button's own :checked
-        // state, and why it needs its OWN class rather than reusing wuxPageDisplay-Flag (Page
-        // and PageSet share value names like "Training"/"Advancement", so matching purely on
-        // value against the generic, widely-reused flag class risks a PageSet flag elsewhere
-        // in the DOM falsely satisfying the same selector).
-        buildTabHighlightFlag = function () {
-            return `<input type="hidden" class="wuxTabHighlight-Flag" name="${WuxDef.GetAttribute("Page")}" />`;
-        },
-
-        // Consolidates every page's navigation header into one shared block, built once and
-        // shown/hidden per page via the existing Page/PageSet PageDisplay CSS convention,
-        // instead of each Display*Sheet module independently re-invoking these same builders.
-        buildAll = function () {
-            let output = buildTabHighlightFlag();
-            output += WuxSheet.PageDisplay("Origin", buildOriginPageNavigation(WuxDef.Get("Page_Origin")));
-            output += WuxSheet.PageDisplay("Training", buildTrainingPageNavigation(WuxDef.Get("Page_Training")));
-            output += WuxSheet.PageDisplay("Advancement", buildAdvancementPageNavigation(WuxDef.Get("Page_Advancement")));
-            output += WuxSheet.PageDisplay("Jobs", buildAdvancementPageNavigation(WuxDef.Get("Page_Jobs")));
-            output += WuxSheet.PageDisplay("Attributes", buildAdvancementPageNavigation(WuxDef.Get("Page_Attributes")));
-            output += WuxSheet.PageDisplay("Knowledge", buildAdvancementPageNavigation(WuxDef.Get("Page_Knowledge")));
-            output += WuxSheet.PageDisplay("Styles", buildStylesNavigation("Page_LearnTechniques"));
-            output += WuxSheet.PageDisplay("Gear", buildGearPageNavigation());
-            output += WuxSheet.PageDisplay("Actions", buildActionsPageNavigation());
-
-            // Overview/Details/Post are keyed off PageSet_Core_tab (not the global Page
-            // attribute), nested inside Page=="Character" - mirrors DisplayCoreCharacterSheet's
-            // own content-side nesting. Re-emitting this flag here is a deliberate, necessary
-            // exception - it's a single hidden input, not meaningful duplication. The second,
-            // dedicated-class copy alongside it drives THIS sub-tab row's own button
-            // highlighting the same way buildTabHighlightFlag does for Page - own class since
-            // "PageSet_Core_tab" is a different attribute than "Page".
-            let corePlayNav = `${WuxSheet.PageDisplayInput(WuxDef.GetAttribute("PageSet_Core", WuxDef._tab))}
-                <input type="hidden" class="wuxTabHighlight-CoreTabFlag" name="${WuxDef.GetAttribute("PageSet_Core", WuxDef._tab)}" />
-                ${WuxSheet.PageDisplay("Overview", buildOverviewPageNavigation("Overview"))}
-                ${WuxSheet.PageDisplay("Details", buildOverviewPageNavigation("Details"))}
-                ${WuxSheet.PageDisplay("Post", buildOverviewPageNavigation("Post"))}`;
-            output += WuxSheet.PageDisplay("Character", corePlayNav);
-
+        buildSubheader = function () {
+            const subheader = (title) => `<div class="wuxHeader2">${title}</div>`;
+            let output = "";
+            for (let page of ["Origin", "Jobs", "Attributes", "Knowledge", "Advancement", "Training", "Gear"]) {
+                output += WuxSheet.PageDisplay(page, subheader(WuxDef.Get(`Page_${page}`).title));
+            }
+            // StylesData/ActionsData, not Styles/Actions: Page "Styles" also reveals
+            // .wuxPage-Actions (see WCSS-Specialized.css).
+            output += WuxSheet.PageDisplay("StylesData", subheader(WuxDef.Get("Page_LearnTechniques").title));
+            output += WuxSheet.PageDisplay("ActionsData", subheader(WuxDef.Get("Page_Actions").title));
+            let coreTabTitles = ["Overview", "Details", "Post"]
+                .map(tab => WuxSheet.CoreTabDisplay(tab, subheader(WuxDef.GetTitle(`Page_${tab}`)))).join("\n");
+            output += WuxSheet.PageDisplay("Character", coreTabTitles);
             return output;
+        },
+
+        buildTitle = function () {
+            const header = (contents) => `<div class="wuxHeader">${contents}</div>`;
+            let output = "";
+            for (let pageSet of Object.keys(titles)) {
+                output += WuxSheet.PageSetDisplay(pageSet, header(titles[pageSet]));
+            }
+            output += WuxSheet.PageSetDisplay("Core",
+                header(`<input type="text" name="${WuxDef.GetAttribute("DisplayName")}" placeholder="Display Name" />`));
+            return output;
+        },
+
+        buildAll = function () {
+            return buildSection(`${buildNavRow()}
+            ${buildSideTab()}
+            ${buildSubheader()}
+            ${buildTitle()}`);
         };
+
     return {
-        BuildOverviewPageNavigation: buildOverviewPageNavigation,
-        BuildGearPageNavigation: buildGearPageNavigation,
-        BuildActionsPageNavigation: buildActionsPageNavigation,
-        BuildOriginPageNavigation: buildOriginPageNavigation,
-        BuildNpcPageNavigation: buildNpcPageNavigation,
-        BuildNotesPageNavigation: buildNotesPageNavigation,
-        BuildTechniquesNavigation: buildTechniquesNavigation,
-        BuildStylesNavigation: buildStylesNavigation,
-        BuildTrainingPageNavigation: buildTrainingPageNavigation,
-        BuildAdvancementPageNavigation: buildAdvancementPageNavigation,
         BuildTabButton: buildTabButton,
         BuildAll: buildAll
     };
-
 }());
 
 var WuxSheet = WuxSheet || (function () {
     'use strict';
 
-    const pageDisplayInput = function (fieldName, value) {
-        if (value == undefined) {
-            value = "";
-        } else {
-            value = ` value="${value}"`;
-        }
-        return `<input type="hidden" class="wuxPageDisplay-Flag" name="${fieldName}"${value} />`
+    // Page visibility. Three sheet-wide attributes each get their own namespace, so their
+    // values can overlap ("Training"/"Advancement" are both a Page and a PageSet) without
+    // one revealing the other's blocks:
+    //   Page             -> wuxPage-Flag    / .wuxPage-<value>     (PageDisplay)
+    //   PageSet          -> wuxPageSet-Flag / .wuxPageSet-<value>  (PageSetDisplay)
+    //   PageSet_Core_tab -> wuxCoreTab-Flag / .wuxCoreTab-<value>  (CoreTabDisplay)
+    // plus wuxSidebar-Flag (Page_Sidebar, "on" = expanded), which the sidebar, the main
+    // content width and the narrow-window backdrop all key off (WCSS-Base.css).
+    // Each flag is emitted exactly once, by DisplayFlags() at the top of .wuxCharacterSheet,
+    // right before .wuxSheetBody. The CSS (WCSS-Specialized.css) matches
+    // "flag ~ .wuxSheetBody .wuxPage-X", so a block works at any depth inside the sheet
+    // body and needs no local copy of the flag beside it.
+    const flagInput = function (className, fieldName, value) {
+        let valueAttr = value == undefined ? "" : ` value="${value}"`;
+        return `<input type="hidden" class="${className}" name="${fieldName}"${valueAttr} />`;
     },
-        mainPageDisplayInput = function () {
-            return pageDisplayInput(WuxDef.GetAttribute("Page"), "Origin");
+        displayBlock = function (prefix, value, contents) {
+            return `<div class="${prefix}-${value.replace(/[ .]/g, '')}">\n${contents}\n</div>`;
         },
-        pageSetPageDisplayInput = function () {
-            return pageDisplayInput(WuxDef.GetAttribute("PageSet"), "Builder");
+        displayFlags = function () {
+            return `${flagInput("wuxPage-Flag", WuxDef.GetAttribute("Page"), "Origin")}
+            ${flagInput("wuxPageSet-Flag", WuxDef.GetAttribute("PageSet"), "Builder")}
+            ${flagInput("wuxCoreTab-Flag", WuxDef.GetAttribute("PageSet_Core", WuxDef._tab))}
+            ${flagInput("wuxSidebar-Flag", WuxDef.GetAttribute("Page_Sidebar"))}`;
+        },
+        pageDisplay = function (value, contents) {
+            return displayBlock("wuxPage", value, contents);
+        },
+        pageSetDisplay = function (value, contents) {
+            return displayBlock("wuxPageSet", value, contents);
+        },
+        coreTabDisplay = function (value, contents) {
+            return displayBlock("wuxCoreTab", value, contents);
+        },
+
+        // Local (sibling-scoped) switches for small self-contained areas driven by their own
+        // attribute - the notebook page type and the filter popup's display type. The flag
+        // must sit directly before the LocalDisplay blocks it controls, as siblings.
+        localDisplayInput = function (fieldName, value) {
+            return flagInput("wuxPageDisplay-Flag", fieldName, value);
+        },
+        localDisplay = function (value, contents) {
+            return displayBlock("wuxPageDisplay", value, contents);
         },
         notePageDisplayInput = function () {
-            return pageDisplayInput(WuxDef.GetAttribute("Note_PageDisplay"), "0");
-        },
-        pageDisplay = function (fieldName, contents) {
-            return `<div class="wuxPageDisplay-${fieldName.replace(/[ .]/g, '')}">\n${contents}\n</div>`;
+            return localDisplayInput(WuxDef.GetAttribute("Note_PageDisplay"), "0");
         }
     ;
     return {
-        PageDisplayInput: pageDisplayInput,
-        MainPageDisplayInput: mainPageDisplayInput,
-        PageSetPageDisplayInput: pageSetPageDisplayInput,
-        NotePageDisplayInput: notePageDisplayInput,
-        PageDisplay: pageDisplay
+        DisplayFlags: displayFlags,
+        PageDisplay: pageDisplay,
+        PageSetDisplay: pageSetDisplay,
+        CoreTabDisplay: coreTabDisplay,
+        LocalDisplayInput: localDisplayInput,
+        LocalDisplay: localDisplay,
+        NotePageDisplayInput: notePageDisplayInput
     };
 }());
 

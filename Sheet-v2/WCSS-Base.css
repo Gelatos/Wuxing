@@ -343,7 +343,7 @@ button[type=roll].wuxButton.wuxSizePercent {
     margin-right: 75px;
 }
 
-input[type=hidden].wuxSideBarExtend-flag[value="on"] + .wuxMainContent {
+input[type=hidden].wuxSidebar-Flag[value="on"] ~ .wuxSheetBody .wuxMainContent {
     width: calc(100% - 250px);
 }
 
@@ -354,8 +354,8 @@ input[type=hidden].wuxSideBarExtend-flag[value="on"] + .wuxMainContent {
 /* .wuxSegment normally sizes to fit its content, but with .wuxTab hidden while collapsed
    (display:none - see below) it would shrink to just the header's height, leaving most of the
    visible 15px sliver with no element to actually catch clicks. Force it to always fill
-   .wuxFloatSidebar's own fixed height so .wuxSidebarPullOutHandle's height:100% covers the
-   whole sliver, not just the header's sliver of it. Scoped to the sidebar's own .wuxSegment
+   .wuxFloatSidebar's own fixed height so the collapsed .wuxFloatSidebarToggle's height:100%
+   covers the whole sliver. Scoped to the sidebar's own .wuxSegment
    since that class is used generically all over the sheet. */
 .wuxFloatSidebar .wuxSegment {
     height: 100%;
@@ -423,8 +423,8 @@ input[type=hidden].wuxFilterSegment-flag[value="1"] + .wuxSegment {
 }
 
 .wuxFloatSidebar {
-    /* Collapsed = a thin 10px sliver rather than fully gone - its own header
-       (.wuxFloatSidebarHeader below) stays visible as a pull-out handle, on top of the nav
+    /* Collapsed = a thin 10px sliver rather than fully gone - its own toggle
+       (.wuxFloatSidebarToggle below) stays visible as a pull-out handle, on top of the nav
        header's own hamburger toggle. The rest of the sidebar's contents are hidden while
        collapsed (see .wuxTab rule below) rather than left to render cut-off at 10px wide. */
     display: block;
@@ -468,20 +468,51 @@ input[type=hidden].wuxFilterSegment-flag[value="1"] + .wuxSegment {
     border-radius: 0px 0px 5px 0px; */
 }
 
-/* Always-visible header/pull-out handle (WuxSheetSidebar.tabHeader) - a <label> wrapping a
-   plain checkbox, so the whole bar is a natural two-way toggle: click to expand while
-   collapsed, click again to close while expanded. Small font/height so the ">>" chevron still
-   fits within the 15px collapsed width. */
-.wuxFloatSidebarHeader {
-    position: relative;
+/* The sidebar's open/close control (WuxSheetSidebar.sidebarToggle) - a <label> wrapping a
+   plain checkbox plus the ">>" header bar. Collapsed, it covers the entire panel so the whole
+   sliver is clickable; expanded (rule further down), it shrinks back into the flow as just the
+   20px header bar, so it can't sit on top of the real sidebar content and swallow its clicks. */
+.wuxFloatSidebarToggle {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    cursor: pointer;
+}
+
+.wuxFloatSidebarToggle input[type=checkbox] {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
     z-index: 2;
+}
+
+.wuxFloatSidebarToggle:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+input[type=hidden].wuxSidebar-Flag[value="on"] ~ .wuxSheetBody .wuxFloatSidebar .wuxFloatSidebarToggle {
+    position: relative;
+    height: auto;
+    margin-bottom: 10px;
+}
+
+/* The ">>" header bar itself. Small font/height so the chevron still fits within the collapsed
+   width. */
+.wuxFloatSidebarHeader {
     display: block;
     width: 100%;
     height: 20px;
-    margin-bottom: 10px;
     padding: 0;
 
-    cursor: pointer;
     color: #f4f6f8;
     font-family: "Candal";
     font-size: 12px;
@@ -495,55 +526,8 @@ input[type=hidden].wuxFilterSegment-flag[value="1"] + .wuxSegment {
     border-radius: 0px 10px 0px 0px;
 }
 
-.wuxFloatSidebarHeader input[type=checkbox] {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    opacity: 0;
-    cursor: pointer;
-}
-
-.wuxFloatSidebarHeader:hover {
+.wuxFloatSidebarToggle:hover .wuxFloatSidebarHeader {
     background: rgba(255, 255, 255, 0.1);
-}
-
-/* Covers the entire panel so the whole 15px sliver is clickable to expand, not just the
-   header above - z-index below the header so the header keeps its own hover feedback where
-   the two overlap. */
-.wuxSidebarPullOutHandle {
-    display: block;
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 1;
-    cursor: pointer;
-}
-
-.wuxSidebarPullOutHandle input[type=checkbox] {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    opacity: 0;
-    cursor: pointer;
-}
-
-.wuxSidebarPullOutHandle:hover {
-    background: rgba(255, 255, 255, 0.1);
-}
-
-/* Hide the full-panel handle once expanded - otherwise it would sit on top of the real
-   sidebar content and swallow clicks meant for Roll Skill/Chat/etc. The header keeps working
-   in both directions since it isn't covered by this rule. */
-input[type=hidden].wuxSideBarExtend-flag[value="on"] ~ .wuxFloatSidebar .wuxSidebarPullOutHandle {
-    display: none;
 }
 
 /* Real sidebar content (Roll Skill/Chat/etc, everything wrapped in WuxSheetMain.Tab) hidden
@@ -554,11 +538,9 @@ input[type=hidden].wuxSideBarExtend-flag[value="on"] ~ .wuxFloatSidebar .wuxSide
     display: none;
 }
 
-/* ~ (general sibling), not + (adjacent) - .wuxSidebarOverlayBackdrop now sits between the
-   flag input and .wuxFloatSidebar in the markup (WuxSheetSidebar.build), and + requires the
-   target to be the *immediate* next sibling, so it would silently stop matching the moment
-   anything gets inserted in between. ~ matches regardless of what else is between them. */
-input[type=hidden].wuxSideBarExtend-flag[value="on"] ~ .wuxFloatSidebar {
+/* Expanded state. Keyed off the sheet-wide wuxSidebar-Flag (WuxSheet.DisplayFlags), which
+   sits before .wuxSheetBody, so every sidebar rule reaches in through "~ .wuxSheetBody". */
+input[type=hidden].wuxSidebar-Flag[value="on"] ~ .wuxSheetBody .wuxFloatSidebar {
     display: block;
     width: 240px;
 }
@@ -568,7 +550,7 @@ input[type=hidden].wuxSideBarExtend-flag[value="on"] ~ .wuxFloatSidebar {
    any element, so it has only ever rendered as plain display:block in practice. Using flex
    here instead would activate real flex layout for the first time and throw off .wuxPointsRow
    pill widths (a single points pill would shrink instead of sitting at its normal ~110px). */
-input[type=hidden].wuxSideBarExtend-flag[value="on"] ~ .wuxFloatSidebar .wuxTab {
+input[type=hidden].wuxSidebar-Flag[value="on"] ~ .wuxSheetBody .wuxFloatSidebar .wuxTab {
     display: block;
 }
 
@@ -590,12 +572,12 @@ input[type=hidden].wuxSideBarExtend-flag[value="on"] ~ .wuxFloatSidebar .wuxTab 
        .wuxCharacterSheet, its nearest positioned ancestor) keeps it in the same coordinate
        space as the header above it instead, so it can't drift out of alignment. Padding-right
        + border-box softens the sidebar's cut-off right edge without changing its 240px width. */
-    input[type=hidden].wuxSideBarExtend-flag[value="on"] ~ .wuxFloatSidebar {
+    input[type=hidden].wuxSidebar-Flag[value="on"] ~ .wuxSheetBody .wuxFloatSidebar {
         position: absolute;
         box-sizing: border-box;
         padding-right: 15px;
     }
-    input[type=hidden].wuxSideBarExtend-flag[value="on"] + .wuxMainContent {
+    input[type=hidden].wuxSidebar-Flag[value="on"] ~ .wuxSheetBody .wuxMainContent {
         width: 100%;
     }
 
@@ -605,7 +587,7 @@ input[type=hidden].wuxSideBarExtend-flag[value="on"] ~ .wuxFloatSidebar .wuxTab 
        needs to visually cover everything rather than align with a specific nearby element).
        Sits below the sidebar's own z-index (9998) so clicks on the sidebar itself still reach
        it; only clicks outside the sidebar hit this and close it. */
-    input[type=hidden].wuxSideBarExtend-flag[value="on"] ~ .wuxSidebarOverlayBackdrop {
+    input[type=hidden].wuxSidebar-Flag[value="on"] ~ .wuxSheetBody .wuxSidebarOverlayBackdrop {
         display: block;
         position: fixed;
         top: 20px;
@@ -627,22 +609,10 @@ input[type=hidden].wuxSideBarExtend-flag[value="on"] ~ .wuxFloatSidebar .wuxTab 
     }
 }
 
-/* General-purpose pair for anything in the sidebar that needs different content/markup
-   depending on whether the sidebar is expanded or collapsed (e.g. a section title too wide
-   to fit collapsed, or a whole content block that's unusable at the collapsed width and
-   should show a placeholder message instead). Default state (no flag present, or
-   value != "on") is collapsed. */
-.wuxSidebarExpandedOnly {
-    display: none;
-}
-.wuxSidebarCollapsedOnly {
+/* Shrink-to-fit wrapper for the sidebar chat controls (WuxSheetSidebar.buildChatSection) - keeps
+   the emote buttons at their natural width instead of stretching across the sidebar. */
+.wuxSidebarChat {
     display: inline-block;
-}
-input[type=hidden].wuxSideBarExtend-flag[value="on"] ~ .wuxSidebarExpandedOnly {
-    display: inline-block;
-}
-input[type=hidden].wuxSideBarExtend-flag[value="on"] ~ .wuxSidebarCollapsedOnly {
-    display: none;
 }
 
 .wuxFloatSidebar::-webkit-scrollbar {
@@ -727,6 +697,23 @@ input[type=hidden].wuxSideBarExtend-flag[value="on"] ~ .wuxSidebarCollapsedOnly 
     min-width: 0;
 }
 
+/* One tab set per PageSet inside the single .wuxNavRow (WuxSheetNavigation.buildNavRow).
+   Shown as a flex box, not the generic display:block of PageSetDisplay, so its button row
+   and dropdown keep the same flex layout they had as direct children of .wuxNavRow. */
+.wuxNavTabs {
+    display: none;
+    flex: 1 1 auto;
+    min-width: 0;
+    align-items: stretch;
+}
+
+input[type=hidden].wuxPageSet-Flag[value="Builder"] ~ .wuxSheetBody .wuxNavTabs-Builder,
+input[type=hidden].wuxPageSet-Flag[value="Training"] ~ .wuxSheetBody .wuxNavTabs-Training,
+input[type=hidden].wuxPageSet-Flag[value="Advancement"] ~ .wuxSheetBody .wuxNavTabs-Advancement,
+input[type=hidden].wuxPageSet-Flag[value="Core"] ~ .wuxSheetBody .wuxNavTabs-Core {
+    display: flex;
+}
+
 .wuxTabButtonRow {
     display: flex;
     flex-flow: nowrap row-reverse;
@@ -805,46 +792,39 @@ input[type=hidden].wuxSideBarExtend-flag[value="on"] ~ .wuxSidebarCollapsedOnly 
     flex: 2;
 }
 
-input[type=hidden].wuxTabHighlight-Flag[value="Origin"] ~ .wuxPageDisplay-Origin .wuxTabButtonValue-Origin,
-input[type=hidden].wuxTabHighlight-Flag[value="Training"] ~ .wuxPageDisplay-Training .wuxTabButtonValue-Training,
-input[type=hidden].wuxTabHighlight-Flag[value="Advancement"] ~ .wuxPageDisplay-Advancement .wuxTabButtonValue-Advancement,
-input[type=hidden].wuxTabHighlight-Flag[value="Jobs"] ~ .wuxPageDisplay-Jobs .wuxTabButtonValue-Jobs,
-input[type=hidden].wuxTabHighlight-Flag[value="Attributes"] ~ .wuxPageDisplay-Attributes .wuxTabButtonValue-Attributes,
-input[type=hidden].wuxTabHighlight-Flag[value="Knowledge"] ~ .wuxPageDisplay-Knowledge .wuxTabButtonValue-Knowledge,
-input[type=hidden].wuxTabHighlight-Flag[value="Styles"] ~ .wuxPageDisplay-Styles .wuxTabButtonValue-Styles,
-/* Standing on the top-level Styles tab actually renders DisplayActionSheet's content
-   (revealed cross-page by a separate rule, WCSS-Specialized.css, ~ .wuxPageDisplay-Actions
-   when this same flag is "Styles") rather than DisplayStylesSheet's own - so its nav copy,
-   nested inside .wuxPageDisplay-Actions instead of .wuxPageDisplay-Styles, needs its own
-   selector here too or its tab button never matches the line above. */
-input[type=hidden].wuxTabHighlight-Flag[value="Styles"] ~ .wuxPageDisplay-Actions .wuxTabButtonValue-Styles,
-input[type=hidden].wuxTabHighlight-Flag[value="Gear"] ~ .wuxPageDisplay-Gear .wuxTabButtonValue-Gear,
-input[type=hidden].wuxTabHighlight-Flag[value="Actions"] ~ .wuxPageDisplay-Actions .wuxTabButtonValue-Actions,
-input[type=hidden].wuxTabHighlight-Flag[value="Character"] ~ .wuxPageDisplay-Character .wuxTabButtonValue-Character,
-input[type=hidden].wuxTabHighlight-Flag[value="NPC"] ~ .wuxPageDisplay-NPC .wuxTabButtonValue-NPC,
-input[type=hidden].wuxTabHighlight-Flag[value="Notes"] ~ .wuxPageDisplay-Notes .wuxTabButtonValue-Notes,
-input[type=hidden].wuxTabHighlight-CoreTabFlag[value="Overview"] ~ .wuxPageDisplay-Overview .wuxTabButtonValue-Overview,
-input[type=hidden].wuxTabHighlight-CoreTabFlag[value="Details"] ~ .wuxPageDisplay-Details .wuxTabButtonValue-Details,
-input[type=hidden].wuxTabHighlight-CoreTabFlag[value="Post"] ~ .wuxPageDisplay-Post .wuxTabButtonValue-Post {
+/* Active tab: keyed off the sheet-wide wuxPage-Flag / wuxCoreTab-Flag (WuxSheet.DisplayFlags),
+   not each radio's own :checked state - see WuxSheetNavigation.buildTabButton. Only the
+   current page's nav is visible, so matching the value anywhere in the nav header is enough
+   (this also covers the Styles button in the Actions nav shown on the Styles page). */
+input[type=hidden].wuxPage-Flag[value="Origin"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Origin,
+input[type=hidden].wuxPage-Flag[value="Training"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Training,
+input[type=hidden].wuxPage-Flag[value="Advancement"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Advancement,
+input[type=hidden].wuxPage-Flag[value="Jobs"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Jobs,
+input[type=hidden].wuxPage-Flag[value="Attributes"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Attributes,
+input[type=hidden].wuxPage-Flag[value="Knowledge"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Knowledge,
+input[type=hidden].wuxPage-Flag[value="Styles"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Styles,
+input[type=hidden].wuxPage-Flag[value="Gear"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Gear,
+input[type=hidden].wuxPage-Flag[value="Actions"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Actions,
+input[type=hidden].wuxPage-Flag[value="Character"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Character,
+input[type=hidden].wuxCoreTab-Flag[value="Overview"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Overview,
+input[type=hidden].wuxCoreTab-Flag[value="Details"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Details,
+input[type=hidden].wuxCoreTab-Flag[value="Post"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Post {
     flex: 3;
 }
 
-input[type=hidden].wuxTabHighlight-Flag[value="Origin"] ~ .wuxPageDisplay-Origin .wuxTabButtonValue-Origin span,
-input[type=hidden].wuxTabHighlight-Flag[value="Training"] ~ .wuxPageDisplay-Training .wuxTabButtonValue-Training span,
-input[type=hidden].wuxTabHighlight-Flag[value="Advancement"] ~ .wuxPageDisplay-Advancement .wuxTabButtonValue-Advancement span,
-input[type=hidden].wuxTabHighlight-Flag[value="Jobs"] ~ .wuxPageDisplay-Jobs .wuxTabButtonValue-Jobs span,
-input[type=hidden].wuxTabHighlight-Flag[value="Attributes"] ~ .wuxPageDisplay-Attributes .wuxTabButtonValue-Attributes span,
-input[type=hidden].wuxTabHighlight-Flag[value="Knowledge"] ~ .wuxPageDisplay-Knowledge .wuxTabButtonValue-Knowledge span,
-input[type=hidden].wuxTabHighlight-Flag[value="Styles"] ~ .wuxPageDisplay-Styles .wuxTabButtonValue-Styles span,
-input[type=hidden].wuxTabHighlight-Flag[value="Styles"] ~ .wuxPageDisplay-Actions .wuxTabButtonValue-Styles span,
-input[type=hidden].wuxTabHighlight-Flag[value="Gear"] ~ .wuxPageDisplay-Gear .wuxTabButtonValue-Gear span,
-input[type=hidden].wuxTabHighlight-Flag[value="Actions"] ~ .wuxPageDisplay-Actions .wuxTabButtonValue-Actions span,
-input[type=hidden].wuxTabHighlight-Flag[value="Character"] ~ .wuxPageDisplay-Character .wuxTabButtonValue-Character span,
-input[type=hidden].wuxTabHighlight-Flag[value="NPC"] ~ .wuxPageDisplay-NPC .wuxTabButtonValue-NPC span,
-input[type=hidden].wuxTabHighlight-Flag[value="Notes"] ~ .wuxPageDisplay-Notes .wuxTabButtonValue-Notes span,
-input[type=hidden].wuxTabHighlight-CoreTabFlag[value="Overview"] ~ .wuxPageDisplay-Overview .wuxTabButtonValue-Overview span,
-input[type=hidden].wuxTabHighlight-CoreTabFlag[value="Details"] ~ .wuxPageDisplay-Details .wuxTabButtonValue-Details span,
-input[type=hidden].wuxTabHighlight-CoreTabFlag[value="Post"] ~ .wuxPageDisplay-Post .wuxTabButtonValue-Post span {
+input[type=hidden].wuxPage-Flag[value="Origin"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Origin span,
+input[type=hidden].wuxPage-Flag[value="Training"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Training span,
+input[type=hidden].wuxPage-Flag[value="Advancement"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Advancement span,
+input[type=hidden].wuxPage-Flag[value="Jobs"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Jobs span,
+input[type=hidden].wuxPage-Flag[value="Attributes"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Attributes span,
+input[type=hidden].wuxPage-Flag[value="Knowledge"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Knowledge span,
+input[type=hidden].wuxPage-Flag[value="Styles"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Styles span,
+input[type=hidden].wuxPage-Flag[value="Gear"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Gear span,
+input[type=hidden].wuxPage-Flag[value="Actions"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Actions span,
+input[type=hidden].wuxPage-Flag[value="Character"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Character span,
+input[type=hidden].wuxCoreTab-Flag[value="Overview"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Overview span,
+input[type=hidden].wuxCoreTab-Flag[value="Details"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Details span,
+input[type=hidden].wuxCoreTab-Flag[value="Post"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Post span {
     color: #FFFFFF;
     font-size: 14px;
     background: #512800;
@@ -864,9 +844,9 @@ select.wuxNavDropdown {
 
 @media (max-width: 600px) {
     /* Hides the whole row, not just its buttons - scoped to .wuxNavRow specifically (the
-       page-nav row paired with a dropdown fallback - WuxSheetNavigation.buildTabs/
-       buildCharacterCreationTabs, via buildNavRow). .wuxTabButtonRow/.wuxTabButton are also
-       reused by unrelated rows like the Finish button (buildExitStickyButtons) and the
+       page-nav row paired with a dropdown fallback - WuxSheetNavigation.buildNavRow).
+       .wuxTabButtonRow/.wuxTabButton are also
+       reused by unrelated rows like the Finish button (buildSideTab) and the
        Overview/Details/Post sub-tabs, which have no dropdown fallback and must stay visible
        regardless of width. Hiding the row outright (rather than just its children) also keeps
        it out of .wuxNavRow's flex layout entirely, so it can't compete with the dropdown

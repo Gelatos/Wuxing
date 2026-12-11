@@ -21,7 +21,7 @@ var BuildCharacterSheet = BuildCharacterSheet || (function () {
         buildCharacterSheetTechHtml = function (sheetsDb) {
             let output = "";
             // output += DisplayTechniquesSheet.Print(sheetsDb);
-            return `<div class="wuxCharacterSheet">\n${WuxSheet.MainPageDisplayInput()}\n${output}\n`;
+            return `<div class="wuxCharacterSheet">\n${WuxSheet.DisplayFlags()}\n<div class="wuxSheetBody">\n${output}\n`;
         },
 
         buildCharacterSheetBaseHtml = function (sheetsDb) {
@@ -37,9 +37,13 @@ var BuildCharacterSheet = BuildCharacterSheet || (function () {
             output += DisplayActionSheet.Print(sheetsDb);
             output += DisplayPopups.Print();
             output += DisplayLoadingScreen.Print();
+            // DisplayFlags must stay immediately before .wuxSheetBody: every page-visibility
+            // rule is "flag ~ .wuxSheetBody .wuxPage-X" (see WuxSheet.DisplayFlags).
             return `<div class="wuxCharacterSheet">
-                ${WuxSheet.MainPageDisplayInput()}
+                ${WuxSheet.DisplayFlags()}
+                <div class="wuxSheetBody">
                 ${output}
+                </div>
             </div>`;
         },
 
@@ -284,11 +288,10 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                         buildAdvancementTab = function () {
                             let fullContents = buildFullAdvancementContents();
                             let builderContents = buildBuilderAdvancementContents();
-                            let contents = `${WuxSheet.PageSetPageDisplayInput()}
-                                ${WuxSheet.PageDisplay("Training", fullContents)}
-                                ${WuxSheet.PageDisplay("Advancement", fullContents)}
-                                ${WuxSheet.PageDisplay("Core", fullContents)}
-                                ${WuxSheet.PageDisplay("Builder", builderContents)}`;
+                            let contents = `${WuxSheet.PageSetDisplay("Training", fullContents)}
+                                ${WuxSheet.PageSetDisplay("Advancement", fullContents)}
+                                ${WuxSheet.PageSetDisplay("Core", fullContents)}
+                                ${WuxSheet.PageSetDisplay("Builder", builderContents)}`;
                             contents = WuxSheetMain.TabBlock(contents);
 
                             let definition = WuxDef.Get("Page_Advancement");
@@ -1397,153 +1400,6 @@ var DisplayStylesSheet = DisplayStylesSheet || (function () {
                             ${description}
                         </div>
                     </span>`;
-                },
-
-                buildTechniqueStyleGroupTab = function (contents, groupName, title) {
-                    let styleDefinition = WuxDef.Get("StyleType");
-
-                    return `${WuxSheetMain.CustomInput("hidden", styleDefinition.getAttribute(groupName, WuxDef._filter), "wuxFilterSegment-flag", ` value="0"`)}
-					${WuxSheetMain.CollapsibleTab(styleDefinition.getAttribute(groupName, WuxDef._expand), title, WuxSheetMain.TabBlock(contents))}`;
-                }
-
-            return {
-                Print: print
-            };
-        }())
-    ;
-    return {
-        Print: print,
-        PrintTest: printTest
-    };
-}());
-
-var DisplayAdvancedSheet = DisplayAdvancedSheet || (function () {
-    'use strict';
-
-    var
-        print = function (sheetsDb) {
-            let output = WuxSheetNavigation.BuildStylesNavigation("Page_AdvancedStyles") +
-                SideBarData.Print() +
-                MainContentData.Print(sheetsDb.styles);
-            return WuxSheet.PageDisplay("Adv. Styles", output);
-        },
-
-        printTest = function (stylesDatabase) {
-            let filters = [new DatabaseFilterData("group", "Advanced")];
-            let filteredData = stylesDatabase.filter(filters);
-
-            let output = "";
-            for (let i = 0; i < filteredData.length; i++) {
-                output += `${filteredData[i].name}, `;
-            }
-            return output;
-        },
-
-        SideBarData = SideBarData || (function () {
-            'use strict';
-
-            var
-                print = function () {
-                    return WuxSheetSidebar.Build("", `<div class="wuxPointsRow">${buildTechPointsSection(WuxDef.GetAttribute("Technique"))}</div>`);
-                },
-
-                buildTechPointsSection = function (fieldName, header) {
-                    return WuxSheetSidebar.BuildPointsSection(fieldName, header);
-                }
-
-            return {
-                Print: print
-            };
-
-        }()),
-
-        MainContentData = MainContentData || (function () {
-            'use strict';
-
-            var
-
-                print = function (stylesDatabase) {
-                    return WuxSheetMain.Build(build(stylesDatabase));
-                },
-
-                build = function (stylesDatabase) {
-                    return buildStyleGroups(stylesDatabase);
-                },
-
-                buildStyleGroups = function (stylesDatabase) {
-                    let contents = "";
-                    let filteredData = WuxDef.Filter([new DatabaseFilterData("group", "StyleGroup")]);
-                    for (let i = 0; i < filteredData.length; i++) {
-                        let subFilteredData = WuxDef.Filter([
-                            new DatabaseFilterData("subGroup", filteredData[i].getTitle()),
-                            new DatabaseFilterData("group", "StyleSubGroup")
-                        ]);
-
-                        let styleOutput = "";
-                        for (let j = 0; j < subFilteredData.length; j++) {
-
-                            let techFilterData = stylesDatabase.filter([
-                                new DatabaseFilterData("group", "Advanced"),
-                                new DatabaseFilterData("subGroup", subFilteredData[j].getTitle())
-                            ]);
-                            let techStyles = [];
-                            for (let k = 0; k < techFilterData.length; k++) {
-                                techStyles.push(buildStyleGroupFlexTableEntry(techFilterData[k]));
-                            }
-                            if (techStyles.length == 0) {
-                                continue;
-                            }
-                            styleOutput += WuxSheetMain.Header(subFilteredData[j].getTitle());
-                            styleOutput += WuxSheetMain.Table.FlexTable(techStyles);
-                        }
-                        if (styleOutput != "") {
-                            contents += buildTechniqueStyleGroupTab(styleOutput, filteredData[i].name, filteredData[i].getTitle());
-                        }
-                    }
-
-                    return contents;
-                },
-
-                buildStyleGroupFlexTableEntry = function (style) {
-                    let styleDef = style.createDefinition(WuxDef.Get("Style"));
-
-                    let contents = `${buildStyleHeader(styleDef, style)}
-							${WuxSheetMain.SectionBlockHeaderFooter()}
-							${buildTierSelect(styleDef, style)}
-                            ${buildStyleDescription(styleDef)}`;
-
-                    return `${WuxSheetMain.Table.FlexTableGroup(WuxSheetMain.SectionBlock(contents), "Half wuxMinWidth220")}`;
-                },
-
-                buildStyleHeader = function (styleDef, style) {
-                    return WuxSheetMain.Header2(`${WuxSheetMain.SubMenuButton(styleDef.getAttribute(WuxDef._expand), addSubmenuContents(styleDef, style))}
-                        ${style.name}`
-                    );
-                },
-
-                buildTierSelect = function (styleDef, style) {
-                    let tierValues = [];
-                    let def = new DefinitionData();
-                    def.title = "Unranked";
-                    def.variable = 0;
-                    tierValues.push(def);
-                    for (let i = 1; i <= style.maxTier; i++) {
-                        def = new DefinitionData();
-                        def.title = `Tier ${i}`;
-                        def.variable = i;
-                        tierValues.push(def);
-                    }
-
-                    return WuxSheetMain.Select(styleDef.getAttribute(), tierValues, false);
-                },
-
-                addSubmenuContents = function (styleDef, style) {
-                    return `${WuxSheetMain.SubMenuOptionButton(styleDef.getAttribute(WuxDef._info), `<span>${WuxDef.GetTitle("Forme_SeeTechniques")}</span>`, style.name)}
-                    `;
-                },
-
-                buildStyleDescription = function (styleDef) {
-                    return WuxSheetMain.Desc(styleDef.getDescription());
                 },
 
                 buildTechniqueStyleGroupTab = function (contents, groupName, title) {

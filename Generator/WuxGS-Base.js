@@ -6,7 +6,6 @@ var DisplayCoreCharacterSheet = DisplayCoreCharacterSheet || (function () {
     var
         print = function (sheetsDb) {
             let output = "";
-            output += WuxSheet.PageDisplayInput(WuxDef.GetAttribute("PageSet_Core", WuxDef._tab));
             output += printOverview(sheetsDb);
             output += printDetails(sheetsDb);
             output += printPost();
@@ -14,15 +13,15 @@ var DisplayCoreCharacterSheet = DisplayCoreCharacterSheet || (function () {
         },
 
         printOverview = function () {
-            return WuxSheet.PageDisplay("Overview", MainContentData.PrintOverview());
+            return WuxSheet.CoreTabDisplay("Overview", MainContentData.PrintOverview());
         },
 
         printDetails = function () {
-            return WuxSheet.PageDisplay("Details", MainContentData.PrintDetails());
+            return WuxSheet.CoreTabDisplay("Details", MainContentData.PrintDetails());
         },
 
         printPost = function () {
-            return WuxSheet.PageDisplay("Post", MainContentData.PrintPost());
+            return WuxSheet.CoreTabDisplay("Post", MainContentData.PrintPost());
         },
 
         MainContentData = MainContentData || (function () {
@@ -324,10 +323,10 @@ var DisplayCoreCharacterSheet = DisplayCoreCharacterSheet || (function () {
                             let contents = "";
 
                             contents += WuxSheet.NotePageDisplayInput();
-                            contents += WuxSheet.PageDisplay("0", addNotebookPageBasic());
-                            contents += WuxSheet.PageDisplay("Character", addNotebookPageCharacter());
-                            contents += WuxSheet.PageDisplay("Location", addNotebookPageLocation());
-                            contents += WuxSheet.PageDisplay("Chapter", addNotebookPageChapter());
+                            contents += WuxSheet.LocalDisplay("0", addNotebookPageBasic());
+                            contents += WuxSheet.LocalDisplay("Character", addNotebookPageCharacter());
+                            contents += WuxSheet.LocalDisplay("Location", addNotebookPageLocation());
+                            contents += WuxSheet.LocalDisplay("Chapter", addNotebookPageChapter());
                             return contents;
                         },
 
@@ -966,8 +965,7 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                     contents = WuxSheetMain.TabBlock(contents);
 
                     let sectionDef = WuxDef.Get("Title_TechniqueChange");
-                    return `${WuxSheet.MainPageDisplayInput()}
-                    ${WuxSheet.PageDisplay("ActionsData",
+                    return `${WuxSheet.PageDisplay("ActionsData",
                         WuxSheetMain.HiddenField(sectionDef.getAttribute(WuxDef._build),
                             WuxSheetMain.CollapsibleTab(
                                 sectionDef.getAttribute(WuxDef._tab, WuxDef._expand),
@@ -1313,7 +1311,7 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                     let button = WuxSheetMain.HiddenField(loadFormeField, WuxSheetMain.Button(loadFormeDef.getAttribute(),
                         `<span class='wuxStyleHeaderButtonIcon'>&#10227;</span>${loadFormeDef.getTitle(`<span name="${loadFormeField}"></span>`)}`,
                         "wuxStyleHeaderButton"));
-                    return `${WuxSheet.MainPageDisplayInput()}${WuxSheet.PageDisplay("Actions", button)}`;
+                    return WuxSheet.PageDisplay("Actions", button);
                 },
 
                 printFormTechniqueFullActionDisplay = function () {
@@ -1587,8 +1585,7 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                     contents = WuxSheetMain.TabBlock(contents);
 
                     let sectionDef = WuxDef.Get("Page_Styles");
-                    return `${WuxSheet.MainPageDisplayInput()}
-                    ${WuxSheet.PageDisplay("StylesData",
+                    return `${WuxSheet.PageDisplay("StylesData",
                         WuxSheetMain.CollapsibleTab(
                             sectionDef.getAttribute(WuxDef._tab, WuxDef._expand),
                             sectionDef.getTitle(), contents, sectionDef))}`;
@@ -1969,9 +1966,9 @@ var DisplayPopups = DisplayPopups || (function () {
                 print = function () {
                     let filterPopupDisplayTypeAttr = WuxDef.GetAttribute("Popup_FilterPopupDisplayType");
                     let contents = `${printClearFilterButton()}
-                    ${WuxSheet.PageDisplayInput(filterPopupDisplayTypeAttr)}
-                    ${WuxSheet.PageDisplay("FilterTechnique", buildTechniqueFilters())}
-                    ${WuxSheet.PageDisplay("FilterItem", buildItemFilters())}
+                    ${WuxSheet.LocalDisplayInput(filterPopupDisplayTypeAttr)}
+                    ${WuxSheet.LocalDisplay("FilterTechnique", buildTechniqueFilters())}
+                    ${WuxSheet.LocalDisplay("FilterItem", buildItemFilters())}
                     ${printApplyFilterButton()}`;
                     return `<div class="wuxFilterPopupContents">${contents}</div>`;
                 },
@@ -2169,9 +2166,9 @@ var DisplayPopups = DisplayPopups || (function () {
 
                     // The one true default for a brand-new character with this
                     // attribute never set - has to be the FIRST element anywhere in
-                    // the popup carrying this name, same role .wuxPageDisplay-Flag
-                    // plays as the very first element in .wuxCharacterSheet for
-                    // attr_pag. Every other copy of this flag (categoryButton's
+                    // the popup carrying this name, same role .wuxPage-Flag
+                    // (WuxSheet.DisplayFlags) plays at the top of .wuxCharacterSheet
+                    // for attr_pag. Every other copy of this flag (categoryButton's
                     // radios, the dropdown, each colocated content/sidebar flag)
                     // just needs to stay in sync with whatever the real value ends
                     // up being, not carry a default of its own.
@@ -2231,12 +2228,10 @@ var DisplayPopups = DisplayPopups || (function () {
                     </div>`;
                 },
 
-                // Each target gets its OWN flag instance immediately in front of it -
-                // not one shared flag reaching in via general-sibling + descendant
-                // combinators - matching .wuxPageDisplay-Flag's proven convention
-                // (WCSS-Specialized.css/WCS-Sheet.html: 53 separate colocated
-                // instances, never one flag reaching across a wrapper into deeply
-                // nested descendants). All copies share the same attribute name, so
+                // Each target gets its OWN flag instance immediately in front of it,
+                // as a sibling. (The sheet-wide Page/PageSet flags work the other
+                // way - one flag reaching into .wuxSheetBody via "~ .wuxSheetBody
+                // .wuxPage-X", see WuxSheet.DisplayFlags.) All copies share the same attribute name, so
                 // Roll20 keeps them in sync regardless of which one is physically
                 // closest to what changed it.
                 sidebarCategory = function (category) {

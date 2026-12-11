@@ -19,14 +19,12 @@ class CharacterBackgroundBuilder {
     }
 
     backgroundBasics() {
-        let isPlayerField = `${WuxSheet.MainPageDisplayInput()}
-            ${WuxSheet.PageDisplay("OriginData", WuxDefinition.BuildSelect(WuxDef.Get("Title_IsPlayer"), WuxDef.GetAttribute("Title_IsPlayer"),
-                WuxDef.Filter([new DatabaseFilterData("group", "IsPlayer")]), false, true))}`;
+        let isPlayerField = WuxSheet.PageDisplay("Origin", WuxDefinition.BuildSelect(WuxDef.Get("Title_IsPlayer"), WuxDef.GetAttribute("Title_IsPlayer"),
+                WuxDef.Filter([new DatabaseFilterData("group", "IsPlayer")]), false, true));
 
 
-        let sheetNameField = `${WuxSheet.MainPageDisplayInput()}
-                ${WuxSheet.PageDisplay("OriginData", WuxDefinition.BuildTextInput(WuxDef.Get("CharSheetName"), WuxDef.GetAttribute("CharSheetName"), undefined, true))}
-                ${WuxSheet.PageDisplay("CharacterData", WuxDefinition.BuildTextInput(WuxDef.Get("SheetName"), WuxDef.GetAttribute("SheetName"), undefined, true))}`;
+        let sheetNameField = `${WuxSheet.PageDisplay("Origin", WuxDefinition.BuildTextInput(WuxDef.Get("CharSheetName"), WuxDef.GetAttribute("CharSheetName"), undefined, true))}
+                ${WuxSheet.PageDisplay("Character", WuxDefinition.BuildTextInput(WuxDef.Get("SheetName"), WuxDef.GetAttribute("SheetName"), undefined, true))}`;
         let nameFields = WuxSheetMain.MultiRowGroup([
                 WuxSheetMain.Table.FlexTableGroup(sheetNameField),
                 WuxSheetMain.Table.FlexTableGroup(WuxDefinition.BuildTextInput(WuxDef.Get("FullName"), WuxDef.GetAttribute("FullName"), undefined, true), " wuxFlexTableItemGroup2")],
@@ -74,8 +72,7 @@ class CharacterBackgroundBuilder {
     printOriginStats() {
         let contents = WuxSheetMain.MultiRowGroup([this.buildAdvancementData(), WuxCharacterSheetBuilders.BuildInfluences()],
             WuxSheetMain.Table.FlexTable, 2);
-        return `${WuxSheet.MainPageDisplayInput()}
-                ${WuxSheet.PageDisplay("OriginData", contents)}`;
+        return WuxSheet.PageDisplay("Origin", contents);
     }
     
     buildAdvancementData() {
