@@ -4807,6 +4807,9 @@ class DieRoll {
         this.keeps = [];
         this.message = "";
         this.total = 0;
+        // Lines explaining the result (bonus damage sources, statuses used up, Mantle) - shown
+        // above the roll in its hover text rather than as chat lines of their own.
+        this.notes = [];
     }
 
     clone(dieRoll) {
@@ -4814,6 +4817,16 @@ class DieRoll {
         this.keeps = dieRoll.keeps;
         this.message = dieRoll.message;
         this.total = dieRoll.total;
+        this.notes = (dieRoll.notes || []).slice();
+    }
+
+    addNote(note) {
+        this.notes.push(note);
+    }
+
+    // Hover text: the notes, then the roll's working.
+    getTooltip() {
+        return this.notes.concat([`Roll: ${this.message}`]).join("\n");
     }
 
     rollDice(dieValue, dieType) {
@@ -4901,6 +4914,7 @@ class DieRoll {
         }
         this.message += dieRoll.message;
         this.total += dieRoll.total;
+        this.notes = this.notes.concat(dieRoll.notes || []);
     }
 }
 
@@ -5939,6 +5953,31 @@ class SandboxAttributeHandler extends AttributeHandler {
         this.characterId = characterId;
         this.attributes = {};
         this.maxCheck = false;
+        // getAttrByName results for reads that fall through current/update (e.g. CombatDetails
+        // parsed by refreshCombatDetails before this handler has run). Each attribute is fetched
+        // from Roll20 once instead of on every read. Cleared when run() starts, so everything read
+        // while the handler runs (callbacks included) is fresh.
+        this.fetched = {};
+    }
+
+    fetchAttrValue(fieldName, which) {
+        let key = `${fieldName}|${which}`;
+        if (!this.fetched.hasOwnProperty(key)) {
+            this.fetched[key] = getAttrByName(this.characterId, fieldName, which);
+        }
+        return this.fetched[key];
+    }
+
+    // A new handler for the same character that starts with this one's fetched values, so reads
+    // made before it runs don't go back to Roll20 for attributes this handler already read.
+    // TechniqueUseResolver uses it to build its write handlers from its read handlers.
+    createFollowUp() {
+        let followUp = new SandboxAttributeHandler(this.characterId);
+        Object.assign(followUp.fetched, this.fetched);
+        for (let property in this.current) {
+            followUp.fetched[`${property}|current`] = this.current[property];
+        }
+        return followUp;
     }
 
     setMaxCheck(isMax) {
@@ -5964,7 +6003,7 @@ class SandboxAttributeHandler extends AttributeHandler {
                 return this.attributes[fieldName].get(this.maxCheck ? "max" : "current");
             }
             else {
-                return getAttrByName(this.characterId, fieldName, this.maxCheck ? "max" : "current");
+                return this.fetchAttrValue(fieldName, this.maxCheck ? "max" : "current");
             }
         }
         return output;
@@ -5983,7 +6022,7 @@ class SandboxAttributeHandler extends AttributeHandler {
             }
             else {
                 Debug.Log("Trying to parse int " + fieldName + " for char id " + this.characterId);
-                return parseInt(getAttrByName(this.characterId, fieldName, this.maxCheck ? "max" : "current"));
+                return parseInt(this.fetchAttrValue(fieldName, this.maxCheck ? "max" : "current"));
             }
         }
         return output;
@@ -6001,7 +6040,7 @@ class SandboxAttributeHandler extends AttributeHandler {
                 return parseFloat(this.attributes[fieldName].get(this.maxCheck ? "max" : "current"));
             }
             else {
-                return parseFloat(getAttrByName(this.characterId, fieldName, this.maxCheck ? "max" : "current"));
+                return parseFloat(this.fetchAttrValue(fieldName, this.maxCheck ? "max" : "current"));
             }
         }
         return output;
@@ -6025,7 +6064,7 @@ class SandboxAttributeHandler extends AttributeHandler {
             }
             else {
                 try {
-                    return JSON.parse(getAttrByName(this.characterId, fieldName, this.maxCheck ? "max" : "current"));
+                    return JSON.parse(this.fetchAttrValue(fieldName, this.maxCheck ? "max" : "current"));
                 }
                 catch {
                     return undefined;
@@ -6076,8 +6115,16 @@ class SandboxAttributeHandler extends AttributeHandler {
 
     run() {
         let attributeHandler = this;
+        attributeHandler.fetched = {};
+        // Each attribute once, however many times it was added (refreshCombatDetails and formula
+        // attributes add the same names repeatedly); skip blank names (undefined variables).
+        let loaded = {};
         attributeHandler.mods.forEach((property) => {
-            attributeHandler.current[property] = getAttrByName(this.characterId, property);
+            if (property == undefined || property === "" || loaded[property]) {
+                return;
+            }
+            loaded[property] = true;
+            attributeHandler.current[property] = attributeHandler.fetchAttrValue(property, "current");
         });
         attributeHandler.getCallbacks.forEach((callback) => {
             callback(attributeHandler);

@@ -31,7 +31,9 @@ var BuildCharacterSheet = BuildCharacterSheet || (function () {
             output += DisplayOriginSheet.Print();
             output += DisplayTrainingSheet.Print(sheetsDb);
             output += DisplayAdvancementSheet.Print(sheetsDb);
-            output += DisplayStylesSheet.Print(sheetsDb);
+            // No DisplayStylesSheet: its contents are disabled (MainContentData.build returns ""),
+            // and printing it left an empty, viewport-tall .wuxPage-Styles block above the real
+            // Styles content, which DisplayActionSheet renders (Page "Styles" reveals .wuxPage-Actions).
             output += DisplayCoreCharacterSheet.Print(sheetsDb);
             output += DisplayGearSheet.Print(sheetsDb);
             output += DisplayActionSheet.Print(sheetsDb);

@@ -1081,6 +1081,13 @@ class TokenTargetEffectsData {
         this.spentSurge = false;
         this.removeStatusMessage = "";
         this.willBreakButtonAdded = false;
+        this.damageNotes = [];
+    }
+
+    // A note about this token's damage that has no roll of its own ("No Burst condition") - it goes
+    // into the hover of this token's first damage line, or is posted plainly if there is none.
+    addDamageNote(note) {
+        this.damageNotes.push(note);
     }
 
     addMessage(message) {
@@ -1103,6 +1110,16 @@ class TokenTargetEffectsData {
     performDamageRolls(attrGetter, attrSetter, willBreakEffect) {
         let tokenTargetEffect = this;
         let hasShielded = false;
+
+        if (this.damageNotes.length > 0) {
+            if (this.damageRolls.length > 0) {
+                this.damageRolls[0].notes = this.damageNotes.concat(this.damageRolls[0].notes);
+            }
+            else {
+                this.damageNotes.forEach(note => tokenTargetEffect.effectMessages.push(note));
+            }
+            this.damageNotes = [];
+        }
         
         this.damageRolls.forEach(function (damageRoll) {
             switch (damageRoll.damageType) {
@@ -1129,18 +1146,26 @@ class TokenTargetEffectsData {
                     tokenTargetEffect.modifyDamageRollHalveDamage(damageRoll);
                     tokenTargetEffect.modifyDamageRollArmorAndResistanceCheck(damageRoll, attrSetter);
                     if (tokenTargetEffect.modifyDamageRollShieldedCheck(damageRoll, attrSetter, "Stat_Shielded", "Shielded")) {
+                        if (!hasShielded) {
+                            damageRoll.addNote(`Removed Shielded status.`);
+                        }
                         hasShielded = true;
                     }
                     
-                    tokenTargetEffect.modifyDamageRollMantleCheck(damageRoll, attrSetter);
+                    let mantleAbsorbed = tokenTargetEffect.modifyDamageRollMantleCheck(damageRoll, attrSetter);
                     if (damageRoll.total > 0) {
                         tokenTargetEffect.takeHpDamage(attrSetter, damageRoll);
+                    }
+                    else if (mantleAbsorbed) {
+                        // Nothing got through, so there's no HP line to carry the hover.
+                        tokenTargetEffect.effectMessages.push(`${tokenTargetEffect.tokenTargetData.displayName}'s mantle absorbs ` +
+                            `${Format.ShowTooltip(`${mantleAbsorbed} ${damageRoll.damageType} damage`, damageRoll.getTooltip())}.`);
+                        tokenTargetEffect.addMantleBrokenMessage(damageRoll);
                     }
             }
         });
         
         if (hasShielded) {
-            tokenTargetEffect.effectMessages.push(`Removed Shielded status.`);
             tokenTargetEffect.tokenTargetData.removeStatus(attrSetter, "Stat_Shielded");
         }
     }
@@ -1252,29 +1277,41 @@ class TokenTargetEffectsData {
             return true;
         }
     }
+    // Posted right after the damage line of the hit that broke it.
+    addMantleBrokenMessage(damageRoll) {
+        if (damageRoll.mantleBroken) {
+            this.effectMessages.push(`${this.tokenTargetData.displayName}'s mantle is broken!`);
+        }
+    }
+
+    // Mantle soaks up half of the hit (rounded up), or all it has left. Returns the damage it absorbed
+    // (0 without a Mantle); the details go in the roll's hover, and a broken mantle is flagged on the
+    // roll so the caller can post that after the damage line.
     modifyDamageRollMantleCheck(damageRoll, attrSetter) {
         let mantle = this.tokenTargetData.getStatusRank(attrSetter, "Stat_Mantle");
-        if (mantle > 0) {
-            let mantleShielding = Math.ceil(damageRoll.total / 2);
-            let mantleNewValue = mantle - mantleShielding;
-            this.effectMessages.push(`${this.tokenTargetData.displayName}'s mantle takes ` +
-                `${Format.ShowTooltip(damageRoll.total, damageRoll.message)} ${damageRoll.damageType} damage.`);
-            // Change the note now as well as queueing the usual status update (which also refreshes the
-            // tooltip): later damage rolls in this same resolution must see the reduced or broken
-            // mantle, not the value it had before this hit. The queued update reapplies the same value.
-            let noteReference = this.tokenTargetData.getNoteReference();
-            if (mantleNewValue <= 0) {
-                this.effectMessages.push(`${this.tokenTargetData.displayName}'s mantle is broken!`);
-                noteReference.statusHandler.removeStatus("Stat_Mantle");
-                this.tokenTargetData.removeStatus(attrSetter, "Stat_Mantle");
-                damageRoll.addModToRoll(-1 * mantle, "Mantle");
-            } else {
-                noteReference.statusHandler.setStatus("Stat_Mantle", mantleNewValue);
-                this.tokenTargetData.setStatus(attrSetter, "Stat_Mantle", mantleNewValue);
-                damageRoll.addModToRoll(-1 * mantleShielding, "Mantle");
-            }
-            this.tokenTargetData.saveNoteReference(noteReference);
+        if (mantle <= 0) {
+            return 0;
         }
+        let mantleShielding = Math.ceil(damageRoll.total / 2);
+        let mantleNewValue = mantle - mantleShielding;
+        let absorbed = mantleNewValue <= 0 ? mantle : mantleShielding;
+        // Change the note now as well as queueing the usual status update (which also refreshes the
+        // tooltip): later damage rolls in this same resolution must see the reduced or broken
+        // mantle, not the value it had before this hit. The queued update reapplies the same value.
+        let noteReference = this.tokenTargetData.getNoteReference();
+        if (mantleNewValue <= 0) {
+            noteReference.statusHandler.removeStatus("Stat_Mantle");
+            this.tokenTargetData.removeStatus(attrSetter, "Stat_Mantle");
+            damageRoll.mantleBroken = true;
+            damageRoll.addNote(`Mantle absorbs ${absorbed} and breaks (Mantle ${mantle} → 0).`);
+        } else {
+            noteReference.statusHandler.setStatus("Stat_Mantle", mantleNewValue);
+            this.tokenTargetData.setStatus(attrSetter, "Stat_Mantle", mantleNewValue);
+            damageRoll.addNote(`Mantle absorbs ${absorbed} (Mantle ${mantle} → ${mantleNewValue}).`);
+        }
+        damageRoll.addModToRoll(-1 * absorbed, "Mantle");
+        this.tokenTargetData.saveNoteReference(noteReference);
+        return absorbed;
     }
 
     tryAddStatusResult(statusDefinitionName, type, rank, attrHandler) {
@@ -1438,7 +1475,8 @@ class TokenTargetEffectsData {
 
         this.tokenTargetData.addHp(attributeHandler, -1 * damageRoll.total,
             function (results, attrHandler, attributeVar, tokenTargetData) {
-                targetEffect.effectMessages.push(`${tokenTargetData.displayName} takes ${Format.ShowTooltip(damageRoll.total, damageRoll.message)} ${damageRoll.damageType} damage.`);
+                targetEffect.effectMessages.push(`${tokenTargetData.displayName} takes ${Format.ShowTooltip(`${damageRoll.total} ${damageRoll.damageType} damage`, damageRoll.getTooltip())}.`);
+                targetEffect.addMantleBrokenMessage(damageRoll);
                 if (results.newValue == 0) {
                     results.remainder += results.max;
                     if (results.remainder < 1) {
@@ -1459,7 +1497,7 @@ class TokenTargetEffectsData {
 
         this.tokenTargetData.addHp(attributeHandler, healRoll.total,
             function (results, attrHandler, attributeVar, tokenTargetData) {
-                targetEffect.effectMessages.push(`${tokenTargetData.displayName} heals ${Format.ShowTooltip(healRoll.total, healRoll.message)} HP.`);
+                targetEffect.effectMessages.push(`${tokenTargetData.displayName} heals ${Format.ShowTooltip(`${healRoll.total} HP`, healRoll.getTooltip())}.`);
                 tokenTargetData.applyResultsToHp(results, attrHandler, attributeVar, tokenTargetData);
             });
     }
@@ -1480,7 +1518,7 @@ class TokenTargetEffectsData {
 
         this.tokenTargetData.addWill(attributeHandler, -1 * damageRoll.total,
             function (results, attrHandler, attributeVar, tokenTargetData) {
-                targetEffect.effectMessages.push(`${tokenTargetData.displayName} takes ${Format.ShowTooltip(damageRoll.total, damageRoll.message)} will damage.`);
+                targetEffect.effectMessages.push(`${tokenTargetData.displayName} takes ${Format.ShowTooltip(`${damageRoll.total} will damage`, damageRoll.getTooltip())}.`);
                 if (results.remainder < 0) {
                     if (willBreakEffect != undefined && !targetEffect.willBreakButtonAdded) {
                         targetEffect.willBreakButtonAdded = true;
@@ -1525,7 +1563,7 @@ class TokenTargetEffectsData {
                     Debug.Log("Setting will results to " + results.newValue);
                     targetEffect.effectMessages.push(`${targetEffect.tokenTargetData.displayName} consumes a Surge. ` +
                         `${targetEffect.tokenTargetData.displayName} fully heals Will ` +
-                        (damageRoll.total > 0 ? `then takes ${Format.ShowTooltip(damageRoll.total, damageRoll.message)} damage.` : ""));
+                        (damageRoll.total > 0 ? `then takes ${Format.ShowTooltip(`${damageRoll.total} damage`, damageRoll.getTooltip())}.` : ""));
                 } else {
                     surgeResults.newValue = 0;
                     results.newValue = 0;
@@ -1543,7 +1581,7 @@ class TokenTargetEffectsData {
 
         this.tokenTargetData.addWill(attributeHandler, healRoll.total,
             function (results, attrHandler, attributeVar, tokenTargetData) {
-                targetEffect.effectMessages.push(`${tokenTargetData.displayName} heals ${Format.ShowTooltip(healRoll.total, healRoll.message)} Will.`);
+                targetEffect.effectMessages.push(`${tokenTargetData.displayName} heals ${Format.ShowTooltip(`${healRoll.total} Will`, healRoll.getTooltip())}.`);
                 tokenTargetData.applyResultsToWill(results, attrHandler, attributeVar, tokenTargetData);
             });
     }
@@ -2826,14 +2864,21 @@ var TokenReference = TokenReference || (function () {
 
     var schemaVersion = "0.1.1",
 
+        // Live TokenTargetData objects by token id. Kept in this script's own memory, not in Roll20's
+        // state: state is saved as JSON, so anything read back from it is a plain object without the
+        // class's methods ("tokenData.setDisplayName is not a function"). It was cleared on every
+        // sandbox start anyway, so state never carried anything useful between sessions.
+        tokens = {},
+
         checkInstall = function () {
             if (!state.hasOwnProperty('TokenReference') || state.TokenReference.version !== schemaVersion) {
                 state.TokenReference = {
-                    version: schemaVersion,
-                    tokens: {}
+                    version: schemaVersion
                 };
             }
-            state.TokenReference.tokens = {};
+            // Drop the old cache from state if an earlier version left one there.
+            delete state.TokenReference.tokens;
+            tokens = {};
         },
 
         // State Token Getters
@@ -2856,7 +2901,7 @@ var TokenReference = TokenReference || (function () {
         },
 
         getTokenDataFromTargetData = function (targetData) {
-            if (state.TokenReference.tokens[targetData.tokenId] == undefined) {
+            if (tokens[targetData.tokenId] == undefined) {
                 let token = getToken(targetData.tokenId);
                 if (token == undefined) {
                     Debug.LogError(`[TokenReference][getToken] Token for ${targetData.charName} not found`);
@@ -2871,7 +2916,7 @@ var TokenReference = TokenReference || (function () {
                 addToken(tokenData, targetData.tokenId);
                 return tokenData;
             } else {
-                let tokenData = state.TokenReference.tokens[targetData.tokenId];
+                let tokenData = tokens[targetData.tokenId];
                 if (tokenData == undefined) {
                     Debug.LogError(`[TokenReference][getToken] Something went wrong. Tokendata for ${targetData.charName} is undefined`);
                     return undefined;
@@ -2886,7 +2931,7 @@ var TokenReference = TokenReference || (function () {
         },
 
         getTokenDataFromId = function (tokenId) {
-            if (state.TokenReference.tokens[tokenId] == undefined) {
+            if (tokens[tokenId] == undefined) {
                 let token = getToken(tokenId);
                 if (token == undefined) {
                     Debug.LogError(`[TokenReference][getToken] Token for id ${tokenId} not found`);
@@ -2901,14 +2946,14 @@ var TokenReference = TokenReference || (function () {
                 addToken(tokenData, tokenId);
                 return tokenData;
             } else {
-                let tokenData = state.TokenReference.tokens[tokenId];
+                let tokenData = tokens[tokenId];
                 if (tokenData == undefined) {
                     Debug.LogError(`[TokenReference][getToken] Something went wrong. Tokendata for ${tokenId} is undefined`);
                     return undefined;
                 }
                 if (tokenData.token == undefined) {
-                    let token = getToken(tokenId.tokenId);
-                    tokenData = new TokenTargetData(token, tokenId);
+                    let token = getToken(tokenId);
+                    tokenData = new TokenTargetData(token);
                 }
                 tokenData.setDisplayName();
                 return tokenData;
@@ -2917,7 +2962,7 @@ var TokenReference = TokenReference || (function () {
         },
 
         addToken = function (tokenData, tokenId) {
-            state.TokenReference.tokens[tokenId] = tokenData;
+            tokens[tokenId] = tokenData;
         },
 
         // Data Helper

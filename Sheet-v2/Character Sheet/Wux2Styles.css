@@ -7731,6 +7731,57 @@ Roll template modified roll button
     color: yellow;
 }
 
+/* Hover-text values in API system messages (Format.ShowTooltip: check results, damage totals).
+   Without this they take Roll20's default link pink, which is hard to read on the dark box.
+   - !important: Roll20's own chat link colour outranks any class-only selector.
+   - Several ways to match the link: Roll20 doesn't reliably keep the showtip class, and its
+     tooltip script moves title into original-title / data-original-title on the first hover,
+     so a title-only match stops working once the link has been hovered.
+   - Link states too, so a hovered/visited link doesn't pick up Roll20's colour for that state. */
+.sheet-rolltemplate-systemInfoBox a.showtip,
+.sheet-rolltemplate-systemInfoBox a.showtip:visited,
+.sheet-rolltemplate-systemInfoBox a.showtip:hover,
+.sheet-rolltemplate-systemInfoBox a.showtip:focus,
+.sheet-rolltemplate-systemInfoBox a[title],
+.sheet-rolltemplate-systemInfoBox a[title]:visited,
+.sheet-rolltemplate-systemInfoBox a[title]:hover,
+.sheet-rolltemplate-systemInfoBox a[title]:focus,
+.sheet-rolltemplate-systemInfoBox a[original-title],
+.sheet-rolltemplate-systemInfoBox a[original-title]:visited,
+.sheet-rolltemplate-systemInfoBox a[original-title]:hover,
+.sheet-rolltemplate-systemInfoBox a[original-title]:focus,
+.sheet-rolltemplate-systemInfoBox a[data-original-title],
+.sheet-rolltemplate-systemInfoBox a[data-original-title]:visited,
+.sheet-rolltemplate-systemInfoBox a[data-original-title]:hover,
+.sheet-rolltemplate-systemInfoBox a[data-original-title]:focus,
+.sheet-rolltemplate-systemInfoBox a[href="#"],
+.sheet-rolltemplate-systemInfoBox a[href="#"]:visited,
+.sheet-rolltemplate-systemInfoBox a[href="#"]:hover,
+.sheet-rolltemplate-systemInfoBox a[href="#"]:focus,
+.sheet-rolltemplate-systemInfoAuxBox a.showtip,
+.sheet-rolltemplate-systemInfoAuxBox a.showtip:visited,
+.sheet-rolltemplate-systemInfoAuxBox a.showtip:hover,
+.sheet-rolltemplate-systemInfoAuxBox a.showtip:focus,
+.sheet-rolltemplate-systemInfoAuxBox a[title],
+.sheet-rolltemplate-systemInfoAuxBox a[title]:visited,
+.sheet-rolltemplate-systemInfoAuxBox a[title]:hover,
+.sheet-rolltemplate-systemInfoAuxBox a[title]:focus,
+.sheet-rolltemplate-systemInfoAuxBox a[original-title],
+.sheet-rolltemplate-systemInfoAuxBox a[original-title]:visited,
+.sheet-rolltemplate-systemInfoAuxBox a[original-title]:hover,
+.sheet-rolltemplate-systemInfoAuxBox a[original-title]:focus,
+.sheet-rolltemplate-systemInfoAuxBox a[data-original-title],
+.sheet-rolltemplate-systemInfoAuxBox a[data-original-title]:visited,
+.sheet-rolltemplate-systemInfoAuxBox a[data-original-title]:hover,
+.sheet-rolltemplate-systemInfoAuxBox a[data-original-title]:focus,
+.sheet-rolltemplate-systemInfoAuxBox a[href="#"],
+.sheet-rolltemplate-systemInfoAuxBox a[href="#"]:visited,
+.sheet-rolltemplate-systemInfoAuxBox a[href="#"]:hover,
+.sheet-rolltemplate-systemInfoAuxBox a[href="#"]:focus
+{
+    color: #ff9ed8 !important;
+}
+
 /* ============================
 Roll template foldable area
 ============================= */

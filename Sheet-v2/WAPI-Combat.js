@@ -874,7 +874,14 @@ class TechniqueTargetObjectCollection {
     }
 }
 
-class TechniqueSkillCheckResolver extends TechniqueResolverData {
+// Resolves a technique's Target Effects (!utech / !utech2 / !sutech) in one straight pass, inside a
+// TokenNoteCache batch: load the user's attributes, load the target's, roll the check against
+// the target's defenses, queue every effect that applies, then write and report.
+//
+// Attribute handlers here run synchronously (SandboxAttributeHandler.run), so each step simply
+// runs its handler and carries on. The read handlers never queue writes; every change goes to the
+// write handlers built from them (createFollowUp), which run once at the end (applySetters).
+class TechniqueUseResolver extends TechniqueResolverData {
     constructor(msg, content, useSecondaryTechniques) {
         super(msg, content);
         this.startTime = Date.now();
@@ -889,6 +896,13 @@ class TechniqueSkillCheckResolver extends TechniqueResolverData {
         this.advantage = 0;
         this.senderTokenEffect = {};
         this.targetTokenEffect = {};
+        this.passedDodge = false;
+        this.passedCheck = false;
+        this.empoweredApplied = false;
+        // The check's working (advantage sources, status changes, defense results) - shown in the
+        // hover text of the single check line instead of as separate chat lines.
+        this.checkDetails = [];
+        this.defenseResults = [];
     }
 
     initializeData(contentData) {
@@ -950,107 +964,137 @@ class TechniqueSkillCheckResolver extends TechniqueResolverData {
         }
     }
 
+    // "Kai uses Hindering Thrust". The check line names the target ("... passed vs. Bandit."); a
+    // technique with no check has no such line, so it names the target here instead.
     addInitialMessage() {
-        this.addMessage(`${this.senderTokenEffect.tokenTargetData.displayName} uses ${this.technique.name} on ${this.targetTokenEffect.tokenTargetData.displayName}`);
+        let message = `${this.senderTokenEffect.tokenTargetData.displayName} uses ${this.technique.name}`;
+        if (this.technique.skill == "") {
+            message += ` on ${this.targetTokenEffect.tokenTargetData.displayName}`;
+        }
+        this.addMessage(message);
     }
 
     run() {
         if (this.senderTokenTargetData == undefined || this.targetTokenEffect.tokenTargetData == undefined) {
             return;
         }
-        let techSkillCheckResolver = this;
-        // The whole resolution is synchronous (SandboxAttributeHandler.run), so one batch covers it:
-        // each token's note is parsed once and written once, and its tooltip rebuilt once, when
-        // the batch closes after the chat message is sent (TokenNoteCache, WAPI-Target.js).
+        let resolver = this;
+        // Each token's note is parsed once and written once, and its tooltip rebuilt once, when the
+        // batch closes after the chat message is sent (TokenNoteCache, WAPI-Target.js).
         TokenNoteCache.Run(function () {
-            let senderAttributeHandler = new SandboxAttributeHandler(techSkillCheckResolver.senderTokenEffect.tokenTargetData.charId);
-            techSkillCheckResolver.tryGetSenderAttributes(techSkillCheckResolver, senderAttributeHandler);
-            techSkillCheckResolver.tryGetSenderSkillCheck(techSkillCheckResolver, senderAttributeHandler);
-            techSkillCheckResolver.getTargetData(techSkillCheckResolver, senderAttributeHandler);
-            senderAttributeHandler.run();
+            let senderAttrHandler = resolver.loadSenderAttributes();
+            let targetAttrHandler = resolver.loadTargetAttributes();
+            resolver.resolveEffects(senderAttrHandler, targetAttrHandler);
         });
     }
 
-    tryGetSenderAttributes(techSkillCheckResolver, senderAttributeHandler) {
-        this.senderTokenEffect.tokenTargetData.refreshCombatDetails(senderAttributeHandler);
-        senderAttributeHandler.addMod(WuxDef.GetVariable("CR"));
+    // The user's CR, combat details, every formula attribute the effects use, and the check skill.
+    loadSenderAttributes() {
+        let tokenTargetData = this.senderTokenEffect.tokenTargetData;
+        let attributeHandler = new SandboxAttributeHandler(tokenTargetData.charId);
+        tokenTargetData.refreshCombatDetails(attributeHandler);
+        attributeHandler.addMod(WuxDef.GetVariable("CR"));
+        this.technique.effects.iterate(function (techniqueEffect) {
+            attributeHandler.addMod(techniqueEffect.formula.getAttributes());
+        });
+        let skillVariables = this.getSkillCheckVariables();
+        attributeHandler.addMod(skillVariables);
+        attributeHandler.run();
+
+        // Group checks use the best skill in the group (never below 0); others read one variable.
+        this.skillCheckValue = 0;
+        if (this.technique.skillType == "group") {
+            for (let i = 0; i < skillVariables.length; i++) {
+                this.skillCheckValue = Math.max(this.skillCheckValue, attributeHandler.parseInt(skillVariables[i]));
+            }
+        }
+        else if (skillVariables.length > 0) {
+            this.skillCheckValue = attributeHandler.parseInt(skillVariables[0]);
+        }
+        return attributeHandler;
     }
 
-    tryGetSenderSkillCheck(techSkillCheckResolver, senderAttributeHandler) {
-        if (techSkillCheckResolver.technique.skill == "") {
-            return;
+    // The variables to read for the technique's check: none without a skill, every skill in the
+    // group for "group" checks, the attribute for "attr" checks, otherwise the named skill.
+    getSkillCheckVariables() {
+        if (this.technique.skill == "") {
+            return [];
         }
-
-        switch (techSkillCheckResolver.technique.skillType) {
-            case "":
-                this.getSimpleSkillCheck(techSkillCheckResolver, senderAttributeHandler);
-                break;
+        switch (this.technique.skillType) {
             case "group":
-                this.getGroupSkillCheck(techSkillCheckResolver, senderAttributeHandler, techSkillCheckResolver.technique.skill);
-                break;
+                let skillVariables = WuxDef.GetGroupVariables(new DatabaseFilterData("subGroup", this.technique.skill));
+                Debug.Log(`${this.technique.skill} Skill Group: ${JSON.stringify(skillVariables)}`);
+                return skillVariables;
             case "attr":
-                this.getAttrSkillCheck(techSkillCheckResolver, senderAttributeHandler);
-                break;
+                return [WuxDef.GetVariable(Format.GetDefinitionName("Attribute", this.technique.skill))];
             default:
-                this.getSimpleSkillCheck(techSkillCheckResolver, senderAttributeHandler);
-                break;
+                return [WuxDef.GetVariable(Format.GetDefinitionName("Skill", this.technique.skill))];
         }
     }
 
-    getSimpleSkillCheck(techSkillCheckResolver, senderAttributeHandler) {
-        let skillCheckVar = WuxDef.GetVariable(Format.GetDefinitionName("Skill", techSkillCheckResolver.technique.skill));
-        senderAttributeHandler.addMod(skillCheckVar);
-
-        senderAttributeHandler.addGetAttrCallback(function (attrHandler) {
-            techSkillCheckResolver.skillCheckValue = attrHandler.parseInt(skillCheckVar);
-        });
+    // The target's CR and combat details (defenses, resistances).
+    loadTargetAttributes() {
+        let tokenTargetData = this.targetTokenEffect.tokenTargetData;
+        let attributeHandler = new SandboxAttributeHandler(tokenTargetData.charId);
+        attributeHandler.addMod(WuxDef.GetVariable("CR"));
+        tokenTargetData.refreshCombatDetails(attributeHandler);
+        attributeHandler.run();
+        return attributeHandler;
     }
 
-    getGroupSkillCheck(techSkillCheckResolver, senderAttributeHandler, skillGroup) {
-        let skillFilters = WuxDef.GetGroupVariables(new DatabaseFilterData("subGroup", skillGroup));
-        Debug.Log(`${skillGroup} Skill Group: ${JSON.stringify(skillFilters)}`);
-        senderAttributeHandler.addMod(skillFilters);
+    // Roll the check, queue every effect whose defense was passed, then write and report.
+    resolveEffects(senderAttrHandler, targetAttrHandler) {
+        let resolver = this;
+        let willBreakEffect = new TechniqueWillBreakEffects(this.technique.name,
+            this.sourceSheetName, this.targetTokenEffect.tokenTargetData.tokenId);
+        let techDisplayData = new TechniqueEffectDisplayUseData("",
+            this.senderTokenEffect.tokenTargetData.displayName, this.targetTokenEffect.tokenTargetData.displayName,
+            senderAttrHandler, targetAttrHandler);
 
-        senderAttributeHandler.addGetAttrCallback(function (attrHandler) {
-            techSkillCheckResolver.skillCheckValue = 0;
-            let checkValue = 0;
-            for (let i = 0; i < skillFilters.length; i++) {
-                checkValue = attrHandler.parseInt(skillFilters[i]);
-                if (checkValue > techSkillCheckResolver.skillCheckValue) {
-                    techSkillCheckResolver.skillCheckValue = checkValue;
-                }
+        let attrGetters = new TechniqueTargetObjectCollection(senderAttrHandler, targetAttrHandler);
+        // The write handlers start with what the read handlers already fetched, so queued
+        // effects that read CombatDetails etc. before the writes run don't refetch them.
+        let attrSetters = new TechniqueTargetObjectCollection(
+            senderAttrHandler.createFollowUp(),
+            targetAttrHandler.createFollowUp());
+
+        this.rollSkillCheck(attrSetters);
+        this.checkDc(attrSetters.target);
+        this.addCheckSummary();
+
+        if (this.technique.willBreakEffect != undefined) {
+            willBreakEffect.add(this.technique.willBreakEffect);
+        }
+
+        this.technique.effects.iterate(function (techniqueEffect) {
+            if (techniqueEffect.defense == "WillBreak") {
+                willBreakEffect.add(techniqueEffect);
+                return;
+            }
+            if (resolver.effectPassesDefense(techniqueEffect)) {
+                resolver.addEffects(techniqueEffect, attrGetters, attrSetters, techDisplayData);
             }
         });
+
+        this.applySetters(attrGetters, attrSetters, willBreakEffect);
     }
 
-    getAttrSkillCheck(techSkillCheckResolver, senderAttributeHandler) {
-        let attributeCheckVar = WuxDef.GetVariable(Format.GetDefinitionName("Attribute", techSkillCheckResolver.technique.skill));
-        Debug.Log(`Adding mod ${attributeCheckVar}`);
-        senderAttributeHandler.addMod(attributeCheckVar);
-
-        senderAttributeHandler.addGetAttrCallback(function (attrHandler) {
-            techSkillCheckResolver.skillCheckValue = attrHandler.parseInt(attributeCheckVar);
-        });
+    // Whether an effect applies, given the dodge and core-defense results from checkDc.
+    effectPassesDefense(techniqueEffect) {
+        if (techniqueEffect.defense == "Def_Evasion") {
+            // Evasion effects are all-or-nothing on the dodge, so they don't take the half
+            // damage a failed core defense would otherwise give.
+            this.targetTokenEffect.halveAllDamage = false;
+            return this.passedDodge;
+        }
+        if (techniqueEffect.defense == "") {
+            // "" marks a core/free effect - it always applies regardless of whether
+            // the technique's skill check succeeds.
+            return true;
+        }
+        return techniqueEffect.type == "Damage" ? this.passedDodge : this.passedCheck;
     }
 
-    getTargetData(techSkillCheckResolver, senderAttributeHandler) {
-        senderAttributeHandler.addFinishCallback(function (senderAttrHandler) {
-            let targetAttributeHandler = new SandboxAttributeHandler(techSkillCheckResolver.targetTokenEffect.tokenTargetData.charId);
-            techSkillCheckResolver.tryGetDefensesAndAttributes(techSkillCheckResolver, targetAttributeHandler);
-            techSkillCheckResolver.performEffects(techSkillCheckResolver, senderAttrHandler, targetAttributeHandler);
-            targetAttributeHandler.run();
-        })
-    }
-
-    tryGetDefensesAndAttributes(techSkillCheckResolver, targetAttributeHandler) {
-        targetAttributeHandler.addMod(WuxDef.GetVariable("CR"));
-        techSkillCheckResolver.targetTokenEffect.tokenTargetData.refreshCombatDetails(targetAttributeHandler);
-    }
-
-    performEffects(techSkillCheckResolver, senderAttrHandler, targetAttributeHandler) {
-        // ADD CODE TO PERFORM EFFECTS
-    }
-    
     getDodgeDefense() {
         if (this.technique.impacts.includes("Truehit")) {
             return undefined;
@@ -1064,129 +1108,108 @@ class TechniqueSkillCheckResolver extends TechniqueResolverData {
         return undefined;
     }
     
+    // Advantage from statuses, in the order the chat lists them. Each rule:
+    //   status   - the status definition to look for
+    //   side     - "sender" (the technique user) or "target"
+    //   amount   - advantage per rank (perRank) or flat; negative values are disadvantage
+    //   consume  - the status is removed when the check is rolled
+    //   label    - the word shown in chat ("Rallied"), when it differs from the status title
+    //   when     - optional extra condition on the resolver
+    // Sender rules come first, then target rules; social-only target rules apply when the
+    // technique has the Social form. Values follow the descriptions in data/Status.json.
+    static advantageRules() {
+        const isSocial = resolver => resolver.technique.forms.indexOf("Social") >= 0;
+        return [
+            {status: "Stat_Downed", side: "sender", amount: -1, perRank: true, when: resolver => resolver.technique.action != "Assist"},
+            {status: "Stat_Impaired", side: "sender", amount: -1},
+            {status: "Stat_Sickened", side: "sender", amount: -1},
+            {status: "Stat_Soaked", side: "sender", amount: -1},
+            {status: "Stat_Blinded", side: "sender", amount: -2},
+            {status: "Stat_Encouraged", side: "sender", amount: 1, consume: true},
+            {status: "Stat_Rally", side: "sender", amount: 1, perRank: true, consume: true, label: "Rallied"},
+            {status: "Stat_Exhausted", side: "sender", amount: -2},
+            {status: "Stat_Agreeable", side: "target", amount: 1, perRank: true, when: isSocial},
+            {status: "Stat_Oppositional", side: "target", amount: -1, perRank: true, when: isSocial},
+            {personality: true, when: resolver => isSocial(resolver) && !resolver.technique.effects.hasRequestCheck()},
+            {status: "Stat_Hindered", side: "target", amount: 1, consume: true},
+            {status: "Stat_Prone", side: "target", amount: 1},
+            {status: "Stat_Restrained", side: "target", amount: 1},
+            {status: "Stat_Magnetized", side: "target", amount: 1},
+            {status: "Stat_Frozen", side: "target", amount: 2},
+            {status: "Stat_Paralyzed", side: "target", amount: 2},
+            {status: "Stat_Blinded", side: "target", amount: 1},
+            {status: "Stat_Distracted", side: "target", amount: 1, perRank: true, consume: true},
+            {status: "Stat_Exhausted", side: "target", amount: 1}
+        ];
+    }
+
     getAdvantageBonus(senderAttributeHandler, targetAttributeHandler, removeStatus) {
         let advantage = this.advantage;
-        
+        if (this.advantage != 0) {
+            this.checkDetails.push(`Chosen: ${this.formatAdvantage(this.advantage)}`);
+        }
+
         // add the source token's advantage
         let tokenAdvantage = this.senderTokenEffect.tokenTargetData.getAdvantage();
         if (tokenAdvantage != 0) {
             advantage += tokenAdvantage;
             this.senderTokenEffect.tokenTargetData.setAdvantageIcon(false);
+            this.checkDetails.push(`Token: ${this.formatAdvantage(tokenAdvantage)}`);
         }
 
-        // add advantages based on sender statuses
-        if (this.technique.action != "Assist") {
-            let downed = this.senderTokenEffect.tokenTargetData.getStatusRank(senderAttributeHandler, "Stat_Downed");
-            if (downed > 0) {
-                advantage -= downed;
-                this.addMessage(`${this.senderTokenEffect.tokenTargetData.displayName} is Downed: +${downed} Disadvantage`);
+        let resolver = this;
+        TechniqueUseResolver.advantageRules().forEach(function (rule) {
+            if (rule.when != undefined && !rule.when(resolver)) {
+                return;
             }
-        }
-        if (this.senderTokenEffect.tokenTargetData.hasStatus(senderAttributeHandler, "Stat_Impaired")) {
-            advantage -= 1;
-            this.addMessage(`${this.senderTokenEffect.tokenTargetData.displayName} is Impaired: +1 Disadvantage`);
-        }
-        if (this.senderTokenEffect.tokenTargetData.hasStatus(senderAttributeHandler, "Stat_Sickened")) {
-            advantage -= 1;
-            this.addMessage(`${this.senderTokenEffect.tokenTargetData.displayName} is Sickened: +1 Disadvantage`);
-        }
-        if (this.senderTokenEffect.tokenTargetData.hasStatus(senderAttributeHandler, "Stat_Soaked")) {
-            advantage -= 1;
-            this.addMessage(`${this.senderTokenEffect.tokenTargetData.displayName} is Soaked: +1 Disadvantage`);
-        }
-        if (this.senderTokenEffect.tokenTargetData.hasStatus(senderAttributeHandler, "Stat_Blinded")) {
-            advantage -= 2;
-            this.addMessage(`${this.senderTokenEffect.tokenTargetData.displayName} is Blinded: +2 Disadvantage`);
-        }
-        if (this.senderTokenEffect.tokenTargetData.hasStatus(senderAttributeHandler, "Stat_Encouraged")) {
-            advantage += 1;
-            if (removeStatus) {
-                this.senderTokenEffect.tokenTargetData.removeStatus(senderAttributeHandler, "Stat_Encouraged");
+            if (rule.personality) {
+                advantage += resolver.applyPersonalityAdvantage();
+                return;
             }
-            this.addMessage(`${this.senderTokenEffect.tokenTargetData.displayName} is Encouraged: +1 Advantage. Removed Encouraged status.`);
-        }
-        let rally = this.senderTokenEffect.tokenTargetData.getStatusRank(senderAttributeHandler, "Stat_Rally");
-        if (rally > 0) {
-            advantage += rally;
-            if (removeStatus) {
-                this.senderTokenEffect.tokenTargetData.removeStatus(senderAttributeHandler, "Stat_Rally");
-            }
-            this.addMessage(`${this.senderTokenEffect.tokenTargetData.displayName} is Rallied: +${rally} Advantage. Removed Rally status.`);
-        }
-        if (this.senderTokenEffect.tokenTargetData.hasStatus(senderAttributeHandler, "Stat_Exhausted")) {
-            advantage -= 2;
-            this.addMessage(`${this.senderTokenEffect.tokenTargetData.displayName} is Exhausted: +2 Disadvantage.`);
-        }
-
-        // add advantages based on what statuses the target has
-        Debug.Log(`[Personality] Technique "${this.technique.name}" forms: "${this.technique.forms}". Is Social: ${this.technique.forms.indexOf("Social") >= 0}. Has Request check: ${this.technique.effects.hasRequestCheck()}.`);
-        if (this.technique.forms.indexOf("Social") >= 0) {
-            let agreeable = this.targetTokenEffect.tokenTargetData.getStatusRank(targetAttributeHandler, "Stat_Agreeable");
-            if (agreeable > 0) {
-                advantage += agreeable;
-                this.addMessage(`${this.senderTokenEffect.tokenTargetData.displayName} is Agreeable: +${agreeable} Advantage.`);
-            }
-            let oppositional = this.targetTokenEffect.tokenTargetData.getStatusRank(targetAttributeHandler, "Stat_Oppositional");
-            if (oppositional > 0) {
-                advantage -= oppositional;
-                this.addMessage(`${this.senderTokenEffect.tokenTargetData.displayName} is Oppositional: +${oppositional} Disadvantage.`);
-            }
-
-            if (!this.technique.effects.hasRequestCheck()) {
-                let personalityAdvantage = this.getPersonalityAdvantage();
-                if (personalityAdvantage != 0) {
-                    advantage += personalityAdvantage;
-                    let advantageWord = personalityAdvantage > 0 ? "Advantage" : "Disadvantage";
-                    this.addMessage(`${this.senderTokenEffect.tokenTargetData.displayName} Personality: ${Math.abs(personalityAdvantage)} ${advantageWord}.`);
-                }
-            }
-        }
-        if (this.targetTokenEffect.tokenTargetData.hasStatus(targetAttributeHandler, "Stat_Hindered")) {
-            advantage += 1;
-            if (removeStatus) {
-                this.targetTokenEffect.tokenTargetData.removeStatus(targetAttributeHandler, "Stat_Hindered");
-            }
-            this.addMessage(`${this.targetTokenEffect.tokenTargetData.displayName} is Hindered: +1 Advantage. Removed Hindered status.`);
-        }
-        if (this.targetTokenEffect.tokenTargetData.hasStatus(targetAttributeHandler, "Stat_Prone")) {
-            advantage += 1;
-            this.addMessage(`${this.targetTokenEffect.tokenTargetData.displayName} is Prone: +1 Advantage`);
-        }
-        if (this.targetTokenEffect.tokenTargetData.hasStatus(targetAttributeHandler, "Stat_Restrained")) {
-            advantage += 1;
-            this.addMessage(`${this.targetTokenEffect.tokenTargetData.displayName} is Restrained: +1 Advantage`);
-        }
-        if (this.targetTokenEffect.tokenTargetData.hasStatus(senderAttributeHandler, "Stat_Magnetized")) {
-            advantage += 1;
-            this.addMessage(`${this.targetTokenEffect.tokenTargetData.displayName} is Magnetized: +1 Advantage`);
-        }
-        if (this.targetTokenEffect.tokenTargetData.hasStatus(targetAttributeHandler, "Stat_Frozen")) {
-            advantage += 2;
-            this.addMessage(`${this.targetTokenEffect.tokenTargetData.displayName} is Frozen: +2 Advantage`);
-        }
-        if (this.targetTokenEffect.tokenTargetData.hasStatus(targetAttributeHandler, "Stat_Paralyzed")) {
-            advantage += 2;
-            this.addMessage(`${this.targetTokenEffect.tokenTargetData.displayName} is Paralyzed: +2 Advantage`);
-        }
-        if (this.targetTokenEffect.tokenTargetData.hasStatus(senderAttributeHandler, "Stat_Blinded")) {
-            advantage += 1;
-            this.addMessage(`${this.targetTokenEffect.tokenTargetData.displayName} is Blinded: +1 Advantage`);
-        }
-        let distracted = this.targetTokenEffect.tokenTargetData.getStatusRank(senderAttributeHandler, "Stat_Distracted");
-        if (distracted > 0) {
-            advantage += distracted;
-            if (removeStatus) {
-                this.targetTokenEffect.tokenTargetData.removeStatus(targetAttributeHandler, "Stat_Distracted");
-            }
-            this.addMessage(`${this.targetTokenEffect.tokenTargetData.displayName} is Distracted: +${distracted} Advantage. Removed Distracted status.`);
-        }
-        // Status.json: "Skill checks against you gain +1 Advantage."
-        if (this.targetTokenEffect.tokenTargetData.hasStatus(senderAttributeHandler, "Stat_Exhausted")) {
-            advantage += 1;
-            this.addMessage(`${this.targetTokenEffect.tokenTargetData.displayName} is Exhausted: +1 Advantage.`);
-        }
+            advantage += resolver.applyStatusAdvantage(rule, senderAttributeHandler, targetAttributeHandler, removeStatus);
+        });
 
         return advantage;
+    }
+
+    // One rule from advantageRules: the advantage it gives (0 if the status is absent), plus its
+    // chat line and, for consumed statuses, the queued removal.
+    applyStatusAdvantage(rule, senderAttributeHandler, targetAttributeHandler, removeStatus) {
+        let isSender = rule.side == "sender";
+        let tokenTargetData = (isSender ? this.senderTokenEffect : this.targetTokenEffect).tokenTargetData;
+        let attributeHandler = isSender ? senderAttributeHandler : targetAttributeHandler;
+
+        let found = tokenTargetData.hasStatus(attributeHandler, rule.status);
+        if (found === false || found == undefined || found === 0) {
+            return 0;
+        }
+        // hasStatus gives the rank, or true for a status held without ranks.
+        let rank = typeof found == "number" ? found : 1;
+        let value = rule.perRank ? rank * rule.amount : rule.amount;
+        let title = WuxDef.GetTitle(rule.status);
+
+        let message = `${tokenTargetData.displayName} is ${rule.label || title}: ${this.formatAdvantage(value)}`;
+        if (rule.consume) {
+            if (removeStatus) {
+                tokenTargetData.removeStatus(attributeHandler, rule.status);
+            }
+            message += `. Removed ${title} status.`;
+        }
+        this.checkDetails.push(message);
+        return value;
+    }
+
+    formatAdvantage(value) {
+        return `+${Math.abs(value)} ${value >= 0 ? "Advantage" : "Disadvantage"}`;
+    }
+
+    applyPersonalityAdvantage() {
+        let personalityAdvantage = this.getPersonalityAdvantage();
+        if (personalityAdvantage != 0) {
+            let advantageWord = personalityAdvantage > 0 ? "Advantage" : "Disadvantage";
+            this.checkDetails.push(`${this.senderTokenEffect.tokenTargetData.displayName} Personality: +${Math.abs(personalityAdvantage)} ${advantageWord}`);
+        }
+        return personalityAdvantage;
     }
 
     getPersonalityAdvantage() {
@@ -1234,187 +1257,6 @@ class TechniqueSkillCheckResolver extends TechniqueResolverData {
         Debug.Log(`[Personality] Final personality advantage: ${bestAdvantage}.`);
         return bestAdvantage;
     }
-}
-
-// {{structureData}}'s own button (Create Structure, WCS-RollTemplates.html) -
-// TechniqueDisplayData.generateRollTemplate only emits that field for
-// techniques with a Structure-type effect (Granite Wall, etc.), carrying the
-// HP/Armor values to give the new token. Extends TechniqueResolverData
-// directly rather than TechniqueSkillCheckResolver - this has no skill check
-// or effect resolution to do, just token creation, so it doesn't need any of
-// that class's own machinery (same reasoning TechniqueConsumptionResolver's
-// own shape follows for resource consumption).
-//
-// Targeting ($$@{target||token_id}, same as Check/Target Effects above) picks
-// an existing token to spawn the structure at/on top of, rather than a bare
-// grid coordinate - Roll20's roll template button syntax has no native way to
-// prompt for an empty map location, only for clicking an existing token, so
-// the caster (or GM) drops a spare token at the desired spot first and
-// targets that.
-class TechniqueCreateStructureResolver extends TechniqueResolverData {
-    constructor(msg, content) {
-        super(msg, content);
-    }
-
-    createEmpty() {
-        super.createEmpty();
-        this.structureName = "";
-        this.hp = 0;
-        this.armor = 0;
-        this.targetTokenTargetData = undefined;
-    }
-
-    initializeTechniqueData(data) {
-        let structureData = new TechniqueStructureData();
-        structureData.importSandboxJson(data);
-        this.structureName = structureData.name;
-        this.hp = parseInt(structureData.hp) || 0;
-        this.armor = parseInt(structureData.armor) || 0;
-    }
-
-    initializeData(contentData) {
-        super.initializeData(contentData);
-        if (contentData.length < 3) {
-            Debug.LogError(`[TechniqueCreateStructureResolver] No target token provided - select a token at the desired location before clicking Create Structure. Content: ${contentData}`);
-            return;
-        }
-        this.targetTokenTargetData = TargetReference.GetTokenTargetData(contentData[2]);
-        if (this.targetTokenTargetData == undefined || this.targetTokenTargetData.token == undefined) {
-            Debug.LogError(`[TechniqueCreateStructureResolver] No target token found for content: ${contentData}`);
-        }
-    }
-
-    run() {
-        if (this.targetTokenTargetData == undefined || this.targetTokenTargetData.token == undefined) {
-            return;
-        }
-
-        // HP lives on the token's own bar1 - same "HP" bar every character/NPC
-        // token already uses (WAPI-Target.js's own setBar(1, hpAttribute, ...)
-        // calls) - not CombatDetails' own vitality field, which is a
-        // completely separate resource (surges/vitality track something else
-        // entirely - see CombatDetails.printVitality/printSurges). Set here
-        // directly and unlinked (no variableObj, unlike setBar's own linked
-        // shape) since the structure's shared/generic character has no HP
-        // attribute of its own this specific token instance could safely
-        // link to (every token representing it would show the same value).
-        let targetToken = this.targetTokenTargetData.token;
-        targetToken.set("bar1_link", "");
-        targetToken.set("bar1_value", this.hp);
-        targetToken.set("bar1_max", this.hp);
-
-        // Written to the targeted token's own note, not its linked
-        // character's CombatDetails attribute - same "shared template
-        // character, per-token data" reasoning as bar1 above.
-        // TokenNoteReference's defenses/damageResist/displayStyle/displayName
-        // (WAPI-Target.js) exist specifically for this -
-        // CombatDetailsHandler.setDataFromTokenNote (WAPI-Database.js)
-        // overlays them onto the token's own combat details, same as
-        // vitality/surges already do for every other token. Read-then-write
-        // (same shape as every other setTokenNote caller in WAPI-Target.js)
-        // preserves anything already on this token's note - status effects,
-        // team, etc. - if it was already part of a conflict. Vitality itself
-        // stays at 1/1 (CombatDetails' own default) - structures only ever
-        // have 1, regardless of HP.
-        let tokenNoteReference = this.targetTokenTargetData.getNoteReference();
-        tokenNoteReference.displayStyle = "Battle";
-        tokenNoteReference.displayName = this.structureName;
-        tokenNoteReference.defenses = {
-            brace: 5, warding: 5, reflex: 5, evasion: 5, resolve: 5, insight: 5, logic: 5
-        };
-        tokenNoteReference.vitality = {current: 1, max: 1};
-        tokenNoteReference.damageResist = this.armor;
-        this.targetTokenTargetData.saveNoteReference(tokenNoteReference);
-
-        // Hard-refreshes the token's own tooltip right away (setCombatDetails,
-        // WAPI-Target.js - the same "recompute from the character attribute
-        // plus this token note overlay, then write the tooltip" pass every
-        // other combat-data change already goes through) instead of leaving
-        // it stale until whatever next interaction would normally trigger it.
-        let attributeHandler = new SandboxAttributeHandler(this.targetTokenTargetData.charId);
-        this.targetTokenTargetData.refreshCombatDetails(attributeHandler, tokenNoteReference);
-        this.targetTokenTargetData.setCombatDetails(attributeHandler, tokenNoteReference);
-        attributeHandler.run();
-
-        this.addMessage(`${this.senderTokenTargetData.displayName} creates ${this.structureName}` +
-            ` (HP ${this.hp}${this.armor > 0 ? `, Armor ${this.armor}` : ""}).`);
-        WuxMessage.Send(this.getMessageObject());
-    }
-}
-
-class TechniqueUseResolver extends TechniqueSkillCheckResolver {
-    
-    createEmpty() {
-        super.createEmpty();
-        this.passedDodge = false;
-        this.passedCheck = false;
-        this.empoweredApplied = false;
-    }
-
-    tryGetSenderAttributes(techUseResolver, senderAttributeHandler) {
-        
-        super.tryGetSenderAttributes(techUseResolver, senderAttributeHandler);
-        techUseResolver.senderTokenEffect.tokenTargetData.refreshCombatDetails(senderAttributeHandler);
-        techUseResolver.technique.effects.iterate(function (techniqueEffect) {
-            senderAttributeHandler.addMod(techniqueEffect.formula.getAttributes());
-        });
-    }
-    
-    performEffects(techUseResolver, senderAttrHandler, targetAttributeHandler) {
-        targetAttributeHandler.addFinishCallback(function (targetAttrHandler) {
-            let passCheck = true;
-            let willBreakEffect = new TechniqueWillBreakEffects(techUseResolver.technique.name,
-                techUseResolver.sourceSheetName, techUseResolver.targetTokenEffect.tokenTargetData.tokenId);
-            let techDisplayData = new TechniqueEffectDisplayUseData("",
-                techUseResolver.senderTokenEffect.tokenTargetData.displayName, techUseResolver.targetTokenEffect.tokenTargetData.displayName,
-                senderAttrHandler, targetAttrHandler);
-
-            let attrGetters = new TechniqueTargetObjectCollection(senderAttrHandler, targetAttrHandler);
-            let attrSetters = new TechniqueTargetObjectCollection(
-                new SandboxAttributeHandler(techUseResolver.senderTokenEffect.tokenTargetData.charId),
-                new SandboxAttributeHandler(techUseResolver.targetTokenEffect.tokenTargetData.charId));
-
-            techUseResolver.rollSkillCheck(attrSetters);
-            techUseResolver.checkDc(attrSetters.target);
-            
-            if (techUseResolver.technique.willBreakEffect != undefined) {
-                willBreakEffect.add(techUseResolver.technique.willBreakEffect);
-            }
-            
-            techUseResolver.technique.effects.iterate(function (techniqueEffect) {
-                if (techniqueEffect.defense == "WillBreak") {
-                    willBreakEffect.add(techniqueEffect);
-                    return;
-                }
-                if (techniqueEffect.defense == "Def_Evasion") {
-                    passCheck = techUseResolver.passedDodge;
-                    
-                    // this is doing damage halving differently. turn it off
-                    techUseResolver.targetTokenEffect.halveAllDamage = false;
-                }
-                else if (techniqueEffect.defense == "") {
-                    // "" marks a core/free effect - it always applies regardless of whether
-                    // the technique's skill check succeeds (that's what "Core"-defense effects
-                    // are for, handled below).
-                    passCheck = true;
-                }
-                else {
-                    if (techniqueEffect.type == "Damage") {
-                        passCheck = techUseResolver.passedDodge;
-                    }
-                    else {
-                        passCheck = techUseResolver.passedCheck;
-                    }
-                }
-                
-                if (passCheck) {
-                    techUseResolver.addEffects(techniqueEffect, attrGetters, attrSetters, techDisplayData);
-                }
-            });
-
-            techUseResolver.applySetters(attrGetters, attrSetters, willBreakEffect);
-        });
-    }
 
     rollSkillCheck(attrSetters) {
         if (this.technique.skill == "") {
@@ -1422,6 +1264,9 @@ class TechniqueUseResolver extends TechniqueSkillCheckResolver {
         }
 
         let advantage = this.getAdvantageBonus(attrSetters.sender, attrSetters.target, true);
+        if (this.checkDetails.length > 1) {
+            this.checkDetails.push(`Total: ${this.formatAdvantage(advantage)}`);
+        }
 
         this.skillCheck = new DieRoll();
         this.skillCheck.rollCheck(advantage);
@@ -1429,8 +1274,45 @@ class TechniqueUseResolver extends TechniqueSkillCheckResolver {
         if (this.technique.impacts.includes("Accurate")) {
             this.skillCheck.addModToRoll(2, "Accurate");
         }
-        this.addMessage(`${this.technique.skill} Check: ` +
-            Format.ShowTooltip(`${this.skillCheck.total}`, this.skillCheck.message));
+    }
+
+    // One chat line for the whole check: "[Martial 15 check] passed vs. Bandit." The bracketed part
+    // is the hover target, showing the advantage sources and status changes, then the roll, then
+    // each defense with the value the check had to beat.
+    addCheckSummary() {
+        if (!(this.skillCheck instanceof DieRoll)) {
+            // No check rolled (the technique has no skill) - report any advantage lines plainly.
+            this.checkDetails.forEach(detail => this.addMessage(detail));
+            return;
+        }
+        let details = this.checkDetails.concat([`Roll: ${this.skillCheck.message}`]);
+        this.defenseResults.forEach(result => details.push(this.formatDefenseResult(result)));
+
+        let message = Format.ShowTooltip(`${this.technique.skill} ${this.skillCheck.total} check`, details.join("\n"));
+        if (this.defenseResults.length > 0) {
+            message += ` ${this.getCheckOutcome()} vs. ${this.targetTokenEffect.tokenTargetData.displayName}`;
+        }
+        this.addMessage(`${message}.`);
+    }
+
+    // "passed" or "failed"; when a dodge defense and the core defense disagree, both are named
+    // ("passed Evasion, failed Brace") since that changes what the target takes.
+    getCheckOutcome() {
+        let outcomes = this.defenseResults.map(result => result.passed ? "passed" : "failed");
+        if (outcomes.every(outcome => outcome == outcomes[0])) {
+            return outcomes[0];
+        }
+        return this.defenseResults.map((result, i) => `${outcomes[i]} ${result.label}`).join(", ");
+    }
+
+    // "Vs. Bandit's Evasion 14 (9 + 5 Dodge): Passed" or "Vs. DC 10: Failed"
+    formatDefenseResult(result) {
+        let target = result.isDefense ? `${this.targetTokenEffect.tokenTargetData.displayName}'s ${result.label}` : result.label;
+        let value = result.isDefense ? ` ${result.value}` : "";
+        if (result.dodgeBonus > 0) {
+            value += ` (${result.value - result.dodgeBonus} + ${result.dodgeBonus} Dodge, removed)`;
+        }
+        return `Vs. ${target}${value}: ${result.passed ? "Passed" : "Failed"}`;
     }
     
     checkDc(targetAttrHandler) {
@@ -1455,27 +1337,29 @@ class TechniqueUseResolver extends TechniqueSkillCheckResolver {
         if (defense == "") {
             return true;
         }
-        let message = "";
+        let label = "";
+        let dodgeBonus = 0;
         let dcValue = parseInt(defense);
-        if (isNaN(dcValue)) {
-            message = `Vs. ${defense}`;
+        let isDefense = isNaN(dcValue);
+        if (isDefense) {
+            label = defense;
             dcValue = this.targetTokenEffect.tokenTargetData.combatDetails.getDefense(defense);
-            if (this.targetTokenEffect.tokenTargetData.hasStatus(targetAttrHandler, "Stat_Dodge") && defense == "Evasion") {
+            // Dodge: +5 Evasion the next time a technique targets Evasion, then it's used up.
+            if (defense == "Evasion" && this.targetTokenEffect.tokenTargetData.hasStatus(targetAttrHandler, "Stat_Dodge")) {
+                dodgeBonus = 5;
+                dcValue += dodgeBonus;
                 this.targetTokenEffect.tokenTargetData.removeStatus(targetAttrHandler, "Stat_Dodge");
-                this.addMessage(`${this.targetTokenEffect.tokenTargetData.displayName}: +5 Evasion. Removed Dodge status.`);
             }
 
             if (dcValue < 0) {
                 dcValue = 0;
             }
-            message += `: `;
         }
         else {
-            message = `Vs. DC ${dcValue}: `;
+            label = `DC ${dcValue}`;
         }
         let pass = this.skillCheck.total >= dcValue;
-        message += pass ? "Success!" : "Failure!";
-        this.addMessage(message);
+        this.defenseResults.push({label: label, isDefense: isDefense, value: dcValue, dodgeBonus: dodgeBonus, passed: pass});
         return pass;
     }
     
@@ -1496,16 +1380,10 @@ class TechniqueUseResolver extends TechniqueSkillCheckResolver {
                 this.addMessage(techDisplayData.formatEffect(techniqueEffect));
                 break;
             case "Favor":
-                this.addFavorEffect(techniqueEffect, attrGetters, attrSetters);
-                break;
             case "Vitality":
-                this.addVitalityEffect(techniqueEffect, attrGetters, attrSetters);
-                break;
             case "Surge":
-                this.addSurgeEffect(techniqueEffect, attrGetters, attrSetters);
-                break;
             case "Impatience":
-                this.addImpatienceEffect(techniqueEffect, attrGetters, attrSetters);
+                this.addResourceEffect(techniqueEffect, attrGetters, attrSetters);
                 break;
             case "Request":
                 this.addRequestCheck(techniqueEffect, attrGetters);
@@ -1533,159 +1411,126 @@ class TechniqueUseResolver extends TechniqueSkillCheckResolver {
         this.printMessages();
     }
 
+    // Damage effects. "Burst Damage", "Status:X" and "Cond:X" are bonus damage that only applies
+    // when its condition holds (techniques pair them with a separate base damage effect); any
+    // other subtype is the technique's normal damage.
     addDamageEffect(techniqueEffect, attrGetters, attrSetters) {
-        let roll = "";
+        if (this.addBonusDamage(techniqueEffect, attrGetters, attrSetters)) {
+            return;
+        }
         let tokenEffect = this.getTargetTokenEffect(techniqueEffect);
-        let subTypeParts = techniqueEffect.subType.split(":");
-        let subType = subTypeParts[0];
-        
-        if (subType == "Burst Damage") {
-            let burstDamageRank = this.senderTokenEffect.tokenTargetData.hasStatus(attrSetters.sender, "Stat_Burst");
-            if (burstDamageRank == false || burstDamageRank <= 0) {
-                this.addMessage(`No Burst condition. No bonus damage.`);
-                return;
-            }
-
-            let modifiedTechniqueEffect = new TechniqueEffect(techniqueEffect);
-            modifiedTechniqueEffect.dVal *= burstDamageRank;
-            modifiedTechniqueEffect.formula.setMultipliers(burstDamageRank);
-            this.senderTokenEffect.tokenTargetData.removeStatus(attrSetters.sender, "Stat_Burst");
-            this.addMessage(`Removed Burst (Rank ${burstDamageRank}) condition.`);
-
-            roll = this.calculateFormula(modifiedTechniqueEffect, attrGetters.sender);
-            let burstDamageType = this.getDamageType(attrGetters, techniqueEffect);
-            roll.setDamageType(burstDamageType);
-            roll.setTraits(techniqueEffect.traits);
-            tokenEffect.addDamageRoll(roll);
-        }
-        else if (subType == "Status") {
-            let statusEffectName = Format.GetDefinitionName("Status", subTypeParts[1]);
-            if (tokenEffect.tokenTargetData.hasStatus(attrSetters.getObjByTarget(techniqueEffect), statusEffectName)) {
-                let statusEffect = WuxDef.GetTitle(statusEffectName);
-                this.addMessage(`Adding bonus damage from ${statusEffect} conditional`);
-
-                let roll = this.calculateFormula(techniqueEffect, attrGetters.sender);
-                let damageType = this.getDamageType(attrGetters, techniqueEffect);
-                roll.setDamageType(damageType);
-                roll.setTraits(techniqueEffect.traits);
-                tokenEffect.addDamageRoll(roll);
-            }
-        }
-        else if (subType == "Cond") {
-            let statusEffectName = Format.GetDefinitionName("Status", subTypeParts[1]);
-            if (this.senderTokenEffect.tokenTargetData.hasStatus(attrSetters.getObjByTarget(techniqueEffect), statusEffectName)) {
-                let statusEffect = WuxDef.GetTitle(statusEffectName);
-                this.addMessage(`Adding bonus damage from ${statusEffect} conditional`);
-
-                let roll = this.calculateFormula(techniqueEffect, attrGetters.sender);
-                let damageType = this.getDamageType(attrGetters, techniqueEffect);
-                roll.setDamageType(damageType);
-                roll.setTraits(techniqueEffect.traits);
-                tokenEffect.addDamageRoll(roll);
-            }
-        }
         // Technique data stores the damage effect as "Dmg_Psyche"; "Psyche" kept for older data.
         if (techniqueEffect.effect == "Dmg_Psyche" || techniqueEffect.effect == "Psyche") {
-            roll = this.calculateFormula(techniqueEffect, attrGetters.sender);
-            roll.setDamageType("Psyche");
+            tokenEffect.addDamageRoll(this.buildRoll(techniqueEffect, attrGetters, "Psyche"));
+            return;
         }
-        else {
-            roll = this.calculateFormula(techniqueEffect, attrGetters.sender);
-            this.applyEmpowered(roll, attrGetters, attrSetters);
-            let damageType = this.getDamageType(attrGetters, techniqueEffect);
-            roll.setDamageType(damageType);
-
-            if (this.technique.traits.includes("AP")) {
-                roll.setTraits("AP");
-            }
-            else if (this.technique.traits.includes("Brutal")) {
-                roll.setTraits("Brutal");
-            }
+        let traits = undefined;
+        if (this.technique.traits.includes("AP")) {
+            traits = "AP";
         }
-        tokenEffect.addDamageRoll(roll);
+        else if (this.technique.traits.includes("Brutal")) {
+            traits = "Brutal";
+        }
+        tokenEffect.addDamageRoll(this.buildHpDamageRoll(techniqueEffect, attrGetters, attrSetters, traits));
     }
-    
+
     addHPEffect(techniqueEffect, attrGetters, attrSetters) {
-        let roll = "";
         let tokenEffect = this.getTargetTokenEffect(techniqueEffect);
-        let subTypeParts = techniqueEffect.subType.split(":");
-        let subType = subTypeParts[0];
-        
-        switch (subType) {
+
+        switch (techniqueEffect.subType.split(":")[0]) {
             case "Surge":
                 let surgeValue = tokenEffect.tokenTargetData.combatDetails.getSurge();
                 if (surgeValue <= 0) {
-                    if(!tokenEffect.hasSurged()) {
+                    if (!tokenEffect.hasSurged()) {
                         this.addMessage("Cannot Surge, no Surge available");
                     }
                     tokenEffect.setSpendSurge();
                     return;
                 }
-                if(!tokenEffect.hasSurged()) {
+                if (!tokenEffect.hasSurged()) {
                     tokenEffect.spendSurge(attrSetters.getObjByTarget(techniqueEffect));
                 }
-                
-                roll = this.calculateFormula(techniqueEffect, attrGetters.sender);
+
+                let surgeRoll = this.buildRoll(techniqueEffect, attrGetters, "HP Heal", techniqueEffect.traits);
                 if (techniqueEffect.formula.hasWorker(WuxDef.GetVariable("TargetHV"))) {
-                    let hvValue = tokenEffect.tokenTargetData.combatDetails.getRegenValue();
-                    roll.addModToRoll(hvValue, "Regen");
+                    surgeRoll.addModToRoll(tokenEffect.tokenTargetData.combatDetails.getRegenValue(), "Regen");
                 }
-                roll.setDamageType("HP Heal");
-                roll.setTraits(techniqueEffect.traits);
-                tokenEffect.addDamageRoll(roll);
-                break;
+                tokenEffect.addDamageRoll(surgeRoll);
+                return;
             case "Heal":
-                roll = this.calculateFormula(techniqueEffect, attrGetters.sender);
-                roll.setDamageType("HP Heal");
-                roll.setTraits(techniqueEffect.traits);
-                tokenEffect.addDamageRoll(roll);
-                break;
+                tokenEffect.addDamageRoll(this.buildRoll(techniqueEffect, attrGetters, "HP Heal", techniqueEffect.traits));
+                return;
+            case "Cast WillBreak":
+                tokenEffect.takeCastWillbreakEffect(attrSetters.getObjByTarget(techniqueEffect));
+                return;
+        }
+        if (this.addBonusDamage(techniqueEffect, attrGetters, attrSetters)) {
+            return;
+        }
+        tokenEffect.addDamageRoll(this.buildHpDamageRoll(techniqueEffect, attrGetters, attrSetters, techniqueEffect.traits));
+    }
+
+    // Burst / Status:X / Cond:X bonus damage, shared by Damage and HP effects. Returns false for any
+    // other subtype (the caller rolls normal damage); true once handled, whether or not the
+    // condition held.
+    addBonusDamage(techniqueEffect, attrGetters, attrSetters) {
+        let tokenEffect = this.getTargetTokenEffect(techniqueEffect);
+        let subTypeParts = techniqueEffect.subType.split(":");
+
+        switch (subTypeParts[0]) {
             case "Burst Damage":
                 let burstDamageRank = this.senderTokenEffect.tokenTargetData.hasStatus(attrSetters.sender, "Stat_Burst");
                 if (burstDamageRank == false || burstDamageRank <= 0) {
-                    this.addMessage(`No Burst condition. No bonus damage.`);
-                    break;
+                    tokenEffect.addDamageNote(`No Burst condition. No bonus damage.`);
+                    return true;
                 }
-                
-                let modifiedTechniqueEffect = new TechniqueEffect(techniqueEffect);
-                modifiedTechniqueEffect.dVal *= burstDamageRank;
-                modifiedTechniqueEffect.formula.setMultipliers(burstDamageRank);
+                let burstEffect = new TechniqueEffect(techniqueEffect);
+                burstEffect.dVal *= burstDamageRank;
+                burstEffect.formula.setMultipliers(burstDamageRank);
                 this.senderTokenEffect.tokenTargetData.removeStatus(attrSetters.sender, "Stat_Burst");
-                this.addMessage(`Removed Burst (Rank ${burstDamageRank}) condition.`);
+                let burstRoll = this.buildRoll(burstEffect, attrGetters,
+                    this.getDamageType(attrGetters, techniqueEffect), techniqueEffect.traits);
+                burstRoll.addNote(`Bonus damage from Burst (Rank ${burstDamageRank}). Removed Burst condition.`);
+                tokenEffect.addDamageRoll(burstRoll);
+                return true;
 
-                roll = this.calculateFormula(modifiedTechniqueEffect, attrGetters.sender);
-                let burstDamageType = this.getDamageType(attrGetters, techniqueEffect);
-                roll.setDamageType(burstDamageType);
-                roll.setTraits(techniqueEffect.traits);
-                tokenEffect.addDamageRoll(roll);
-                
-                break;
             case "Status":
+            case "Cond":
+                // Status:X looks at whoever the effect targets; Cond:X at the technique's user.
                 let statusEffectName = Format.GetDefinitionName("Status", subTypeParts[1]);
-                if (tokenEffect.tokenTargetData.hasStatus(attrSetters.getObjByTarget(techniqueEffect), statusEffectName)) {
-                    let statusEffect = WuxDef.GetTitle(statusEffectName);
-                    this.addMessage(`Adding bonus damage from ${statusEffect} conditional`);
-                    
-                    let roll = this.calculateFormula(techniqueEffect, attrGetters.sender);
-                    let damageType = this.getDamageType(attrGetters, techniqueEffect);
-                    roll.setDamageType(damageType);
-                    roll.setTraits(techniqueEffect.traits);
-                    tokenEffect.addDamageRoll(roll);
+                let holder = subTypeParts[0] == "Status" ? tokenEffect : this.senderTokenEffect;
+                if (holder.tokenTargetData.hasStatus(attrSetters.getObjByTarget(techniqueEffect), statusEffectName)) {
+                    let bonusRoll = this.buildRoll(techniqueEffect, attrGetters,
+                        this.getDamageType(attrGetters, techniqueEffect), techniqueEffect.traits);
+                    bonusRoll.addNote(`Bonus damage from ${WuxDef.GetTitle(statusEffectName)}.`);
+                    tokenEffect.addDamageRoll(bonusRoll);
                 }
-                break;
-            case "Cast WillBreak":
-                tokenEffect.takeCastWillbreakEffect(attrSetters.getObjByTarget(techniqueEffect));
-                break;
-            default:
-                roll = this.calculateFormula(techniqueEffect, attrGetters.sender);
-                this.applyEmpowered(roll, attrGetters, attrSetters);
-                let damageType = this.getDamageType(attrGetters, techniqueEffect);
-                roll.setDamageType(damageType);
-                roll.setTraits(techniqueEffect.traits);
-                tokenEffect.addDamageRoll(roll);
+                return true;
         }
+        return false;
     }
-    
+
+    // Rolls an effect's dice + formula and labels it. traits undefined leaves the roll's own.
+    buildRoll(techniqueEffect, attrGetters, damageType, traits) {
+        let roll = this.calculateFormula(techniqueEffect, attrGetters.sender);
+        roll.setDamageType(damageType);
+        if (traits != undefined) {
+            roll.setTraits(traits);
+        }
+        return roll;
+    }
+
+    // Normal HP damage: Empowered (first HP damage roll only), then the effect's damage type.
+    buildHpDamageRoll(techniqueEffect, attrGetters, attrSetters, traits) {
+        let roll = this.calculateFormula(techniqueEffect, attrGetters.sender);
+        this.applyEmpowered(roll, attrGetters, attrSetters);
+        roll.setDamageType(this.getDamageType(attrGetters, techniqueEffect));
+        if (traits != undefined) {
+            roll.setTraits(traits);
+        }
+        return roll;
+    }
+
     // Status.json: "The next time you deal hp damage with an attack you add 3 + Character Rank to
     // the damage." Only the first HP damage roll of a technique gets it - the status removal is
     // queued until the end of the resolution, so without this flag every later damage effect in
@@ -1700,7 +1545,7 @@ class TechniqueUseResolver extends TechniqueSkillCheckResolver {
         this.empoweredApplied = true;
         roll.addModToRoll(attrGetters.sender.parseInt(WuxDef.GetVariable("CR")) + 3, "Empowered");
         this.senderTokenEffect.tokenTargetData.removeStatus(attrSetters.sender, "Stat_Empowered");
-        this.addMessage(`Removed Empowered status.`);
+        roll.addNote(`Removed Empowered status.`);
     }
 
     getDamageType(attrGetters, techniqueEffect) {
@@ -1739,68 +1584,27 @@ class TechniqueUseResolver extends TechniqueSkillCheckResolver {
         tokenEffect.tokenTargetData.addEnergy(attrSetters.getObjByTarget(techniqueEffect), roll.total);
     }
 
-    addFavorEffect(techniqueEffect, attrGetters, attrSetters) {
-        let roll = this.calculateFormula(techniqueEffect, attrGetters.sender);
-        let tokenEffect = this.getTargetTokenEffect(techniqueEffect, this);
-
-        switch (techniqueEffect.subType) {
-            case "Heal":
-                tokenEffect.tokenTargetData.addFavor(attrSetters.getObjByTarget(techniqueEffect), roll.total * -1);
-                this.addMessage(`${tokenEffect.tokenTargetData.displayName} loses ${Format.ShowTooltip(roll.total, roll.message)} Favor`);
-                break;
-            default:
-                tokenEffect.tokenTargetData.addFavor(attrSetters.getObjByTarget(techniqueEffect), roll.total);
-                this.addMessage(`${tokenEffect.tokenTargetData.displayName} gains ${Format.ShowTooltip(roll.total, roll.message)} Favor`);
-                break;
-        }
+    // Favor, Vitality, Surge and Impatience effects. "Heal" subtype moves the resource in the
+    // healing direction (losing Favor/Impatience, gaining Vitality/Surge); anything else moves it
+    // the other way.
+    static resourceEffects() {
+        return {
+            Favor: {resource: "Favor", add: "addFavor", healGains: false},
+            Vitality: {resource: "Vitality", add: "addVitality", healGains: true},
+            Surge: {resource: "Surge", add: "addSurge", healGains: true},
+            Impatience: {resource: "Impatience", add: "addImpatience", healGains: false}
+        };
     }
 
-    addVitalityEffect(techniqueEffect, attrGetters, attrSetters) {
-        let roll = this.calculateFormula(techniqueEffect, attrGetters.sender);
-        let tokenEffect = this.getTargetTokenEffect(techniqueEffect, this);
-
-        switch (techniqueEffect.subType) {
-            case "Heal":
-                tokenEffect.tokenTargetData.addVitality(attrSetters.getObjByTarget(techniqueEffect), roll.total);
-                this.addMessage(`${tokenEffect.tokenTargetData.displayName} gains ${Format.ShowTooltip(roll.total, roll.message)} Vitality`);
-                break;
-            default:
-                tokenEffect.tokenTargetData.addVitality(attrSetters.getObjByTarget(techniqueEffect), roll.total * -1);
-                this.addMessage(`${tokenEffect.tokenTargetData.displayName} loses ${Format.ShowTooltip(roll.total, roll.message)} Vitality`);
-                break;
-        }
-    }
-    
-    addSurgeEffect(techniqueEffect, attrGetters, attrSetters) {
-        let roll = this.calculateFormula(techniqueEffect, attrGetters.sender);
-        let tokenEffect = this.getTargetTokenEffect(techniqueEffect, this);
-
-        switch (techniqueEffect.subType) {
-            case "Heal":
-                tokenEffect.tokenTargetData.addSurge(attrSetters.getObjByTarget(techniqueEffect), roll.total);
-                this.addMessage(`${tokenEffect.tokenTargetData.displayName} gains ${Format.ShowTooltip(roll.total, roll.message)} Surge`);
-                break;
-            default:
-                tokenEffect.tokenTargetData.addSurge(attrSetters.getObjByTarget(techniqueEffect), roll.total * -1);
-                this.addMessage(`${tokenEffect.tokenTargetData.displayName} loses ${Format.ShowTooltip(roll.total, roll.message)} Surge`);
-                break;
-        }
-    }
-
-    addImpatienceEffect(techniqueEffect, attrGetters, attrSetters) {
+    addResourceEffect(techniqueEffect, attrGetters, attrSetters) {
+        let rule = TechniqueUseResolver.resourceEffects()[techniqueEffect.type];
         let roll = this.calculateFormula(techniqueEffect, attrGetters.sender);
         let tokenEffect = this.getTargetTokenEffect(techniqueEffect);
+        let gains = (techniqueEffect.subType == "Heal") == rule.healGains;
 
-        switch (techniqueEffect.subType) {
-            case "Heal":
-                tokenEffect.tokenTargetData.addImpatience(attrSetters.getObjByTarget(techniqueEffect), roll.total * -1);
-                this.addMessage(`${tokenEffect.tokenTargetData.displayName} loses ${Format.ShowTooltip(roll.total, roll.message)} Impatience`);
-                break;
-            default:
-                tokenEffect.tokenTargetData.addImpatience(attrSetters.getObjByTarget(techniqueEffect), roll.total);
-                this.addMessage(`${tokenEffect.tokenTargetData.displayName} gains ${Format.ShowTooltip(roll.total, roll.message)} Impatience`);
-                break;
-        }
+        tokenEffect.tokenTargetData[rule.add](attrSetters.getObjByTarget(techniqueEffect), gains ? roll.total : roll.total * -1);
+        this.addMessage(`${tokenEffect.tokenTargetData.displayName} ${gains ? "gains" : "loses"} ` +
+            `${Format.ShowTooltip(roll.total, roll.message)} ${rule.resource}`);
     }
 
     addRequestCheck(techniqueEffect, attrGetters) {
@@ -1919,6 +1723,112 @@ class TechniqueUseResolver extends TechniqueSkillCheckResolver {
             systemMessage.setSender("System");
             WuxMessage.SendToSenderAndGM(systemMessage, this.msg);
         }
+    }
+}
+
+// {{structureData}}'s own button (Create Structure, WCS-RollTemplates.html) -
+// TechniqueDisplayData.generateRollTemplate only emits that field for
+// techniques with a Structure-type effect (Granite Wall, etc.), carrying the
+// HP/Armor values to give the new token. Extends TechniqueResolverData
+// directly rather than TechniqueUseResolver - this has no skill check
+// or effect resolution to do, just token creation, so it doesn't need any of
+// that class's own machinery (same reasoning TechniqueConsumptionResolver's
+// own shape follows for resource consumption).
+//
+// Targeting ($$@{target||token_id}, same as Check/Target Effects above) picks
+// an existing token to spawn the structure at/on top of, rather than a bare
+// grid coordinate - Roll20's roll template button syntax has no native way to
+// prompt for an empty map location, only for clicking an existing token, so
+// the caster (or GM) drops a spare token at the desired spot first and
+// targets that.
+class TechniqueCreateStructureResolver extends TechniqueResolverData {
+    constructor(msg, content) {
+        super(msg, content);
+    }
+
+    createEmpty() {
+        super.createEmpty();
+        this.structureName = "";
+        this.hp = 0;
+        this.armor = 0;
+        this.targetTokenTargetData = undefined;
+    }
+
+    initializeTechniqueData(data) {
+        let structureData = new TechniqueStructureData();
+        structureData.importSandboxJson(data);
+        this.structureName = structureData.name;
+        this.hp = parseInt(structureData.hp) || 0;
+        this.armor = parseInt(structureData.armor) || 0;
+    }
+
+    initializeData(contentData) {
+        super.initializeData(contentData);
+        if (contentData.length < 3) {
+            Debug.LogError(`[TechniqueCreateStructureResolver] No target token provided - select a token at the desired location before clicking Create Structure. Content: ${contentData}`);
+            return;
+        }
+        this.targetTokenTargetData = TargetReference.GetTokenTargetData(contentData[2]);
+        if (this.targetTokenTargetData == undefined || this.targetTokenTargetData.token == undefined) {
+            Debug.LogError(`[TechniqueCreateStructureResolver] No target token found for content: ${contentData}`);
+        }
+    }
+
+    run() {
+        if (this.targetTokenTargetData == undefined || this.targetTokenTargetData.token == undefined) {
+            return;
+        }
+
+        // HP lives on the token's own bar1 - same "HP" bar every character/NPC
+        // token already uses (WAPI-Target.js's own setBar(1, hpAttribute, ...)
+        // calls) - not CombatDetails' own vitality field, which is a
+        // completely separate resource (surges/vitality track something else
+        // entirely - see CombatDetails.printVitality/printSurges). Set here
+        // directly and unlinked (no variableObj, unlike setBar's own linked
+        // shape) since the structure's shared/generic character has no HP
+        // attribute of its own this specific token instance could safely
+        // link to (every token representing it would show the same value).
+        let targetToken = this.targetTokenTargetData.token;
+        targetToken.set("bar1_link", "");
+        targetToken.set("bar1_value", this.hp);
+        targetToken.set("bar1_max", this.hp);
+
+        // Written to the targeted token's own note, not its linked
+        // character's CombatDetails attribute - same "shared template
+        // character, per-token data" reasoning as bar1 above.
+        // TokenNoteReference's defenses/damageResist/displayStyle/displayName
+        // (WAPI-Target.js) exist specifically for this -
+        // CombatDetailsHandler.setDataFromTokenNote (WAPI-Database.js)
+        // overlays them onto the token's own combat details, same as
+        // vitality/surges already do for every other token. Read-then-write
+        // (same shape as every other setTokenNote caller in WAPI-Target.js)
+        // preserves anything already on this token's note - status effects,
+        // team, etc. - if it was already part of a conflict. Vitality itself
+        // stays at 1/1 (CombatDetails' own default) - structures only ever
+        // have 1, regardless of HP.
+        let tokenNoteReference = this.targetTokenTargetData.getNoteReference();
+        tokenNoteReference.displayStyle = "Battle";
+        tokenNoteReference.displayName = this.structureName;
+        tokenNoteReference.defenses = {
+            brace: 5, warding: 5, reflex: 5, evasion: 5, resolve: 5, insight: 5, logic: 5
+        };
+        tokenNoteReference.vitality = {current: 1, max: 1};
+        tokenNoteReference.damageResist = this.armor;
+        this.targetTokenTargetData.saveNoteReference(tokenNoteReference);
+
+        // Hard-refreshes the token's own tooltip right away (setCombatDetails,
+        // WAPI-Target.js - the same "recompute from the character attribute
+        // plus this token note overlay, then write the tooltip" pass every
+        // other combat-data change already goes through) instead of leaving
+        // it stale until whatever next interaction would normally trigger it.
+        let attributeHandler = new SandboxAttributeHandler(this.targetTokenTargetData.charId);
+        this.targetTokenTargetData.refreshCombatDetails(attributeHandler, tokenNoteReference);
+        this.targetTokenTargetData.setCombatDetails(attributeHandler, tokenNoteReference);
+        attributeHandler.run();
+
+        this.addMessage(`${this.senderTokenTargetData.displayName} creates ${this.structureName}` +
+            ` (HP ${this.hp}${this.armor > 0 ? `, Armor ${this.armor}` : ""}).`);
+        WuxMessage.Send(this.getMessageObject());
     }
 }
 
