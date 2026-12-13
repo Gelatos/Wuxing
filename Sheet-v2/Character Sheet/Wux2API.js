@@ -3073,8 +3073,19 @@ class TokenTargetData extends TargetData {
         this.tokenId = this.token.get("_id");
     }
 
+    // Whether this token is a unique character, whose sheet holds its HP, Will, Surge, Vitality, EN
+    // and Move Charge. False for tokens without a sheet (structures) and for generic NPC sheets
+    // (Full Name "GenericOverride"), where many tokens share one sheet and each token keeps its own
+    // values on its bars, icons and note. This used to be "is bar 1 linked", which is only true
+    // during a conflict - outside one, every character's Surge/Vitality went to the token note.
     isCharacter() {
-        return this.isBarLinked(1);
+        if (this.charId == undefined || this.charId == "") {
+            return false;
+        }
+        if (this.isGenericCharacter == undefined) {
+            this.isGenericCharacter = getAttrByName(this.charId, WuxDef.GetVariable("FullName")) == "GenericOverride";
+        }
+        return !this.isGenericCharacter;
     }
     validateToken() {
         if (this.token == undefined) {
@@ -3282,7 +3293,10 @@ class TokenTargetData extends TargetData {
         let fullNameVar = WuxDef.GetVariable("FullName");
         attributeHandler.addMod(displayNameVar);
         attributeHandler.addFinishCallback(function (attrHandler) {
-            if (attrHandler.parseString(fullNameVar) != "GenericOverride") {
+            // Refreshed on every token lookup (TokenReference.GetTokenData), so isCharacter follows
+            // a sheet that is switched to or from a generic NPC sheet.
+            tokenData.isGenericCharacter = attrHandler.parseString(fullNameVar) == "GenericOverride";
+            if (!tokenData.isGenericCharacter) {
                 tokenData.displayName = attrHandler.parseString(displayNameVar);
             }
         });
@@ -3334,10 +3348,14 @@ class TokenTargetData extends TargetData {
         }
         this.combatDetails = new CombatDetailsHandler(attributeHandler);
         this.combatDetails.setData(attributeHandler);
+        let isCharacter = this.isCharacter();
+        if (isCharacter) {
+            this.combatDetails.setResourcesFromSheet(attributeHandler);
+        }
         if (tokenNoteReference == undefined) {
             tokenNoteReference = this.getNoteReference();
         }
-        this.combatDetails.setDataFromTokenNote(tokenNoteReference);
+        this.combatDetails.setDataFromTokenNote(tokenNoteReference, !isCharacter);
     }
     setCombatDetails(attrHandler, tokenNoteReference, statusHandler) {
         if (this.combatDetails == undefined) {
@@ -3358,7 +3376,7 @@ class TokenTargetData extends TargetData {
             if (tokenNoteReference == undefined) {
                 tokenNoteReference = this.getNoteReference();
             }
-            this.combatDetails.setDataFromTokenNote(tokenNoteReference);
+            this.combatDetails.setDataFromTokenNote(tokenNoteReference, !this.isCharacter());
             let toolTip = this.combatDetails.printTooltip(attrHandler, this.displayName);
             if (statusHandler == undefined) {
                 statusHandler = tokenNoteReference.statusHandler;
@@ -3382,10 +3400,14 @@ class TokenTargetData extends TargetData {
 
         attributeHandler.addGetAttrCallback(function (attrHandler) {
             let tokenNoteRef = tokenTargetData.getNoteReference();
-            tokenNoteRef.surges.current = attrHandler.parseInt(surgeDef, 0, true);
-            tokenNoteRef.surges.max = tokenNoteRef.surges.current;
-            tokenNoteRef.vitality.current = attrHandler.parseInt(vitalityDef, 0, true);
-            tokenNoteRef.vitality.max = tokenNoteRef.vitality.current;
+            // Generic NPC tokens start each conflict at full Surge and Vitality, kept on the token.
+            // Real characters keep theirs on the sheet only.
+            if (!tokenTargetData.isCharacter()) {
+                tokenNoteRef.surges.current = attrHandler.parseInt(surgeDef, 0, true);
+                tokenNoteRef.surges.max = tokenNoteRef.surges.current;
+                tokenNoteRef.vitality.current = attrHandler.parseInt(vitalityDef, 0, true);
+                tokenNoteRef.vitality.max = tokenNoteRef.vitality.current;
+            }
 
             let personality = attrHandler.parseString(personalityDef, "0", false);
             if (personality == "" || personality == "0") {
@@ -3415,24 +3437,77 @@ class TokenTargetData extends TargetData {
         this.saveNoteReference(tokenNoteReference);
     }
 
+    // Tracked resources: HP, Will, Impatience and Favor. A real character's value, current and max,
+    // is always its sheet attribute, in or out of a conflict; the token bar only shows it. A generic
+    // NPC token or structure keeps its own value on the bar that shows the resource in the current
+    // conflict, and has none outside one. bars: which bar shows the resource in each conflict type.
+    // mirrorMax: whether the bar's max follows the sheet (Favor's bar max is the request's cap).
+    static trackedResources() {
+        return {
+            HP: {attribute: "HP", bars: {Battle: 1}, mirrorMax: true},
+            Will: {attribute: "WILL", bars: {Battle: 2, Social: 2}, mirrorMax: true},
+            Impatience: {attribute: "Soc_Impatience", bars: {Social: 1}, mirrorMax: true},
+            Favor: {attribute: "Soc_Favor", bars: {Social: 3}, mirrorMax: false}
+        };
+    }
+
+    // The bar showing this resource right now, or 0 when no bar shows it (no conflict, the other
+    // conflict type, or a token not set up for the conflict).
+    getResourceBar(resourceName) {
+        let conflictType = state.WuxConflictManager == undefined ? "" : state.WuxConflictManager.conflictType;
+        let bar = TokenTargetData.trackedResources()[resourceName].bars[conflictType];
+        if (bar == undefined || !this.validateToken()) {
+            return 0;
+        }
+        let barValue = this.token.get(`bar${bar}_value`);
+        return barValue === "" || barValue === undefined ? 0 : bar;
+    }
+
+    modifyTrackedResource(attributeHandler, resourceName, value, modCallback, finishCallback) {
+        if (this.isCharacter()) {
+            this.modifyResourceAttribute(attributeHandler, TokenTargetData.trackedResources()[resourceName].attribute,
+                value, modCallback, finishCallback);
+            return;
+        }
+        let bar = this.getResourceBar(resourceName);
+        if (bar != 0) {
+            this.modifyBarAttribute(attributeHandler, bar, value, modCallback, finishCallback);
+        }
+    }
+
+    // Writes a modified resource: the sheet for a real character, then the bar if one shows it, with
+    // the bar's max taken from the sheet so it can't drift from it.
+    applyTrackedResource(resourceName, results, attrHandler) {
+        let resource = TokenTargetData.trackedResources()[resourceName];
+        let isCharacter = this.isCharacter();
+        if (isCharacter) {
+            attrHandler.addUpdate(WuxDef.GetVariable(resource.attribute), results.newValue, false);
+        }
+        let bar = this.getResourceBar(resourceName);
+        if (bar != 0) {
+            this.setBarValue(bar, results.newValue);
+            if (isCharacter && resource.mirrorMax && !isNaN(results.max)) {
+                this.token.set(`bar${bar}_max`, results.max);
+            }
+        }
+        return results;
+    }
+
     // Social Modifiers
     addImpatience(attributeHandler, value, resultsCallback) {
         resultsCallback = resultsCallback == undefined ? this.applyResultsToImpatience : resultsCallback;
-        this.modifyBarAttribute(attributeHandler, 1, value,
+        this.modifyTrackedResource(attributeHandler, "Impatience", value,
             this.addModifierToAttribute, resultsCallback);
     }
 
     emptyImpatience(attributeHandler, resultsCallback) {
         resultsCallback = resultsCallback == undefined ? this.applyResultsToImpatience : resultsCallback;
-        this.modifyBarAttribute(attributeHandler, 1, 0,
+        this.modifyTrackedResource(attributeHandler, "Impatience", 0,
             this.setModifierToAttribute, resultsCallback);
     }
 
     applyResultsToImpatience(results, attrHandler, attributeVar, tokenTargetData) {
-        if (state.WuxConflictManager.conflictType == "Social") {
-            tokenTargetData.setBarValue(1, results.newValue);
-        }
-        return results;
+        return tokenTargetData.applyTrackedResource("Impatience", results, attrHandler);
     }
 
     getFavor() {
@@ -3455,60 +3530,53 @@ class TokenTargetData extends TargetData {
     
     addFavor(attributeHandler, value, resultsCallback) {
         resultsCallback = resultsCallback == undefined ? this.applyResultsToFavor : resultsCallback;
-        this.modifyBarAttribute(attributeHandler, 3, value,
+        this.modifyTrackedResource(attributeHandler, "Favor", value,
             this.addModifierToAttributeNoCap, resultsCallback);
     }
 
     emptyFavor(attributeHandler, resultsCallback) {
         resultsCallback = resultsCallback == undefined ? this.applyResultsToFavor : resultsCallback;
-        this.modifyBarAttribute(attributeHandler, 3, 0,
+        this.modifyTrackedResource(attributeHandler, "Favor", 0,
             this.setModifierToAttribute, resultsCallback);
     }
 
     applyResultsToFavor(results, attrHandler, attributeVar, tokenTargetData) {
-        if (state.WuxConflictManager.conflictType == "Social") {
-            tokenTargetData.setBarValue(3, results.newValue);
-        }
-        return results;
+        return tokenTargetData.applyTrackedResource("Favor", results, attrHandler);
     }
 
     // HP
     addHp(attributeHandler, value, resultsCallback) {
         resultsCallback = resultsCallback == undefined ? this.applyResultsToHp : resultsCallback;
-        this.modifyBarAttribute(attributeHandler, 1, value,
+        this.modifyTrackedResource(attributeHandler, "HP", value,
             this.addModifierToAttribute, resultsCallback);
     }
 
     setHpToFull(attributeHandler, resultsCallback) {
         resultsCallback = resultsCallback == undefined ? this.applyResultsToHp : resultsCallback;
-        this.modifyBarAttribute(attributeHandler, 1, "max",
+        this.modifyTrackedResource(attributeHandler, "HP", "max",
             this.setModifierToAttribute, resultsCallback);
     }
 
     applyResultsToHp(results, attrHandler, attributeVar, tokenTargetData) {
-        if (state.WuxConflictManager.conflictType == "Battle") {
-            tokenTargetData.setBarValue(1, results.newValue);
-        }
-        return results;
+        return tokenTargetData.applyTrackedResource("HP", results, attrHandler);
     }
 
     // Will
     addWill(attributeHandler, value, resultsCallback, modifyCallback) {
         resultsCallback = resultsCallback == undefined ? this.applyResultsToWill : resultsCallback;
         modifyCallback = modifyCallback == undefined ? this.addModifierToAttribute : modifyCallback;
-        this.modifyBarAttribute(attributeHandler, 2, value,
+        this.modifyTrackedResource(attributeHandler, "Will", value,
             modifyCallback, resultsCallback);
     }
 
     setWillToFull(attributeHandler, resultsCallback) {
         resultsCallback = resultsCallback == undefined ? this.applyResultsToWill : resultsCallback;
-        this.modifyBarAttribute(attributeHandler, 2, "max",
+        this.modifyTrackedResource(attributeHandler, "Will", "max",
             this.setModifierToAttribute, resultsCallback);
     }
 
     applyResultsToWill(results, attrHandler, attributeVar, tokenTargetData) {
-        tokenTargetData.setBarValue(2, results.newValue);
-        return results;
+        return tokenTargetData.applyTrackedResource("Will", results, attrHandler);
     }
 
     // Energy
@@ -3543,7 +3611,7 @@ class TokenTargetData extends TargetData {
     }
 
     applyResultsToEnergy(results, attrHandler, attributeVar, tokenTargetData) {
-        if (tokenTargetData.isBarLinked(1)) {
+        if (tokenTargetData.isCharacter()) {
             attrHandler.addUpdate(attributeVar, results.newValue, false);
         }
         tokenTargetData.setEnergyIcon(results.newValue);
@@ -3560,7 +3628,7 @@ class TokenTargetData extends TargetData {
         value = parseInt(value);
         resultsCallback = resultsCallback == undefined ? tokenTargetData.applyResultsMoveCharge : resultsCallback;
 
-        if (tokenTargetData.isBarLinked(1)) {
+        if (tokenTargetData.isCharacter()) {
             this.modifyResourceAttribute(attributeHandler, "MvCharge", value,
                 tokenTargetData.addModifierToAttributeNoCap, resultsCallback);
         } else {
@@ -3573,7 +3641,7 @@ class TokenTargetData extends TargetData {
         value = parseInt(value);
         resultsCallback = resultsCallback == undefined ? tokenTargetData.applyResultsMoveCharge : resultsCallback;
 
-        if (tokenTargetData.isBarLinked(1)) {
+        if (tokenTargetData.isCharacter()) {
             this.modifyResourceAttribute(attributeHandler, "MvCharge", value,
                 tokenTargetData.setModifierToAttribute, resultsCallback);
         } else {
@@ -3642,7 +3710,7 @@ class TokenTargetData extends TargetData {
         return Math.max(speed, 1);
     }
     applyResultsMoveCharge(results, attrHandler, attributeVar, tokenTargetData) {
-        if (tokenTargetData.isBarLinked(1)) {
+        if (tokenTargetData.isCharacter()) {
             attrHandler.addUpdate(attributeVar, results.newValue, false);
         }
         tokenTargetData.setTurnIcon(results.newValue);
@@ -3664,11 +3732,13 @@ class TokenTargetData extends TargetData {
                 tokenTargetData.addModifierToAttribute, resultsCallback);
         }
     }
+    // Real characters: the sheet only. Generic NPC tokens: the token note only.
     applyResultsSurge(results, attrHandler, attributeVar, tokenTargetData) {
         if (tokenTargetData.isCharacter()) {
             attrHandler.addUpdate(attributeVar, results.newValue, false);
             tokenTargetData.combatDetails.onUpdateSurges(attrHandler, results.newValue);
             tokenTargetData.setCombatDetails(attrHandler);
+            return results;
         }
         let tokenNoteReference = tokenTargetData.getNoteReference();
         tokenNoteReference.surges.current = results.newValue;
@@ -3691,11 +3761,13 @@ class TokenTargetData extends TargetData {
                 tokenTargetData.addModifierToAttribute, resultsCallback);
         }
     }
+    // Real characters: the sheet only. Generic NPC tokens: the token note only.
     applyResultsVitality(results, attrHandler, attributeVar, tokenTargetData) {
         if (tokenTargetData.isCharacter()) {
             attrHandler.addUpdate(attributeVar, results.newValue, false);
             tokenTargetData.combatDetails.onUpdateVitality(attrHandler, results.newValue);
             tokenTargetData.setCombatDetails(attrHandler);
+            return results;
         }
         let tokenNoteReference = tokenTargetData.getNoteReference();
         tokenNoteReference.vitality.current = results.newValue;
@@ -5316,16 +5388,9 @@ var TargetReference = TargetReference || (function () {
                     tokenTargetData.combatDetails.onUpdateMoveSpeedValue(attrHandler, attrHandler.parseInt(speedVar, 0, false));
                     tokenTargetData.combatDetails.onUpdateDashSpeedValue(attrHandler, attrHandler.parseInt(dashVar, 0, false));
                     tokenTargetData.combatDetails.onUpdateWeaponDamageType(attrHandler, attrHandler.parseInt(weaponDamageVar, 0, false));
-                    let tokenNoteReference = undefined;
-                    if (tokenTargetData.isCharacter()) {
-                        tokenNoteReference = tokenTargetData.getNoteReference();
-                        tokenNoteReference.surges.current = attrHandler.parseInt(surgeVar, 0, false);
-                        tokenNoteReference.surges.max = attrHandler.parseInt(surgeVar, 0, true);
-                        tokenNoteReference.vitality.current = attrHandler.parseInt(vitalityVar, 0, false);
-                        tokenNoteReference.vitality.max = attrHandler.parseInt(vitalityVar, 0, true);
-                        tokenTargetData.saveNoteReference(tokenNoteReference);
-                    }
-                    tokenTargetData.setCombatDetails(attrHandler, tokenNoteReference);
+                    // Real characters' Surge/Vitality were just copied from the sheet above, and
+                    // setCombatDetails no longer lets the note override them.
+                    tokenTargetData.setCombatDetails(attrHandler);
                 });
                 attributeHandler.run();
             });
@@ -5926,11 +5991,86 @@ var TokenReference = TokenReference || (function () {
                 tokenTargetData.setCombatDetails(attrHandler);
             });
             attributeHandler.run();
+        },
+
+        // Sheet changes made by players or sheet workers. Roll20 raises no change events for the
+        // API's own writes, so this never reacts to what the API just did. A recalculation changes
+        // many attributes at once, so changed characters are collected and refreshed once, shortly
+        // after the last change.
+        pendingSheetRefresh = {},
+        sheetRefreshTimer = undefined,
+        watchedSheetAttributes = undefined,
+
+        getWatchedSheetAttributes = function () {
+            if (watchedSheetAttributes == undefined) {
+                watchedSheetAttributes = {};
+                let resources = TokenTargetData.trackedResources();
+                let names = Object.keys(resources).map((key) => resources[key].attribute)
+                    .concat(["Surge", "Cmb_Vitality", "CombatDetails"]);
+                names.forEach((name) => {
+                    watchedSheetAttributes[WuxDef.GetVariable(name).toLowerCase()] = true;
+                });
+            }
+            return watchedSheetAttributes;
+        },
+
+        onSheetAttributeChanged = function (attribute) {
+            if (!getWatchedSheetAttributes()[`${attribute.get("name")}`.toLowerCase()]) {
+                return;
+            }
+            pendingSheetRefresh[attribute.get("_characterid")] = true;
+            if (sheetRefreshTimer == undefined) {
+                sheetRefreshTimer = setTimeout(refreshPendingSheets, 250);
+            }
+        },
+
+        refreshPendingSheets = function () {
+            let charIds = Object.keys(pendingSheetRefresh);
+            pendingSheetRefresh = {};
+            sheetRefreshTimer = undefined;
+            charIds.forEach((charId) => {
+                findObjs({_type: "graphic", _subtype: "token", represents: charId}).forEach((token) => {
+                    let tokenTargetData = getTokenDataFromId(token.get("_id"));
+                    if (tokenTargetData != undefined) {
+                        refreshTokenFromSheet(tokenTargetData);
+                    }
+                });
+            });
+        },
+
+        // Brings a real character's token in line with its sheet: the bars that show a tracked
+        // resource in the current conflict, and the tooltip. Generic NPC tokens keep their own
+        // values, so a change to the shared sheet leaves them alone.
+        refreshTokenFromSheet = function (tokenTargetData) {
+            if (!tokenTargetData.isCharacter()) {
+                return;
+            }
+            let attributeHandler = new SandboxAttributeHandler(tokenTargetData.charId);
+            tokenTargetData.refreshCombatDetails(attributeHandler);
+            let resources = TokenTargetData.trackedResources();
+            attributeHandler.addGetAttrCallback(function (attrHandler) {
+                Object.keys(resources).forEach((resourceName) => {
+                    let bar = tokenTargetData.getResourceBar(resourceName);
+                    if (bar == 0) {
+                        return;
+                    }
+                    let attributeVar = WuxDef.GetVariable(resources[resourceName].attribute);
+                    tokenTargetData.setBarValue(bar, attrHandler.parseInt(attributeVar, 0, false));
+                    if (resources[resourceName].mirrorMax) {
+                        tokenTargetData.token.set(`bar${bar}_max`, attrHandler.parseInt(attributeVar, 0, true));
+                    }
+                });
+            });
+            attributeHandler.addFinishCallback(function (attrHandler) {
+                tokenTargetData.setCombatDetails(attrHandler);
+            });
+            attributeHandler.run();
         }
 
     ;
     return {
         CheckInstall: checkInstall,
+        OnSheetAttributeChanged: onSheetAttributeChanged,
         IterateOverSelectedTokens: iterateOverSelectedTokens,
         GetTokenTargetDataArray: getTokenTargetDataArray,
         GetToken: getToken,
@@ -5948,6 +6088,10 @@ on("ready", function () {
     TargetReference.CheckInstall();
     TokenReference.CheckInstall();
     WuxAdventureManager.CheckInstall();
+
+    on("change:attribute", function (attribute) {
+        TokenReference.OnSheetAttributeChanged(attribute);
+    });
 });
 
 
@@ -13254,32 +13398,14 @@ class CombatDetails {
         return `Surges:${Format.PrintIcons(this.surges, this.maxsurges, `⛊`, `⛉`)}`;
     }
     printResistances() {
-        let resistances = "";
-        if (this.dmageResist != 0) {
-            resistances += `;.Damage:${this.damageResist}`;
-        }
-        if (this.burnResist != 0) {
-            resistances += `;.Burn:${this.burnResist}`;
-        }
-        if (this.coldResist != 0) {
-            resistances += `;.Cold:${this.coldResist}`;
-        }
-        if (this.energyResist != 0) {
-            resistances += `;.Energy:${this.energyResist}`;
-        }
-        if (this.forceResist != 0) {
-            resistances += `;.Force:${this.forceResist}`;
-        }
-        if (this.piercingResist != 0) {
-            resistances += `;.Piercing:${this.piercingResist}`;
-        }
-        if (this.psycheResist != 0) {
-            resistances += `;.Psyche:${this.psycheResist}`;
-        }
-        if (resistances != "") {
-            resistances = ` Resistances-${resistances}`;
-        }
-        return resistances;
+        // Only the non-zero ones; a missing value (older combat details) counts as 0.
+        let resistances = [["Damage", this.damageResist], ["Burn", this.burnResist], ["Cold", this.coldResist],
+            ["Energy", this.energyResist], ["Force", this.forceResist], ["Piercing", this.piercingResist],
+            ["Psyche", this.psycheResist]]
+            .filter(([name, value]) => (parseInt(value) || 0) != 0)
+            .map(([name, value]) => `;.${name}:${value}`)
+            .join("");
+        return ` Resistances-${resistances == "" ? "None" : resistances}`;
     }
 }
 
@@ -13541,17 +13667,31 @@ class CombatDetailsHandler {
         attrHandler.addUpdate(this.combatDetailsVar, JSON.stringify(this.combatDetails));
     }
     
+    // A real character's Surge and Vitality, current and max, straight from the sheet's own
+    // attributes rather than the copy in this JSON (which only sheet workers and the API keep up).
+    setResourcesFromSheet(attrHandler) {
+        let surgeVar = WuxDef.GetVariable("Surge");
+        let vitalityVar = WuxDef.GetVariable("Cmb_Vitality");
+        this.combatDetails.surges = attrHandler.parseInt(surgeVar, 0, false);
+        this.combatDetails.maxsurges = attrHandler.parseInt(surgeVar, 0, true);
+        this.combatDetails.vitality = attrHandler.parseInt(vitalityVar, 0, false);
+        this.combatDetails.maxvitality = attrHandler.parseInt(vitalityVar, 0, true);
+    }
+
     setData(attrHandler) {
         if (this.combatDetails.cr == 0 && attrHandler != undefined) {
             this.combatDetails.importJson(attrHandler.parseJSON(this.combatDetailsVar));
         }
     }
-    setDataFromTokenNote(tokenNote) {
-        if (tokenNote.surges != undefined) {
+    // Real characters' Surge and Vitality come from their sheet instead (setResourcesFromSheet), so
+    // includeResources is false for them; the note only holds these for generic NPC tokens, which
+    // share one sheet between many tokens.
+    setDataFromTokenNote(tokenNote, includeResources) {
+        if (includeResources !== false && tokenNote.surges != undefined) {
             this.combatDetails.surges = tokenNote.surges.current;
             this.combatDetails.maxsurges = tokenNote.surges.max;
         }
-        if (tokenNote.vitality != undefined) {
+        if (includeResources !== false && tokenNote.vitality != undefined) {
             this.combatDetails.vitality = tokenNote.vitality.current;
             this.combatDetails.maxvitality = tokenNote.vitality.max;
         }
@@ -13764,7 +13904,16 @@ class SandboxAttributeHandler extends AttributeHandler {
     }
 
     getUpdateValue(fieldName) {
-        return this.update[fieldName][this.maxCheck ? "max" : "current"];
+        let which = this.maxCheck ? "max" : "current";
+        let value = this.update[fieldName][which];
+        if (value === undefined) {
+            // Only the other half of this attribute has been changed so far (usually current), so
+            // this half is still the stored value. Without this, reading HP's max after an HP change
+            // in the same action gave NaN, read as 0, and capped the next change at 0.
+            let attribute = this.attributes[fieldName];
+            return attribute != undefined ? attribute.get(which) : this.fetchAttrValue(fieldName, which);
+        }
+        return value;
     }
 
     parseString(fieldName, defaultValue, isMax) {

@@ -5535,32 +5535,14 @@ class CombatDetails {
         return `Surges:${Format.PrintIcons(this.surges, this.maxsurges, `⛊`, `⛉`)}`;
     }
     printResistances() {
-        let resistances = "";
-        if (this.dmageResist != 0) {
-            resistances += `;.Damage:${this.damageResist}`;
-        }
-        if (this.burnResist != 0) {
-            resistances += `;.Burn:${this.burnResist}`;
-        }
-        if (this.coldResist != 0) {
-            resistances += `;.Cold:${this.coldResist}`;
-        }
-        if (this.energyResist != 0) {
-            resistances += `;.Energy:${this.energyResist}`;
-        }
-        if (this.forceResist != 0) {
-            resistances += `;.Force:${this.forceResist}`;
-        }
-        if (this.piercingResist != 0) {
-            resistances += `;.Piercing:${this.piercingResist}`;
-        }
-        if (this.psycheResist != 0) {
-            resistances += `;.Psyche:${this.psycheResist}`;
-        }
-        if (resistances != "") {
-            resistances = ` Resistances-${resistances}`;
-        }
-        return resistances;
+        // Only the non-zero ones; a missing value (older combat details) counts as 0.
+        let resistances = [["Damage", this.damageResist], ["Burn", this.burnResist], ["Cold", this.coldResist],
+            ["Energy", this.energyResist], ["Force", this.forceResist], ["Piercing", this.piercingResist],
+            ["Psyche", this.psycheResist]]
+            .filter(([name, value]) => (parseInt(value) || 0) != 0)
+            .map(([name, value]) => `;.${name}:${value}`)
+            .join("");
+        return ` Resistances-${resistances == "" ? "None" : resistances}`;
     }
 }
 
@@ -5822,17 +5804,31 @@ class CombatDetailsHandler {
         attrHandler.addUpdate(this.combatDetailsVar, JSON.stringify(this.combatDetails));
     }
     
+    // A real character's Surge and Vitality, current and max, straight from the sheet's own
+    // attributes rather than the copy in this JSON (which only sheet workers and the API keep up).
+    setResourcesFromSheet(attrHandler) {
+        let surgeVar = WuxDef.GetVariable("Surge");
+        let vitalityVar = WuxDef.GetVariable("Cmb_Vitality");
+        this.combatDetails.surges = attrHandler.parseInt(surgeVar, 0, false);
+        this.combatDetails.maxsurges = attrHandler.parseInt(surgeVar, 0, true);
+        this.combatDetails.vitality = attrHandler.parseInt(vitalityVar, 0, false);
+        this.combatDetails.maxvitality = attrHandler.parseInt(vitalityVar, 0, true);
+    }
+
     setData(attrHandler) {
         if (this.combatDetails.cr == 0 && attrHandler != undefined) {
             this.combatDetails.importJson(attrHandler.parseJSON(this.combatDetailsVar));
         }
     }
-    setDataFromTokenNote(tokenNote) {
-        if (tokenNote.surges != undefined) {
+    // Real characters' Surge and Vitality come from their sheet instead (setResourcesFromSheet), so
+    // includeResources is false for them; the note only holds these for generic NPC tokens, which
+    // share one sheet between many tokens.
+    setDataFromTokenNote(tokenNote, includeResources) {
+        if (includeResources !== false && tokenNote.surges != undefined) {
             this.combatDetails.surges = tokenNote.surges.current;
             this.combatDetails.maxsurges = tokenNote.surges.max;
         }
-        if (tokenNote.vitality != undefined) {
+        if (includeResources !== false && tokenNote.vitality != undefined) {
             this.combatDetails.vitality = tokenNote.vitality.current;
             this.combatDetails.maxvitality = tokenNote.vitality.max;
         }
@@ -6045,7 +6041,16 @@ class SandboxAttributeHandler extends AttributeHandler {
     }
 
     getUpdateValue(fieldName) {
-        return this.update[fieldName][this.maxCheck ? "max" : "current"];
+        let which = this.maxCheck ? "max" : "current";
+        let value = this.update[fieldName][which];
+        if (value === undefined) {
+            // Only the other half of this attribute has been changed so far (usually current), so
+            // this half is still the stored value. Without this, reading HP's max after an HP change
+            // in the same action gave NaN, read as 0, and capped the next change at 0.
+            let attribute = this.attributes[fieldName];
+            return attribute != undefined ? attribute.get(which) : this.fetchAttrValue(fieldName, which);
+        }
+        return value;
     }
 
     parseString(fieldName, defaultValue, isMax) {
