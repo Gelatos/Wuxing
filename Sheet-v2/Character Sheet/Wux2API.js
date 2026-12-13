@@ -1082,7 +1082,6 @@ class TechniqueSkillCheckResolver extends TechniqueResolverData {
     }
 
     getTargetData(techSkillCheckResolver, senderAttributeHandler) {
-        this.targetTokenEffect.tokenTargetData.refreshCombatDetails(senderAttributeHandler);
         senderAttributeHandler.addFinishCallback(function (senderAttrHandler) {
             let targetAttributeHandler = new SandboxAttributeHandler(techSkillCheckResolver.targetTokenEffect.tokenTargetData.charId);
             techSkillCheckResolver.tryGetDefensesAndAttributes(techSkillCheckResolver, targetAttributeHandler);
@@ -1150,7 +1149,7 @@ class TechniqueSkillCheckResolver extends TechniqueResolverData {
         if (this.senderTokenEffect.tokenTargetData.hasStatus(senderAttributeHandler, "Stat_Encouraged")) {
             advantage += 1;
             if (removeStatus) {
-                this.targetTokenEffect.tokenTargetData.removeStatus(targetAttributeHandler, "Stat_Encouraged");
+                this.senderTokenEffect.tokenTargetData.removeStatus(senderAttributeHandler, "Stat_Encouraged");
             }
             this.addMessage(`${this.senderTokenEffect.tokenTargetData.displayName} is Encouraged: +1 Advantage. Removed Encouraged status.`);
         }
@@ -1158,7 +1157,7 @@ class TechniqueSkillCheckResolver extends TechniqueResolverData {
         if (rally > 0) {
             advantage += rally;
             if (removeStatus) {
-                this.targetTokenEffect.tokenTargetData.removeStatus(targetAttributeHandler, "Stat_Rally");
+                this.senderTokenEffect.tokenTargetData.removeStatus(senderAttributeHandler, "Stat_Rally");
             }
             this.addMessage(`${this.senderTokenEffect.tokenTargetData.displayName} is Rallied: +${rally} Advantage. Removed Rally status.`);
         }
@@ -1219,7 +1218,7 @@ class TechniqueSkillCheckResolver extends TechniqueResolverData {
         }
         if (this.targetTokenEffect.tokenTargetData.hasStatus(senderAttributeHandler, "Stat_Blinded")) {
             advantage += 1;
-            this.addMessage(`${this.senderTokenEffect.tokenTargetData.displayName} is Blinded: +1 Advantage`);
+            this.addMessage(`${this.targetTokenEffect.tokenTargetData.displayName} is Blinded: +1 Advantage`);
         }
         let distracted = this.targetTokenEffect.tokenTargetData.getStatusRank(senderAttributeHandler, "Stat_Distracted");
         if (distracted > 0) {
@@ -1227,10 +1226,11 @@ class TechniqueSkillCheckResolver extends TechniqueResolverData {
             if (removeStatus) {
                 this.targetTokenEffect.tokenTargetData.removeStatus(targetAttributeHandler, "Stat_Distracted");
             }
-            this.addMessage(`${this.targetTokenEffect.tokenTargetData.displayName} is Distracted: +${distracted} Disadvantage. Removed Distracted status.`);
+            this.addMessage(`${this.targetTokenEffect.tokenTargetData.displayName} is Distracted: +${distracted} Advantage. Removed Distracted status.`);
         }
+        // Status.json: "Skill checks against you gain +1 Advantage."
         if (this.targetTokenEffect.tokenTargetData.hasStatus(senderAttributeHandler, "Stat_Exhausted")) {
-            advantage -= 1;
+            advantage += 1;
             this.addMessage(`${this.targetTokenEffect.tokenTargetData.displayName} is Exhausted: +1 Advantage.`);
         }
 
@@ -1712,7 +1712,7 @@ class TechniqueUseResolver extends TechniqueSkillCheckResolver {
                 break;
             case "Status":
                 let statusEffectName = Format.GetDefinitionName("Status", subTypeParts[1]);
-                if (tokenEffect.hasStatus(attrSetters.getObjByTarget(techniqueEffect), statusEffectName)) {
+                if (tokenEffect.tokenTargetData.hasStatus(attrSetters.getObjByTarget(techniqueEffect), statusEffectName)) {
                     let statusEffect = WuxDef.GetTitle(statusEffectName);
                     this.addMessage(`Adding bonus damage from ${statusEffect} conditional`);
                     
@@ -1879,7 +1879,8 @@ class TechniqueUseResolver extends TechniqueSkillCheckResolver {
                 tokenEffect.tryAddStatusResult(techniqueEffect.effect, "add", roll.total, attrHandler);
                 break;
             case "Trigger":
-                switch (techniqueEffect.subType) {
+                // subType is always "Trigger" here - the status to trigger is in effect.
+                switch (techniqueEffect.effect) {
                     case "Stat_Aflame":
                         tokenEffect.takeAflameEffect(attrHandler);
                         break;
