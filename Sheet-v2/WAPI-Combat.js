@@ -959,11 +959,16 @@ class TechniqueSkillCheckResolver extends TechniqueResolverData {
             return;
         }
         let techSkillCheckResolver = this;
-        let senderAttributeHandler = new SandboxAttributeHandler(this.senderTokenEffect.tokenTargetData.charId);
-        techSkillCheckResolver.tryGetSenderAttributes(techSkillCheckResolver, senderAttributeHandler);
-        techSkillCheckResolver.tryGetSenderSkillCheck(techSkillCheckResolver, senderAttributeHandler);
-        techSkillCheckResolver.getTargetData(techSkillCheckResolver, senderAttributeHandler);
-        senderAttributeHandler.run();
+        // The whole resolution is synchronous (SandboxAttributeHandler.run), so one batch covers it:
+        // each token's note is parsed once and written once, and its tooltip rebuilt once, when
+        // the batch closes after the chat message is sent (TokenNoteCache, WAPI-Target.js).
+        TokenNoteCache.Run(function () {
+            let senderAttributeHandler = new SandboxAttributeHandler(techSkillCheckResolver.senderTokenEffect.tokenTargetData.charId);
+            techSkillCheckResolver.tryGetSenderAttributes(techSkillCheckResolver, senderAttributeHandler);
+            techSkillCheckResolver.tryGetSenderSkillCheck(techSkillCheckResolver, senderAttributeHandler);
+            techSkillCheckResolver.getTargetData(techSkillCheckResolver, senderAttributeHandler);
+            senderAttributeHandler.run();
+        });
     }
 
     tryGetSenderAttributes(techSkillCheckResolver, senderAttributeHandler) {
@@ -1188,8 +1193,8 @@ class TechniqueSkillCheckResolver extends TechniqueResolverData {
         const generating = {Wood: "Fire", Fire: "Earth", Earth: "Metal", Metal: "Water", Water: "Wood"};
         const controlling = {Wood: "Earth", Earth: "Water", Water: "Fire", Fire: "Metal", Metal: "Wood"};
 
-        let senderPersonality = new TokenNoteReference(this.senderTokenEffect.tokenTargetData.getTokenNote()).personality;
-        let targetPersonality = new TokenNoteReference(this.targetTokenEffect.tokenTargetData.getTokenNote()).personality;
+        let senderPersonality = this.senderTokenEffect.tokenTargetData.getNoteReference().personality;
+        let targetPersonality = this.targetTokenEffect.tokenTargetData.getNoteReference().personality;
         Debug.Log(`[Personality] Sender (${this.senderTokenEffect.tokenTargetData.displayName}) personality: "${senderPersonality}". Target (${this.targetTokenEffect.tokenTargetData.displayName}) personality: "${targetPersonality}".`);
         if (senderPersonality == "" || senderPersonality == "0" || targetPersonality == "" || targetPersonality == "0") {
             Debug.Log(`[Personality] Skipping: sender or target has no personality recorded on their token note.`);
@@ -1311,7 +1316,7 @@ class TechniqueCreateStructureResolver extends TechniqueResolverData {
         // team, etc. - if it was already part of a conflict. Vitality itself
         // stays at 1/1 (CombatDetails' own default) - structures only ever
         // have 1, regardless of HP.
-        let tokenNoteReference = new TokenNoteReference(this.targetTokenTargetData.getTokenNote());
+        let tokenNoteReference = this.targetTokenTargetData.getNoteReference();
         tokenNoteReference.displayStyle = "Battle";
         tokenNoteReference.displayName = this.structureName;
         tokenNoteReference.defenses = {
@@ -1319,7 +1324,7 @@ class TechniqueCreateStructureResolver extends TechniqueResolverData {
         };
         tokenNoteReference.vitality = {current: 1, max: 1};
         tokenNoteReference.damageResist = this.armor;
-        this.targetTokenTargetData.setTokenNote(JSON.stringify(tokenNoteReference));
+        this.targetTokenTargetData.saveNoteReference(tokenNoteReference);
 
         // Hard-refreshes the token's own tooltip right away (setCombatDetails,
         // WAPI-Target.js - the same "recompute from the character attribute
@@ -1343,6 +1348,7 @@ class TechniqueUseResolver extends TechniqueSkillCheckResolver {
         super.createEmpty();
         this.passedDodge = false;
         this.passedCheck = false;
+        this.empoweredApplied = false;
     }
 
     tryGetSenderAttributes(techUseResolver, senderAttributeHandler) {
@@ -1578,17 +1584,14 @@ class TechniqueUseResolver extends TechniqueSkillCheckResolver {
                 tokenEffect.addDamageRoll(roll);
             }
         }
-        if (techniqueEffect.effect == "Psyche") {
+        // Technique data stores the damage effect as "Dmg_Psyche"; "Psyche" kept for older data.
+        if (techniqueEffect.effect == "Dmg_Psyche" || techniqueEffect.effect == "Psyche") {
             roll = this.calculateFormula(techniqueEffect, attrGetters.sender);
             roll.setDamageType("Psyche");
         }
         else {
             roll = this.calculateFormula(techniqueEffect, attrGetters.sender);
-            if (this.senderTokenEffect.tokenTargetData.hasStatus(attrSetters.sender, "Stat_Empowered")) {
-                roll.addModToRoll(attrGetters.sender.parseInt("CR") + 3, "Empowered");
-                this.senderTokenEffect.tokenTargetData.removeStatus(attrSetters.sender, "Stat_Empowered");
-                this.addMessage(`Removed Empowered status.`);
-            }
+            this.applyEmpowered(roll, attrGetters, attrSetters);
             let damageType = this.getDamageType(attrGetters, techniqueEffect);
             roll.setDamageType(damageType);
 
@@ -1675,11 +1678,7 @@ class TechniqueUseResolver extends TechniqueSkillCheckResolver {
                 break;
             default:
                 roll = this.calculateFormula(techniqueEffect, attrGetters.sender);
-                if (this.senderTokenEffect.tokenTargetData.hasStatus(attrSetters.sender, "Stat_Empowered")) {
-                    roll.addModToRoll(attrGetters.sender.parseInt("CR") + 3, "Empowered");
-                    this.senderTokenEffect.tokenTargetData.removeStatus(attrSetters.sender, "Stat_Empowered");
-                    this.addMessage(`Removed Empowered status.`);
-                }
+                this.applyEmpowered(roll, attrGetters, attrSetters);
                 let damageType = this.getDamageType(attrGetters, techniqueEffect);
                 roll.setDamageType(damageType);
                 roll.setTraits(techniqueEffect.traits);
@@ -1687,6 +1686,23 @@ class TechniqueUseResolver extends TechniqueSkillCheckResolver {
         }
     }
     
+    // Status.json: "The next time you deal hp damage with an attack you add 3 + Character Rank to
+    // the damage." Only the first HP damage roll of a technique gets it - the status removal is
+    // queued until the end of the resolution, so without this flag every later damage effect in
+    // the same technique would still see Empowered and add it again.
+    applyEmpowered(roll, attrGetters, attrSetters) {
+        if (this.empoweredApplied) {
+            return;
+        }
+        if (!this.senderTokenEffect.tokenTargetData.hasStatus(attrSetters.sender, "Stat_Empowered")) {
+            return;
+        }
+        this.empoweredApplied = true;
+        roll.addModToRoll(attrGetters.sender.parseInt(WuxDef.GetVariable("CR")) + 3, "Empowered");
+        this.senderTokenEffect.tokenTargetData.removeStatus(attrSetters.sender, "Stat_Empowered");
+        this.addMessage(`Removed Empowered status.`);
+    }
+
     getDamageType(attrGetters, techniqueEffect) {
         let damageType = WuxDef.GetTitle(techniqueEffect.effect);
         if (damageType == "Weapon") {

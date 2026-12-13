@@ -1012,11 +1012,16 @@ class TechniqueSkillCheckResolver extends TechniqueResolverData {
             return;
         }
         let techSkillCheckResolver = this;
-        let senderAttributeHandler = new SandboxAttributeHandler(this.senderTokenEffect.tokenTargetData.charId);
-        techSkillCheckResolver.tryGetSenderAttributes(techSkillCheckResolver, senderAttributeHandler);
-        techSkillCheckResolver.tryGetSenderSkillCheck(techSkillCheckResolver, senderAttributeHandler);
-        techSkillCheckResolver.getTargetData(techSkillCheckResolver, senderAttributeHandler);
-        senderAttributeHandler.run();
+        // The whole resolution is synchronous (SandboxAttributeHandler.run), so one batch covers it:
+        // each token's note is parsed once and written once, and its tooltip rebuilt once, when
+        // the batch closes after the chat message is sent (TokenNoteCache, WAPI-Target.js).
+        TokenNoteCache.Run(function () {
+            let senderAttributeHandler = new SandboxAttributeHandler(techSkillCheckResolver.senderTokenEffect.tokenTargetData.charId);
+            techSkillCheckResolver.tryGetSenderAttributes(techSkillCheckResolver, senderAttributeHandler);
+            techSkillCheckResolver.tryGetSenderSkillCheck(techSkillCheckResolver, senderAttributeHandler);
+            techSkillCheckResolver.getTargetData(techSkillCheckResolver, senderAttributeHandler);
+            senderAttributeHandler.run();
+        });
     }
 
     tryGetSenderAttributes(techSkillCheckResolver, senderAttributeHandler) {
@@ -1241,8 +1246,8 @@ class TechniqueSkillCheckResolver extends TechniqueResolverData {
         const generating = {Wood: "Fire", Fire: "Earth", Earth: "Metal", Metal: "Water", Water: "Wood"};
         const controlling = {Wood: "Earth", Earth: "Water", Water: "Fire", Fire: "Metal", Metal: "Wood"};
 
-        let senderPersonality = new TokenNoteReference(this.senderTokenEffect.tokenTargetData.getTokenNote()).personality;
-        let targetPersonality = new TokenNoteReference(this.targetTokenEffect.tokenTargetData.getTokenNote()).personality;
+        let senderPersonality = this.senderTokenEffect.tokenTargetData.getNoteReference().personality;
+        let targetPersonality = this.targetTokenEffect.tokenTargetData.getNoteReference().personality;
         Debug.Log(`[Personality] Sender (${this.senderTokenEffect.tokenTargetData.displayName}) personality: "${senderPersonality}". Target (${this.targetTokenEffect.tokenTargetData.displayName}) personality: "${targetPersonality}".`);
         if (senderPersonality == "" || senderPersonality == "0" || targetPersonality == "" || targetPersonality == "0") {
             Debug.Log(`[Personality] Skipping: sender or target has no personality recorded on their token note.`);
@@ -1364,7 +1369,7 @@ class TechniqueCreateStructureResolver extends TechniqueResolverData {
         // team, etc. - if it was already part of a conflict. Vitality itself
         // stays at 1/1 (CombatDetails' own default) - structures only ever
         // have 1, regardless of HP.
-        let tokenNoteReference = new TokenNoteReference(this.targetTokenTargetData.getTokenNote());
+        let tokenNoteReference = this.targetTokenTargetData.getNoteReference();
         tokenNoteReference.displayStyle = "Battle";
         tokenNoteReference.displayName = this.structureName;
         tokenNoteReference.defenses = {
@@ -1372,7 +1377,7 @@ class TechniqueCreateStructureResolver extends TechniqueResolverData {
         };
         tokenNoteReference.vitality = {current: 1, max: 1};
         tokenNoteReference.damageResist = this.armor;
-        this.targetTokenTargetData.setTokenNote(JSON.stringify(tokenNoteReference));
+        this.targetTokenTargetData.saveNoteReference(tokenNoteReference);
 
         // Hard-refreshes the token's own tooltip right away (setCombatDetails,
         // WAPI-Target.js - the same "recompute from the character attribute
@@ -1396,6 +1401,7 @@ class TechniqueUseResolver extends TechniqueSkillCheckResolver {
         super.createEmpty();
         this.passedDodge = false;
         this.passedCheck = false;
+        this.empoweredApplied = false;
     }
 
     tryGetSenderAttributes(techUseResolver, senderAttributeHandler) {
@@ -1631,17 +1637,14 @@ class TechniqueUseResolver extends TechniqueSkillCheckResolver {
                 tokenEffect.addDamageRoll(roll);
             }
         }
-        if (techniqueEffect.effect == "Psyche") {
+        // Technique data stores the damage effect as "Dmg_Psyche"; "Psyche" kept for older data.
+        if (techniqueEffect.effect == "Dmg_Psyche" || techniqueEffect.effect == "Psyche") {
             roll = this.calculateFormula(techniqueEffect, attrGetters.sender);
             roll.setDamageType("Psyche");
         }
         else {
             roll = this.calculateFormula(techniqueEffect, attrGetters.sender);
-            if (this.senderTokenEffect.tokenTargetData.hasStatus(attrSetters.sender, "Stat_Empowered")) {
-                roll.addModToRoll(attrGetters.sender.parseInt("CR") + 3, "Empowered");
-                this.senderTokenEffect.tokenTargetData.removeStatus(attrSetters.sender, "Stat_Empowered");
-                this.addMessage(`Removed Empowered status.`);
-            }
+            this.applyEmpowered(roll, attrGetters, attrSetters);
             let damageType = this.getDamageType(attrGetters, techniqueEffect);
             roll.setDamageType(damageType);
 
@@ -1728,11 +1731,7 @@ class TechniqueUseResolver extends TechniqueSkillCheckResolver {
                 break;
             default:
                 roll = this.calculateFormula(techniqueEffect, attrGetters.sender);
-                if (this.senderTokenEffect.tokenTargetData.hasStatus(attrSetters.sender, "Stat_Empowered")) {
-                    roll.addModToRoll(attrGetters.sender.parseInt("CR") + 3, "Empowered");
-                    this.senderTokenEffect.tokenTargetData.removeStatus(attrSetters.sender, "Stat_Empowered");
-                    this.addMessage(`Removed Empowered status.`);
-                }
+                this.applyEmpowered(roll, attrGetters, attrSetters);
                 let damageType = this.getDamageType(attrGetters, techniqueEffect);
                 roll.setDamageType(damageType);
                 roll.setTraits(techniqueEffect.traits);
@@ -1740,6 +1739,23 @@ class TechniqueUseResolver extends TechniqueSkillCheckResolver {
         }
     }
     
+    // Status.json: "The next time you deal hp damage with an attack you add 3 + Character Rank to
+    // the damage." Only the first HP damage roll of a technique gets it - the status removal is
+    // queued until the end of the resolution, so without this flag every later damage effect in
+    // the same technique would still see Empowered and add it again.
+    applyEmpowered(roll, attrGetters, attrSetters) {
+        if (this.empoweredApplied) {
+            return;
+        }
+        if (!this.senderTokenEffect.tokenTargetData.hasStatus(attrSetters.sender, "Stat_Empowered")) {
+            return;
+        }
+        this.empoweredApplied = true;
+        roll.addModToRoll(attrGetters.sender.parseInt(WuxDef.GetVariable("CR")) + 3, "Empowered");
+        this.senderTokenEffect.tokenTargetData.removeStatus(attrSetters.sender, "Stat_Empowered");
+        this.addMessage(`Removed Empowered status.`);
+    }
+
     getDamageType(attrGetters, techniqueEffect) {
         let damageType = WuxDef.GetTitle(techniqueEffect.effect);
         if (damageType == "Weapon") {
@@ -2977,6 +2993,80 @@ class TargetData {
     }
 }
 
+// Per-resolution token note cache. Statuses, surges, vitality and team data live as JSON in each
+// token's GM notes, and a single technique resolution reads that note dozens of times (every
+// hasStatus/getStatusRank) and used to write it several times (every removeStatus, the queued
+// status results, surge/vitality changes), each write also rebuilding the token tooltip.
+//
+// While a batch is open (TokenNoteCache.Run), TokenTargetData.getNoteReference hands every caller
+// the same parsed TokenNoteReference per token, saveNoteReference only marks it dirty, and
+// setCombatDetails only remembers that the tooltip needs rebuilding. When the batch closes, each
+// changed note is written once and each tooltip rebuilt once. Entries are keyed by token id, so two
+// TokenTargetData objects for the same token (a self-targeted technique) share one note.
+//
+// Outside a batch nothing changes: every read parses the note fresh and every save writes it.
+var TokenNoteCache = TokenNoteCache || (function () {
+    'use strict';
+
+    let entries = undefined;
+
+    const isActive = function () {
+            return entries != undefined;
+        },
+
+        getEntry = function (tokenTargetData) {
+            if (entries == undefined || tokenTargetData.token == undefined) {
+                return undefined;
+            }
+            let tokenId = tokenTargetData.token.get("_id");
+            if (entries[tokenId] == undefined) {
+                entries[tokenId] = {
+                    tokenTargetData: tokenTargetData,
+                    noteReference: new TokenNoteReference(tokenTargetData.token.get("gmnotes")),
+                    dirty: false,
+                    tooltipHandler: undefined
+                };
+            }
+            return entries[tokenId];
+        },
+
+        flush = function (openEntries) {
+            for (let tokenId in openEntries) {
+                let entry = openEntries[tokenId];
+                if (entry.dirty) {
+                    entry.tokenTargetData.setTokenNote(JSON.stringify(entry.noteReference));
+                }
+                if (entry.tooltipHandler != undefined) {
+                    entry.tokenTargetData.setCombatDetails(entry.tooltipHandler, entry.noteReference);
+                }
+            }
+        },
+
+        // Runs callback with the cache open, then writes everything once. Nested calls just join
+        // the outer batch. The batch always closes (and still saves what was changed) even if
+        // callback throws, so a bad technique can't leave the cache stuck open.
+        run = function (callback) {
+            if (isActive()) {
+                return callback();
+            }
+            entries = {};
+            try {
+                return callback();
+            }
+            finally {
+                let openEntries = entries;
+                entries = undefined;
+                flush(openEntries);
+            }
+        };
+
+    return {
+        IsActive: isActive,
+        GetEntry: getEntry,
+        Run: run
+    };
+}());
+
 class TokenTargetData extends TargetData {
     constructor(token, targetData) {
         super(undefined);
@@ -3142,6 +3232,28 @@ class TokenTargetData extends TargetData {
         this.token.set("gmnotes", value);
     }
 
+    // Cache-aware note access (see TokenNoteCache). Always use these in place of
+    // new TokenNoteReference(getTokenNote()) / setTokenNote(JSON.stringify(ref)).
+    getNoteReference() {
+        let entry = TokenNoteCache.GetEntry(this);
+        if (entry != undefined) {
+            return entry.noteReference;
+        }
+        return new TokenNoteReference(this.getTokenNote());
+    }
+    saveNoteReference(tokenNoteReference) {
+        let entry = TokenNoteCache.GetEntry(this);
+        if (entry != undefined) {
+            if (tokenNoteReference !== entry.noteReference) {
+                // A caller built its own reference (e.g. imported from a JSON copy) - adopt it.
+                entry.noteReference = tokenNoteReference;
+            }
+            entry.dirty = true;
+            return;
+        }
+        this.setTokenNote(JSON.stringify(tokenNoteReference));
+    }
+
     // icon settings
     setEnergyIcon(value) {
         this.setIcon("status_yellow", value);
@@ -3256,7 +3368,7 @@ class TokenTargetData extends TargetData {
         this.combatDetails = new CombatDetailsHandler(attributeHandler);
         this.combatDetails.setData(attributeHandler);
         if (tokenNoteReference == undefined) {
-            tokenNoteReference = new TokenNoteReference(this.getTokenNote());
+            tokenNoteReference = this.getNoteReference();
         }
         this.combatDetails.setDataFromTokenNote(tokenNoteReference);
     }
@@ -3265,12 +3377,19 @@ class TokenTargetData extends TargetData {
             Debug.LogError(`[TokenTargetData] No combat details exist for ${this.charName}`);
             return;
         }
+        let cacheEntry = TokenNoteCache.GetEntry(this);
+        if (cacheEntry != undefined) {
+            // Rebuilt once when the batch closes, from the final note.
+            cacheEntry.tokenTargetData = this;
+            cacheEntry.tooltipHandler = attrHandler;
+            return;
+        }
 
         this.combatDetails.setData(attrHandler);
 
         if (this.combatDetails.hasDisplayStyle()) {
             if (tokenNoteReference == undefined) {
-                tokenNoteReference = new TokenNoteReference(this.getTokenNote());
+                tokenNoteReference = this.getNoteReference();
             }
             this.combatDetails.setDataFromTokenNote(tokenNoteReference);
             let toolTip = this.combatDetails.printTooltip(attrHandler, this.displayName);
@@ -3295,7 +3414,7 @@ class TokenTargetData extends TargetData {
         attributeHandler.addAttribute(surgeDef, vitalityDef, personalityDef);
 
         attributeHandler.addGetAttrCallback(function (attrHandler) {
-            let tokenNoteRef = new TokenNoteReference(tokenTargetData.getTokenNote());
+            let tokenNoteRef = tokenTargetData.getNoteReference();
             tokenNoteRef.surges.current = attrHandler.parseInt(surgeDef, 0, true);
             tokenNoteRef.surges.max = tokenNoteRef.surges.current;
             tokenNoteRef.vitality.current = attrHandler.parseInt(vitalityDef, 0, true);
@@ -3309,24 +3428,24 @@ class TokenTargetData extends TargetData {
             tokenNoteRef.personality = personality;
 
             Debug.Log(`Importing token note reference data for ${tokenTargetData.displayName} with values ${tokenNoteRef.surges.current}/${tokenNoteRef.surges.max} and ${tokenNoteRef.vitality.current}/${tokenNoteRef.vitality.max}`);
-            tokenTargetData.setTokenNote(JSON.stringify(tokenNoteRef));
+            tokenTargetData.saveNoteReference(tokenNoteRef);
         });
     }
     
     getTeamIndex(tokenNoteReference) {
         if (tokenNoteReference == undefined) {
-            tokenNoteReference = new TokenNoteReference(this.getTokenNote());
+            tokenNoteReference = this.getNoteReference();
         }
         
         return tokenNoteReference.teamIndex;
     }
     setTeamIndex(index, tokenNoteReference) {
         if (tokenNoteReference == undefined) {
-            tokenNoteReference = new TokenNoteReference(this.getTokenNote());
+            tokenNoteReference = this.getNoteReference();
         }
         Debug.LogError(`Setting team index to ${index}`);
         tokenNoteReference.teamIndex = index;
-        this.setTokenNote(JSON.stringify(tokenNoteReference));
+        this.saveNoteReference(tokenNoteReference);
     }
 
     // Social Modifiers
@@ -3584,9 +3703,9 @@ class TokenTargetData extends TargetData {
             tokenTargetData.combatDetails.onUpdateSurges(attrHandler, results.newValue);
             tokenTargetData.setCombatDetails(attrHandler);
         }
-        let tokenNoteReference = new TokenNoteReference(tokenTargetData.getTokenNote());
+        let tokenNoteReference = tokenTargetData.getNoteReference();
         tokenNoteReference.surges.current = results.newValue;
-        tokenTargetData.setTokenNote(JSON.stringify(tokenNoteReference));
+        tokenTargetData.saveNoteReference(tokenNoteReference);
         tokenTargetData.setCombatDetails(attrHandler, tokenNoteReference);
     }
 
@@ -3611,9 +3730,9 @@ class TokenTargetData extends TargetData {
             tokenTargetData.combatDetails.onUpdateVitality(attrHandler, results.newValue);
             tokenTargetData.setCombatDetails(attrHandler);
         }
-        let tokenNoteReference = new TokenNoteReference(tokenTargetData.getTokenNote());
+        let tokenNoteReference = tokenTargetData.getNoteReference();
         tokenNoteReference.vitality.current = results.newValue;
-        tokenTargetData.setTokenNote(JSON.stringify(tokenNoteReference));
+        tokenTargetData.saveNoteReference(tokenNoteReference);
         tokenTargetData.setCombatDetails(attrHandler, tokenNoteReference);
 
         return results;
@@ -3621,13 +3740,10 @@ class TokenTargetData extends TargetData {
 
     // Status
     hasStatus(attrHandler, statusDefinitionName) {
-        let tokenTargetData = this;
-        let tokenNote = tokenTargetData.getTokenNote();
-        if (!tokenNote) {
+        if (this.token == undefined) {
             return false;
         }
-        let tokenNoteReference = new TokenNoteReference(tokenNote);
-        return tokenNoteReference.statusHandler.hasStatus(statusDefinitionName);
+        return this.getNoteReference().statusHandler.hasStatus(statusDefinitionName);
     }
     getStatusRank(attrHandler, statusDefinitionName) {
         let value = this.hasStatus(attrHandler, statusDefinitionName);
@@ -3654,9 +3770,9 @@ class TokenTargetData extends TargetData {
     }
     
     removeStatusImmediate(statusDefinitionName) {
-        let tokenNoteReference = new TokenNoteReference(this.getTokenNote());
+        let tokenNoteReference = this.getNoteReference();
         tokenNoteReference.statusHandler.removeStatus(statusDefinitionName);
-        this.setTokenNote(JSON.stringify(tokenNoteReference));
+        this.saveNoteReference(tokenNoteReference);
     }
 
     removeAllStatus(attributeHandler) {
@@ -3664,9 +3780,9 @@ class TokenTargetData extends TargetData {
         tokenTargetData.refreshCombatDetails(attributeHandler);
 
         attributeHandler.addGetAttrCallback(function (attrHandler) {
-            let tokenNoteReference = new TokenNoteReference(tokenTargetData.getTokenNote());
+            let tokenNoteReference = tokenTargetData.getNoteReference();
             tokenNoteReference.statusHandler.removeAllStatus();
-            tokenTargetData.setTokenNote(JSON.stringify(tokenNoteReference));
+            tokenTargetData.saveNoteReference(tokenNoteReference);
             tokenTargetData.setCombatDetails(attrHandler, tokenNoteReference);
         });
     }
@@ -3676,7 +3792,7 @@ class TokenTargetData extends TargetData {
         tokenTargetData.refreshCombatDetails(attributeHandler);
 
         attributeHandler.addGetAttrCallback(function (attrHandler) {
-            let tokenNoteReference = new TokenNoteReference(tokenTargetData.getTokenNote());
+            let tokenNoteReference = tokenTargetData.getNoteReference();
             switch (task) {
                 case "set":
                     tokenNoteReference.statusHandler.setStatus(statusDefinitionName, rank);
@@ -3688,7 +3804,7 @@ class TokenTargetData extends TargetData {
                     tokenNoteReference.statusHandler.removeStatus(statusDefinitionName);
                     break;
             }
-            tokenTargetData.setTokenNote(JSON.stringify(tokenNoteReference));
+            tokenTargetData.saveNoteReference(tokenNoteReference);
             tokenTargetData.setCombatDetails(attrHandler, tokenNoteReference);
         });
     }
@@ -3738,7 +3854,7 @@ class TokenTargetData extends TargetData {
     modifyNoteAttribute(attributeHandler, attrName, value, modCallback, finishCallback) {
         let tokenTargetData = this;
         let results = tokenTargetData.getModifyResults(attrName);
-        let tokenNoteReference = new TokenNoteReference(tokenTargetData.getTokenNote());
+        let tokenNoteReference = tokenTargetData.getNoteReference();
 
         attributeHandler.addGetAttrCallback(function (attrHandler) {
             results.current = parseInt(tokenNoteReference[attrName].current);
@@ -4010,14 +4126,21 @@ class TokenTargetEffectsData {
             let mantleNewValue = mantle - mantleShielding;
             this.effectMessages.push(`${this.tokenTargetData.displayName}'s mantle takes ` +
                 `${Format.ShowTooltip(damageRoll.total, damageRoll.message)} ${damageRoll.damageType} damage.`);
+            // Change the note now as well as queueing the usual status update (which also refreshes the
+            // tooltip): later damage rolls in this same resolution must see the reduced or broken
+            // mantle, not the value it had before this hit. The queued update reapplies the same value.
+            let noteReference = this.tokenTargetData.getNoteReference();
             if (mantleNewValue <= 0) {
                 this.effectMessages.push(`${this.tokenTargetData.displayName}'s mantle is broken!`);
+                noteReference.statusHandler.removeStatus("Stat_Mantle");
                 this.tokenTargetData.removeStatus(attrSetter, "Stat_Mantle");
                 damageRoll.addModToRoll(-1 * mantle, "Mantle");
             } else {
+                noteReference.statusHandler.setStatus("Stat_Mantle", mantleNewValue);
                 this.tokenTargetData.setStatus(attrSetter, "Stat_Mantle", mantleNewValue);
                 damageRoll.addModToRoll(-1 * mantleShielding, "Mantle");
             }
+            this.tokenTargetData.saveNoteReference(noteReference);
         }
     }
 
@@ -4126,7 +4249,7 @@ class TokenTargetEffectsData {
         tokenTargetEffect.tokenTargetData.refreshCombatDetails(attrSetter);
 
         attrSetter.addGetAttrCallback(function (attrHandler) {
-            let tokenNoteReference = new TokenNoteReference(tokenTargetEffect.tokenTargetData.getTokenNote());
+            let tokenNoteReference = tokenTargetEffect.tokenTargetData.getNoteReference();
             for(let statusName in tokenTargetEffect.statusEffects) {
                 let statusInfo = tokenTargetEffect.statusEffects[statusName];
                 let statusDefinitionName = statusName;
@@ -4144,7 +4267,7 @@ class TokenTargetEffectsData {
                         break;
                 }
             }
-            tokenTargetEffect.tokenTargetData.setTokenNote(JSON.stringify(tokenNoteReference));
+            tokenTargetEffect.tokenTargetData.saveNoteReference(tokenNoteReference);
             tokenTargetEffect.tokenTargetData.setCombatDetails(attrHandler, tokenNoteReference);
         });
     }
@@ -4172,7 +4295,7 @@ class TokenTargetEffectsData {
         targetEffect.removeStatusMessage = "";
 
         attributeHandler.addGetAttrCallback(function () {
-            let tokenNoteReference = new TokenNoteReference(targetEffect.tokenTargetData.getTokenNote());
+            let tokenNoteReference = targetEffect.tokenTargetData.getNoteReference();
             targetEffect.removeStatusMessage = tokenNoteReference.statusHandler.getStatusDetailsMessage(targetEffect.tokenTargetData, statusType);
         });
     }
@@ -4245,7 +4368,7 @@ class TokenTargetEffectsData {
         if (targetEffect.tokenTargetData.isCharacter()) {
             attributeHandler.addAttribute(surgeVar);
         } else {
-            tokenNoteReference = new TokenNoteReference(this.tokenTargetData.getTokenNote());
+            tokenNoteReference = this.tokenTargetData.getNoteReference();
         }
 
         this.tokenTargetData.addWill(attributeHandler, -1 * damageRoll.total,
@@ -4787,7 +4910,7 @@ var TargetReference = TargetReference || (function () {
         commandCheckStatus = function (msg, targets) {
             _.each(targets, function (tokenTargetData) {
                 let outputMessage;
-                let tokenNoteReference = new TokenNoteReference(tokenTargetData.getTokenNote());
+                let tokenNoteReference = tokenTargetData.getNoteReference();
                 outputMessage = tokenNoteReference.statusHandler.getStatusDetailsMessage(tokenTargetData, "All", true);
                 
                 let messageObject = new SystemInfoMessage(outputMessage);
@@ -5190,12 +5313,12 @@ var TargetReference = TargetReference || (function () {
                     tokenTargetData.combatDetails.onUpdateWeaponDamageType(attrHandler, attrHandler.parseInt(weaponDamageVar, 0, false));
                     let tokenNoteReference = undefined;
                     if (tokenTargetData.isCharacter()) {
-                        tokenNoteReference = new TokenNoteReference(tokenTargetData.getTokenNote());
+                        tokenNoteReference = tokenTargetData.getNoteReference();
                         tokenNoteReference.surges.current = attrHandler.parseInt(surgeVar, 0, false);
                         tokenNoteReference.surges.max = attrHandler.parseInt(surgeVar, 0, true);
                         tokenNoteReference.vitality.current = attrHandler.parseInt(vitalityVar, 0, false);
                         tokenNoteReference.vitality.max = attrHandler.parseInt(vitalityVar, 0, true);
-                        tokenTargetData.setTokenNote(JSON.stringify(tokenNoteReference));
+                        tokenTargetData.saveNoteReference(tokenNoteReference);
                     }
                     tokenTargetData.setCombatDetails(attrHandler, tokenNoteReference);
                 });
@@ -5724,7 +5847,7 @@ var TokenReference = TokenReference || (function () {
 
                 tokenTargetData.combatDetails.onUpdateDisplayStyle(attrHandler, "Battle");
 
-                let tokenNoteReference = new TokenNoteReference(tokenTargetData.getTokenNote());
+                let tokenNoteReference = tokenTargetData.getNoteReference();
                 let presetStatusDefs = WuxDef.Filter([new DatabaseFilterData("group", "Status")]).filter(def => def.presetStatus);
                 for (let def of presetStatusDefs) {
                     if (def.hasRanks) {
@@ -5741,7 +5864,7 @@ var TokenReference = TokenReference || (function () {
                         }
                     }
                 }
-                tokenTargetData.setTokenNote(JSON.stringify(tokenNoteReference));
+                tokenTargetData.saveNoteReference(tokenNoteReference);
 
                 tokenTargetData.setCombatDetails(attrHandler, tokenNoteReference);
             });
