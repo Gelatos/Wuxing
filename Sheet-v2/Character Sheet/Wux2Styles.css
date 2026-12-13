@@ -6030,6 +6030,18 @@ input[type=hidden].wuxTabButton.wuxTabGroup[value="Scene-Character"] ~ div.wuxJb
     color: black;
 }
 
+/* Technique Use cards compute stat values with inline rolls ([[@{potency}+2]]) -
+   show the number as plain text rather than Roll20's yellow roll box. The roll's
+   own hover text still shows how it was calculated. */
+.sheet-rolltemplate-technique .inlinerollresult
+{
+    background-color: transparent;
+    border: none;
+    padding: 0px;
+    color: inherit;
+    font-weight: bold;
+}
+
 .sheet-rolltemplate-combatTracker .sheet-tokenimageContainer
 {
     position: relative;

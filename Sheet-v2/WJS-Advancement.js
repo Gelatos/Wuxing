@@ -514,12 +514,26 @@ var WuxWorkerAdvancement = WuxWorkerAdvancement || (function () {
 			WuxWorkerGeneral.UpdateStats(attributeHandler, combatDetailsHandler);
 			WuxWorkerSkills.UpdateStats(attributeHandler);
 			WuxWorkerAttributes.UpdateStats(attributeHandler);
+			let pageSetVariable = WuxDef.GetVariable("PageSet");
+			attributeHandler.addMod(pageSetVariable);
 			await attributeHandler.run();
 
 			// Defense/Sense stats run through their own handler, so they must wait
 			// until the CR write above is persisted before reading it fresh.
 			WuxWorkerCharacterCreation.SetInnateDefense();
 			WuxWorkerCharacterCreation.SetInnateSense();
+
+			// Technique rows show stats that follow CR (Potency etc.), so update them now
+			// that the new stats are saved - rows whose stats didn't change are skipped.
+			// Not while on the Advancement, Training or Builder page: finishing or leaving
+			// those updates the rows itself, and building them from a half-finished draft
+			// on every level click would only be thrown away.
+			let pageSet = attributeHandler.parseString(pageSetVariable);
+			if (!["Advancement", "Training", "Builder"].includes(pageSet)) {
+				let rowAttributeHandler = new WorkerAttributeHandler();
+				WuxWorkerActions.UpdateAllActionsFromMenu(rowAttributeHandler);
+				await rowAttributeHandler.run();
+			}
 		},
 		setBonusTrainingAdvancementPoints = function () {
 			Debug.Log("Setting Bonus Training Advancement Points");

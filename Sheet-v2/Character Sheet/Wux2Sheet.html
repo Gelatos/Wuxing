@@ -24330,14 +24330,23 @@ class TechniqueDisplayData {
         }
         if (checkedEffects.length > 0) {
             let checkDef;
+            // The Action page (characterAttributeHandler supplied) words it around the
+            // check's value, e.g. "8(Body) check vs. Evasion" / "8(Body) DC12 check";
+            // everywhere else keeps "[Body] vs. Evasion" / "DC 12 [Body]".
+            let skillCheck = this.printSkillCheck(technique, characterAttributeHandler);
+            let showCheckValue = characterAttributeHandler != undefined && technique.skill != "";
             if (isNaN(technique.coreDefense)) {
                 this.coreDefense = technique.coreDefense;
-                this.checkType = `${this.printSkillCheck(technique, characterAttributeHandler)} vs. ${technique.coreDefense}`;
+                this.checkType = showCheckValue
+                    ? `${skillCheck} check vs. ${technique.coreDefense}`
+                    : `${skillCheck} vs. ${technique.coreDefense}`;
                 checkDef = WuxDef.Get("Trait_SkillCheck-Defense");
             }
             else {
                 this.coreDefense = 0;
-                this.checkType = `DC ${technique.coreDefense} ${this.printSkillCheck(technique, characterAttributeHandler)}`;
+                this.checkType = showCheckValue
+                    ? `${skillCheck} DC${technique.coreDefense} check`
+                    : `DC ${technique.coreDefense} ${skillCheck}`;
                 checkDef = WuxDef.Get("Trait_SkillCheck-DC");
             }
             let checkDesc = [checkDef];
@@ -24367,16 +24376,24 @@ class TechniqueDisplayData {
     // characterAttributeHandler (optional, FormeTechniques repeater only - see
     // Worker-Actions.js's addCharacterFormulaAttributes for how the underlying
     // skill/attribute/group variables get pre-fetched into it): when supplied,
-    // appends ":value" after the check's own name, same convention as
-    // FormulaData.getCharacterString's "[Label:value]" bracket terms - e.g.
-    // "Body" becomes "Body:8". A "group" check (Any X) shows the highest
-    // value across every skill in that group, matching what the actual roll
-    // would use (WAPI-Combat.js's getGroupSkillCheck).
+    // shows the check's value followed by its name, the same "value(name)" form
+    // FormulaData.getCharacterDisplayString uses - e.g. "8(Body)". In the row's Use
+    // roll template (useAttributeReferences) a single skill or attribute is an inline
+    // roll, "[[@{skill-body}]](Body)", read when used. A "group" check (Any X) shows
+    // the highest value across every skill in that group, matching what the actual
+    // roll would use (WAPI-Combat.js's getGroupSkillCheck) - always as a number, since
+    // "highest of" needs {a,b}kh1 and a "}}" would end the roll template field early.
     printSkillCheck(technique, characterAttributeHandler) {
-        if (technique.skill == "" && technique.action != "Passive") {
-            return "[No Check]";
+        if (technique.skill == "") {
+            return technique.action != "Passive" ? "[No Check]" : "[]";
         }
 
+        let printValue = (variableName, name) => {
+            let value = characterAttributeHandler.useAttributeReferences
+                ? `[[@{${variableName}}]]`
+                : characterAttributeHandler.parseInt(variableName);
+            return `${value}(${name})`;
+        };
         let skillData = technique.skill.split(":");
         skillData[0] = skillData[0].trim();
         if (skillData.length > 1) {
@@ -24387,22 +24404,20 @@ class TechniqueDisplayData {
                     skillFilters.forEach((variableName) => {
                         highest = Math.max(highest, characterAttributeHandler.parseInt(variableName));
                     });
-                    return `[Any ${skillData[0]}:${highest}]`;
+                    return `${highest}(Any ${skillData[0]})`;
                 }
                 return `[Any ${skillData[0]}]`;
             }
             else if (skillData[1] == "attr") {
                 let title = WuxDef.GetTitle(Format.GetDefinitionName("Attribute", skillData[0]));
                 if (characterAttributeHandler != undefined) {
-                    let variableName = WuxDef.GetVariable(Format.GetDefinitionName("Attribute", skillData[0]));
-                    return `[${title}:${characterAttributeHandler.parseInt(variableName)}]`;
+                    return printValue(WuxDef.GetVariable(Format.GetDefinitionName("Attribute", skillData[0])), title);
                 }
                 return `[${title}]`;
             }
         }
         if (characterAttributeHandler != undefined) {
-            let variableName = WuxDef.GetVariable(Format.GetDefinitionName("Skill", skillData[0]));
-            return `[${skillData[0]}:${characterAttributeHandler.parseInt(variableName)}]`;
+            return printValue(WuxDef.GetVariable(Format.GetDefinitionName("Skill", skillData[0])), skillData[0]);
         }
         return `[${skillData[0]}]`;
     }
@@ -25338,10 +25353,14 @@ class TechniqueEffectDisplayData extends BaseTechniqueEffectDisplayData {
         let formulaString;
         try {
             formulaString = this.characterAttributeHandler != undefined
-                ? effect.formula.getCharacterString(this.characterAttributeHandler)
+                ? effect.formula.getCharacterDisplayString(this.characterAttributeHandler)
                 : effect.formula.getString();
         } catch (e) {
             formulaString = `Something went wrong: ${JSON.stringify(e)}`;
+        }
+        // "1d6 + 0" says nothing the dice alone don't.
+        if (formulaString == "0" && output != "") {
+            formulaString = "";
         }
         if (formulaString != "" && output != "") {
             output += " + ";
@@ -25466,10 +25485,14 @@ class TechniqueEffectDisplayEnhancmenteData extends BaseTechniqueEffectDisplayDa
         let formulaString;
         try {
             formulaString = this.characterAttributeHandler != undefined
-                ? effect.formula.getCharacterString(this.characterAttributeHandler)
+                ? effect.formula.getCharacterDisplayString(this.characterAttributeHandler)
                 : effect.formula.getString();
         } catch (e) {
             formulaString = `Something went wrong: ${e}`;
+        }
+        // "1d6 + 0" says nothing the dice alone don't.
+        if (formulaString == "0" && output != "") {
+            formulaString = "";
         }
         if (formulaString != "" && output != "") {
             output += " + ";
@@ -26288,6 +26311,128 @@ class FormulaData {
     // across all of a formula's workers together, so replicating its per-term
     // arithmetic here risks a displayed number that silently disagrees with
     // the real total once multiple fractional terms combine.
+    // Whether any term is a "Target's X" stat - a value that belongs to whoever the
+    // technique is used against, so the user's own sheet can't supply it.
+    hasTargetStat() {
+        return this.workers.some((worker) => worker.definitionName.some((definitionName) => {
+            let definition = WuxDef.Get(definitionName);
+            return definition != undefined && definition.title != undefined && definition.title.startsWith("Target's");
+        }));
+    }
+
+    // The Action page's (FormeTechniques repeater) text for this formula: the computed
+    // value followed by the stats it comes from, e.g. "8(PT)" rather than
+    // "[PT:6] + 2". When the handler is marked useAttributeReferences (the row's Use roll
+    // template, see TechniqueDataAttributeHandler.setTechniqueInfo) the value is instead an
+    // inline roll over the same attributes, e.g. "[[@{potency}+2]](PT)", so the
+    // posted value is read from the sheet at the moment of use.
+    // A formula with a "Target's X" term keeps getCharacterString's bracket text, since
+    // that value can't be known from this sheet.
+    getCharacterDisplayString(attributeHandler) {
+        if (this.hasTargetStat()) {
+            return this.getCharacterString(attributeHandler).trim();
+        }
+        let statLabel = this.getStatLabel();
+        let label = statLabel == "" ? "" : `(${statLabel})`;
+        if (attributeHandler.useAttributeReferences) {
+            let expression = this.getAttributeReferenceExpression();
+            if (expression != undefined) {
+                return `[[${expression}]]${label}`;
+            }
+        }
+        return `${this.getDisplayValue(attributeHandler)}${label}`;
+    }
+
+    // The abbreviations of the stats this formula uses, e.g. "PT" or "CR, Dash" -
+    // "" for a plain number.
+    getStatLabel() {
+        let titles = [];
+        let addTitle = (definitionName) => {
+            let title = WuxDef.GetAbbreviation(definitionName);
+            if (title != undefined && title != "" && !titles.includes(title)) {
+                titles.push(title);
+            }
+        };
+        this.workers.forEach((worker) => {
+            worker.definitionName.forEach(addTitle);
+            if (isNaN(parseFloat(worker.multiplier))) {
+                addTitle(worker.multiplier == "adv-cr" ? "CR" : worker.multiplier);
+            }
+        });
+        return titles.join(", ");
+    }
+
+    // A "StatBonus" term (sb-lowdef, sb-meddef...) names a definition whose own formula is
+    // the value - most aren't stored on the sheet at all - so, like getCharacterString,
+    // these are worked out from that formula rather than read as an attribute.
+    getStatBonusDefinition(worker) {
+        if (worker.definitionName.length != 1) {
+            return undefined;
+        }
+        let definition = WuxDef.Get(worker.definitionName[0]);
+        return definition != undefined && definition.group == "StatBonus" ? definition : undefined;
+    }
+
+    // getValue, with StatBonus terms worked out from their own formulas.
+    getDisplayValue(attributeHandler) {
+        let expanded = new FormulaData();
+        expanded.workers = this.workers.map((worker) => {
+            let statBonus = this.getStatBonusDefinition(worker);
+            if (statBonus == undefined) {
+                return Object.assign({}, worker);
+            }
+            return expanded.makeWorker([], [], statBonus.formula.getDisplayValue(attributeHandler), worker.multiplier, worker.max);
+        });
+        return expanded.getValue(attributeHandler);
+    }
+
+    // This formula as an inline-roll expression over @{attribute} references, matching
+    // getDisplayValue. Undefined when no attribute is involved (a plain number is shown
+    // instead) or a term can't be written without curly braces - "highest of" and minimum
+    // terms would need {a,b}kh1, and a "}}" inside a roll template field ends the field
+    // early. No technique formula uses those today; they fall back to the computed value.
+    getAttributeReferenceExpression() {
+        let terms = [];
+        let hasAttribute = false;
+        let needsCeil = false;
+        for (let worker of this.workers) {
+            if (worker.variableName.length > 1 || worker.max > 0 || isNaN(parseFloat(worker.multiplier))) {
+                return undefined;
+            }
+            let term;
+            let statBonus = this.getStatBonusDefinition(worker);
+            if (statBonus != undefined) {
+                let nested = statBonus.formula.getAttributeReferenceExpression();
+                if (nested != undefined) {
+                    term = `(${nested})`;
+                    hasAttribute = true;
+                } else {
+                    term = `${statBonus.formula.getValue()}`;
+                }
+            } else if (worker.variableName.length == 1) {
+                term = `@{${worker.variableName[0]}}`;
+                hasAttribute = true;
+            } else if (worker.value != 0) {
+                term = `${worker.value}`;
+            } else {
+                continue;
+            }
+            let multiplier = parseFloat(worker.multiplier);
+            if (multiplier != 1) {
+                term += `*${multiplier}`;
+                if (!Number.isInteger(multiplier)) {
+                    needsCeil = true;
+                }
+            }
+            terms.push(term);
+        }
+        if (!hasAttribute) {
+            return undefined;
+        }
+        let expression = terms.reduce((sum, term) => sum == "" ? term : (term.startsWith("-") ? `${sum}${term}` : `${sum}+${term}`), "");
+        return needsCeil ? `ceil(${expression})` : expression;
+    }
+
     getCharacterString(attributeHandler) {
         let output = "";
         this.workers.forEach((worker) => {
@@ -37025,24 +37170,59 @@ class WorkerAttributeHandler extends AttributeHandler {
 				? await getAttrsAsync(attributeHandler.mods)
 				: {};
 
-			attributeHandler.getCallbacks.forEach((callback) => {
-				callback(attributeHandler);
-			});
+			// A callback may return a promise (e.g. the technique row builder waiting
+			// on SetTechniqueBoosters' own write, see Worker-Actions.js updateAllActions)
+			// - it is awaited before the next callback and before this handler's own
+			// writes, so whatever it adds to this handler is included in them.
+			// Plain synchronous callbacks are not awaited, keeping their timing as before.
+			let callbackCount = attributeHandler.getCallbacks.length;
+			for (let i = 0; i < callbackCount; i++) {
+				let result = attributeHandler.getCallbacks[i](attributeHandler);
+				if (result != undefined && typeof result.then === "function") {
+					await result;
+				}
+			}
 			await setAttrsAsync(attributeHandler.update, {silent: true});
 			let repeatingUpdates = attributeHandler.getRepeaterUpdate();
 			for (let i = 0; i < repeatingUpdates.length; i++) {
-				await setAttrsAsync(repeatingUpdates[i], {silent: true});
+				let changedValues = attributeHandler.withoutUnchangedValues(repeatingUpdates[i]);
+				if (Object.keys(changedValues).length > 0) {
+					await setAttrsAsync(changedValues, {silent: true});
+				}
 			}
 
-			attributeHandler.finishCallbacks.forEach((callback) => {
-				callback(attributeHandler);
-			});
+			// Same as the get callbacks above: a finish callback that returns a promise
+			// (e.g. UpdateAllFormeActions' deferred row update) is awaited before the next
+			// one, so a later callback such as hiding the loading screen runs after it.
+			let finishCallbackCount = attributeHandler.finishCallbacks.length;
+			for (let i = 0; i < finishCallbackCount; i++) {
+				let result = attributeHandler.finishCallbacks[i](attributeHandler);
+				if (result != undefined && typeof result.then === "function") {
+					await result;
+				}
+			}
 		} catch(e) {
 			// No active character in sandbox — skip silently
 			Debug.LogError(`[WorkerAttributeHandler][run] Caught error: ${e.message}\n${e.stack}`);
 		}
 	}
 	
+	// Drops every value that was read at the start of this run and is being written back
+	// unchanged. A technique row rebuild rewrites ~43 fields per row while typically only
+	// a few of them differ (e.g. the effect text and Use roll template after a CR change),
+	// and each write is a sync to Roll20. Values that weren't read are always written.
+	withoutUnchangedValues(update) {
+		let changedValues = {};
+		for (const key in update) {
+			if (Object.prototype.hasOwnProperty.call(this.current, key)
+				&& String(this.current[key]) === String(update[key])) {
+				continue;
+			}
+			changedValues[key] = update[key];
+		}
+		return changedValues;
+	}
+
 	getRepeaterUpdate() {
 		let output = [];
 		for (const key in this.repeatingSectionsUpdate) {
@@ -38042,8 +38222,8 @@ class TechniqueDataAttributeHandler extends DatabaseItemAttributeHandler {
 
 	// characterAttributeHandler (optional): only the FormeTechniques repeater
 	// (Worker-Actions.js) passes this - when supplied, effect formula text
-	// shows the referenced stat's live value next to its name (e.g.
-	// "6(potency)") instead of the generic "[Potency]" bracket text every
+	// shows the computed value (e.g. "8", see FormulaData.getCharacterDisplayString)
+	// instead of the generic "[Potency]" bracket text every
 	// other technique display (catalog, learned styles, perks, custom
 	// techniques) keeps showing, since they never pass it. Threaded straight
 	// into TechniqueDisplayData (WAPI-Database.js), whose setEffects builds
@@ -38059,7 +38239,18 @@ class TechniqueDataAttributeHandler extends DatabaseItemAttributeHandler {
 		this.setTechniqueEffectsInfo(technique, displayData);
 
 		if (setUse) {
-			this.setTechniqueUseRollTemplate(technique, displayData);
+			// The Use roll template reads stats when it is rolled ("[[@{potency}+2]]") rather
+			// than carrying the values baked into the row text above, so what gets posted is
+			// current even before the row itself is rebuilt. Object.create keeps every value
+			// and method of characterAttributeHandler, only marking it for references - see
+			// FormulaData.getCharacterDisplayString.
+			let useDisplayData = displayData;
+			if (characterAttributeHandler != undefined) {
+				let referenceAttributeHandler = Object.create(characterAttributeHandler);
+				referenceAttributeHandler.useAttributeReferences = true;
+				useDisplayData = new TechniqueDisplayData(technique, undefined, referenceAttributeHandler);
+			}
+			this.setTechniqueUseRollTemplate(technique, useDisplayData);
 		}
 	}
 	// Entry point for the technique catalog (Worker-InspectPopup.js's
@@ -38328,6 +38519,17 @@ class TechniqueDataAttributeHandler extends DatabaseItemAttributeHandler {
 		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId, 
 			this.getVariableWithoutBase("Action_Use"), displayData.getRollTemplate(true));
 	}
+	// The fields (without a repeating row prefix) a full rebuild of a row writes:
+	// everything clearTechniqueInfo resets plus the Use roll template. Reading these
+	// before a rebuild lets WorkerAttributeHandler.run skip the unchanged ones.
+	getRowDisplayFieldNames() {
+		let names = new Set();
+		let capture = { addRepeatingSectionRowUpdate(definitionId, attribute) { names.add(attribute); } };
+		let fieldNameHandler = new TechniqueDataAttributeHandler(capture, this.baseDefinitionName, this.baseSuffix);
+		fieldNameHandler.clearTechniqueInfo();
+		names.add(fieldNameHandler.getVariableWithoutBase("Action_Use"));
+		return [...names];
+	}
 	clearTechniqueInfo () {
 		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
 			this.getVariable("TechTrueName"), 0);
@@ -38478,19 +38680,22 @@ class TechniqueDataAttributeHandler extends DatabaseItemAttributeHandler {
 	// action-type badge's styling flag reads TechActionName directly instead
 	// (printActionType, WuxGS-FeatureDisplayBuilder.js; TechActionType's max
 	// slot is still the row's own IsVisible flag, untouched by this).
-	// Remembers the CR a FormeTechniques row's character-aware effect text was
-	// last computed for, so updateRepeaterTechniqueDisplayInfo (Worker-Actions.js)
-	// can rebuild on a CR change too, not just the technique's own data version.
-	getComputedCharacterCR() {
-		let cr = this.attrHandler.parseString(this.getVariable("TechActionType"), "undefined");
-		if (cr == "undefined") {
+	// Remembers what a FormeTechniques row's character-aware text was last built
+	// from (display version plus the stat values it shows - see Worker-Actions.js
+	// getCharacterStatSignature), so updateRepeaterTechniqueDisplayInfo can rebuild
+	// the row when any of those change, not just the technique's own data version.
+	// Rows built before this held the CR alone here, which never matches, so they
+	// rebuild once.
+	getStatSignature() {
+		let signature = this.attrHandler.parseString(this.getVariable("TechActionType"), "undefined");
+		if (signature == "undefined") {
 			return undefined;
 		}
-		return cr;
+		return signature;
 	}
-	setComputedCharacterCR(cr) {
+	setStatSignature(signature) {
 		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
-			this.getVariable("TechActionType"), cr);
+			this.getVariable("TechActionType"), signature);
 	}
 }
 
@@ -39234,9 +39439,10 @@ class BasePopupAttributeHandler {
 
                 WuxWorkerSkills.UpdateStats(attributeHandler);
                 WuxWorkerKnowledges.UpdateStats(attributeHandler);
-                WuxWorkerActions.UpdateFormeActionsForCRChange(attributeHandler);
                 updateStats(attributeHandler, combatDetailsHandler);
                 updatePerkMaxRanks(attributeHandler);
+                // Queued after the stat updates; it only starts once they are written.
+                WuxWorkerActions.UpdateFormeActionsForCRChange(attributeHandler);
 
                 attributeHandler.addGetAttrCallback(function (attrHandler) {
                     combatDetailsHandler.onUpdateCR(attrHandler, cr);
@@ -42506,6 +42712,7 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
 
     const updateAllActions = function (attributeHandler, filters, forceRebuild) {
         let formeTech = new FormeTechniqueDatabase(attributeHandler, filters);
+        formeTech.readRowDisplayFields(attributeHandler);
         attributeHandler.addGetAttrCallback(function (attrHandler) {
             formeTech.setupPostGetAttr(attrHandler);
             formeTech.registerTechDictionary(attrHandler);
@@ -42522,7 +42729,9 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
                 formeTech.addMissingTechniques(attrHandler, undefined, characterAttrHandler);
                 formeTech.updateLoadTechniques(attrHandler);
             });
-            characterAttrHandler.run();
+            // Read the stats only once the booster write (which recalculates boosted
+            // stats such as Dash) has landed, or the rows bake in the old values.
+            return formeTech.afterBoostersApplied(() => characterAttrHandler.run());
         });
         attributeHandler.addFinishCallback(function () {
             formeTech.setSortOrder();
@@ -42534,6 +42743,7 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
     // queued as "unset" for the incremental builder loop to pick up, instead of loading the whole kit at once.
     const updateJobActions = function (attributeHandler, jobName, filters) {
         let formeTech = new FormeTechniqueDatabase(attributeHandler, filters);
+        formeTech.readRowDisplayFields(attributeHandler);
         attributeHandler.addGetAttrCallback(function (attrHandler) {
             formeTech.setupPostGetAttr(attrHandler);
             formeTech.registerTechDictionary(attrHandler);
@@ -42544,7 +42754,7 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
                 formeTech.updateDataAndVisibilityOfRepeaterTechniques(attrHandler, characterAttrHandler);
                 formeTech.addMissingJobTechniques(attrHandler, jobName, characterAttrHandler);
             });
-            characterAttrHandler.run();
+            return formeTech.afterBoostersApplied(() => characterAttrHandler.run());
         });
         attributeHandler.addFinishCallback(function () {
             formeTech.setSortOrder();
@@ -42580,6 +42790,7 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
                 });
             } else {
                 let formeTech = new FormeTechniqueDatabase(attributeHandler2, filters);
+                formeTech.readRowDisplayFields(attributeHandler2);
                 attributeHandler2.addGetAttrCallback(function (attrHandler2) {
                     formeTech.setupPostGetAttr(attrHandler2);
                     formeTech.registerTechDictionary(attrHandler2);
@@ -42589,7 +42800,7 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
                         formeTech.updateDataAndVisibilityOfRepeaterTechniques(attrHandler2, characterAttrHandler);
                         formeTech.addMissingTechniques(attrHandler2, 1, characterAttrHandler);
                     });
-                    characterAttrHandler.run();
+                    return formeTech.afterBoostersApplied(() => characterAttrHandler.run());
                 });
             }
             attributeHandler2.run();
@@ -42655,8 +42866,17 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
                 }
             });
         },
+        // Runs the row update in its own handler once attributeHandler's writes have been
+        // saved. Callers (finishing advancement, training or character creation, the filter
+        // popup) usually recalculate stats in that same handler, and the rows have to read
+        // the new values - reading them in the same pass would bake in, and record in each
+        // row's stat signature, the values from before the change.
         updateAllFormeActions = function (attributeHandler, filters, forceRebuild) {
-            updateAllActions(attributeHandler, filters, forceRebuild);
+            attributeHandler.addFinishCallback(function () {
+                let rowAttributeHandler = new WorkerAttributeHandler();
+                updateAllActions(rowAttributeHandler, filters, forceRebuild);
+                return rowAttributeHandler.run();
+            });
         },
         refreshAllFormeActions = function () {
             Debug.Log(`Refreshing All Forme Actions`);
@@ -42697,7 +42917,10 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
             let pageSetVariable = WuxDef.GetVariable("PageSet");
             let formeTechniqueFilterVariable = WuxDef.GetVariable("Action_FormeTechniques", WuxDef._filter);
             attributeHandler.addMod(pageSetVariable, formeTechniqueFilterVariable);
-            attributeHandler.addGetAttrCallback(function (attrHandler) {
+            // A finish callback, not a get callback: the rebuild has to read the stats
+            // updateCR's own handler writes (Potency etc. from the new CR), so it may only
+            // start once those writes have landed.
+            attributeHandler.addFinishCallback(function (attrHandler) {
                 let attributeHandler2 = new WorkerAttributeHandler();
                 let filter = attrHandler.parseJSON(formeTechniqueFilterVariable);
                 updateAllActions(attributeHandler2, filter);
@@ -42709,6 +42932,7 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
             Debug.Log(`Load Forme Actions`);
             let attributeHandler = new WorkerAttributeHandler();
             let formeTech = new FormeTechniqueDatabase(attributeHandler);
+            formeTech.readRowDisplayFields(attributeHandler);
             attributeHandler.addGetAttrCallback(function (attrHandler) {
                 formeTech.setupPostGetAttr(attrHandler);
                 formeTech.registerTechDictionary(attrHandler);
@@ -42718,7 +42942,7 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
                     formeTech.updateDataAndVisibilityOfRepeaterTechniques(attrHandler, characterAttrHandler);
                     formeTech.addMissingTechniques(attrHandler, undefined, characterAttrHandler);
                 });
-                characterAttrHandler.run();
+                return formeTech.afterBoostersApplied(() => characterAttrHandler.run());
             });
             attributeHandler.addFinishCallback(function () {
                 formeTech.setSortOrder();
@@ -43958,7 +44182,9 @@ var WuxWorkerActionsService = WuxWorkerActionsService || (function () {
                 combatDetailsHandler.onUpdateDashSpeedValue(attrHandler, attrHandler.parseInt(mvDashVar));
 
             });
-            attributeHandler.run();
+            // Returned so callers that read the boosted stats (the technique row builder,
+            // via FormeTechniqueDatabase.afterBoostersApplied) can wait for this write.
+            return attributeHandler.run();
         }
 
     return {
@@ -44064,6 +44290,11 @@ var staticFormeTechniqueFilterPresetRules = {
     "Basic Social": [new DatabaseFilterData("style", "Basic"), new DatabaseFilterData("group", "TechFilterType_Social")]
 };
 
+// Bump whenever the code that builds a FormeTechniques row's display changes (effect text,
+// roll template, buttons) so every row rebuilds once to pick the change up. Stored as the
+// first part of each row's stat signature (see getCharacterStatSignature).
+const FormeTechniqueRowDisplayVersion = "7";
+
 class FormeTechniqueDatabaseBase {
     constructor(attributeHandler) {
         this.techDictionary = new Dictionary();
@@ -44078,11 +44309,21 @@ class FormeTechniqueDatabaseBase {
             techniqueAttributeHandler.getVariable("TechTrueName"),
             techniqueAttributeHandler.getVariable("TechName", WuxDef._max),
             techniqueAttributeHandler.getVariable("TechActionType", WuxDef._max),
-            // Computed-character-CR piggyback (getComputedCharacterCR/setComputedCharacterCR,
-            // WJS-Service.js) - must be listed here or .run() never fetches it and the
-            // CR-gate in updateRepeaterTechniqueDisplayInfo always reads "undefined".
+            // Stat-signature piggyback (getStatSignature/setStatSignature, WJS-Service.js) -
+            // must be listed here or .run() never fetches it and the signature check in
+            // updateRepeaterTechniqueDisplayInfo always sees a mismatch.
             techniqueAttributeHandler.getVariable("TechActionType")
         ]);
+    }
+    // For paths that may rebuild rows: also read every field a rebuild writes, so
+    // unchanged values are skipped instead of rewritten (WorkerAttributeHandler.
+    // withoutUnchangedValues). Paths that only toggle visibility don't call this.
+    readRowDisplayFields(attributeHandler) {
+        let repeater = attributeHandler.getRepeatingSection(this.formeActionsRepeaterId);
+        let techniqueAttributeHandler = new TechniqueDataAttributeHandler(attributeHandler, "Action");
+        let alreadyRead = new Set(repeater.fieldNames);
+        repeater.addFieldNames(techniqueAttributeHandler.getRowDisplayFieldNames()
+            .filter((fieldName) => !alreadyRead.has(fieldName)));
     }
     createTechDictionaryTechnique(technique, techniqueRank, isActive) {
         let isVisible = isActive && this.checkTechniqueIsVisibleInFilter(technique);
@@ -44133,21 +44374,35 @@ class FormeTechniqueDatabaseBase {
     // it's only ever read from (FormulaData.getCharacterString), never
     // written to, so it doesn't need to share a fetch cycle with the writer.
     addCharacterFormulaAttributes(characterAttrHandler) {
-        let attributes = [WuxDef.GetVariable("CR")];
+        let attributes = new Set();
         Object.values(this.techDictionary.values).forEach((techData) => {
             if (techData.isHeader) {
                 return;
             }
-            let technique = techData.technique;
-            technique.getEffects().iterate((effect) => {
-                attributes = attributes.concat(effect.formula.getAttributes());
-            });
-            if (technique.willBreakEffect != undefined) {
-                attributes = attributes.concat(technique.willBreakEffect.formula.getAttributes());
-            }
-            attributes = attributes.concat(this.getSkillCheckAttributes(technique));
+            this.getCharacterFormulaAttributes(techData.technique).forEach((attribute) => attributes.add(attribute));
         });
-        characterAttrHandler.addMod(attributes);
+        characterAttrHandler.addMod([...attributes]);
+    }
+    // Every character attribute one technique's row text reads: its effect and Will Break
+    // formulas, its skill check, plus CR. Sorted, so the signature below has a fixed order.
+    getCharacterFormulaAttributes(technique) {
+        let attributes = new Set([WuxDef.GetVariable("CR")]);
+        technique.getEffects().iterate((effect) => {
+            effect.formula.getAttributes().forEach((attribute) => attributes.add(attribute));
+        });
+        if (technique.willBreakEffect != undefined) {
+            technique.willBreakEffect.formula.getAttributes().forEach((attribute) => attributes.add(attribute));
+        }
+        this.getSkillCheckAttributes(technique).forEach((attribute) => attributes.add(attribute));
+        return [...attributes].sort();
+    }
+    // What a row's text was built from: the display version plus the current value of each
+    // attribute the technique reads, e.g. "2|4;12;3". A row whose stored signature differs is
+    // out of date (a stat it shows changed, or the display code changed) and is rebuilt.
+    getCharacterStatSignature(technique, characterAttrHandler) {
+        let values = this.getCharacterFormulaAttributes(technique)
+            .map((attribute) => characterAttrHandler.parseString(attribute));
+        return `${FormeTechniqueRowDisplayVersion}|${values.join(";")}`;
     }
     // Mirrors TechniqueDisplayData.printSkillCheck's parsing of technique.skill
     // (WAPI-Database.js) just far enough to know which live attribute(s) its
@@ -44287,14 +44542,13 @@ class FormeTechniqueDatabaseBase {
         let technique = techniqueData.technique;
         technique.rank = techniqueData.techniqueRank;
         let variantOptions = {excludeCurrent: true, userAffinities: this.userAffinities};
-        // Rebuild on a CR change too, not just a technique data version bump -
-        // the character-aware effect text (FormulaData.getCharacterString)
-        // depends on live stats that a CR change can affect (e.g. Potency),
-        // and nothing else about this gate would otherwise notice that.
-        let currentCR = characterAttrHandler != undefined
-            ? characterAttrHandler.parseString(WuxDef.GetVariable("CR"))
+        // Rebuild when the stats the row's text shows have changed (Dash, Potency, CR...)
+        // or the display code has, not just on a technique data version bump - see
+        // getCharacterStatSignature.
+        let currentSignature = characterAttrHandler != undefined
+            ? this.getCharacterStatSignature(technique, characterAttrHandler)
             : undefined;
-        let storedCR = techniqueAttributeHandler.getComputedCharacterCR();
+        let storedSignature = techniqueAttributeHandler.getStatSignature();
         // forceRebuild is a mutable holder ({value: bool}, not a plain boolean) -
         // WJS-Advancement.js's finishBuild passes it in before attributeHandler.run()
         // has executed, and only sets .value once its own callback (registered right
@@ -44302,11 +44556,11 @@ class FormeTechniqueDatabaseBase {
         // cycle. Reading .value here, rather than a snapshotted boolean, is what lets
         // that later-set value reach this gate correctly.
         let forcedRebuild = forceRebuild != undefined && forceRebuild.value;
-        if (technique.version != techVersion || (characterAttrHandler != undefined && storedCR != currentCR) || forcedRebuild) {
-            Debug.Log(`Updating ${techniqueName} as it has a new version (${technique.version} != ${techVersion}), CR changed (${storedCR} != ${currentCR}), or a rebuild was forced (${forcedRebuild})`);
+        if (technique.version != techVersion || (characterAttrHandler != undefined && storedSignature != currentSignature) || forcedRebuild) {
+            Debug.Log(`Updating ${techniqueName} as it has a new version (${technique.version} != ${techVersion}), its stats or display changed (${storedSignature} != ${currentSignature}), or a rebuild was forced (${forcedRebuild})`);
             techniqueAttributeHandler.setTechniqueInfo(technique, true, variantOptions, characterAttrHandler);
             if (characterAttrHandler != undefined) {
-                techniqueAttributeHandler.setComputedCharacterCR(currentCR);
+                techniqueAttributeHandler.setStatSignature(currentSignature);
             }
         } else {
             if (Object.keys(technique.enhancementEffects).length > 0) {
@@ -44517,6 +44771,11 @@ class FormeTechniqueDatabase extends FormeTechniqueDatabaseBase {
     // entry points (enterTechFilterEditMode/applyFilterEditSelection) pass
     // true; every other caller omits it and keeps today's "only currently-
     // visible techniques get sectioned" behavior.
+    // Runs fn once the booster write started by registerTechDictionary has finished
+    // (immediately if none was started), returning fn's own promise.
+    afterBoostersApplied(fn) {
+        return Promise.resolve(this.boostersApplied).then(fn);
+    }
     registerTechDictionary(attrHandler, includeAllForSections) {
         let formeTechDatabase = this;
         attrHandler.addUpdate(formeTechDatabase.boosterFieldName, "[]");
@@ -44532,7 +44791,7 @@ class FormeTechniqueDatabase extends FormeTechniqueDatabaseBase {
         this.techSorter.getSortOrder("Action", formeTechDatabase.techDictionary, includeAllForSections);
         this.updateHeaderDictionary(includeAllForSections);
         this.sortList = [this.techSorter.listSize];
-        WuxWorkerActionsService.SetTechniqueBoosters(attrHandler);
+        this.boostersApplied = WuxWorkerActionsService.SetTechniqueBoosters(attrHandler);
         // Every registerTechDictionary run is already a "this character's
         // technique kit may have changed" event (job/style change, new
         // WuxTechs content after a sheet update, etc.), so the preset filters
@@ -51236,12 +51495,26 @@ var WuxWorkerAdvancement = WuxWorkerAdvancement || (function () {
 			WuxWorkerGeneral.UpdateStats(attributeHandler, combatDetailsHandler);
 			WuxWorkerSkills.UpdateStats(attributeHandler);
 			WuxWorkerAttributes.UpdateStats(attributeHandler);
+			let pageSetVariable = WuxDef.GetVariable("PageSet");
+			attributeHandler.addMod(pageSetVariable);
 			await attributeHandler.run();
 
 			// Defense/Sense stats run through their own handler, so they must wait
 			// until the CR write above is persisted before reading it fresh.
 			WuxWorkerCharacterCreation.SetInnateDefense();
 			WuxWorkerCharacterCreation.SetInnateSense();
+
+			// Technique rows show stats that follow CR (Potency etc.), so update them now
+			// that the new stats are saved - rows whose stats didn't change are skipped.
+			// Not while on the Advancement, Training or Builder page: finishing or leaving
+			// those updates the rows itself, and building them from a half-finished draft
+			// on every level click would only be thrown away.
+			let pageSet = attributeHandler.parseString(pageSetVariable);
+			if (!["Advancement", "Training", "Builder"].includes(pageSet)) {
+				let rowAttributeHandler = new WorkerAttributeHandler();
+				WuxWorkerActions.UpdateAllActionsFromMenu(rowAttributeHandler);
+				await rowAttributeHandler.run();
+			}
 		},
 		setBonusTrainingAdvancementPoints = function () {
 			Debug.Log("Setting Bonus Training Advancement Points");

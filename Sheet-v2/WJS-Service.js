@@ -102,24 +102,59 @@ class WorkerAttributeHandler extends AttributeHandler {
 				? await getAttrsAsync(attributeHandler.mods)
 				: {};
 
-			attributeHandler.getCallbacks.forEach((callback) => {
-				callback(attributeHandler);
-			});
+			// A callback may return a promise (e.g. the technique row builder waiting
+			// on SetTechniqueBoosters' own write, see Worker-Actions.js updateAllActions)
+			// - it is awaited before the next callback and before this handler's own
+			// writes, so whatever it adds to this handler is included in them.
+			// Plain synchronous callbacks are not awaited, keeping their timing as before.
+			let callbackCount = attributeHandler.getCallbacks.length;
+			for (let i = 0; i < callbackCount; i++) {
+				let result = attributeHandler.getCallbacks[i](attributeHandler);
+				if (result != undefined && typeof result.then === "function") {
+					await result;
+				}
+			}
 			await setAttrsAsync(attributeHandler.update, {silent: true});
 			let repeatingUpdates = attributeHandler.getRepeaterUpdate();
 			for (let i = 0; i < repeatingUpdates.length; i++) {
-				await setAttrsAsync(repeatingUpdates[i], {silent: true});
+				let changedValues = attributeHandler.withoutUnchangedValues(repeatingUpdates[i]);
+				if (Object.keys(changedValues).length > 0) {
+					await setAttrsAsync(changedValues, {silent: true});
+				}
 			}
 
-			attributeHandler.finishCallbacks.forEach((callback) => {
-				callback(attributeHandler);
-			});
+			// Same as the get callbacks above: a finish callback that returns a promise
+			// (e.g. UpdateAllFormeActions' deferred row update) is awaited before the next
+			// one, so a later callback such as hiding the loading screen runs after it.
+			let finishCallbackCount = attributeHandler.finishCallbacks.length;
+			for (let i = 0; i < finishCallbackCount; i++) {
+				let result = attributeHandler.finishCallbacks[i](attributeHandler);
+				if (result != undefined && typeof result.then === "function") {
+					await result;
+				}
+			}
 		} catch(e) {
 			// No active character in sandbox — skip silently
 			Debug.LogError(`[WorkerAttributeHandler][run] Caught error: ${e.message}\n${e.stack}`);
 		}
 	}
 	
+	// Drops every value that was read at the start of this run and is being written back
+	// unchanged. A technique row rebuild rewrites ~43 fields per row while typically only
+	// a few of them differ (e.g. the effect text and Use roll template after a CR change),
+	// and each write is a sync to Roll20. Values that weren't read are always written.
+	withoutUnchangedValues(update) {
+		let changedValues = {};
+		for (const key in update) {
+			if (Object.prototype.hasOwnProperty.call(this.current, key)
+				&& String(this.current[key]) === String(update[key])) {
+				continue;
+			}
+			changedValues[key] = update[key];
+		}
+		return changedValues;
+	}
+
 	getRepeaterUpdate() {
 		let output = [];
 		for (const key in this.repeatingSectionsUpdate) {
@@ -1119,8 +1154,8 @@ class TechniqueDataAttributeHandler extends DatabaseItemAttributeHandler {
 
 	// characterAttributeHandler (optional): only the FormeTechniques repeater
 	// (Worker-Actions.js) passes this - when supplied, effect formula text
-	// shows the referenced stat's live value next to its name (e.g.
-	// "6(potency)") instead of the generic "[Potency]" bracket text every
+	// shows the computed value (e.g. "8", see FormulaData.getCharacterDisplayString)
+	// instead of the generic "[Potency]" bracket text every
 	// other technique display (catalog, learned styles, perks, custom
 	// techniques) keeps showing, since they never pass it. Threaded straight
 	// into TechniqueDisplayData (WAPI-Database.js), whose setEffects builds
@@ -1136,7 +1171,18 @@ class TechniqueDataAttributeHandler extends DatabaseItemAttributeHandler {
 		this.setTechniqueEffectsInfo(technique, displayData);
 
 		if (setUse) {
-			this.setTechniqueUseRollTemplate(technique, displayData);
+			// The Use roll template reads stats when it is rolled ("[[@{potency}+2]]") rather
+			// than carrying the values baked into the row text above, so what gets posted is
+			// current even before the row itself is rebuilt. Object.create keeps every value
+			// and method of characterAttributeHandler, only marking it for references - see
+			// FormulaData.getCharacterDisplayString.
+			let useDisplayData = displayData;
+			if (characterAttributeHandler != undefined) {
+				let referenceAttributeHandler = Object.create(characterAttributeHandler);
+				referenceAttributeHandler.useAttributeReferences = true;
+				useDisplayData = new TechniqueDisplayData(technique, undefined, referenceAttributeHandler);
+			}
+			this.setTechniqueUseRollTemplate(technique, useDisplayData);
 		}
 	}
 	// Entry point for the technique catalog (Worker-InspectPopup.js's
@@ -1405,6 +1451,17 @@ class TechniqueDataAttributeHandler extends DatabaseItemAttributeHandler {
 		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId, 
 			this.getVariableWithoutBase("Action_Use"), displayData.getRollTemplate(true));
 	}
+	// The fields (without a repeating row prefix) a full rebuild of a row writes:
+	// everything clearTechniqueInfo resets plus the Use roll template. Reading these
+	// before a rebuild lets WorkerAttributeHandler.run skip the unchanged ones.
+	getRowDisplayFieldNames() {
+		let names = new Set();
+		let capture = { addRepeatingSectionRowUpdate(definitionId, attribute) { names.add(attribute); } };
+		let fieldNameHandler = new TechniqueDataAttributeHandler(capture, this.baseDefinitionName, this.baseSuffix);
+		fieldNameHandler.clearTechniqueInfo();
+		names.add(fieldNameHandler.getVariableWithoutBase("Action_Use"));
+		return [...names];
+	}
 	clearTechniqueInfo () {
 		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
 			this.getVariable("TechTrueName"), 0);
@@ -1555,19 +1612,22 @@ class TechniqueDataAttributeHandler extends DatabaseItemAttributeHandler {
 	// action-type badge's styling flag reads TechActionName directly instead
 	// (printActionType, WuxGS-FeatureDisplayBuilder.js; TechActionType's max
 	// slot is still the row's own IsVisible flag, untouched by this).
-	// Remembers the CR a FormeTechniques row's character-aware effect text was
-	// last computed for, so updateRepeaterTechniqueDisplayInfo (Worker-Actions.js)
-	// can rebuild on a CR change too, not just the technique's own data version.
-	getComputedCharacterCR() {
-		let cr = this.attrHandler.parseString(this.getVariable("TechActionType"), "undefined");
-		if (cr == "undefined") {
+	// Remembers what a FormeTechniques row's character-aware text was last built
+	// from (display version plus the stat values it shows - see Worker-Actions.js
+	// getCharacterStatSignature), so updateRepeaterTechniqueDisplayInfo can rebuild
+	// the row when any of those change, not just the technique's own data version.
+	// Rows built before this held the CR alone here, which never matches, so they
+	// rebuild once.
+	getStatSignature() {
+		let signature = this.attrHandler.parseString(this.getVariable("TechActionType"), "undefined");
+		if (signature == "undefined") {
 			return undefined;
 		}
-		return cr;
+		return signature;
 	}
-	setComputedCharacterCR(cr) {
+	setStatSignature(signature) {
 		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
-			this.getVariable("TechActionType"), cr);
+			this.getVariable("TechActionType"), signature);
 	}
 }
 

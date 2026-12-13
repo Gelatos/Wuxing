@@ -10694,14 +10694,23 @@ class TechniqueDisplayData {
         }
         if (checkedEffects.length > 0) {
             let checkDef;
+            // The Action page (characterAttributeHandler supplied) words it around the
+            // check's value, e.g. "8(Body) check vs. Evasion" / "8(Body) DC12 check";
+            // everywhere else keeps "[Body] vs. Evasion" / "DC 12 [Body]".
+            let skillCheck = this.printSkillCheck(technique, characterAttributeHandler);
+            let showCheckValue = characterAttributeHandler != undefined && technique.skill != "";
             if (isNaN(technique.coreDefense)) {
                 this.coreDefense = technique.coreDefense;
-                this.checkType = `${this.printSkillCheck(technique, characterAttributeHandler)} vs. ${technique.coreDefense}`;
+                this.checkType = showCheckValue
+                    ? `${skillCheck} check vs. ${technique.coreDefense}`
+                    : `${skillCheck} vs. ${technique.coreDefense}`;
                 checkDef = WuxDef.Get("Trait_SkillCheck-Defense");
             }
             else {
                 this.coreDefense = 0;
-                this.checkType = `DC ${technique.coreDefense} ${this.printSkillCheck(technique, characterAttributeHandler)}`;
+                this.checkType = showCheckValue
+                    ? `${skillCheck} DC${technique.coreDefense} check`
+                    : `DC ${technique.coreDefense} ${skillCheck}`;
                 checkDef = WuxDef.Get("Trait_SkillCheck-DC");
             }
             let checkDesc = [checkDef];
@@ -10731,16 +10740,24 @@ class TechniqueDisplayData {
     // characterAttributeHandler (optional, FormeTechniques repeater only - see
     // Worker-Actions.js's addCharacterFormulaAttributes for how the underlying
     // skill/attribute/group variables get pre-fetched into it): when supplied,
-    // appends ":value" after the check's own name, same convention as
-    // FormulaData.getCharacterString's "[Label:value]" bracket terms - e.g.
-    // "Body" becomes "Body:8". A "group" check (Any X) shows the highest
-    // value across every skill in that group, matching what the actual roll
-    // would use (WAPI-Combat.js's getGroupSkillCheck).
+    // shows the check's value followed by its name, the same "value(name)" form
+    // FormulaData.getCharacterDisplayString uses - e.g. "8(Body)". In the row's Use
+    // roll template (useAttributeReferences) a single skill or attribute is an inline
+    // roll, "[[@{skill-body}]](Body)", read when used. A "group" check (Any X) shows
+    // the highest value across every skill in that group, matching what the actual
+    // roll would use (WAPI-Combat.js's getGroupSkillCheck) - always as a number, since
+    // "highest of" needs {a,b}kh1 and a "}}" would end the roll template field early.
     printSkillCheck(technique, characterAttributeHandler) {
-        if (technique.skill == "" && technique.action != "Passive") {
-            return "[No Check]";
+        if (technique.skill == "") {
+            return technique.action != "Passive" ? "[No Check]" : "[]";
         }
 
+        let printValue = (variableName, name) => {
+            let value = characterAttributeHandler.useAttributeReferences
+                ? `[[@{${variableName}}]]`
+                : characterAttributeHandler.parseInt(variableName);
+            return `${value}(${name})`;
+        };
         let skillData = technique.skill.split(":");
         skillData[0] = skillData[0].trim();
         if (skillData.length > 1) {
@@ -10751,22 +10768,20 @@ class TechniqueDisplayData {
                     skillFilters.forEach((variableName) => {
                         highest = Math.max(highest, characterAttributeHandler.parseInt(variableName));
                     });
-                    return `[Any ${skillData[0]}:${highest}]`;
+                    return `${highest}(Any ${skillData[0]})`;
                 }
                 return `[Any ${skillData[0]}]`;
             }
             else if (skillData[1] == "attr") {
                 let title = WuxDef.GetTitle(Format.GetDefinitionName("Attribute", skillData[0]));
                 if (characterAttributeHandler != undefined) {
-                    let variableName = WuxDef.GetVariable(Format.GetDefinitionName("Attribute", skillData[0]));
-                    return `[${title}:${characterAttributeHandler.parseInt(variableName)}]`;
+                    return printValue(WuxDef.GetVariable(Format.GetDefinitionName("Attribute", skillData[0])), title);
                 }
                 return `[${title}]`;
             }
         }
         if (characterAttributeHandler != undefined) {
-            let variableName = WuxDef.GetVariable(Format.GetDefinitionName("Skill", skillData[0]));
-            return `[${skillData[0]}:${characterAttributeHandler.parseInt(variableName)}]`;
+            return printValue(WuxDef.GetVariable(Format.GetDefinitionName("Skill", skillData[0])), skillData[0]);
         }
         return `[${skillData[0]}]`;
     }
@@ -11702,10 +11717,14 @@ class TechniqueEffectDisplayData extends BaseTechniqueEffectDisplayData {
         let formulaString;
         try {
             formulaString = this.characterAttributeHandler != undefined
-                ? effect.formula.getCharacterString(this.characterAttributeHandler)
+                ? effect.formula.getCharacterDisplayString(this.characterAttributeHandler)
                 : effect.formula.getString();
         } catch (e) {
             formulaString = `Something went wrong: ${JSON.stringify(e)}`;
+        }
+        // "1d6 + 0" says nothing the dice alone don't.
+        if (formulaString == "0" && output != "") {
+            formulaString = "";
         }
         if (formulaString != "" && output != "") {
             output += " + ";
@@ -11830,10 +11849,14 @@ class TechniqueEffectDisplayEnhancmenteData extends BaseTechniqueEffectDisplayDa
         let formulaString;
         try {
             formulaString = this.characterAttributeHandler != undefined
-                ? effect.formula.getCharacterString(this.characterAttributeHandler)
+                ? effect.formula.getCharacterDisplayString(this.characterAttributeHandler)
                 : effect.formula.getString();
         } catch (e) {
             formulaString = `Something went wrong: ${e}`;
+        }
+        // "1d6 + 0" says nothing the dice alone don't.
+        if (formulaString == "0" && output != "") {
+            formulaString = "";
         }
         if (formulaString != "" && output != "") {
             output += " + ";
@@ -12652,6 +12675,128 @@ class FormulaData {
     // across all of a formula's workers together, so replicating its per-term
     // arithmetic here risks a displayed number that silently disagrees with
     // the real total once multiple fractional terms combine.
+    // Whether any term is a "Target's X" stat - a value that belongs to whoever the
+    // technique is used against, so the user's own sheet can't supply it.
+    hasTargetStat() {
+        return this.workers.some((worker) => worker.definitionName.some((definitionName) => {
+            let definition = WuxDef.Get(definitionName);
+            return definition != undefined && definition.title != undefined && definition.title.startsWith("Target's");
+        }));
+    }
+
+    // The Action page's (FormeTechniques repeater) text for this formula: the computed
+    // value followed by the stats it comes from, e.g. "8(PT)" rather than
+    // "[PT:6] + 2". When the handler is marked useAttributeReferences (the row's Use roll
+    // template, see TechniqueDataAttributeHandler.setTechniqueInfo) the value is instead an
+    // inline roll over the same attributes, e.g. "[[@{potency}+2]](PT)", so the
+    // posted value is read from the sheet at the moment of use.
+    // A formula with a "Target's X" term keeps getCharacterString's bracket text, since
+    // that value can't be known from this sheet.
+    getCharacterDisplayString(attributeHandler) {
+        if (this.hasTargetStat()) {
+            return this.getCharacterString(attributeHandler).trim();
+        }
+        let statLabel = this.getStatLabel();
+        let label = statLabel == "" ? "" : `(${statLabel})`;
+        if (attributeHandler.useAttributeReferences) {
+            let expression = this.getAttributeReferenceExpression();
+            if (expression != undefined) {
+                return `[[${expression}]]${label}`;
+            }
+        }
+        return `${this.getDisplayValue(attributeHandler)}${label}`;
+    }
+
+    // The abbreviations of the stats this formula uses, e.g. "PT" or "CR, Dash" -
+    // "" for a plain number.
+    getStatLabel() {
+        let titles = [];
+        let addTitle = (definitionName) => {
+            let title = WuxDef.GetAbbreviation(definitionName);
+            if (title != undefined && title != "" && !titles.includes(title)) {
+                titles.push(title);
+            }
+        };
+        this.workers.forEach((worker) => {
+            worker.definitionName.forEach(addTitle);
+            if (isNaN(parseFloat(worker.multiplier))) {
+                addTitle(worker.multiplier == "adv-cr" ? "CR" : worker.multiplier);
+            }
+        });
+        return titles.join(", ");
+    }
+
+    // A "StatBonus" term (sb-lowdef, sb-meddef...) names a definition whose own formula is
+    // the value - most aren't stored on the sheet at all - so, like getCharacterString,
+    // these are worked out from that formula rather than read as an attribute.
+    getStatBonusDefinition(worker) {
+        if (worker.definitionName.length != 1) {
+            return undefined;
+        }
+        let definition = WuxDef.Get(worker.definitionName[0]);
+        return definition != undefined && definition.group == "StatBonus" ? definition : undefined;
+    }
+
+    // getValue, with StatBonus terms worked out from their own formulas.
+    getDisplayValue(attributeHandler) {
+        let expanded = new FormulaData();
+        expanded.workers = this.workers.map((worker) => {
+            let statBonus = this.getStatBonusDefinition(worker);
+            if (statBonus == undefined) {
+                return Object.assign({}, worker);
+            }
+            return expanded.makeWorker([], [], statBonus.formula.getDisplayValue(attributeHandler), worker.multiplier, worker.max);
+        });
+        return expanded.getValue(attributeHandler);
+    }
+
+    // This formula as an inline-roll expression over @{attribute} references, matching
+    // getDisplayValue. Undefined when no attribute is involved (a plain number is shown
+    // instead) or a term can't be written without curly braces - "highest of" and minimum
+    // terms would need {a,b}kh1, and a "}}" inside a roll template field ends the field
+    // early. No technique formula uses those today; they fall back to the computed value.
+    getAttributeReferenceExpression() {
+        let terms = [];
+        let hasAttribute = false;
+        let needsCeil = false;
+        for (let worker of this.workers) {
+            if (worker.variableName.length > 1 || worker.max > 0 || isNaN(parseFloat(worker.multiplier))) {
+                return undefined;
+            }
+            let term;
+            let statBonus = this.getStatBonusDefinition(worker);
+            if (statBonus != undefined) {
+                let nested = statBonus.formula.getAttributeReferenceExpression();
+                if (nested != undefined) {
+                    term = `(${nested})`;
+                    hasAttribute = true;
+                } else {
+                    term = `${statBonus.formula.getValue()}`;
+                }
+            } else if (worker.variableName.length == 1) {
+                term = `@{${worker.variableName[0]}}`;
+                hasAttribute = true;
+            } else if (worker.value != 0) {
+                term = `${worker.value}`;
+            } else {
+                continue;
+            }
+            let multiplier = parseFloat(worker.multiplier);
+            if (multiplier != 1) {
+                term += `*${multiplier}`;
+                if (!Number.isInteger(multiplier)) {
+                    needsCeil = true;
+                }
+            }
+            terms.push(term);
+        }
+        if (!hasAttribute) {
+            return undefined;
+        }
+        let expression = terms.reduce((sum, term) => sum == "" ? term : (term.startsWith("-") ? `${sum}${term}` : `${sum}+${term}`), "");
+        return needsCeil ? `ceil(${expression})` : expression;
+    }
+
     getCharacterString(attributeHandler) {
         let output = "";
         this.workers.forEach((worker) => {

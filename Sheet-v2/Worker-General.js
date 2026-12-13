@@ -640,9 +640,10 @@ var WuxWorkerGeneral = WuxWorkerGeneral || (function () {
 
                 WuxWorkerSkills.UpdateStats(attributeHandler);
                 WuxWorkerKnowledges.UpdateStats(attributeHandler);
-                WuxWorkerActions.UpdateFormeActionsForCRChange(attributeHandler);
                 updateStats(attributeHandler, combatDetailsHandler);
                 updatePerkMaxRanks(attributeHandler);
+                // Queued after the stat updates; it only starts once they are written.
+                WuxWorkerActions.UpdateFormeActionsForCRChange(attributeHandler);
 
                 attributeHandler.addGetAttrCallback(function (attrHandler) {
                     combatDetailsHandler.onUpdateCR(attrHandler, cr);

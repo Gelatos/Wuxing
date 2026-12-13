@@ -79,6 +79,7 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
 
     const updateAllActions = function (attributeHandler, filters, forceRebuild) {
         let formeTech = new FormeTechniqueDatabase(attributeHandler, filters);
+        formeTech.readRowDisplayFields(attributeHandler);
         attributeHandler.addGetAttrCallback(function (attrHandler) {
             formeTech.setupPostGetAttr(attrHandler);
             formeTech.registerTechDictionary(attrHandler);
@@ -95,7 +96,9 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
                 formeTech.addMissingTechniques(attrHandler, undefined, characterAttrHandler);
                 formeTech.updateLoadTechniques(attrHandler);
             });
-            characterAttrHandler.run();
+            // Read the stats only once the booster write (which recalculates boosted
+            // stats such as Dash) has landed, or the rows bake in the old values.
+            return formeTech.afterBoostersApplied(() => characterAttrHandler.run());
         });
         attributeHandler.addFinishCallback(function () {
             formeTech.setSortOrder();
@@ -107,6 +110,7 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
     // queued as "unset" for the incremental builder loop to pick up, instead of loading the whole kit at once.
     const updateJobActions = function (attributeHandler, jobName, filters) {
         let formeTech = new FormeTechniqueDatabase(attributeHandler, filters);
+        formeTech.readRowDisplayFields(attributeHandler);
         attributeHandler.addGetAttrCallback(function (attrHandler) {
             formeTech.setupPostGetAttr(attrHandler);
             formeTech.registerTechDictionary(attrHandler);
@@ -117,7 +121,7 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
                 formeTech.updateDataAndVisibilityOfRepeaterTechniques(attrHandler, characterAttrHandler);
                 formeTech.addMissingJobTechniques(attrHandler, jobName, characterAttrHandler);
             });
-            characterAttrHandler.run();
+            return formeTech.afterBoostersApplied(() => characterAttrHandler.run());
         });
         attributeHandler.addFinishCallback(function () {
             formeTech.setSortOrder();
@@ -153,6 +157,7 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
                 });
             } else {
                 let formeTech = new FormeTechniqueDatabase(attributeHandler2, filters);
+                formeTech.readRowDisplayFields(attributeHandler2);
                 attributeHandler2.addGetAttrCallback(function (attrHandler2) {
                     formeTech.setupPostGetAttr(attrHandler2);
                     formeTech.registerTechDictionary(attrHandler2);
@@ -162,7 +167,7 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
                         formeTech.updateDataAndVisibilityOfRepeaterTechniques(attrHandler2, characterAttrHandler);
                         formeTech.addMissingTechniques(attrHandler2, 1, characterAttrHandler);
                     });
-                    characterAttrHandler.run();
+                    return formeTech.afterBoostersApplied(() => characterAttrHandler.run());
                 });
             }
             attributeHandler2.run();
@@ -228,8 +233,17 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
                 }
             });
         },
+        // Runs the row update in its own handler once attributeHandler's writes have been
+        // saved. Callers (finishing advancement, training or character creation, the filter
+        // popup) usually recalculate stats in that same handler, and the rows have to read
+        // the new values - reading them in the same pass would bake in, and record in each
+        // row's stat signature, the values from before the change.
         updateAllFormeActions = function (attributeHandler, filters, forceRebuild) {
-            updateAllActions(attributeHandler, filters, forceRebuild);
+            attributeHandler.addFinishCallback(function () {
+                let rowAttributeHandler = new WorkerAttributeHandler();
+                updateAllActions(rowAttributeHandler, filters, forceRebuild);
+                return rowAttributeHandler.run();
+            });
         },
         refreshAllFormeActions = function () {
             Debug.Log(`Refreshing All Forme Actions`);
@@ -270,7 +284,10 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
             let pageSetVariable = WuxDef.GetVariable("PageSet");
             let formeTechniqueFilterVariable = WuxDef.GetVariable("Action_FormeTechniques", WuxDef._filter);
             attributeHandler.addMod(pageSetVariable, formeTechniqueFilterVariable);
-            attributeHandler.addGetAttrCallback(function (attrHandler) {
+            // A finish callback, not a get callback: the rebuild has to read the stats
+            // updateCR's own handler writes (Potency etc. from the new CR), so it may only
+            // start once those writes have landed.
+            attributeHandler.addFinishCallback(function (attrHandler) {
                 let attributeHandler2 = new WorkerAttributeHandler();
                 let filter = attrHandler.parseJSON(formeTechniqueFilterVariable);
                 updateAllActions(attributeHandler2, filter);
@@ -282,6 +299,7 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
             Debug.Log(`Load Forme Actions`);
             let attributeHandler = new WorkerAttributeHandler();
             let formeTech = new FormeTechniqueDatabase(attributeHandler);
+            formeTech.readRowDisplayFields(attributeHandler);
             attributeHandler.addGetAttrCallback(function (attrHandler) {
                 formeTech.setupPostGetAttr(attrHandler);
                 formeTech.registerTechDictionary(attrHandler);
@@ -291,7 +309,7 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
                     formeTech.updateDataAndVisibilityOfRepeaterTechniques(attrHandler, characterAttrHandler);
                     formeTech.addMissingTechniques(attrHandler, undefined, characterAttrHandler);
                 });
-                characterAttrHandler.run();
+                return formeTech.afterBoostersApplied(() => characterAttrHandler.run());
             });
             attributeHandler.addFinishCallback(function () {
                 formeTech.setSortOrder();
@@ -1531,7 +1549,9 @@ var WuxWorkerActionsService = WuxWorkerActionsService || (function () {
                 combatDetailsHandler.onUpdateDashSpeedValue(attrHandler, attrHandler.parseInt(mvDashVar));
 
             });
-            attributeHandler.run();
+            // Returned so callers that read the boosted stats (the technique row builder,
+            // via FormeTechniqueDatabase.afterBoostersApplied) can wait for this write.
+            return attributeHandler.run();
         }
 
     return {
@@ -1637,6 +1657,11 @@ var staticFormeTechniqueFilterPresetRules = {
     "Basic Social": [new DatabaseFilterData("style", "Basic"), new DatabaseFilterData("group", "TechFilterType_Social")]
 };
 
+// Bump whenever the code that builds a FormeTechniques row's display changes (effect text,
+// roll template, buttons) so every row rebuilds once to pick the change up. Stored as the
+// first part of each row's stat signature (see getCharacterStatSignature).
+const FormeTechniqueRowDisplayVersion = "7";
+
 class FormeTechniqueDatabaseBase {
     constructor(attributeHandler) {
         this.techDictionary = new Dictionary();
@@ -1651,11 +1676,21 @@ class FormeTechniqueDatabaseBase {
             techniqueAttributeHandler.getVariable("TechTrueName"),
             techniqueAttributeHandler.getVariable("TechName", WuxDef._max),
             techniqueAttributeHandler.getVariable("TechActionType", WuxDef._max),
-            // Computed-character-CR piggyback (getComputedCharacterCR/setComputedCharacterCR,
-            // WJS-Service.js) - must be listed here or .run() never fetches it and the
-            // CR-gate in updateRepeaterTechniqueDisplayInfo always reads "undefined".
+            // Stat-signature piggyback (getStatSignature/setStatSignature, WJS-Service.js) -
+            // must be listed here or .run() never fetches it and the signature check in
+            // updateRepeaterTechniqueDisplayInfo always sees a mismatch.
             techniqueAttributeHandler.getVariable("TechActionType")
         ]);
+    }
+    // For paths that may rebuild rows: also read every field a rebuild writes, so
+    // unchanged values are skipped instead of rewritten (WorkerAttributeHandler.
+    // withoutUnchangedValues). Paths that only toggle visibility don't call this.
+    readRowDisplayFields(attributeHandler) {
+        let repeater = attributeHandler.getRepeatingSection(this.formeActionsRepeaterId);
+        let techniqueAttributeHandler = new TechniqueDataAttributeHandler(attributeHandler, "Action");
+        let alreadyRead = new Set(repeater.fieldNames);
+        repeater.addFieldNames(techniqueAttributeHandler.getRowDisplayFieldNames()
+            .filter((fieldName) => !alreadyRead.has(fieldName)));
     }
     createTechDictionaryTechnique(technique, techniqueRank, isActive) {
         let isVisible = isActive && this.checkTechniqueIsVisibleInFilter(technique);
@@ -1706,21 +1741,35 @@ class FormeTechniqueDatabaseBase {
     // it's only ever read from (FormulaData.getCharacterString), never
     // written to, so it doesn't need to share a fetch cycle with the writer.
     addCharacterFormulaAttributes(characterAttrHandler) {
-        let attributes = [WuxDef.GetVariable("CR")];
+        let attributes = new Set();
         Object.values(this.techDictionary.values).forEach((techData) => {
             if (techData.isHeader) {
                 return;
             }
-            let technique = techData.technique;
-            technique.getEffects().iterate((effect) => {
-                attributes = attributes.concat(effect.formula.getAttributes());
-            });
-            if (technique.willBreakEffect != undefined) {
-                attributes = attributes.concat(technique.willBreakEffect.formula.getAttributes());
-            }
-            attributes = attributes.concat(this.getSkillCheckAttributes(technique));
+            this.getCharacterFormulaAttributes(techData.technique).forEach((attribute) => attributes.add(attribute));
         });
-        characterAttrHandler.addMod(attributes);
+        characterAttrHandler.addMod([...attributes]);
+    }
+    // Every character attribute one technique's row text reads: its effect and Will Break
+    // formulas, its skill check, plus CR. Sorted, so the signature below has a fixed order.
+    getCharacterFormulaAttributes(technique) {
+        let attributes = new Set([WuxDef.GetVariable("CR")]);
+        technique.getEffects().iterate((effect) => {
+            effect.formula.getAttributes().forEach((attribute) => attributes.add(attribute));
+        });
+        if (technique.willBreakEffect != undefined) {
+            technique.willBreakEffect.formula.getAttributes().forEach((attribute) => attributes.add(attribute));
+        }
+        this.getSkillCheckAttributes(technique).forEach((attribute) => attributes.add(attribute));
+        return [...attributes].sort();
+    }
+    // What a row's text was built from: the display version plus the current value of each
+    // attribute the technique reads, e.g. "2|4;12;3". A row whose stored signature differs is
+    // out of date (a stat it shows changed, or the display code changed) and is rebuilt.
+    getCharacterStatSignature(technique, characterAttrHandler) {
+        let values = this.getCharacterFormulaAttributes(technique)
+            .map((attribute) => characterAttrHandler.parseString(attribute));
+        return `${FormeTechniqueRowDisplayVersion}|${values.join(";")}`;
     }
     // Mirrors TechniqueDisplayData.printSkillCheck's parsing of technique.skill
     // (WAPI-Database.js) just far enough to know which live attribute(s) its
@@ -1860,14 +1909,13 @@ class FormeTechniqueDatabaseBase {
         let technique = techniqueData.technique;
         technique.rank = techniqueData.techniqueRank;
         let variantOptions = {excludeCurrent: true, userAffinities: this.userAffinities};
-        // Rebuild on a CR change too, not just a technique data version bump -
-        // the character-aware effect text (FormulaData.getCharacterString)
-        // depends on live stats that a CR change can affect (e.g. Potency),
-        // and nothing else about this gate would otherwise notice that.
-        let currentCR = characterAttrHandler != undefined
-            ? characterAttrHandler.parseString(WuxDef.GetVariable("CR"))
+        // Rebuild when the stats the row's text shows have changed (Dash, Potency, CR...)
+        // or the display code has, not just on a technique data version bump - see
+        // getCharacterStatSignature.
+        let currentSignature = characterAttrHandler != undefined
+            ? this.getCharacterStatSignature(technique, characterAttrHandler)
             : undefined;
-        let storedCR = techniqueAttributeHandler.getComputedCharacterCR();
+        let storedSignature = techniqueAttributeHandler.getStatSignature();
         // forceRebuild is a mutable holder ({value: bool}, not a plain boolean) -
         // WJS-Advancement.js's finishBuild passes it in before attributeHandler.run()
         // has executed, and only sets .value once its own callback (registered right
@@ -1875,11 +1923,11 @@ class FormeTechniqueDatabaseBase {
         // cycle. Reading .value here, rather than a snapshotted boolean, is what lets
         // that later-set value reach this gate correctly.
         let forcedRebuild = forceRebuild != undefined && forceRebuild.value;
-        if (technique.version != techVersion || (characterAttrHandler != undefined && storedCR != currentCR) || forcedRebuild) {
-            Debug.Log(`Updating ${techniqueName} as it has a new version (${technique.version} != ${techVersion}), CR changed (${storedCR} != ${currentCR}), or a rebuild was forced (${forcedRebuild})`);
+        if (technique.version != techVersion || (characterAttrHandler != undefined && storedSignature != currentSignature) || forcedRebuild) {
+            Debug.Log(`Updating ${techniqueName} as it has a new version (${technique.version} != ${techVersion}), its stats or display changed (${storedSignature} != ${currentSignature}), or a rebuild was forced (${forcedRebuild})`);
             techniqueAttributeHandler.setTechniqueInfo(technique, true, variantOptions, characterAttrHandler);
             if (characterAttrHandler != undefined) {
-                techniqueAttributeHandler.setComputedCharacterCR(currentCR);
+                techniqueAttributeHandler.setStatSignature(currentSignature);
             }
         } else {
             if (Object.keys(technique.enhancementEffects).length > 0) {
@@ -2090,6 +2138,11 @@ class FormeTechniqueDatabase extends FormeTechniqueDatabaseBase {
     // entry points (enterTechFilterEditMode/applyFilterEditSelection) pass
     // true; every other caller omits it and keeps today's "only currently-
     // visible techniques get sectioned" behavior.
+    // Runs fn once the booster write started by registerTechDictionary has finished
+    // (immediately if none was started), returning fn's own promise.
+    afterBoostersApplied(fn) {
+        return Promise.resolve(this.boostersApplied).then(fn);
+    }
     registerTechDictionary(attrHandler, includeAllForSections) {
         let formeTechDatabase = this;
         attrHandler.addUpdate(formeTechDatabase.boosterFieldName, "[]");
@@ -2105,7 +2158,7 @@ class FormeTechniqueDatabase extends FormeTechniqueDatabaseBase {
         this.techSorter.getSortOrder("Action", formeTechDatabase.techDictionary, includeAllForSections);
         this.updateHeaderDictionary(includeAllForSections);
         this.sortList = [this.techSorter.listSize];
-        WuxWorkerActionsService.SetTechniqueBoosters(attrHandler);
+        this.boostersApplied = WuxWorkerActionsService.SetTechniqueBoosters(attrHandler);
         // Every registerTechDictionary run is already a "this character's
         // technique kit may have changed" event (job/style change, new
         // WuxTechs content after a sheet update, etc.), so the preset filters
