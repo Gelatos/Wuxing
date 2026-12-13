@@ -42616,13 +42616,13 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
     'use strict';
 
     const
-        updateAllActionsFromMenuSilent = function (attributeHandler, runFn) {
+        updateAllActionsFromMenuSilent = function (attributeHandler, runFn, forceRebuild) {
             let formeTechniqueFilterVariable = WuxDef.GetVariable("Action_FormeTechniques", WuxDef._filter);
             attributeHandler.addMod(formeTechniqueFilterVariable);
             attributeHandler.addFinishCallback(function (attrHandler) {
                 let attributeHandler2 = new WorkerAttributeHandler();
                 let filter = attrHandler.parseJSON(formeTechniqueFilterVariable);
-                updateAllActions(attributeHandler2, filter);
+                updateAllActions(attributeHandler2, filter, forceRebuild);
                 if (runFn) {
                     runFn(attributeHandler2);
                 } else {
@@ -42630,7 +42630,7 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
                 }
             });
         },
-        updateAllActionsFromMenu = function (attributeHandler, onComplete) {
+        updateAllActionsFromMenu = function (attributeHandler, onComplete, forceRebuild) {
             let pageSetVariable = WuxDef.GetVariable("PageSet");
             attributeHandler.addMod(pageSetVariable);
             updateAllActionsFromMenuSilent(attributeHandler, function (attributeHandler2) {
@@ -42639,7 +42639,7 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
                 if (onComplete) {
                     result.then(onComplete);
                 }
-            });
+            }, forceRebuild);
         },
         updateJobActionsFromMenu = function (attributeHandler, jobName, onComplete) {
             let formeTechniqueFilterVariable = WuxDef.GetVariable("Action_FormeTechniques", WuxDef._filter);
@@ -42661,7 +42661,10 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
         refreshAllFormeActions = function () {
             Debug.Log(`Refreshing All Forme Actions`);
             let attributeHandler = new WorkerAttributeHandler();
-            updateAllActionsFromMenu(attributeHandler);
+            // The Update Techniques button rebuilds every row, not only those whose technique data
+            // version or CR changed - display changes in code (like the Use button) carry no
+            // data version bump, so the version gate would otherwise skip them.
+            updateAllActionsFromMenu(attributeHandler, undefined, {value: true});
             attributeHandler.run();
         },
         
