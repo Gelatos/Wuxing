@@ -7782,6 +7782,44 @@ Roll template modified roll button
     color: #ff9ed8 !important;
 }
 
+/* Technique results: the check line's "passed" / "failed" (TechniqueUseResolver.getCheckOutcome). */
+.sheet-rolltemplate-systemInfoBox .sheet-wuxPassed
+{
+    color: #7ee07a;
+}
+.sheet-rolltemplate-systemInfoBox .sheet-wuxFailed
+{
+    color: #ff7b72;
+}
+
+/* Technique results (System Info box only, not the Aux box): hover-text values are bold, with a
+   dotted underline to mark them as hoverable. */
+.sheet-rolltemplate-systemInfoBox a.showtip,
+.sheet-rolltemplate-systemInfoBox a.showtip:visited,
+.sheet-rolltemplate-systemInfoBox a.showtip:hover,
+.sheet-rolltemplate-systemInfoBox a.showtip:focus,
+.sheet-rolltemplate-systemInfoBox a[title],
+.sheet-rolltemplate-systemInfoBox a[title]:visited,
+.sheet-rolltemplate-systemInfoBox a[title]:hover,
+.sheet-rolltemplate-systemInfoBox a[title]:focus,
+.sheet-rolltemplate-systemInfoBox a[original-title],
+.sheet-rolltemplate-systemInfoBox a[original-title]:visited,
+.sheet-rolltemplate-systemInfoBox a[original-title]:hover,
+.sheet-rolltemplate-systemInfoBox a[original-title]:focus,
+.sheet-rolltemplate-systemInfoBox a[data-original-title],
+.sheet-rolltemplate-systemInfoBox a[data-original-title]:visited,
+.sheet-rolltemplate-systemInfoBox a[data-original-title]:hover,
+.sheet-rolltemplate-systemInfoBox a[data-original-title]:focus,
+.sheet-rolltemplate-systemInfoBox a[href="#"],
+.sheet-rolltemplate-systemInfoBox a[href="#"]:visited,
+.sheet-rolltemplate-systemInfoBox a[href="#"]:hover,
+.sheet-rolltemplate-systemInfoBox a[href="#"]:focus
+{
+    font-weight: bold !important;
+    text-decoration: underline dotted !important;
+    text-underline-offset: 3px;
+}
+
 /* ============================
 Roll template foldable area
 ============================= */

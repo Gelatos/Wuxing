@@ -3487,6 +3487,11 @@ class BaseTechniqueEffectDisplayData {
         }
     }
 
+    // "Target gains 2 ranks in the Aflame Status" - TechniqueEffectDisplayUseData words it for chat.
+    formatStatusRankGain(effect, state, formula) {
+        return `${this.formatTargetGain(effect)} ${formula} ranks in the ${state.title} ${state.group}`;
+    }
+
     formatStatusEffect(effect, state) {
         let formula = this.formatCalcBonus(effect).trim();
 
@@ -3505,7 +3510,7 @@ class BaseTechniqueEffectDisplayData {
                     this.effectDescription += `${this.formatTargetGain(effect)} the ${state.title} ${state.group}`;
                 }
                 else {
-                    this.effectDescription += `${this.formatTargetGain(effect)} ${formula} ranks in the ${state.title} ${state.group}`; 
+                    this.effectDescription += this.formatStatusRankGain(effect, state, formula);
                 }
                 return;
             case "Focus":
@@ -3513,7 +3518,7 @@ class BaseTechniqueEffectDisplayData {
                     this.effectDescription += `While you maintain focus on this technique, ${this.formatTargetGain(effect)} the ${state.title} ${state.group}`;
                 }
                 else {
-                    this.effectDescription += `While you maintain focus on this technique, ${this.formatTargetGain(effect)} ${formula} ranks in the ${state.title} ${state.group}`;
+                    this.effectDescription += `While you maintain focus on this technique, ${this.formatStatusRankGain(effect, state, formula)}`;
                 }
 
                 return;
@@ -3980,6 +3985,58 @@ class TechniqueEffectDisplayUseData extends BaseTechniqueEffectDisplayData {
         this.targetName = targetName;
         this.senderAttributeHandler = senderAttributeHandler;
         this.targetAttributeHandler = targetAttributeHandler;
+    }
+
+    // Where a formula's value comes from, e.g. "Power[2]" - "" when it's just a flat number.
+    getFormulaSource(effect) {
+        if (effect.formula.workers.length == 0 || this.senderAttributeHandler == undefined) {
+            return "";
+        }
+        try {
+            let source = effect.formula.getCharacterString(this.senderAttributeHandler)
+                .replace(/\[([^:\]]*):([^\]]*)\]/g, "$1[$2]").trim();
+            return source.includes("[") ? source : "";
+        } catch (e) {
+            return "";
+        }
+    }
+
+    // A status definition's description lines, made safe for hover text.
+    getStatusDescriptions(state) {
+        return (state.descriptions || [])
+            .map(description => `${description == undefined ? "" : description}`.trim())
+            .filter(description => description != "")
+            .map(description => description.replace(/"/g, "&quot;"));
+    }
+
+    // Chat result for the remaining rank-gain wording (Focus): "Aileen gains Aflame [1]", where
+    // "Aflame [1]" is one hover link showing the status, where its rank came from, and its
+    // description. Set/Add effects get the same look from TechniqueUseResolver.addStatusGainLine
+    // (WAPI-Combat.js), which also totals several effects on one status. formula (already a hover
+    // link of its own) isn't used: links can't nest, so the rank is worked out here as plain text.
+    // The brackets are entities so they can't combine with the link's own [...] into Roll20's
+    // [[inline roll]] syntax.
+    formatStatusRankGain(effect, state, formula) {
+        let rank = this.formatEffectDice(effect);
+        let details = [`${state.title} (${state.subGroup || state.group})`];
+        if (effect.formula.workers.length > 0 && this.senderAttributeHandler != undefined) {
+            try {
+                let value = effect.formula.getValue(this.senderAttributeHandler);
+                rank = rank != "" ? `${rank} + ${value}` : `${value}`;
+            } catch (e) {
+                rank = rank != "" ? `${rank} + ${effect.formula.getString()}` : effect.formula.getString();
+            }
+            let source = this.getFormulaSource(effect);
+            if (source != "") {
+                details.push(`Rank: ${source}`);
+            }
+        }
+        else if (rank == "") {
+            rank = effect.formula.getString();
+        }
+        details = details.concat(this.getStatusDescriptions(state));
+        return `${this.formatTargetGain(effect)} ` +
+            Format.ShowTooltip(`${state.title} &#91;${rank}&#93;`, details.join("\n"));
     }
 
     formatEffect(effect) {

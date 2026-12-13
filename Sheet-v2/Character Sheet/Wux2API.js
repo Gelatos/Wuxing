@@ -956,6 +956,7 @@ class TechniqueUseResolver extends TechniqueResolverData {
         // hover text of the single check line instead of as separate chat lines.
         this.checkDetails = [];
         this.defenseResults = [];
+        this.statusGainLines = {};
     }
 
     initializeData(contentData) {
@@ -1350,8 +1351,10 @@ class TechniqueUseResolver extends TechniqueResolverData {
 
     // "passed" or "failed"; when a dodge defense and the core defense disagree, both are named
     // ("passed Evasion, failed Brace") since that changes what the target takes.
+    // Each word is wrapped for colouring (green/red, WCSS-RollTemplates.css).
     getCheckOutcome() {
-        let outcomes = this.defenseResults.map(result => result.passed ? "passed" : "failed");
+        let outcomes = this.defenseResults.map(result => result.passed ?
+            `<span class="sheet-wuxPassed">passed</span>` : `<span class="sheet-wuxFailed">failed</span>`);
         if (outcomes.every(outcome => outcome == outcomes[0])) {
             return outcomes[0];
         }
@@ -1442,8 +1445,10 @@ class TechniqueUseResolver extends TechniqueResolverData {
                 this.addRequestCheck(techniqueEffect, attrGetters);
                 break;
             case "Status":
-                this.addStatusEffect(techniqueEffect, attrGetters, attrSetters);
-                this.addMessage(techDisplayData.formatEffect(techniqueEffect));
+                let statusRoll = this.addStatusEffect(techniqueEffect, attrGetters, attrSetters);
+                if (!this.addStatusGainLine(techniqueEffect, statusRoll, techDisplayData)) {
+                    this.addMessage(techDisplayData.formatEffect(techniqueEffect));
+                }
                 break;
             case "Influence":
             case "Resistance":
@@ -1732,6 +1737,58 @@ class TechniqueUseResolver extends TechniqueResolverData {
                 tokenEffect.setRemoveStatusType(attrSetters.getObjByTarget(techniqueEffect), "Emotion");
                 break;
         }
+        return roll;
+    }
+
+    // Set / Add status effects post one line per target and status: "Aileen gains Mantle [15]".
+    // The first such effect posts the line; later ones on the same status (Ethereal Mantle sets
+    // Mantle and then adds to it) update it in place, totalling the same way
+    // TokenTargetEffectsData.addStatusResult does (Set replaces, Add adds). "Mantle [15]" is a hover
+    // link with each part of the total and the status description. Returns false for other
+    // subtypes, which keep their own wording (Focus, Self, Choose, Remove...).
+    addStatusGainLine(techniqueEffect, roll, techDisplayData) {
+        if (techniqueEffect.subType != "Set" && techniqueEffect.subType != "Add") {
+            return false;
+        }
+        let tokenEffect = this.getTargetTokenEffect(techniqueEffect);
+        let key = `${tokenEffect.tokenTargetData.tokenId}|${techniqueEffect.effect}`;
+        let line = this.statusGainLines[key];
+        if (line == undefined) {
+            line = {
+                index: this.messages.length,
+                gain: techDisplayData.formatTargetGain(techniqueEffect),
+                state: WuxDef.Get(techniqueEffect.effect),
+                total: 0,
+                hasRank: false,
+                parts: []
+            };
+            this.statusGainLines[key] = line;
+            this.messages.push("");
+        }
+
+        let value = roll.total;
+        let source = techDisplayData.getFormulaSource(techniqueEffect);
+        let hasRank = techDisplayData.formatCalcBonus(techniqueEffect).trim() != "";
+        line.hasRank = line.hasRank || hasRank;
+        if (techniqueEffect.subType == "Set") {
+            line.total = value;
+            line.parts = hasRank ? [`Set to ${value}${source != "" ? ` (${source})` : ""}`] : [];
+        }
+        else {
+            line.total += value;
+            if (hasRank) {
+                line.parts.push(`+${value}${source != "" ? ` (${source})` : ""}`);
+            }
+        }
+
+        let details = [`${line.state.title} (${line.state.subGroup || line.state.group})`];
+        if (line.parts.length > 1 || (line.parts.length == 1 && source != "")) {
+            details = details.concat(line.parts);
+        }
+        details = details.concat(techDisplayData.getStatusDescriptions(line.state));
+        let label = line.hasRank ? `${line.state.title} &#91;${line.total}&#93;` : line.state.title;
+        this.messages[line.index] = `${line.gain} ${Format.ShowTooltip(label, details.join("\n"))}`;
+        return true;
     }
     
     calculateFormula(techniqueEffect, senderAttrHandler) {
@@ -11149,6 +11206,11 @@ class BaseTechniqueEffectDisplayData {
         }
     }
 
+    // "Target gains 2 ranks in the Aflame Status" - TechniqueEffectDisplayUseData words it for chat.
+    formatStatusRankGain(effect, state, formula) {
+        return `${this.formatTargetGain(effect)} ${formula} ranks in the ${state.title} ${state.group}`;
+    }
+
     formatStatusEffect(effect, state) {
         let formula = this.formatCalcBonus(effect).trim();
 
@@ -11167,7 +11229,7 @@ class BaseTechniqueEffectDisplayData {
                     this.effectDescription += `${this.formatTargetGain(effect)} the ${state.title} ${state.group}`;
                 }
                 else {
-                    this.effectDescription += `${this.formatTargetGain(effect)} ${formula} ranks in the ${state.title} ${state.group}`; 
+                    this.effectDescription += this.formatStatusRankGain(effect, state, formula);
                 }
                 return;
             case "Focus":
@@ -11175,7 +11237,7 @@ class BaseTechniqueEffectDisplayData {
                     this.effectDescription += `While you maintain focus on this technique, ${this.formatTargetGain(effect)} the ${state.title} ${state.group}`;
                 }
                 else {
-                    this.effectDescription += `While you maintain focus on this technique, ${this.formatTargetGain(effect)} ${formula} ranks in the ${state.title} ${state.group}`;
+                    this.effectDescription += `While you maintain focus on this technique, ${this.formatStatusRankGain(effect, state, formula)}`;
                 }
 
                 return;
@@ -11642,6 +11704,58 @@ class TechniqueEffectDisplayUseData extends BaseTechniqueEffectDisplayData {
         this.targetName = targetName;
         this.senderAttributeHandler = senderAttributeHandler;
         this.targetAttributeHandler = targetAttributeHandler;
+    }
+
+    // Where a formula's value comes from, e.g. "Power[2]" - "" when it's just a flat number.
+    getFormulaSource(effect) {
+        if (effect.formula.workers.length == 0 || this.senderAttributeHandler == undefined) {
+            return "";
+        }
+        try {
+            let source = effect.formula.getCharacterString(this.senderAttributeHandler)
+                .replace(/\[([^:\]]*):([^\]]*)\]/g, "$1[$2]").trim();
+            return source.includes("[") ? source : "";
+        } catch (e) {
+            return "";
+        }
+    }
+
+    // A status definition's description lines, made safe for hover text.
+    getStatusDescriptions(state) {
+        return (state.descriptions || [])
+            .map(description => `${description == undefined ? "" : description}`.trim())
+            .filter(description => description != "")
+            .map(description => description.replace(/"/g, "&quot;"));
+    }
+
+    // Chat result for the remaining rank-gain wording (Focus): "Aileen gains Aflame [1]", where
+    // "Aflame [1]" is one hover link showing the status, where its rank came from, and its
+    // description. Set/Add effects get the same look from TechniqueUseResolver.addStatusGainLine
+    // (WAPI-Combat.js), which also totals several effects on one status. formula (already a hover
+    // link of its own) isn't used: links can't nest, so the rank is worked out here as plain text.
+    // The brackets are entities so they can't combine with the link's own [...] into Roll20's
+    // [[inline roll]] syntax.
+    formatStatusRankGain(effect, state, formula) {
+        let rank = this.formatEffectDice(effect);
+        let details = [`${state.title} (${state.subGroup || state.group})`];
+        if (effect.formula.workers.length > 0 && this.senderAttributeHandler != undefined) {
+            try {
+                let value = effect.formula.getValue(this.senderAttributeHandler);
+                rank = rank != "" ? `${rank} + ${value}` : `${value}`;
+            } catch (e) {
+                rank = rank != "" ? `${rank} + ${effect.formula.getString()}` : effect.formula.getString();
+            }
+            let source = this.getFormulaSource(effect);
+            if (source != "") {
+                details.push(`Rank: ${source}`);
+            }
+        }
+        else if (rank == "") {
+            rank = effect.formula.getString();
+        }
+        details = details.concat(this.getStatusDescriptions(state));
+        return `${this.formatTargetGain(effect)} ` +
+            Format.ShowTooltip(`${state.title} &#91;${rank}&#93;`, details.join("\n"));
     }
 
     formatEffect(effect) {
