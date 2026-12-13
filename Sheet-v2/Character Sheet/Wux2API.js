@@ -510,9 +510,6 @@ var WuxTechniqueResolver = WuxTechniqueResolver || (function () {
                 case "!ctech":
                     commandConsumeTechnique(msg, content);
                     break;
-                case "!chtech":
-                    commandCheckTechnique(msg, content);
-                    break;
                 case "!utech":
                     commandUseTechnique(msg, content);
                     break;
@@ -532,11 +529,6 @@ var WuxTechniqueResolver = WuxTechniqueResolver || (function () {
             let techniqueConsumptionResolver = new TechniqueConsumptionResolver(msg, content);
             techniqueConsumptionResolver.initialize();
             techniqueConsumptionResolver.run();
-        },
-        commandCheckTechnique = function (msg, content) {
-            let techniqueCheckResolver = new TechniqueCheckResolver(msg, content);
-            techniqueCheckResolver.initialize();
-            techniqueCheckResolver.run();
         },
         commandUseTechnique = function (msg, content) {
             let techUseResolver = new TechniqueUseResolver(msg, content);
@@ -1396,111 +1388,6 @@ class TechniqueCreateStructureResolver extends TechniqueResolverData {
             ` (HP ${this.hp}${this.armor > 0 ? `, Armor ${this.armor}` : ""}).`);
         WuxMessage.Send(this.getMessageObject());
     }
-}
-
-class TechniqueCheckResolver extends TechniqueSkillCheckResolver {
-
-    // Overrides TechniqueSkillCheckResolver's own "X uses Y on Z" - this
-    // resolver (the Check button, WCS-RollTemplates.html) only ever shows
-    // pass-odds (printPassChance below), never actually applies the
-    // technique's effects, so its own initial message should read as a
-    // chance/probability instead of an action already taken. TechniqueUseResolver
-    // (the Use/Target Effects button) doesn't override this - it keeps the
-    // original "X uses Y on Z" wording, since it's the one that actually
-    // resolves the technique.
-    addInitialMessage() {
-        this.addMessage(`Chance for ${this.technique.name} effects to trigger against ${this.targetTokenEffect.tokenTargetData.displayName}`);
-    }
-
-    performEffects(techCheckResolver, senderAttrHandler, targetAttributeHandler) {
-        this.printPassChance();
-        this.printMessages();
-        targetAttributeHandler.addFinishCallback(function (targetAttrHandler) {
-            techCheckResolver.printPassChance(senderAttrHandler, targetAttrHandler);
-        });
-    }
-    
-    printPassChance(senderAttrHandler, targetAttrHandler) {
-        let dodgeDefense = this.getDodgeDefense();
-        if (dodgeDefense != undefined) {
-            this.getPassChance(dodgeDefense, senderAttrHandler, targetAttrHandler);
-        }
-        this.getPassChance(this.technique.coreDefense, senderAttrHandler, targetAttrHandler);
-    }
-    
-    getPassChance(defense, senderAttrHandler, targetAttrHandler) {
-        if (defense == "") {
-            return;
-        }
-        let defenseName = `DC ${defense}`;
-        let dcValue = parseInt(defense);
-        if (isNaN(dcValue)) {
-            defenseName = defense;
-            dcValue = this.targetTokenEffect.tokenTargetData.combatDetails.getDefense(defense);
-        }
-        
-        let skillCheckDifference = dcValue - this.skillCheckValue;
-        if (this.technique.impacts.includes("Accurate")) {
-            skillCheckDifference -= 2;
-        }
-        let advantage = this.getAdvantageBonus(senderAttrHandler, targetAttrHandler, false);
-        let odds = this.probAtLeastKeep(advantage, skillCheckDifference);
-
-        this.addMessage(`Vs. ${defenseName}: ${odds}`);
-    }
-    
-    probAtLeastKeep(n, target) {
-        
-        const minSum = 2;
-        const maxSum = 12;
-
-        if (target <= minSum) return "100%";
-        if (target > maxSum) return "0%";
-        
-        let totalDice = 2 + Math.abs(n);
-        if (totalDice > 8) totalDice = 8;
-
-        const keepMode = n >= 0 ? 'highest' : 'lowest';
-        const k = 2; // always keep 2 dice
-
-        const totalOutcomes = Math.pow(6, totalDice);
-        let successful = 0;
-
-        function recurse(i, cur) {
-            if (i === totalDice) {
-                const sorted = cur.slice().sort((a, b) => a - b);
-                let sum;
-
-                if (keepMode === 'highest') {
-                    sum = sorted[totalDice - 1] + sorted[totalDice - 2];
-                } else {
-                    sum = sorted[0] + sorted[1];
-                }
-
-                if (sum >= target) successful++;
-                return;
-            }
-
-            for (let f = 1; f <= 6; f++) {
-                cur[i] = f;
-                recurse(i + 1, cur);
-            }
-        }
-
-        recurse(0, new Array(totalDice));
-
-        const percent = Math.round((successful / totalOutcomes) * 100);
-        return percent + "%";
-    }
-
-    printMessages() {
-        this.messages = this.messages.concat(this.senderTokenEffect.effectMessages);
-        this.messages = this.messages.concat(this.targetTokenEffect.effectMessages);
-        let systemMessage = this.getMessageObject();
-        WuxMessage.SendToSender(systemMessage, this.msg);
-
-    }
-    
 }
 
 class TechniqueUseResolver extends TechniqueSkillCheckResolver {
@@ -9183,10 +9070,6 @@ class TechniqueUseEffect extends dbObj {
         return `!utech ${this.getRollActionData(sheetName, isCustom)}`;
     }
 
-    getCheckTech(sheetName, isCustom) {
-        return `!chtech ${this.getRollActionData(sheetName, isCustom)}`;
-    }
-    
     getRollActionData(sheetName, isCustom) {
         if (isCustom) {
             return `${this.sanitizeSheetRollAction(JSON.stringify(this))}$$${sheetName}`;
@@ -10726,7 +10609,6 @@ class TechniqueDisplayData {
                 let effectData = new TechniqueUseEffect();
                 effectData.importFromTechnique(this.technique, false);
 
-                output += `{{checkData=${effectData.getCheckTech(this.sheetname, this.technique.isCustom)}}}`;
                 output += `{{targetData=${effectData.getUseTech(this.sheetname, this.technique.isCustom)}}}`;
             }
             if (this.technique.hasAdv != 0) {

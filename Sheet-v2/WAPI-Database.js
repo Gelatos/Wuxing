@@ -1487,10 +1487,6 @@ class TechniqueUseEffect extends dbObj {
         return `!utech ${this.getRollActionData(sheetName, isCustom)}`;
     }
 
-    getCheckTech(sheetName, isCustom) {
-        return `!chtech ${this.getRollActionData(sheetName, isCustom)}`;
-    }
-    
     getRollActionData(sheetName, isCustom) {
         if (isCustom) {
             return `${this.sanitizeSheetRollAction(JSON.stringify(this))}$$${sheetName}`;
@@ -3030,7 +3026,6 @@ class TechniqueDisplayData {
                 let effectData = new TechniqueUseEffect();
                 effectData.importFromTechnique(this.technique, false);
 
-                output += `{{checkData=${effectData.getCheckTech(this.sheetname, this.technique.isCustom)}}}`;
                 output += `{{targetData=${effectData.getUseTech(this.sheetname, this.technique.isCustom)}}}`;
             }
             if (this.technique.hasAdv != 0) {
