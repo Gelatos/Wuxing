@@ -918,7 +918,8 @@ class TechniqueUseResolver extends TechniqueResolverData {
         }
         this.senderTokenEffect = new TokenTargetEffectsData(this.senderTokenTargetData);
 
-        let targetToken = TargetReference.GetTokenTargetData(contentData[2]);
+        // "self": the Use button of a technique with no target or only the user (no target picked).
+        let targetToken = contentData[2] == "self" ? this.senderTokenTargetData : TargetReference.GetTokenTargetData(contentData[2]);
         if (targetToken == undefined) {
             return;
         }
@@ -969,7 +970,8 @@ class TechniqueUseResolver extends TechniqueResolverData {
     // technique with no check has no such line, so it names the target here instead.
     addInitialMessage() {
         let message = `${this.senderTokenEffect.tokenTargetData.displayName} uses ${this.technique.name}`;
-        if (this.technique.skill == "") {
+        // "on <target>" only when the target is someone else ("Kai uses Hide", not "on Kai").
+        if (this.technique.skill == "" && this.targetTokenEffect.tokenTargetData.tokenId != this.senderTokenTargetData.tokenId) {
             message += ` on ${this.targetTokenEffect.tokenTargetData.displayName}`;
         }
         this.addMessage(message);

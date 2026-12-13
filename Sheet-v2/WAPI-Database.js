@@ -3027,6 +3027,9 @@ class TechniqueDisplayData {
                 effectData.importFromTechnique(this.technique, false);
 
                 output += `{{targetData=${effectData.getUseTech(this.sheetname, this.technique.isCustom)}}}`;
+                if (this.isSelfUse()) {
+                    output += `{{selfUse=1}}`;
+                }
             }
             if (this.technique.hasAdv != 0) {
                 output += `{{hascheck=${this.technique.hasAdv}}`;
@@ -3055,6 +3058,23 @@ class TechniqueDisplayData {
         }
         return output;
     }
+    // Techniques with no target, or only the user, show a Use button that needs no target picked;
+    // the API resolves "self" to the user's own token. Not when any effect is checked against a
+    // defense (Brace, Evasion...): that is aimed at another creature, so it keeps Target Effects.
+    // A "Core" defense is a check against the technique's own fixed DC, which is fine.
+    isSelfUse() {
+        if (this.technique.target != "" && this.technique.target != "Self") {
+            return false;
+        }
+        let aimedAtOthers = false;
+        this.technique.effects.iterate(function (effect) {
+            if (effect.defense != "" && effect.defense != "Core") {
+                aimedAtOthers = true;
+            }
+        });
+        return !aimedAtOthers;
+    }
+
     rollTemplateDefinitions(definition, traitType) {
         let output = "";
         for (let i = 0; i < definition.length; i++) {

@@ -191,7 +191,7 @@
             <div>{{Displayname}}</div>
             <div>
                 {{#consumeData}}[Consume Resources]({{consumeData}}){{/consumeData}}
-                {{#targetData}}[Target Effects]({{targetData}}$$@{target||token_id}$${{^hascheck}}0{{/hascheck}}{{#hascheck}}?{Advantage|{{hascheck}}}{{/hascheck}}){{/targetData}}
+                {{#targetData}}{{#selfUse}}[Use]({{targetData}}$$self$${{^hascheck}}0{{/hascheck}}{{#hascheck}}?{Advantage|{{hascheck}}}{{/hascheck}}){{/selfUse}}{{^selfUse}}[Target Effects]({{targetData}}$$@{target||token_id}$${{^hascheck}}0{{/hascheck}}{{#hascheck}}?{Advantage|{{hascheck}}}{{/hascheck}}){{/selfUse}}{{/targetData}}
                 {{#targetData2}}[2nd Target Effects]({{targetData2}}$$@{target||token_id}$${{^hascheck}}0{{/hascheck}}{{#hascheck}}?{Advantage|{{hascheck}}}{{/hascheck}}){{/targetData2}}
                 {{#structureData}}[Set Token Stats]({{structureData}}$$@{target||token_id}){{/structureData}}
             </div>

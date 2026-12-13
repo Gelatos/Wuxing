@@ -3021,7 +3021,7 @@
       "Target": "Target",
       "Size": "1",
       "Requirement": "The target must have the Mantle status.",
-      "E_Type": "Status ",
+      "E_Type": "Status",
       "E_SubType": "Remove",
       "D_Effect": "Mantle",
       "Assessment": "Weak 1",
