@@ -5273,6 +5273,24 @@ class StatusHandler {
         this.statusEffects = json.statusEffects != undefined ? json.statusEffects : {};
         this.conditions = json.conditions != undefined ? json.conditions : {};
         this.emotions = json.emotions != undefined ? json.emotions : {};
+        this.migrateRenamedStatuses();
+    }
+
+    // Token notes saved before a status was renamed still use its old name; move them to the
+    // new one so it can be read, removed and printed under its current title.
+    migrateRenamedStatuses() {
+        let renamed = { "Stat_Downed": "Stat_Injured" };
+        for (let oldName in renamed) {
+            let oldStatus = this.statusEffects[oldName];
+            if (oldStatus == undefined) {
+                continue;
+            }
+            delete this.statusEffects[oldName];
+            let newName = renamed[oldName];
+            let newStatus = new StatusHandlerStatusData(WuxDef.Get(newName));
+            newStatus.rank = oldStatus.rank;
+            this.statusEffects[newName] = newStatus;
+        }
     }
 
     hasStatus(defName) {

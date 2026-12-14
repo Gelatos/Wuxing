@@ -443,34 +443,34 @@ class TokenTargetData extends TargetData {
         this.token.set(iconName, value);
     }
 
-    // A downed token is tinted red rather than crossed out with the "dead" marker. Tokens
-    // downed before that change still carry the marker, so it counts as downed too, and
+    // An injured token is tinted red rather than crossed out with the "dead" marker. Tokens
+    // injured before that change still carry the marker, so it counts as injured too, and
     // getting back up clears both.
-    static downedTint() {
+    static injuredTint() {
         return "#ff0000";
     }
-    getDowned() {
+    getInjured() {
         if (!this.validateToken()) {
             return false;
         }
-        return String(this.token.get("tint_color")).toLowerCase() == TokenTargetData.downedTint()
+        return String(this.token.get("tint_color")).toLowerCase() == TokenTargetData.injuredTint()
             || this.token.get("status_dead") == true;
     }
-    setDowned(value, attributeHandler) {
+    setInjured(value, attributeHandler) {
         if (!this.validateToken()) {
             return false;
         }
-        this.token.set("tint_color", value == true ? TokenTargetData.downedTint() : "transparent");
+        this.token.set("tint_color", value == true ? TokenTargetData.injuredTint() : "transparent");
         if (this.token.get("status_dead") == true) {
             this.token.set("status_dead", false);
         }
 
         let subAttributeHandler = new SandboxAttributeHandler(attributeHandler.characterId);
         if (value == true) {
-            this.addStatus(subAttributeHandler, "Stat_Downed", 1);
+            this.addStatus(subAttributeHandler, "Stat_Injured", 1);
         }
         else {
-            this.removeStatus(subAttributeHandler, "Stat_Downed");
+            this.removeStatus(subAttributeHandler, "Stat_Injured");
         }
         subAttributeHandler.run();
     }
@@ -1580,8 +1580,8 @@ class TokenTargetEffectsData {
                     }
                     // Draining HP always downs the target now - no vitality
                     // check or loss.
-                    targetEffect.effectMessages.push(`${tokenTargetData.displayName} is Downed.`);
-                    tokenTargetData.setDowned(true, attrHandler);
+                    targetEffect.effectMessages.push(`${tokenTargetData.displayName} is Injured.`);
+                    tokenTargetData.setInjured(true, attrHandler);
                     results.newValue = results.remainder;
                 }
                 tokenTargetData.applyResultsToHp(results, attrHandler, attributeVar, tokenTargetData);
@@ -1603,7 +1603,7 @@ class TokenTargetEffectsData {
         this.tokenTargetData.addVitality(attributeHandler, -1 * damage,
             function (results, attrHandler, attributeVar, tokenTargetData) {
                 if (results.newValue <= 0) {
-                    tokenTargetData.setDowned(true, attrHandler);
+                    tokenTargetData.setInjured(true, attrHandler);
                 }
                 tokenTargetData.applyResultsVitality(results, attrHandler, attributeVar, tokenTargetData);
             });
@@ -2396,9 +2396,9 @@ var TargetReference = TargetReference || (function () {
                 tokenTargetData.setHpToFull(attributeHandler);
                 tokenTargetData.setWillToFull(attributeHandler);
                 tokenTargetData.removeAllStatus(attributeHandler);
-                if (tokenTargetData.getDowned()) {
-                    // Back on their feet: clear the red downed tint (the Downed status goes with the rest).
-                    tokenTargetData.setDowned(false, attributeHandler);
+                if (tokenTargetData.getInjured()) {
+                    // Back on their feet: clear the red injured tint (the Injured status goes with the rest).
+                    tokenTargetData.setInjured(false, attributeHandler);
                 }
                 attributeHandler.run();
             });
@@ -3244,7 +3244,7 @@ var TokenReference = TokenReference || (function () {
             let attributeHandler = new SandboxAttributeHandler(tokenTargetData.charId);
             tokenTargetData.refreshCombatDetails(attributeHandler);
             attributeHandler.addGetAttrCallback(function (attrHandler) {
-                tokenTargetData.setDowned(false, attrHandler);
+                tokenTargetData.setInjured(false, attrHandler);
             });
             attributeHandler.addFinishCallback(function (attrHandler) {
                 tokenTargetData.combatDetails.onUpdateDisplayStyle(attrHandler, "");

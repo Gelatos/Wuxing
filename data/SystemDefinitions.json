@@ -2793,7 +2793,7 @@
       "Name": "HealthDamage",
       "Group": "System",
       "Sub Group": "SysEncounter",
-      "Description": "• If the character's Vitality is below 1, they immediately receive a rank in the Downed status. If the character already has the Downed Status they receive the Dying condition."
+      "Description": "• If the character's Vitality is below 1, they immediately receive a rank in the Injured status. If the character already has the Injured Status they receive the Dying condition."
     },
     {
       "Name": "HealthDamage",
@@ -2828,20 +2828,20 @@
       "Description": "In a cmobat encounter, characters engage in battle and attempt to force others to end the fight - usually through incapacitation. "
     },
     {
-      "Description": "The usual goal of a combat encouner is to cause all combatants not on your team to gain the Downed status. This is done by reducing a character's HP and Vitality totals to 0."
+      "Description": "The usual goal of a combat encouner is to cause all combatants not on your team to gain the Injured status. This is done by reducing a character's HP and Vitality totals to 0."
     },
     {
       "Name": "PhaseRouted",
       "Title": "Phase Routed",
       "Group": "System",
       "Sub Group": "SysEncounter",
-      "Description": "Generally, when all members of a Phase Team have the Downed status, the team is considered defeated and the encounter is over. However, in some situations the encounter may continue if members of the team refuse to give up."
+      "Description": "Generally, when all members of a Phase Team have the Injured status, the team is considered defeated and the encounter is over. However, in some situations the encounter may continue if members of the team refuse to give up."
     },
     {
       "Name": "PhaseRouted",
       "Group": "System",
       "Sub Group": "SysEncounter",
-      "Description": "When all characters on a Phase Team have the Downed status, they are considered Routed. Whenever a character on a routed team takes damage, the damage is multiplied by 10. "
+      "Description": "When all characters on a Phase Team have the Injured status, they are considered Routed. Whenever a character on a routed team takes damage, the damage is multiplied by 10. "
     },
     {
       "Name": "NegotiationEncounters",

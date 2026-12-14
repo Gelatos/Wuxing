@@ -275,7 +275,7 @@ var WuxConflictManager = WuxConflictManager || (function () {
 
                 switch (state.WuxConflictManager.conflictType) {
                     case "Battle":
-                        if (tokenTargetData.getDowned()) {
+                        if (tokenTargetData.getInjured()) {
                             tokenTargetData.setMoveCharge(attributeHandler, 0);
                         }
                         else {
@@ -350,9 +350,9 @@ var WuxConflictManager = WuxConflictManager || (function () {
             if (!tokenTargetData.hasStatus(attrHandler, "Stat_Focus")) {
                 return;
             }
-            if (tokenTargetData.hasStatus(attrHandler, "Stat_Downed")) {
+            if (tokenTargetData.hasStatus(attrHandler, "Stat_Injured")) {
                 tokenTargetData.removeStatus(attrHandler, "Stat_Focus");
-                messages.push(`${tokenTargetData.displayName} is Downed and loses Focus.`);
+                messages.push(`${tokenTargetData.displayName} is Injured and loses Focus.`);
             } else {
                 tokenTargetData.addEnergy(attrHandler, -1);
                 messages.push(`${tokenTargetData.displayName} spends 1 EN to maintain Focus.`);
@@ -1133,7 +1133,7 @@ class TechniqueUseResolver extends TechniqueResolverData {
     static advantageRules() {
         const isSocial = resolver => resolver.technique.forms.indexOf("Social") >= 0;
         return [
-            {status: "Stat_Downed", side: "sender", amount: -1, perRank: true, when: resolver => resolver.technique.action != "Assist"},
+            {status: "Stat_Injured", side: "sender", amount: -1, perRank: true, when: resolver => resolver.technique.action != "Assist"},
             {status: "Stat_Impaired", side: "sender", amount: -1},
             {status: "Stat_Sickened", side: "sender", amount: -1},
             {status: "Stat_Soaked", side: "sender", amount: -1},

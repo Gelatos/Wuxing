@@ -18,13 +18,6 @@
       "beneficial effect": true
     },
     {
-      "Name": "Downed",
-      "Type": "Status",
-      "Description": "You are severely injured. You have +1 Disadvantage per rank on all skill checks from techniques with the exception of Assist techniques. You cannot maintain focus on any techniques. You do not block foes from entering your space. Characters that end movement on your space force you to move into an adjacent space. If you gain this status while already having ranks in Downed you also receive the Dying condition.\nThis status ends after a brief rest.",
-      "Value": 5,
-      "has ranks": true
-    },
-    {
       "Name": "Engaged",
       "Type": "Status",
       "Description": "When you move adjacent to a hostile character you both gain the Engaged status for as long as you remain adjacent to one another. When you become Engaged by targets of equal or greater Size during the course of a movement you lose all remaining movement. You do not gain your starting movement at the start of your turn.",
@@ -78,6 +71,13 @@
       "Value": 6,
       "beneficial effect": true,
       "canBeFiltered": true
+    },
+    {
+      "Name": "Injured",
+      "Type": "Status",
+      "Description": "You are severely injured. You have +1 Disadvantage per rank on all skill checks from techniques with the exception of Assist techniques. You cannot maintain focus on any techniques. You do not block foes from entering your space. Characters that end movement on your space force you to move into an adjacent space. If you gain this status while already having ranks in Injured you also receive the Dying condition.\nThis status ends after a brief rest.",
+      "Value": 5,
+      "has ranks": true
     },
     {
       "Name": "Invisible",
@@ -171,7 +171,7 @@
     {
       "Name": "Dying",
       "Type": "Condition",
-      "Description": "You are unconscious. At the start of each round roll 2d6. On a 7 or lower you lose [Downed rank x 10] + [Character Rank x 10] HP. On a 12, the condition is removed. If your HP reduces to 0 while dying, you die. When this condition is removed the one who removes it may choose whether you remain unconscious.",
+      "Description": "You are unconscious. At the start of each round roll 2d6. On a 7 or lower you lose [Injured rank x 10] + [Character Rank x 10] HP. On a 12, the condition is removed. If your HP reduces to 0 while dying, you die. When this condition is removed the one who removes it may choose whether you remain unconscious.",
       "Value": 5
     },
     {

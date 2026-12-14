@@ -158,7 +158,7 @@
       "Generated Groups": "TechFilterType_Utility; Trait_Move; TechFilterType_Combat",
       "Limits": "1/Round",
       "Target": "Self",
-      "Requirement": "You must not have used any Full Action or Quick Action this round. You must not have the Downed Status.",
+      "Requirement": "You must not have used any Full Action or Quick Action this round. You must not have the Injured Status.",
       "Flavor": "You quickly move. ",
       "E_Target": "Self",
       "E_Type": "Move",
@@ -2408,7 +2408,7 @@
       "Version": "2.1",
       "Tier": "3",
       "Action#2": "Swift",
-      "Generated Groups": "TechFilterType_Utility; Trait_Heal; Trait_Cleanse:Stat_Downed; Trait_Cleanse",
+      "Generated Groups": "TechFilterType_Utility; Trait_Heal; Trait_Cleanse:Stat_Injured; Trait_Cleanse",
       "EN Cst": "3",
       "Boon Cst": "1",
       "Limits": "1/Conflict",
@@ -2426,8 +2426,8 @@
       "E_Target": "Self",
       "E_Type": "Status",
       "E_SubType": "Remove",
-      "D_Effect": "Downed",
-      "Pts": "3; (Remove Downed)"
+      "D_Effect": "Injured",
+      "Pts": "3; (Remove Injured)"
     },
     {
       "Action": "Brawler"
@@ -25693,7 +25693,7 @@
       "EN Cst": "3",
       "Is Magic": "1",
       "Target": "Self",
-      "D_Effect": "Until the end of the next round, you do not fall when you would normally fall at the end of every turn. You automatically fall whenever you are Downed. Other methods of falling still apply. ",
+      "D_Effect": "Until the end of the next round, you do not fall when you would normally fall at the end of every turn. You automatically fall whenever you are Injured. Other methods of falling still apply. ",
       "Assessment": "???",
       "Pts": "15. <16 <17 <18 <19\n0; 0"
     },

@@ -730,7 +730,7 @@
     {
       "Name": "Vitality",
       "Group": "Combat",
-      "Description": "Whenever vitality is lost check if it is below 1. If it is, you gain the Downed status. If the character already had the Downed status, they also gain the Dying and Unconscious statuses which may ultimately kill them."
+      "Description": "Whenever vitality is lost check if it is below 1. If it is, you gain the Injured status. If the character already had the Injured status, they also gain the Dying and Unconscious statuses which may ultimately kill them."
     },
     {
       "Name": "Vitality",
@@ -826,7 +826,7 @@
       "Title": "Base Speed",
       "Group": "Combat",
       "Sub Group": "MoveStat",
-      "Description": "During conflict, the first time you act during your turn you may move a number of spaces equal to your base speed. If you use any action other than Swift actions or Reactions you lose this movement. You also do not gain your base speed movement when starting additional turns in a round or when you are Downed.",
+      "Description": "During conflict, the first time you act during your turn you may move a number of spaces equal to your base speed. If you use any action other than Swift actions or Reactions you lose this movement. You also do not gain your base speed movement when starting additional turns in a round or when you are Injured.",
       "Abbr": "Mv",
       "Variable": "movespeed",
       "Formula": 4,
