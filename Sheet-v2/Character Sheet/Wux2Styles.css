@@ -1642,8 +1642,8 @@ button.wuxPostButton[type=roll]::before {
     border-radius: 50%;
 }
 
-.wuxFloatSidebar .wuxSidebarSectionCaretClosed {
-    display: none;
+.wuxFloatSidebar .wuxSidebarSectionCaretClosed,
+.wuxFloatSidebar .wuxSidebarSectionCaretClosedInverse {
     box-sizing: border-box;
 
     color: #DE9B72;
@@ -1653,15 +1653,25 @@ button.wuxPostButton[type=roll]::before {
     border: 2px solid #DE9B72;
 }
 
-input[type=hidden].wuxSidebarSectionCaret-flag[value="on"] + .wuxSidebarSectionCaretOpen {
+/* Normal sections: "on" = closed. "Inverse" ones (sidebarSection's defaultClosed, e.g.
+   Settings): "on" = open, so they start closed. */
+.wuxFloatSidebar .wuxSidebarSectionCaretClosed,
+.wuxFloatSidebar .wuxSidebarSectionCaretOpenInverse {
     display: none;
 }
 
-input[type=hidden].wuxSidebarSectionCaret-flag[value="on"] + .wuxSidebarSectionCaretClosed {
+input[type=hidden].wuxSidebarSectionCaret-flag[value="on"] + .wuxSidebarSectionCaretOpen,
+input[type=hidden].wuxSidebarSectionCaret-flag[value="on"] + .wuxSidebarSectionCaretClosedInverse {
+    display: none;
+}
+
+input[type=hidden].wuxSidebarSectionCaret-flag[value="on"] + .wuxSidebarSectionCaretClosed,
+input[type=hidden].wuxSidebarSectionCaret-flag[value="on"] + .wuxSidebarSectionCaretOpenInverse {
     display: inline-block;
 }
 
-.wuxFloatSidebar .wuxSidebarSectionBody {
+.wuxFloatSidebar .wuxSidebarSectionBody,
+.wuxFloatSidebar .wuxSidebarSectionBodyInverse {
     display: block;
     margin-left: 12px;
     padding: 6px 0 4px 12px;
@@ -1671,6 +1681,28 @@ input[type=hidden].wuxSidebarSectionCaret-flag[value="on"] + .wuxSidebarSectionC
 
 input[type=hidden].wuxSidebarSectionBody-flag[value="on"] + .wuxSidebarSectionBody {
     display: none;
+}
+
+.wuxFloatSidebar .wuxSidebarSectionBodyInverse {
+    display: none;
+}
+
+input[type=hidden].wuxSidebarSectionBody-flag[value="on"] + .wuxSidebarSectionBodyInverse {
+    display: block;
+}
+
+/* Settings: blue, like its switches. */
+.wuxFloatSidebar .wuxSidebarSettingsSection .wuxSidebarSectionBodyInverse {
+    border-left: 2px solid #71B9DE;
+}
+
+.wuxFloatSidebar .wuxSidebarSettingsSection .wuxSidebarSectionCaretOpenInverse {
+    background: #71B9DE;
+}
+
+.wuxFloatSidebar .wuxSidebarSettingsSection .wuxSidebarSectionCaretClosedInverse {
+    color: #71B9DE;
+    border-color: #71B9DE;
 }
 
 /* Debug sections read as tools, not play: grey instead of orange. */
@@ -1778,7 +1810,8 @@ input[type=hidden].wuxSidebarSectionBody-flag[value="on"] + .wuxSidebarSectionBo
 }
 
 .wuxFloatSidebar .wuxBoonChip,
-.wuxFloatSidebar .wuxLanguageChip {
+.wuxFloatSidebar .wuxLanguageChip,
+.wuxFloatSidebar .wuxChatTypeChip {
     position: relative;
     display: block;
     margin: 0;
@@ -1787,7 +1820,8 @@ input[type=hidden].wuxSidebarSectionBody-flag[value="on"] + .wuxSidebarSectionBo
 }
 
 .wuxFloatSidebar .wuxBoonChip input[type=checkbox],
-.wuxFloatSidebar .wuxLanguageChip input[type=radio] {
+.wuxFloatSidebar .wuxLanguageChip input[type=radio],
+.wuxFloatSidebar .wuxChatTypeChip input[type=radio] {
     position: absolute;
     top: 0;
     left: 0;
@@ -1867,7 +1901,8 @@ input[type=hidden].wuxSidebarSectionBody-flag[value="on"] + .wuxSidebarSectionBo
     margin-bottom: 6px;
 }
 
-.wuxFloatSidebar .wuxLanguageChipFace {
+.wuxFloatSidebar .wuxLanguageChipFace,
+.wuxFloatSidebar .wuxChatTypeChipFace {
     display: block;
     height: 20px;
     padding: 0 9px;
@@ -1884,12 +1919,84 @@ input[type=hidden].wuxSidebarSectionBody-flag[value="on"] + .wuxSidebarSectionBo
     border-color: #71B9DE;
 }
 
+/* Chat type menu: same chip shape as the language chips, orange when picked. Closed, only
+   the picked chip shows (with its caret); hovering the row opens every chip as a column in
+   a dark panel laid over the sheet, so the sidebar doesn't grow. The panel's -4px offset
+   and 3px padding + 1px border keep the picked chip from jumping when it opens. */
+.wuxFloatSidebar .wuxChatTypeChips {
+    position: relative;
+    height: 22px;
+    margin-bottom: 6px;
+}
+
+.wuxFloatSidebar .wuxChatTypeMenu {
+    position: absolute;
+    top: -4px;
+    left: -4px;
+    padding: 3px;
+
+    border: 1px solid transparent;
+    border-radius: 6px;
+    z-index: 10;
+}
+
+.wuxFloatSidebar .wuxChatTypeChip {
+    width: auto;
+}
+
+.wuxFloatSidebar .wuxChatTypeChipFace {
+    display: none;
+}
+
+.wuxFloatSidebar .wuxChatTypeChip input[type=radio]:checked + .wuxChatTypeChipFace {
+    display: block;
+    color: #2a1608;
+    font-weight: bold;
+
+    background: #DE9B72;
+    border-color: #DE9B72;
+}
+
+.wuxFloatSidebar .wuxChatTypeChipCaret {
+    margin-left: 5px;
+    font-size: 8px;
+}
+
+.wuxFloatSidebar .wuxChatTypeChips:hover .wuxChatTypeMenu {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 110px;
+
+    background: #1b1d1e;
+    border-color: #45494c;
+}
+
+.wuxFloatSidebar .wuxChatTypeChips:hover .wuxChatTypeChipFace {
+    display: block;
+}
+
+.wuxFloatSidebar .wuxChatTypeChips:hover .wuxChatTypeChipCaret {
+    display: none;
+}
+
+.wuxFloatSidebar .wuxChatTypeChip:hover .wuxChatTypeChipFace {
+    border-color: #DE9B72;
+}
+
 .wuxFloatSidebar .wuxLanguageChip input[type=radio]:checked + .wuxLanguageChipFace {
     color: #0f2430;
     font-weight: bold;
 
     background: #71B9DE;
     border-color: #71B9DE;
+}
+
+/* The chat block spans the section. Overrides the older shrink-to-fit .wuxSidebarChat rule
+   (that kept emote buttons from stretching; the emote pills below set their own width now),
+   which otherwise collapsed the message box once it sat inside a show/hide wrapper. */
+.wuxFloatSidebar .wuxSidebarChat {
+    display: block;
 }
 
 /* Chat inputs: dark, flush to the section's width. */
@@ -1959,6 +2066,183 @@ input[type=hidden].wuxSidebarSectionBody-flag[value="on"] + .wuxSidebarSectionBo
     font-size: 10px;
     line-height: 18px;
     text-align: center;
+}
+
+/* "Type With Prefixes" (Chat_PrefixMode) hides the chat type chips. */
+input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
+    display: none;
+}
+
+/* Settings switches stacked one under another. */
+.wuxFloatSidebar .wuxSidebarSwitch + .wuxSidebarSwitch {
+    margin-top: 3px;
+}
+
+/* Settings switch row (WuxSheetSidebar.sidebarSwitch): same look as a boon row, blue when
+   on. The checkbox covers the row, invisible. */
+.wuxFloatSidebar .wuxSidebarSwitch {
+    position: relative;
+    display: block;
+    margin: 0;
+    padding: 0;
+    cursor: pointer;
+}
+
+.wuxFloatSidebar .wuxSidebarSwitch input[type=checkbox] {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 1;
+}
+
+.wuxFloatSidebar .wuxSidebarSwitchFace {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 24px;
+    padding: 0 4px 0 8px;
+
+    color: #b0b3b5;
+    font-size: 11px;
+
+    background: rgba(0, 0, 0, 0.25);
+    border-radius: 3px;
+}
+
+.wuxFloatSidebar .wuxSidebarSwitchFace::after {
+    content: "";
+    width: 30px;
+    height: 16px;
+    margin-left: auto;
+
+    background: #45494c;
+    border-radius: 8px;
+}
+
+.wuxFloatSidebar .wuxSidebarSwitchFace::before {
+    content: "";
+    position: absolute;
+    top: 6px;
+    right: 22px;
+    width: 12px;
+    height: 12px;
+
+    background: #c8cacc;
+    border-radius: 50%;
+}
+
+.wuxFloatSidebar .wuxSidebarSwitch:hover .wuxSidebarSwitchFace {
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.wuxFloatSidebar .wuxSidebarSwitch input[type=checkbox]:checked + .wuxSidebarSwitchFace {
+    color: #f4f6f8;
+}
+
+.wuxFloatSidebar .wuxSidebarSwitch input[type=checkbox]:checked + .wuxSidebarSwitchFace::after {
+    background: #71B9DE;
+}
+
+.wuxFloatSidebar .wuxSidebarSwitch input[type=checkbox]:checked + .wuxSidebarSwitchFace::before {
+    right: 8px;
+    background: #ffffff;
+}
+
+/* Prefix cheat sheet, shown under the switch while it's on. */
+.wuxFloatSidebar .wuxChatPrefixList {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 5px 2px 0 2px;
+
+    color: #8d9093;
+    font-size: 10px;
+}
+
+.wuxFloatSidebar .wuxChatPrefixItem {
+    display: inline-block;
+    white-space: nowrap;
+}
+
+.wuxFloatSidebar .wuxChatPrefixCode {
+    display: inline-block;
+    margin-right: 3px;
+    padding: 0 3px;
+
+    color: #d6d8da;
+
+    background: #1b1d1e;
+    border: 1px solid #45494c;
+    border-radius: 3px;
+}
+
+/* Post To Notebook: a notice above the emote buttons and blue notebook buttons (brown ones
+   post to chat), so notebook mode can't be mistaken for the chat buttons not working. */
+.wuxFloatSidebar .wuxChatNotebookNotice {
+    display: block;
+    margin: 0 0 6px 0;
+    padding: 4px 6px;
+
+    color: #a3d3ec;
+    font-size: 10px;
+    line-height: 13px;
+
+    background: rgba(113, 185, 222, 0.12);
+    border-left: 2px solid #71B9DE;
+    border-radius: 3px;
+}
+
+.wuxFloatSidebar .wuxChatNotebookNoticeTitle {
+    display: block;
+
+    color: #f4f6f8;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.wuxFloatSidebar .wuxEmotePostGroupNotebook div.wuxPostButton {
+    background-image: linear-gradient(to bottom, #2a5d7a 0%, #1b3e52 100%);
+    border: 1px solid #71B9DE;
+}
+
+.wuxFloatSidebar .wuxEmotePostGroupNotebook div.wuxPostButton:hover {
+    background-image: linear-gradient(to bottom, #3a7597 0%, #2a5d7a 100%);
+    border-color: #a3d3ec;
+}
+
+/* Emote preview: each emote row has an <img> named after its own Chat_PostURL attribute,
+   which Roll20 fills with that URL. Hidden until the pointer is over the row, then shown
+   as a small card just above the emote buttons (anchored to the whole button group, not
+   the row, so a button near the sidebar's edge can't push it out of view). */
+.wuxFloatSidebar .wuxEmotePostGroup {
+    position: relative;
+}
+
+.wuxFloatSidebar .wuxEmotePreview {
+    display: none;
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+    max-width: 120px;
+    max-height: 120px;
+    margin-bottom: 4px;
+    padding: 3px;
+
+    background: #1b1d1e;
+    border: 1px solid #45494c;
+    border-radius: 4px;
+    z-index: 10;
+}
+
+.wuxFloatSidebar .wuxEmotePostGroup .repitem:hover .wuxEmotePreview {
+    display: block;
 }
 /*========================================
     Flex Table

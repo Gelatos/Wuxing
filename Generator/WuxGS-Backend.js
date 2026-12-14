@@ -1742,6 +1742,8 @@ var ChatBuilder = ChatBuilder || (function () {
             output += listenerUpdatePostContent();
             output += listenerUpdatePostType();
             output += listenerUpdateLanguage();
+            output += listenerUpdatePrefixMode();
+            output += listenerUpdatePrefixedPostContent();
             output += listenerAddOutfit();
             output += listenerDeleteOutfit();
             output += listenerUpdateRepeatingChatSelection();
@@ -1773,6 +1775,18 @@ var ChatBuilder = ChatBuilder || (function () {
             return WuxSheetBackend.OnChange(groupVariableNames, output, true);
         },
 
+        listenerUpdatePrefixMode = function () {
+            let groupVariableNames = [`${WuxDef.GetVariable("Chat_PrefixMode")}`];
+            let output = `WuxWorkerChat.UpdatePrefixMode(eventinfo);\n`;
+
+            return WuxSheetBackend.OnChange(groupVariableNames, output, true);
+        },
+        listenerUpdatePrefixedPostContent = function () {
+            let groupVariableNames = [`${WuxDef.GetVariable("Chat_PostContent")}`];
+            let output = `WuxWorkerChat.UpdatePrefixedPostContent(eventinfo);\n`;
+
+            return WuxSheetBackend.OnChange(groupVariableNames, output, true);
+        },
         listenerUpdateLanguage = function () {
             let groupVariableNames = [`${WuxDef.GetVariable("Chat_Language")}`];
             let output = `WuxWorkerChat.UpdateSelectedLanguage(eventinfo);\nWuxWorkerActions.TriggerBuilderActionUpdate();\n`;

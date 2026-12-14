@@ -343,8 +343,46 @@ var WuxWorkerChat = WuxWorkerChat || (function () {
                 }
                 attributeHandler.run();
             }
+        },
 
+        // "Type With Prefixes" mode: the player types into Chat_PostContent, which is never
+        // rewritten, so a prefix like "!t" stays in the box (setting the language or clicking
+        // elsewhere can't strip it). Every change copies the text into Chat_Message without
+        // its prefix - Chat_Message is what the post buttons send - and sets the chat type
+        // from the prefix, or Speak when there isn't one.
+        applyPrefixedMessage = function (attrHandler, text) {
+            let messageObj = WuxMessage.ParseInput(text);
+            if (messageObj == undefined || !(messageObj instanceof EmoteMessage)) {
+                messageObj = new SpeakEmoteMessage(text);
+            }
+            messageObj.setTitle("");
+            attrHandler.addUpdate(WuxDef.GetVariable("Chat_Message"), messageObj.message);
+            attrHandler.addUpdate(WuxDef.GetVariable("Chat_Type"), messageObj.template);
+            attrHandler.addUpdate(WuxDef.GetVariable("Chat_Target"), messageObj.title);
+        },
 
+        updatePrefixedPostContent = function (eventinfo) {
+            let attributeHandler = new WorkerAttributeHandler();
+            applyPrefixedMessage(attributeHandler, eventinfo.newValue == undefined ? "" : eventinfo.newValue);
+            attributeHandler.run();
+        },
+
+        // Turning the mode on carries the current message over into the prefix-mode box and
+        // resets the (now hidden) type dropdown to Speak, so a type left over from the
+        // dropdown can't stick around unseen. Turning it off leaves Chat_Message as it is.
+        updatePrefixMode = function (eventinfo) {
+            if (eventinfo.newValue != "on") {
+                return;
+            }
+            let chatMessageVar = WuxDef.GetVariable("Chat_Message");
+            let attributeHandler = new WorkerAttributeHandler();
+            attributeHandler.addMod(chatMessageVar);
+            attributeHandler.addGetAttrCallback(function (attrHandler) {
+                let text = attrHandler.parseString(chatMessageVar);
+                attrHandler.addUpdate(WuxDef.GetVariable("Chat_PostContent"), text);
+                applyPrefixedMessage(attrHandler, text);
+            });
+            attributeHandler.run();
         },
 
         updatePostType = function (eventinfo) {
@@ -679,6 +717,8 @@ var WuxWorkerChat = WuxWorkerChat || (function () {
         AddOutfit: addOutfit,
         DeleteOutfit: deleteOutfit,
         UpdatePostContent: updatePostContent,
+        UpdatePrefixMode: updatePrefixMode,
+        UpdatePrefixedPostContent: updatePrefixedPostContent,
         UpdatePostType: updatePostType,
         UpdateSelectedLanguage: updateSelectedLanguage,
         UpdateNameOutfit: updateNameOutfit,

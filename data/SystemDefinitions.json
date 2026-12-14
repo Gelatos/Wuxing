@@ -800,6 +800,11 @@
       "Group": "Title"
     },
     {
+      "Name": "Settings",
+      "Title": "Settings",
+      "Group": "Title"
+    },
+    {
       "Name": "InstantConsumables",
       "Title": "Consumables",
       "Group": "Title"
@@ -1268,6 +1273,13 @@
       "Title": "Language",
       "Group": "Chat",
       "Variable": "languagetag"
+    },
+    {
+      "Name": "PrefixMode",
+      "Title": "Type With Prefixes",
+      "Group": "Chat",
+      "Description": "Hides the chat type dropdown. Start a message with a prefix such as !t to think or !w to whisper; a message with no prefix is spoken.",
+      "Variable": "prefixmode"
     },
     {
       "Name": "PostContent",

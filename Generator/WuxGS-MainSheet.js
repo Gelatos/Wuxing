@@ -640,15 +640,28 @@ var WuxSheetMain = WuxSheetMain || (function () {
                     let contents = "";
 
                     contents += tags();
-                    contents += WuxSheetMain.Row(`<div class="wuxChatSelectRow">${chatType()}${chatPostTarget()}</div>`);
+                    contents += chatType();
                     contents += middleContents != undefined ? middleContents : WuxSheetMain.Row("&nbsp;");
-                    contents += textArea();
+                    // Two message boxes, one shown at a time by Chat_PrefixMode. Normally it's
+                    // Chat_Message itself. In prefix mode it's Chat_PostContent, which keeps
+                    // whatever the player typed (prefix included); the worker copies it into
+                    // Chat_Message without the prefix, so posting is unchanged.
+                    // Block-display hidden fields (not HiddenFieldToggle's display:inherit
+                    // ones) so the message box always spans the full width.
+                    let prefixModeAttr = WuxDef.GetAttribute("Chat_PrefixMode");
+                    contents += `<input type="hidden" class="wuxHiddenField-flag" name="${prefixModeAttr}" value="0">
+                        <div class="wuxHiddenBlockField">${prefixTextArea()}</div>
+                        <input type="hidden" class="wuxHiddenField-flag" name="${prefixModeAttr}" value="0">
+                        <div class="wuxHiddenBlockAuxField">${textArea()}</div>`;
 
                     let postTargetAttr = WuxDef.GetAttribute("Chat_PostTarget");
                     contents += WuxSheetMain.HiddenAuxField(postTargetAttr,
                         repeatingEmoteButtons("RepeatingActiveEmotes"));
+                    // Post To Notebook: a notice plus differently coloured emote buttons, so
+                    // it's obvious the buttons write notebook pages rather than post to chat.
                     contents += WuxSheetMain.HiddenField(postTargetAttr,
-                        repeatingEmoteButtons("RepeatingActiveEmotesNotes"));
+                        `<div class="wuxChatNotebookNotice"><span class="wuxChatNotebookNoticeTitle">Posting to notebook</span>Emotes add a page to the open notebook, not the chat. Turn off Post To Notebook in Settings to talk.</div>
+                        ${repeatingEmoteButtons("RepeatingActiveEmotesNotes")}`);
 
                     return contents;
                 },
@@ -657,25 +670,40 @@ var WuxSheetMain = WuxSheetMain || (function () {
                     return WuxSheetMain.Input("hidden", WuxDef.GetAttribute("Chat_Target"));
                 },
 
+                // Chat type as a hover menu of radio chips (one per ChatType: Speak, Whisper,
+                // ...), values unchanged (ctmsg, ctwsp, ...). Closed, only the picked chip shows,
+                // with a caret; hovering opens the whole list as a panel over the sheet
+                // (WCSS-Base.css, "Chat type menu"). Speak is checked in the markup so a
+                // character that never picked one still posts as Speak - Roll20 takes a
+                // radio group's checked option as its default. The whole row hides while
+                // Chat_PrefixMode is on (the message's own prefix picks the type instead;
+                // see WuxWorkerChat.UpdatePrefixedPostContent).
                 chatType = function () {
-                    return WuxSheetMain.Select(WuxDef.GetAttribute("Chat_Type"),
-                        WuxDef.Filter([new DatabaseFilterData("group", "ChatType")]), false);
-                },
-
-                chatPostTarget = function () {
-                    return WuxSheetMain.Select(WuxDef.GetAttribute("Chat_PostTarget"),
-                        WuxDef.Filter([new DatabaseFilterData("group", "EmotePostType")]), false);
+                    let typeAttr = WuxDef.GetAttribute("Chat_Type");
+                    let chips = WuxDef.Filter([new DatabaseFilterData("group", "ChatType")]).map((def, i) =>
+                        `<label class="wuxChatTypeChip">
+                        <input type="radio" name="${typeAttr}" value="${def.variable}"${i == 0 ? " checked" : ""}>
+                        <span class="wuxChatTypeChipFace">${def.title}<span class="wuxChatTypeChipCaret">&#9662;</span></span>
+                        </label>`).join("");
+                    return `<input type="hidden" class="wuxChatPrefixMode-flag" name="${WuxDef.GetAttribute("Chat_PrefixMode")}" value="0">
+                        <div class="wuxChatTypeChips"><div class="wuxChatTypeMenu">${chips}</div></div>`;
                 },
 
                 textArea = function () {
                     return WuxSheetMain.Textarea(WuxDef.GetAttribute("Chat_Message"), "wuxInput wuxHeight60", "Message...");
                 },
 
+                prefixTextArea = function () {
+                    return WuxSheetMain.Textarea(WuxDef.GetAttribute("Chat_PostContent"), "wuxInput wuxHeight60", "Message... (!t to think)");
+                },
+
                 repeatingEmoteButtons = function (groupName) {
-                    return `<div class="wuxNoRepControl wuxEmotePostGroup">
+                    let notebookClass = groupName == "RepeatingActiveEmotesNotes" ? " wuxEmotePostGroupNotebook" : "";
+                    return `<div class="wuxNoRepControl wuxEmotePostGroup${notebookClass}">
                         <fieldset class="${WuxDef.GetVariable(groupName)}">
                             ${groupName == "RepeatingActiveEmotes" ? emotePostButton() : emoteNotePostButton()}
                             <input type="hidden" name="${WuxDef.GetAttribute("Chat_PostURL")}">
+                            <img class="wuxEmotePreview" name="${WuxDef.GetAttribute("Chat_PostURL")}">
                         </fieldset>
                     </div>`;
                 },
@@ -1214,18 +1242,22 @@ var WuxSheetSidebar = WuxSheetSidebar || (function () {
         // character, or a section nobody has touched) shows open - the same meaning the
         // older collapsibleHeader(..., defaultOpen=true) gave these same attributes, so
         // everyone's saved open/closed state carries over.
-        sidebarSection = function (title, fieldName, contents, className) {
+        // defaultClosed flips the meaning for a section that should start closed (Settings):
+        // there "on" = open, so an unset attribute shows it closed. The caret spans and body
+        // swap to the "Inverse" classes, which WCSS-Base.css shows on the opposite flag value.
+        sidebarSection = function (title, fieldName, contents, className, defaultClosed) {
+            let inv = defaultClosed ? "Inverse" : "";
             return `<div class="wuxSidebarSection${className ? ` ${className}` : ""}">
             <div class="wuxSidebarSectionHeader">
                 <input type="checkbox" class="wuxSidebarSectionToggle" name="${fieldName}">
                 <input type="hidden" class="wuxSidebarSectionCaret-flag" name="${fieldName}">
-                <span class="wuxSidebarSectionCaret wuxSidebarSectionCaretOpen">&#9662;</span>
+                <span class="wuxSidebarSectionCaret wuxSidebarSectionCaretOpen${inv}">&#9662;</span>
                 <input type="hidden" class="wuxSidebarSectionCaret-flag" name="${fieldName}">
-                <span class="wuxSidebarSectionCaret wuxSidebarSectionCaretClosed">&#9656;</span>
+                <span class="wuxSidebarSectionCaret wuxSidebarSectionCaretClosed${inv}">&#9656;</span>
                 <span class="wuxSidebarSectionTitle">${title}</span>
             </div>
             <input type="hidden" class="wuxSidebarSectionBody-flag" name="${fieldName}">
-            <div class="wuxSidebarSectionBody">${contents}</div>
+            <div class="wuxSidebarSectionBody${inv}">${contents}</div>
             </div>`;
         },
 
@@ -1279,8 +1311,43 @@ var WuxSheetSidebar = WuxSheetSidebar || (function () {
             let titleDefinition = WuxDef.Get("Title_Chat");
             let contents = `<div class="wuxSidebarChat">
                 ${WuxSheetMain.Chat.Build(buildLanguageSection())}
-            </div>`;
+            </div>
+            ${buildChatPrefixList()}`;
             return sidebarSection("Chat &amp; Language", titleDefinition.getAttribute(), contents, "wuxSidebarChatSection");
+        },
+
+        // Prefix cheat sheet under the chat box, shown only while "Type With Prefixes" is on.
+        chatPrefixList = [["!m", "Speak"], ["!w", "Whisper"], ["!y", "Yell"], ["!t", "Think"], ["!c", "Comms"], ["!d", "Describe"]],
+        buildChatPrefixList = function () {
+            let prefixes = chatPrefixList.map(p => `<span class="wuxChatPrefixItem"><span class="wuxChatPrefixCode">${p[0]}</span>${p[1]}</span>`).join("");
+            return WuxSheetMain.HiddenField(WuxDef.GetAttribute("Chat_PrefixMode"), `<div class="wuxChatPrefixList">${prefixes}</div>`);
+        },
+
+        // Settings: the sidebar's settings menu, at the bottom of the play sections and
+        // closed by default. Settings are grouped under small labels ("Chat", ...).
+        buildSettingsSection = function () {
+            let prefixDef = WuxDef.Get("Chat_PrefixMode");
+            // Post To Notebook: Chat_PostTarget as a switch worth "1" (Post To Notebook);
+            // Roll20 sets it back to "0" (Post To Chat) when unchecked - the same values the
+            // old Post To dropdown used.
+            let notebookDef = WuxDef.Filter([new DatabaseFilterData("group", "EmotePostType")])[1];
+            let notebookTitle = notebookDef ? notebookDef.title : "Post To Notebook";
+            let contents = `${sidebarSubLabel("Chat")}
+                ${sidebarSwitch(prefixDef.getAttribute(), prefixDef.getTitle(), prefixDef.descriptions.join(" "))}
+                ${sidebarSwitch(WuxDef.GetAttribute("Chat_PostTarget"), notebookTitle,
+                    "Emote buttons add a page to the open notebook instead of posting to chat.", "1")}`;
+            let titleDefinition = WuxDef.Get("Title_Settings");
+            return sidebarSection(titleDefinition.getTitle(), titleDefinition.getAttribute(), contents,
+                "wuxSidebarSettingsSection", true);
+        },
+
+        // A labelled on/off switch row bound to one checkbox attribute (drawn by CSS, same
+        // look as the boon rows but blue when on).
+        sidebarSwitch = function (fieldName, title, tooltip, value) {
+            return `<label class="wuxSidebarSwitch" title="${(tooltip || "").replace(/"/g, "&quot;")}">
+                <input type="checkbox" name="${fieldName}"${value != undefined ? ` value="${value}"` : ""}>
+                <span class="wuxSidebarSwitchFace">${title}</span>
+            </label>`;
         },
 
         buildLanguageSection = function () {
@@ -1376,6 +1443,9 @@ var WuxSheetSidebar = WuxSheetSidebar || (function () {
             // Chat & Language: normal play only - shown exclusively when PageSet=="Core",
             // never while inside any build flow (Builder/Training/Advancement).
             contents += WuxSheet.PageSetDisplay("Core", buildChatSection());
+
+            // Settings: normal play only, after the play sections, closed by default.
+            contents += WuxSheet.PageSetDisplay("Core", buildSettingsSection());
 
             // Debug sections: always last, regardless of Page/PageSet, so they never crowd
             // out the play sections above them.

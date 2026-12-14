@@ -296,17 +296,26 @@
             </div>
             <input type="hidden" class="wuxSidebarSectionBody-flag" name="attr_ttl-chat">
             <div class="wuxSidebarSectionBody"><div class="wuxSidebarChat">
-                <input type="hidden" class="wuxInput" name="attr_chat-target" /><div class="wuxRow"><div class="wuxChatSelectRow"><select class="wuxInput" name="attr_chat-type" value="0">
-<option value="ctmsg">Speak</option>
-<option value="ctwsp">Whisper</option>
-<option value="ctyell">Yell</option>
-<option value="ctcomms">Comms</option>
-<option value="ctthk">Think</option>
-<option value="ctdesc">Describe</option>
-</select><select class="wuxInput" name="attr_chat-posttarget" value="0">
-<option value="0">Post To Chat</option>
-<option value="1">Post To Notebook</option>
-</select></div></div><div class="wuxSidebarSubLabel"><span>Speaking</span></div><input type="hidden" class="wuxInput" name="attr_chat-languagetag" value="wuxInput" /><div class="wuxLanguageChips"><input type="hidden" class="wuxHiddenField-flag" name="attr_lng-minere_filter" value="0">
+                <input type="hidden" class="wuxInput" name="attr_chat-target" /><input type="hidden" class="wuxChatPrefixMode-flag" name="attr_chat-prefixmode" value="0">
+                        <div class="wuxChatTypeChips"><div class="wuxChatTypeMenu"><label class="wuxChatTypeChip">
+                        <input type="radio" name="attr_chat-type" value="ctmsg" checked>
+                        <span class="wuxChatTypeChipFace">Speak<span class="wuxChatTypeChipCaret">&#9662;</span></span>
+                        </label><label class="wuxChatTypeChip">
+                        <input type="radio" name="attr_chat-type" value="ctwsp">
+                        <span class="wuxChatTypeChipFace">Whisper<span class="wuxChatTypeChipCaret">&#9662;</span></span>
+                        </label><label class="wuxChatTypeChip">
+                        <input type="radio" name="attr_chat-type" value="ctyell">
+                        <span class="wuxChatTypeChipFace">Yell<span class="wuxChatTypeChipCaret">&#9662;</span></span>
+                        </label><label class="wuxChatTypeChip">
+                        <input type="radio" name="attr_chat-type" value="ctcomms">
+                        <span class="wuxChatTypeChipFace">Comms<span class="wuxChatTypeChipCaret">&#9662;</span></span>
+                        </label><label class="wuxChatTypeChip">
+                        <input type="radio" name="attr_chat-type" value="ctthk">
+                        <span class="wuxChatTypeChipFace">Think<span class="wuxChatTypeChipCaret">&#9662;</span></span>
+                        </label><label class="wuxChatTypeChip">
+                        <input type="radio" name="attr_chat-type" value="ctdesc">
+                        <span class="wuxChatTypeChipFace">Describe<span class="wuxChatTypeChipCaret">&#9662;</span></span>
+                        </label></div></div><div class="wuxSidebarSubLabel"><span>Speaking</span></div><input type="hidden" class="wuxInput" name="attr_chat-languagetag" value="wuxInput" /><div class="wuxLanguageChips"><input type="hidden" class="wuxHiddenField-flag" name="attr_lng-minere_filter" value="0">
             <div class="wuxHiddenField">
 <label class="wuxLanguageChip">
                     <input type="radio" name="attr_chat-language" value="Minere">
@@ -453,7 +462,10 @@
                     <span class="wuxLanguageChipFace">Mytikan</span>
                     </label>
 </div>
-</div><textarea class="wuxInput wuxHeight60" name="attr_chat-message" placeholder="Message..."></textarea><input type="hidden" class="wuxHiddenField-flag" name="attr_chat-posttarget" value="0">
+</div><input type="hidden" class="wuxHiddenField-flag" name="attr_chat-prefixmode" value="0">
+                        <div class="wuxHiddenBlockField"><textarea class="wuxInput wuxHeight60" name="attr_chat-postcontent" placeholder="Message... (!t to think)"></textarea></div>
+                        <input type="hidden" class="wuxHiddenField-flag" name="attr_chat-prefixmode" value="0">
+                        <div class="wuxHiddenBlockAuxField"><textarea class="wuxInput wuxHeight60" name="attr_chat-message" placeholder="Message..."></textarea></div><input type="hidden" class="wuxHiddenField-flag" name="attr_chat-posttarget" value="0">
             <div class="wuxHiddenAuxField">
 <div class="wuxNoRepControl wuxEmotePostGroup">
                         <fieldset class="repeating_activeemotes">
@@ -461,23 +473,52 @@
                     <span name="attr_chat-post_name">emote</span>
                     </button>
                             <input type="hidden" name="attr_chat-post_url">
+                            <img class="wuxEmotePreview" name="attr_chat-post_url">
                         </fieldset>
                     </div>
 </div>
 <input type="hidden" class="wuxHiddenField-flag" name="attr_chat-posttarget" value="0">
             <div class="wuxHiddenField">
-<div class="wuxNoRepControl wuxEmotePostGroup">
+<div class="wuxChatNotebookNotice"><span class="wuxChatNotebookNoticeTitle">Posting to notebook</span>Emotes add a page to the open notebook, not the chat. Turn off Post To Notebook in Settings to talk.</div>
+                        <div class="wuxNoRepControl wuxEmotePostGroup wuxEmotePostGroupNotebook">
                         <fieldset class="repeating_activeemotesnotes">
                             <div class="wuxButton wuxPostButton">
             <input type="checkbox" name="attr_chat-post_emotenote">
             <span><span name="attr_chat-post_name">emote</span></span>
             </div>
                             <input type="hidden" name="attr_chat-post_url">
+                            <img class="wuxEmotePreview" name="attr_chat-post_url">
                         </fieldset>
                     </div>
 </div>
 
-            </div></div>
+            </div>
+            <input type="hidden" class="wuxHiddenField-flag" name="attr_chat-prefixmode" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxChatPrefixList"><span class="wuxChatPrefixItem"><span class="wuxChatPrefixCode">!m</span>Speak</span><span class="wuxChatPrefixItem"><span class="wuxChatPrefixCode">!w</span>Whisper</span><span class="wuxChatPrefixItem"><span class="wuxChatPrefixCode">!y</span>Yell</span><span class="wuxChatPrefixItem"><span class="wuxChatPrefixCode">!t</span>Think</span><span class="wuxChatPrefixItem"><span class="wuxChatPrefixCode">!c</span>Comms</span><span class="wuxChatPrefixItem"><span class="wuxChatPrefixCode">!d</span>Describe</span></div>
+</div>
+</div>
+            </div>
+</div><div class="wuxPageSet-Core">
+<div class="wuxSidebarSection wuxSidebarSettingsSection">
+            <div class="wuxSidebarSectionHeader">
+                <input type="checkbox" class="wuxSidebarSectionToggle" name="attr_ttl-settings">
+                <input type="hidden" class="wuxSidebarSectionCaret-flag" name="attr_ttl-settings">
+                <span class="wuxSidebarSectionCaret wuxSidebarSectionCaretOpenInverse">&#9662;</span>
+                <input type="hidden" class="wuxSidebarSectionCaret-flag" name="attr_ttl-settings">
+                <span class="wuxSidebarSectionCaret wuxSidebarSectionCaretClosedInverse">&#9656;</span>
+                <span class="wuxSidebarSectionTitle">Settings</span>
+            </div>
+            <input type="hidden" class="wuxSidebarSectionBody-flag" name="attr_ttl-settings">
+            <div class="wuxSidebarSectionBodyInverse"><div class="wuxSidebarSubLabel"><span>Chat</span></div>
+                <label class="wuxSidebarSwitch" title="Hides the chat type dropdown. Start a message with a prefix such as !t to think or !w to whisper; a message with no prefix is spoken.">
+                <input type="checkbox" name="attr_chat-prefixmode">
+                <span class="wuxSidebarSwitchFace">Type With Prefixes</span>
+            </label>
+                <label class="wuxSidebarSwitch" title="Emote buttons add a page to the open notebook instead of posting to chat.">
+                <input type="checkbox" name="attr_chat-posttarget" value="1">
+                <span class="wuxSidebarSwitchFace">Post To Notebook</span>
+            </label></div>
             </div>
 </div><div class="wuxPage-Gear">
 <div class="wuxSidebarSection wuxSidebarDebugSection">
@@ -20774,6 +20815,14 @@ WuxWorkerChat.UpdatePostType(eventinfo)
 on("change:chat-language", function (eventinfo) {
 WuxWorkerChat.UpdateSelectedLanguage(eventinfo);
 WuxWorkerActions.TriggerBuilderActionUpdate();
+
+});
+on("change:chat-prefixmode", function (eventinfo) {
+WuxWorkerChat.UpdatePrefixMode(eventinfo);
+
+});
+on("change:chat-postcontent", function (eventinfo) {
+WuxWorkerChat.UpdatePrefixedPostContent(eventinfo);
 
 });
 on("change:ttl-addoutfit", function (eventinfo) {
