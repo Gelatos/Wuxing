@@ -457,9 +457,12 @@ input[type=hidden].wuxFilterSegment-flag[value="1"] + .wuxSegment {
     left: 0px;
     display: inherit;
 
-    width: calc(100% - 5px);
+    /* border-box so the padding sits inside the sidebar's width - before, width plus padding
+       ran 5px past the sidebar and that overflow was clipped, leaving no right padding. */
+    box-sizing: border-box;
+    width: 100%;
     min-height: 100%;
-    padding: 5px;
+    padding: 5px 10px 5px 5px;
 
     /* background: #1d1e1f;
     background-image: linear-gradient(to bottom, #3A3D3E 0%, #1d1e1f 30%, #3A3D3E 100%);
@@ -505,29 +508,88 @@ input[type=hidden].wuxSidebar-Flag[value="on"] ~ .wuxSheetBody .wuxFloatSidebar 
     margin-bottom: 10px;
 }
 
-/* The ">>" header bar itself. Small font/height so the chevron still fits within the collapsed
-   width. */
+/* Expanded, the bar's own hover is enough - no extra wash over it. */
+input[type=hidden].wuxSidebar-Flag[value="on"] ~ .wuxSheetBody .wuxFloatSidebar .wuxFloatSidebarToggle:hover {
+    background: none;
+}
+
+/* The header bar itself. Collapsed (the sidebar is a 10px sliver), it's a small blue tab at
+   the top of the sliver with a double right arrow - the pull-out handle. Expanded, it's a dark bar with a
+   blue underline (matching the nav header's) and "Hide" plus a round double-left-arrow badge on the right,
+   in the same badge style as the section headers below it. Which half shows is keyed off the
+   sheet-wide wuxSidebar-Flag, like the sidebar's own width. */
 .wuxFloatSidebarHeader {
     display: block;
     width: 100%;
-    height: 20px;
+    height: 24px;
     padding: 0;
-
-    color: #f4f6f8;
-    font-family: "Candal";
-    font-size: 12px;
-    line-height: 20px;
-    text-align: center;
     overflow: hidden;
 
-    background: #1d1e1f;
-    border-bottom: 3px solid;
-    border-color: transparent transparent #71B9DE transparent;
+    background: #71B9DE;
     border-radius: 0px 10px 0px 0px;
 }
 
-.wuxFloatSidebarToggle:hover .wuxFloatSidebarHeader {
-    background: rgba(255, 255, 255, 0.1);
+.wuxFloatSidebarHeaderShow {
+    display: block;
+
+    color: #0f2430;
+    font-size: 12px;
+    font-weight: bold;
+    line-height: 24px;
+    text-align: center;
+}
+
+.wuxFloatSidebarHeaderHide {
+    display: none;
+}
+
+input[type=hidden].wuxSidebar-Flag[value="on"] ~ .wuxSheetBody .wuxFloatSidebar .wuxFloatSidebarHeader {
+    background: linear-gradient(to right, #26292b 0%, #1d1e1f 100%);
+    border-bottom: 2px solid #71B9DE;
+}
+
+input[type=hidden].wuxSidebar-Flag[value="on"] ~ .wuxSheetBody .wuxFloatSidebar .wuxFloatSidebarHeaderShow {
+    display: none;
+}
+
+input[type=hidden].wuxSidebar-Flag[value="on"] ~ .wuxSheetBody .wuxFloatSidebar .wuxFloatSidebarHeaderHide {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    height: 24px;
+    padding: 0 10px 0 0;
+}
+
+.wuxFloatSidebarHeaderLabel {
+    color: #8d9093;
+    font-size: 9px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.wuxFloatSidebarHeaderBadge {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+
+    color: #0f2430;
+    font-size: 11px;
+    font-weight: bold;
+    line-height: 15px;
+    text-align: center;
+
+    background: #71B9DE;
+    border-radius: 50%;
+}
+
+.wuxFloatSidebarToggle:hover .wuxFloatSidebarHeaderLabel {
+    color: #f4f6f8;
+}
+
+.wuxFloatSidebarToggle:hover .wuxFloatSidebarHeaderBadge {
+    background: #a3d3ec;
 }
 
 /* Real sidebar content (Roll Skill/Chat/etc, everything wrapped in WuxSheetMain.Tab) hidden
@@ -1503,6 +1565,401 @@ button.wuxPostButton[type=roll]::before {
     content: "" !important;
 }
 
+
+/*========================================
+    Sidebar Sections (main sheet)
+========================================*/
+
+/* WuxSheetSidebar.sidebarSection ("rail" style): a header pill with a round caret badge on
+   the left, and the section's contents hung off an accent line running down from that badge,
+   so it reads as one unit. Collapsed, the badge turns into an outline with a right-pointing
+   caret and the body (with its line) is hidden. Everything here is scoped to .wuxFloatSidebar
+   so the shared header/button/input classes elsewhere on the sheet are untouched. Placed last
+   in this file so it beats the generic .wuxButton rules above on equal specificity. */
+.wuxFloatSidebar .wuxSidebarSection {
+    position: relative;
+    margin: 0 0 10px 0;
+}
+
+.wuxFloatSidebar .wuxSidebarSectionHeader {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 26px;
+    padding: 0 8px 0 4px;
+
+    background: linear-gradient(to right, #3a3e41 0%, #26292b 100%);
+    border-radius: 13px 4px 4px 13px;
+}
+
+.wuxFloatSidebar .wuxSidebarSectionHeader:hover {
+    background: linear-gradient(to right, #454a4d 0%, #2e3133 100%);
+}
+
+/* Covers the whole header bar. The selector names input[type=checkbox] and the header so it
+   outranks Roll20's own sizing for sheet checkboxes (about 13px), which otherwise shrinks
+   the click target to a small box at the left edge. */
+.wuxFloatSidebar .wuxSidebarSectionHeader input[type=checkbox].wuxSidebarSectionToggle {
+    position: absolute;
+    display: block;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 2;
+}
+
+.wuxFloatSidebar .wuxSidebarSectionTitle {
+    flex: 1;
+    pointer-events: none;
+
+    color: #f0e6de;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+/* The caret badge: two spans in the markup (open and closed glyphs), each behind its own
+   copy of the section's flag, so the collapsed state swaps the glyph. The glyphs live in the
+   HTML rather than in CSS content, which keeps this file plain ASCII. */
+.wuxFloatSidebar .wuxSidebarSectionCaret {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+
+    color: #1d1e1f;
+    font-size: 11px;
+    line-height: 18px;
+    text-align: center;
+
+    background: #DE9B72;
+    border-radius: 50%;
+}
+
+.wuxFloatSidebar .wuxSidebarSectionCaretClosed {
+    display: none;
+    box-sizing: border-box;
+
+    color: #DE9B72;
+    line-height: 14px;
+
+    background: transparent;
+    border: 2px solid #DE9B72;
+}
+
+input[type=hidden].wuxSidebarSectionCaret-flag[value="on"] + .wuxSidebarSectionCaretOpen {
+    display: none;
+}
+
+input[type=hidden].wuxSidebarSectionCaret-flag[value="on"] + .wuxSidebarSectionCaretClosed {
+    display: inline-block;
+}
+
+.wuxFloatSidebar .wuxSidebarSectionBody {
+    display: block;
+    margin-left: 12px;
+    padding: 6px 0 4px 12px;
+
+    border-left: 2px solid #DE9B72;
+}
+
+input[type=hidden].wuxSidebarSectionBody-flag[value="on"] + .wuxSidebarSectionBody {
+    display: none;
+}
+
+/* Debug sections read as tools, not play: grey instead of orange. */
+.wuxFloatSidebar .wuxSidebarDebugSection .wuxSidebarSectionBody {
+    border-left: 2px solid #6f7478;
+}
+
+.wuxFloatSidebar .wuxSidebarDebugSection .wuxSidebarSectionCaretOpen {
+    background: #8d9296;
+}
+
+.wuxFloatSidebar .wuxSidebarDebugSection .wuxSidebarSectionCaretClosed {
+    color: #8d9296;
+    border-color: #8d9296;
+}
+
+/* Small divider label inside a section ("Boons", "Speaking"). */
+.wuxFloatSidebar .wuxSidebarSubLabel {
+    display: flex;
+    align-items: center;
+    margin: 9px 0 5px 0;
+
+    color: #8d9093;
+    font-size: 9px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.wuxFloatSidebar .wuxSidebarSubLabel::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    margin-left: 6px;
+
+    background: #3c3f41;
+}
+
+/* Roll Skill: the sidebar's primary action. */
+.wuxFloatSidebar button[type=roll].wuxButton.wuxSidebarPrimaryButton {
+    left: 0;
+    width: 100%;
+    height: 30px;
+    margin: 0;
+
+    background: linear-gradient(to bottom, #eab08b 0%, #c97f55 100%);
+    border: 1px solid #8a4f2e;
+    border-radius: 4px;
+}
+
+.wuxFloatSidebar button[type=roll].wuxButton.wuxSidebarPrimaryButton:hover {
+    background: linear-gradient(to bottom, #f3c19f 0%, #d68e63 100%);
+    box-shadow: 0 0 6px rgba(222, 155, 114, 0.6);
+}
+
+.wuxFloatSidebar button[type=roll].wuxButton.wuxSidebarPrimaryButton span {
+    top: 0;
+    height: 28px;
+
+    color: #2a1608;
+    font-size: 12px;
+    font-weight: bold;
+    line-height: 28px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+/* Secondary sidebar buttons (debug tools). */
+.wuxFloatSidebar .wuxSidebarButtonStack {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.wuxFloatSidebar div.wuxButton.wuxSidebarButton {
+    top: 0;
+    height: 24px;
+    margin: 0;
+
+    background: #2b2e30;
+    border: 1px solid #45494c;
+    border-radius: 4px;
+}
+
+.wuxFloatSidebar div.wuxButton.wuxSidebarButton:hover {
+    background: #34393c;
+    border-color: #71B9DE;
+    box-shadow: none;
+}
+
+.wuxFloatSidebar div.wuxButton.wuxSidebarButton span {
+    color: #d6d8da;
+    font-size: 11px;
+    line-height: 22px;
+}
+
+/* Boons: one row each with an on/off switch on the right. The boon's checkbox covers the
+   whole row, invisible, so clicking anywhere on it flips the switch. The switch is drawn in
+   the face's ::after (the track) and ::before (the knob, positioned over the track's right
+   end): knob left when off, right and on a gold track when on. */
+.wuxFloatSidebar .wuxBoonChips {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.wuxFloatSidebar .wuxBoonChip,
+.wuxFloatSidebar .wuxLanguageChip {
+    position: relative;
+    display: block;
+    margin: 0;
+    padding: 0;
+    cursor: pointer;
+}
+
+.wuxFloatSidebar .wuxBoonChip input[type=checkbox],
+.wuxFloatSidebar .wuxLanguageChip input[type=radio] {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 1;
+}
+
+.wuxFloatSidebar .wuxBoonChipFace {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    height: 24px;
+    padding: 0 4px 0 8px;
+
+    color: #b0b3b5;
+    font-size: 11px;
+
+    background: rgba(0, 0, 0, 0.25);
+    border-radius: 3px;
+}
+
+.wuxFloatSidebar .wuxBoonChipFace::after {
+    content: "";
+    width: 30px;
+    height: 16px;
+    margin-left: auto;
+
+    background: #45494c;
+    border-radius: 8px;
+}
+
+.wuxFloatSidebar .wuxBoonChipFace::before {
+    content: "";
+    position: absolute;
+    top: 6px;
+    right: 22px;
+    width: 12px;
+    height: 12px;
+
+    background: #c8cacc;
+    border-radius: 50%;
+}
+
+.wuxFloatSidebar .wuxBoonChipIcon {
+    font-size: 13px;
+}
+
+.wuxFloatSidebar .wuxBoonChip:hover .wuxBoonChipFace {
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.wuxFloatSidebar .wuxBoonChip input[type=checkbox]:checked + .wuxBoonChipFace {
+    color: #f6dc9a;
+    font-weight: bold;
+}
+
+.wuxFloatSidebar .wuxBoonChip input[type=checkbox]:checked + .wuxBoonChipFace::after {
+    background: #d9a94a;
+}
+
+.wuxFloatSidebar .wuxBoonChip input[type=checkbox]:checked + .wuxBoonChipFace::before {
+    right: 8px;
+    background: #ffffff;
+}
+
+/* Languages: one radio chip per known language. Unknown languages stay hidden by their
+   own wuxHiddenField wrapper; the visible ones become flex items. */
+.wuxFloatSidebar .wuxLanguageChips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-bottom: 6px;
+}
+
+.wuxFloatSidebar .wuxLanguageChipFace {
+    display: block;
+    height: 20px;
+    padding: 0 9px;
+
+    color: #b0b3b5;
+    font-size: 10px;
+    line-height: 20px;
+
+    border: 1px solid #4a4e51;
+    border-radius: 10px;
+}
+
+.wuxFloatSidebar .wuxLanguageChip:hover .wuxLanguageChipFace {
+    border-color: #71B9DE;
+}
+
+.wuxFloatSidebar .wuxLanguageChip input[type=radio]:checked + .wuxLanguageChipFace {
+    color: #0f2430;
+    font-weight: bold;
+
+    background: #71B9DE;
+    border-color: #71B9DE;
+}
+
+/* Chat inputs: dark, flush to the section's width. */
+.wuxFloatSidebar .wuxSidebarChat select.wuxInput,
+.wuxFloatSidebar .wuxSidebarChat textarea.wuxInput {
+    box-sizing: border-box;
+
+    color: #e6e6e6;
+    font-size: 11px;
+
+    background: #1b1d1e;
+    border: 1px solid #45494c;
+    border-radius: 3px;
+}
+
+.wuxFloatSidebar .wuxSidebarChat select.wuxInput {
+    height: 22px;
+}
+
+.wuxFloatSidebar .wuxSidebarChat textarea.wuxInput {
+    display: block;
+    width: 100%;
+    min-height: 60px;
+    margin: 0 0 6px 0;
+    padding: 4px 6px;
+}
+
+/* Emote buttons: compact pills that wrap, instead of one full-width bar each. */
+.wuxFloatSidebar .wuxEmotePostGroup .repcontainer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.wuxFloatSidebar .wuxEmotePostGroup .repitem {
+    display: block;
+    flex: 0 0 auto;
+}
+
+.wuxFloatSidebar div.wuxPostButton,
+.wuxFloatSidebar button[type=roll].wuxPostButton {
+    width: auto;
+    min-width: 48px;
+    height: 20px;
+    margin: 0;
+
+    background-image: linear-gradient(to bottom, #6a3a12 0%, #4b1e00 100%);
+    border: 1px solid #8a5426;
+    border-radius: 10px;
+}
+
+.wuxFloatSidebar div.wuxPostButton:hover,
+.wuxFloatSidebar button[type=roll].wuxPostButton:hover {
+    background-image: linear-gradient(to bottom, #8a5426 0%, #6a3a12 100%);
+    border-color: #DE9B72;
+}
+
+.wuxFloatSidebar div.wuxPostButton span,
+.wuxFloatSidebar button.wuxPostButton[type=roll] span {
+    left: 0;
+    top: 0;
+    display: block;
+    width: auto;
+    height: 18px;
+    padding: 0 10px;
+
+    font-size: 10px;
+    line-height: 18px;
+    text-align: center;
+}
 /*========================================
     Flex Table
 ========================================*/

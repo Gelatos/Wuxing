@@ -634,12 +634,14 @@ var WuxSheetMain = WuxSheetMain || (function () {
         chat = chat || (function () {
             'use strict';
             var
-                build = function () {
+                // middleContents (optional) goes between the select row and the message box -
+                // the sidebar puts its language chips there.
+                build = function (middleContents) {
                     let contents = "";
 
                     contents += tags();
                     contents += WuxSheetMain.Row(`<div class="wuxChatSelectRow">${chatType()}${chatPostTarget()}</div>`);
-                    contents += WuxSheetMain.Row("&nbsp;");
+                    contents += middleContents != undefined ? middleContents : WuxSheetMain.Row("&nbsp;");
                     contents += textArea();
 
                     let postTargetAttr = WuxDef.GetAttribute("Chat_PostTarget");
@@ -666,7 +668,7 @@ var WuxSheetMain = WuxSheetMain || (function () {
                 },
 
                 textArea = function () {
-                    return WuxSheetMain.Textarea(WuxDef.GetAttribute("Chat_Message"), "wuxInput wuxHeight60");
+                    return WuxSheetMain.Textarea(WuxDef.GetAttribute("Chat_Message"), "wuxInput wuxHeight60", "Message...");
                 },
 
                 repeatingEmoteButtons = function (groupName) {
@@ -1093,14 +1095,18 @@ var WuxDefinition = WuxDefinition || (function () {
 var WuxSheetSidebar = WuxSheetSidebar || (function () {
     // The sidebar's own open/close control: one <label> wrapping a plain checkbox, so it's
     // a natural two-way toggle. Collapsed, it stretches over the whole sliver so any click
-    // on it pulls the sidebar out; expanded, it shrinks back to just the ">>" header bar, so
+    // on it pulls the sidebar out, with a small blue tab ("»") at the top as the handle;
+    // expanded, it shrinks back to just the header bar ("Hide «" on the right), so
     // it can't swallow clicks meant for Roll Skill/Chat/etc (see WCSS-Base.css). In addition
     // to the nav header's hamburger toggle (WuxSheetNavigation.buildSidebarToggleButton) -
     // both are bound to the same Page_Sidebar attribute.
     const sidebarToggle = function () {
         return `<label class="wuxFloatSidebarToggle">
         <input type="checkbox" name="${WuxDef.GetAttribute("Page_Sidebar")}">
-        <span class="wuxFloatSidebarHeader">&#10217;&#10217;</span>
+        <span class="wuxFloatSidebarHeader">
+            <span class="wuxFloatSidebarHeaderShow">&#187;</span>
+            <span class="wuxFloatSidebarHeaderHide"><span class="wuxFloatSidebarHeaderLabel">Hide</span><span class="wuxFloatSidebarHeaderBadge">&#171;</span></span>
+        </span>
         </label>`;
     };
     const expandableTab = function (contents) {
@@ -1202,21 +1208,89 @@ var WuxSheetSidebar = WuxSheetSidebar || (function () {
             return `<div class="wuxPointsItem"><div class="wuxHeader">&nbsp;${header}</div>\n${attributeSectionWithError(currentValue, maxValue, `${attrName}_error`)}</div>`;
         },
 
+        // Sidebar section shell (main sheet only): a header with a caret badge on the left,
+        // over a body hung off an accent line (WCSS-Base.css, "Sidebar Sections"). The
+        // header's invisible checkbox is the open/close control; "on" = collapsed, so an unset attribute (a new
+        // character, or a section nobody has touched) shows open - the same meaning the
+        // older collapsibleHeader(..., defaultOpen=true) gave these same attributes, so
+        // everyone's saved open/closed state carries over.
+        sidebarSection = function (title, fieldName, contents, className) {
+            return `<div class="wuxSidebarSection${className ? ` ${className}` : ""}">
+            <div class="wuxSidebarSectionHeader">
+                <input type="checkbox" class="wuxSidebarSectionToggle" name="${fieldName}">
+                <input type="hidden" class="wuxSidebarSectionCaret-flag" name="${fieldName}">
+                <span class="wuxSidebarSectionCaret wuxSidebarSectionCaretOpen">&#9662;</span>
+                <input type="hidden" class="wuxSidebarSectionCaret-flag" name="${fieldName}">
+                <span class="wuxSidebarSectionCaret wuxSidebarSectionCaretClosed">&#9656;</span>
+                <span class="wuxSidebarSectionTitle">${title}</span>
+            </div>
+            <input type="hidden" class="wuxSidebarSectionBody-flag" name="${fieldName}">
+            <div class="wuxSidebarSectionBody">${contents}</div>
+            </div>`;
+        },
+
+        // Small muted label splitting one section into parts (e.g. "Boons" under Roll Skill).
+        sidebarSubLabel = function (label) {
+            return `<div class="wuxSidebarSubLabel"><span>${label}</span></div>`;
+        },
+
+        // One boon as a row with an on/off switch (drawn by CSS): a label wrapping the boon's
+        // own checkbox, so clicking anywhere on the row toggles it. The checkbox keeps its plain default value ("on"),
+        // which is what the loader and WAPI-Adventure.js already read and write.
+        boonIcons = {
+            Boon_Rest: "&#9790;",
+            Boon_Savor: "&#9832;"
+        },
+        buildBoonChip = function (boonDef) {
+            let icon = boonIcons[boonDef.name] || "&#10022;";
+            let tooltip = (boonDef.descriptions && boonDef.descriptions.length > 0 ? boonDef.descriptions.join(" ") : "")
+                .replace(/"/g, "&quot;");
+            return `<label class="wuxBoonChip" title="${tooltip}">
+                <input type="checkbox" name="${boonDef.getAttribute()}">
+                <span class="wuxBoonChipFace"><span class="wuxBoonChipIcon">${icon}</span>${boonDef.title}</span>
+            </label>`;
+        },
+
+        buildBoonChips = function () {
+            let boonsDefs = WuxDef.Filter([new DatabaseFilterData("group", "Boon")]);
+            return `<div class="wuxBoonChips">${boonsDefs.map(def => buildBoonChip(def)).join("")}</div>`;
+        },
+
+        // One known language as a radio chip. Each chip stays wrapped in its language's own
+        // filter HiddenField, so only languages the character knows ever show.
+        buildLanguageChips = function () {
+            let output = WuxSheetMain.Input("hidden", WuxDef.GetAttribute("Chat_LanguageTag"), "wuxInput");
+            let languageAttr = WuxDef.GetAttribute("Chat_Language");
+            let languageDefs = WuxDef.Filter([new DatabaseFilterData("group", "Language")]);
+            let chips = "";
+            for (let i = 0; i < languageDefs.length; i++) {
+                chips += WuxSheetMain.HiddenField(languageDefs[i].getAttribute(WuxDef._filter),
+                    `<label class="wuxLanguageChip">
+                    <input type="radio" name="${languageAttr}" value="${languageDefs[i].title}">
+                    <span class="wuxLanguageChipFace">${languageDefs[i].title}</span>
+                    </label>`);
+            }
+            return `${output}<div class="wuxLanguageChips">${chips}</div>`;
+        },
+
+        // Chat + Language in one section: post settings first, then the language to speak
+        // in, then the message and its emote buttons.
         buildChatSection = function () {
             let titleDefinition = WuxDef.Get("Title_Chat");
-            return collapsibleHeader(titleDefinition.getTitle(), titleDefinition.getAttribute(),
-                `<div class="wuxSidebarChat">${WuxSheetMain.Chat.Build()}</div>`, true);
+            let contents = `<div class="wuxSidebarChat">
+                ${WuxSheetMain.Chat.Build(buildLanguageSection())}
+            </div>`;
+            return sidebarSection("Chat &amp; Language", titleDefinition.getAttribute(), contents, "wuxSidebarChatSection");
         },
 
         buildLanguageSection = function () {
-            let titleDefinition = WuxDef.Get("Title_LanguageSelect");
-            return collapsibleHeader(titleDefinition.getTitle(), titleDefinition.getAttribute(), WuxSheetMain.Language.Build(), true);
+            return `${sidebarSubLabel("Speaking")}${buildLanguageChips()}`;
         },
 
         // Bare button only, no "Checks" title/collapsible wrapper - reused directly by other
         // pages (Character Core's Resources section, Details page's Skills section) that want
         // just the button without a redundant second "Checks" header of their own.
-        buildRollSkillButtonBare = function () {
+        buildRollSkillButtonBare = function (extraClass) {
             let subGroups = WuxDef.Filter([new DatabaseFilterData("group", "SkillGroup")]);
             let skillGroupText = "";
             for (let i = 0; i < subGroups.length; i++) {
@@ -1226,55 +1300,47 @@ var WuxSheetSidebar = WuxSheetSidebar || (function () {
                 skillGroupText += subGroups[i].getTitle();
             }
             let rollSkillValue = `!cskillgroupcheck @{${WuxDef.GetVariable("SheetName")}}@@@?{Choose a Skill Group to Roll|${skillGroupText}|Lore};?{Advantage|0}`;
-            return `<button class="wuxButton wuxSizePercent" type="roll" value="${rollSkillValue}"><span>Roll Skill</span></button>`;
+            return `<button class="wuxButton wuxSizePercent${extraClass ? ` ${extraClass}` : ""}" type="roll" value="${rollSkillValue}"><span>Roll Skill</span></button>`;
         },
 
+        // Checks + Boons in one section: the Roll Skill button, then the boon toggles.
+        // Keeps the Check definition's attribute for its open/closed state.
         buildRollSkillButton = function () {
             let titleDefinition = WuxDef.Get("Check");
-            return collapsibleHeader(titleDefinition.getTitle(), titleDefinition.getAttribute(), buildRollSkillButtonBare(), true);
+            let contents = `${buildRollSkillButtonBare("wuxSidebarPrimaryButton")}
+                ${sidebarSubLabel(WuxDef.Get("Title_Boon").getTitle())}
+                ${buildBoonChips()}`;
+            return sidebarSection("Checks &amp; Boons", titleDefinition.getAttribute(), contents, "wuxSidebarCheckSection");
         },
 
         buildBoonSection = function () {
-            let boons = [];
-            let boonsDefs = WuxDef.Filter([new DatabaseFilterData("group", "Boon")]);
-            for (let i = 0; i < boonsDefs.length; i++) {
-                boons.push(WuxSheetMain.InteractionElement.CheckboxBlockIcon(boonsDefs[i].getAttribute(), WuxSheetMain.Header2(boonsDefs[i].title)));
-            }
-            let output = WuxSheetMain.MultiRowGroup(boons, WuxSheetMain.Table.FlexTable, 3);
+            return buildBoonChips();
+        },
 
-            let titleDefinition = WuxDef.Get("Title_Boon");
-            return collapsibleHeader(titleDefinition.getTitle(), titleDefinition.getAttribute(), output, true);
+        sidebarButton = function (definition, title) {
+            return WuxSheetMain.Button(definition.getAttribute(), title || definition.getTitle(), "wuxSizePercent wuxSidebarButton");
         },
 
         buildTechDebugSection = function () {
             let contents = "";
-            let deleteAllStylesDef = WuxDef.Get("Forme_DeleteAllStyles");
-            let deleteAllStylesButton = WuxSheetMain.Button(deleteAllStylesDef.getAttribute(), deleteAllStylesDef.getTitle(), "wuxSizePercent");
             contents += `<input type="hidden" class="wuxDebugNotCore-flag" name="${WuxDef.GetAttribute("PageSet")}" value="Core">
-                <div class="wuxDebugNotCoreField">${deleteAllStylesButton}</div>`;
-            let refreshTechDef = WuxDef.Get("RefreshTech");
-            contents += WuxSheetMain.Button(refreshTechDef.getAttribute(), refreshTechDef.getTitle(), "wuxSizePercent");
-            let sectionDefinition = WuxDef.Get("Action_FormeTechniques");
-            let refreshField = sectionDefinition.getAttribute(WuxDef._refresh);
-            contents += WuxSheetMain.Button(refreshField, "Update Techniques", "wuxSizePercent");
+                <div class="wuxDebugNotCoreField">${sidebarButton(WuxDef.Get("Forme_DeleteAllStyles"))}</div>`;
+            contents += sidebarButton(WuxDef.Get("RefreshTech"));
+            let refreshField = WuxDef.Get("Action_FormeTechniques").getAttribute(WuxDef._refresh);
+            contents += WuxSheetMain.Button(refreshField, "Update Techniques", "wuxSizePercent wuxSidebarButton");
 
             let titleDefinition = WuxDef.Get("Title_Debug");
-            return collapsibleHeader(titleDefinition.getTitle(), titleDefinition.getAttribute(), contents, true);
+            return sidebarSection(titleDefinition.getTitle(), titleDefinition.getAttribute(),
+                `<div class="wuxSidebarButtonStack">${contents}</div>`, "wuxSidebarDebugSection");
         },
 
         buildGearDebugSection = function () {
-            let contents = "";
-            let updateDef = WuxDef.Get("Gear_UpdateEquipment");
-            contents += WuxSheetMain.Button(updateDef.getAttribute(), updateDef.getTitle(), "wuxSizePercent");
-            let removeDef = WuxDef.Get("Gear_RemoveEquipment");
-            contents += WuxSheetMain.Button(removeDef.getAttribute(), removeDef.getTitle(), "wuxSizePercent");
-            let updateConsuDef = WuxDef.Get("Gear_UpdateConsumables");
-            contents += WuxSheetMain.Button(updateConsuDef.getAttribute(), updateConsuDef.getTitle(), "wuxSizePercent");
-            let removeConsuDef = WuxDef.Get("Gear_RemoveConsumables");
-            contents += WuxSheetMain.Button(removeConsuDef.getAttribute(), removeConsuDef.getTitle(), "wuxSizePercent");
+            let contents = ["Gear_UpdateEquipment", "Gear_RemoveEquipment", "Gear_UpdateConsumables", "Gear_RemoveConsumables"]
+                .map(name => sidebarButton(WuxDef.Get(name))).join("");
 
             let titleDefinition = WuxDef.Get("Title_Debug");
-            return collapsibleHeader(`${titleDefinition.getTitle()}`, titleDefinition.getAttribute(), contents, true);
+            return sidebarSection(titleDefinition.getTitle(), titleDefinition.getAttribute(),
+                `<div class="wuxSidebarButtonStack">${contents}</div>`, "wuxSidebarDebugSection");
         },
 
         // ONE sidebar shell, built once. Every sub-component below is always present in the
@@ -1285,8 +1351,8 @@ var WuxSheetSidebar = WuxSheetSidebar || (function () {
         buildAll = function () {
             let contents = "";
 
-            // Roll Skill: normal play only (PageSet=="Core"), always the very first thing in
-            // the sidebar, bare (no title/collapsible wrapper).
+            // Checks & Boons: normal play only (PageSet=="Core"), always the very first
+            // thing in the sidebar.
             contents += WuxSheet.PageSetDisplay("Core", buildRollSkillButton());
 
             // Points widgets for the current build page (keyed on Page, not PageSet).
@@ -1307,15 +1373,12 @@ var WuxSheetSidebar = WuxSheetSidebar || (function () {
             contents += WuxSheet.PageDisplay("Styles",
                 `<div class="wuxPointsRow">${buildPointsSection(WuxDef.GetAttribute("Technique"), "Style Pts")}</div>`);
 
-            // Chat + Language Select + Boon: normal play only - shown exclusively
-            // when PageSet=="Core", never while inside any build flow (Builder/Training/
-            // Advancement).
-            contents += WuxSheet.PageSetDisplay("Core", `${buildChatSection()}
-                    ${buildLanguageSection()}
-                    ${buildBoonSection()}`);
+            // Chat & Language: normal play only - shown exclusively when PageSet=="Core",
+            // never while inside any build flow (Builder/Training/Advancement).
+            contents += WuxSheet.PageSetDisplay("Core", buildChatSection());
 
             // Debug sections: always last, regardless of Page/PageSet, so they never crowd
-            // out Chat/Language/Boon above them.
+            // out the play sections above them.
             contents += WuxSheet.PageDisplay("Gear", buildGearDebugSection());
             let techDebugClasses = ["ActionsData", "StylesData"].map(name => `wuxPage-${name}`).join(" ");
             contents += `<div class="${techDebugClasses}">${buildTechDebugSection()}</div>`;
