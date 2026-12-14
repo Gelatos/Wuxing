@@ -161,6 +161,7 @@ var WuxConflictManager = WuxConflictManager || (function () {
 
         startConflict = function () {
             state.WuxConflictManager.round = 0;
+            state.WuxConflictManager.initiativeRolled = false;
             if (!TargetReference.HasActiveTargets()) {
                 Debug.LogError(`[startConflict] No Active Targets for Conflict`);
                 return;
@@ -187,7 +188,15 @@ var WuxConflictManager = WuxConflictManager || (function () {
             TargetReference.IterateOverActiveTargetData(function (tokenTargetData) {
                 tokenTargetDataArray.push(tokenTargetData);
             });
+            if (tokenTargetDataArray.length == 0) {
+                // Nothing to roll for (no tokens added to the conflict yet); results[0] below would throw.
+                let warningMessage = new SystemInfoMessage("No characters are in the conflict. Add tokens before rolling initiative.");
+                warningMessage.setSender("System");
+                WuxMessage.Send(warningMessage, "GM");
+                return;
+            }
             let results = tableData.addTargetModifierTable(tokenTargetDataArray, initDef.getVariable());
+            state.WuxConflictManager.initiativeRolled = true;
             state.WuxConflictManager.startRoundTeamIndex = results[0].tokenTargetData.teamIndex;
 
             let setTeams = [];
@@ -214,6 +223,7 @@ var WuxConflictManager = WuxConflictManager || (function () {
         resetCombatStateVariables = function () {
             TargetReference.ClearActiveTargetData();
             state.WuxConflictManager.round = 0;
+            state.WuxConflictManager.initiativeRolled = false;
             state.WuxConflictManager.conflictType = "";
             setDefaultTeams();
         },

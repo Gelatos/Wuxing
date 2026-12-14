@@ -1347,6 +1347,71 @@
     color: #e60aa0;
 }
 
+/* Token Options / Party Options cards (!tokenoptions, !partyoptions): a header with the
+   conflict phase, then rows of a grey label on the left and wrapping buttons on the right.
+   .sheet-wuxTitle is in each selector so these beat the 5px margin on .sheet-wuxTitle div. */
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxOptHeader
+{
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 2px;
+    padding-bottom: 2px;
+    border-bottom: 1px solid #FFF;
+}
+
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxOptTitle
+{
+    font-weight: bold;
+}
+
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxOptPhase,
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxOptLabel
+{
+    font-size: 11px;
+    color: #b0b0b0;
+}
+
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxOptRow
+{
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 0px;
+    padding: 3px 0px;
+    border-top: 1px solid #4a4b4f;
+}
+
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxOptHeader + .sheet-wuxOptRow
+{
+    border-top: none;
+}
+
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxOptLabel
+{
+    flex: none;
+    width: 62px;
+    padding-top: 3px;
+}
+
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxOptButtons
+{
+    flex: 1 1 auto;
+    min-width: 0px;
+}
+
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxOptButtons .sheet-wuxInlineRow
+{
+    white-space: nowrap;
+}
+
+/* The suggested next conflict step (Roll Init or Next Round). */
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxOptNext a[href^="!"]
+{
+    background-color: #2e7d32 !important;
+    border-color: #2e7d32 !important;
+    color: white !important;
+}
+
 .sheet-rolltemplate-responseBox .sheet-formattedTextbox 
 {
     padding: 4px 6px;

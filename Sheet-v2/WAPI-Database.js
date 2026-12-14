@@ -5673,6 +5673,12 @@ class CombatDetails {
 
     printTooltip() {
         let output = `${this.displayName} [CR${this.cr}] ${this.affinity == 0 ? "" : ` ${this.affinity}`} ${this.job}`;
+        if (this.displayStyle == "Defenses") {
+            // Out of a conflict (!ttooltip on an unprepped token): defenses only, no Qi or resources.
+            output += ` =========================== `;
+            output += this.defenses.printDefenses(this.cr);
+            return output;
+        }
         output += `\nQi:${this.en}`;
         output += ` =========================== `;
         output += `${this.defenses.printDefenses(this.cr)} - `;
