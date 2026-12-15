@@ -506,6 +506,15 @@
                 <label class="wuxSidebarSwitch" title="Emote buttons add a page to the open notebook instead of posting to chat.">
                 <input type="checkbox" name="attr_chat-posttarget" value="1">
                 <span class="wuxSidebarSwitchFace">Post To Notebook</span>
+            </label>
+                <div class="wuxSidebarSubLabel"><span>Gear</span></div>
+                <label class="wuxSidebarSwitch" title="If this is on, when purchasing or adding items in this section, the item will automatically be equipped. If you are out of equipment slots the item will instead be added to storage.">
+                <input type="checkbox" name="attr_gear-autoequipitems">
+                <span class="wuxSidebarSwitchFace">Auto Equip Items</span>
+            </label>
+                <label class="wuxSidebarSwitch" title="When you open a list of items to add or buy, every item's technique is shown right away instead of behind a Show Technique button. Lists open more slowly with this on.">
+                <input type="checkbox" name="attr_gear-alwaysshowtechniques">
+                <span class="wuxSidebarSwitchFace">Always Show Item Techniques</span>
             </label></div>
             </div>
 </div><div class="wuxPage-Gear">
@@ -8686,18 +8695,11 @@ Traits
 <div class="wuxFeatFlavor"><span name="attr_gear-itemdescription"></span></div>
 </div>
 
-            <input type="hidden" class="wuxHiddenField-flag" name="attr_gear-itemcraft" value="0">
-            <div class="wuxHiddenField">
-<div class="wuxFeatTraits"><div class="wuxFeatTag"><div class="wuxButton wuxManualButton">
-            <input type="checkbox" name="attr_gear-itemcraft_moreinfo">
-            <span>Craft</span>
-            </div></div> <span name="attr_gear-itemcraft"></span></div>
-</div>
-
+            
         </div>
                 <input type="hidden" class="wuxHiddenField-flag" name="attr_gear-itemname_max" value="0">
             <div class="wuxHiddenField">
-<div class="wuxFeatInner">
+<input type="hidden" class="wuxItemTechPassive-flag" name="attr_act-techdisplaytype" value="0"><div class="wuxFeatInner">
                         <div class="wuxItemTechniqueDivider">Technique</div>
                         <div class="wuxFeatHead">
             <div class="wuxFeatTitleRow">
@@ -8969,16 +8971,6 @@ Equipped Item Traits
 <span class="wuxDescription"><span name="attr_gear-equippeditemtraits"></span></span>
                         <div class="wuxGearLegacyList"><fieldset class="repeating_syncequipment"><input type="hidden" name="attr_gear-itemname"></fieldset></div></div>
                         <div class="wuxGearCardAdd"><div class="wuxHeader2">Add Equipment</div>
-                        <div class="wuxCharacterToggleRow">
-                        <label class="wuxSidebarSwitch" title="">
-                <input type="checkbox" name="attr_gear-autoequipitems">
-                <span class="wuxSidebarSwitchFace">Auto Equip Items</span>
-            </label>
-                        <div class="wuxButton wuxRepeatingTechActionButton wuxMoreInfoButton">
-                        <input type="checkbox" name="attr_gear-autoequipitems_moreinfo">
-                        <span>More Info...</span>
-                        </div>
-                    </div>
                         <div class="wuxGearSearchGrid"><div class="wuxButton wuxPageButton wuxGearSearchButton">
             <input type="checkbox" name="attr_equiptype-weapon">
             <span>Search Weapon</span>
@@ -9211,18 +9203,11 @@ Traits
 <div class="wuxFeatFlavor"><span name="attr_gear-itemdescription"></span></div>
 </div>
 
-            <input type="hidden" class="wuxHiddenField-flag" name="attr_gear-itemcraft" value="0">
-            <div class="wuxHiddenField">
-<div class="wuxFeatTraits"><div class="wuxFeatTag"><div class="wuxButton wuxManualButton">
-            <input type="checkbox" name="attr_gear-itemcraft_moreinfo">
-            <span>Craft</span>
-            </div></div> <span name="attr_gear-itemcraft"></span></div>
-</div>
-
+            
         </div>
                 <input type="hidden" class="wuxHiddenField-flag" name="attr_gear-itemname_max" value="0">
             <div class="wuxHiddenField">
-<div class="wuxFeatInner">
+<input type="hidden" class="wuxItemTechPassive-flag" name="attr_act-techdisplaytype" value="0"><div class="wuxFeatInner">
                         <div class="wuxItemTechniqueDivider">Technique</div>
                         <div class="wuxFeatHead">
             <div class="wuxFeatTitleRow">
@@ -9479,16 +9464,6 @@ Will Break Effects
 </div>
 </div></div></div>
                         <div class="wuxGearCardAdd"><div class="wuxHeader2">Add Consumable</div>
-                        <div class="wuxCharacterToggleRow">
-                        <label class="wuxSidebarSwitch" title="">
-                <input type="checkbox" name="attr_gear-autoequipitems">
-                <span class="wuxSidebarSwitchFace">Auto Equip Items</span>
-            </label>
-                        <div class="wuxButton wuxRepeatingTechActionButton wuxMoreInfoButton">
-                        <input type="checkbox" name="attr_gear-autoequipitems_moreinfo">
-                        <span>More Info...</span>
-                        </div>
-                    </div>
                         <div class="wuxGearSearchGrid"><div class="wuxButton wuxPageButton wuxGearSearchButton">
             <input type="checkbox" name="attr_consutype-recovery">
             <span>Search Recovery</span>
@@ -9610,18 +9585,11 @@ Traits
 <div class="wuxFeatFlavor"><span name="attr_gear-itemdescription"></span></div>
 </div>
 
-            <input type="hidden" class="wuxHiddenField-flag" name="attr_gear-itemcraft" value="0">
-            <div class="wuxHiddenField">
-<div class="wuxFeatTraits"><div class="wuxFeatTag"><div class="wuxButton wuxManualButton">
-            <input type="checkbox" name="attr_gear-itemcraft_moreinfo">
-            <span>Craft</span>
-            </div></div> <span name="attr_gear-itemcraft"></span></div>
-</div>
-
+            
         </div>
                 <input type="hidden" class="wuxHiddenField-flag" name="attr_gear-itemname_max" value="0">
             <div class="wuxHiddenField">
-<div class="wuxFeatInner">
+<input type="hidden" class="wuxItemTechPassive-flag" name="attr_act-techdisplaytype" value="0"><div class="wuxFeatInner">
                         <div class="wuxItemTechniqueDivider">Technique</div>
                         <div class="wuxFeatHead">
             <div class="wuxFeatTitleRow">
@@ -10011,18 +9979,11 @@ Traits
 <div class="wuxFeatFlavor"><span name="attr_gear-itemdescription"></span></div>
 </div>
 
-            <input type="hidden" class="wuxHiddenField-flag" name="attr_gear-itemcraft" value="0">
-            <div class="wuxHiddenField">
-<div class="wuxFeatTraits"><div class="wuxFeatTag"><div class="wuxButton wuxManualButton">
-            <input type="checkbox" name="attr_gear-itemcraft_moreinfo">
-            <span>Craft</span>
-            </div></div> <span name="attr_gear-itemcraft"></span></div>
-</div>
-
+            
         </div>
                 <input type="hidden" class="wuxHiddenField-flag" name="attr_gear-itemname_max" value="0">
             <div class="wuxHiddenField">
-<div class="wuxFeatInner">
+<input type="hidden" class="wuxItemTechPassive-flag" name="attr_act-techdisplaytype" value="0"><div class="wuxFeatInner">
                         <div class="wuxItemTechniqueDivider">Technique</div>
                         <div class="wuxFeatHead">
             <div class="wuxFeatTitleRow">
@@ -13993,7 +13954,15 @@ Will Break Effects
 
                         <input type="hidden" class="wuxHiddenField-flag" name="attr_popup-inspectselecttype2" value="0">
             <div class="wuxHiddenField">
-<div class="wuxNoRepControl wuxRepeatingFlexSection wuxItemPopupRepeater wuxCatalogRepeater">
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-showalltechniques_max" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxRow"><div class="wuxButton wuxCatalogLoadMoreButton">
+            <input type="checkbox" name="attr_popup-showalltechniques">
+            <span>Show All Techniques</span>
+            </div></div>
+</div>
+
+                    <div class="wuxNoRepControl wuxRepeatingFlexSection wuxItemPopupRepeater wuxCatalogRepeater">
                         <fieldset class="repeating_itempopupvalues">
                             <input type="hidden" class="wuxHiddenField-flag" name="attr_act-itemisvisible" value="0">
             <div class="wuxHiddenField">
@@ -14073,18 +14042,29 @@ Traits
 <div class="wuxFeatFlavor"><span name="attr_act-itemdescription"></span></div>
 </div>
 
-            <input type="hidden" class="wuxHiddenField-flag" name="attr_act-itemcraft" value="0">
-            <div class="wuxHiddenField">
-<div class="wuxFeatTraits"><div class="wuxFeatTag"><div class="wuxButton wuxManualButton">
-            <input type="checkbox" name="attr_act-itemcraft_moreinfo">
-            <span>Craft</span>
-            </div></div> <span name="attr_act-itemcraft"></span></div>
-</div>
-
+            
         </div>
                 <input type="hidden" class="wuxHiddenField-flag" name="attr_act-itemname_max" value="0">
             <div class="wuxHiddenField">
-<div class="wuxFeatInner">
+<div class="wuxCatalogSelectSection"><input type="hidden" class="wuxHiddenField-flag" name="attr_act-techshoweffects" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxButton wuxShowEffectsButton">
+            <input type="checkbox" name="attr_act-techshoweffects">
+            <span>&#9656; Hide Technique</span>
+            </div>
+</div>
+
+                <input type="hidden" class="wuxHiddenField-flag" name="attr_act-techshoweffects" value="0">
+            <div class="wuxHiddenAuxField">
+<div class="wuxButton wuxShowEffectsButton">
+            <input type="checkbox" name="attr_act-techshoweffects">
+            <span>&#9662; Show Technique</span>
+            </div>
+</div>
+</div>
+                        <input type="hidden" class="wuxHiddenField-flag" name="attr_act-techshoweffects" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxItemTechPassive-flag" name="attr_act-techdisplaytype" value="0"><div class="wuxFeatInner">
                         <div class="wuxItemTechniqueDivider">Technique</div>
                         <div class="wuxFeatHead">
             <div class="wuxFeatTitleRow">
@@ -14314,6 +14294,8 @@ Will Break Effects
             
         </div>
                     </div>
+</div>
+
 </div>
 
                         <div class="wuxCatalogSelectSection wuxQuantityRow">
@@ -18451,7 +18433,7 @@ All of the character's defenses and senses are considered to be 0.</div><div cla
 </div>
 <input type="hidden" class="wuxHiddenField-flag" name="attr_loading" value="0">
             <div class="wuxHiddenField">
-<div class="wuxPopupOverlay">
+<div class="wuxPopupOverlay wuxLoadingScreen">
                 <div class="wuxLoading">
                     Loading&nbsp;<img src="https://upload.wikimedia.org/wikipedia/commons/a/ad/YouTube_loading_symbol_3_%28transparent%29.gif" height="100px" width="100px">
                 </div>
@@ -19138,6 +19120,9 @@ WuxWorkerInspectPopup.SwapCatalogTechniqueVariant(eventinfo, "RepeatingConsumabl
 on("change:repeating_foods:act-techvariant3", function (eventinfo) {
 WuxWorkerInspectPopup.SwapCatalogTechniqueVariant(eventinfo, "RepeatingFoods")
 });
+on("change:repeating_itempopupvalues:act-techshoweffects", function (eventinfo) {
+WuxWorkerInspectPopup.PopulateItemAssociatedTechnique(eventinfo, "ItemPopupValues")
+});
 on("change:repeating_equipment:act-techshoweffects", function (eventinfo) {
 WuxWorkerInspectPopup.PopulateItemAssociatedTechnique(eventinfo, "RepeatingEquipment")
 });
@@ -19180,6 +19165,9 @@ WuxWorkerInspectPopup.LoadMoreCatalogTechniques()
 });
 on("change:popup-loadmore1", function (eventinfo) {
 WuxWorkerInspectPopup.LoadMoreCatalogItems()
+});
+on("change:popup-showalltechniques", function (eventinfo) {
+WuxWorkerInspectPopup.ShowAllCatalogTechniques()
 });
 on("change:popup-inspectaddclick", function (eventinfo) {
 WuxWorkerInspectPopup.AddSelectedInspectElement()
@@ -19285,9 +19273,6 @@ switch (eventinfo.sourceAttribute) { case "jobgroup-vanguard_moreinfo": WuxWorke
 on("change:lng-minere_moreinfo change:lng-junal_moreinfo change:lng-apollen_moreinfo change:lng-emotion_moreinfo change:lng-dustell_moreinfo change:lng-muralic_moreinfo change:lng-shira_moreinfo change:lng-cert_moreinfo change:lng-ciel_moreinfo change:lng-citeq_moreinfo change:lng-manstan_moreinfo change:lng-salkan_moreinfo change:lng-sansic_moreinfo change:lng-silq_moreinfo change:lng-lib_moreinfo change:lng-kleikan_moreinfo change:lng-shorespeak_moreinfo change:lng-verdeni_moreinfo change:lng-empathy_moreinfo change:lng-jovean_moreinfo change:lng-mytikan_moreinfo", function (eventinfo) {
 switch (eventinfo.sourceAttribute) { case "lng-minere_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Lang_Minere"]); break; case "lng-junal_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Lang_Junal"]); break; case "lng-apollen_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Lang_Apollen"]); break; case "lng-emotion_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Lang_Emotion"]); break; case "lng-dustell_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Lang_Dustell"]); break; case "lng-muralic_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Lang_Muralic"]); break; case "lng-shira_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Lang_Shira"]); break; case "lng-cert_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Lang_Cert"]); break; case "lng-ciel_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Lang_Ciel"]); break; case "lng-citeq_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Lang_Citeq"]); break; case "lng-manstan_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Lang_Manstan"]); break; case "lng-salkan_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Lang_Salkan"]); break; case "lng-sansic_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Lang_Sansic"]); break; case "lng-silq_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Lang_Silq"]); break; case "lng-lib_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Lang_Lib"]); break; case "lng-kleikan_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Lang_Kleikan"]); break; case "lng-shorespeak_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Lang_Shorespeak"]); break; case "lng-verdeni_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Lang_Verdeni"]); break; case "lng-empathy_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Lang_Empathy"]); break; case "lng-jovean_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Lang_Jovean"]); break; case "lng-mytikan_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Lang_Mytikan"]); break; }
 });
-on("change:gear-autoequipitems_moreinfo", function (eventinfo) {
-switch (eventinfo.sourceAttribute) { case "gear-autoequipitems_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Gear_AutoEquipItems"]); break; }
-});
 on("change:forme-showfromnonelement_moreinfo change:forme-showlevelrestricted_moreinfo", function (eventinfo) {
 switch (eventinfo.sourceAttribute) { case "forme-showfromnonelement_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Forme_ShowFromNonElement"]); break; case "forme-showlevelrestricted_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Forme_ShowLevelRestricted"]); break; }
 });
@@ -19381,22 +19366,22 @@ WuxWorkerActions.OpenTechniqueFixedMoreInfo(eventinfo)
 on("change:repeating_itempopupvalues:trt-onenter_moreinfo change:repeating_itempopupvalues:ttl-techenhancement_moreinfo", function (eventinfo) {
 WuxWorkerActions.OpenTechniqueFixedMoreInfo(eventinfo)
 });
-on("change:repeating_consumables:gear-itemtrait_moreinfo change:repeating_consumables:gear-itemcraft_moreinfo", function (eventinfo) {
+on("change:repeating_consumables:gear-itemtrait_moreinfo", function (eventinfo) {
 WuxWorkerGear.OpenItemMoreInfo(eventinfo, "RepeatingConsumables", "Gear")
 });
-on("change:repeating_gear:gear-itemtrait_moreinfo change:repeating_gear:gear-itemcraft_moreinfo", function (eventinfo) {
+on("change:repeating_gear:gear-itemtrait_moreinfo", function (eventinfo) {
 WuxWorkerGear.OpenItemMoreInfo(eventinfo, "RepeatingGear", "Gear")
 });
-on("change:repeating_foods:gear-itemtrait_moreinfo change:repeating_foods:gear-itemcraft_moreinfo", function (eventinfo) {
+on("change:repeating_foods:gear-itemtrait_moreinfo", function (eventinfo) {
 WuxWorkerGear.OpenItemMoreInfo(eventinfo, "RepeatingFoods", "Gear")
 });
-on("change:repeating_equipment:gear-itemtrait_moreinfo change:repeating_equipment:gear-itemcraft_moreinfo", function (eventinfo) {
+on("change:repeating_equipment:gear-itemtrait_moreinfo", function (eventinfo) {
 WuxWorkerGear.OpenItemMoreInfo(eventinfo, "RepeatingEquipment", "Gear")
 });
-on("change:repeating_syncequipment:gear-itemtrait_moreinfo change:repeating_syncequipment:gear-itemcraft_moreinfo", function (eventinfo) {
+on("change:repeating_syncequipment:gear-itemtrait_moreinfo", function (eventinfo) {
 WuxWorkerGear.OpenItemMoreInfo(eventinfo, "RepeatingSyncedEquipment", "Gear")
 });
-on("change:repeating_itempopupvalues:act-itemtrait_moreinfo change:repeating_itempopupvalues:act-itemcraft_moreinfo", function (eventinfo) {
+on("change:repeating_itempopupvalues:act-itemtrait_moreinfo", function (eventinfo) {
 WuxWorkerGear.OpenItemMoreInfo(eventinfo, "ItemPopupValues", "Action")
 });
 on("change:chat-message", function (eventinfo) {

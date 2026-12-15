@@ -192,10 +192,8 @@ class InspectPopupAttributeHandler extends BasePopupAttributeHandler {
         this.techniqueAttributeHandler = new TechniqueDataAttributeHandler(this.attrHandler, "Popup");
     }
 
-    // Split out of show() so TechniqueInspectionPopup can populate everything
-    // (including the potentially-slow catalog rows) WITHOUT yet flipping
-    // Popup_InspectPopupActive - see show() below and
-    // openTechniqueInspectionWithLoadingScreen for why.
+    // Everything show() writes except the reveal (Popup_InspectPopupActive). Every
+    // catalog now reveals in the same write as its rows, so only show() calls it.
     showWithoutReveal(inventoryTitle, inventoryItems, addType) {
         super.show(this.titleDefinitionName);
         this.resetInspectionVariables();
@@ -491,6 +489,25 @@ class TechniqueInspectPopupAttributeHandler extends InspectPopupAttributeHandler
         super.iterateAndSetItems(visibleItems);
     }
 
+    // Every field a technique or perk catalog row (TechPopupValues) can be written
+    // (setInventoryItemData/setInventoryItemVisibility here and in
+    // PerkTechniqueInspectPopupAttributeHandler), so InspectionPopup.openTechniqueCatalog
+    // can read their current values and write only what changed. A field missing
+    // here is still written, just never skipped.
+    static getCatalogRowFieldNames() {
+        let names = new Set(["Popup_ItemSelectVisible", "Popup_ItemSelectName", "Popup_ItemSelectIsOn"]
+            .map(name => WuxDef.GetVariable(name)));
+        let capture = {
+            addUpdate(attribute) { names.add(attribute); },
+            addRepeatingSectionRowUpdate(definitionId, attribute) { names.add(attribute); }
+        };
+        let techniqueFields = new TechniqueDataAttributeHandler(capture, "Action");
+        techniqueFields.setHeaderInfo("", "");
+        techniqueFields.setTechniqueRequirement(false);
+        techniqueFields.setVisibilityAttribute(false);
+        return [...names];
+    }
+
     initializePopup() {
         super.initializePopup();
         this.itemDataAttributeHandler.clearItemInfo();
@@ -668,8 +685,8 @@ class ItemInspectPopupAttributeHandler extends InspectPopupAttributeHandler {
         this.catalogItemAttributeHandler = new ItemDataAttributeHandler(this.attrHandler, "Action");
         this.catalogItemAttributeHandler.setRepeaterData(this.repeater);
 
-        // Backs the item's associated technique, shown eagerly (no Show/Hide
-        // Effects button, unlike the Gear tab's owned-item repeaters) - see
+        // Backs the item's associated technique, behind each card's Show Technique
+        // button unless "Always Show Item Techniques" is on - see
         // setInventoryItemData below.
         this.catalogTechniqueAttributeHandler = new TechniqueDataAttributeHandler(this.attrHandler, "Action");
         this.catalogTechniqueAttributeHandler.setRepeaterData(this.repeater);
@@ -699,6 +716,7 @@ class ItemInspectPopupAttributeHandler extends InspectPopupAttributeHandler {
         let { visibleItems, remainingItems } = this.splitAtTechniqueCap(itemData, 16);
         this.writeRemainingQueue(remainingItems);
         super.iterateAndSetItems(visibleItems);
+        this.writeShowAllTechniquesButton(false);
     }
 
     // Full item card per row, mirroring TechniqueInspectPopupAttributeHandler's
@@ -753,7 +771,9 @@ class ItemInspectPopupAttributeHandler extends InspectPopupAttributeHandler {
         itemFields.clearItemInfo();
         names.add(itemFields.getVariable("ItemIsVisible"));
         names.add(itemFields.getVariable("ItemName", WuxDef._max));
-        new TechniqueDataAttributeHandler(capture, "Action").clearTechniqueInfo();
+        let techniqueFields = new TechniqueDataAttributeHandler(capture, "Action");
+        techniqueFields.clearTechniqueInfo();
+        names.add(techniqueFields.getVariable("TechShowEffects"));
         return [...names];
     }
 
@@ -797,9 +817,9 @@ class ItemInspectPopupAttributeHandler extends InspectPopupAttributeHandler {
         let itemSelectDisplayField = this.repeater.getFieldName(id, WuxDef.GetVariable("Popup_ItemSelectDisplay"));
         let selectNameField = this.repeater.getFieldName(id, WuxDef.GetVariable("Popup_ItemSelectName"));
         // Section visibility only (does this item have a technique at all) -
-        // piggybacked onto ItemName's (otherwise-unused) max slot. Unlike the
-        // Gear tab's owned-item repeaters, the technique itself is populated
-        // right here, eagerly, for every row - no Show/Hide Effects button.
+        // piggybacked onto ItemName's (otherwise-unused) max slot. Shows the
+        // card's Show Technique button (the technique itself is written below
+        // only with "Always Show Item Techniques" on).
         let hasTechniqueField = this.catalogItemAttributeHandler.getVariable("ItemName", WuxDef._max);
         if (itemData.isTitle) {
             this.attrHandler.addUpdate(itemSelectTypeField, "0");
@@ -844,16 +864,60 @@ class ItemInspectPopupAttributeHandler extends InspectPopupAttributeHandler {
         this.attrHandler.addUpdate(itemSelectDisplayField, "0");
         this.attrHandler.addUpdate(selectNameField, itemData.name);
 
-        let technique = (item.itemType == "UsableItem" && item.hasTechnique) ? item.technique
-            : (item.getCommonTechniques ? item.getCommonTechniques()[0] : undefined);
+        let technique = this.getCatalogTechnique(item);
         if (technique == undefined) {
             this.attrHandler.addUpdate(hasTechniqueField, "0");
             return;
         }
+        this.attrHandler.addUpdate(hasTechniqueField, "on");
+        // The technique is written now only with "Always Show Item Techniques" on.
+        // Otherwise it stays behind the card's Show Technique button, which fills it
+        // in when clicked (populateItemAssociatedTechnique), as does Show All
+        // Techniques (showAllCatalogTechniques) - about 40 fewer writes per row.
+        if (this.showTechniquesOnOpen) {
+            this.writeCatalogTechnique(id, technique);
+        } else {
+            this.attrHandler.addUpdate(this.catalogTechniqueAttributeHandler.getVariable("TechShowEffects"), "0");
+            this.hasHiddenTechnique = true;
+        }
+    }
+
+    // The technique a catalog item card shows: the item's own, else its first
+    // common technique. undefined for goods and items without one.
+    getCatalogTechnique(item) {
+        if (item == undefined) {
+            return undefined;
+        }
+        return (item.itemType == "UsableItem" && item.hasTechnique) ? item.technique
+            : (item.getCommonTechniques ? item.getCommonTechniques()[0] : undefined);
+    }
+
+    // Fills in a row's technique and opens its technique section.
+    writeCatalogTechnique(id, technique) {
+        this.catalogTechniqueAttributeHandler.setId(id);
         this.catalogTechniqueAttributeHandler.setTechniqueInfo(technique, false,
             {excludeCurrent: true, userAffinities: this.catalogUserAffinities,
                 precomputedCandidates: this.getVariantCandidates(technique)});
-        this.attrHandler.addUpdate(hasTechniqueField, "on");
+        this.attrHandler.addUpdate(this.catalogTechniqueAttributeHandler.getVariable("TechShowEffects"), "on");
+    }
+
+    // Reads "Always Show Item Techniques" (Gear_AlwaysShowTechniques, the sidebar's
+    // Settings) - the caller must have fetched it.
+    readTechniqueDisplaySetting() {
+        this.showTechniquesOnOpen = this.attrHandler.parseString(WuxDef.GetVariable("Gear_AlwaysShowTechniques")) == "on";
+    }
+
+    // Shows the popup's Show All Techniques button while any listed item's
+    // technique is still hidden (printCatalogShowAllTechniquesButton, WuxGS-Base.js).
+    // onlyShow: just turn it on when new rows need it (Load More), never off, since
+    // rows already listed may still have hidden techniques.
+    writeShowAllTechniquesButton(onlyShow) {
+        let buttonField = WuxDef.GetVariable("Popup_ShowAllTechniques", WuxDef._max);
+        if (this.hasHiddenTechnique) {
+            this.attrHandler.addUpdate(buttonField, "on");
+        } else if (!onlyShow) {
+            this.attrHandler.addUpdate(buttonField, "0");
+        }
     }
 
     // The old single-select mechanism (Popup_ItemSelectIsOn as an exclusive
@@ -911,6 +975,7 @@ class ItemInspectPopupAttributeHandler extends InspectPopupAttributeHandler {
         // technique catalog's own variant filtering.
         let showElementRestricted = this.attrHandler.parseString(WuxDef.GetVariable("Forme_ShowFromNonElement")) != "0";
         this.catalogUserAffinities = showElementRestricted ? undefined : getUserAffinities(this.attrHandler);
+        this.readTechniqueDisplaySetting();
     }
 
     setSelectedItemData(selectedItemName) {
@@ -1009,6 +1074,7 @@ class InspectionPopup {
             WuxDef.GetVariable("Jin"),
             WuxDef.GetVariable("Affinity"), WuxDef.GetVariable("AdvancedAffinity"), WuxDef.GetVariable("Ancestry"),
             WuxDef.GetVariable("Forme_ShowFromNonElement"),
+            WuxDef.GetVariable("Gear_AlwaysShowTechniques"),
             WuxDef.GetVariable("Popup_InspectSelectId")
         ]);
         this.attributeHandler.addRepeatingSection(this.inspectPopupInventoryId);
@@ -1018,6 +1084,32 @@ class InspectionPopup {
         this.attributeHandler.addGetAttrCallback(function (attrHandler) {
             inspectPopup.setup(attrHandler);
             inspectPopup.inspectPopupAttrHandler.itemCache = itemCache;
+            inspectPopup.inspectPopupAttrHandler.show(inventoryTitle, inventoryItems, addType);
+        });
+    }
+    // The one open for the technique (style) and perk catalogs (TechPopupValues),
+    // matching openItemCatalog: reads the affinity fields for variant filtering and
+    // the build draft for the points snapshot, reads the rows' current values with
+    // diffMainUpdate on so only what changed is written, and reveals the popup
+    // (show) in the same setAttrs as the rows. buildDraftAttribute: the style or
+    // perk worker's attrBuildDraft. variantsByName (optional): Map<techniqueName,
+    // TechniqueData[]> the caller already built, so rows skip re-fetching variants.
+    openTechniqueCatalog(inventoryTitle, inventoryItems, addType, buildDraftAttribute, variantsByName) {
+        let inspectPopup = this;
+        this.attributeHandler.diffMainUpdate = true;
+        this.attributeHandler.addMod([
+            WuxDef.GetVariable("Affinity"), WuxDef.GetVariable("AdvancedAffinity"), WuxDef.GetVariable("Ancestry"),
+            WuxDef.GetVariable("Forme_ShowFromNonElement"),
+            buildDraftAttribute,
+            WuxDef.GetVariable("Popup_InspectSelectId")
+        ]);
+        this.attributeHandler.addRepeatingSection(this.inspectPopupInventoryId);
+        this.attributeHandler.getRepeatingSection(this.inspectPopupInventoryId)
+            .addFieldNames(TechniqueInspectPopupAttributeHandler.getCatalogRowFieldNames());
+
+        this.attributeHandler.addGetAttrCallback(function (attrHandler) {
+            inspectPopup.setup(attrHandler);
+            inspectPopup.inspectPopupAttrHandler.variantsByName = variantsByName;
             inspectPopup.inspectPopupAttrHandler.show(inventoryTitle, inventoryItems, addType);
         });
     }
@@ -1346,22 +1438,10 @@ class PerkTechniqueInspectionPopup extends InspectionPopup {
         this.inspectPopupAttrHandler = new PerkTechniqueInspectPopupAttributeHandler(attrHandler);
     }
 
-    // Affinity/AdvancedAffinity/Ancestry/Forme_ShowFromNonElement are needed by
-    // PerkTechniqueInspectPopupAttributeHandler.initializePopup for variant
-    // filtering, and worker.attrBuildDraft for its points-draft snapshot -
-    // fetched here since this popup's own attributeHandler/callback cycle is a
-    // separate round-trip from performAllPerkTechniqueInspection's own (mirrors
-    // TechniqueInspectionPopup.open exactly).
+    // See InspectionPopup.openTechniqueCatalog (shared with the technique catalog);
+    // the perk worker's draft backs this popup's Perk Points snapshot.
     open(inventoryTitle, inventoryItems, addType) {
-        let worker = new WuxPerkWorkerBuild();
-        this.attributeHandler.addMod([
-            WuxDef.GetVariable("Affinity"),
-            WuxDef.GetVariable("AdvancedAffinity"),
-            WuxDef.GetVariable("Ancestry"),
-            WuxDef.GetVariable("Forme_ShowFromNonElement"),
-            worker.attrBuildDraft
-        ]);
-        super.open(inventoryTitle, inventoryItems, addType);
+        this.openTechniqueCatalog(inventoryTitle, inventoryItems, addType, new WuxPerkWorkerBuild().attrBuildDraft);
     }
 
     // Overrides the base class's single-select selectItem - this popup supports
@@ -1483,40 +1563,13 @@ class TechniqueInspectionPopup extends InspectionPopup {
         this.inspectPopupAttrHandler = new TechniqueInspectPopupAttributeHandler(attrHandler);
     }
 
-    // Variant filtering (TechniqueInspectPopupAttributeHandler.initializePopup)
-    // needs the same affinity/toggle fields performStyleFilterInspection already
-    // gathers for the top-level style list - fetched again here since this
-    // popup's own attributeHandler/callback cycle is a separate round-trip from
-    // that one's. worker.attrBuildDraft is fetched so initializePopup can
-    // snapshot the current draft (Popup_InspectDraftSnapshot) - see
-    // toggleSelectedItem, TechniqueInspectPopupAttributeHandler, for why this
-    // needs to be the actual current draft rather than attrBuildFinal.
-    // Doesn't call super.open() - that registers a callback calling .show(), which
-    // flips Popup_InspectPopupActive on immediately alongside the (potentially
-    // slow, up-to-16-card) catalog population. Calling .showWithoutReveal()
-    // instead defers that flag to openTechniqueInspectionWithLoadingScreen's own
-    // later, separate cycle, so the popup can't ever appear before its rows do.
-    // variantsByName (optional): Map<techniqueName, TechniqueData[]> the caller
-    // already fetched while building inventoryItems - stashed onto the attribute
-    // handler so setInventoryItemData (below) can pass it through to
-    // setTechniqueVariants and skip an otherwise-identical re-fetch.
+    // See InspectionPopup.openTechniqueCatalog (shared with the perk catalog); the
+    // style worker's draft backs this popup's Style Points snapshot. variantsByName
+    // (optional): Map<techniqueName, TechniqueData[]> performStyleFilterInspection/
+    // openRecommendedStylesInspection already built, so rows skip re-fetching them.
     open(inventoryTitle, inventoryItems, addType, variantsByName) {
-        let inspectPopup = this;
-        let worker = new WuxStyleWorkerBuild();
-        this.attributeHandler.addMod([
-            WuxDef.GetVariable("Affinity"),
-            WuxDef.GetVariable("AdvancedAffinity"),
-            WuxDef.GetVariable("Ancestry"),
-            WuxDef.GetVariable("Forme_ShowFromNonElement"),
-            worker.attrBuildDraft
-        ]);
-        this.attributeHandler.addRepeatingSection(this.inspectPopupInventoryId);
-        this.attributeHandler.addMod([WuxDef.GetVariable("Popup_InspectSelectId")]);
-        this.attributeHandler.addGetAttrCallback(function (attrHandler) {
-            inspectPopup.setup(attrHandler);
-            inspectPopup.inspectPopupAttrHandler.variantsByName = variantsByName;
-            inspectPopup.inspectPopupAttrHandler.showWithoutReveal(inventoryTitle, inventoryItems, addType);
-        });
+        this.openTechniqueCatalog(inventoryTitle, inventoryItems, addType,
+            new WuxStyleWorkerBuild().attrBuildDraft, variantsByName);
     }
 
     // Overrides the base class's single-select selectItem - this popup supports
@@ -2923,27 +2976,17 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
 
         // Every technique-catalog entry point (performStyleFilterInspection,
         // openRecommendedStylesInspection below, plus Worker-Jobs.js's seeTechniques)
-        // needs the same "populate through a loading screen, then reveal" choreography - centralized
-        // here instead of duplicated at each call site. TechniqueInspectionPopup.open
-        // uses showWithoutReveal (not show), so Popup_InspectPopupActive isn't written
-        // as part of THIS cycle - loader.run() resolves only once its own
-        // attributeHandler.run() (both the regular-attr AND repeating-section-row
-        // flushes) and hideLoadingScreen() have completed, so the reveal cycle below
-        // is guaranteed to run strictly after the catalog rows are already there.
-        // variantsByName (optional): Map<techniqueName, TechniqueData[]> the caller
-        // already built while computing the tier-grouped list (performStyleFilterInspection/
-        // openRecommendedStylesInspection) - passed through so catalog population can
-        // skip re-fetching the same variants (see TechniqueInspectionPopup.open below).
+        // opens through here, in 4 round trips like the item catalogs: Loading=1 ->
+        // getSectionIDs -> getAttrs -> one setAttrs carrying the rows, the reveal and
+        // Loading=0 together (InspectionPopup.openTechniqueCatalog), when it finishes
+        // before the overlay can show (see LoadingScreenHandler). variantsByName (optional): Map<techniqueName,
+        // TechniqueData[]> the caller already built while computing the tier-grouped list.
         openTechniqueInspectionWithLoadingScreen = function (inventoryTitle, inventoryItems, addType, variantsByName) {
             let attributeHandler = new WorkerAttributeHandler();
             let inspectPopup = new TechniqueInspectionPopup(attributeHandler);
             inspectPopup.open(inventoryTitle, inventoryItems, addType, variantsByName);
-            let loader = new LoadingScreenHandler(attributeHandler);
-            loader.run().then(function () {
-                let revealAttributeHandler = new WorkerAttributeHandler();
-                revealAttributeHandler.addUpdate(WuxDef.GetVariable("Popup_InspectPopupActive"), "on");
-                revealAttributeHandler.run();
-            });
+            let loader = new LoadingScreenHandler(attributeHandler, {hideWithLastWrite: true});
+            loader.run();
         },
 
         // The Equipment catalog (kind "Item") through the shared item catalog open
@@ -2956,14 +2999,14 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
 
         // Opens any of the 7 item catalogs (kind: a key of getItemCatalogs) in 4 round
         // trips: Loading=1 -> getSectionIDs -> getAttrs -> one setAttrs carrying the rows,
-        // the reveal and Loading=0 together (InspectionPopup.openItemCatalog). No delay
-        // after showing the overlay: the two reads give it time to paint.
+        // the reveal and Loading=0 together (InspectionPopup.openItemCatalog), when it
+        // finishes before the overlay can show (see LoadingScreenHandler).
         openItemCatalogWithLoadingScreen = function (kind, inventoryTitle, inventoryItems, addType, itemCache) {
             let catalog = getItemCatalogs()[kind];
             let attributeHandler = new WorkerAttributeHandler();
             let inspectPopup = new catalog.popupClass(attributeHandler);
             inspectPopup.open(inventoryTitle, inventoryItems, addType, itemCache);
-            let loader = new LoadingScreenHandler(attributeHandler, {delay: 0, hideWithLastWrite: true});
+            let loader = new LoadingScreenHandler(attributeHandler, {hideWithLastWrite: true});
             loader.run();
         },
 
@@ -3212,8 +3255,13 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
             let itemNameField = repeater.getFieldName(selectedId, isCatalog
                 ? WuxDef.GetVariable("Popup_ItemSelectName")
                 : WuxDef.Get("Gear").getVariable(`-${WuxDef.GetVariable("ItemName")}`));
+            // A catalog card whose technique is already filled in (it was opened before,
+            // or Show All Techniques / "Always Show Item Techniques" filled it) isn't
+            // rewritten - also covers Roll20 re-reporting this field when a row is rewritten.
+            let techTrueNameField = repeater.getFieldName(selectedId,
+                WuxDef.Get("Action").getVariable(`-${WuxDef.GetVariable("TechTrueName")}`));
             attributeHandler.addMod([
-                itemNameField,
+                itemNameField, techTrueNameField,
                 WuxDef.GetVariable("Affinity"), WuxDef.GetVariable("AdvancedAffinity"), WuxDef.GetVariable("Ancestry"),
                 WuxDef.GetVariable("Forme_ShowFromNonElement")
             ]);
@@ -3226,6 +3274,9 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
                 let technique = (item.itemType == "UsableItem" && item.hasTechnique) ? item.technique
                     : (item.getCommonTechniques ? item.getCommonTechniques()[0] : undefined);
                 if (technique == undefined) {
+                    return;
+                }
+                if (isCatalog && attrHandler.parseString(techTrueNameField) == technique.name) {
                     return;
                 }
 
@@ -3404,7 +3455,7 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
                 });
                 inspectPopupAttrHandler.writeRemainingQueue(remainingItems);
             });
-            let loader = new LoadingScreenHandler(attributeHandler);
+            let loader = new LoadingScreenHandler(attributeHandler, {hideWithLastWrite: true});
             loader.run();
         },
 
@@ -3430,7 +3481,8 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
             attributeHandler.addMod([
                 queueField, selectTypeVariable,
                 WuxDef.GetVariable("Affinity"), WuxDef.GetVariable("AdvancedAffinity"),
-                WuxDef.GetVariable("Ancestry"), WuxDef.GetVariable("Forme_ShowFromNonElement")
+                WuxDef.GetVariable("Ancestry"), WuxDef.GetVariable("Forme_ShowFromNonElement"),
+                WuxDef.GetVariable("Gear_AlwaysShowTechniques")
             ]);
 
             attributeHandler.addGetAttrCallback(function (attrHandler) {
@@ -3444,6 +3496,7 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
                 let inspectPopupAttrHandler = new catalog.handlerClass(attrHandler);
                 let showElementRestricted = attrHandler.parseString(WuxDef.GetVariable("Forme_ShowFromNonElement")) != "0";
                 inspectPopupAttrHandler.catalogUserAffinities = showElementRestricted ? undefined : getUserAffinities(attrHandler);
+                inspectPopupAttrHandler.readTechniqueDisplaySetting();
 
                 let { visibleItems, remainingItems } = inspectPopupAttrHandler.splitAtTechniqueCap(queuedItems, 10);
                 let repeater = attrHandler.getRepeatingSection("ItemPopupValues");
@@ -3452,9 +3505,61 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
                     inspectPopupAttrHandler.setInventoryItemData(id, itemData);
                 });
                 inspectPopupAttrHandler.writeRemainingQueue(remainingItems);
+                inspectPopupAttrHandler.writeShowAllTechniquesButton(true);
             });
             // Same quick loading screen as the catalog open (openItemCatalogWithLoadingScreen).
-            let loader = new LoadingScreenHandler(attributeHandler, {delay: 0, hideWithLastWrite: true});
+            let loader = new LoadingScreenHandler(attributeHandler, {hideWithLastWrite: true});
+            loader.run();
+        },
+
+        // The item catalog's Show All Techniques button: fills in and opens the
+        // technique of every listed item whose technique is still hidden, in one
+        // write, then hides the button. Cards that were already filled in (opened
+        // once, then closed) are just opened again.
+        showAllCatalogTechniques = function () {
+            let attributeHandler = new WorkerAttributeHandler();
+            attributeHandler.addRepeatingSection("ItemPopupValues");
+            let repeater = attributeHandler.getRepeatingSection("ItemPopupValues");
+            let actionField = (name, suffix) => WuxDef.Get("Action").getVariable(`-${WuxDef.GetVariable(name, suffix)}`);
+            let nameVar = WuxDef.GetVariable("Popup_ItemSelectName");
+            let typeVar = WuxDef.GetVariable("Popup_ItemSelectType");
+            let visibleVar = actionField("ItemIsVisible");
+            let hasTechniqueVar = actionField("ItemName", WuxDef._max);
+            let showEffectsVar = actionField("TechShowEffects");
+            let techTrueNameVar = actionField("TechTrueName");
+            repeater.addFieldNames([nameVar, typeVar, visibleVar, hasTechniqueVar, showEffectsVar, techTrueNameVar]);
+            let selectTypeVariable = WuxDef.GetVariable("Popup_InspectSelectType");
+            attributeHandler.addMod([
+                selectTypeVariable,
+                WuxDef.GetVariable("Affinity"), WuxDef.GetVariable("AdvancedAffinity"),
+                WuxDef.GetVariable("Ancestry"), WuxDef.GetVariable("Forme_ShowFromNonElement")
+            ]);
+
+            attributeHandler.addGetAttrCallback(function (attrHandler) {
+                let catalog = getItemCatalogBySelectType(attrHandler.parseString(selectTypeVariable));
+                let inspectPopupAttrHandler = new catalog.handlerClass(attrHandler);
+                let showElementRestricted = attrHandler.parseString(WuxDef.GetVariable("Forme_ShowFromNonElement")) != "0";
+                inspectPopupAttrHandler.catalogUserAffinities = showElementRestricted ? undefined : getUserAffinities(attrHandler);
+
+                repeater.iterate(function (id) {
+                    let field = (variable) => attrHandler.parseString(repeater.getFieldName(id, variable));
+                    if (field(visibleVar) != "on" || field(typeVar) != "on" || field(hasTechniqueVar) != "on"
+                        || field(showEffectsVar) == "on") {
+                        return;
+                    }
+                    let technique = inspectPopupAttrHandler.getCatalogTechnique(inspectPopupAttrHandler.getCatalogItem(field(nameVar)));
+                    if (technique == undefined) {
+                        return;
+                    }
+                    if (field(techTrueNameVar) == technique.name) {
+                        attrHandler.addUpdate(repeater.getFieldName(id, showEffectsVar), "on");
+                        return;
+                    }
+                    inspectPopupAttrHandler.writeCatalogTechnique(id, technique);
+                });
+                attrHandler.addUpdate(WuxDef.GetVariable("Popup_ShowAllTechniques", WuxDef._max), "0");
+            });
+            let loader = new LoadingScreenHandler(attributeHandler, {hideWithLastWrite: true});
             loader.run();
         },
 
@@ -4098,10 +4203,12 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
                 });
             }
 
+            // Same open as the technique catalog (openTechniqueInspectionWithLoadingScreen).
             let attributeHandler2 = new WorkerAttributeHandler();
             let inspectPopup = new PerkTechniqueInspectionPopup(attributeHandler2);
             inspectPopup.open(title, sortedItems, ["Add Perk Technique"]);
-            attributeHandler2.run();
+            let loader = new LoadingScreenHandler(attributeHandler2, {hideWithLastWrite: true});
+            loader.run();
         });
 
         attributeHandler.run();
@@ -4208,6 +4315,7 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
         AdjustItemSelectedQuantity: adjustItemSelectedQuantity,
         LoadMoreCatalogTechniques: loadMoreCatalogTechniques,
         LoadMoreCatalogItems: loadMoreCatalogItems,
+        ShowAllCatalogTechniques: showAllCatalogTechniques,
         Close: close,
         AddSelectedInspectElement: addSelectedInspectElement,
         AddSelectedInspectElement2: addSelectedInspectElement2

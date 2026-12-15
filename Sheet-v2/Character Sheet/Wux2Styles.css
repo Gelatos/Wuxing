@@ -10812,6 +10812,23 @@ input[type=hidden].wuxHiddenSingleCount-flag[value="1"] + .wuxFeatureHeaderNameC
     opacity: 0;
 }
 
+/* The loading overlay stays invisible (but still blocks clicks) for its first half second,
+   so a quick load never flashes it. The animation starts again each time the overlay is
+   shown. LoadingScreenHandler (WJS-Service.js) keeps it up for at least half a second once
+   it may have been seen; keep LOADING_SCREEN_SHOW_AFTER in step with the 0.5s here. */
+@keyframes wuxLoadingWait {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 0;
+    }
+}
+
+.wuxLoadingScreen {
+    animation: wuxLoadingWait 0.5s;
+}
+
 .wuxLoading {
     position: absolute;
     top: 50%;
@@ -12784,6 +12801,26 @@ div.wuxButton.wuxManualButton:hover span {
 .wuxFeatCard .wuxFeatInner .wuxFeatName
 {
     font-size: 12px;
+}
+
+/* Item techniques that are Passive show only their effects: the flag in front
+   of the panel holds the technique's action type (printCatalogItemTechniqueSection,
+   WuxGS-Base.js). The panel's own frame goes too, leaving the Effects box alone. */
+
+.wuxItemTechPassive-flag[value="Passive"] + .wuxFeatInner
+{
+    padding: 0;
+    border: none;
+    background: none;
+}
+
+.wuxItemTechPassive-flag[value="Passive"] + .wuxFeatInner .wuxItemTechniqueDivider,
+.wuxItemTechPassive-flag[value="Passive"] + .wuxFeatInner .wuxFeatHead,
+.wuxItemTechPassive-flag[value="Passive"] + .wuxFeatInner .wuxFeatTrigger,
+.wuxItemTechPassive-flag[value="Passive"] + .wuxFeatInner .wuxFeatTraits,
+.wuxItemTechPassive-flag[value="Passive"] + .wuxFeatInner .wuxFeatFlavor
+{
+    display: none;
 }
 
 .wuxFeatCard .wuxItemTechniqueDivider

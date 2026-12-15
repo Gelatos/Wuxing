@@ -918,6 +918,9 @@ class BaseItemDisplayBuilder extends BaseFeatureDisplayBuilder {
         return "";
     }
 }
+// Item cards' crafting line (ItemRepeaterDisplayBuilder.printCraft) and its
+// More Info listener (WuxGS-Backend.js) - off until a craft mode needs them.
+BaseItemDisplayBuilder.ShowCrafting = false;
 
 class ItemRepeaterDisplayBuilder extends BaseItemDisplayBuilder {
     constructor(baseDefinition, rootSuffix) {
@@ -1030,7 +1033,13 @@ class ItemRepeaterDisplayBuilder extends BaseItemDisplayBuilder {
     // ItemDisplayData.setCrafting, WAPI-Database.js) as its own line, shown only
     // when the item has crafting data (ItemCraft's base slot); "Craft" opens the
     // same recipe in the Manual (the listener reads ItemCraft, Worker-Gear.js).
+    // Hidden until there's a craft mode to show it in: set
+    // BaseItemDisplayBuilder.ShowCrafting to true to bring it back. The worker
+    // still writes the ItemCraft fields, so the recipe is there when it returns.
     printCraft() {
+        if (!BaseItemDisplayBuilder.ShowCrafting) {
+            return "";
+        }
         let fieldName = this.getActionTypeAttribute("ItemCraft");
         return WuxSheetMain.HiddenField(fieldName,
             this.printTraitsField(

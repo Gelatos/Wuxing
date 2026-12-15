@@ -21,31 +21,52 @@ class eventinfo {
 	}
 }
 
+// See LoadingScreenHandler below.
+const LOADING_SCREEN_SHOW_AFTER = 500;
+const LOADING_SCREEN_MIN_VISIBLE = 500;
+
 class LoadingScreenHandler {
+	// The overlay (Loading, DisplayLoadingScreen in WuxGS-Base.js) goes up at once,
+	// so it blocks clicks straight away, but CSS keeps it invisible for its first
+	// LOADING_SCREEN_SHOW_AFTER ms (.wuxLoadingScreen, WCSS-Footer.css): work that finishes sooner
+	// never shows it, so there's no flash. Once it may have been seen, it stays up
+	// until it has been visible for LOADING_SCREEN_MIN_VISIBLE ms (hideLoadingScreen). Times are
+	// measured in the worker from the Loading=1 write, so they are approximate.
 	// options (optional):
-	//   delay            - ms to wait after showing the overlay before doing the work
-	//                      (default 1000). The item catalogs pass 0: the reads that
-	//                      follow already give the overlay time to paint.
-	//   hideWithLastWrite - write Loading=0 in the same setAttrs as the attribute
-	//                      handler's own writes instead of in a separate call after it
-	//                      (one round trip fewer). A separate hide still runs if the
+	//   delay            - ms to wait after raising the overlay before doing the work
+	//                      (default 0). No caller needs one now: the CSS delay above
+	//                      is what stops a fast load from flashing the overlay.
+	//   hideWithLastWrite - when the work finishes before the overlay can show, write
+	//                      Loading=0 in the same setAttrs as the attribute handler's own
+	//                      writes (one round trip fewer); otherwise it's hidden after
+	//                      the minimum display time. A separate hide still runs if the
 	//                      handler's run fails, so the overlay never stays up.
 	constructor(attributeHandler, options) {
 		this.loadingScreenAttr = WuxDef.GetVariable("Loading");
 		if (attributeHandler != undefined) {
 			this.attributeHandler = attributeHandler;
 		}
-		this.delay = options?.delay ?? 1000;
+		this.delay = options?.delay ?? 0;
 		this.hideWithLastWrite = options?.hideWithLastWrite == true;
+		this.shownAt = undefined;
 	}
 
 	async run() {
 		await this.showLoadingScreen();
+		let hiddenWithLastWrite = false;
 		if (this.hideWithLastWrite) {
-			this.attributeHandler.addUpdate(this.loadingScreenAttr, "0");
+			// Added after the caller's own callbacks, so it runs last, right before
+			// the handler's write.
+			let loader = this;
+			this.attributeHandler.addGetAttrCallback(function (attrHandler) {
+				if (loader.elapsed() < LOADING_SCREEN_SHOW_AFTER) {
+					attrHandler.addUpdate(loader.loadingScreenAttr, "0");
+					hiddenWithLastWrite = true;
+				}
+			});
 		}
 		let succeeded = await this.attributeHandler.run();
-		if (!this.hideWithLastWrite || succeeded === false) {
+		if (!hiddenWithLastWrite || succeeded === false) {
 			await this.hideLoadingScreen();
 		}
 	}
@@ -53,6 +74,7 @@ class LoadingScreenHandler {
 	async showLoadingScreen(callback) {
 		let update = {};
 		update[this.loadingScreenAttr] = "1";
+		this.shownAt = Date.now();
 		await setAttrsAsync(update, {silent: true});
 		if (this.delay > 0) {
 			await this.sleep(this.delay);
@@ -62,10 +84,22 @@ class LoadingScreenHandler {
 		}
 	}
 
+	// Hides at once if the overlay hasn't become visible yet; otherwise waits until
+	// it has been visible for LOADING_SCREEN_MIN_VISIBLE ms.
 	async hideLoadingScreen() {
+		let elapsed = this.elapsed();
+		let hideAt = LOADING_SCREEN_SHOW_AFTER + LOADING_SCREEN_MIN_VISIBLE;
+		if (elapsed >= LOADING_SCREEN_SHOW_AFTER && elapsed < hideAt) {
+			await this.sleep(hideAt - elapsed);
+		}
 		let update = {};
 		update[this.loadingScreenAttr] = "0";
 		await setAttrsAsync(update, {silent: true});
+	}
+
+	// ms since the overlay was raised (0 if this handler never raised it).
+	elapsed() {
+		return this.shownAt == undefined ? 0 : Date.now() - this.shownAt;
 	}
 
 	async sleep(ms) {

@@ -1086,6 +1086,11 @@
       "Group": "Popup"
     },
     {
+      "Name": "ShowAllTechniques",
+      "Title": "Show All Techniques",
+      "Group": "Popup"
+    },
+    {
       "Name": "TechPopupValues",
       "Title": "Style Techniques",
       "Group": "Untyped",
@@ -2218,6 +2223,12 @@
       "Title": "Auto Equip Items",
       "Group": "Gear",
       "Description": "If this is on, when purchasing or adding items in this section, the item will automatically be equipped. If you are out of equipment slots the item will instead be added to storage."
+    },
+    {
+      "Name": "AlwaysShowTechniques",
+      "Title": "Always Show Item Techniques",
+      "Group": "Gear",
+      "Description": "When you open a list of items to add or buy, every item's technique is shown right away instead of behind a Show Technique button. Lists open more slowly with this on."
     },
     {
       "Name": "Equip",

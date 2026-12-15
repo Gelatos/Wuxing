@@ -1343,6 +1343,12 @@ var WuxSheetSidebar = WuxSheetSidebar || (function () {
         // closed by default. Settings are grouped under small labels ("Chat", ...).
         buildSettingsSection = function () {
             let prefixDef = WuxDef.Get("Chat_PrefixMode");
+            // Item lists (the add/buy catalogs) show every technique on open instead of
+            // behind each card's Show Technique button (ItemInspectPopupAttributeHandler).
+            let alwaysShowTechniquesDef = WuxDef.Get("Gear_AlwaysShowTechniques");
+            // Adding or buying equipment and consumables equips them when there's room
+            // (canAutoEquipGear/canAutoEquipConsumable, Worker-Gear.js).
+            let autoEquipDef = WuxDef.Get("Gear_AutoEquipItems");
             // Post To Notebook: Chat_PostTarget as a switch worth "1" (Post To Notebook);
             // Roll20 sets it back to "0" (Post To Chat) when unchecked - the same values the
             // old Post To dropdown used.
@@ -1351,7 +1357,10 @@ var WuxSheetSidebar = WuxSheetSidebar || (function () {
             let contents = `${sidebarSubLabel("Chat")}
                 ${sidebarSwitch(prefixDef.getAttribute(), prefixDef.getTitle(), prefixDef.descriptions.join(" "))}
                 ${sidebarSwitch(WuxDef.GetAttribute("Chat_PostTarget"), notebookTitle,
-                    "Emote buttons add a page to the open notebook instead of posting to chat.", "1")}`;
+                    "Emote buttons add a page to the open notebook instead of posting to chat.", "1")}
+                ${sidebarSubLabel("Gear")}
+                ${sidebarSwitch(autoEquipDef.getAttribute(), autoEquipDef.getTitle(), autoEquipDef.descriptions.join(" "))}
+                ${sidebarSwitch(alwaysShowTechniquesDef.getAttribute(), alwaysShowTechniquesDef.getTitle(), alwaysShowTechniquesDef.descriptions.join(" "))}`;
             let titleDefinition = WuxDef.Get("Title_Settings");
             return sidebarSection(titleDefinition.getTitle(), titleDefinition.getAttribute(), contents,
                 "wuxSidebarSettingsSection", true);

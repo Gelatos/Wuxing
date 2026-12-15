@@ -1130,6 +1130,7 @@ var PopupBuilder = PopupBuilder || (function () {
             output += listenerAdjustItemSelectedQuantity();
             output += listenerLoadMoreCatalogTechniques();
             output += listenerLoadMoreCatalogItems();
+            output += listenerShowAllCatalogTechniques();
             output += listenerInspectPopupButtons();
             output += listenerFilterPopupButtons();
             output += listenerFilterPopupCategoryAllToggles();
@@ -1141,7 +1142,6 @@ var PopupBuilder = PopupBuilder || (function () {
             output += listenerOpenManualForAttributesAndSkills();
             output += listenerOpenManualForJobRoles();
             output += listenerOpenManualForLanguages();
-            output += listenerOpenManualForGearAutoEquip();
             output += listenerOpenManualForStyleFilterOptions();
             output += listenerOpenManualForOrigin();
             output += listenerOpenManualForAffinity();
@@ -1328,10 +1328,10 @@ var PopupBuilder = PopupBuilder || (function () {
         // buttons work the same way in all of them.
         itemTechniqueRepeaterIds = ["ItemPopupValues", "RepeatingEquipment", "RepeatingSyncedEquipment",
             "RepeatingGear", "RepeatingConsumables", "RepeatingFoods"],
-        // The item catalog shows its technique eagerly (setInventoryItemData,
-        // Worker-InspectPopup.js) - no Show/Hide Effects button, so no click to
-        // populate on. Only the five Gear tab repeaters still need this listener.
-        lazyPopulateItemTechniqueRepeaterIds = ["RepeatingEquipment", "RepeatingSyncedEquipment",
+        // Repeaters whose item cards fill their technique in when Show Technique is
+        // clicked: the item catalog (unless "Always Show Item Techniques" is on - see
+        // ItemInspectPopupAttributeHandler, Worker-InspectPopup.js) and the Gear tab's.
+        lazyPopulateItemTechniqueRepeaterIds = ["ItemPopupValues", "RepeatingEquipment", "RepeatingSyncedEquipment",
             "RepeatingGear", "RepeatingConsumables", "RepeatingFoods"],
         listenerItemTechniqueSections = function () {
             let output = "";
@@ -1370,6 +1370,12 @@ var PopupBuilder = PopupBuilder || (function () {
             let output = `WuxWorkerInspectPopup.LoadMoreCatalogItems()`;
 
             return WuxSheetBackend.OnChange(groupVariableNames, output, false);
+        },
+        // The item catalog's Show All Techniques button (printCatalogShowAllTechniquesButton,
+        // WuxGS-Base.js) - page-level, like Load More.
+        listenerShowAllCatalogTechniques = function () {
+            return WuxSheetBackend.OnChange([WuxDef.GetVariable("Popup_ShowAllTechniques")],
+                `WuxWorkerInspectPopup.ShowAllCatalogTechniques()`, false);
         },
         listenerFilterPopupButtons = function () {
             return `${WuxSheetBackend.OnChange([`${WuxDef.GetVariable("Popup_ApplyFilter")}`],
@@ -1518,13 +1524,6 @@ var PopupBuilder = PopupBuilder || (function () {
         listenerOpenManualForLanguages = function () {
             let languageDefs = WuxDef.Filter([new DatabaseFilterData("group", "Language")]);
             return listenerOpenManualForDefinitions(languageDefs);
-        },
-        // Gear page's Auto Equip checkbox (WuxGS-Base.js's addConsumableFilterButtons/
-        // addEquipmentFilterButtons - same Gear_AutoEquipItems definition reused
-        // by both sections' own copy of the toggle) - same conversion, dropping
-        // the old MoreInfo/LessInfo inline toggle.
-        listenerOpenManualForGearAutoEquip = function () {
-            return listenerOpenManualForDefinitions([WuxDef.Get("Gear_AutoEquipItems")]);
         },
         // Actions page's Style filter options (WuxGS-Base.js's
         // buildStyleFilterCheckboxes) - same conversion, dropping the old
@@ -1739,7 +1738,9 @@ var PopupBuilder = PopupBuilder || (function () {
                 {repeater: "RepeatingSyncedEquipment", baseDef: "Gear"},
                 {repeater: "ItemPopupValues", baseDef: "Action"}
             ];
-            let sections = ["ItemTrait", "ItemCraft"];
+            // ItemCraft's More Info button is only on the card while crafting is shown
+            // (BaseItemDisplayBuilder.ShowCrafting, WuxGS-FeatureDisplayBuilder.js).
+            let sections = BaseItemDisplayBuilder.ShowCrafting ? ["ItemTrait", "ItemCraft"] : ["ItemTrait"];
 
             let output = "";
             for (let i = 0; i < contexts.length; i++) {

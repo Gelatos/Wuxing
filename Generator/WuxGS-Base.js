@@ -590,19 +590,6 @@ var DisplayGearSheet = DisplayGearSheet || (function () {
                     return WuxSheetMain.Button(fieldName, title, "wuxPageButton wuxGearSearchButton");
                 },
 
-                // Auto Equip switch (same as the Character page's status switches), More Info
-                // beside it. Equipment and Consumables share the one setting.
-                autoEquipRow = function () {
-                    let autoEquipDef = WuxDef.Get("Gear_AutoEquipItems");
-                    return `<div class="wuxCharacterToggleRow">
-                        ${WuxSheetSidebar.BuildSwitch(autoEquipDef.getAttribute(), autoEquipDef.getTitle(), autoEquipDef.shortDescription)}
-                        <div class="wuxButton wuxRepeatingTechActionButton wuxMoreInfoButton">
-                        <input type="checkbox" name="${autoEquipDef.getAttribute(WuxDef._moreinfo)}">
-                        <span>More Info...</span>
-                        </div>
-                    </div>`;
-                },
-
                 // Slot meter with Unequip All at its right (shown while anything is equipped).
                 slotRow = function (slotDisplay, unequipAllButton) {
                     return `<div class="wuxGearSlotRow">${slotDisplay}${unequipAllButton}</div>`;
@@ -620,12 +607,11 @@ var DisplayGearSheet = DisplayGearSheet || (function () {
                 addConsumableFilterButtons = function () {
                     let consuTypes = WuxDef.Filter([new DatabaseFilterData("group", "ConsuType")]);
                     let searchButtonDef = WuxDef.Get("Popup_SearchButton");
-                    // More Info opens the Manual at Gear_AutoEquipItems'
-                    // description (listenerOpenManualForGearAutoEquip, WuxGS-Backend.js).
                     let items = consuTypes.map(type =>
                         searchButton(type.getAttribute(), searchButtonDef.getTitle(type.getTitle())));
+                    // Auto Equip Items is in the sidebar's Settings (buildSettingsSection,
+                    // WuxGS-MainSheet.js), shared with Add Equipment.
                     return `${WuxSheetMain.Header2(WuxDef.GetTitle("Title_AddConsumable"))}
-                        ${autoEquipRow()}
                         ${searchGrid(items)}`;
                 },
 
@@ -854,7 +840,6 @@ var DisplayGearSheet = DisplayGearSheet || (function () {
                         searchButton(findByTechniqueDef.getAttribute(), findByTechniqueDef.getTitle())
                     ];
                     return `${WuxSheetMain.Header2(WuxDef.GetTitle("Title_AddEquipment"))}
-                        ${autoEquipRow()}
                         ${searchGrid(items)}
                         ${searchGrid(customItems, true)}`;
                 },
@@ -1513,9 +1498,20 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                     // printCatalogItemFullDisplay below.
                     let displayItemsContents = buildRepeater(repeatingVariable, actionDisplay, "wuxItemPopupRepeater wuxCatalogRepeater");
 
-                    return `${displayItemsContents}
+                    return `${printCatalogShowAllTechniquesButton()}
+                    ${displayItemsContents}
                     ${printCatalogLoadMoreButton("1")}
                     ${WuxSheetMain.Row("&nbsp;")}`;
+                },
+                // Shows every listed item's technique at once (showAllCatalogTechniques,
+                // Worker-InspectPopup.js). Shown while at least one listed item has a
+                // technique that is still behind its Show Technique button - the worker
+                // writes that flag to Popup_ShowAllTechniques' max slot, so the button is
+                // hidden with "Always Show Item Techniques" on and for goods-only lists.
+                printCatalogShowAllTechniquesButton = function () {
+                    let showAllDef = WuxDef.Get("Popup_ShowAllTechniques");
+                    return WuxSheetMain.HiddenField(showAllDef.getAttribute(WuxDef._max),
+                        WuxSheetMain.Row(WuxSheetMain.Button(showAllDef.getAttribute(), showAllDef.getTitle(), "wuxCatalogLoadMoreButton")));
                 },
                 printCatalogItemFullDisplay = function () {
                     let itemDisplayBuilder = new ItemRepeaterDisplayBuilder(WuxDef.Get("Action"));
@@ -1571,7 +1567,7 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                     </div>`;
                     let cardContent = `${selectedFlag}
                     <div class="wuxFeature">
-                        ${itemDisplayBuilder.printCard(`${printCatalogItemTechniqueSection(undefined, true)}
+                        ${itemDisplayBuilder.printCard(`${printCatalogItemTechniqueSection()}
                         ${quantitySection}`)}
                     </div>`;
                     // HiddenFieldToggle shows param2 when the field is non-"0" ("on" for a
@@ -1588,12 +1584,12 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                 // Worker-InspectPopup.js) - the technique's own fields stay empty
                 // until this button is clicked, at which point
                 // listenerPopulateItemAssociatedTechnique (WuxGS-Backend.js) fetches
-                // and writes them for the first time. The item catalog instead
-                // passes showEager=true - its own population step
+                // and writes them for the first time. The item catalog uses the same
+                // button; with "Always Show Item Techniques" on, its population step
                 // (ItemInspectPopupAttributeHandler.setInventoryItemData,
-                // Worker-InspectPopup.js) writes the technique fields directly for
-                // every row up front, so there's no button/toggle here at all, just
-                // the content, gated only on whether this item has a technique.
+                // Worker-InspectPopup.js) writes the technique and turns the toggle on
+                // up front instead. showEager=true (no button, content always shown)
+                // is no longer used by any caller.
                 // Variant buttons (inside techniqueDisplayBuilder.printHeaderBlock)
                 // are wired to listenerSwapItemTechniqueVariant either way.
                 // itemBaseDefName defaults to "Action" (the item catalog's own item
@@ -1618,7 +1614,13 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                     let divider = `<div class="wuxItemTechniqueDivider">Technique</div>`;
 
                     // Framed panel inside the item card (WCSS-Footer.css, wuxFeatInner).
-                    let techniqueContent = `<div class="wuxFeatInner">
+                    // The flag in front of it carries the technique's action type: a
+                    // Passive item technique shows only its effects (no divider, title,
+                    // cost strip, trigger, traits or flavor text - WCSS-Footer.css,
+                    // wuxItemTechPassive-flag). Items only: the technique catalog and
+                    // the Actions tab don't use this section.
+                    let passiveFlag = `<input type="hidden" class="wuxItemTechPassive-flag" name="${techniqueDisplayBuilder.getActionTypeAttribute("TechDisplayType")}" value="0">`;
+                    let techniqueContent = `${passiveFlag}<div class="wuxFeatInner">
                         ${divider}
                         ${techniqueDisplayBuilder.printHeaderBlock()}
                         ${techniqueDisplayBuilder.printInfoBlock()}
@@ -2422,7 +2424,9 @@ var DisplayLoadingScreen = DisplayLoadingScreen || (function () {
 
         printLoadingScreen = function () {
             let popupActiveAttr = WuxDef.GetAttribute("Loading");
-            let contents = `<div class="wuxPopupOverlay">
+            // wuxLoadingScreen keeps it invisible for its first half second
+            // (WCSS-Footer.css; LoadingScreenHandler, WJS-Service.js).
+            let contents = `<div class="wuxPopupOverlay wuxLoadingScreen">
                 <div class="wuxLoading">
                     Loading&nbsp;<img src="https://upload.wikimedia.org/wikipedia/commons/a/ad/YouTube_loading_symbol_3_%28transparent%29.gif" height="100px" width="100px">
                 </div>
