@@ -2,6 +2,13 @@ class BaseFeatureDisplayBuilder {
     constructor() {
         this.featureBonusClasses = "";
         this.extraContents = "";
+        this.headContents = "";
+    }
+
+    // Shown in the card's header, right under the rank and variant controls (the
+    // catalog popup's Select button).
+    setHeadContents(headContents) {
+        this.headContents = headContents;
     }
     
     setFeatureBonusClasses(featureBonusClasses) {
@@ -60,16 +67,23 @@ class BaseFeatureDisplayBuilder {
     }
 
     printHeaderBlock() {}
-    // Title row (name, action/group chip, limit chip), then the rank and variant
-    // controls, then contents (the info strip: range/target/cost, or bulk/value/type).
-    printHeaderBlockField(contents) {
+    // Title row (name, then the action/group chip and limit chip grouped so they can
+    // stack when the name needs the room), then the rank and variant
+    // controls, then headContents (setHeadContents), then intro (a technique's
+    // flavor text), then contents (the info strip: range/target/cost, or
+    // bulk/value/type).
+    printHeaderBlockField(contents, intro) {
         return `<div class="wuxFeatHead">
             <div class="wuxFeatTitleRow">
                 ${this.printName()}
-                ${this.printActionType()}
-                ${this.printLimit()}
+                <div class="wuxFeatPills">
+                    ${this.printActionType()}
+                    ${this.printLimit()}
+                </div>
             </div>
             ${this.printControls()}
+            ${this.headContents}
+            ${intro != undefined ? intro : ""}
             ${contents}
         </div>`;
     }
@@ -173,20 +187,20 @@ class BaseTechniqueDisplayBuilder extends BaseFeatureDisplayBuilder {
         }
     }
 
+    // The flavor text sits under the title and controls, above the strip.
     printHeaderBlock() {
         return this.printHeaderBlockField(
             `<div class="wuxFeatStrip">
             ${this.printRange()}
             ${this.printTargetType()}
             ${this.printCost()}
-        </div>`);
+        </div>`, this.printFlavorText());
     }
 
     printInfoBlock() {
         return this.printInfoBlockField(
             `${this.printTrigger()}
             ${this.printTraits()}
-            ${this.printFlavorText()}
             ${this.printCoreEffects()}
             ${this.printOnEnter()}
             ${this.printCheckEffects()}
@@ -204,8 +218,10 @@ class BaseTechniqueDisplayBuilder extends BaseFeatureDisplayBuilder {
     }
 
     printTargetType() {}
-    printTargetTypeField (contents) {
-        return this.printCellField("wuxFeatCellTarget", "Target", contents);
+    // label: the cell's header - plain "Target" unless a caller passes its own (the
+    // repeater builder's More Info button, like Range's).
+    printTargetTypeField (contents, label) {
+        return this.printCellField("wuxFeatCellTarget", label != undefined ? label : "Target", contents);
     }
 
     printCost() {}
@@ -235,8 +251,9 @@ class BaseTechniqueDisplayBuilder extends BaseFeatureDisplayBuilder {
     // (WCSS-Specialized.css), matching how every other section header here
     // (Core/Check/Will Break/Action) gets its bold from its own container
     // class rather than a native <strong> tag.
+    // A boxed section, like the effects (printSectionField below).
     printTraitsField (title, contents) {
-        return `<div class="wuxFeatTraits"><div class="wuxFeatTag">${title}</div> ${contents}</div>`;
+        return this.printSectionField(this.printSectionFlag("Traits"), title, contents);
     }
 
     printFlavorText() {}
@@ -587,11 +604,11 @@ class TechniqueRepeaterDisplayBuilder extends BaseTechniqueDisplayBuilder {
         let fieldName = this.getActionTypeAttribute("TechTargetType");
         return WuxSheetMain.HiddenField(fieldName,
             this.printTargetTypeField(
-                // Same trigger as Range's own button (both read TechTargetType's
-                // max slot/_moreinfo) - clicking either opens the exact same
-                // Manual entry, since Range and Target Type are two different
-                // spots on the card describing the same underlying concept.
-                this.printAttributeTooltip(this.printSpan(fieldName),
+                this.printSpan(fieldName),
+                // The More Info button is the cell's header, as Range's is. Both
+                // open the same Manual entry (TechTargetType's max slot/_moreinfo):
+                // Range and Target describe the same underlying concept.
+                this.printAttributeTooltip("Target",
                     this.getActionTypeAttribute("TechTargetType", WuxDef._max),
                     this.getActionTypeAttribute("TechTargetType", WuxDef._moreinfo))
             )
@@ -794,8 +811,8 @@ class TechniqueRepeaterDisplayBuilderUsable extends TechniqueRepeaterDisplayBuil
     // already prints) stay visible either way, matching the header of every
     // other technique display in the app; only printInfoBlock's effects
     // (below) collapse.
-    printHeaderBlockField(contents) {
-        return `${super.printHeaderBlockField(contents)}
+    printHeaderBlockField(contents, intro) {
+        return `${super.printHeaderBlockField(contents, intro)}
             <div class="wuxCatalogSelectSection">
                 ${this.printShowEffectsToggle()}
             </div>`;
@@ -810,7 +827,6 @@ class TechniqueRepeaterDisplayBuilderUsable extends TechniqueRepeaterDisplayBuil
         let showEffectsAttr = this.getActionTypeAttribute("TechShowEffects");
         let effectsContent = `${this.printTrigger()}
             ${this.printTraits()}
-            ${this.printFlavorText()}
             ${this.printCoreEffects()}
             ${this.printOnEnter()}
             ${this.printCheckEffects()}

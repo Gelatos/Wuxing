@@ -1126,8 +1126,7 @@ var PopupBuilder = PopupBuilder || (function () {
             output += listenerCatalogTechniqueSelectButton();
             output += listenerSwapCatalogTechniqueVariant();
             output += listenerItemTechniqueSections();
-            output += listenerUpdateItemSelectedQuantity();
-            output += listenerAdjustItemSelectedQuantity();
+            output += listenerToggleItemSelected();
             output += listenerLoadMoreCatalogTechniques();
             output += listenerLoadMoreCatalogItems();
             output += listenerShowAllCatalogTechniques();
@@ -1223,7 +1222,22 @@ var PopupBuilder = PopupBuilder || (function () {
             return `${WuxSheetBackend.OnChange([`${WuxDef.GetVariable("Popup_InspectAddClick")}`],
                 `WuxWorkerInspectPopup.AddSelectedInspectElement()`, false)}
                 ${WuxSheetBackend.OnChange([`${WuxDef.GetVariable("Popup_InspectAddClick", "2")}`],
-                `WuxWorkerInspectPopup.AddSelectedInspectElement2()`, false)}`;
+                `WuxWorkerInspectPopup.AddSelectedInspectElement2()`, false)}
+                ${listenerCartRemoveButtons()}`;
+        },
+        // The catalog popup's Selected sidebar: each line's remove button
+        // (InspectionPopup.printCartSidebar, WuxGS-Base.js).
+        listenerCartRemoveButtons = function () {
+            let output = "";
+            for (let i = 1; i <= 20; i++) {
+                output += WuxSheetBackend.OnChange([WuxDef.GetVariable("Popup_CartRemove", `${i}`)],
+                    `WuxWorkerInspectPopup.RemoveCartEntry(${i})`, true);
+                output += WuxSheetBackend.OnChange([WuxDef.GetVariable("Popup_CartStep", `Up${i}`)],
+                    `WuxWorkerInspectPopup.StepCartEntry(${i}, 1)`, true);
+                output += WuxSheetBackend.OnChange([WuxDef.GetVariable("Popup_CartStep", `Down${i}`)],
+                    `WuxWorkerInspectPopup.StepCartEntry(${i}, -1)`, true);
+            }
+            return output;
         },
         // Old select-list flow only (every popup type except the technique catalog,
         // which has its own repeater/select button below) - "ItemPopupValues".
@@ -1294,33 +1308,14 @@ var PopupBuilder = PopupBuilder || (function () {
             return WuxSheetBackend.OnChange([`${repeaterVar}:${showEffectsVar}`],
                 `WuxWorkerInspectPopup.PopulateItemAssociatedTechnique(eventinfo${repeaterIdArg})`, true);
         },
-        // Item catalog's quantity field (Popup_ItemSelectCount, printCatalogItemFullDisplay,
-        // WuxGS-Base.js) - drives the selected-highlight, per-item cost display,
-        // and the popup header's grand total/Purchase affordability
-        // (updateItemSelectedQuantity, Worker-InspectPopup.js).
-        listenerUpdateItemSelectedQuantity = function () {
+        // Item catalog card's Select button (printCatalogItemFullDisplay,
+        // WuxGS-Base.js) on Popup_ItemSelectCount's "2" slot: puts the item in the
+        // cart or takes it out (toggleItemSelected, Worker-InspectPopup.js).
+        listenerToggleItemSelected = function () {
             let repeaterVar = WuxDef.GetVariable("ItemPopupValues");
-            let countVar = WuxDef.GetVariable("Popup_ItemSelectCount");
-
-            return WuxSheetBackend.OnChange([`${repeaterVar}:${countVar}`],
-                `WuxWorkerInspectPopup.UpdateItemSelectedQuantity(eventinfo)`, true);
-        },
-        // Quantity stepper's -/+ buttons (wuxQuantityStepButton,
-        // printCatalogItemFullDisplay, WuxGS-Base.js) - piggybacked onto
-        // Popup_ItemSelectCount's "3" suffix (decrement) and "2" suffix
-        // (increment), matching adjustItemSelectedQuantity's own convention.
-        // Not the max slot - that's Roll20's own native max-value field for
-        // this attribute, and piggybacking it while the base slot is a live
-        // number input caused typed values to come back off by one.
-        listenerAdjustItemSelectedQuantity = function () {
-            let repeaterVar = WuxDef.GetVariable("ItemPopupValues");
-            let decrementVar = WuxDef.GetVariable("Popup_ItemSelectCount", "3");
-            let incrementVar = WuxDef.GetVariable("Popup_ItemSelectCount", "2");
-
-            return `${WuxSheetBackend.OnChange([`${repeaterVar}:${decrementVar}`],
-                `WuxWorkerInspectPopup.AdjustItemSelectedQuantity(eventinfo, -1)`, true)}
-                ${WuxSheetBackend.OnChange([`${repeaterVar}:${incrementVar}`],
-                `WuxWorkerInspectPopup.AdjustItemSelectedQuantity(eventinfo, 1)`, true)}`;
+            let selectVar = WuxDef.GetVariable("Popup_ItemSelectCount", "2");
+            return WuxSheetBackend.OnChange([`${repeaterVar}:${selectVar}`],
+                `WuxWorkerInspectPopup.ToggleItemSelected(eventinfo)`, true);
         },
         // Every repeater that carries an item card with a technique reveal
         // (printCatalogItemTechniqueSection, WuxGS-Base.js) - the item catalog

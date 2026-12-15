@@ -3453,33 +3453,15 @@ input[type=hidden].wuxSidebar-Flag[value="on"] ~ .wuxSheetBody .wuxFloatSidebar 
     margin-bottom: 4px;
 }
 
-/* An Add section's search buttons: a grid of page buttons that fills the card, as many
-   across as fit. The custom filter buttons get wider cells for their longer labels. */
-.wuxGearSearchGrid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
-    grid-gap: 4px;
+/* An Add section's Open Catalog button: one page button, left-aligned. */
+.wuxGearCatalogOpen {
     margin: 4px 0 6px;
 }
 
-.wuxGearSearchGrid.wuxGearSearchGridWide {
-    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-}
-
-.wuxSheetBody .wuxStyledPage .wuxGearSearchGrid div.wuxButton.wuxPageButton {
+.wuxSheetBody .wuxStyledPage .wuxGearCatalogOpen .wuxButton.wuxGearCatalogButton {
     width: auto;
+    min-width: 140px;
     margin: 0;
-}
-
-.wuxSheetBody .wuxStyledPage .wuxGearSearchGrid div.wuxButton.wuxPageButton span {
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-}
-
-/* The custom filter grid follows the type grid without a second gap. */
-.wuxGearSearchGrid + .wuxGearSearchGrid {
-    margin-top: 0;
 }
 
 /* Equipment and Consumables cards: Equipped, then Stored, each a section set off by a

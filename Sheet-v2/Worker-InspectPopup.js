@@ -14,6 +14,16 @@ class InspectionInventoryItem {
         this.iconAffinities = iconAffinities || [];
     }
 }
+// A catalog section's divider row (printCatalogDivider, WuxGS-Base.js): title, the
+// small kicker above it, the note at its far end, and the kicker's colour ("met",
+// "locked", "0" for plain, "none" for no kicker).
+const makeCatalogDivider = function (title, kicker, note, status, affinity, tier) {
+    let divider = new InspectionInventoryItem(title, "", true, affinity, tier);
+    divider.kicker = kicker;
+    divider.note = note;
+    divider.status = status;
+    return divider;
+};
 class InspectionInventoryItemHandler {
     constructor() {
         this.items = [];
@@ -146,6 +156,174 @@ const computeCatalogItemCost = function (item, isGoods, count) {
     return isGoods ? unitValue * Math.ceil(count / 5) : unitValue * count;
 };
 
+// The catalog popup's cart: what the player has selected, kept while they switch
+// tabs or filters. Popup_Cart holds it as JSON while a catalog is open ("0" once it
+// closes): s is the catalog section the selections belong to (CATALOG_TAB_SECTIONS
+// below, or "Style"/"Perk" for the technique catalogs), and e the entries in the
+// order they were picked: n the row's name, c the amount, t the popup type that
+// listed it (Popup_InspectSelectType) and a its Add/Purchase types, so Add and
+// Purchase can hand each entry to its own catalog's add code. For the technique
+// catalogs the selection itself stays in Popup_InspectSelectedList (it drives the
+// points preview); their cart only marks the section and draws the sidebar.
+// The sidebar (InspectionPopup.printCartSidebar, WuxGS-Base.js) has INSPECT_CART_SLOTS
+// lines: Popup_CartSlot<i> is the name (and the line's show flag), its _max the
+// amount ("0" for a technique, which has none) and its _info the details. Popup_Cart's _max is the count ("0" when
+// empty) and its _info the "+N more" note past the last line.
+const INSPECT_CART_SLOTS = 20;
+
+// The Gear page catalog sections (WuxGearCatalogs in WuxGS-Base.js; keep the two in
+// step). A catalog opened on one category is titled with that category's name.
+const CATALOG_TAB_SECTIONS = {
+    Equipment: ["EquipmentType"],
+    Consumables: ["ConsuType"],
+    Gear: ["GearType", "GoodsType"],
+    Food: ["FoodType", "IngType"]
+};
+const getCatalogSectionForTitle = function (inventoryTitle) {
+    for (let sectionName in CATALOG_TAB_SECTIONS) {
+        for (let group of CATALOG_TAB_SECTIONS[sectionName]) {
+            if (WuxDef.Filter([new DatabaseFilterData("group", group)]).some(type => type.getTitle() === inventoryTitle)) {
+                return sectionName;
+            }
+        }
+    }
+    return "";
+};
+
+// The style catalog's header tabs: the button pressed to open it (a TechAutoFilter
+// definition's variable, or "Recommended"), set just before it opens
+// (openStyleFilterTechniqueInspection/openRecommendedStylesInspection) and read once
+// by setCatalogTabs. A category name alone can't say which tab: several style
+// groups share names (Healing, Empowerment, Sound).
+var pendingStyleCatalogTab = undefined;
+
+class InspectCart {
+    static read(attrHandler) {
+        try {
+            let cart = JSON.parse(attrHandler.parseString(WuxDef.GetVariable("Popup_Cart")));
+            if (cart != undefined && Array.isArray(cart.e)) return cart;
+        } catch (e) { /* "0" or blank: no cart */ }
+        return { s: "", e: [] };
+    }
+
+    // The cart to start a catalog with: the open one when the popup is already
+    // showing this same section (a tab or filter switch), otherwise an empty one.
+    static resume(attrHandler, sectionName) {
+        let cart = InspectCart.read(attrHandler);
+        let popupOpen = attrHandler.parseString(WuxDef.GetVariable("Popup_PopupActive")) == "on";
+        if (popupOpen && sectionName !== "" && cart.s === sectionName) {
+            return cart;
+        }
+        return { s: sectionName, e: [] };
+    }
+
+    static write(attrHandler, cart) {
+        attrHandler.addUpdate(WuxDef.GetVariable("Popup_Cart"), JSON.stringify(cart));
+    }
+
+    static clear(attrHandler) {
+        attrHandler.addUpdate(WuxDef.GetVariable("Popup_Cart"), "0");
+        InspectCart.writeLines(attrHandler, []);
+    }
+
+    static counts(cart) {
+        let counts = new Map();
+        cart.e.forEach(entry => counts.set(entry.n, entry.c));
+        return counts;
+    }
+
+    // Sets an item entry's amount (0 removes it), keeping its place in the list.
+    static setItemCount(cart, name, count, selectType, addTypes) {
+        let index = cart.e.findIndex(entry => entry.n === name);
+        if (count <= 0) {
+            if (index >= 0) cart.e.splice(index, 1);
+            return;
+        }
+        if (index >= 0) {
+            cart.e[index].c = count;
+        } else {
+            cart.e.push({ n: name, c: count, t: selectType, a: addTypes });
+        }
+    }
+
+    static itemTotal(cart) {
+        let total = 0;
+        cart.e.forEach(entry => {
+            let { item, isGoods } = resolveCatalogItemForCost(entry.n);
+            total += computeCatalogItemCost(item, isGoods, entry.c);
+        });
+        return total;
+    }
+
+    // The header total, Purchase's affordability and the Add button's enabled flag.
+    static writeItemTotals(attrHandler, cart) {
+        let total = InspectCart.itemTotal(cart);
+        attrHandler.addUpdate(WuxDef.GetVariable("Title_InspectionItemCost"), `${total} J`);
+        let jin = attrHandler.parseInt(WuxDef.GetVariable("Jin"));
+        attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectPurchaseAffordable"), (total > 0 && jin >= total) ? "on" : "0");
+        attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectedList"), cart.e.length > 0 ? "on" : "0");
+    }
+
+    static itemLines(cart) {
+        return cart.e.map(entry => {
+            let { item, isGoods } = resolveCatalogItemForCost(entry.n);
+            let name = entry.n.startsWith("Goods:") ? entry.n.slice(6) : entry.n;
+            if (item == undefined) {
+                return { name: name, amount: `${entry.c}`, details: "" };
+            }
+            let cost = computeCatalogItemCost(item, isGoods, entry.c);
+            let kind = item.category != undefined && item.category !== "" ? `${item.group} (${item.category})` : item.group;
+            let price = isGoods ? `${item.value} J per 5` : `${item.value} J each`;
+            let details = `${kind} · ${price} · ${cost} J total`;
+            if (item.description != undefined && item.description !== "") {
+                details += `\n${item.description}`;
+            }
+            return { name: name, amount: `${entry.c}`, details: details };
+        });
+    }
+
+    static techniqueLines(names) {
+        return names.map(name => {
+            let technique = WuxTechs.Get(name);
+            if (technique == undefined) {
+                return { name: name, amount: "0", details: "" };
+            }
+            let parts = [technique.action, technique.skill].filter(part => part != undefined && part !== "");
+            let details = parts.join(" · ");
+            let text = technique.description != undefined && technique.description !== "" ? technique.description : technique.flavorText;
+            if (text != undefined && text !== "") {
+                details += (details !== "" ? "\n" : "") + text;
+            }
+            return { name: name, amount: "0", details: details };
+        });
+    }
+
+    // Draws the sidebar's lines (only the ones that changed are written, since the
+    // handler skips unchanged values where diffMainUpdate is on).
+    static writeLines(attrHandler, lines) {
+        for (let i = 1; i <= INSPECT_CART_SLOTS; i++) {
+            let line = lines[i - 1];
+            attrHandler.addUpdate(WuxDef.GetVariable("Popup_CartSlot", `${i}`), line ? line.name : "0");
+            // The amount, which also shows the line's - and + ("0" hides them: a technique).
+            attrHandler.addUpdate(WuxDef.GetVariable("Popup_CartSlot", `${i}${WuxDef._max}`), line ? line.amount : "0");
+            attrHandler.addUpdate(WuxDef.GetVariable("Popup_CartSlot", `${i}${WuxDef._info}`), line ? line.details : "");
+        }
+        attrHandler.addUpdate(WuxDef.GetVariable("Popup_Cart", WuxDef._max), lines.length > 0 ? `${lines.length}` : "0");
+        let extra = lines.length - INSPECT_CART_SLOTS;
+        attrHandler.addUpdate(WuxDef.GetVariable("Popup_Cart", WuxDef._info), extra > 0 ? `+${extra} more` : "0");
+    }
+
+    static writeItemCart(attrHandler, cart) {
+        InspectCart.write(attrHandler, cart);
+        InspectCart.writeItemTotals(attrHandler, cart);
+        InspectCart.writeLines(attrHandler, InspectCart.itemLines(cart));
+    }
+
+    static parseSelectedNames(raw) {
+        return raw.split(";").map(s => s.trim()).filter(s => s !== "" && s !== "0");
+    }
+}
+
 const getTechHeader = function (affinity) {
     if (affinity === "") return "0";
     let parts = affinity.split(";").map(s => s.trim()).filter(s => s !== "");
@@ -201,6 +379,7 @@ class InspectPopupAttributeHandler extends BasePopupAttributeHandler {
         this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_ManualActive"), "0");
 
         this.setPopupType(this.titleDefinitionName);
+        this.setCatalogTabs(inventoryTitle);
         this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectGroup"), inventoryTitle);
         // Computed from the raw addType param (available synchronously here) rather
         // than read back from Popup_InspectShowAdd - a plain WuxDef.GetAttribute
@@ -213,6 +392,24 @@ class InspectPopupAttributeHandler extends BasePopupAttributeHandler {
         this.initializePopup();
         this.iterateAndSetItems(inventoryItems);
         this.setAddType(addType);
+        this.applyCart();
+    }
+    // Writes the cart's state once the rows are in (the item and technique
+    // catalogs override it; other popups have no cart).
+    applyCart() {}
+
+    // The technique catalogs' cart (style and perk). keptSelection: the names still
+    // selected when this open is a filter switch inside the same open popup
+    // (InspectionPopup.openTechniqueCatalog), else undefined (a fresh start).
+    isKeptSelection(name) {
+        return this.keptSelection != undefined && this.keptSelection.includes(name);
+    }
+    writeTechniqueCart(selectedNames, singularAddType, pluralAddType) {
+        let section = this.cartSection != undefined ? this.cartSection : InspectCart.read(this.attrHandler).s;
+        InspectCart.write(this.attrHandler, { s: section, e: [] });
+        InspectCart.writeLines(this.attrHandler, InspectCart.techniqueLines(selectedNames));
+        this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectedList"), selectedNames.length > 0 ? selectedNames.join(";") : "0");
+        this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectAddType"), selectedNames.length > 1 ? pluralAddType : singularAddType);
     }
     show(inventoryTitle, inventoryItems, addType) {
         this.showWithoutReveal(inventoryTitle, inventoryItems, addType);
@@ -222,6 +419,7 @@ class InspectPopupAttributeHandler extends BasePopupAttributeHandler {
         super.hide();
         this.resetInspectionVariables();
         this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectPopupActive"), "0");
+        InspectCart.clear(this.attrHandler);
     }
     resetInspectionVariables() {
         this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectType"), "");
@@ -277,6 +475,40 @@ class InspectPopupAttributeHandler extends BasePopupAttributeHandler {
         // style-point-spending catalog, not the perk-point-spending one.
         this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectType", "4"),
             isTechniqueCatalog ? "on" : "0");
+    }
+    // The catalog's header tabs (InspectionPopup.printCatalogTabs, WuxGS-Base.js).
+    // Gear page catalogs: one opened on a category is titled with its name, which
+    // picks the section's tab row and the lit tab. The style catalog: the base-group
+    // row always shows, and the pressed filter (pendingStyleCatalogTab) lights its
+    // group and tab and shows that group's row. Any other popup shows no tabs.
+    setCatalogTabs(inventoryTitle) {
+        for (let sectionName in CATALOG_TAB_SECTIONS) {
+            let sectionOpen = false;
+            CATALOG_TAB_SECTIONS[sectionName].forEach(group => {
+                WuxDef.Filter([new DatabaseFilterData("group", group)]).forEach(type => {
+                    let isOpen = type.getTitle() === inventoryTitle;
+                    if (isOpen) sectionOpen = true;
+                    this.attrHandler.addUpdate(type.getVariable(WuxDef._max), isOpen ? "on" : "0");
+                });
+            });
+            this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectType", `Tab${sectionName}`), sectionOpen ? "on" : "0");
+        }
+
+        let isStyleCatalog = this.titleDefinitionName === "Popup_TechniqueInspectionName";
+        let pressed = isStyleCatalog ? pendingStyleCatalogTab : undefined;
+        pendingStyleCatalogTab = undefined;
+        this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectType", "TabStyle"), isStyleCatalog ? "on" : "0");
+        this.attrHandler.addUpdate(WuxDef.GetVariable("Forme_RecommendedStyles", WuxDef._max), pressed === "Recommended" ? "on" : "0");
+        let baseGroups = WuxDef.Filter([new DatabaseFilterData("group", "TechAutoFilter"), new DatabaseFilterData("subGroup", "BaseGroup")]);
+        baseGroups.forEach(baseDef => {
+            let groupOpen = false;
+            WuxDef.Filter([new DatabaseFilterData("group", "TechAutoFilter"), new DatabaseFilterData("subGroup", baseDef.getTitle())]).forEach(filterDef => {
+                let isOpen = filterDef.getVariable() === pressed;
+                if (isOpen) groupOpen = true;
+                this.attrHandler.addUpdate(filterDef.getVariable(WuxDef._max), isOpen ? "on" : "0");
+            });
+            this.attrHandler.addUpdate(baseDef.getVariable(WuxDef._max), groupOpen ? "on" : "0");
+        });
     }
     setAddType(addTypes) {
         this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectShowAdd"), "0");
@@ -379,7 +611,31 @@ class InspectPopupAttributeHandler extends BasePopupAttributeHandler {
     }
     onNoItems() {
         let id = this.repeater.ids.length > 0 ? this.repeater.ids[0] : this.repeater.generateRowId();
-        this.setInventoryItemData(id, new InspectionInventoryItem("No items available", "", true));
+        this.setInventoryItemData(id, makeCatalogDivider("No items available", "Nothing to show", " ", "0"));
+    }
+
+    // A divider row's title, kicker, note and kicker colour (makeCatalogDivider).
+    // A divider built without them shows just its title. Blank text is written as a
+    // space, so a span never takes Roll20's blank-value default.
+    writeCatalogDivider(id, itemData) {
+        let field = suffix => this.repeater.getFieldName(id, WuxDef.GetVariable("Popup_ItemSelectDisplay", suffix));
+        this.attrHandler.addUpdate(field(), itemData.display);
+        this.attrHandler.addUpdate(field(WuxDef._max), itemData.kicker || " ");
+        this.attrHandler.addUpdate(field(WuxDef._info), itemData.note || " ");
+        this.attrHandler.addUpdate(field("Status"), itemData.status || "none");
+    }
+
+    // A technique card from a group whose requirements the player doesn't meet
+    // shows them above its Select button (printCatalogSelectSection, WuxGS-Base.js).
+    writeCatalogLock(id, itemData) {
+        let field = suffix => this.repeater.getFieldName(id, WuxDef.GetVariable("Popup_ItemSelectDisplay", suffix));
+        this.attrHandler.addUpdate(field(), itemData.lock || "0");
+        this.attrHandler.addUpdate(field("Status"), itemData.lock ? "locked" : "0");
+    }
+
+    // The divider and lock fields, for the catalogs' getCatalogRowFieldNames.
+    static getCatalogDividerFieldNames() {
+        return [undefined, WuxDef._max, WuxDef._info, "Status"].map(suffix => WuxDef.GetVariable("Popup_ItemSelectDisplay", suffix));
     }
     setInventoryItemVisibility(id, isVisible) {
         let itemSelectVisibleAttr = WuxDef.GetVariable("Popup_ItemSelectVisible");
@@ -496,7 +752,7 @@ class TechniqueInspectPopupAttributeHandler extends InspectPopupAttributeHandler
     // here is still written, just never skipped.
     static getCatalogRowFieldNames() {
         let names = new Set(["Popup_ItemSelectVisible", "Popup_ItemSelectName", "Popup_ItemSelectIsOn"]
-            .map(name => WuxDef.GetVariable(name)));
+            .map(name => WuxDef.GetVariable(name)).concat(InspectPopupAttributeHandler.getCatalogDividerFieldNames()));
         let capture = {
             addUpdate(attribute) { names.add(attribute); },
             addRepeatingSectionRowUpdate(definitionId, attribute) { names.add(attribute); }
@@ -526,6 +782,9 @@ class TechniqueInspectPopupAttributeHandler extends InspectPopupAttributeHandler
         // rather than the old single-preview flow's "auto-select the first item."
         // setAddType (base class, called after this from show()) already resets
         // Popup_InspectAddType to the singular "Add Style" from the addType param.
+        // A filter switch inside the open popup keeps the selection and the snapshot
+        // it was priced from (keptSelection, set by openTechniqueCatalog).
+        if (this.keptSelection != undefined) return;
         this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectedList"), "0");
 
         // Snapshot of the build-stats draft as it stands right now, before any
@@ -549,15 +808,19 @@ class TechniqueInspectPopupAttributeHandler extends InspectPopupAttributeHandler
         // setInventoryItemData did this too) - a row reused from a previous
         // population could otherwise carry over a stale "on" from whatever was
         // selected last time, and the catalog card's selected-state styling
-        // (WCSS-Specialized.css) reads this field directly.
-        this.attrHandler.addUpdate(this.repeater.getFieldName(id, WuxDef.GetVariable("Popup_ItemSelectIsOn")), "0");
+        // (WCSS-Specialized.css) reads this field directly. A technique still in
+        // the cart from before a filter switch shows as selected.
+        this.attrHandler.addUpdate(this.repeater.getFieldName(id, WuxDef.GetVariable("Popup_ItemSelectIsOn")),
+            !itemData.isTitle && this.isKeptSelection(itemData.name) ? "on" : "0");
 
         let selectNameField = this.repeater.getFieldName(id, WuxDef.GetVariable("Popup_ItemSelectName"));
         if (itemData.isTitle) {
             this.catalogTechniqueAttributeHandler.setHeaderInfo(itemData.display, itemData.display);
+            this.writeCatalogDivider(id, itemData);
             this.attrHandler.addUpdate(selectNameField, "");
             return;
         }
+        this.writeCatalogLock(id, itemData);
 
         let technique = WuxTechs.Get(itemData.name);
         if (technique == undefined) {
@@ -636,9 +899,12 @@ class TechniqueInspectPopupAttributeHandler extends InspectPopupAttributeHandler
             selectedNames.push(itemName);
         }
 
-        this.attrHandler.addUpdate(this.repeater.getFieldName(selectedItemId, WuxDef.GetVariable("Popup_ItemSelectIsOn")), alreadySelected ? "0" : "on");
-        this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectedList"), selectedNames.length > 0 ? selectedNames.join(";") : "0");
-        this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectAddType"), selectedNames.length > 1 ? "Add Styles" : "Add Style");
+        // selectedItemId is undefined when the sidebar removes a technique whose row
+        // isn't listed under the current filter.
+        if (selectedItemId != undefined) {
+            this.attrHandler.addUpdate(this.repeater.getFieldName(selectedItemId, WuxDef.GetVariable("Popup_ItemSelectIsOn")), alreadySelected ? "0" : "on");
+        }
+        this.writeTechniqueCart(selectedNames, "Add Style", "Add Styles");
 
         // Live style-points preview: recompute the draft from the snapshot taken
         // when this popup opened (Popup_InspectDraftSnapshot, initializePopup
@@ -672,6 +938,10 @@ class TechniqueInspectPopupAttributeHandler extends InspectPopupAttributeHandler
         worker.updatePoints(this.attrHandler);
     }
 }
+TechniqueInspectPopupAttributeHandler.prototype.applyCart = function () {
+    this.writeTechniqueCart(this.keptSelection || [], "Add Style", "Add Styles");
+};
+
 class ItemInspectPopupAttributeHandler extends InspectPopupAttributeHandler {
     constructor(attributeHandler) {
         super(attributeHandler);
@@ -762,7 +1032,7 @@ class ItemInspectPopupAttributeHandler extends InspectPopupAttributeHandler {
         let names = new Set([
             "Popup_ItemSelectType", "Popup_ItemSelectDisplay", "Popup_ItemSelectName",
             "Popup_ItemSelectIsOn", "Popup_ItemSelectCount"
-        ].map(name => WuxDef.GetVariable(name)));
+        ].map(name => WuxDef.GetVariable(name)).concat(InspectPopupAttributeHandler.getCatalogDividerFieldNames()));
         let capture = {
             addUpdate(attribute) { names.add(attribute); },
             addRepeatingSectionRowUpdate(definitionId, attribute) { names.add(attribute); }
@@ -807,11 +1077,12 @@ class ItemInspectPopupAttributeHandler extends InspectPopupAttributeHandler {
         this.catalogItemAttributeHandler.setId(id);
         this.catalogTechniqueAttributeHandler.setId(id);
 
-        this.attrHandler.addUpdate(this.repeater.getFieldName(id, WuxDef.GetVariable("Popup_ItemSelectIsOn")), "0");
-        // Quantity always resets to 0 on (re)population - a reused row could
-        // otherwise carry over a stale count from whatever item it held last
-        // (updateItemSelectedQuantity, this file, is the only other writer).
-        this.attrHandler.addUpdate(this.repeater.getFieldName(id, WuxDef.GetVariable("Popup_ItemSelectCount")), "0");
+        // Quantity comes from the cart (an item picked under another tab shows its
+        // amount again here), else 0 - a reused row could otherwise carry over a
+        // stale count from whatever item it held last.
+        let cartCount = (!itemData.isTitle && this.cart != undefined) ? (InspectCart.counts(this.cart).get(itemData.name) || 0) : 0;
+        this.attrHandler.addUpdate(this.repeater.getFieldName(id, WuxDef.GetVariable("Popup_ItemSelectIsOn")), cartCount > 0 ? "on" : "0");
+        this.attrHandler.addUpdate(this.repeater.getFieldName(id, WuxDef.GetVariable("Popup_ItemSelectCount")), `${cartCount}`);
 
         let itemSelectTypeField = this.repeater.getFieldName(id, WuxDef.GetVariable("Popup_ItemSelectType"));
         let itemSelectDisplayField = this.repeater.getFieldName(id, WuxDef.GetVariable("Popup_ItemSelectDisplay"));
@@ -823,7 +1094,7 @@ class ItemInspectPopupAttributeHandler extends InspectPopupAttributeHandler {
         let hasTechniqueField = this.catalogItemAttributeHandler.getVariable("ItemName", WuxDef._max);
         if (itemData.isTitle) {
             this.attrHandler.addUpdate(itemSelectTypeField, "0");
-            this.attrHandler.addUpdate(itemSelectDisplayField, itemData.display);
+            this.writeCatalogDivider(id, itemData);
             this.attrHandler.addUpdate(selectNameField, "");
             this.attrHandler.addUpdate(hasTechniqueField, "0");
             return;
@@ -858,10 +1129,6 @@ class ItemInspectPopupAttributeHandler extends InspectPopupAttributeHandler {
         // flag setItemInfoWithoutTechnique doesn't).
         this.populateCatalogItemInfo(item);
         this.attrHandler.addUpdate(itemSelectTypeField, "on");
-        // Cost display (Popup_ItemSelectDisplay's base slot, otherwise unused for
-        // a real row - see updateItemSelectedQuantity) starts at 0, matching the
-        // quantity it's reset to above.
-        this.attrHandler.addUpdate(itemSelectDisplayField, "0");
         this.attrHandler.addUpdate(selectNameField, itemData.name);
 
         let technique = this.getCatalogTechnique(item);
@@ -874,10 +1141,21 @@ class ItemInspectPopupAttributeHandler extends InspectPopupAttributeHandler {
         // Otherwise it stays behind the card's Show Technique button, which fills it
         // in when clicked (populateItemAssociatedTechnique), as does Show All
         // Techniques (showAllCatalogTechniques) - about 40 fewer writes per row.
-        if (this.showTechniquesOnOpen) {
+        // A Passive technique is always written now: its card shows just the
+        // effects, with no Show/Hide Technique button (the button hides when
+        // TechDisplayType reads "Passive" - printCatalogItemTechniqueSection,
+        // WuxGS-Base.js).
+        if (this.showTechniquesOnOpen || technique.action == "Passive") {
             this.writeCatalogTechnique(id, technique);
         } else {
             this.attrHandler.addUpdate(this.catalogTechniqueAttributeHandler.getVariable("TechShowEffects"), "0");
+            // A reused row may still hold the previous item's "Passive", which
+            // would hide this row's Show Technique button. TechTrueName is cleared
+            // with it: populateItemAssociatedTechnique skips rewriting a row whose
+            // TechTrueName already names this technique, which left the type
+            // chip reading "0".
+            this.attrHandler.addUpdate(this.catalogTechniqueAttributeHandler.getVariable("TechDisplayType"), "0");
+            this.attrHandler.addUpdate(this.catalogTechniqueAttributeHandler.getVariable("TechTrueName"), "0");
             this.hasHiddenTechnique = true;
         }
     }
@@ -921,8 +1199,8 @@ class ItemInspectPopupAttributeHandler extends InspectPopupAttributeHandler {
     }
 
     // The old single-select mechanism (Popup_ItemSelectIsOn as an exclusive
-    // toggle) is superseded by the quantity field's own selected-state write
-    // (updateItemSelectedQuantity, this file) - overridden to no-ops so the
+    // toggle) is superseded by the Select button's own selected-state write
+    // (toggleItemSelected, this file) - overridden to no-ops so the
     // stale listenerUpdateRepeatingItemInspectPopupItems/selectItem cascade
     // (which still fires whenever Popup_ItemSelectIsOn changes, since that
     // listener has no popup-type gating) can't clobber the grand-total-based
@@ -931,6 +1209,13 @@ class ItemInspectPopupAttributeHandler extends InspectPopupAttributeHandler {
     // multi-select override.
     setSelectedItem(selectedItemId, itemName) {}
     setSelectedItemData(selectedItemName) {}
+
+    // The cart this catalog opened with (InspectionPopup.openItemCatalog): saved
+    // with its section, and drawn in the sidebar with the total.
+    applyCart() {
+        if (this.cart == undefined) return;
+        InspectCart.writeItemCart(this.attrHandler, this.cart);
+    }
 
     // Hides/shows the actual catalog card via ItemIsVisible (a real, dedicated
     // attribute - unlike the technique catalog, which piggybacks onto
@@ -964,7 +1249,7 @@ class ItemInspectPopupAttributeHandler extends InspectPopupAttributeHandler {
         this.attrHandler.addUpdate(WuxDef.GetVariable("Title_InspectionItemCost"), "0 J");
         // Every row's quantity resets to 0 on fresh population (setInventoryItemData
         // below) - reset this too (the Add button's own enabled-state flag,
-        // updateItemSelectedQuantity) so a stale "on" from a previous session
+        // InspectCart.writeItemTotals) so a stale "on" from a previous session
         // doesn't leave the Add button enabled before anything's been touched.
         this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectedList"), "0");
 
@@ -1042,6 +1327,20 @@ class ItemInspectPopupAttributeHandler extends InspectPopupAttributeHandler {
 }
 
 class InspectionPopup {
+    // Rows this Add/Purchase created, by list and item name: an item bought several
+    // times in one go is added one unit per call, and a row made by an earlier unit
+    // isn't among the list's fetched ids, so later units find it here.
+    findAddedRow(repeaterName, itemName) {
+        let rows = this.attributeHandler.addedItemRows;
+        return rows != undefined && rows.has(`${repeaterName}:${itemName}`) ? rows.get(`${repeaterName}:${itemName}`) : null;
+    }
+    rememberAddedRow(repeaterName, itemName, rowId) {
+        if (this.attributeHandler.addedItemRows == undefined) {
+            this.attributeHandler.addedItemRows = new Map();
+        }
+        this.attributeHandler.addedItemRows.set(`${repeaterName}:${itemName}`, rowId);
+    }
+
     constructor(attributeHandler) {
         this.attributeHandler = attributeHandler;
         this.inspectPopupAttrHandler = undefined;
@@ -1075,7 +1374,8 @@ class InspectionPopup {
             WuxDef.GetVariable("Affinity"), WuxDef.GetVariable("AdvancedAffinity"), WuxDef.GetVariable("Ancestry"),
             WuxDef.GetVariable("Forme_ShowFromNonElement"),
             WuxDef.GetVariable("Gear_AlwaysShowTechniques"),
-            WuxDef.GetVariable("Popup_InspectSelectId")
+            WuxDef.GetVariable("Popup_InspectSelectId"),
+            WuxDef.GetVariable("Popup_Cart"), WuxDef.GetVariable("Popup_PopupActive")
         ]);
         this.attributeHandler.addRepeatingSection(this.inspectPopupInventoryId);
         this.attributeHandler.getRepeatingSection(this.inspectPopupInventoryId)
@@ -1084,6 +1384,8 @@ class InspectionPopup {
         this.attributeHandler.addGetAttrCallback(function (attrHandler) {
             inspectPopup.setup(attrHandler);
             inspectPopup.inspectPopupAttrHandler.itemCache = itemCache;
+            // A tab switch keeps the section's cart; any other open starts empty.
+            inspectPopup.inspectPopupAttrHandler.cart = InspectCart.resume(attrHandler, getCatalogSectionForTitle(inventoryTitle));
             inspectPopup.inspectPopupAttrHandler.show(inventoryTitle, inventoryItems, addType);
         });
     }
@@ -1101,7 +1403,9 @@ class InspectionPopup {
             WuxDef.GetVariable("Affinity"), WuxDef.GetVariable("AdvancedAffinity"), WuxDef.GetVariable("Ancestry"),
             WuxDef.GetVariable("Forme_ShowFromNonElement"),
             buildDraftAttribute,
-            WuxDef.GetVariable("Popup_InspectSelectId")
+            WuxDef.GetVariable("Popup_InspectSelectId"),
+            WuxDef.GetVariable("Popup_Cart"), WuxDef.GetVariable("Popup_PopupActive"),
+            WuxDef.GetVariable("Popup_InspectSelectedList")
         ]);
         this.attributeHandler.addRepeatingSection(this.inspectPopupInventoryId);
         this.attributeHandler.getRepeatingSection(this.inspectPopupInventoryId)
@@ -1110,6 +1414,14 @@ class InspectionPopup {
         this.attributeHandler.addGetAttrCallback(function (attrHandler) {
             inspectPopup.setup(attrHandler);
             inspectPopup.inspectPopupAttrHandler.variantsByName = variantsByName;
+            // A filter switch while this catalog is open keeps its selection.
+            let handler = inspectPopup.inspectPopupAttrHandler;
+            handler.cartSection = handler.titleDefinitionName === "Popup_PerkInspectionName" ? "Perk" : "Style";
+            let cart = InspectCart.read(attrHandler);
+            let popupOpen = attrHandler.parseString(WuxDef.GetVariable("Popup_PopupActive")) == "on";
+            handler.keptSelection = popupOpen && cart.s === handler.cartSection
+                ? InspectCart.parseSelectedNames(attrHandler.parseString(WuxDef.GetVariable("Popup_InspectSelectedList")))
+                : undefined;
             inspectPopup.inspectPopupAttrHandler.show(inventoryTitle, inventoryItems, addType);
         });
     }
@@ -1172,9 +1484,8 @@ class InspectionPopup {
     }
 
     // Multi-quantity replacement for this class's own single-item addItem/addItem2
-    // below (which read a single Popup_InspectSelectId) - every row in this
-    // popup's catalog repeater with Popup_ItemSelectCount > 0 is processed at its
-    // own quantity, calling back once per unit (not once per row with a count
+    // below (which read a single Popup_InspectSelectId) - every cart entry
+    // (InspectCart) this catalog listed is processed at its own quantity, calling back once per unit (not once per row with a count
     // param) so each unit independently re-checks equip-slot availability via
     // the existing performAddSelectedInspectElementEquipment/CanAutoEquipGear/
     // AutoEquipGear cycle - which already sees each earlier unit's pending
@@ -1187,21 +1498,23 @@ class InspectionPopup {
     // it too, not just the item catalog itself.
     forEachSelectedItem(callback) {
         let inspectPopup = this;
-        this.attributeHandler.addRepeatingSection(this.inspectPopupInventoryId);
-        let itemNameVar = WuxDef.GetVariable("Popup_ItemSelectName");
-        let itemCountVar = WuxDef.GetVariable("Popup_ItemSelectCount");
-        this.attributeHandler.getRepeatingSection(this.inspectPopupInventoryId).addFieldNames([itemNameVar, itemCountVar]);
+        this.attributeHandler.addMod(WuxDef.GetVariable("Popup_Cart"));
+        let selectType = WuxWorkerInspectPopup.SelectTypeForPopup(this);
 
+        // Every cart entry this catalog listed (a cart can span tabs, and so several
+        // catalogs - addSelectedInspectElement runs each one's add): its own
+        // Add/Purchase types are set first, since each performAddItem checks them.
         this.attributeHandler.addGetAttrCallback(function (attrHandler) {
             inspectPopup.setup(attrHandler);
-            let repeater = attrHandler.getRepeatingSection(inspectPopup.inspectPopupInventoryId);
-            repeater.ids.forEach(function (id) {
-                let itemName = attrHandler.parseString(repeater.getFieldName(id, itemNameVar));
-                let count = attrHandler.parseInt(repeater.getFieldName(id, itemCountVar)) || 0;
-                if (itemName === "" || count <= 0) {
+            InspectCart.read(attrHandler).e.forEach(function (entry) {
+                if (entry.t !== selectType || entry.n === "" || entry.c <= 0) {
                     return;
                 }
-                callback(attrHandler, itemName, count);
+                if (Array.isArray(entry.a)) {
+                    attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectAddType"), entry.a[0] || "");
+                    attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectAddType", "2"), entry.a[1] || "");
+                }
+                callback(attrHandler, entry.n, entry.c);
             });
         });
     }
@@ -1311,7 +1624,9 @@ class PerkTechniqueInspectPopupAttributeHandler extends InspectPopupAttributeHan
         this.catalogUserAffinities = showElementRestricted ? undefined : getUserAffinities(this.attrHandler);
 
         // Nothing is selected by default (see setSelectedItem below) - matches
-        // TechniqueInspectPopupAttributeHandler's own multi-select reset.
+        // TechniqueInspectPopupAttributeHandler's own multi-select reset, which
+        // also keeps the selection and snapshot on a filter switch.
+        if (this.keptSelection != undefined) return;
         this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectedList"), "0");
 
         // Snapshot of the perk-points build-stats draft as it stands right now,
@@ -1350,9 +1665,12 @@ class PerkTechniqueInspectPopupAttributeHandler extends InspectPopupAttributeHan
             selectedNames.push(itemName);
         }
 
-        this.attrHandler.addUpdate(this.repeater.getFieldName(selectedItemId, WuxDef.GetVariable("Popup_ItemSelectIsOn")), alreadySelected ? "0" : "on");
-        this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectedList"), selectedNames.length > 0 ? selectedNames.join(";") : "0");
-        this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectAddType"), selectedNames.length > 1 ? "Add Perk Techniques" : "Add Perk Technique");
+        // selectedItemId is undefined when the sidebar removes a technique whose row
+        // isn't listed under the current filter.
+        if (selectedItemId != undefined) {
+            this.attrHandler.addUpdate(this.repeater.getFieldName(selectedItemId, WuxDef.GetVariable("Popup_ItemSelectIsOn")), alreadySelected ? "0" : "on");
+        }
+        this.writeTechniqueCart(selectedNames, "Add Perk Technique", "Add Perk Techniques");
 
         // Live perk-points preview: recompute the draft from the snapshot taken
         // when this popup opened (Popup_InspectDraftSnapshot, initializePopup
@@ -1387,14 +1705,17 @@ class PerkTechniqueInspectPopupAttributeHandler extends InspectPopupAttributeHan
     setInventoryItemData(id, itemData) {
         this.setInventoryItemVisibility(id, true);
         this.catalogTechniqueAttributeHandler.setId(id);
-        this.attrHandler.addUpdate(this.repeater.getFieldName(id, WuxDef.GetVariable("Popup_ItemSelectIsOn")), "0");
+        this.attrHandler.addUpdate(this.repeater.getFieldName(id, WuxDef.GetVariable("Popup_ItemSelectIsOn")),
+            !itemData.isTitle && this.isKeptSelection(itemData.name) ? "on" : "0");
 
         let selectNameField = this.repeater.getFieldName(id, WuxDef.GetVariable("Popup_ItemSelectName"));
         if (itemData.isTitle) {
             this.catalogTechniqueAttributeHandler.setHeaderInfo(itemData.display, itemData.display);
+            this.writeCatalogDivider(id, itemData);
             this.attrHandler.addUpdate(selectNameField, "");
             return;
         }
+        this.writeCatalogLock(id, itemData);
 
         let technique = WuxTechs.Get(itemData.name);
         if (technique == undefined) {
@@ -1424,6 +1745,10 @@ class PerkTechniqueInspectPopupAttributeHandler extends InspectPopupAttributeHan
     // nothing left to populate on select (matches TechniqueInspectPopupAttributeHandler).
     setSelectedItemData(selectedItemName) {}
 }
+
+PerkTechniqueInspectPopupAttributeHandler.prototype.applyCart = function () {
+    this.writeTechniqueCart(this.keptSelection || [], "Add Perk Technique", "Add Perk Techniques");
+};
 
 class PerkTechniqueInspectionPopup extends InspectionPopup {
     // Own dedicated repeater - selectItem/addItem/open (InspectionPopup) all key
@@ -1463,7 +1788,7 @@ class PerkTechniqueInspectionPopup extends InspectionPopup {
         let formeNameVar = WuxDef.GetVariable("Forme_Name");
         this.attributeHandler.getRepeatingSection(perkRepeaterId).addFieldNames([formeNameVar]);
 
-        this.attributeHandler.addMod([inventoryItemNameVar, selectedListVar, worker.attrMax, WuxDef.GetVariable("Popup_InspectDraftSnapshot")]);
+        this.attributeHandler.addMod([inventoryItemNameVar, selectedListVar, worker.attrMax, WuxDef.GetVariable("Popup_InspectDraftSnapshot"), WuxDef.GetVariable("Popup_Cart")]);
 
         this.attributeHandler.addGetAttrCallback(function (attrHandler) {
             inspectPopup.setup(attrHandler);
@@ -1472,6 +1797,29 @@ class PerkTechniqueInspectionPopup extends InspectionPopup {
                 attrHandler.parseString(perkRepeater.getFieldName(id, formeNameVar))));
             inspectPopup.inspectPopupAttrHandler.toggleSelectedItem(selectedId,
                 attrHandler.parseString(inventoryItemNameVar), attrHandler.parseString(selectedListVar), learnedPerkTechniqueNames);
+        });
+    }
+
+    // The Selected sidebar's remove (WuxWorkerInspectPopup.RemoveCartEntry): the
+    // same toggle as selectItem for a technique known by name. rowId is its row
+    // when the current filter lists it, else undefined.
+    toggleNamedItem(itemName, rowId) {
+        let inspectPopup = this;
+        let selectedListVar = WuxDef.GetVariable("Popup_InspectSelectedList");
+        let worker = new WuxPerkWorkerBuild();
+        let perkRepeaterId = "RepeatingPerks";
+        this.attributeHandler.addRepeatingSection(this.inspectPopupInventoryId);
+        this.attributeHandler.addRepeatingSection(perkRepeaterId);
+        let formeNameVar = WuxDef.GetVariable("Forme_Name");
+        this.attributeHandler.getRepeatingSection(perkRepeaterId).addFieldNames([formeNameVar]);
+        this.attributeHandler.addMod([selectedListVar, worker.attrMax, WuxDef.GetVariable("Popup_InspectDraftSnapshot"), WuxDef.GetVariable("Popup_Cart")]);
+
+        this.attributeHandler.addGetAttrCallback(function (attrHandler) {
+            inspectPopup.setup(attrHandler);
+            let perkRepeater = attrHandler.getRepeatingSection(perkRepeaterId);
+            let learnedPerkTechniqueNames = new Set(perkRepeater.ids.map(id =>
+                attrHandler.parseString(perkRepeater.getFieldName(id, formeNameVar))));
+            inspectPopup.inspectPopupAttrHandler.toggleSelectedItem(rowId, itemName, attrHandler.parseString(selectedListVar), learnedPerkTechniqueNames);
         });
     }
 
@@ -1591,7 +1939,7 @@ class TechniqueInspectionPopup extends InspectionPopup {
         let formeNameVar = WuxDef.GetVariable("Forme_Name");
         this.attributeHandler.getRepeatingSection(styleRepeaterId).addFieldNames([formeNameVar]);
 
-        this.attributeHandler.addMod([inventoryItemNameVar, selectedListVar, worker.attrMax, WuxDef.GetVariable("Popup_InspectDraftSnapshot")]);
+        this.attributeHandler.addMod([inventoryItemNameVar, selectedListVar, worker.attrMax, WuxDef.GetVariable("Popup_InspectDraftSnapshot"), WuxDef.GetVariable("Popup_Cart")]);
 
         this.attributeHandler.addGetAttrCallback(function (attrHandler) {
             inspectPopup.setup(attrHandler);
@@ -1600,6 +1948,29 @@ class TechniqueInspectionPopup extends InspectionPopup {
                 attrHandler.parseString(styleRepeater.getFieldName(id, formeNameVar))));
             inspectPopup.inspectPopupAttrHandler.toggleSelectedItem(selectedId,
                 attrHandler.parseString(inventoryItemNameVar), attrHandler.parseString(selectedListVar), learnedStyleNames);
+        });
+    }
+
+    // The Selected sidebar's remove (WuxWorkerInspectPopup.RemoveCartEntry): the
+    // same toggle as selectItem for a technique known by name. rowId is its row
+    // when the current filter lists it, else undefined.
+    toggleNamedItem(itemName, rowId) {
+        let inspectPopup = this;
+        let selectedListVar = WuxDef.GetVariable("Popup_InspectSelectedList");
+        let worker = new WuxStyleWorkerBuild();
+        let styleRepeaterId = "RepeatingStyles";
+        this.attributeHandler.addRepeatingSection(this.inspectPopupInventoryId);
+        this.attributeHandler.addRepeatingSection(styleRepeaterId);
+        let formeNameVar = WuxDef.GetVariable("Forme_Name");
+        this.attributeHandler.getRepeatingSection(styleRepeaterId).addFieldNames([formeNameVar]);
+        this.attributeHandler.addMod([selectedListVar, worker.attrMax, WuxDef.GetVariable("Popup_InspectDraftSnapshot"), WuxDef.GetVariable("Popup_Cart")]);
+
+        this.attributeHandler.addGetAttrCallback(function (attrHandler) {
+            inspectPopup.setup(attrHandler);
+            let styleRepeater = attrHandler.getRepeatingSection(styleRepeaterId);
+            let learnedStyleNames = new Set(styleRepeater.ids.map(id =>
+                attrHandler.parseString(styleRepeater.getFieldName(id, formeNameVar))));
+            inspectPopup.inspectPopupAttrHandler.toggleSelectedItem(rowId, itemName, attrHandler.parseString(selectedListVar), learnedStyleNames);
         });
     }
 
@@ -2270,13 +2641,18 @@ class GearInspectionPopup extends InspectionPopup {
             }
         }
         attrHandler.addUpdate(WuxDef.GetVariable("Gear_GearIsVisible"), "on");
+        let addedRowId = this.findAddedRow("RepeatingGear", actualName);
+        if (existingRowId == null) existingRowId = addedRowId;
         if (existingRowId != null) {
             let countFieldName = repeater.getFieldName(existingRowId, itemCountVar);
             let newTotal = (attrHandler.parseInt(countFieldName) || 0) + effectiveCount;
             attrHandler.addUpdate(countFieldName, newTotal);
+            // A row this pass created also has its count queued as a new-row write.
+            if (existingRowId === addedRowId) attrHandler.addRepeatingSectionRowUpdate(existingRowId, countFieldName, newTotal);
             return newTotal;
         } else {
             let newRowId = repeater.generateRowId();
+            this.rememberAddedRow("RepeatingGear", actualName, newRowId);
             this.performAddSelectedInspectElementItem(attrHandler, repeater, newRowId, item);
             let countFieldName = repeater.getFieldName(newRowId, itemCountVar);
             attrHandler.addUpdate(countFieldName, effectiveCount);
@@ -2405,13 +2781,18 @@ class GoodsInspectionPopup extends InspectionPopup {
                 }
             }
         }
+        let addedRowId = this.findAddedRow("RepeatingGoods", itemName);
+        if (existingRowId == null) existingRowId = addedRowId;
         if (existingRowId != null) {
             let countFieldName = repeater.getFieldName(existingRowId, itemCountVar);
             let newTotal = (attrHandler.parseInt(countFieldName) || 0) + effectiveCount;
             attrHandler.addUpdate(countFieldName, newTotal);
+            // A row this pass created also has its count queued as a new-row write.
+            if (existingRowId === addedRowId) attrHandler.addRepeatingSectionRowUpdate(existingRowId, countFieldName, newTotal);
             return newTotal;
         } else {
             let newRowId = repeater.generateRowId();
+            this.rememberAddedRow("RepeatingGoods", itemName, newRowId);
             this.performAddSelectedInspectElementItem(attrHandler, repeater, newRowId, item);
             let countFieldName = repeater.getFieldName(newRowId, itemCountVar);
             attrHandler.addUpdate(countFieldName, effectiveCount);
@@ -2536,13 +2917,18 @@ class GoodsForGearInspectionPopup extends InspectionPopup {
             }
         }
         attrHandler.addUpdate(WuxDef.GetVariable("Gear_GearIsVisible"), "on");
+        let addedRowId = this.findAddedRow("RepeatingGear", itemName);
+        if (existingRowId == null) existingRowId = addedRowId;
         if (existingRowId != null) {
             let countFieldName = repeater.getFieldName(existingRowId, itemCountVar);
             let newTotal = (attrHandler.parseInt(countFieldName) || 0) + effectiveCount;
             attrHandler.addUpdate(countFieldName, newTotal);
+            // A row this pass created also has its count queued as a new-row write.
+            if (existingRowId === addedRowId) attrHandler.addRepeatingSectionRowUpdate(existingRowId, countFieldName, newTotal);
             return newTotal;
         } else {
             let newRowId = repeater.generateRowId();
+            this.rememberAddedRow("RepeatingGear", itemName, newRowId);
             this.performAddSelectedInspectElementItem(attrHandler, repeater, newRowId, item);
             let countFieldName = repeater.getFieldName(newRowId, itemCountVar);
             attrHandler.addUpdate(countFieldName, effectiveCount);
@@ -2675,13 +3061,18 @@ class FoodsInspectionPopup extends InspectionPopup {
             }
         }
         attrHandler.addUpdate(WuxDef.GetVariable("Gear_FoodIsVisible"), "on");
+        let addedRowId = this.findAddedRow("RepeatingFoods", actualName);
+        if (existingRowId == null) existingRowId = addedRowId;
         if (existingRowId != null) {
             let countFieldName = repeater.getFieldName(existingRowId, itemCountVar);
             let newTotal = (attrHandler.parseInt(countFieldName) || 0) + effectiveCount;
             attrHandler.addUpdate(countFieldName, newTotal);
+            // A row this pass created also has its count queued as a new-row write.
+            if (existingRowId === addedRowId) attrHandler.addRepeatingSectionRowUpdate(existingRowId, countFieldName, newTotal);
             return newTotal;
         } else {
             let newRowId = repeater.generateRowId();
+            this.rememberAddedRow("RepeatingFoods", actualName, newRowId);
             this.performAddSelectedInspectElementItem(attrHandler, repeater, newRowId, item);
             let countFieldName = repeater.getFieldName(newRowId, itemCountVar);
             attrHandler.addUpdate(countFieldName, effectiveCount);
@@ -2807,13 +3198,18 @@ class IngsInspectionPopup extends InspectionPopup {
             }
         }
         attrHandler.addUpdate(WuxDef.GetVariable("Gear_FoodIsVisible"), "on");
+        let addedRowId = this.findAddedRow("RepeatingFoods", itemName);
+        if (existingRowId == null) existingRowId = addedRowId;
         if (existingRowId != null) {
             let countFieldName = repeater.getFieldName(existingRowId, itemCountVar);
             let newTotal = (attrHandler.parseInt(countFieldName) || 0) + effectiveCount;
             attrHandler.addUpdate(countFieldName, newTotal);
+            // A row this pass created also has its count queued as a new-row write.
+            if (existingRowId === addedRowId) attrHandler.addRepeatingSectionRowUpdate(existingRowId, countFieldName, newTotal);
             return newTotal;
         } else {
             let newRowId = repeater.generateRowId();
+            this.rememberAddedRow("RepeatingFoods", itemName, newRowId);
             this.performAddSelectedInspectElementItem(attrHandler, repeater, newRowId, item);
             let countFieldName = repeater.getFieldName(newRowId, itemCountVar);
             attrHandler.addUpdate(countFieldName, effectiveCount);
@@ -2898,6 +3294,61 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
     // list). Built on first use, so it doesn't depend on where WuxItems/WuxGoods
     // sit in the assembled script.
     let itemCatalogs;
+    // The open popup (getOpenInspectionPopup), plus, for an item catalog, one popup
+    // per other catalog its cart holds entries from, all sharing one handler. The
+    // open one is first: it closes the popup.
+    const getOpenInspectionPopups = function (callback) {
+        let attributeHandler = new WorkerAttributeHandler();
+        let selectTypeVariable = WuxDef.GetVariable("Popup_InspectSelectType");
+        attributeHandler.addMod([selectTypeVariable, WuxDef.GetVariable("Popup_Cart")]);
+
+        attributeHandler.addGetAttrCallback(function (attrHandler) {
+            let attributeHandler2 = new WorkerAttributeHandler();
+            let selectType = attrHandler.parseString(selectTypeVariable);
+            let openPopup = createInspectionPopup(selectType, attributeHandler2);
+            if (openPopup == undefined) return;
+            let popups = [openPopup];
+            if (isItemCatalogSelectType(selectType)) {
+                let types = [];
+                InspectCart.read(attrHandler).e.forEach(entry => {
+                    if (entry.t !== selectType && isItemCatalogSelectType(entry.t) && !types.includes(entry.t)) {
+                        types.push(entry.t);
+                    }
+                });
+                types.forEach(type => popups.push(createInspectionPopup(type, attributeHandler2)));
+            }
+            callback(popups);
+        });
+        attributeHandler.run();
+    };
+    const isItemCatalogSelectType = function (selectType) {
+        let catalogs = getItemCatalogs();
+        return Object.keys(catalogs).some(kind => catalogs[kind].selectType === selectType);
+    };
+    // The item catalog (Popup_InspectSelectType value) a popup object belongs to.
+    const getItemCatalogSelectTypeForPopup = function (inspectPopup) {
+        let catalogs = getItemCatalogs();
+        for (let kind in catalogs) {
+            if (inspectPopup.constructor === catalogs[kind].popupClass) {
+                return catalogs[kind].selectType;
+            }
+        }
+        return "";
+    };
+    const createInspectionPopup = function (selectType, attributeHandler) {
+        switch (selectType) {
+            case "Popup_TechniqueInspectionName": return new TechniqueInspectionPopup(attributeHandler);
+            case "Popup_PerkInspectionName": return new PerkTechniqueInspectionPopup(attributeHandler);
+        }
+        let catalogs = getItemCatalogs();
+        for (let kind in catalogs) {
+            if (catalogs[kind].selectType === selectType) {
+                return new catalogs[kind].popupClass(attributeHandler);
+            }
+        }
+        return undefined;
+    };
+
     const getItemCatalogs = function () {
         if (itemCatalogs == undefined) {
             itemCatalogs = {
@@ -2946,8 +3397,7 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
             }
             let subGroupKey = item.category;
             if (!groups[subGroupKey]) {
-                let subGroupTitle = item.category !== "" ? `${item.group} (${item.category})` : item.group;
-                groups[subGroupKey] = { title: subGroupTitle, items: [] };
+                groups[subGroupKey] = { group: item.group, category: item.category, items: [] };
             }
             groups[subGroupKey].items.push(inventoryItem);
         }
@@ -2956,7 +3406,14 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
         }
         let inventoryItems = [];
         for (let key of Object.keys(groups).sort()) {
-            inventoryItems.push(new InspectionInventoryItem(groups[key].title, "", true));
+            // Titled with the category, its group as the kicker ("Lock" under
+            // "Implements"); a group without categories is titled with the group.
+            let group = groups[key];
+            let count = group.items.length;
+            let note = `${count} ${count === 1 ? "item" : "items"}`;
+            inventoryItems.push(group.category !== ""
+                ? makeCatalogDivider(group.category, group.group, note, "0")
+                : makeCatalogDivider(group.group, " ", note, "none"));
             inventoryItems = inventoryItems.concat(groups[key].items);
         }
         return { inventoryItems: inventoryItems, itemCache: itemCache };
@@ -2978,8 +3435,7 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
         // openRecommendedStylesInspection below, plus Worker-Jobs.js's seeTechniques)
         // opens through here, in 4 round trips like the item catalogs: Loading=1 ->
         // getSectionIDs -> getAttrs -> one setAttrs carrying the rows, the reveal and
-        // Loading=0 together (InspectionPopup.openTechniqueCatalog), when it finishes
-        // before the overlay can show (see LoadingScreenHandler). variantsByName (optional): Map<techniqueName,
+        // Loading=0 together (InspectionPopup.openTechniqueCatalog). variantsByName (optional): Map<techniqueName,
         // TechniqueData[]> the caller already built while computing the tier-grouped list.
         openTechniqueInspectionWithLoadingScreen = function (inventoryTitle, inventoryItems, addType, variantsByName) {
             let attributeHandler = new WorkerAttributeHandler();
@@ -2999,8 +3455,7 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
 
         // Opens any of the 7 item catalogs (kind: a key of getItemCatalogs) in 4 round
         // trips: Loading=1 -> getSectionIDs -> getAttrs -> one setAttrs carrying the rows,
-        // the reveal and Loading=0 together (InspectionPopup.openItemCatalog), when it
-        // finishes before the overlay can show (see LoadingScreenHandler).
+        // the reveal and Loading=0 together (InspectionPopup.openItemCatalog).
         openItemCatalogWithLoadingScreen = function (kind, inventoryTitle, inventoryItems, addType, itemCache) {
             let catalog = getItemCatalogs()[kind];
             let attributeHandler = new WorkerAttributeHandler();
@@ -3290,111 +3745,53 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
             attributeHandler.run();
         },
 
-        // Item catalog's quantity field (Popup_ItemSelectCount, printCatalogItemFullDisplay
-        // in WuxGS-Base.js) - fires on every edit. Clamps the value to a
-        // non-negative integer (writing the corrected value back if the raw
-        // input wasn't one - the input's own type="number" min="0" only
-        // constrains entry via the browser's native UI, not what a worker
-        // actually receives), recomputes this row's own cost display and
-        // selected-state flag, then walks every row to recompute the grand
-        // total shown in the popup header and whether the Purchase button
-        // should be enabled.
-        // Shared by updateItemSelectedQuantity (typed edits) and
-        // adjustItemSelectedQuantity (+/- stepper buttons) below - given the
-        // row's already-clamped newCount, writes its cost/selected-highlight and
-        // recomputes the popup-wide grand total and Add/Purchase gating.
-        // WorkerAttributeHandler.run() flushes writes with {silent:true}, so a
-        // stepper click's own write to the count field would NOT retrigger
-        // updateItemSelectedQuantity on its own - both entry points call this
-        // directly instead of relying on that.
+        // Given an item card's new amount (toggleItemSelected), lights or unlights
+        // the card and sets the item's amount in the cart (InspectCart), which
+        // redraws the Selected sidebar, its total and the Add/Purchase gating.
         recomputeItemSelection = function (attrHandler, repeater, selectedId, newCount) {
             let itemNameVar = WuxDef.GetVariable("Popup_ItemSelectName");
-            let itemCountVar = WuxDef.GetVariable("Popup_ItemSelectCount");
-            let itemDisplayVar = WuxDef.GetVariable("Popup_ItemSelectDisplay");
             let itemIsOnVar = WuxDef.GetVariable("Popup_ItemSelectIsOn");
 
-            let { item: selectedItem, isGoods: selectedIsGoods } = resolveCatalogItemForCost(attrHandler.parseString(repeater.getFieldName(selectedId, itemNameVar)));
-            let selectedCost = computeCatalogItemCost(selectedItem, selectedIsGoods, newCount);
-            attrHandler.addUpdate(repeater.getFieldName(selectedId, itemDisplayVar), selectedCost.toString());
+            let itemName = attrHandler.parseString(repeater.getFieldName(selectedId, itemNameVar));
             attrHandler.addUpdate(repeater.getFieldName(selectedId, itemIsOnVar), newCount > 0 ? "on" : "0");
 
-            // This row's own field hasn't been flushed to "current" yet this
-            // cycle, so use the just-clamped newCount for it specifically and
-            // each other row's own stored value for the rest.
-            let grandTotal = 0;
-            let anySelected = false;
-            repeater.ids.forEach(function (id) {
-                let rowCount = id === selectedId ? newCount : (attrHandler.parseInt(repeater.getFieldName(id, itemCountVar)) || 0);
-                if (rowCount <= 0) {
-                    return;
-                }
-                let { item: rowItem, isGoods: rowIsGoods } = resolveCatalogItemForCost(attrHandler.parseString(repeater.getFieldName(id, itemNameVar)));
-                if (rowItem == undefined) {
-                    return;
-                }
-                anySelected = true;
-                grandTotal += computeCatalogItemCost(rowItem, rowIsGoods, rowCount);
-            });
-
-            attrHandler.addUpdate(WuxDef.GetVariable("Title_InspectionItemCost"), grandTotal > 0 ? `${grandTotal} J` : "");
-            let jin = attrHandler.parseInt(WuxDef.GetVariable("Jin"));
-            attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectPurchaseAffordable"), (grandTotal > 0 && jin >= grandTotal) ? "on" : "0");
-            // Popup_InspectSelectedList is the technique catalog's own
-            // multi-select tracking field, but the "Add" button's
-            // HiddenFieldToggle (printAddButton, WuxGS-Base.js) just checks
-            // whether it's non-"0" to enable itself - reused here as a plain
-            // boolean (no semicolon list needed, since forEachSelectedItem
-            // above reads quantities straight from the repeater rows) so the
-            // item catalog's Add button enables once anything has a count > 0.
-            attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectedList"), anySelected ? "on" : "0");
+            // The cart, not the rows, holds every selection (rows only show the
+            // current tab), so the total and Add/Purchase gating come from it.
+            if (itemName === "") return;
+            let cart = InspectCart.read(attrHandler);
+            InspectCart.setItemCount(cart, itemName, newCount,
+                attrHandler.parseString(WuxDef.GetVariable("Popup_InspectSelectType")),
+                [attrHandler.parseString(WuxDef.GetVariable("Popup_InspectAddType")),
+                    attrHandler.parseString(WuxDef.GetVariable("Popup_InspectAddType", "2"))]);
+            InspectCart.writeItemCart(attrHandler, cart);
+        },
+        // What a quantity change needs beyond the row: the cart, the popup type and
+        // Add/Purchase types it records, and Jin for the affordability check.
+        addItemSelectionMods = function (attributeHandler) {
+            attributeHandler.addMod([
+                WuxDef.GetVariable("Jin"), WuxDef.GetVariable("Popup_Cart"),
+                WuxDef.GetVariable("Popup_InspectSelectType"),
+                WuxDef.GetVariable("Popup_InspectAddType"), WuxDef.GetVariable("Popup_InspectAddType", "2")
+            ]);
         },
 
-        updateItemSelectedQuantity = function (eventinfo) {
+        // An item card's Select button (printCatalogItemFullDisplay, WuxGS-Base.js):
+        // puts the item in the cart with an amount of 1, or takes it out if it is
+        // already there. The amount is changed in the Selected sidebar (stepCartEntry).
+        toggleItemSelected = function (eventinfo) {
             let attributeHandler = new WorkerAttributeHandler();
             attributeHandler.addRepeatingSection("ItemPopupValues");
 
             let itemCountVar = WuxDef.GetVariable("Popup_ItemSelectCount");
             attributeHandler.getRepeatingSection("ItemPopupValues").addFieldNames([WuxDef.GetVariable("Popup_ItemSelectName"), itemCountVar]);
-            attributeHandler.addMod(WuxDef.GetVariable("Jin"));
-
-            attributeHandler.addGetAttrCallback(function (attrHandler) {
-                let repeater = attrHandler.getRepeatingSection("ItemPopupValues");
-                let selectedId = repeater.getIdFromFieldName(eventinfo.sourceAttribute);
-
-                let rawValue = eventinfo.newValue;
-                let newCount = parseInt(rawValue);
-                if (isNaN(newCount) || newCount < 0) {
-                    newCount = 0;
-                }
-                let countField = repeater.getFieldName(selectedId, itemCountVar);
-                if (`${newCount}` !== rawValue) {
-                    attrHandler.addUpdate(countField, newCount);
-                }
-
-                recomputeItemSelection(attrHandler, repeater, selectedId, newCount);
-            });
-            attributeHandler.run();
-        },
-
-        // +/- stepper buttons (wuxQuantityStepButton, printCatalogItemFullDisplay
-        // in WuxGS-Base.js) - piggybacked onto Popup_ItemSelectCount's own max
-        // slot (decrement) and "2" suffix (increment), since both are otherwise
-        // unused for this field. delta is +1 or -1.
-        adjustItemSelectedQuantity = function (eventinfo, delta) {
-            let attributeHandler = new WorkerAttributeHandler();
-            attributeHandler.addRepeatingSection("ItemPopupValues");
-
-            let itemCountVar = WuxDef.GetVariable("Popup_ItemSelectCount");
-            attributeHandler.getRepeatingSection("ItemPopupValues").addFieldNames([WuxDef.GetVariable("Popup_ItemSelectName"), itemCountVar]);
-            attributeHandler.addMod(WuxDef.GetVariable("Jin"));
+            addItemSelectionMods(attributeHandler);
 
             attributeHandler.addGetAttrCallback(function (attrHandler) {
                 let repeater = attrHandler.getRepeatingSection("ItemPopupValues");
                 let selectedId = repeater.getIdFromFieldName(eventinfo.sourceAttribute);
 
                 let countField = repeater.getFieldName(selectedId, itemCountVar);
-                let currentCount = attrHandler.parseInt(countField) || 0;
-                let newCount = Math.max(0, currentCount + delta);
+                let newCount = (attrHandler.parseInt(countField) || 0) > 0 ? 0 : 1;
                 attrHandler.addUpdate(countField, newCount);
 
                 recomputeItemSelection(attrHandler, repeater, selectedId, newCount);
@@ -3482,7 +3879,8 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
                 queueField, selectTypeVariable,
                 WuxDef.GetVariable("Affinity"), WuxDef.GetVariable("AdvancedAffinity"),
                 WuxDef.GetVariable("Ancestry"), WuxDef.GetVariable("Forme_ShowFromNonElement"),
-                WuxDef.GetVariable("Gear_AlwaysShowTechniques")
+                WuxDef.GetVariable("Gear_AlwaysShowTechniques"),
+                WuxDef.GetVariable("Popup_Cart")
             ]);
 
             attributeHandler.addGetAttrCallback(function (attrHandler) {
@@ -3497,6 +3895,7 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
                 let showElementRestricted = attrHandler.parseString(WuxDef.GetVariable("Forme_ShowFromNonElement")) != "0";
                 inspectPopupAttrHandler.catalogUserAffinities = showElementRestricted ? undefined : getUserAffinities(attrHandler);
                 inspectPopupAttrHandler.readTechniqueDisplaySetting();
+                inspectPopupAttrHandler.cart = InspectCart.read(attrHandler);
 
                 let { visibleItems, remainingItems } = inspectPopupAttrHandler.splitAtTechniqueCap(queuedItems, 10);
                 let repeater = attrHandler.getRepeatingSection("ItemPopupValues");
@@ -3563,21 +3962,25 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
             loader.run();
         },
 
+        // Add/Purchase. An item cart can hold entries from several catalogs (Supplies
+        // and Materials are Gear and Goods for Gear, Beverages and Sugars are Foods
+        // and Ingredients), so each catalog in it runs its own add over its own
+        // entries, all in one write; the technique catalogs have just the one.
         addSelectedInspectElement = function () {
             Debug.Log("Add SelectedInspection");
-            getOpenInspectionPopup((inspectPopup) => {
-                inspectPopup.addItem();
-                inspectPopup.close();
-                inspectPopup.attributeHandler.run();
+            getOpenInspectionPopups((inspectPopups) => {
+                inspectPopups.forEach(inspectPopup => inspectPopup.addItem());
+                inspectPopups[0].close();
+                inspectPopups[0].attributeHandler.run();
             });
         },
 
         addSelectedInspectElement2 = function () {
             Debug.Log("Add SelectedInspection 2");
-            getOpenInspectionPopup((inspectPopup) => {
-                inspectPopup.addItem2();
-                inspectPopup.close();
-                inspectPopup.attributeHandler.run();
+            getOpenInspectionPopups((inspectPopups) => {
+                inspectPopups.forEach(inspectPopup => inspectPopup.addItem2());
+                inspectPopups[0].close();
+                inspectPopups[0].attributeHandler.run();
             });
         };
 
@@ -3708,30 +4111,17 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
                 tierData.iterate(function (techsByAffinity, affinity) {
                     if (techsByAffinity.length === 0) return;
 
-                    let level = Format.GetLevelPrerequisites(tier);
-                    let requirementParts = [];
-                    if (level > 0) {
-                        requirementParts.push(`Min. Level ${level}`);
-                    }
-                    if (affinity !== "") {
-                        let affinityParts = affinity.split(";").map(s => s.trim()).filter(s => s !== "");
-                        let coreElements = ["Wood", "Fire", "Earth", "Metal", "Water"];
-                        if (coreElements.every(element => affinityParts.includes(element))) {
-                            requirementParts.push("Able to cast magic");
-                        } else {
-                            requirementParts.push(`${formatListWithOr(affinityParts)} affinity`);
-                        }
-                    }
-                    let requirementText = requirementParts.length > 0 ? requirementParts.join(", ") : "Level 1";
-                    let itemTitle = isLearnable
-                        ? `Requirements: ${requirementText}`
-                        : `*- You do not meet Requirements -* ${requirementText}`;
-                    inventoryItemHandler.addItem(new InspectionInventoryItem(itemTitle, "", true, affinity, tier));
+                    let count = techsByAffinity.length;
+                    let requirement = makeRequirementDivider(tier, affinity, userCr, userAffinities,
+                        `${count} ${count === 1 ? "style" : "styles"}`);
+                    inventoryItemHandler.addItem(requirement.divider);
 
                     techsByAffinity.forEach(function (technique) {
                         let result = displayCallback(technique);
                         variantsByName.set(technique.name, result.variants);
-                        inventoryItemHandler.addItem(new InspectionInventoryItem(result.display, technique.name, false, undefined, undefined, result.iconAffinities));
+                        let styleItem = new InspectionInventoryItem(result.display, technique.name, false, undefined, undefined, result.iconAffinities);
+                        styleItem.lock = requirement.lock;
+                        inventoryItemHandler.addItem(styleItem);
                     });
                 });
             };
@@ -3770,6 +4160,28 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
         if (items.length === 1) return items[0];
         if (items.length === 2) return `${items[0]} or ${items[1]}`;
         return `${items.slice(0, -1).join(", ")}, or ${items[items.length - 1]}`;
+    };
+
+    // A technique catalog's requirement divider (makeCatalogDivider): titled with
+    // the requirements ("Level 4 · Fire affinity"), its kicker saying whether the
+    // player meets them. lock is the line each card of a group the player doesn't
+    // meet shows above its Select button (undefined when they do).
+    const makeRequirementDivider = function (tier, affinity, userCr, userAffinities, note) {
+        let level = Format.GetLevelPrerequisites(tier);
+        let parts = [`Level ${level > 0 ? level : 1}`];
+        let affinityParts = affinity.split(";").map(s => s.trim()).filter(s => s !== "");
+        if (affinityParts.length > 0) {
+            let coreElements = ["Wood", "Fire", "Earth", "Metal", "Water"];
+            parts.push(coreElements.every(element => affinityParts.includes(element))
+                ? "Able to cast magic"
+                : `${formatListWithOr(affinityParts)} affinity`);
+        }
+        let met = tier <= userCr && (affinityParts.length === 0 || affinityParts.some(part => userAffinities.includes(part)));
+        let title = parts.join(" · ");
+        return {
+            divider: makeCatalogDivider(title, met ? "Requirements met" : "Requirements not met", note, met ? "met" : "locked", affinity, tier),
+            lock: met ? undefined : `Requires ${title}`
+        };
     };
 
     // Picks up to maxCount styles: first guaranteeing skill variety (one style per skill,
@@ -3836,6 +4248,7 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
 
     const openRecommendedStylesInspection = function () {
         Debug.Log("Open Recommended Styles Inspection");
+        pendingStyleCatalogTab = "Recommended";
 
         let skillWorker = new WuxSkillWorkerBuild();
         let jobWorker = new WuxBasicWorkerBuild("Job");
@@ -4002,25 +4415,10 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
                 tierData.iterate(function (techsByAffinity, affinity) {
                     if (techsByAffinity.length === 0) return;
 
-                    let level = Format.GetLevelPrerequisites(tier);
-                    let requirementParts = [];
-                    if (level > 0) {
-                        requirementParts.push(`Min. Level ${level}`);
-                    }
-                    if (affinity !== "") {
-                        let affinityParts = affinity.split(";").map(function (s) { return s.trim(); }).filter(function (s) { return s !== ""; });
-                        let coreElements = ["Wood", "Fire", "Earth", "Metal", "Water"];
-                        if (coreElements.every(function (element) { return affinityParts.includes(element); })) {
-                            requirementParts.push("Able to cast magic");
-                        } else {
-                            requirementParts.push(`${formatListWithOr(affinityParts)} affinity`);
-                        }
-                    }
-                    let requirementText = requirementParts.length > 0 ? requirementParts.join(", ") : "Level 1";
-                    let itemTitle = isLearnable
-                        ? `Requirements: ${requirementText}`
-                        : `*- You do not meet Requirements -* ${requirementText}`;
-                    inventoryItemHandler.addItem(new InspectionInventoryItem(itemTitle, "", true, affinity, tier));
+                    let count = techsByAffinity.length;
+                    let requirement = makeRequirementDivider(tier, affinity, userCr, userAffinities,
+                        `${count} ${count === 1 ? "style" : "styles"}`);
+                    inventoryItemHandler.addItem(requirement.divider);
 
                     techsByAffinity.forEach(function (technique) {
                         let iconAffinities = technique.getAffinityParts();
@@ -4032,7 +4430,9 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
                                 if (!iconAffinities.includes(variantParts[j])) iconAffinities.push(variantParts[j]);
                             }
                         }
-                        inventoryItemHandler.addItem(new InspectionInventoryItem(technique.name, technique.name, false, undefined, undefined, iconAffinities));
+                        let styleItem = new InspectionInventoryItem(technique.name, technique.name, false, undefined, undefined, iconAffinities);
+                        styleItem.lock = requirement.lock;
+                        inventoryItemHandler.addItem(styleItem);
                     });
                 });
             };
@@ -4070,6 +4470,13 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
             Debug.Log(`No TechAutoFilter definition found for attribute: ${eventinfo.sourceAttribute}`);
             return;
         }
+        // A group tab in the catalog header (a BaseGroup definition, which has no
+        // rules of its own) opens that group's first filter.
+        if (pressedDef.subGroup === "BaseGroup") {
+            let firstFilter = WuxDef.Filter([new DatabaseFilterData("group", "TechAutoFilter"), new DatabaseFilterData("subGroup", pressedDef.getTitle())])[0];
+            if (firstFilter == undefined) return;
+            pressedDef = firstFilter;
+        }
 
         // Parse filter rules from the definition's description.
         // Format: "key:value1, value2; key2:value3" where:
@@ -4103,6 +4510,7 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
         }
         Debug.Log(`Filters: ${JSON.stringify(filters)}`);
 
+        pendingStyleCatalogTab = pressedDef.getVariable();
         performStyleFilterInspection(filters, pressedDef.getTitle());
     };
 
@@ -4179,25 +4587,16 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
                     });
 
                     Object.keys(techsByCost).map(Number).sort((a, b) => a - b).forEach(function (cost) {
-                        // Matches the Style catalog's own "Requirements: Min. Level X,
-                        // [affinity] affinity" divider format (performStyleFilterInspection,
-                        // this file), with the Perk Point cost appended.
-                        let level = Format.GetLevelPrerequisites(tier);
-                        let requirementParts = [`Min. Level ${level > 0 ? level : 1}`];
-                        if (affinity !== "") {
-                            let affinityParts = affinity.split(";").map(s => s.trim()).filter(s => s !== "");
-                            let coreElements = ["Wood", "Fire", "Earth", "Metal", "Water"];
-                            if (coreElements.every(element => affinityParts.includes(element))) {
-                                requirementParts.push("Able to cast magic");
-                            } else {
-                                requirementParts.push(`${formatListWithOr(affinityParts)} affinity`);
-                            }
-                        }
-                        let itemTitle = `Requirements: ${requirementParts.join(", ")} \nCost: ${cost} Perk Point${cost === 1 ? "" : "s"}`;
-                        sortedItems.push(new InspectionInventoryItem(itemTitle, "", true, affinity, tier));
+                        // Same requirement divider as the Style catalog's, with the
+                        // Perk Point cost as its note.
+                        let requirement = makeRequirementDivider(tier, affinity, userCr, userAffinities,
+                            `${cost} Perk Point${cost === 1 ? "" : "s"}`);
+                        sortedItems.push(requirement.divider);
                         techsByCost[cost].forEach(function (technique) {
                             let iconAffinities = techniqueIconAffinities[technique.name] || [];
-                            sortedItems.push(new InspectionInventoryItem(technique.name, technique.name, false, technique.affinity, technique.tier, iconAffinities));
+                            let perkItem = new InspectionInventoryItem(technique.name, technique.name, false, technique.affinity, technique.tier, iconAffinities);
+                            perkItem.lock = requirement.lock;
+                            sortedItems.push(perkItem);
                         });
                     });
                 });
@@ -4285,6 +4684,70 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
         performIngsFilterInspection(filters, title, addType);
     };
 
+    // The Selected sidebar's remove button on line i. An item entry leaves the cart,
+    // and its card (when the current tab lists it) is unselected. A technique is
+    // unselected through its catalog's own toggle, which also reprices the points
+    // preview; its row is passed when listed, else only the cart changes.
+    const removeCartEntry = function (index) {
+        changeCartEntry(index, () => 0);
+    };
+
+    // The Selected sidebar's - and + on line i (items only): lowers or raises the
+    // entry's amount by one; lowering it to 0 removes it.
+    const stepCartEntry = function (index, delta) {
+        changeCartEntry(index, count => Math.max(0, count + delta));
+    };
+
+    // Sets the amount of the cart entry on sidebar line i to getCount(its amount):
+    // 0 takes it out. A technique (no amount) can only be taken out.
+    const changeCartEntry = function (index, getCount) {
+        let attributeHandler = new WorkerAttributeHandler();
+        let selectTypeVariable = WuxDef.GetVariable("Popup_InspectSelectType");
+        let selectedListVariable = WuxDef.GetVariable("Popup_InspectSelectedList");
+        let nameVar = WuxDef.GetVariable("Popup_ItemSelectName");
+        let countVar = WuxDef.GetVariable("Popup_ItemSelectCount");
+        attributeHandler.addMod([selectTypeVariable, selectedListVariable, WuxDef.GetVariable("Popup_Cart"), WuxDef.GetVariable("Jin")]);
+        attributeHandler.addRepeatingSection("ItemPopupValues");
+        attributeHandler.getRepeatingSection("ItemPopupValues").addFieldNames([nameVar, countVar]);
+        attributeHandler.addRepeatingSection("TechPopupValues");
+        attributeHandler.getRepeatingSection("TechPopupValues").addFieldNames([nameVar]);
+
+        attributeHandler.addGetAttrCallback(function (attrHandler) {
+            let selectType = attrHandler.parseString(selectTypeVariable);
+            if (selectType === "Popup_TechniqueInspectionName" || selectType === "Popup_PerkInspectionName") {
+                if (getCount(1) > 0) return;
+                let names = InspectCart.parseSelectedNames(attrHandler.parseString(selectedListVariable));
+                let name = names[index - 1];
+                if (name == undefined) return;
+                let repeater = attrHandler.getRepeatingSection("TechPopupValues");
+                let rowId = repeater.ids.find(id => attrHandler.parseString(repeater.getFieldName(id, nameVar)) === name);
+                let inspectPopup = createInspectionPopup(selectType, new WorkerAttributeHandler());
+                inspectPopup.toggleNamedItem(name, rowId);
+                inspectPopup.attributeHandler.run();
+                return;
+            }
+
+            let cart = InspectCart.read(attrHandler);
+            let entry = cart.e[index - 1];
+            if (entry == undefined) return;
+            let newCount = getCount(entry.c);
+            if (newCount > 0) {
+                entry.c = newCount;
+            } else {
+                cart.e.splice(index - 1, 1);
+            }
+            // The entry's card, when the current tab lists it.
+            let repeater = attrHandler.getRepeatingSection("ItemPopupValues");
+            repeater.ids.forEach(id => {
+                if (attrHandler.parseString(repeater.getFieldName(id, nameVar)) !== entry.n) return;
+                attrHandler.addUpdate(repeater.getFieldName(id, countVar), `${newCount}`);
+                attrHandler.addUpdate(repeater.getFieldName(id, WuxDef.GetVariable("Popup_ItemSelectIsOn")), newCount > 0 ? "on" : "0");
+            });
+            InspectCart.writeItemCart(attrHandler, cart);
+        });
+        attributeHandler.run();
+    };
+
     return {
         OpenItemInspection: openItemInspection,
         OpenItemFilterInspection: openItemFilterInspection,
@@ -4293,6 +4756,9 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
         OpenTechniqueInspectionWithLoadingScreen: openTechniqueInspectionWithLoadingScreen,
         OpenItemInspectionWithLoadingScreen: openItemInspectionWithLoadingScreen,
         OpenPerkTechniqueInspection: openPerkTechniqueInspection,
+        SelectTypeForPopup: getItemCatalogSelectTypeForPopup,
+        RemoveCartEntry: removeCartEntry,
+        StepCartEntry: stepCartEntry,
         OpenStyleFilterTechniqueInspection: openStyleFilterTechniqueInspection,
         OpenAllPerkTechniqueInspection: openAllPerkTechniqueInspection,
         OpenCustomStyleFilterInspection: openCustomStyleFilterInspection,
@@ -4311,8 +4777,7 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
         SelectInspectionItemFromActiveGroup: selectInspectionItemFromActiveGroup,
         SwapCatalogTechniqueVariant: swapCatalogTechniqueVariant,
         PopulateItemAssociatedTechnique: populateItemAssociatedTechnique,
-        UpdateItemSelectedQuantity: updateItemSelectedQuantity,
-        AdjustItemSelectedQuantity: adjustItemSelectedQuantity,
+        ToggleItemSelected: toggleItemSelected,
         LoadMoreCatalogTechniques: loadMoreCatalogTechniques,
         LoadMoreCatalogItems: loadMoreCatalogItems,
         ShowAllCatalogTechniques: showAllCatalogTechniques,

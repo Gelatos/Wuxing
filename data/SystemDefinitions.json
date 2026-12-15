@@ -1081,6 +1081,40 @@
       "Group": "Popup"
     },
     {
+      "Name": "InspectPurchaseAffordable",
+      "Group": "Popup",
+      "Description": "Whether the player's Jin covers the catalog popup's selected total; turns the Purchase button on."
+    },
+    {
+      "Name": "Cart",
+      "Title": "Selected",
+      "Group": "Popup",
+      "Description": "The catalog popup's selections, kept while the player switches tabs or filters. Holds the section and each selected entry; its count shows in the sidebar's title."
+    },
+    {
+      "Name": "CartSlot",
+      "Group": "Popup",
+      "Description": "One line in the catalog popup's Selected sidebar: the entry's name, its amount and its details."
+    },
+    {
+      "Name": "CartRemove",
+      "Title": "Remove",
+      "Group": "Popup",
+      "Description": "Removes an entry from the catalog popup's Selected sidebar."
+    },
+    {
+      "Name": "CartOpen",
+      "Title": "Details",
+      "Group": "Popup",
+      "Description": "Shows or hides an entry's details in the catalog popup's Selected sidebar."
+    },
+    {
+      "Name": "CartStep",
+      "Title": "Change Amount",
+      "Group": "Popup",
+      "Description": "Raises or lowers an item's amount in the catalog popup's Selected sidebar; lowering it to 0 removes the item."
+    },
+    {
       "Name": "LoadMore",
       "Title": "Load {0} More Items",
       "Group": "Popup"
@@ -2425,6 +2459,12 @@
       "Group": "Title"
     },
     {
+      "Name": "OpenCatalog",
+      "Title": "Open Catalog",
+      "Group": "Title",
+      "Description": "Opens this section's shop catalog. Its tabs switch between the item categories."
+    },
+    {
       "Name": "ItemName",
       "Title": "Name",
       "Group": "Gear"
@@ -3334,7 +3374,7 @@
     },
     {
       "Name": "TechEnhancement",
-      "Title": "Increased Rank Effects",
+      "Title": "Rank Up Effects",
       "Group": "Title",
       "Description": "You may increase the rank of this technique so that it becomes more powerful. Each time you increase the rank you spend 1 additional Qi to gain the effects listed below."
     },

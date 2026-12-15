@@ -3453,33 +3453,15 @@ input[type=hidden].wuxSidebar-Flag[value="on"] ~ .wuxSheetBody .wuxFloatSidebar 
     margin-bottom: 4px;
 }
 
-/* An Add section's search buttons: a grid of page buttons that fills the card, as many
-   across as fit. The custom filter buttons get wider cells for their longer labels. */
-.wuxGearSearchGrid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
-    grid-gap: 4px;
+/* An Add section's Open Catalog button: one page button, left-aligned. */
+.wuxGearCatalogOpen {
     margin: 4px 0 6px;
 }
 
-.wuxGearSearchGrid.wuxGearSearchGridWide {
-    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-}
-
-.wuxSheetBody .wuxStyledPage .wuxGearSearchGrid div.wuxButton.wuxPageButton {
+.wuxSheetBody .wuxStyledPage .wuxGearCatalogOpen .wuxButton.wuxGearCatalogButton {
     width: auto;
+    min-width: 140px;
     margin: 0;
-}
-
-.wuxSheetBody .wuxStyledPage .wuxGearSearchGrid div.wuxButton.wuxPageButton span {
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-}
-
-/* The custom filter grid follows the type grid without a second gap. */
-.wuxGearSearchGrid + .wuxGearSearchGrid {
-    margin-top: 0;
 }
 
 /* Equipment and Consumables cards: Equipped, then Stored, each a section set off by a
@@ -4194,7 +4176,7 @@ input[type=hidden].wuxInteractiveExpandingContent-flag[value="on"] + .wuxInterac
 /* Page visibility (WuxSheet in WuxGS-MainSheet.js).
    Sheet-wide: one wuxPage-Flag (Page), wuxPageSet-Flag (PageSet) and wuxCoreTab-Flag
    (PageSet_Core_tab), emitted once right before .wuxSheetBody; each reveals its own
-   namespace at any depth inside the body. Never write "~ *" here - it breaks Roll20's CSS
+   namespace at any depth inside the body. Never pair a general sibling combinator with the universal selector here - it breaks Roll20's CSS
    parsing sheet-wide; always name the container.
    Cross-page reveals: Page "Styles" also shows .wuxPage-Actions (the Styles tab renders the
    Actions page body); .wuxPage-StylesData / -ActionsData are the Styles-only / Actions-only
@@ -5828,38 +5810,88 @@ button[type=roll].wuxFeatureHeaderNameButton span,
 }
 
 /* The icons are plain black/gray line art - color comes from the same filter chains
-   used for wuxAffinityIcon(Element) (see WCSS-Footer.css), applied here since these
-   buttons use a CSS background-image rather than an <img class="wuxAffinityIcon..."> */
-.wuxTechVariant-flag[value^="Neutral:"] + .wuxTechVariantButton
+   used for wuxAffinityIcon(Element) (see WCSS-Footer.css). The icon and its filter
+   sit on ::before, as the Stage2/Stage3 icons below do: a filter on the button
+   itself also tints the button's own dark background, which turned each variant
+   into a solid colored disc with no icon visible. */
+.wuxTechVariant-flag[value^="Neutral:"] + .wuxTechVariantButton,
+.wuxTechVariant-flag[value^="Wood:"] + .wuxTechVariantButton,
+.wuxTechVariant-flag[value^="Fire:"] + .wuxTechVariantButton,
+.wuxTechVariant-flag[value^="Earth:"] + .wuxTechVariantButton,
+.wuxTechVariant-flag[value^="Metal:"] + .wuxTechVariantButton,
+.wuxTechVariant-flag[value^="Water:"] + .wuxTechVariantButton
+{
+    position: relative;
+}
+.wuxTechVariant-flag[value^="Neutral:"] + .wuxTechVariantButton::before,
+.wuxTechVariant-flag[value^="Wood:"] + .wuxTechVariantButton::before,
+.wuxTechVariant-flag[value^="Fire:"] + .wuxTechVariantButton::before,
+.wuxTechVariant-flag[value^="Earth:"] + .wuxTechVariantButton::before,
+.wuxTechVariant-flag[value^="Metal:"] + .wuxTechVariantButton::before,
+.wuxTechVariant-flag[value^="Water:"] + .wuxTechVariantButton::before
+{
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 14px 14px;
+}
+.wuxTechVariant-flag[value^="Neutral:"] + .wuxTechVariantButton::before
 {
     background-image: url(https://i.imgur.com/5hQ5Bun.png);
     filter: brightness(0) saturate(0%) invert(68%);
 }
-.wuxTechVariant-flag[value^="Wood:"] + .wuxTechVariantButton
+.wuxTechVariant-flag[value^="Wood:"] + .wuxTechVariantButton::before
 {
     background-image: url(https://i.imgur.com/pjMuXYy.png);
     filter: brightness(0) saturate(100%) invert(55%) sepia(67%) saturate(700%) hue-rotate(100deg) brightness(100%);
 }
-.wuxTechVariant-flag[value^="Fire:"] + .wuxTechVariantButton
+.wuxTechVariant-flag[value^="Fire:"] + .wuxTechVariantButton::before
 {
     background-image: url(https://i.imgur.com/aD41Ap4.png);
     filter: brightness(0) saturate(100%) invert(15%) sepia(100%) saturate(2000%) hue-rotate(350deg) brightness(92%);
 }
-.wuxTechVariant-flag[value^="Earth:"] + .wuxTechVariantButton
+.wuxTechVariant-flag[value^="Earth:"] + .wuxTechVariantButton::before
 {
     background-image: url(https://i.imgur.com/1efdxRx.png);
     filter: brightness(0) saturate(100%) invert(52%) sepia(100%) saturate(700%) hue-rotate(10deg) brightness(100%);
 }
-.wuxTechVariant-flag[value^="Metal:"] + .wuxTechVariantButton
+.wuxTechVariant-flag[value^="Metal:"] + .wuxTechVariantButton::before
 {
     background-image: url(https://i.imgur.com/CFQ9LJx.png);
     filter: brightness(0) saturate(100%) invert(28%) sepia(100%) saturate(1000%) hue-rotate(250deg) brightness(90%);
 }
-.wuxTechVariant-flag[value^="Water:"] + .wuxTechVariantButton
+.wuxTechVariant-flag[value^="Water:"] + .wuxTechVariantButton::before
 {
     background-image: url(https://i.imgur.com/KAcJG5h.png);
     filter: brightness(0) saturate(100%) invert(52%) sepia(97%) saturate(500%) hue-rotate(200deg) brightness(105%);
 }
+.wuxTechVariant-flag[value^="Neutral:"] + .wuxTechVariantButton:hover::before
+{
+    filter: brightness(0) saturate(0%) invert(68%) brightness(80%);
+}
+.wuxTechVariant-flag[value^="Wood:"] + .wuxTechVariantButton:hover::before
+{
+    filter: brightness(0) saturate(100%) invert(55%) sepia(67%) saturate(700%) hue-rotate(100deg) brightness(80%);
+}
+.wuxTechVariant-flag[value^="Fire:"] + .wuxTechVariantButton:hover::before
+{
+    filter: brightness(0) saturate(100%) invert(15%) sepia(100%) saturate(2000%) hue-rotate(350deg) brightness(74%);
+}
+.wuxTechVariant-flag[value^="Earth:"] + .wuxTechVariantButton:hover::before
+{
+    filter: brightness(0) saturate(100%) invert(52%) sepia(100%) saturate(700%) hue-rotate(10deg) brightness(80%);
+}
+.wuxTechVariant-flag[value^="Metal:"] + .wuxTechVariantButton:hover::before
+{
+    filter: brightness(0) saturate(100%) invert(28%) sepia(100%) saturate(1000%) hue-rotate(250deg) brightness(72%);
+}
+.wuxTechVariant-flag[value^="Water:"] + .wuxTechVariantButton:hover::before
+{
+    filter: brightness(0) saturate(100%) invert(52%) sepia(97%) saturate(500%) hue-rotate(200deg) brightness(84%);
+}
+
 
 /* Stage2/Stage3: a technique variant with no affinity or all 5 affinities is
    conceptually "neutral" too (see setTechniqueVariants, WJS-Service.js) but the
@@ -5924,54 +5956,6 @@ button[type=roll].wuxFeatureHeaderNameButton span,
    sub-property not re-declared at equal-or-higher specificity - background-image alone
    wasn't enough, since the icon then rendered at full natural size/tiled/top-left
    instead of the intended 14px centered icon, which looked identical to it vanishing. */
-.wuxTechVariant-flag[value^="Neutral:"] + .wuxTechVariantButton:hover
-{
-    background-image: url(https://i.imgur.com/5hQ5Bun.png);
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: 14px 14px;
-    filter: brightness(0) saturate(0%) invert(68%) brightness(80%);
-}
-.wuxTechVariant-flag[value^="Wood:"] + .wuxTechVariantButton:hover
-{
-    background-image: url(https://i.imgur.com/pjMuXYy.png);
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: 14px 14px;
-    filter: brightness(0) saturate(100%) invert(55%) sepia(67%) saturate(700%) hue-rotate(100deg) brightness(80%);
-}
-.wuxTechVariant-flag[value^="Fire:"] + .wuxTechVariantButton:hover
-{
-    background-image: url(https://i.imgur.com/aD41Ap4.png);
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: 14px 14px;
-    filter: brightness(0) saturate(100%) invert(15%) sepia(100%) saturate(2000%) hue-rotate(350deg) brightness(74%);
-}
-.wuxTechVariant-flag[value^="Earth:"] + .wuxTechVariantButton:hover
-{
-    background-image: url(https://i.imgur.com/1efdxRx.png);
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: 14px 14px;
-    filter: brightness(0) saturate(100%) invert(52%) sepia(100%) saturate(700%) hue-rotate(10deg) brightness(80%);
-}
-.wuxTechVariant-flag[value^="Metal:"] + .wuxTechVariantButton:hover
-{
-    background-image: url(https://i.imgur.com/CFQ9LJx.png);
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: 14px 14px;
-    filter: brightness(0) saturate(100%) invert(28%) sepia(100%) saturate(1000%) hue-rotate(250deg) brightness(72%);
-}
-.wuxTechVariant-flag[value^="Water:"] + .wuxTechVariantButton:hover
-{
-    background-image: url(https://i.imgur.com/KAcJG5h.png);
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: 14px 14px;
-    filter: brightness(0) saturate(100%) invert(52%) sepia(97%) saturate(500%) hue-rotate(200deg) brightness(84%);
-}
 .wuxTechVariant-flag[value^="Stage2:"] + .wuxTechVariantButton:hover::before
 {
     background-image: url(https://i.imgur.com/5hQ5Bun.png);
@@ -10812,23 +10796,6 @@ input[type=hidden].wuxHiddenSingleCount-flag[value="1"] + .wuxFeatureHeaderNameC
     opacity: 0;
 }
 
-/* The loading overlay stays invisible (but still blocks clicks) for its first half second,
-   so a quick load never flashes it. The animation starts again each time the overlay is
-   shown. LoadingScreenHandler (WJS-Service.js) keeps it up for at least half a second once
-   it may have been seen; keep LOADING_SCREEN_SHOW_AFTER in step with the 0.5s here. */
-@keyframes wuxLoadingWait {
-    from {
-        opacity: 0;
-    }
-    to {
-        opacity: 0;
-    }
-}
-
-.wuxLoadingScreen {
-    animation: wuxLoadingWait 0.5s;
-}
-
 .wuxLoading {
     position: absolute;
     top: 50%;
@@ -11011,6 +10978,780 @@ input[type=hidden].wuxHiddenSingleCount-flag[value="1"] + .wuxFeatureHeaderNameC
     overflow: visible;
 }
 
+/* ===== The catalog popup (wuxInspectPopup): a shop counter apart from the sheet.
+   A dark ink header holding the title and the always-visible tabs, a parchment list
+   that scrolls on its own, and the Selected sidebar at the right with the checkout
+   at its foot (InspectionPopup, WuxGS-Base.js). ===== */
+.wuxPopup.wuxInspectPopup
+{
+    width: 94%;
+    max-width: 1060px;
+    height: 86%;
+    overflow: hidden;
+    background: #f3ecdd;
+    border: 1px solid #b89d68;
+    border-radius: 10px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+.wuxInspectPopup .wuxPopupHeader
+{
+    position: relative;
+    width: auto;
+    margin: 0;
+    padding: 10px 14px 8px 18px;
+    row-gap: 6px;
+    background: #1e2a30;
+    border-bottom: 3px solid #c9a24a;
+    border-radius: 9px 9px 0 0;
+}
+
+.wuxInspectPopup .wuxPopupHeader .wuxPopupInnerHeader
+{
+    order: 1;
+    color: #f3ecdd;
+    font-size: 17px;
+    letter-spacing: 0.02em;
+}
+
+.wuxInspectPopup .wuxPopupHeader .wuxButton.wuxPopupClose
+{
+    order: 2;
+    width: auto;
+    min-width: 0;
+    height: auto;
+    margin: 0;
+    padding: 3px 12px;
+    background: none;
+    border: 1px solid #c9a24a;
+    border-radius: 12px;
+    box-shadow: none;
+}
+
+.wuxInspectPopup .wuxPopupHeader .wuxButton.wuxPopupClose span
+{
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #e8c77a;
+}
+
+.wuxInspectPopup .wuxPopupHeader .wuxButton.wuxPopupClose:hover
+{
+    background: #c9a24a;
+}
+
+.wuxInspectPopup .wuxPopupHeader .wuxButton.wuxPopupClose:hover span
+{
+    color: #1e2a30;
+}
+
+/* The tabs take the header's second line, full width. */
+.wuxInspectPopup .wuxPopupHeader .wuxCatalogTabsWrap
+{
+    order: 3;
+    flex: 1 0 100%;
+}
+
+.wuxCatalogTabs
+{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.wuxCatalogTabs.wuxCatalogTabsSub
+{
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px dashed rgba(243, 236, 221, 0.18);
+}
+
+.wuxCatalogTabs .wuxButton.wuxCatalogTab
+{
+    width: auto;
+    min-width: 0;
+    height: auto;
+    margin: 0;
+    padding: 3px 10px;
+    border: 1px solid rgba(243, 236, 221, 0.22);
+    border-radius: 12px;
+    background: rgba(243, 236, 221, 0.07);
+    box-shadow: none;
+}
+
+.wuxCatalogTabs .wuxButton.wuxCatalogTab span
+{
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 11px;
+    font-weight: bold;
+    line-height: 14px;
+    color: #e2d8c3;
+    text-decoration: none;
+}
+
+.wuxCatalogTabs.wuxCatalogTabsSub .wuxButton.wuxCatalogTab
+{
+    padding: 2px 9px;
+}
+
+.wuxCatalogTabs.wuxCatalogTabsSub .wuxButton.wuxCatalogTab span
+{
+    font-size: 10.5px;
+    font-weight: normal;
+}
+
+.wuxCatalogTabs .wuxButton.wuxCatalogTab:hover
+{
+    border-color: #c9a24a;
+    background: rgba(201, 162, 74, 0.16);
+}
+
+.wuxCatalogTabs .wuxButton.wuxCatalogTab:hover span
+{
+    color: #f3ecdd;
+}
+
+.wuxCatalogTab-flag[value="on"] + .wuxButton.wuxCatalogTab,
+.wuxCatalogTab-flag[value="on"] + .wuxButton.wuxCatalogTab:hover
+{
+    border-color: #c9a24a;
+    background: #c9a24a;
+}
+
+.wuxCatalogTab-flag[value="on"] + .wuxButton.wuxCatalogTab span,
+.wuxCatalogTab-flag[value="on"] + .wuxButton.wuxCatalogTab:hover span
+{
+    color: #1e2a30;
+}
+
+.wuxCatalogTabs .wuxButton.wuxCatalogTab.wuxCatalogTabExtra
+{
+    background: none;
+    border-style: dashed;
+}
+
+/* Body: the list and the sidebar side by side, each scrolling on its own. */
+.wuxInspectPopup .wuxInspectionPopupContents
+{
+    flex-direction: row;
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    margin: 0;
+    overflow: hidden;
+}
+
+.wuxInspectPopup .wuxInspectionPopupContentData
+{
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+    height: auto;
+    padding: 14px 16px 24px;
+    overflow-y: auto;
+}
+
+.wuxCartSidebar
+{
+    flex: 0 0 250px;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    background: #e7dbc1;
+    border-left: 1px solid #cdb88f;
+}
+
+.wuxCartHead
+{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 14px 8px;
+}
+
+.wuxCartTitle
+{
+    flex: 1 1 auto;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #5a4a2e;
+}
+
+.wuxCartCount
+{
+    min-width: 20px;
+    padding: 0 6px;
+    border-radius: 10px;
+    background: #1e2a30;
+    color: #e8c77a;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 11px;
+    font-weight: bold;
+    line-height: 20px;
+    text-align: center;
+}
+
+.wuxCartCount-flag[value="0"] + .wuxCartCount
+{
+    display: none;
+}
+
+.wuxCartEmpty
+{
+    display: none;
+    margin: 0 14px;
+    padding: 10px;
+    border: 1px dashed #bfa877;
+    border-radius: 6px;
+    font-size: 11.5px;
+    line-height: 16px;
+    color: #6b5b3e;
+}
+
+.wuxCartEmpty-flag[value="0"] + .wuxCartEmpty
+{
+    display: block;
+}
+
+.wuxCartList
+{
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 0 10px;
+    overflow-y: auto;
+}
+
+/* A selected entry: like an owned item on the Gear page - name, amount and
+   remove on one line, the details below once the line is opened. */
+.wuxCartSlot
+{
+    display: none;
+    position: relative;
+    margin-bottom: 5px;
+    background: #fffaf0;
+    border: 1px solid #d8c8a6;
+    border-radius: 6px;
+}
+
+.wuxCartSlot-flag:not([value="0"]) + .wuxCartSlot
+{
+    display: block;
+}
+
+.wuxCartSlot .wuxCartOpen
+{
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 26px;
+    height: 28px;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 2;
+}
+
+.wuxCartSlotHead
+{
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 28px;
+    padding: 0 4px 0 8px;
+}
+
+.wuxCartCaret
+{
+    flex: 0 0 auto;
+    width: 0;
+    height: 0;
+    border-top: 4px solid transparent;
+    border-bottom: 4px solid transparent;
+    border-left: 5px solid #8a7550;
+}
+
+.wuxCartOpen:checked + .wuxCartSlotHead .wuxCartCaret
+{
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-top: 5px solid #8a7550;
+    border-bottom: none;
+}
+
+.wuxCartName
+{
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 12.5px;
+    font-weight: bold;
+    color: #2a2418;
+}
+
+.wuxCartOpen:hover + .wuxCartSlotHead .wuxCartName
+{
+    color: #8a5f12;
+}
+
+/* An item's - amount + in its sidebar line; hidden for a technique (amount "0"). */
+.wuxCartStepper
+{
+    position: relative;
+    z-index: 3;
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    border: 1px solid #d8c8a6;
+    border-radius: 10px;
+    background: #efe2c2;
+}
+
+.wuxCartStep-flag[value="0"] + .wuxCartStepper
+{
+    display: none;
+}
+
+.wuxCartStepButton
+{
+    position: relative;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    text-align: center;
+}
+
+.wuxCartStepButton input
+{
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 1;
+}
+
+.wuxCartStepButton span
+{
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 13px;
+    font-weight: bold;
+    line-height: 18px;
+    color: #6b4f16;
+}
+
+.wuxCartStepButton:hover
+{
+    background: #1e2a30;
+}
+
+.wuxCartStepButton:hover span
+{
+    color: #e8c77a;
+}
+
+.wuxCartAmount
+{
+    flex: 0 0 auto;
+    min-width: 16px;
+    padding: 0 2px;
+    text-align: center;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 10.5px;
+    font-weight: bold;
+    line-height: 16px;
+    color: #6b4f16;
+}
+
+.wuxCartRemove
+{
+    position: relative;
+    flex: 0 0 auto;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    text-align: center;
+    z-index: 3;
+}
+
+.wuxCartRemove .wuxCartRemoveBox
+{
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 1;
+}
+
+.wuxCartRemove span
+{
+    font-size: 15px;
+    line-height: 20px;
+    color: #9a8a6a;
+}
+
+.wuxCartRemove:hover
+{
+    background: #b64a3a;
+}
+
+.wuxCartRemove:hover span
+{
+    color: #fffaf0;
+}
+
+.wuxCartDetails
+{
+    display: none;
+    margin: 0 8px;
+    padding: 6px 0 8px;
+    border-top: 1px dashed #d8c8a6;
+    font-size: 11px;
+    line-height: 15px;
+    color: #4a4136;
+    white-space: pre-line;
+}
+
+.wuxCartOpen:checked + .wuxCartSlotHead + .wuxCartDetails
+{
+    display: block;
+}
+
+.wuxCartMore
+{
+    padding: 2px 4px 6px;
+    font-size: 11px;
+    font-style: italic;
+    color: #6b5b3e;
+}
+
+/* A catalog card's Select button: in the card's header, under the variant and
+   rank row, full width in brass. A selected card's button turns blue and reads
+   "Selected" (the flag in front of the card, as for its glow). */
+.wuxInspectPopup .wuxFeatCard .wuxCatalogSelectSection
+{
+    margin: 8px 0 6px;
+}
+
+.wuxInspectPopup .wuxFeatCard .wuxButton.wuxCatalogSelectButton
+{
+    display: block;
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    margin: 0;
+    padding: 7px 0;
+    border: 1px solid #f0d58e;
+    border-radius: 6px;
+    background: #d9b257;
+    box-shadow: 0 2px 0 #7d5f1c;
+    text-align: center;
+}
+
+.wuxInspectPopup .wuxFeatCard .wuxButton.wuxCatalogSelectButton span
+{
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 0.08em;
+    line-height: 16px;
+    text-transform: uppercase;
+    color: #1e2a30;
+}
+
+.wuxInspectPopup .wuxFeatCard .wuxButton.wuxCatalogSelectButton:hover
+{
+    background: #f0cf78;
+}
+
+.wuxInspectPopup .wuxFeatCard .wuxButton.wuxCatalogSelectButton:hover span
+{
+    color: #1e2a30;
+}
+
+.wuxInspectPopup .wuxFeatCard .wuxCatalogSelectOn
+{
+    display: none;
+}
+
+.wuxInspectPopup .wuxCatalogCard-selected-flag:not([value="0"]) + .wuxFeature .wuxButton.wuxCatalogSelectButton
+{
+    border-color: #a9e0f2;
+    background: #2f86b5;
+    box-shadow: 0 2px 0 #1b5675;
+}
+
+.wuxInspectPopup .wuxCatalogCard-selected-flag:not([value="0"]) + .wuxFeature .wuxButton.wuxCatalogSelectButton span
+{
+    color: #ffffff;
+}
+
+.wuxInspectPopup .wuxCatalogCard-selected-flag:not([value="0"]) + .wuxFeature .wuxCatalogSelectOff
+{
+    display: none;
+}
+
+.wuxInspectPopup .wuxCatalogCard-selected-flag:not([value="0"]) + .wuxFeature .wuxCatalogSelectOn
+{
+    display: inline;
+}
+
+/* A technique from a group the player doesn't meet the requirements of: its
+   requirements in a red strip above the Select button. */
+.wuxInspectPopup .wuxCatalogLock
+{
+    display: none;
+}
+
+.wuxInspectPopup .wuxCatalogLock-flag[value="locked"] + .wuxCatalogLock
+{
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+    padding: 4px 8px;
+    border: 1px solid #b64a3a;
+    border-radius: 4px;
+    background: rgba(182, 74, 58, 0.16);
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 11px;
+    font-weight: bold;
+    line-height: 14px;
+    color: #f2b4a8;
+}
+
+.wuxInspectPopup .wuxCatalogLockIcon::before
+{
+    content: "!";
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #b64a3a;
+    color: #ffffff;
+    font-size: 10px;
+    line-height: 14px;
+    text-align: center;
+}
+
+/* A catalog section's divider (printCatalogDivider, WuxGS-Base.js): a small
+   kicker, then the title with a rule running to the note at the far end. The
+   kicker is green when the player meets the group's requirements and red when
+   they don't. */
+.wuxInspectPopup .wuxCatalogDivider
+{
+    padding: 16px 2px 2px;
+}
+
+.wuxInspectPopup .wuxCatalogDividerKicker
+{
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 1px;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 9.5px;
+    font-weight: bold;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #8a7550;
+}
+
+.wuxInspectPopup .wuxCatalogDivider-flag[value="none"] + .wuxCatalogDivider .wuxCatalogDividerKicker
+{
+    display: none;
+}
+
+.wuxInspectPopup .wuxCatalogDivider-flag[value="met"] + .wuxCatalogDivider .wuxCatalogDividerKicker
+{
+    color: #3d7a47;
+}
+
+.wuxInspectPopup .wuxCatalogDivider-flag[value="locked"] + .wuxCatalogDivider .wuxCatalogDividerKicker
+{
+    color: #b64a3a;
+}
+
+/* A coloured dot in front of a requirement kicker (none for a plain one). */
+.wuxInspectPopup .wuxCatalogDividerIcon
+{
+    display: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+}
+
+.wuxInspectPopup .wuxCatalogDivider-flag[value="met"] + .wuxCatalogDivider .wuxCatalogDividerIcon
+{
+    display: inline-block;
+    background: #3d7a47;
+}
+
+.wuxInspectPopup .wuxCatalogDivider-flag[value="locked"] + .wuxCatalogDivider .wuxCatalogDividerIcon
+{
+    display: inline-block;
+    background: #b64a3a;
+}
+
+.wuxInspectPopup .wuxCatalogDividerRow
+{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.wuxInspectPopup .wuxCatalogDividerTitle
+{
+    flex: 0 1 auto;
+    font-size: 18px;
+    font-weight: bold;
+    line-height: 22px;
+    color: #2a2418;
+}
+
+.wuxInspectPopup .wuxCatalogDivider-flag[value="locked"] + .wuxCatalogDivider .wuxCatalogDividerTitle
+{
+    color: #6e4a40;
+}
+
+.wuxInspectPopup .wuxCatalogDividerRule
+{
+    flex: 1 1 auto;
+    min-width: 20px;
+    height: 1px;
+    background: #cdb88f;
+}
+
+.wuxInspectPopup .wuxCatalogDividerNote
+{
+    flex: 0 0 auto;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 10.5px;
+    font-weight: bold;
+    color: #8a7550;
+    white-space: nowrap;
+}
+
+/* The list's Show All Techniques and Load More buttons, in the popup's ink and brass. */
+.wuxInspectPopup .wuxButton.wuxCatalogLoadMoreButton
+{
+    background: none;
+    border: 1px solid #b89d68;
+    border-radius: 14px;
+    box-shadow: none;
+}
+
+.wuxInspectPopup .wuxButton.wuxCatalogLoadMoreButton span
+{
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #5a4a2e;
+}
+
+.wuxInspectPopup .wuxButton.wuxCatalogLoadMoreButton:hover
+{
+    background: #1e2a30;
+    border-color: #1e2a30;
+}
+
+.wuxInspectPopup .wuxButton.wuxCatalogLoadMoreButton:hover span
+{
+    color: #e8c77a;
+}
+
+/* Checkout: Jin, cost and points, then Purchase and Add, full width. */
+.wuxCartCheckout
+{
+    flex: 0 0 auto;
+    padding: 10px 14px 14px;
+    background: #ddcfb0;
+    border-top: 2px solid #cdb88f;
+}
+
+.wuxCartCheckout .wuxPopupWealthSection
+{
+    align-items: stretch;
+    margin-bottom: 8px;
+}
+
+.wuxCartCheckout .wuxSlotSection
+{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 0 0 3px;
+}
+
+.wuxCartCheckout .wuxSlotSection .wuxSlotLabel
+{
+    color: #5a4a2e;
+}
+
+/* The buttons' shown hidden-field wrappers are flex rows; let them and the
+   buttons fill the sidebar's width. */
+.wuxCartCheckout .wuxHiddenField,
+.wuxCartCheckout .wuxHiddenAuxField
+{
+    flex: 1 1 auto;
+}
+
+.wuxInspectPopup .wuxCartCheckout .wuxButton.wuxPopupActionButton,
+.wuxInspectPopup .wuxCartCheckout .wuxButton.wuxButtonDisabled
+{
+    flex: 1 1 auto;
+    width: 100%;
+    margin: 0;
+    padding: 6px 0;
+    border: none;
+    border-radius: 6px;
+    background: #1e2a30;
+    text-align: center;
+}
+
+.wuxCartCheckout .wuxPopupActionButton span
+{
+    color: #e8c77a;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+}
+
+.wuxCartCheckout .wuxPopupActionButton:hover
+{
+    background: #c9a24a;
+}
+
+.wuxCartCheckout .wuxPopupActionButton:hover span
+{
+    color: #1e2a30;
+}
+
+.wuxInspectPopup .wuxCartCheckout .wuxButton.wuxButtonDisabled
+{
+    background: #cdbf9f;
+    pointer-events: none;
+}
+
+.wuxCartCheckout .wuxButton.wuxButtonDisabled span
+{
+    color: #8a7a5a;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 12px;
+}
+
 .wuxInspectionPopupContentData,
 .wuxFilterPopupContentData
 {
@@ -11031,6 +11772,20 @@ input[type=hidden].wuxHiddenSingleCount-flag[value="1"] + .wuxFeatureHeaderNameC
     .wuxInspectionPopupContents
     {
         flex-direction: column-reverse;
+    }
+
+    /* Narrow: the list on top, the Selected sidebar below it. */
+    .wuxInspectPopup .wuxInspectionPopupContents
+    {
+        flex-direction: column;
+    }
+
+    .wuxCartSidebar
+    {
+        flex: 0 0 auto;
+        max-height: 42%;
+        border-left: none;
+        border-top: 2px solid #cdb88f;
     }
 
     .wuxInspectionPopupContentData
@@ -11602,7 +12357,6 @@ input[type=hidden].wuxManualCategory-Flag[value="MoreInfo"] + .wuxManualSidebar 
     opacity: 0;
 }
 
-
 .wuxSubMenuSection input[type=radio],
 .wuxSubMenuSection input[type=checkbox]
 {
@@ -11805,7 +12559,10 @@ div.wuxButton.wuxManualButton {
     height: auto;
     width: auto;
     min-width: 0;
-    margin-right: 0;
+    /* All four sides: the inspection popups give every .wuxButton a 20px side
+       margin (.wuxInspectionPopupContentData .wuxButton), which indented these
+       labels and widened the action chip on popup technique cards. */
+    margin: 0;
 
     background: none;
     border: none;
@@ -12025,6 +12782,46 @@ div.wuxButton.wuxManualButton:hover span {
     letter-spacing: 0.04em;
 }
 
+/* Title row on the sheet: the name on the left, and the action and limit pills
+   always stacked at the right, so every card's title row has the same shape. A long
+   name wraps; it never runs under the pills. */
+.wuxFeatCard .wuxFeatTitleRow
+{
+    flex-wrap: nowrap;
+}
+
+.wuxFeatCard .wuxFeatName
+{
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.wuxFeatCard .wuxFeatPills
+{
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    white-space: nowrap;
+}
+
+/* Slimmer pills, so a stacked pair takes little more height than the name. */
+.wuxFeatCard .wuxFeatPills .wuxFeatChip
+{
+    padding: 0 6px;
+    line-height: 13px;
+    font-size: 8.5px;
+}
+
+.wuxFeatCard .wuxFeatPills .wuxFeatLimit
+{
+    padding: 0 5px;
+    line-height: 11px;
+    font-size: 8.5px;
+}
+
 .wuxFeatCard .wuxFeatControls
 {
     display: flex;
@@ -12050,6 +12847,63 @@ div.wuxButton.wuxManualButton:hover span {
     text-transform: uppercase;
     color: #a9afb3;
     margin-right: 2px;
+}
+
+/* Rank down/up on a technique card: dark discs like the variant buttons, with light
+   arrows. Hover rings the disc gold; an unavailable step is dimmed. */
+.wuxFeatCard .wuxTechRankButtons .wuxButton.wuxFeatureButton,
+.wuxFeatCard .wuxTechRankButtons .wuxButton.wuxFeatureButtonDisabled
+{
+    width: 16px;
+    min-width: 16px;
+    height: 16px;
+    margin: 0;
+    border: none;
+    border-radius: 50%;
+    background: #1f2326;
+    box-shadow: 0 0 0 1px #555b5f;
+}
+
+.wuxFeatCard .wuxTechRankButtons .wuxButton.wuxFeatureButton:hover
+{
+    background: #2c3236;
+    box-shadow: 0 0 0 1px #d4ac4f;
+}
+
+.wuxFeatCard .wuxTechRankButtons .wuxButton.wuxFeatureButtonDisabled
+{
+    box-shadow: 0 0 0 1px #3c4246;
+    cursor: default;
+}
+
+.wuxFeatCard .wuxTechRankButtons .wuxRankButtonIcon-Up
+{
+    border-bottom-color: #d8dce0;
+}
+
+.wuxFeatCard .wuxTechRankButtons .wuxRankButtonIcon-Down
+{
+    border-top-color: #d8dce0;
+}
+
+.wuxFeatCard .wuxTechRankButtons .wuxButton.wuxFeatureButton:hover .wuxRankButtonIcon-Up
+{
+    border-bottom-color: #f2d68a;
+}
+
+.wuxFeatCard .wuxTechRankButtons .wuxButton.wuxFeatureButton:hover .wuxRankButtonIcon-Down
+{
+    border-top-color: #f2d68a;
+}
+
+.wuxFeatCard .wuxTechRankButtons .wuxButton.wuxFeatureButtonDisabled .wuxRankButtonIcon-Up
+{
+    border-bottom-color: #4a5054;
+}
+
+.wuxFeatCard .wuxTechRankButtons .wuxButton.wuxFeatureButtonDisabled .wuxRankButtonIcon-Down
+{
+    border-top-color: #4a5054;
 }
 
 .wuxFeatCard .wuxTechVariantButton
@@ -12087,6 +12941,42 @@ div.wuxButton.wuxManualButton:hover span {
     padding: 3px 6px;
     min-width: 0;
     background-color: #1f2326;
+}
+
+/* Range and Target: the whole cell opens the Manual, as the effect blocks do (see
+   .wuxFeatSection below). Their label button isn't positioned, so its hidden
+   checkbox covers the cell; a hovered cell gets a light outline. */
+.wuxFeatCard .wuxFeatCellRange,
+.wuxFeatCard .wuxFeatCellTarget
+{
+    position: relative;
+    /* Fill the wrapper (a hidden field shown as flex), so the outline and the
+       click area cover the whole column. */
+    flex: 1 1 auto;
+}
+
+.wuxFeatCard .wuxFeatCellRange .wuxButton.wuxManualButton,
+.wuxFeatCard .wuxFeatCellTarget .wuxButton.wuxManualButton
+{
+    position: static;
+}
+
+.wuxFeatCard .wuxFeatCellRange:hover,
+.wuxFeatCard .wuxFeatCellTarget:hover
+{
+    box-shadow: inset 0 0 0 1px #c3c8cb;
+}
+
+.wuxFeatCard .wuxFeatCellLabel .wuxButton.wuxManualButton:hover > span
+{
+    color: #71B9DE;
+}
+
+/* Qi and Will each on their own line when a technique costs both: each sits in a
+   hidden-field wrapper (inline-block while shown), made full width here. */
+.wuxFeatCard .wuxFeatCellCost .wuxHiddenInlineField
+{
+    width: 100%;
 }
 
 .wuxFeatCard .wuxFeatCellLabel,
@@ -12266,6 +13156,24 @@ div.wuxButton.wuxManualButton:hover span {
     margin-right: 4px;
 }
 
+/* On the sheet, the trigger takes the Traits box's shape (one line, label in front,
+   thin outline) and keeps its red fill. The chat card keeps the rule above. */
+.wuxFeatCard .wuxFeatTrigger
+{
+    display: flex;
+    align-items: baseline;
+    margin: 6px 0 0;
+    padding: 3px 6px;
+    border: 1px solid #7a3a3a;
+    border-radius: 3px;
+}
+
+.wuxFeatCard .wuxFeatTriggerLabel
+{
+    flex: 0 0 auto;
+    margin-right: 6px;
+}
+
 .wuxFeatCard .wuxFeatTraits,
 .sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatTraits
 {
@@ -12335,6 +13243,87 @@ div.wuxButton.wuxManualButton:hover span {
     color: #f4f6f8;
 }
 
+/* More Info labels on technique and item cards (printAttributeTooltip,
+   WuxGS-FeatureDisplayBuilder.js): a small "i" badge after the label instead of the
+   dotted underline, so it reads as something to click. The button's hidden checkbox
+   already covers the whole label; in a section title the button also stretches
+   across the title bar, so anywhere along it opens the Manual. The action chip keeps
+   its plain look. Only the button's own span gets the badge: some labels hold a
+   live span of their own (the Target value, the check line). */
+.wuxFeatCard .wuxButton.wuxManualButton span
+{
+    text-decoration: none;
+}
+
+.wuxFeatCard .wuxButton.wuxManualButton > span::after
+{
+    content: "i";
+    display: inline-block;
+    /* A 9px circle inside the 12px box the badge first had: the transparent
+       padding keeps each label's line (and the header bars) the same height. */
+    width: 9px;
+    height: 9px;
+    padding: 1.5px;
+    margin-left: 1.5px;
+    border-radius: 50%;
+    background-color: #71B9DE;
+    background-clip: content-box;
+    color: #161514;
+    font-family: Georgia, serif;
+    font-size: 7px;
+    font-style: italic;
+    font-weight: bold;
+    line-height: 9px;
+    letter-spacing: 0;
+    text-align: center;
+    text-transform: none;
+    vertical-align: 2px;
+}
+
+.wuxFeatCard .wuxButton.wuxManualButton:hover > span::after
+{
+    background-color: #f2d68a;
+}
+
+.wuxFeatCard .wuxFeatChip .wuxManualButton > span::after
+{
+    content: none;
+}
+
+.wuxFeatCard .wuxFeatSectionTitle .wuxHiddenInlineField
+{
+    flex: 1 1 auto;
+}
+
+.wuxFeatCard .wuxFeatSectionTitle .wuxButton.wuxManualButton
+{
+    display: block;
+    /* Not positioned, so the button's hidden checkbox (absolutely placed over its
+       button) covers the whole section block instead: a click anywhere on the
+       block, its text included, opens the Manual. */
+    position: static;
+}
+
+.wuxFeatCard .wuxFeatSection
+{
+    position: relative;
+}
+
+/* A hovered block's outline lightens; its text keeps its color and its colored
+   left edge stays. Plain :hover - the button's checkbox covers the block, and the
+   earlier lift (with :has) didn't show in Roll20. */
+.wuxFeatCard .wuxFeatSection:hover
+{
+    border-top-color: #c3c8cb;
+    border-right-color: #c3c8cb;
+    border-bottom-color: #c3c8cb;
+}
+
+.wuxFeatCard .wuxFeatSectionTitle .wuxButton.wuxManualButton:hover > span
+{
+    color: inherit;
+}
+
 .wuxFeatCard .wuxFeatSectionText,
 .sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatSectionText
 {
@@ -12395,6 +13384,45 @@ div.wuxButton.wuxManualButton:hover span {
     border-left-color: #d4ac4f;
     border-style: dashed;
     border-left-style: solid;
+}
+
+/* Traits: a requirement note, not an effect - one line with its label in front (no
+   title bar), a plain thin outline and no colored edge or fill. */
+.wuxFeatSection-flag[value="Traits"] + .wuxFeatSection
+{
+    display: flex;
+    align-items: baseline;
+    border: 1px solid #3c4246;
+    background: none;
+}
+
+.wuxFeatSection-flag[value="Traits"] + .wuxFeatSection:hover
+{
+    border-color: #c3c8cb;
+}
+
+.wuxFeatSection-flag[value="Traits"] + .wuxFeatSection .wuxFeatSectionTitle
+{
+    flex: 0 0 auto;
+    padding: 3px 0 3px 6px;
+    border-bottom: none;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 8.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #71B9DE;
+}
+
+.wuxFeatSection-flag[value="Traits"] + .wuxFeatSection .wuxFeatSectionTitle .wuxManualButton > span
+{
+    color: #71B9DE;
+}
+
+.wuxFeatSection-flag[value="Traits"] + .wuxFeatSection .wuxFeatSectionText
+{
+    flex: 1 1 auto;
+    min-width: 0;
+    color: #cfd3d6;
 }
 
 .wuxFeatSection-flag[value^="DC "] + .wuxFeatSection
@@ -12814,11 +13842,17 @@ div.wuxButton.wuxManualButton:hover span {
     background: none;
 }
 
+.wuxItemTechToggle-flag[value="Passive"] + .wuxCatalogSelectSection
+{
+    display: none;
+}
+
 .wuxItemTechPassive-flag[value="Passive"] + .wuxFeatInner .wuxItemTechniqueDivider,
 .wuxItemTechPassive-flag[value="Passive"] + .wuxFeatInner .wuxFeatHead,
 .wuxItemTechPassive-flag[value="Passive"] + .wuxFeatInner .wuxFeatTrigger,
 .wuxItemTechPassive-flag[value="Passive"] + .wuxFeatInner .wuxFeatTraits,
-.wuxItemTechPassive-flag[value="Passive"] + .wuxFeatInner .wuxFeatFlavor
+.wuxItemTechPassive-flag[value="Passive"] + .wuxFeatInner .wuxFeatFlavor,
+.wuxItemTechPassive-flag[value="Passive"] + .wuxFeatInner .wuxFeatSection-flag[value="Traits"] + .wuxFeatSection
 {
     display: none;
 }
@@ -13103,6 +14137,10 @@ div.wuxButton.wuxManualButton:hover span {
 .wuxFeatCard .wuxButton.wuxTechVariantButton
 {
     min-width: 16px;
+    /* The same dark disc everywhere: .wuxButton's light gradient showed through
+       on the Actions tab, while the inspection popups showed it dark. */
+    margin: 0;
+    background: #1f2326;
 }
 
 /*========================================
@@ -13490,7 +14528,9 @@ div.wuxButton.wuxManualButton:hover span {
     border-left-width: 0;
 }
 
-.wuxGearItemBody .wuxFeatTitleRow
+/* The item's own title row only (the row header already shows its name and
+   group) - not the title row of the technique inside the card. */
+.wuxGearItemBody .wuxFeatCard > .wuxFeatHead > .wuxFeatTitleRow
 {
     display: none;
 }
@@ -13695,6 +14735,20 @@ div.wuxButton.wuxManualButton:hover span {
 .wuxGearItemHead .wuxRepeatingTechActionButton.wuxGearHeadButton.wuxGearHeadBuy:hover
 {
     background: linear-gradient(to bottom, #9cc8f0, #9cc8f0);
+}
+
+/* Food and Reagents rows: Cook while a cooking event is on (Gear_ActiveRecipe holds
+   the recipe), Buy otherwise (storedFoods, WuxGS-Base.js). */
+
+.wuxCookActive-flag[value="0"] + .wuxGearListWrap .wuxGearHeadCook,
+.wuxCookActive-flag[value=""] + .wuxGearListWrap .wuxGearHeadCook
+{
+    display: none;
+}
+
+.wuxCookActive-flag:not([value="0"]):not([value=""]) + .wuxGearListWrap .wuxGearHeadBuy
+{
+    display: none;
 }
 
 .wuxGearItemHead .wuxRepeatingTechActionButton.wuxGearHeadButton.wuxGearHeadBelt

@@ -540,7 +540,6 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                                 <div class="wuxFeatureInfoDisplayBlock">
                                     ${techniqueDisplayBuilder.printTrigger()}
                                     ${techniqueDisplayBuilder.printTraits()}
-                                    ${techniqueDisplayBuilder.printFlavorText()}
                                 </div>
                                 <div class="wuxCatalogSelectSection">
                                     ${toggleButton}

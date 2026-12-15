@@ -3373,6 +3373,7 @@ class BaseTechniqueEffectDisplayData {
                     this.effectType = effect.type;
                     this.addDefintionToEffectDescription(WuxDef.Get("Trait_Move"));
                 }
+                this.addMoveSubTypeDefinition(effect.subType);
                 this.formatMoveEffect(effect);
                 break;
             case "EN":
@@ -3705,8 +3706,32 @@ class BaseTechniqueEffectDisplayData {
         }
     }
 
+    // A special movement (Fly, Jump, Teleport...) adds its own entry to the
+    // effect's More Info after the general Move one, once per effect block - only
+    // the subtypes with a Trait_Move-<SubType> definition have one.
+    addMoveSubTypeDefinition(subType) {
+        if (subType == undefined || subType == "") {
+            return;
+        }
+        if (this.addedMoveSubTypes == undefined) {
+            this.addedMoveSubTypes = [];
+        }
+        if (this.addedMoveSubTypes.includes(subType)) {
+            return;
+        }
+        this.addedMoveSubTypes.push(subType);
+        let definition = WuxDef.Get(`Trait_Move-${subType}`);
+        if (definition.name.endsWith("Not Found")) {
+            return;
+        }
+        this.addDefintionToEffectDescription(definition);
+    }
+
     formatMoveEffect(effect) {
         switch (effect.subType) {
+            case "Fly":
+                this.effectDescription += `${this.formatTarget(effect)} may Fly up to ${this.formatCalcBonus(effect)} spaces${effect.effect == "" ? "" : " " + effect.effect}`;
+                return;
             case "Charge":
                 this.effectDescription += `${this.formatTargetGain(effect)} ${this.formatCalcBonus(effect)} Move Charge`;
                 return;
@@ -3751,13 +3776,13 @@ class BaseTechniqueEffectDisplayData {
                 this.effectDescription += `${this.formatTarget(effect)} falls`;
                 return;
             case "Teleport":
-                this.effectDescription += `${this.formatTarget(effect)} teleports up to ${this.formatCalcBonus(effect)} spaces${effect.effect != "" ? "" : " " + effect.effect}`;
+                this.effectDescription += `${this.formatTarget(effect)} teleports up to ${this.formatCalcBonus(effect)} spaces${effect.effect == "" ? "" : " " + effect.effect}`;
                 return;
             case "Temporal":
                 this.effectDescription += `${this.formatTargetGain(effect)} ${this.formatCalcBonus(effect)} Temporal Movement Actions`;
                 return;
             default:
-                this.effectDescription += `${this.formatTarget(effect)} may Move up to ${this.formatCalcBonus(effect)} spaces${effect.effect != "" ? "" : " " + effect.effect}`;
+                this.effectDescription += `${this.formatTarget(effect)} may Move up to ${this.formatCalcBonus(effect)} spaces${effect.effect == "" ? "" : " " + effect.effect}`;
         }
     }
 
@@ -4010,6 +4035,9 @@ class TechniqueEffectDisplayEnhancmenteData extends BaseTechniqueEffectDisplayDa
                 return;
             case "Teleport":
                 this.effectDescription += `Increase teleport distance by ${bonus} space${bonus > 1 ? "s" : ""}`;
+                return;
+            case "Fly":
+                this.effectDescription += `Increase flight distance by ${bonus} space${bonus > 1 ? "s" : ""}`;
                 return;
             case "Jump":
                 let jump = "";
