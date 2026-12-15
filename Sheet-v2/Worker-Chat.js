@@ -658,6 +658,23 @@ var WuxWorkerChat = WuxWorkerChat || (function () {
             attributeHandler.run();
         },
 
+        // Deletes every page of notebook <index> (Notes tab Clear Pages, once confirmed),
+        // then closes the confirm row.
+        clearNotebook = function (eventinfo, index) {
+            if (eventinfo.newValue != "on") {
+                return;
+            }
+            Debug.Log(`Clearing notebook ${index}`);
+            let repeatingSection = new WorkerRepeatingSectionHandler("NotebookPages", index);
+            repeatingSection.getIds(function (repeater) {
+                repeater.removeAllIds();
+                let attributeHandler = new WorkerAttributeHandler();
+                attributeHandler.addUpdate(WuxDef.GetVariable("Note_NotebookClear", index), "0");
+                attributeHandler.addUpdate(WuxDef.GetVariable("Note_NotebookClearConfirm", index), "0");
+                attributeHandler.run();
+            });
+        },
+
         setNotebookPageType = function (eventinfo, index) {
             Debug.Log(`Setting notebook page type for ${index}`);
             let attributeHandler = new WorkerAttributeHandler();
@@ -728,6 +745,7 @@ var WuxWorkerChat = WuxWorkerChat || (function () {
         UpdateOutfitEmotesUrl: updateOutfitEmotesUrl,
         PostToNotebook: postToNotebook,
         OpenNotebook: openNotebook,
+        ClearNotebook: clearNotebook,
         SetNotebookPageType: setNotebookPageType,
         SetNotebookPageData: setNotebookPageData,
         SetNotebookPageDelete: setNotebookPageDelete,

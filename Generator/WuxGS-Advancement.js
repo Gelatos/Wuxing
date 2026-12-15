@@ -173,7 +173,8 @@ var DisplayTrainingSheet = DisplayTrainingSheet || (function () {
         },
 
         printTraining = function () {
-            return WuxSheet.PageDisplay("Training", MainContentData.PrintTraining());
+            // .wuxStyledPage: same restyle as the Character page (WCSS-Base.css, "Styled pages").
+            return WuxSheet.PageDisplay("Training", `<div class="wuxStyledPage">${MainContentData.PrintTraining()}</div>`);
         },
 
         MainContentData = MainContentData || (function () {
@@ -202,8 +203,8 @@ var DisplayTrainingSheet = DisplayTrainingSheet || (function () {
                             contents += WuxDefinition.InfoHeader(titleDefinition);
 
                             let ppDefinition = WuxDef.Get("PP");
-                            contents += WuxDefinition.BuildNumberLabelInput(ppDefinition, ppDefinition.getAttribute(), `To Training Point: ${ppDefinition.formula.getValue()}`);
-                            contents += WuxSheetMain.MultiRow(WuxSheetMain.Button(titleDefinition.getAttribute(), `Convert To TP`));
+                            contents += WuxDefinition.BuildResourceField(ppDefinition, ppDefinition.getAttribute(), ppDefinition.formula.getValue(), "to TP");
+                            contents += WuxSheetMain.MultiRow(WuxSheetMain.Button(titleDefinition.getAttribute(), `Convert To TP`, "wuxPageButton"));
 
                             return WuxSheetMain.Table.FlexTableGroup(contents);
                         },
@@ -248,7 +249,7 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
         },
 
         printAdvancement = function () {
-            return WuxSheet.PageDisplay("Advancement", MainContentData.PrintAdvancement());
+            return WuxSheet.PageDisplay("Advancement", `<div class="wuxStyledPage">${MainContentData.PrintAdvancement()}</div>`);
         },
 
         printJobs = function (sheetsDb) {
@@ -326,10 +327,10 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                             let conversionDef = WuxDef.Get("Title_AdvancementConversion");
                             contents += WuxSheetMain.MultiRowGroup([
                                     WuxSheetMain.Table.FlexTableGroup(
-                                        `${WuxDefinition.BuildNumberLabelInput(xpDefinition, xpDefinition.getAttribute(),
-                                            `To Level: ${xpDefinition.formula.getValue()}`)}
+                                        `${WuxDefinition.BuildResourceField(xpDefinition, xpDefinition.getAttribute(),
+                                            xpDefinition.formula.getValue(), "to level")}
                                         ${WuxSheetMain.MultiRow(WuxSheetMain.Button(conversionDef.getAttribute(),
-                                            `Convert To Levels`))}`),
+                                            `Convert To Levels`, "wuxPageButton"))}`),
                                     WuxSheetMain.Table.FlexTableGroup(
                                         WuxDefinition.BuildTextInput(WuxDef.Get("Level"), WuxDef.GetAttribute("Level")))
                                 ],
@@ -348,10 +349,10 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                             let ppDefinition = WuxDef.Get("PP");
                             contents += WuxSheetMain.MultiRowGroup([
                                     WuxSheetMain.Table.FlexTableGroup(
-                                        `${WuxDefinition.BuildNumberLabelInput(ppDefinition, ppDefinition.getAttribute(),
-                                            `To Adv. Point: ${ppDefinition.formula.getValue()}`)}
+                                        `${WuxDefinition.BuildResourceField(ppDefinition, ppDefinition.getAttribute(),
+                                            ppDefinition.formula.getValue(), "to AP")}
                                         ${WuxSheetMain.MultiRow(WuxSheetMain.Button(conversionTitleDef.getAttribute(),
-                                            `Convert To AP`))}`),
+                                            `Convert To AP`, "wuxPageButton"))}`),
                                     WuxSheetMain.Table.FlexTableGroup(buildBonusTrainingInput())
                                 ],
                                 WuxSheetMain.Table.FlexTable, 2);

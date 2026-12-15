@@ -1,4 +1,13 @@
-var wuxCurrentVersion = "2.0.7";
+var wuxCurrentVersion = "2.0.8";
+
+// The Character page's lore rows now show each specialization's rank name and check total
+// (LoreRankName/LoreTotal, written by WuxWorkerKnowledges.UpdateStats). Existing characters
+// only get them the next time that runs (CR change, build commit), so run it once here.
+var upgrade_to_2_0_8 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.8");
+	WuxWorkerKnowledges.UpdateStats(attributeHandler);
+	attributeHandler.run();
+};
 
 // Presets are a plain in-memory dictionary (FormeTechniqueFilterPresets,
 // Worker-Actions.js), rebuilt fresh by FormeTechniqueDatabase.updateFilterPresets
@@ -342,6 +351,9 @@ var versioning = function () {
 		switch(v["version"]) {
 			case wuxCurrentVersion:
 				console.log(`Wuxing Sheet modified from 5th Edition OGL by Roll20 v${wuxCurrentVersion}`);
+				break;
+			case "2.0.7":
+				upgrade_to_2_0_8(v["version"]);
 				break;
 			case "2.0.6":
 				upgrade_to_2_0_7(v["version"]);

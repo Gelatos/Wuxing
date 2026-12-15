@@ -1742,7 +1742,8 @@ input[type=hidden].wuxSidebarSectionBody-flag[value="on"] + .wuxSidebarSectionBo
 }
 
 /* Roll Skill: the sidebar's primary action. */
-.wuxFloatSidebar button[type=roll].wuxButton.wuxSidebarPrimaryButton {
+.wuxFloatSidebar button[type=roll].wuxButton.wuxSidebarPrimaryButton,
+.wuxStyledPage button[type=roll].wuxButton.wuxSidebarPrimaryButton {
     left: 0;
     width: 100%;
     height: 30px;
@@ -1753,12 +1754,14 @@ input[type=hidden].wuxSidebarSectionBody-flag[value="on"] + .wuxSidebarSectionBo
     border-radius: 4px;
 }
 
-.wuxFloatSidebar button[type=roll].wuxButton.wuxSidebarPrimaryButton:hover {
+.wuxFloatSidebar button[type=roll].wuxButton.wuxSidebarPrimaryButton:hover,
+.wuxStyledPage button[type=roll].wuxButton.wuxSidebarPrimaryButton:hover {
     background: linear-gradient(to bottom, #f3c19f 0%, #d68e63 100%);
     box-shadow: 0 0 6px rgba(222, 155, 114, 0.6);
 }
 
-.wuxFloatSidebar button[type=roll].wuxButton.wuxSidebarPrimaryButton span {
+.wuxFloatSidebar button[type=roll].wuxButton.wuxSidebarPrimaryButton span,
+.wuxStyledPage button[type=roll].wuxButton.wuxSidebarPrimaryButton span {
     top: 0;
     height: 28px;
 
@@ -1811,7 +1814,8 @@ input[type=hidden].wuxSidebarSectionBody-flag[value="on"] + .wuxSidebarSectionBo
 
 .wuxFloatSidebar .wuxBoonChip,
 .wuxFloatSidebar .wuxLanguageChip,
-.wuxFloatSidebar .wuxChatTypeChip {
+.wuxFloatSidebar .wuxChatTypeChip,
+.wuxStyledPage .wuxBoonChip {
     position: relative;
     display: block;
     margin: 0;
@@ -1821,7 +1825,8 @@ input[type=hidden].wuxSidebarSectionBody-flag[value="on"] + .wuxSidebarSectionBo
 
 .wuxFloatSidebar .wuxBoonChip input[type=checkbox],
 .wuxFloatSidebar .wuxLanguageChip input[type=radio],
-.wuxFloatSidebar .wuxChatTypeChip input[type=radio] {
+.wuxFloatSidebar .wuxChatTypeChip input[type=radio],
+.wuxStyledPage .wuxBoonChip input[type=checkbox] {
     position: absolute;
     top: 0;
     left: 0;
@@ -1833,7 +1838,8 @@ input[type=hidden].wuxSidebarSectionBody-flag[value="on"] + .wuxSidebarSectionBo
     z-index: 1;
 }
 
-.wuxFloatSidebar .wuxBoonChipFace {
+.wuxFloatSidebar .wuxBoonChipFace,
+.wuxStyledPage .wuxBoonChipFace {
     position: relative;
     display: flex;
     align-items: center;
@@ -1848,7 +1854,8 @@ input[type=hidden].wuxSidebarSectionBody-flag[value="on"] + .wuxSidebarSectionBo
     border-radius: 3px;
 }
 
-.wuxFloatSidebar .wuxBoonChipFace::after {
+.wuxFloatSidebar .wuxBoonChipFace::after,
+.wuxStyledPage .wuxBoonChipFace::after {
     content: "";
     width: 30px;
     height: 16px;
@@ -1858,7 +1865,8 @@ input[type=hidden].wuxSidebarSectionBody-flag[value="on"] + .wuxSidebarSectionBo
     border-radius: 8px;
 }
 
-.wuxFloatSidebar .wuxBoonChipFace::before {
+.wuxFloatSidebar .wuxBoonChipFace::before,
+.wuxStyledPage .wuxBoonChipFace::before {
     content: "";
     position: absolute;
     top: 6px;
@@ -1870,24 +1878,29 @@ input[type=hidden].wuxSidebarSectionBody-flag[value="on"] + .wuxSidebarSectionBo
     border-radius: 50%;
 }
 
-.wuxFloatSidebar .wuxBoonChipIcon {
+.wuxFloatSidebar .wuxBoonChipIcon,
+.wuxStyledPage .wuxBoonChipIcon {
     font-size: 13px;
 }
 
-.wuxFloatSidebar .wuxBoonChip:hover .wuxBoonChipFace {
+.wuxFloatSidebar .wuxBoonChip:hover .wuxBoonChipFace,
+.wuxStyledPage .wuxBoonChip:hover .wuxBoonChipFace {
     background: rgba(255, 255, 255, 0.06);
 }
 
-.wuxFloatSidebar .wuxBoonChip input[type=checkbox]:checked + .wuxBoonChipFace {
+.wuxFloatSidebar .wuxBoonChip input[type=checkbox]:checked + .wuxBoonChipFace,
+.wuxStyledPage .wuxBoonChip input[type=checkbox]:checked + .wuxBoonChipFace {
     color: #f6dc9a;
     font-weight: bold;
 }
 
-.wuxFloatSidebar .wuxBoonChip input[type=checkbox]:checked + .wuxBoonChipFace::after {
+.wuxFloatSidebar .wuxBoonChip input[type=checkbox]:checked + .wuxBoonChipFace::after,
+.wuxStyledPage .wuxBoonChip input[type=checkbox]:checked + .wuxBoonChipFace::after {
     background: #d9a94a;
 }
 
-.wuxFloatSidebar .wuxBoonChip input[type=checkbox]:checked + .wuxBoonChipFace::before {
+.wuxFloatSidebar .wuxBoonChip input[type=checkbox]:checked + .wuxBoonChipFace::before,
+.wuxStyledPage .wuxBoonChip input[type=checkbox]:checked + .wuxBoonChipFace::before {
     right: 8px;
     background: #ffffff;
 }
@@ -2080,7 +2093,8 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
 
 /* Settings switch row (WuxSheetSidebar.sidebarSwitch): same look as a boon row, blue when
    on. The checkbox covers the row, invisible. */
-.wuxFloatSidebar .wuxSidebarSwitch {
+.wuxFloatSidebar .wuxSidebarSwitch,
+.wuxStyledPage .wuxSidebarSwitch {
     position: relative;
     display: block;
     margin: 0;
@@ -2088,7 +2102,8 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
     cursor: pointer;
 }
 
-.wuxFloatSidebar .wuxSidebarSwitch input[type=checkbox] {
+.wuxFloatSidebar .wuxSidebarSwitch input[type=checkbox],
+.wuxStyledPage .wuxSidebarSwitch input[type=checkbox] {
     position: absolute;
     top: 0;
     left: 0;
@@ -2100,7 +2115,8 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
     z-index: 1;
 }
 
-.wuxFloatSidebar .wuxSidebarSwitchFace {
+.wuxFloatSidebar .wuxSidebarSwitchFace,
+.wuxStyledPage .wuxSidebarSwitchFace {
     position: relative;
     display: flex;
     align-items: center;
@@ -2114,7 +2130,8 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
     border-radius: 3px;
 }
 
-.wuxFloatSidebar .wuxSidebarSwitchFace::after {
+.wuxFloatSidebar .wuxSidebarSwitchFace::after,
+.wuxStyledPage .wuxSidebarSwitchFace::after {
     content: "";
     width: 30px;
     height: 16px;
@@ -2124,7 +2141,8 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
     border-radius: 8px;
 }
 
-.wuxFloatSidebar .wuxSidebarSwitchFace::before {
+.wuxFloatSidebar .wuxSidebarSwitchFace::before,
+.wuxStyledPage .wuxSidebarSwitchFace::before {
     content: "";
     position: absolute;
     top: 6px;
@@ -2136,19 +2154,23 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
     border-radius: 50%;
 }
 
-.wuxFloatSidebar .wuxSidebarSwitch:hover .wuxSidebarSwitchFace {
+.wuxFloatSidebar .wuxSidebarSwitch:hover .wuxSidebarSwitchFace,
+.wuxStyledPage .wuxSidebarSwitch:hover .wuxSidebarSwitchFace {
     background: rgba(255, 255, 255, 0.06);
 }
 
-.wuxFloatSidebar .wuxSidebarSwitch input[type=checkbox]:checked + .wuxSidebarSwitchFace {
+.wuxFloatSidebar .wuxSidebarSwitch input[type=checkbox]:checked + .wuxSidebarSwitchFace,
+.wuxStyledPage .wuxSidebarSwitch input[type=checkbox]:checked + .wuxSidebarSwitchFace {
     color: #f4f6f8;
 }
 
-.wuxFloatSidebar .wuxSidebarSwitch input[type=checkbox]:checked + .wuxSidebarSwitchFace::after {
+.wuxFloatSidebar .wuxSidebarSwitch input[type=checkbox]:checked + .wuxSidebarSwitchFace::after,
+.wuxStyledPage .wuxSidebarSwitch input[type=checkbox]:checked + .wuxSidebarSwitchFace::after {
     background: #71B9DE;
 }
 
-.wuxFloatSidebar .wuxSidebarSwitch input[type=checkbox]:checked + .wuxSidebarSwitchFace::before {
+.wuxFloatSidebar .wuxSidebarSwitch input[type=checkbox]:checked + .wuxSidebarSwitchFace::before,
+.wuxStyledPage .wuxSidebarSwitch input[type=checkbox]:checked + .wuxSidebarSwitchFace::before {
     right: 8px;
     background: #ffffff;
 }
@@ -2243,6 +2265,859 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
 
 .wuxFloatSidebar .wuxEmotePostGroup .repitem:hover .wuxEmotePreview {
     display: block;
+}
+
+/*========================================
+    Styled pages (Character's Overview / Details / Post, Advancement, Training)
+========================================*/
+/* The sidebar's look on these pages, scoped to .wuxStyledPage (DisplayCoreCharacterSheet
+   .print, and the Advancement and Training page prints in WuxGS-Advancement.js). Roll Skill, the status switches and the boon switches
+   reuse the sidebar rules (their selector lists include .wuxStyledPage); the rest is
+   here. Field-label buttons (.wuxManualButton), lock and Hide/Show buttons keep their look:
+   only buttons marked .wuxPageButton change. */
+.wuxSheetBody .wuxStyledPage div.wuxButton.wuxPageButton,
+.wuxSheetBody .wuxStyledPage div.wuxSmallButton.wuxPageButton,
+.wuxSheetBody .wuxStyledPage button[type=roll].wuxSmallButton.wuxPageButton {
+    top: 0;
+    left: 0;
+    height: 24px;
+    min-width: 50px;
+
+    background: linear-gradient(to bottom, #5a5f63 0%, #464a4d 100%);
+    border: 1px solid #6f7478;
+    border-radius: 4px;
+}
+
+.wuxSheetBody .wuxStyledPage div.wuxButton.wuxPageButton:hover,
+.wuxSheetBody .wuxStyledPage div.wuxSmallButton.wuxPageButton:hover,
+.wuxSheetBody .wuxStyledPage button[type=roll].wuxSmallButton.wuxPageButton:hover {
+    background: linear-gradient(to bottom, #646a6e 0%, #4f5457 100%);
+    border-color: #71B9DE;
+    box-shadow: none;
+}
+
+.wuxSheetBody .wuxStyledPage div.wuxButton.wuxPageButton span,
+.wuxSheetBody .wuxStyledPage div.wuxSmallButton.wuxPageButton span,
+.wuxSheetBody .wuxStyledPage button[type=roll].wuxSmallButton.wuxPageButton span {
+    top: 0;
+    height: 22px;
+
+    color: #f4f6f8;
+    font-size: 11px;
+    line-height: 22px;
+}
+
+/* Primary page button (Go to Advancement): the orange Roll Skill look. */
+.wuxSheetBody .wuxStyledPage div.wuxButton.wuxPageButton.wuxPagePrimaryButton {
+    background: linear-gradient(to bottom, #eab08b 0%, #c97f55 100%);
+    border: 1px solid #8a4f2e;
+}
+
+.wuxSheetBody .wuxStyledPage div.wuxButton.wuxPageButton.wuxPagePrimaryButton:hover {
+    background: linear-gradient(to bottom, #f3c19f 0%, #d68e63 100%);
+    border-color: #8a4f2e;
+    box-shadow: 0 0 6px rgba(222, 155, 114, 0.6);
+}
+
+.wuxSheetBody .wuxStyledPage div.wuxButton.wuxPageButton.wuxPagePrimaryButton span {
+    color: #2a1608;
+    font-weight: bold;
+}
+
+/* "cost: ..." tags under point fields: a quiet caption chip. */
+.wuxStyledPage .wuxInputLabel {
+    margin: 3px 5px 0 0;
+
+    color: #b0b3b5;
+    font-size: 10px;
+
+    background: rgba(0, 0, 0, 0.25);
+    border-radius: 3px;
+}
+
+/* Roll Skill fills its column. */
+.wuxStyledPage button[type=roll].wuxButton.wuxSidebarPrimaryButton {
+    margin-bottom: 6px;
+}
+
+/* Status / boon row: the switch takes the space, More Info sits at its right. */
+.wuxStyledPage .wuxCharacterToggleRow {
+    display: flex;
+    align-items: center;
+    margin: 2px 4px 2px 0;
+}
+
+.wuxStyledPage .wuxCharacterToggleRow .wuxSidebarSwitch,
+.wuxStyledPage .wuxCharacterToggleRow .wuxBoonChip {
+    flex: 1;
+    min-width: 0;
+}
+
+/* More Info stays on one line beside its switch. */
+.wuxStyledPage .wuxCharacterToggleRow .wuxMoreInfoButton {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+/* Inputs on the styled pages: a lighter slate than the panel, so they read as fields to
+   fill in. Widths stay as each input sets them. The extra .wuxCharacterSheet/.wuxSheetBody keep these ahead of Roll20's
+   own input styling. */
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage input[type=text],
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage input[type=number],
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage select,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage textarea {
+    box-sizing: border-box;
+    color: #f4f6f8;
+
+    background: #4a4f53;
+    border: 1px solid #6a6f73;
+    border-radius: 3px;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage input[type=text]:hover,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage input[type=number]:hover,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage select:hover,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage textarea:hover {
+    border-color: #8d9296;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage input[type=text]:focus,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage input[type=number]:focus,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage select:focus,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage textarea:focus {
+    border-color: #71B9DE;
+}
+
+/*========================================
+    Resource fields (WuxDefinition.BuildResourceField)
+========================================*/
+/* One box: the value on the left (same slate as the inputs, so it reads as editable), its
+   limit on the right ("/ 12", "/ 60 to level"). A read-only resource (Potency) is flat and
+   dark instead, so it doesn't look editable. */
+.wuxResourceField {
+    display: flex;
+    align-items: center;
+    height: 26px;
+    margin: 2px 8px 6px 0;
+
+    background: #4a4f53;
+    border: 1px solid #6a6f73;
+    border-radius: 3px;
+}
+
+.wuxResourceField:hover {
+    border-color: #8d9296;
+}
+
+/* Plain class selectors only: an earlier element-qualified form of these two rules stopped
+   Roll20 chat from loading this stylesheet. The extra .wuxStyledPage keeps this ahead of the
+   styled-page input rule above. */
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxResourceField .wuxResourceInput {
+    flex: 1;
+    width: 40px;
+    height: 24px;
+    margin: 0;
+    padding: 0 8px;
+
+    color: #f4f6f8;
+    font-size: 13px;
+    font-weight: bold;
+
+    background: transparent;
+    border: none;
+    border-radius: 3px;
+}
+
+.wuxResourceField .wuxResourceText {
+    flex: 1;
+    padding: 0 8px;
+
+    color: #f4f6f8;
+    font-size: 13px;
+    font-weight: bold;
+    line-height: 24px;
+}
+
+.wuxResourceMax {
+    height: 24px;
+    padding: 0 9px;
+
+    color: #8d9296;
+    font-size: 11px;
+    line-height: 24px;
+    white-space: nowrap;
+
+    background: rgba(0, 0, 0, 0.25);
+    border-left: 1px solid #6a6f73;
+}
+
+.wuxResourceMaxValue {
+    color: #DE9B72;
+    font-weight: bold;
+}
+
+.wuxResourceCaption {
+    color: #8d9296;
+    font-size: 10px;
+}
+
+.wuxResourceField.wuxResourceReadOnly {
+    background: #2b2e30;
+    border-color: #45494c;
+}
+
+/* Character page Resources: each field only as wide as its numbers need, as many to a
+   row as fit. */
+.wuxCharResourceRow {
+    display: flex;
+    flex-flow: row wrap;
+}
+
+.wuxCharResourceItem {
+    flex: 0 1 96px;
+    min-width: 84px;
+    max-width: 110px;
+    margin-right: 8px;
+}
+
+.wuxCharResourceItem .wuxResourceField {
+    margin-right: 0;
+}
+
+/* Skill group headers (CharacterStatisticsBuilder printSkillGroupHeader): the title on
+   the left, that group's Roll button on the right. */
+.wuxCharCard .wuxSkillGroupHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 12px;
+    padding-bottom: 2px;
+}
+
+/* Knowledge's lore categories (CharacterStatisticsBuilder printKnowledges): a muted label
+   over their rows, under the Knowledge group header. */
+.wuxCharCard .wuxCharacterStatistics .wuxHeader2 {
+    margin: 4px 0 0 4px;
+
+    color: #a9aeb2;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+/* Keeps the header colour: .wuxCharacterStatistics span (WCSS-Specialized.css) would turn
+   the title white. */
+.wuxCharCard .wuxSkillGroupHeader .wuxSkillGroupTitle {
+    color: #DE9B72;
+}
+
+/* A small chip in Roll Skill's orange (.wuxSidebarPrimaryButton). wuxSmallButton is kept
+   only for its roll-button groundwork (no Roll20 die glyph); its look is overridden here. */
+.wuxCharacterSheet .wuxCharCard .wuxSkillGroupHeader .wuxSkillGroupRoll {
+    position: relative;
+    left: 0;
+    flex: 0 0 auto;
+    height: 16px;
+    min-width: 0;
+    margin: 0 4px 0 0;
+    padding: 0 10px;
+
+    background: linear-gradient(to bottom, #eab08b 0%, #c97f55 100%);
+    border: 1px solid #8a4f2e;
+    border-radius: 3px;
+    box-shadow: none;
+}
+
+.wuxCharacterSheet .wuxCharCard .wuxSkillGroupHeader .wuxSkillGroupRoll:hover {
+    background: linear-gradient(to bottom, #f3c19f 0%, #d68e63 100%);
+    border-color: #8a4f2e;
+    box-shadow: 0 0 6px rgba(222, 155, 114, 0.6);
+}
+
+.wuxCharacterSheet .wuxCharCard .wuxSkillGroupHeader .wuxSkillGroupRoll span {
+    top: 0;
+    height: 14px;
+
+    color: #2a1608;
+    font-size: 10px;
+    font-weight: bold;
+    line-height: 14px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+/*========================================
+    Character page cards (DisplayCoreCharacterSheet card/cards)
+========================================*/
+/* Each tab of the Character page (Sheet, Profile, Notes) flows its cards into columns at
+   least 250px wide, by the width the sheet actually has (not the browser's): three
+   columns on a wide sheet, one on a phone. Cards stack tightly down each column at their
+   own height, so a short card doesn't leave a gap beside a tall one, and none stretches
+   to fill a row. Spanning cards (Skills, Background, Notes) take the full width and start
+   a new run of columns below them. Plain class selectors only: element-qualified
+   selectors on new classes have broken chat roll templates before. */
+.wuxCharCards {
+    column-width: 250px;
+    column-gap: 10px;
+}
+
+/* A framed panel a step darker than the page, with an orange rule along the top. */
+.wuxCharCard {
+    display: inline-block;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0 0 10px;
+    padding: 4px 10px 10px;
+    break-inside: avoid;
+
+    background: #2a2e31;
+    border: 1px solid #4a5054;
+    border-top: 2px solid #b8714a;
+    border-radius: 6px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+/* The card's title (its first header, marked by DisplayCoreCharacterSheet card), set off
+   from the contents by a rule; other headers in a card are smaller sub-headers. */
+.wuxCharCard .wuxHeader {
+    font-size: 12px;
+}
+
+.wuxCharCard .wuxHeader.wuxCharCardTitle {
+    margin-bottom: 6px;
+    padding-bottom: 5px;
+
+    font-size: 15px;
+    border-bottom: 1px solid #4a5054;
+}
+
+/* Sheet tab: three fixed columns (DisplayCoreCharacterSheet cardColumns) that wrap to two
+   and then one; a wrapped column keeps a column's width rather than filling the row. */
+.wuxCharColumns {
+    display: flex;
+    flex-flow: row wrap;
+    align-items: flex-start;
+    margin-right: -10px;
+}
+
+.wuxCharColumn {
+    flex: 1 1 250px;
+    min-width: 0;
+    max-width: 420px;
+    margin-right: 10px;
+}
+
+.wuxCharCard.wuxCharCardWide,
+.wuxCharCard.wuxCharCardFull {
+    display: block;
+    column-span: all;
+}
+
+/* Fields inside a card wrap onto their own row instead of squeezing below 120px. */
+.wuxCharCard .wuxFlexTableItemGroup,
+.wuxCharCard .wuxFlexTableItemGroup2 {
+    min-width: 120px;
+}
+
+/* Stat lists (attributes, defenses, skills...) use the card's full width, so a wide card
+   fits more name/value columns. */
+.wuxStyledPage .wuxCharCard .wuxCharacterStatistics {
+    max-width: none;
+}
+
+
+.wuxCharResourceItem.wuxCharResourceItemWide {
+    flex-basis: 126px;
+    max-width: 150px;
+}
+
+/*========================================
+    Stat tiles (DisplayCoreCharacterSheet statTile)
+========================================*/
+/* Attributes, Defenses and Conflict Stats on the Character page: one small tile per stat,
+   the value large (still coloured by its evaluation) over the name, three or so to a row.
+   The tile is the stat's More Info button. The extra classes keep these ahead of the
+   Manual button's own span rule (WCSS-Footer.css), which would underline every span.
+   Don't rename the number's class to end in "Value": under that name this same rule
+   stopped Roll20 chat from styling roll templates, as two resource-field rules did
+   before. */
+.wuxStatTiles {
+    display: flex;
+    flex-flow: row wrap;
+    margin-right: -6px;
+}
+
+.wuxCharacterSheet .wuxStyledPage .wuxCharCard .wuxStatTile {
+    display: flex;
+    flex: 0 0 auto;
+    width: calc(33.333% - 6px);
+    min-width: 0;
+    box-sizing: border-box;
+    margin: 0 6px 6px 0;
+    padding: 4px 4px 5px;
+
+    color: #f4f6f8;
+    text-align: center;
+    background: #363a3e;
+    border: 1px solid #454a4e;
+    border-radius: 4px;
+}
+
+.wuxCharacterSheet .wuxStyledPage .wuxCharCard .wuxStatTile:hover {
+    background: #3e4347;
+    border-color: #71B9DE;
+}
+
+.wuxCharacterSheet .wuxStyledPage .wuxCharCard .wuxStatTile span {
+    display: block;
+    width: 100%;
+    text-align: center;
+    text-decoration: none;
+}
+
+.wuxCharacterSheet .wuxStyledPage .wuxCharCard .wuxStatTile .wuxStatTileNumber {
+    font-size: 18px;
+    font-weight: bold;
+    line-height: 22px;
+}
+
+.wuxCharacterSheet .wuxStyledPage .wuxCharCard .wuxStatTile .wuxStatTileLabel {
+    color: #d3d6d9;
+    font-size: 11px;
+    line-height: 13px;
+}
+
+.wuxCharacterSheet .wuxStyledPage .wuxCharCard .wuxStatTile .wuxStatTileSub {
+    color: #8d9296;
+    font-size: 10px;
+    line-height: 12px;
+}
+
+/* Titled groups of tiles (Derived Stats: Qi, Movement, Combat, Knowledge). Tiles keep a
+   third of the row each, so a group of one or two lines up with the full rows. */
+.wuxStatTileGroupTitle {
+    margin: 2px 0 3px 2px;
+
+    color: #a9aeb2;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+/*========================================
+    Character page lists (skills, knowledge)
+========================================*/
+/* Name on the left, value on the right, a faint rule under each row, two columns where
+   the card is wide enough. No dotted underline on the names: the row lights up on hover
+   instead, which is what says it opens More Info. */
+.wuxStyledPage .wuxCharCard .wuxManualButton span {
+    text-decoration: none;
+}
+
+.wuxStyledPage .wuxCharCard .wuxCharacterStatistics .wuxFlexTableItemGroup {
+    display: flex;
+    flex: 1 1 116px;
+    justify-content: space-between;
+    align-items: center;
+    min-width: 116px;
+    max-width: none;
+    height: 22px;
+    margin: 0 12px 0 0;
+    padding: 0 4px;
+
+    border-bottom: 1px solid #3a3f42;
+}
+
+.wuxStyledPage .wuxCharCard .wuxCharacterStatistics .wuxFlexTableItemGroup:hover {
+    background: #363a3e;
+}
+
+/* A lore row's value: its tier's name, muted, before the total. */
+.wuxCharCard .wuxCharacterStatistics .wuxLoreRankName {
+    margin-right: 6px;
+
+    color: #a9aeb2;
+    font-size: 11px;
+    font-weight: normal;
+}
+
+/* Lore rows (a repeating section per category, and its General Lore row above it): one per
+   row, since each value carries its rank name as well as the total. */
+.wuxCharCard .wuxCharacterStatistics .wuxHiddenBlockField .wuxHiddenField {
+    flex-basis: 100%;
+}
+
+.wuxCharCard .wuxCharacterStatistics .wuxNoRepControl {
+    flex-basis: 100%;
+}
+
+.wuxCharCard .wuxCharacterStatistics .repcontainer {
+    display: flex;
+    flex-flow: row wrap;
+}
+
+.wuxCharCard .wuxCharacterStatistics .repitem {
+    flex: 1 1 100%;
+    min-width: 0;
+}
+
+.wuxStyledPage .wuxCharCard .wuxCharacterStatistics .repitem .wuxFlexTableItemGroup,
+.wuxStyledPage .wuxCharCard .wuxCharacterStatistics .wuxHiddenBlockField .wuxHiddenField .wuxFlexTableItemGroup {
+    margin-right: 0;
+}
+
+.wuxStyledPage .wuxCharCard .wuxCharacterStatistics .wuxCharacterStatisticsStat {
+    float: none;
+    white-space: nowrap;
+    font-weight: bold;
+}
+
+/*========================================
+    Profile tab fields (DisplayCoreCharacterSheet fieldRow)
+========================================*/
+/* Each row's fields share it, wrapping onto their own row below 120px; inputs and selects
+   fill their field. */
+.wuxCharFieldRow {
+    display: flex;
+    flex-flow: row wrap;
+    margin-right: -8px;
+}
+
+.wuxCharField {
+    flex: 1 1 120px;
+    min-width: 0;
+    margin: 0 8px 4px 0;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxCharField input,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxCharField select {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxCharCard .wuxCharTextarea {
+    width: 100%;
+    box-sizing: border-box;
+    resize: vertical;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxCharCard .wuxCharBackstory {
+    height: 300px;
+}
+
+.wuxCharCard .wuxCharCreationButton {
+    margin-bottom: 6px;
+}
+
+/*========================================
+    Notes tab (DisplayCoreCharacterSheet notebooks, outfits)
+========================================*/
+/* A wide column: twice the share of the others, no max width. */
+.wuxCharColumns .wuxCharColumnWide {
+    flex: 2 1 320px;
+    max-width: none;
+}
+
+/* Notebook name fills its row beside its Open button. */
+.wuxNotebookRow {
+    display: flex;
+    align-items: center;
+    margin-bottom: 4px;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxNotebookRow input {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+    margin: 0 6px 0 0;
+}
+
+/* Outfits fill the card instead of a 220px block. */
+.wuxCharCard .wuxRepeatingFlexSection .wuxSectionBlock {
+    max-width: none;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.wuxCharCard .wuxRepeatingFlexSection .repitem {
+    flex: 1 1 100%;
+    min-width: 0;
+}
+
+.wuxCharCard .wuxSectionBlock .wuxInteractiveBlock {
+    box-sizing: border-box;
+}
+
+/* Each page is its own framed block. */
+.wuxNotebookPage {
+    margin: 0 0 8px;
+    padding: 6px 8px 8px;
+    background: #363a3e;
+    border: 1px solid #4a5054;
+    border-radius: 4px;
+}
+
+.wuxNotebookPageHeader {
+    display: flex;
+    align-items: center;
+    margin-bottom: 6px;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxNotebookPageHeader .wuxNotebookPageType {
+    flex: 0 1 140px;
+    min-width: 0;
+    margin: 0 auto 0 0;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxNotebookPageHeader .wuxNotebookPageTemplate {
+    flex: 0 1 90px;
+    min-width: 0;
+    margin: 0 6px 0 8px;
+}
+
+.wuxNotebookPageHeader .wuxNotebookButton {
+    margin-left: 4px;
+}
+
+.wuxNotebookPageFields {
+    display: flex;
+    flex-flow: row wrap;
+    margin-right: -6px;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxNotebookPageFields input,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxNotebookPageFields select {
+    flex: 1 1 100px;
+    width: auto;
+    min-width: 0;
+    margin: 0 6px 6px 0;
+    box-sizing: border-box;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxNotebookPage .wuxNotebookPageText {
+    width: 100%;
+    height: 80px;
+    box-sizing: border-box;
+    resize: vertical;
+}
+
+/* An outfit's emotes, one row each: number, name, URL. */
+.wuxOutfitEmoteRow {
+    display: flex;
+    align-items: center;
+    margin-bottom: 3px;
+}
+
+.wuxOutfitEmoteNumber {
+    flex: 0 0 42px;
+    color: #a9aeb2;
+    font-size: 11px;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxOutfitEmoteRow .wuxOutfitEmoteName {
+    flex: 1 1 80px;
+    width: auto;
+    min-width: 0;
+    margin: 0 4px 0 0;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxOutfitEmoteRow .wuxOutfitEmoteURL {
+    flex: 2 1 80px;
+    width: auto;
+    min-width: 0;
+    margin: 0;
+}
+
+.wuxCharCard .wuxSectionBlock .wuxSectionContent {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Open notebook marker: a fixed slot so the rows stay aligned when it is hidden. */
+.wuxNotebookOpenSlot {
+    flex: 0 0 14px;
+}
+
+.wuxNotebookOpenMarker {
+    color: #DE9B72;
+    font-size: 11px;
+}
+
+/* Pages toolbar: Roll20's add/modify controls as Add Page and Rearrange (Done while
+   rearranging), Clear Pages at the right, then its confirm row, then the pages. */
+.wuxNotebookPages {
+    display: flex;
+    flex-flow: row wrap;
+    align-items: center;
+}
+
+.wuxNotebookPages .repcontrol {
+    order: 0;
+    display: flex;
+    min-height: 0;
+    margin: 0 0 6px;
+}
+
+.wuxNotebookClearRow {
+    order: 1;
+    margin: 0 0 6px auto;
+}
+
+.wuxNotebookPages .wuxHiddenField,
+.wuxNotebookPages .wuxNotebookClearConfirm {
+    order: 2;
+    flex: 1 1 100%;
+    box-sizing: border-box;
+}
+
+.wuxNotebookPages .repcontainer {
+    order: 3;
+    flex: 1 1 100%;
+}
+
+.wuxNotebookPages .repcontrol .btn {
+    visibility: visible;
+    height: 24px;
+    min-width: 50px;
+    margin: 0 6px 0 0;
+    padding: 0 10px;
+    font-family: inherit;
+    font-size: 0;
+    background: linear-gradient(to bottom, #5a5f63 0%, #464a4d 100%);
+    border: 1px solid #6f7478;
+    border-radius: 4px;
+}
+
+.wuxNotebookPages .repcontrol .btn:hover {
+    background: linear-gradient(to bottom, #646a6e 0%, #4f5457 100%);
+}
+
+.wuxNotebookPages .repcontrol .repcontrol_add:before,
+.wuxNotebookPages .repcontrol .repcontrol_edit:after {
+    visibility: visible;
+    width: auto;
+    height: auto;
+    padding: 0;
+    font-family: inherit;
+    font-size: 11px;
+    line-height: 22px;
+    color: #f4f6f8;
+    background: none;
+    border: 0;
+}
+
+.wuxNotebookPages .repcontrol .repcontrol_add {
+    order: 0;
+}
+
+.wuxNotebookPages .repcontrol .repcontrol_edit {
+    order: 1;
+}
+
+.wuxNotebookPages .repcontrol .repcontrol_add:before {
+    content: 'Add Page' !important;
+}
+
+.wuxNotebookPages .repcontrol .repcontrol_edit:after {
+    content: 'Rearrange' !important;
+}
+
+.wuxNotebookPages .editmode ~ .repcontrol .repcontrol_edit:after {
+    content: 'Done' !important;
+}
+
+.wuxNotebookPages .editmode ~ .repcontrol .repcontrol_add {
+    display: none;
+}
+
+.wuxNotebookClearConfirm {
+    display: flex;
+    flex-flow: row wrap;
+    align-items: center;
+    justify-content: flex-end;
+    margin: 0 0 8px;
+    padding: 6px 8px;
+    background: #3a2a26;
+    border: 1px solid #8a4f2e;
+    border-radius: 4px;
+}
+
+.wuxNotebookClearWarning {
+    flex: 1 1 160px;
+    color: #e8c3ad;
+    font-size: 11px;
+}
+
+.wuxNotebookClearConfirm .wuxButton {
+    margin-left: 6px;
+}
+
+/* Pages toolbar colours, so they stand apart from the page blocks: Add Page orange (the
+   primary button look), Rearrange blue, Clear Pages and its confirm red. */
+.wuxNotebookPages .repcontrol .repcontrol_add {
+    background: linear-gradient(to bottom, #eab08b 0%, #c97f55 100%);
+    border-color: #8a4f2e;
+}
+
+.wuxNotebookPages .repcontrol .repcontrol_add:hover {
+    background: linear-gradient(to bottom, #f0bf9e 0%, #d58c62 100%);
+}
+
+.wuxNotebookPages .repcontrol .repcontrol_add:before {
+    color: #2a1608;
+    font-weight: bold;
+}
+
+.wuxNotebookPages .repcontrol .repcontrol_edit {
+    background: linear-gradient(to bottom, #4f86a3 0%, #3a6680 100%);
+    border-color: #71B9DE;
+}
+
+.wuxNotebookPages .repcontrol .repcontrol_edit:hover {
+    background: linear-gradient(to bottom, #5b95b3 0%, #44738e 100%);
+}
+
+.wuxSheetBody .wuxStyledPage .wuxNotebookPages .wuxSmallButton.wuxPageButton.wuxNotebookPageDelete,
+.wuxSheetBody .wuxStyledPage .wuxNotebookPages .wuxSmallButton.wuxPageButton.wuxNotebookClear {
+    background: linear-gradient(to bottom, #8f4036 0%, #6e2c25 100%);
+    border-color: #b5544a;
+}
+
+.wuxSheetBody .wuxStyledPage .wuxNotebookPages .wuxSmallButton.wuxPageButton.wuxNotebookPageDelete:hover,
+.wuxSheetBody .wuxStyledPage .wuxNotebookPages .wuxSmallButton.wuxPageButton.wuxNotebookClear:hover {
+    background: linear-gradient(to bottom, #a04a3f 0%, #7c332b 100%);
+}
+
+.wuxSheetBody .wuxStyledPage .wuxNotebookPages .wuxSmallButton.wuxPageButton.wuxNotebookPageDelete span,
+.wuxSheetBody .wuxStyledPage .wuxNotebookPages .wuxSmallButton.wuxPageButton.wuxNotebookClear span {
+    color: #fbe4e0;
+}
+
+/* A page's Post button green (sends to chat); its Del red, as Clear Pages. */
+.wuxSheetBody .wuxStyledPage .wuxNotebookPages .wuxSmallButton.wuxPageButton.wuxNotebookPagePost {
+    background: linear-gradient(to bottom, #5f9e62 0%, #457a48 100%);
+    border-color: #7fc283;
+}
+
+.wuxSheetBody .wuxStyledPage .wuxNotebookPages .wuxSmallButton.wuxPageButton.wuxNotebookPagePost:hover {
+    background: linear-gradient(to bottom, #6cad6f 0%, #4f8852 100%);
+}
+
+.wuxSheetBody .wuxStyledPage .wuxNotebookPages .wuxSmallButton.wuxPageButton.wuxNotebookPagePost span {
+    color: #f2fbf2;
+}
+
+/* Post's show/hide wrapper sits in the page header row like the buttons beside it (the
+   .wuxNotebookPages .wuxHiddenField rule above is for the Clear Pages confirm row). */
+.wuxNotebookPages .wuxNotebookPageHeader .wuxHiddenField {
+    order: 0;
+    flex: 0 0 auto;
+}
+
+/* Character Data: Display Name and the Spirit Affinity select (Unaspected) fill the card alike. */
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxCharBasics input,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxCharBasics select {
+    width: 100%;
+    max-width: none;
+    box-sizing: border-box;
 }
 /*========================================
     Flex Table

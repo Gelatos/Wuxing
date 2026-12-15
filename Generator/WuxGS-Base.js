@@ -9,11 +9,36 @@ var DisplayCoreCharacterSheet = DisplayCoreCharacterSheet || (function () {
             output += printOverview(sheetsDb);
             output += printDetails(sheetsDb);
             output += printPost();
-            return WuxSheet.PageDisplay("Character", output);
+            // .wuxStyledPage scopes the restyle (WCSS-Base.css, "Styled pages"): the sidebar's
+            // buttons and switches, plus the lighter inputs. Also on Advancement and Training.
+            return WuxSheet.PageDisplay("Character", `<div class="wuxStyledPage">${output}</div>`);
         },
 
         printOverview = function () {
             return WuxSheet.CoreTabDisplay("Overview", MainContentData.PrintOverview());
+        },
+
+        // Character page cards (WCSS-Base.css, "Character page cards"): every tab flows its
+        // cards into columns by the sheet's own width - three on a wide window, one on a
+        // phone - in list order. A card's contents start with their own header.
+        // size: undefined (one column), "Wide" or "Full" (both span the full width).
+        // The card's first header becomes its title (wuxCharCardTitle); later headers in it
+        // (Boons, skill groups...) stay sub-headers.
+        card = function (contents, size) {
+            contents = contents.replace(`<div class="wuxHeader">`, `<div class="wuxHeader wuxCharCardTitle">`);
+            return `<div class="wuxCharCard${size ? ` wuxCharCard${size}` : ""}">${contents}</div>`;
+        },
+        cards = function (cardList) {
+            return `<div class="wuxCharCards">${cardList.join("")}</div>`;
+        },
+        // Fixed columns instead of a flow: each list is one column, kept together, so a card
+        // never moves to another column as the sheet narrows. The columns wrap (two, then one
+        // across) and don't stretch past a card's comfortable width.
+        // wideColumns (optional): indexes of columns that take twice the share and no max width.
+        cardColumns = function (columnList, wideColumns) {
+            wideColumns = wideColumns || [];
+            return `<div class="wuxCharColumns">${columnList.map((column, index) =>
+                `<div class="wuxCharColumn${wideColumns.includes(index) ? " wuxCharColumnWide" : ""}">${column.join("")}</div>`).join("")}</div>`;
         },
 
         printDetails = function () {
@@ -37,25 +62,73 @@ var DisplayCoreCharacterSheet = DisplayCoreCharacterSheet || (function () {
                     'use strict';
 
                     var
+                        // Sheet tab: everything needed in play, as cards. Order is the
+                        // reading order on a phone (one card per row).
                         build = function () {
-                            let contents = "";
-                            contents += buildCharacterSection();
-                            return contents;
+                            let stats = new ExtendedCharacterStatisticsBuilder();
+                            // Stat lists keep their own compact name/value rows
+                            // (WCSS-Specialized.css, .wuxCharacterStatistics).
+                            let statCard = (contents, size) =>
+                                card(`<div class="wuxCharacterStatistics">${contents}</div>`, size);
+                            // Character Data and Advancement share the first card, so they
+                            // always sit at the top; Resources, Status and Boons share the next.
+                            return cardColumns([[
+                                card(basics() + advancement()),
+                                card(vitals() + conditions())
+                            ], [
+                                card(attributeTiles()),
+                                card(defenseTiles()),
+                                card(derivedTiles())
+                            ], [
+                                // Knowledge is the last group of the Skills card.
+                                statCard(WuxSheetMain.Header(WuxDef.GetTitle("Skill")) + stats.printSkills() + stats.printKnowledges(false))
+                            ]]);
                         },
 
-                        buildCharacterSection = function () {
-                            let contents = "";
-                            contents += WuxSheetMain.MultiRowGroup([basics(), WuxCharacterSheetBuilders.BuildInfluences()], WuxSheetMain.Table.FlexTable, 2);
-                            contents += WuxSheetMain.MultiRowGroup([advancement(), resources()], WuxSheetMain.Table.FlexTable, 2);
-
-                            contents = WuxSheetMain.TabBlock(contents);
-
-                            let definition = WuxDef.Get("Page_OverviewCharacter");
-                            return WuxSheetMain.CollapsibleTab(definition.getAttribute(WuxDef._tab, WuxDef._expand), definition.title, contents, definition);
+                        // Stat tiles (WCSS-Base.css, "Stat tiles"): the value large, its name
+                        // below, as many to a row as fit. The whole tile opens the stat's
+                        // More Info, like the name did in the old list.
+                        statTile = function (definition, title, subtitle) {
+                            let tileContents = `<span class="wuxStatTileNumber">${WuxSheetMain.EvaluatedSpan(definition.getAttribute(),
+                                definition.getAttribute(WuxDef._evaluation))}</span>
+                                <span class="wuxStatTileLabel">${title}</span>${subtitle ? `<span class="wuxStatTileSub">${subtitle}</span>` : ""}`;
+                            return WuxSheetMain.Button(definition.getAttribute(WuxDef._moreinfo), tileContents, "wuxManualButton wuxStatTile");
+                        },
+                        statTiles = function (header, tiles) {
+                            return WuxSheetMain.Header(header) + `<div class="wuxStatTiles">${tiles.join("")}</div>`;
+                        },
+                        // A titled run of tiles inside a card (Derived Stats' Qi, Movement...).
+                        statTileGroup = function (title, defs) {
+                            return `<div class="wuxStatTileGroupTitle">${title}</div>
+                                <div class="wuxStatTiles">${defs.map(def => statTile(def, def.getTitle())).join("")}</div>`;
+                        },
+                        // Physical attributes (and the defenses they lead) on the first row, mental on the second.
+                        attributeTiles = function () {
+                            let defs = ["Attr_BOD", "Attr_PRC", "Attr_QCK", "Attr_CNV", "Attr_RSN", "Attr_INT"].map(name => WuxDef.Get(name));
+                            return statTiles(WuxDef.GetTitle("Attribute"), defs.map(def => statTile(def, def.getTitle(), def.abbreviation)));
+                        },
+                        // Each defense's attributes (from its formula, CR left out) as the subtitle.
+                        defenseTiles = function () {
+                            let defs = ["Def_Brace", "Def_Warding", "Def_Evasion", "Def_Resolve", "Def_Logic", "Def_Insight"].map(name => WuxDef.Get(name));
+                            return statTiles(WuxDef.GetTitle("Defense"), defs.map(def => {
+                                let abbreviations = def.formula.getDefinitions().filter(name => name != "CR")
+                                    .map(name => WuxDef.Get(name).abbreviation);
+                                return statTile(def, def.getTitle(), abbreviations.join("/"));
+                            }));
+                        },
+                        // Derived Stats (was Conflict Stats): the values worked out from the rest of
+                        // the build, in small titled groups.
+                        derivedTiles = function () {
+                            let subGroupDefs = subGroup => WuxDef.Filter([new DatabaseFilterData("subGroup", subGroup)]);
+                            return WuxSheetMain.Header(WuxDef.GetTitle("Title_DerivedStats"))
+                                + statTileGroup(WuxDef.GetTitle("Title_DerivedQi"), subGroupDefs("EnStat"))
+                                + statTileGroup(WuxDef.GetTitle("Title_DerivedMovement"), subGroupDefs("MoveStat"))
+                                + statTileGroup(WuxDef.GetTitle("Title_DerivedCombat"), [WuxDef.Get("Potency")].concat(subGroupDefs("CombatStat")))
+                                + statTileGroup(WuxDef.GetTitle("Page_Knowledge"), [WuxDef.Get("Recall")]);
                         },
 
                         basics = function () {
-                            let contents = "";
+                            let contents = WuxSheetMain.Header(WuxDef.GetTitle("Page_OverviewCharacter"));
                             contents += WuxDefinition.BuildText(WuxDef.Get("FullName"),
                                 WuxSheetMain.Span(WuxDef.GetAttribute("FullName")));
                             contents += WuxDefinition.BuildTextInput(WuxDef.Get("DisplayName"),
@@ -72,10 +145,8 @@ var DisplayCoreCharacterSheet = DisplayCoreCharacterSheet || (function () {
                                     WuxDef.GetAttribute("Affinity"), affinityFilter, false)
                             );
 
-                            contents += WuxSheetMain.Header2("Checks");
-                            contents += WuxSheetSidebar.BuildRollSkillButtonBare();
-
-                            return WuxSheetMain.Table.FlexTableGroup(contents);
+                            // .wuxCharBasics: Display Name and the Spirit Affinity select share a width.
+                            return WuxSheetMain.Table.FlexTableGroup(`<div class="wuxCharBasics">${contents}</div>`);
                         },
 
                         advancement = function () {
@@ -83,19 +154,25 @@ var DisplayCoreCharacterSheet = DisplayCoreCharacterSheet || (function () {
                             let titleDefinition = WuxDef.Get("Title_Advancement");
                             contents += WuxDefinition.InfoHeader(titleDefinition);
 
-                            contents += WuxSheetMain.MultiRow(WuxSheetMain.Button(titleDefinition.getAttribute(), `Go to ${titleDefinition.title}`, "wuxWidth160"));
+                            contents += WuxSheetMain.MultiRow(WuxSheetMain.Button(titleDefinition.getAttribute(), `Go to ${titleDefinition.title}`, "wuxWidth160 wuxPageButton wuxPagePrimaryButton"));
 
                             let levelDefinition = WuxDef.Get("Level");
                             contents += WuxDefinition.BuildText(levelDefinition, WuxSheetMain.Span(levelDefinition.getAttribute()));
 
+                            // CR sits with the character's level, between Level and Experience.
+                            let crDefinition = WuxDef.Get("CR");
+                            contents += `<div class="wuxCharResourceRow"><div class="wuxCharResourceItem">${WuxDefinition.BuildResourceField(crDefinition,
+                                crDefinition.getAttribute(), `<span name="${crDefinition.getAttribute(WuxDef._max)}"></span>`)}</div></div>`;
+
                             let xpDefinition = WuxDef.Get("XP");
                             let ppDefinition = WuxDef.Get("PP");
-                            contents += WuxSheetMain.MultiRowGroup([
-                                    WuxSheetMain.Table.FlexTableGroup(WuxDefinition.BuildNumberLabelInput(xpDefinition, xpDefinition.getAttribute(), `To Level: ${xpDefinition.formula.getValue()}`)),
-                                    WuxSheetMain.Table.FlexTableGroup(WuxDefinition.BuildNumberLabelInput(ppDefinition, ppDefinition.getAttribute(), `To Training Point: ${ppDefinition.formula.getValue()}`))],
-                                WuxSheetMain.Table.FlexTable, 2);
+                            // Same compact fields as Resources, a little wider for the caption.
+                            contents += `<div class="wuxCharResourceRow">
+                                <div class="wuxCharResourceItem wuxCharResourceItemWide">${WuxDefinition.BuildResourceField(xpDefinition, xpDefinition.getAttribute(), xpDefinition.formula.getValue(), "to level")}</div>
+                                <div class="wuxCharResourceItem wuxCharResourceItemWide">${WuxDefinition.BuildResourceField(ppDefinition, ppDefinition.getAttribute(), ppDefinition.formula.getValue(), "to TP")}</div>
+                            </div>`;
 
-                            return WuxSheetMain.Table.FlexTableGroup(contents, " wuxMinWidth150");
+                            return WuxSheetMain.Table.FlexTableGroup(contents);
                         },
 
                         // Opens the Manual straight to its reserved "More Info" page
@@ -124,28 +201,23 @@ var DisplayCoreCharacterSheet = DisplayCoreCharacterSheet || (function () {
                             </div>`;
                         },
 
-                        resources = function () {
+                        vitals = function () {
                             let contents = "";
                             let titleDefinition = WuxDef.Get("Page_OverviewResources");
                             contents += WuxSheetMain.Header(`${titleDefinition.getTitle()}`);
 
-                            let crDef = WuxDef.Get("CR");
-                            let potencyDefinition = WuxDef.Get("SB_MAX");
-                            contents += WuxSheetMain.MultiRowGroup([
-                                    WuxSheetMain.Table.FlexTableGroup(WuxDefinition.BuildNumberLabelInput(crDef, crDef.getAttribute(),
-                                        `Max: <span name="${crDef.getAttribute(WuxDef._max)}"></span>`)),
-                                    WuxSheetMain.Table.FlexTableGroup(WuxDefinition.BuildText(potencyDefinition, WuxSheetMain.Span(potencyDefinition.getAttribute())))],
-                                WuxSheetMain.Table.FlexTable, 2);
+                            // Compact value/max fields that wrap as many to a row as fit
+                            // (WCSS-Base.css, .wuxCharResourceItem). Potency is with Conflict Stats.
+                            let maxSpan = def => `<span name="${def.getAttribute(WuxDef._max)}"></span>`;
+                            // CR is in the Advancement section, with Level.
+                            let resourceItem = def => `<div class="wuxCharResourceItem">${WuxDefinition.BuildResourceField(def, def.getAttribute(), maxSpan(def))}</div>`;
+                            contents += `<div class="wuxCharResourceRow">${["Cmb_Vitality", "Surge"].map(name => resourceItem(WuxDef.Get(name))).join("")}</div>`;
 
-                            let vitalityDef = WuxDef.Get("Cmb_Vitality");
-                            let surgeDef = WuxDef.Get("Surge");
-                            contents += WuxSheetMain.MultiRowGroup([
-                                    WuxSheetMain.Table.FlexTableGroup(WuxDefinition.BuildNumberLabelInput(vitalityDef, vitalityDef.getAttribute(),
-                                        `Max: <span name="${vitalityDef.getAttribute(WuxDef._max)}"></span>`)),
-                                    WuxSheetMain.Table.FlexTableGroup(WuxDefinition.BuildNumberLabelInput(surgeDef, surgeDef.getAttribute(),
-                                        `Max: <span name="${surgeDef.getAttribute(WuxDef._max)}"></span>`))],
-                                WuxSheetMain.Table.FlexTable, 2);
+                            return WuxSheetMain.Table.FlexTableGroup(contents);
+                        },
 
+                        conditions = function () {
+                            let contents = "";
                             let presetStatusDefs = WuxDef.Filter([new DatabaseFilterData("group", "Status")]).filter(def => def.presetStatus);
                             if (presetStatusDefs.length > 0) {
                                 let statusSectionDef = WuxDef.Get("Page_OverviewStatus");
@@ -160,27 +232,33 @@ var DisplayCoreCharacterSheet = DisplayCoreCharacterSheet || (function () {
                                     // (ManualPopup.getTopics, Generator/WuxGS-Base.js),
                                     // which uses StatusData.getDescriptions() to include
                                     // that same "ends when..." sentence automatically.
+                                    // On/off switch row (same as the sidebar's settings
+                                    // switches), More Info beside it - one per row, so a
+                                    // card-width column never wraps More Info.
                                     return WuxSheetMain.Table.FlexTableGroup(
-                                        WuxSheetMain.InteractionElement.BuildCheckboxInput(
-                                            def.getAttribute(), WuxSheetMain.Header2(def.getTitle())) +
-                                        openManualButton(def));
+                                        `<div class="wuxCharacterToggleRow">
+                                        ${WuxSheetSidebar.BuildSwitch(def.getAttribute(), def.getTitle(), def.shortDescription)}
+                                        ${openManualButton(def)}
+                                        </div>`);
                                 });
-                                contents += WuxSheetMain.MultiRowGroup(statusItems, WuxSheetMain.Table.FlexTable, 2);
+                                contents += WuxSheetMain.MultiRowGroup(statusItems, WuxSheetMain.Table.FlexTable, 1);
                             }
 
                             let boonDefs = WuxDef.Filter([new DatabaseFilterData("group", "Boon")]);
                             if (boonDefs.length > 0) {
                                 let boonSectionDef = WuxDef.Get("Title_Boon");
                                 contents += WuxSheetMain.Header(boonSectionDef.getTitle());
+                                // Same gold boon switches as the sidebar's Checks & Boons.
                                 let boonItems = boonDefs.map(def =>
                                     WuxSheetMain.Table.FlexTableGroup(
-                                        WuxSheetMain.InteractionElement.BuildCheckboxInput(
-                                            def.getAttribute(), WuxSheetMain.Header2(def.getTitle())) +
-                                        openManualButton(def)));
-                                contents += WuxSheetMain.MultiRowGroup(boonItems, WuxSheetMain.Table.FlexTable, 2);
+                                        `<div class="wuxCharacterToggleRow">
+                                        ${WuxSheetSidebar.BuildBoonChip(def)}
+                                        ${openManualButton(def)}
+                                        </div>`));
+                                contents += WuxSheetMain.MultiRowGroup(boonItems, WuxSheetMain.Table.FlexTable, 1);
                             }
 
-                            return WuxSheetMain.Table.FlexTableGroup(contents, " wuxMinWidth150");
+                            return WuxSheetMain.Table.FlexTableGroup(contents);
                         }
 
                     return {
@@ -198,15 +276,54 @@ var DisplayCoreCharacterSheet = DisplayCoreCharacterSheet || (function () {
                     var
                         build = function () {
 
-                            let originDefinition = WuxDef.Get("Title_Origin");
-                            let backgroundBuilder = new CharacterBackgroundBuilder();
-                            let statSummaryDefinition = WuxDef.Get("Title_StatSummary");
-                            let statsBuilder = new ExtendedCharacterStatisticsBuilder();
+                            // Profile tab: who the character is, in the Sheet tab's fixed columns.
+                            // The Background Generator stays on the Origin page only.
+                            return cardColumns([
+                                [card(identity())],
+                                [card(WuxSheetMain.Table.FlexTableGroup(WuxCharacterSheetBuilders.BuildInfluences())), card(description())],
+                                [card(backstory())]
+                            ]);
+                        },
 
-                            return `${WuxSheetMain.CollapsibleTab(statSummaryDefinition.getAttribute(WuxDef._tab, WuxDef._expand), statSummaryDefinition.title,
-                                WuxSheetMain.TabBlock(statsBuilder.print()), statSummaryDefinition)}
-                                ${WuxSheetMain.CollapsibleTab(originDefinition.getAttribute(WuxDef._tab, WuxDef._expand), originDefinition.title,
-                                WuxSheetMain.TabBlock(backgroundBuilder.print()), originDefinition)}`;
+                        // Fields that wrap as many to a row as fit (WCSS-Base.css, .wuxCharField).
+                        fieldRow = function (fields) {
+                            return `<div class="wuxCharFieldRow">${fields.map(field => `<div class="wuxCharField">${field}</div>`).join("")}</div>`;
+                        },
+                        textField = function (name) {
+                            return WuxDefinition.BuildTextInput(WuxDef.Get(name), WuxDef.GetAttribute(name), undefined, true);
+                        },
+                        selectField = function (name, attributeName, group, showEmpty) {
+                            let options = Array.isArray(group) ? group : WuxDef.Filter([new DatabaseFilterData("group", group)]);
+                            return WuxDefinition.BuildSelect(WuxDef.Get(name), WuxDef.GetAttribute(attributeName), options, showEmpty, true);
+                        },
+
+                        identity = function () {
+                            let creationDef = WuxDef.Get("Title_CharacterCreation");
+                            let contents = WuxSheetMain.Header(WuxDef.GetTitle("Title_Background"));
+                            // Back into character creation (WuxWorkerCharacterCreation.GoToPageSet).
+                            contents += WuxSheetMain.MultiRow(WuxSheetMain.Button(creationDef.getAttribute(),
+                                `Go to ${creationDef.title}`, "wuxPageButton wuxPagePrimaryButton wuxCharCreationButton"));
+                            contents += fieldRow([textField("SheetName"), textField("FullName")]);
+                            contents += fieldRow([textField("Title"), textField("HomeRegion")]);
+                            contents += fieldRow([textField("Age"), selectField("Gender", "Gender", "GenderType", true)]);
+                            contents += fieldRow([selectField("Ancestry", "Ancestry", "AncestryType"),
+                                selectField("Affinity", "AffinityAspect",
+                                    [WuxDef.Get("Unaspected")].concat(WuxDef.Filter([new DatabaseFilterData("group", "AffinityType")])), false)]);
+                            // Ethnicity only shows for Human ancestry, as on the Origin page, on its
+                            // own row so it leaves no gap when hidden.
+                            contents += `<input type="hidden" class="wuxAncestrySelection-flag" name="${WuxDef.GetAttribute("Ancestry")}" value="0">
+                                <div class="wuxAncestrySelection-Human">${fieldRow([selectField("Ethnicity", "Ethnicity", "RaceType", true)])}</div>`;
+                            return WuxSheetMain.Table.FlexTableGroup(contents);
+                        },
+                        description = function () {
+                            let definition = WuxDef.Get("QuickDescription");
+                            return WuxSheetMain.Table.FlexTableGroup(WuxSheetMain.Header(definition.getTitle())
+                                + WuxSheetMain.Textarea(definition.getAttribute(), "wuxInput wuxCharTextarea wuxHeight60", ""));
+                        },
+                        backstory = function () {
+                            let definition = WuxDef.Get("Backstory");
+                            return WuxSheetMain.Table.FlexTableGroup(WuxSheetMain.Header(definition.getTitle())
+                                + WuxSheetMain.Textarea(definition.getAttribute(), "wuxInput wuxCharTextarea wuxCharBackstory", ""));
                         }
 
                     return {
@@ -223,98 +340,101 @@ var DisplayCoreCharacterSheet = DisplayCoreCharacterSheet || (function () {
 
                     var
                         build = function () {
-                            let contents = "";
-                            contents += new ChatDisplayBuilder().print();
-                            contents += createNotebookDisplay();
-                            return contents;
-                        },
-
-
-                        createNotebookDisplay = function () {
+                            // Notes tab, in the Sheet tab's columns: notebooks and outfits on the
+                            // left, the open notebook's pages in a wide column beside them.
                             let notebookCount = parseInt(WuxDef.Get("Note_NotebookCount").formula.getValue());
-                            let contents = WuxSheetMain.MultiRowGroup([notebookSelect(notebookCount), notebookPages(notebookCount)],
-                                WuxSheetMain.Table.FlexTable, 2);
-                            contents = WuxSheetMain.TabBlock(contents);
-
-                            let definition = WuxDef.Get("Title_Notebook");
-                            return WuxSheetMain.CollapsibleTab(definition.getAttribute(WuxDef._tab, WuxDef._expand), definition.title, contents, definition);
+                            return cardColumns([
+                                [card(notebookList(notebookCount)), card(new ChatDisplayBuilder().outfitCollection())],
+                                [card(notebookPages(notebookCount))]
+                            ], [1]);
                         },
-                        notebookSelect = function (notebookCount) {
-                            let staticNotebooks = "";
-                            for (let i = 0; i < notebookCount; i++) {
-                                staticNotebooks += addStaticNotebooks(i);
-                                staticNotebooks += WuxSheetMain.Row("&nbsp;");
-                            }
-                            let repeatingDef = WuxDef.Get("Notebooks");
-                            let contents = `${WuxSheetMain.Header(`${repeatingDef.getTitle()}`)}
-                            <div>
-                                ${staticNotebooks}
-                                ${WuxSheetMain.Row("&nbsp;")}
-                            </div>`;
 
-                            return WuxSheetMain.Table.FlexTableGroup(contents, " wuxMinWidth150");
-                        },
-                        addStaticNotebooks = function (count) {
+                        notebookList = function (notebookCount) {
                             let nameDef = WuxDef.Get("Note_NotebookName");
                             let openDef = WuxDef.Get("Note_NotebookOpen");
-
-                            return `
-                            ${WuxSheetMain.CustomInput("text", nameDef.getAttribute(count),
-                                "wuxInput wuxWidth160", ` placeholder="Notebook ${count + 1}"`)}
-                            ${WuxSheetMain.Button(openDef.getAttribute(count), openDef.getTitle(), "wuxSmallButton")}`;
-                        },
-
-                        notebookPages = function (notebookCount) {
-                            let contents = "";
-                            contents += addStaticNotebookPagesDisplay(notebookCount);
-
-                            return WuxSheetMain.Table.FlexTableGroup(contents, " wuxMinWidth150 wuxFlexTableItemGroup2");
-                        },
-                        addStaticNotebookPagesDisplay = function (notebookCount) {
-                            let repeatingDef = WuxDef.Get("NotebookPages");
-                            let staticNotebookPages = "";
+                            let contents = WuxSheetMain.Header(WuxDef.Get("Notebooks").getTitle());
                             for (let i = 0; i < notebookCount; i++) {
-                                staticNotebookPages += WuxSheetMain.HiddenUniqueIndexField(WuxDef.GetAttribute("Note_OpenNotebook"), i,
-                                    `${WuxSheetMain.Header(WuxSheetMain.Span(WuxDef.GetAttribute("Note_NotebookName", i)) + "<span> Pages</span>")}
-                                ${buildRepeater(repeatingDef.getVariable(i), addRepeaterContentsNotebookPages())}
-                                ${WuxSheetMain.Row("&nbsp;")}`)
+                                // An orange marker beside whichever notebook Note_OpenNotebook names.
+                                contents += `<div class="wuxNotebookRow">
+                                    <div class="wuxNotebookOpenSlot">${WuxSheetMain.HiddenUniqueIndexField(WuxDef.GetAttribute("Note_OpenNotebook"), i,
+                                        `<span class="wuxNotebookOpenMarker">&#9654;</span>`)}</div>
+                                    ${WuxSheetMain.CustomInput("text", nameDef.getAttribute(i), "wuxInput", ` placeholder="Notebook ${i + 1}"`)}
+                                    ${WuxSheetMain.Button(openDef.getAttribute(i), openDef.getTitle(), "wuxSmallButton wuxPageButton")}
+                                </div>`;
                             }
-                            return `
-                            <div>
-                                ${staticNotebookPages}
+                            return WuxSheetMain.Table.FlexTableGroup(contents);
+                        },
+
+                        // One block per notebook; only the open one (Note_OpenNotebook) shows.
+                        notebookPages = function (notebookCount) {
+                            let repeatingDef = WuxDef.Get("NotebookPages");
+                            let contents = "";
+                            for (let i = 0; i < notebookCount; i++) {
+                                contents += WuxSheetMain.HiddenUniqueIndexField(WuxDef.GetAttribute("Note_OpenNotebook"), i,
+                                    // Each notebook's header is the card title (card() styles only the first).
+                                    `${WuxSheetMain.Header(WuxSheetMain.Span(WuxDef.GetAttribute("Note_NotebookName", i)) + "<span> Pages</span>")
+                                        .replace(`<div class="wuxHeader">`, `<div class="wuxHeader wuxCharCardTitle">`)}
+                                ${notebookPageRepeater(repeatingDef.getVariable(i), i)}`);
+                            }
+                            return WuxSheetMain.Table.FlexTableGroup(contents);
+                        },
+                        // Clear Pages asks first: it opens a confirm row (CSS only, on its own
+                        // checkbox); Cancel is a second checkbox of the same attribute, so it
+                        // unticks it. Clear runs WuxWorkerChat.ClearNotebook.
+                        // The pages repeater with its toolbar. Roll20 adds the page list and its own
+                        // add/modify controls after the fieldset; WCSS-Base.css (.wuxNotebookPages)
+                        // labels those Add Page and Rearrange (Roll20's drag-to-reorder mode) and
+                        // orders the toolbar, Clear Pages and its confirm row above the pages.
+                        notebookPageRepeater = function (repeaterName, index) {
+                            return `<div class="wuxNotebookPages">
+                                <fieldset class="${repeaterName}">
+                                    ${addRepeaterContentsNotebookPages()}
+                                </fieldset>
+                                ${clearPages(index)}
                             </div>`;
                         },
-                        addRepeaterContentsNotebookPages = function () {
-                            let contents = "";
-                            contents += addNotebookPageHeader();
-                            contents += addNotebookPageContents();
-                            contents += WuxSheetMain.Row("&nbsp;");
-                            return contents;
+                        clearPages = function (index) {
+                            let clearDef = WuxDef.Get("Note_NotebookClear");
+                            let confirmDef = WuxDef.Get("Note_NotebookClearConfirm");
+                            return `<div class="wuxNotebookClearRow">
+                                ${WuxSheetMain.Button(clearDef.getAttribute(index), clearDef.getTitle(), "wuxSmallButton wuxPageButton wuxNotebookClear")}
+                            </div>
+                            ${WuxSheetMain.HiddenField(clearDef.getAttribute(index), `<div class="wuxNotebookClearConfirm">
+                                <span class="wuxNotebookClearWarning">Delete every page in this notebook? This can't be undone.</span>
+                                ${WuxSheetMain.Button(confirmDef.getAttribute(index), confirmDef.getTitle(), "wuxSmallButton wuxPageButton wuxNotebookClear")}
+                                ${WuxSheetMain.Button(clearDef.getAttribute(index), "Cancel", "wuxSmallButton wuxPageButton")}
+                            </div>`)}`;
                         },
+                        addRepeaterContentsNotebookPages = function () {
+                            return `<div class="wuxNotebookPage">${addNotebookPageHeader()}${addNotebookPageContents()}</div>`;
+                        },
+                        // Type, then the template data and Post/Del pushed to the right. Post is hidden
+                        // for Notes pages (page type "0"): a hidden copy of the type select's attribute
+                        // is the HiddenField flag.
                         addNotebookPageHeader = function () {
                             let deleteDef = WuxDef.Get("Note_PageDelete");
                             let templateDataDef = WuxDef.Get("Note_PageTemplateData");
 
-                            return WuxSheetMain.MultiRow(
-                                WuxSheetMain.Select(
+                            return `<div class="wuxNotebookPageHeader">
+                                ${WuxSheetMain.Select(
                                     WuxDef.GetAttribute("Note_PageType"),
                                     WuxDef.Filter([new DatabaseFilterData("group", "PostType")]),
                                     false,
-                                    "wuxInfluenceType") +
-                                addPostButton() +
-                                WuxSheetMain.Button(deleteDef.getAttribute(), deleteDef.getTitle(), "wuxSmallButton wuxNotebookButton") +
-                                WuxSheetMain.CustomInput(
+                                    "wuxInput wuxNotebookPageType")}
+                                ${WuxSheetMain.CustomInput(
                                     "text",
                                     templateDataDef.getAttribute(),
-                                    "wuxInput wuxInlineBlock wuxWidth50",
-                                    `onfocus="this.select();" placeholder="${templateDataDef.getTitle()}"`)
-                            );
+                                    "wuxInput wuxNotebookPageTemplate",
+                                    `onfocus="this.select();" placeholder="${templateDataDef.getTitle()}"`)}
+                                ${WuxSheetMain.HiddenField(WuxDef.GetAttribute("Note_PageType"), addPostButton())}
+                                ${WuxSheetMain.Button(deleteDef.getAttribute(), deleteDef.getTitle(), "wuxSmallButton wuxNotebookButton wuxPageButton wuxNotebookPageDelete")}
+                            </div>`;
                         },
 
                         addPostButton = function () {
                             let postDef = WuxDef.Get("Note_PagePost");
                             let templateDataDef = WuxDef.Get("Note_PageTemplateData");
-                            return `<button class="wuxSmallButton wuxNotebookButton" type="roll" value="@{${templateDataDef.getVariable()}}">
+                            return `<button class="wuxSmallButton wuxNotebookButton wuxPageButton wuxNotebookPagePost" type="roll" value="@{${templateDataDef.getVariable()}}">
                                 <span>${postDef.getTitle()}</span>
                             </button>`;
                         },
@@ -330,9 +450,21 @@ var DisplayCoreCharacterSheet = DisplayCoreCharacterSheet || (function () {
                             return contents;
                         },
 
-                        addNotebookPageBasic = function () {
+                        // Inputs that share a row, wrapping below 100px each (.wuxNotebookPageFields).
+                        pageFields = function (fields) {
+                            return `<div class="wuxNotebookPageFields">${fields.join("")}</div>`;
+                        },
+                        pageInput = function (definition, type) {
+                            return WuxSheetMain.CustomInput(type || "text", definition.getAttribute(), "wuxInput",
+                                `placeholder="${definition.getTitle()}"`);
+                        },
+                        pageContents = function () {
                             let contentsDef = WuxDef.Get("Note_PageContents");
-                            return `${WuxSheetMain.Textarea(contentsDef.getAttribute(), "wuxInput wuxHeight30", contentsDef.getTitle())}`;
+                            return WuxSheetMain.Textarea(contentsDef.getAttribute(), "wuxInput wuxNotebookPageText", contentsDef.getTitle());
+                        },
+
+                        addNotebookPageBasic = function () {
+                            return pageContents();
                         },
 
                         addNotebookPageCharacter = function () {
@@ -345,18 +477,9 @@ var DisplayCoreCharacterSheet = DisplayCoreCharacterSheet || (function () {
                                 languageFilters[i].variable = languageFilters[i].title;
                             }
 
-                            let contentsDef = WuxDef.Get("Note_PageContents");
-
-                            return `${WuxSheetMain.MultiRow(
-                                `${WuxSheetMain.CustomInput("text", charNameDef.getAttribute(),
-                                    "wuxInput wuxInlineBlock wuxWidth120", `placeholder="${charNameDef.getTitle()}"`)}
-                                    ${WuxSheetMain.CustomInput("text", charEmoteDef.getAttribute(),
-                                    "wuxInput wuxInlineBlock wuxWidth70", `placeholder="${charEmoteDef.getTitle()}"`)}
-                                    ${WuxSheetMain.CustomInput("text", charURLDef.getAttribute(),
-                                    "wuxInput wuxInlineBlock wuxWidth50", `placeholder="${charURLDef.getTitle()}"`)}
-                                    ${WuxSheetMain.Select(charLanguageDef.getAttribute(), languageFilters, false, "wuxInput wuxInlineBlock wuxWidth120")}
-                                `)}
-                                ${WuxSheetMain.Textarea(contentsDef.getAttribute(), "wuxInput wuxHeight30", contentsDef.getTitle())}`;
+                            return pageFields([pageInput(charNameDef), pageInput(charEmoteDef), pageInput(charURLDef),
+                                    WuxSheetMain.Select(charLanguageDef.getAttribute(), languageFilters, false, "wuxInput")])
+                                + pageContents();
                         },
 
                         addNotebookPageLocation = function () {
@@ -366,13 +489,8 @@ var DisplayCoreCharacterSheet = DisplayCoreCharacterSheet || (function () {
                             let timeDef = WuxDef.Get("Note_PageTime");
                             let timeFilters = WuxDef.Filter([new DatabaseFilterData("group", "TimeType")]);
 
-                            return `${WuxSheetMain.Input("text", locationDef.getAttribute(), "", locationDef.getTitle())}
-                            ${WuxSheetMain.Input("text", areaDef.getAttribute(), "", areaDef.getTitle())}
-                            ${WuxSheetMain.MultiRow(
-                                `${WuxSheetMain.CustomInput("text", dateDef.getAttribute(),
-                                    "wuxInput wuxInlineBlock wuxWidth120", `placeholder="${dateDef.getTitle()}"`)}
-                                    ${WuxSheetMain.Select(timeDef.getAttribute(), timeFilters, false, "wuxInput wuxInlineBlock wuxWidth120")}
-                                `)}`;
+                            return pageFields([pageInput(locationDef), pageInput(areaDef)])
+                                + pageFields([pageInput(dateDef), WuxSheetMain.Select(timeDef.getAttribute(), timeFilters, false, "wuxInput")]);
                         },
 
                         addNotebookPageChapter = function () {
@@ -380,15 +498,8 @@ var DisplayCoreCharacterSheet = DisplayCoreCharacterSheet || (function () {
                             let chapterDef = WuxDef.Get("Note_PageChapter");
                             let partDef = WuxDef.Get("Note_PagePart");
 
-                            return `${WuxSheetMain.Input("text", questNameDef.getAttribute(), "", questNameDef.getTitle())}
-                            ${WuxSheetMain.MultiRow(
-                                `<span class="wuxDescription wuxMarginRight5">${chapterDef.getTitle()}</span>
-                                    ${WuxSheetMain.CustomInput("number", chapterDef.getAttribute(),
-                                    "wuxInput wuxInlineBlock wuxWidth70", `placeholder="${chapterDef.getTitle()}"`)}
-                                    <span class="wuxDescription wuxMarginLeft5 wuxMarginRight5">${partDef.getTitle()}</span>
-                                    ${WuxSheetMain.CustomInput("number", partDef.getAttribute(),
-                                    "wuxInput wuxInlineBlock wuxWidth70", `placeholder="${partDef.getTitle()}"`)}
-                                `)}`;
+                            return pageFields([pageInput(questNameDef)])
+                                + pageFields([pageInput(chapterDef, "number"), pageInput(partDef, "number")]);
                         },
 
                         buildRepeater = function (repeaterName, repeaterData, classes) {

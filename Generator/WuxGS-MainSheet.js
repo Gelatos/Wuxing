@@ -1078,6 +1078,21 @@ var WuxDefinition = WuxDefinition || (function () {
                 WuxSheetMain.MultiRow(WuxSheetMain.Input("number", fieldName, "", "0") + WuxSheetMain.InputLabel(labelContent));
         },
 
+        // A resource: the header, then one box holding the value and, on its right, its
+        // limit ("/ 12", or "/ 60 to level" with a caption). maxContent is HTML (a span bound
+        // to the _max attribute, or a fixed number); omit it for a value with no limit.
+        // readOnly shows the value as text (a calculated stat such as Potency) instead of an
+        // input. Styled in WCSS-Base.css ("Resource fields").
+        buildResourceField = function (definition, fieldName, maxContent, caption, readOnly) {
+            let value = readOnly
+                ? `<span class="wuxResourceText" name="${fieldName}"></span>`
+                : `<input type="number" class="wuxResourceInput" name="${fieldName}" placeholder="0">`;
+            let max = maxContent == undefined ? "" :
+                `<span class="wuxResourceMax">/ <span class="wuxResourceMaxValue">${maxContent}</span>${caption ? ` <span class="wuxResourceCaption">${caption}</span>` : ""}</span>`;
+            return buildHeader(definition) + "\n" +
+                `<div class="wuxResourceField${readOnly ? " wuxResourceReadOnly" : ""}">${value}${max}</div>`;
+        },
+
         // extraContent (optional) - see buildTextInput's own comment above, same shape.
         buildSelect = function (definition, fieldName, definitionGroup, showEmpty, useManualButton, extraContent) {
             let select = WuxSheetMain.Select(fieldName, definitionGroup, showEmpty);
@@ -1116,6 +1131,7 @@ var WuxDefinition = WuxDefinition || (function () {
         BuildTextarea: buildTextarea,
         BuildNumberInput: buildNumberInput,
         BuildNumberLabelInput: buildNumberLabelInput,
+        BuildResourceField: buildResourceField,
         BuildSelect: buildSelect
     }
 }());
@@ -1466,6 +1482,8 @@ var WuxSheetSidebar = WuxSheetSidebar || (function () {
         BuildLanguageSection: buildLanguageSection,
         BuildRollSkillButton: buildRollSkillButton,
         BuildRollSkillButtonBare: buildRollSkillButtonBare,
+        BuildBoonChip: buildBoonChip,
+        BuildSwitch: sidebarSwitch,
         BuildTechDebugSection: buildTechDebugSection,
         BuildGearDebugSection: buildGearDebugSection,
         BuildAll: buildAll
@@ -1583,8 +1601,10 @@ var WuxSheetNavigation = WuxSheetNavigation || (function () {
             }
 
             let coreTabField = WuxDef.GetAttribute("PageSet_Core", WuxDef._tab);
+            // Values stay Overview/Details/Post (the workers set them); the shown names come
+            // from the Page definitions' titles (Sheet/Profile/Notes).
             let coreTabs = ["Post", "Details", "Overview"]
-                .map(name => buildTabButton("radio", coreTabField, name, name, "")).join("\n");
+                .map(name => buildTabButton("radio", coreTabField, name, WuxDef.GetTitle(`Page_${name}`), "")).join("\n");
             contents += WuxSheet.PageDisplay("Character", buildTabButtonRow(coreTabs));
 
             return buildStickySideTab(contents);

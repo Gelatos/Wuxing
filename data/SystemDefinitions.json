@@ -238,9 +238,9 @@
     },
     {
       "Name": "Overview",
-      "Title": "Overview",
+      "Title": "Sheet",
       "Group": "Page",
-      "Description": "The Overview section shows quick information about your character. In addition, this is where you access both Advancement and Training to improve or change your character's build."
+      "Description": "The Sheet tab holds everything you need in play: your vitals, status, boons, attributes, defenses, skills and knowledge. From here you can also enter Advancement and Training to improve or change your character's build."
     },
     {
       "Name": "OverviewCharacter",
@@ -265,15 +265,15 @@
     },
     {
       "Name": "Details",
-      "Title": "Details",
+      "Title": "Profile",
       "Group": "Page",
-      "Description": "The Details section contains all of your character's vital statistics. You can use this page to see exact numbers of each of their stats."
+      "Description": "The Profile tab holds who your character is: their names, ancestry, affinity, influences and backstory."
     },
     {
       "Name": "Post",
-      "Title": "Post",
+      "Title": "Notes",
       "Group": "Page",
-      "Description": "This is the Post section. Here you can set your character emotes for the chat's messaging system. You can also use the Chat Post Box to send messages to the chat and select which language you are speaking from the language selection."
+      "Description": "The Notes tab holds your outfits, whose emote images are used when posting to chat, and your notebooks."
     },
     {
       "Name": "Options",
@@ -582,6 +582,26 @@
       "Group": "Title"
     },
     {
+      "Name": "DerivedStats",
+      "Title": "Derived Stats",
+      "Group": "Title"
+    },
+    {
+      "Name": "DerivedQi",
+      "Title": "Qi",
+      "Group": "Title"
+    },
+    {
+      "Name": "DerivedMovement",
+      "Title": "Movement",
+      "Group": "Title"
+    },
+    {
+      "Name": "DerivedCombat",
+      "Title": "Combat",
+      "Group": "Title"
+    },
+    {
       "Name": "OriginAdvancement",
       "Title": "Advancement",
       "Group": "Title",
@@ -725,7 +745,7 @@
     },
     {
       "Name": "GeneralLore",
-      "Title": "General Lore Trained",
+      "Title": "General",
       "Group": "Title"
     },
     {
@@ -803,6 +823,12 @@
       "Name": "Settings",
       "Title": "Settings",
       "Group": "Title"
+    },
+    {
+      "Name": "CharacterCreation",
+      "Title": "Character Creation",
+      "Group": "Title",
+      "Description": "Returns to character creation, starting at Origin, to change this character's build. Finish there to come back."
     },
     {
       "Name": "InstantConsumables",
@@ -1145,6 +1171,20 @@
     {
       "Name": "ManualSidebar",
       "Group": "Popup"
+    },
+    {
+      "Name": "LoreRankName",
+      "Title": "Lore Rank",
+      "Group": "Untyped",
+      "Description": "A lore specialization's tier name (Skilled, Professional, Expert), shown on the Character page.",
+      "Variable": "lorerankname"
+    },
+    {
+      "Name": "LoreTotal",
+      "Title": "Lore Total",
+      "Group": "Untyped",
+      "Description": "A lore specialization's check total: its tier plus Recall, shown on the Character page.",
+      "Variable": "loretotal"
     },
     {
       "Name": "GuideMoreInfoValues",
@@ -3331,6 +3371,16 @@
     {
       "Name": "NotebookDelete",
       "Title": "Delete",
+      "Group": "Note"
+    },
+    {
+      "Name": "NotebookClear",
+      "Title": "Clear Pages",
+      "Group": "Note"
+    },
+    {
+      "Name": "NotebookClearConfirm",
+      "Title": "Clear",
       "Group": "Note"
     },
     {

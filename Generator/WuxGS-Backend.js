@@ -43,6 +43,7 @@ var BuilderBackend = BuilderBackend || (function () {
         print = function () {
             let output = "";
             output += listenerCharacterCreationFinishButton();
+            output += listenerCharacterCreationGoTo();
             output += listenerCharacterCreationNextSection();
             output += listenerCharacterCreationSetAffinity();
             output += listenerCharacterCreationBonusAttributes();
@@ -54,6 +55,13 @@ var BuilderBackend = BuilderBackend || (function () {
         listenerCharacterCreationFinishButton = function () {
             let groupVariableNames = [WuxDef.GetVariable("PageSet_Character Creator", WuxDef._finish)];
             let output = `WuxWorkerCharacterCreation.FinishBuild();\n`;
+
+            return WuxSheetBackend.OnChange(groupVariableNames, output, true);
+        },
+        // Profile tab's Go to Character Creation button (DisplayCoreCharacterSheet identity).
+        listenerCharacterCreationGoTo = function () {
+            let groupVariableNames = [WuxDef.GetVariable("Title_CharacterCreation")];
+            let output = `WuxWorkerCharacterCreation.GoToPageSet();\n`;
 
             return WuxSheetBackend.OnChange(groupVariableNames, output, true);
         },
@@ -1756,6 +1764,7 @@ var ChatBuilder = ChatBuilder || (function () {
             
             let notebookCount = parseInt(WuxDef.Get("Note_NotebookCount").formula.getValue());
             output += listenerRepeatingNotebookOpen(notebookCount);
+            output += listenerNotebookClear(notebookCount);
             output += listenerUpdateNotebookPageType(notebookCount);
             output += listenerUpdateNotebookPageTemplateData(notebookCount);
             output += listenerUpdateNotebookPageDelete(notebookCount);
@@ -1869,6 +1878,15 @@ var ChatBuilder = ChatBuilder || (function () {
                 output += WuxSheetBackend.OnChange(groupVariableNames, `WuxWorkerChat.OpenNotebook(eventinfo, ${i})`, true);
             }
 
+            return output;
+        },
+        // Notes tab Clear Pages confirm button, per notebook.
+        listenerNotebookClear = function (notebookCount) {
+            let output = "";
+            for (let i = 0; i < notebookCount; i++) {
+                output += WuxSheetBackend.OnChange([WuxDef.GetVariable("Note_NotebookClearConfirm", i)],
+                    `WuxWorkerChat.ClearNotebook(eventinfo, ${i})`, true);
+            }
             return output;
         },
         listenerUpdateNotebookPageType = function (notebookCount) {

@@ -137,9 +137,9 @@ class CharacterBackgroundBuilder {
             lockToggle(WuxDef.Get("Note_GenPersonality")));
         rightColumn += WuxCharacterSheetBuilders.BuildInfluenceTypeSelect(WuxDef.Get("Note_GenMotivation"), "MotivationType",
             lockToggle(WuxDef.Get("Note_GenMotivation")));
-        rightColumn += WuxSheetMain.MultiRow(WuxSheetMain.Button(generatorDefinition.getAttribute(), generatorDefinition.getTitle()));
-        rightColumn += WuxSheetMain.MultiRow(WuxSheetMain.Button(useDefinition.getAttribute(), useDefinition.getTitle()));
-        rightColumn += WuxSheetMain.MultiRow(WuxSheetMain.Button(clearDefinition.getAttribute(), clearDefinition.getTitle()));
+        rightColumn += WuxSheetMain.MultiRow(WuxSheetMain.Button(generatorDefinition.getAttribute(), generatorDefinition.getTitle(), "wuxPageButton"));
+        rightColumn += WuxSheetMain.MultiRow(WuxSheetMain.Button(useDefinition.getAttribute(), useDefinition.getTitle(), "wuxPageButton"));
+        rightColumn += WuxSheetMain.MultiRow(WuxSheetMain.Button(clearDefinition.getAttribute(), clearDefinition.getTitle(), "wuxPageButton"));
         rightColumn = WuxSheetMain.Table.FlexTableGroup(rightColumn);
 
         return `${WuxSheetMain.MultiRowGroup([leftColumn, rightColumn], WuxSheetMain.Table.FlexTable, 2)}`;
@@ -297,16 +297,21 @@ class ExtendedCharacterStatisticsBuilder extends CharacterStatisticsBuilder {
         return contents;
     }
 
-    printLoreStat(nameAttr, statAttr) {
+    // The value shows the tier's name (Skilled, Professional, Expert) and the check total,
+    // tier + Recall, like the skills' totals. Both are written per row by
+    // WuxWorkerKnowledges.UpdateStats (WJS-Advancement.js).
+    printLoreStat(nameAttr) {
         return `<div class="wuxFlexTableItemGroup">
             ${WuxSheetMain.Button(WuxDef.Get("Lore_SubType").getAttribute(WuxDef._moreinfo), `<span name="${nameAttr}"></span>`, "wuxManualButton")}
             <div class="wuxCharacterStatisticsStat">
-                ${WuxSheetMain.Span(statAttr)}
+                <span class="wuxLoreRankName" name="${WuxDef.GetAttribute("LoreRankName")}"></span>
+                ${WuxSheetMain.Span(WuxDef.GetAttribute("LoreTotal"))}
             </div>
         </div>`;
     }
 
-    printKnowledges() {
+    // includeRecall: false on the Character page, where Recall is one of the Derived Stats.
+    printKnowledges(includeRecall = true) {
         const loreRepeaterIds = [
             "RepeaterAcademic", "RepeaterProfession", "RepeaterCraftmanship",
             "RepeaterGeography", "RepeaterHistory", "RepeaterCulture"
@@ -315,8 +320,10 @@ class ExtendedCharacterStatisticsBuilder extends CharacterStatisticsBuilder {
         let recallDef = WuxDef.Get("Recall");
         let generalLoreTitle = WuxDef.GetTitle("Title_GeneralLore");
         let loreCategoryDef = WuxDef.Get("Title_LoreCategory");
-        let contents = this.printHeader(WuxDef.GetTitle("Page_Knowledge"));
-        contents += WuxSheetMain.Row(this.printStat(recallDef, recallDef.getTitle(), recallDef.getAttribute()));
+        let contents = this.printSkillGroupHeader(WuxDef.GetTitle("Page_Knowledge"), "Lore");
+        if (includeRecall) {
+            contents += WuxSheetMain.Row(this.printStat(recallDef, recallDef.getTitle(), recallDef.getAttribute()));
+        }
 
         for (let i = 0; i < loreCategoryDefinitions.length; i++) {
             let categoryDef = loreCategoryDefinitions[i];
@@ -324,14 +331,17 @@ class ExtendedCharacterStatisticsBuilder extends CharacterStatisticsBuilder {
 
             let categoryHeader = WuxSheetMain.Header2(loreCategoryDef.getTitle(categoryDef.getTitle()));
 
+            // General Lore's rank name and total, written by WuxWorkerKnowledges.UpdateStats
+            // onto the category's own <variable>_lorerankname / _loretotal.
             let categoryContents = WuxSheetMain.HiddenField(categoryDef.getAttribute(WuxDef._rank),
-                `<div class="wuxFlexTableItemGroup">${WuxSheetMain.Button(categoryDef.getAttribute(WuxDef._moreinfo), generalLoreTitle, "wuxManualButton")}</div>`);
+                `<div class="wuxFlexTableItemGroup">${WuxSheetMain.Button(categoryDef.getAttribute(WuxDef._moreinfo), generalLoreTitle, "wuxManualButton")}
+                <div class="wuxCharacterStatisticsStat">
+                    <span class="wuxLoreRankName" name="${categoryDef.getAttribute("_lorerankname")}"></span>
+                    ${WuxSheetMain.Span(categoryDef.getAttribute("_loretotal"))}
+                </div></div>`);
 
             categoryContents += `<div class="wuxNoRepControl"><fieldset class="${repeaterDef.getVariable()}">
-                ${this.printLoreStat(
-                    WuxDef.GetAttribute("Lore_SubType"),
-                    WuxDef.GetAttribute("Lore_Tier")
-                )}
+                ${this.printLoreStat(WuxDef.GetAttribute("Lore_SubType"))}
             </fieldset></div>`;
 
             contents += `<input type="hidden" class="wuxHiddenField-flag" name="${categoryDef.getAttribute("_display")}" value="0">
@@ -345,16 +355,26 @@ class ExtendedCharacterStatisticsBuilder extends CharacterStatisticsBuilder {
         return contents;
     }
 
+    // A skill group's header with its own Roll button, which rolls that group straight
+    // away - no skill group or advantage prompt (the sidebar's Roll Skill still asks both).
+    // groupName is the group's title, as !cskillgroupcheck expects ("Lore" for knowledge).
+    printSkillGroupHeader(title, groupName, extraClass) {
+        let rollValue = `!cskillgroupcheck @{${WuxDef.GetVariable("SheetName")}}@@@${groupName}`;
+        return `<div class="wuxHeader wuxSkillGroupHeader${extraClass ? ` ${extraClass}` : ""}">
+            <span class="wuxSkillGroupTitle">${title}</span>
+            <button class="wuxSmallButton wuxSkillGroupRoll" type="roll" value="${rollValue}"><span>Roll</span></button>
+        </div>`;
+    }
+
     printSkills() {
-        let contents = WuxSheetSidebar.BuildRollSkillButtonBare();
-        this.printHeader(WuxDef.GetTitle("Skill"));
+        let contents = "";
 
         let skillGroups = ["ActiveSkills", "SocialSkills", "WorldSkills"];
         for (let skillGroup of skillGroups) {
 
             let subSkillGroups = WuxDef.Filter([new DatabaseFilterData("subGroup", skillGroup)]);
             for (let subSkillGroup of subSkillGroups) {
-                contents += this.printHeader(`${subSkillGroup.getTitle()} Skills`);
+                contents += this.printSkillGroupHeader(`${subSkillGroup.getTitle()} Skills`, subSkillGroup.getTitle());
 
                 let skillDefinitions = WuxDef.Filter([new DatabaseFilterData("group", "Skill"),
                     new DatabaseFilterData("subGroup", subSkillGroup.getTitle())]);
@@ -428,23 +448,18 @@ class ChatDisplayBuilder {
         contents += WuxSheetMain.Header2(`${outfitEmotesDef.title}`) + "\n" +
             WuxSheetMain.Textarea(outfitEmotesDef.getAttribute(), "wuxInput wuxHeight60");
 
-        contents += WuxSheetMain.Row("&nbsp;");
-
-        let defaultNameDefinition = WuxDef.Get("Chat_OutfitDefault");
-        let defaultURLDefinition = WuxDef.Get("Chat_OutfitDefaultURL");
-        contents += WuxSheetMain.Header2(defaultNameDefinition.title) + "\n" +
-            WuxSheetMain.Input("text", defaultNameDefinition.getAttribute());
-        contents += WuxSheetMain.Header2(defaultURLDefinition.title) + "\n" +
-            WuxSheetMain.Input("text", defaultURLDefinition.getAttribute(), "");
-        contents += WuxSheetMain.Row("&nbsp;");
-
+        // One row per emote: its number (or Default), name, then URL (WCSS-Base.css .wuxOutfitEmoteRow).
+        let emoteRow = function (label, nameAttribute, urlAttribute) {
+            return `<div class="wuxOutfitEmoteRow"><span class="wuxOutfitEmoteNumber">${label}</span>
+                ${WuxSheetMain.CustomInput("text", nameAttribute, "wuxInput wuxOutfitEmoteName", ` placeholder="Name"`)}
+                ${WuxSheetMain.CustomInput("text", urlAttribute, "wuxInput wuxOutfitEmoteURL", ` placeholder="URL"`)}</div>`;
+        };
         let nameDefinition = WuxDef.Get("Chat_EmoteName");
         let urlDefinition = WuxDef.Get("Chat_EmoteURL");
+        contents += WuxSheetMain.Header2(WuxDef.GetTitle("Chat_Emotes"));
+        contents += emoteRow("Default", WuxDef.GetAttribute("Chat_OutfitDefault"), WuxDef.GetAttribute("Chat_OutfitDefaultURL"));
         for (let i = 2; i <= 30; i++) {
-            contents += WuxSheetMain.Header2(`${nameDefinition.title} ${i}`) + "\n" +
-                WuxSheetMain.Input("text", nameDefinition.getAttribute() + i);
-            contents += WuxSheetMain.Header2(`${urlDefinition.title} ${i}`) + "\n" +
-                WuxSheetMain.Input("text", urlDefinition.getAttribute() + i);
+            contents += emoteRow(i, nameDefinition.getAttribute() + i, urlDefinition.getAttribute() + i);
         }
 
         return contents;

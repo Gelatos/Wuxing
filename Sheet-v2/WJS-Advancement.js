@@ -2,6 +2,28 @@ var WuxWorkerCharacterCreation = WuxWorkerCharacterCreation || (function () {
 	'use strict';
 
 	var
+		// Back into character creation from the Profile tab, at Origin. Like
+		// WuxWorkerAdvancement.GoToPageSet, each build's draft is reset from the character's
+		// current committed build first, so creation starts from the sheet as it is and
+		// Finish commits it back.
+		goToPageSet = function () {
+			Debug.Log("Go to Character Creation");
+			let attributeHandler = new WorkerAttributeHandler();
+			attributeHandler.addUpdate(WuxDef.GetVariable("Page"), "Origin");
+			attributeHandler.addUpdate(WuxDef.GetVariable("PageSet"), "Builder");
+
+			WuxWorkerAttributes.RefreshStats(attributeHandler);
+			WuxWorkerPerks.RefreshStats(attributeHandler);
+			WuxWorkerSkills.RefreshStats(attributeHandler);
+			WuxWorkerJobs.RefreshStats(attributeHandler);
+			WuxWorkerStyles.RefreshStats(attributeHandler);
+			WuxWorkerKnowledges.RefreshStats(attributeHandler);
+			attributeHandler.addFinishCallback(function () {
+				WuxWorkerActions.TriggerBuilderActionUpdate();
+			});
+
+			attributeHandler.run();
+		},
 		finishBuild = function () {
 			Debug.Log("Finish Character Creation Build");
 			let attributeHandler = new WorkerAttributeHandler();
@@ -241,6 +263,7 @@ var WuxWorkerCharacterCreation = WuxWorkerCharacterCreation || (function () {
 
 	return {
 		FinishBuild: finishBuild,
+		GoToPageSet: goToPageSet,
 		GoToNextSection: goToNextSection,
 		SetAffinityValue: setAffinityValue,
 		SetAffinityValueDirect: setAffinityValueDirect,
@@ -1012,8 +1035,20 @@ var WuxWorkerKnowledges = WuxWorkerKnowledges || (function () {
 	const loreTierVar = WuxDef.GetVariable("Lore_Tier");
 	const loreSubTypeVar = WuxDef.GetVariable("Lore_SubType");
 	const loreNameVar = WuxDef.GetVariable("Lore_Name");
+	const loreRankNameVar = WuxDef.GetVariable("LoreRankName");
+	const loreTotalVar = WuxDef.GetVariable("LoreTotal");
+	// The same two values for each lore category's General Lore, on the category's own
+	// definition: e.g. <category variable>_lorerankname.
+	const loreRankNameMod = "_lorerankname";
+	const loreTotalMod = "_loretotal";
 
 	var
+		// A lore tier's display name: "+2 Professional" without its "+2"; "" below tier 1.
+		loreTierName = function (tier) {
+			let tierDef = tier > 0 ? WuxDef.Get(`LoreTier${tier}`) : undefined;
+			return tierDef != undefined ? tierDef.title.replace(/^\+\d+\s*/, "") : "";
+		},
+
 		addLoreRepeaters = function (attributeHandler) {
 			for (let i = 0; i < loreRepeaterIds.length; i++) {
 				attributeHandler.addRepeatingSection(loreRepeaterIds[i]);
@@ -1098,9 +1133,16 @@ var WuxWorkerKnowledges = WuxWorkerKnowledges || (function () {
 				for (let i = 0; i < loreCategoryDefinitions.length; i++) {
 					loreCategories[loreCategoryDefinitions[i].title] = {};
 					let rawRankStr = attrHandler.parseString(loreCategoryDefinitions[i].getVariable(WuxDef._rank));
-					if (rawRankStr === "on" || attrHandler.parseInt(loreCategoryDefinitions[i].getVariable(WuxDef._rank)) > 0) {
+					let hasGeneral = rawRankStr === "on" || attrHandler.parseInt(loreCategoryDefinitions[i].getVariable(WuxDef._rank)) > 0;
+					if (hasGeneral) {
 						loreCategories[loreCategoryDefinitions[i].title]["General"] = 1;
 					}
+					// Character page display for the category's General Lore: "Trained", and
+					// its value is Recall itself.
+					attrHandler.addUpdate(loreCategoryDefinitions[i].getVariable(loreRankNameMod),
+						hasGeneral ? "Trained" : "");
+					attrHandler.addUpdate(loreCategoryDefinitions[i].getVariable(loreTotalMod),
+						hasGeneral ? recallValue : "");
 				}
 
 				for (let i = 0; i < loreRepeaterIds.length; i++) {
@@ -1111,6 +1153,10 @@ var WuxWorkerKnowledges = WuxWorkerKnowledges || (function () {
 					}
 					repeater.iterate(function (id) {
 						let tier = attrHandler.parseInt(repeater.getFieldName(id, loreTierVar));
+						// Character page display: the tier's name ("+2 Professional" without
+						// its "+2") and the check total, tier + Recall.
+						attrHandler.addUpdate(repeater.getFieldName(id, loreRankNameVar), loreTierName(tier));
+						attrHandler.addUpdate(repeater.getFieldName(id, loreTotalVar), tier > 0 ? tier + recallValue : "");
 						if (tier > 0) {
 							let subType = attrHandler.parseString(repeater.getFieldName(id, loreSubTypeVar));
 							let loreName = subType === "1"
