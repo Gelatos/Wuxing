@@ -931,7 +931,6 @@ var ActionBuilder = ActionBuilder || (function () {
             output += listenerHideAllTechniqueEffects();
             output += listenerSetCustomFilter();
             output += listenerFilterEditButtons();
-            output += listenerUpdateTechniqueChangeVisibility();
             return output;
         },
         listenerEnterActionsPage = function () {
@@ -1102,11 +1101,6 @@ var ActionBuilder = ActionBuilder || (function () {
             let showVar = baseDef.getVariable(`-${WuxDef.GetVariable("Forme_Show")}`);
             return `${WuxSheetBackend.OnChange([`${repeaterVar}:${hideVar}`], `WuxWorkerActions.HideTechniqueInFilter(eventinfo)`, true)}
                 ${WuxSheetBackend.OnChange([`${repeaterVar}:${showVar}`], `WuxWorkerActions.ShowTechniqueInFilter(eventinfo)`, true)}`;
-        },
-        listenerUpdateTechniqueChangeVisibility = function () {
-            return WuxSheetBackend.OnChange(
-                [WuxDef.GetVariable("AdvancementJob"), WuxDef.GetVariable("Perk_Spirit Conduit")],
-                `WuxWorkerActions.UpdateTechniqueChangeVisibility()`, true);
         }
     return {
         Print: print

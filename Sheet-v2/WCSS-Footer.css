@@ -4854,3 +4854,246 @@ div.wuxButton.wuxManualButton:hover span {
     color: #e6c88a;
     font-size: 13px;
 }
+
+/*========================================
+    Actions page (DisplayActionSheet, WuxGS-Base.js): cards in the styled pages'
+    look, with the technique filters as a row of pills.
+========================================*/
+
+
+.wuxActionsPage .wuxActionsFilterRow
+{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    margin: 4px 0 8px;
+}
+
+.wuxActionsPage .wuxActionsFilterRow .wuxFlexTable
+{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    width: auto;
+}
+
+.wuxActionsPage .wuxActionsFilterRow .wuxFlexTableItemGroup
+{
+    flex: 0 0 auto;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+}
+
+.wuxActionsPage .wuxTechFilterPresetButton span
+{
+    padding: 0 12px;
+    box-sizing: border-box;
+    color: #cfd4d8;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 11px;
+    line-height: 20px;
+    background: #1f2326;
+    border: 1px solid #4a5054;
+    border-radius: 12px;
+}
+
+.wuxActionsPage .wuxTechFilterPresetButton input[type=radio]:hover + span,
+.wuxActionsPage .wuxTechFilterPresetButton input[type=checkbox]:hover + span
+{
+    color: #f4f6f8;
+    background: #343a3e;
+    border-color: #71B9DE;
+}
+
+.wuxActionsPage .wuxTechFilterPresetButton input[type=radio]:checked + span,
+.wuxActionsPage .wuxTechFilterPresetButton input[type=hidden].wuxTechFilterPresetSelect-flag[value="on"] + span
+{
+    color: #ffffff;
+    font-size: 11px;
+    background: #b8714a;
+    border-color: #d08a62;
+}
+
+.wuxActionsPage .wuxActionsTools
+{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+
+.wuxSheetBody .wuxStyledPage .wuxActionsTools .wuxButton.wuxPageButton.wuxActionsTool
+{
+    width: auto;
+    margin: 0;
+    padding: 0 10px;
+}
+
+/*========================================
+    Class Data card (Character page, DisplayCoreCharacterSheet classData in
+    WuxGS-Base.js): the job and spirit swaps as rows of chips under their labels.
+========================================*/
+.wuxStyledPage .wuxCharSwap .wuxCharSwapRow
+{
+    padding: 2px 0 6px 0;
+}
+
+/* The Spirit row only while the character is unaspected (AffinityAspect "0"). */
+.wuxStyledPage .wuxCharSwap .wuxCharSwapAspect-flag + .wuxCharSwapRow
+{
+    display: none;
+}
+
+.wuxStyledPage .wuxCharSwap .wuxCharSwapAspect-flag[value="0"] + .wuxCharSwapRow
+{
+    display: block;
+}
+
+
+.wuxStyledPage .wuxCharSwap .wuxCharSwapLabel
+{
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 10.5px;
+    font-weight: bold;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #a9a083;
+    margin-bottom: 6px;
+}
+
+.wuxStyledPage .wuxCharSwap .wuxCharSwapChips
+{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+/* Job chips (WuxSheetMain.Button) and spirit chips (a radio in a label) share a
+   pill; the equipped job and active spirit are lit orange. */
+.wuxStyledPage .wuxCharSwap .wuxButton.wuxCharSwapChip
+{
+    width: auto;
+    min-width: 0;
+    height: auto;
+    margin: 0;
+    padding: 0 12px;
+    background: #1f2326;
+    border: 1px solid #4a5054;
+    border-radius: 12px;
+    box-shadow: none;
+}
+
+.wuxStyledPage .wuxCharSwap .wuxButton.wuxCharSwapChip span,
+.wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritChip span
+{
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 12px;
+    font-weight: normal;
+    line-height: 22px;
+    color: #cfd4d8;
+}
+
+.wuxStyledPage .wuxCharSwap .wuxButton.wuxCharSwapChip:hover
+{
+    background: #343a3e;
+    border-color: #71B9DE;
+}
+
+.wuxStyledPage .wuxCharSwap .wuxJobSelection-flag[value="on"] + .wuxButton.wuxCharSwapChip,
+.wuxStyledPage .wuxCharSwap .wuxJobSelection-flag[value="on"] + .wuxButton.wuxCharSwapChip:hover
+{
+    background: #b8714a;
+    border-color: #d08a62;
+}
+
+.wuxStyledPage .wuxCharSwap .wuxJobSelection-flag[value="on"] + .wuxButton.wuxCharSwapChip span
+{
+    color: #ffffff;
+    font-weight: bold;
+}
+
+.wuxStyledPage .wuxCharSwap .wuxCharSwapChips .wuxCharSwapSpiritChip
+{
+    position: relative;
+    flex: 0 0 auto;
+    display: inline-block;
+    width: auto;
+    margin: 0;
+    padding: 0;
+    cursor: pointer;
+}
+
+.wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritChip .wuxCharSwapSpiritRadio
+{
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 1;
+}
+
+.wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritChip .wuxCharSwapSpiritRadio + span
+{
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 12px;
+    background: #1f2326;
+    border: 1px solid #4a5054;
+    border-radius: 12px;
+}
+
+.wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritChip:hover .wuxCharSwapSpiritRadio + span
+{
+    background: #343a3e;
+    border-color: #71B9DE;
+}
+
+.wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritChip .wuxCharSwapSpiritRadio:checked + span
+{
+    background: #b8714a;
+    border-color: #d08a62;
+    color: #ffffff;
+    font-weight: bold;
+}
+
+.wuxStyledPage .wuxCharSwap .wuxCharSwapDot
+{
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #9aa0a5;
+}
+
+.wuxStyledPage .wuxCharSwap .wuxCharSwapDot-Wood
+{
+    background: #5cb85c;
+}
+
+.wuxStyledPage .wuxCharSwap .wuxCharSwapDot-Fire
+{
+    background: #e0533a;
+}
+
+.wuxStyledPage .wuxCharSwap .wuxCharSwapDot-Earth
+{
+    background: #c9a24a;
+}
+
+.wuxStyledPage .wuxCharSwap .wuxCharSwapDot-Metal
+{
+    background: #d7dce0;
+}
+
+.wuxStyledPage .wuxCharSwap .wuxCharSwapDot-Water
+{
+    background: #4a90d9;
+}

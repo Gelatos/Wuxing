@@ -72,10 +72,12 @@ var DisplayCoreCharacterSheet = DisplayCoreCharacterSheet || (function () {
                                 card(`<div class="wuxCharacterStatistics">${contents}</div>`, size);
                             // Character Data and Advancement share the first card, so they
                             // always sit at the top; Resources, Status and Boons share the next.
+                            // Class Data heads the second column, above Attributes.
                             return cardColumns([[
                                 card(basics() + advancement()),
                                 card(vitals() + conditions())
                             ], [
+                                classData(),
                                 card(attributeTiles()),
                                 card(defenseTiles()),
                                 card(derivedTiles())
@@ -134,19 +136,62 @@ var DisplayCoreCharacterSheet = DisplayCoreCharacterSheet || (function () {
                             contents += WuxDefinition.BuildTextInput(WuxDef.Get("DisplayName"),
                                 WuxDef.GetAttribute("DisplayName"));
 
-                            let hiddenAttr = WuxDef.GetAttribute("AffinityAspect");
-                            let affinityFilter = [WuxDef.Get("Unaspected")].concat(
-                                WuxDef.Filter([new DatabaseFilterData("group", "AffinityType")])
-                            );
-                            contents += WuxSheetMain.HiddenFieldToggle(hiddenAttr,
+                            // An aspected character's affinity is fixed, so it's only shown;
+                            // an unaspected one changes it with the Spirit chips below.
+                            contents += WuxSheetMain.HiddenField(WuxDef.GetAttribute("AffinityAspect"),
                                 WuxDefinition.BuildText(WuxDef.Get("Affinity"),
-                                    WuxSheetMain.Span(WuxDef.GetAttribute("Affinity"))),
-                                WuxDefinition.BuildSelect(WuxDef.Get("AffinityAspect"),
-                                    WuxDef.GetAttribute("Affinity"), affinityFilter, false)
-                            );
+                                    WuxSheetMain.Span(WuxDef.GetAttribute("Affinity"))));
 
-                            // .wuxCharBasics: Display Name and the Spirit Affinity select share a width.
+                            // .wuxCharBasics: Display Name fills the card.
                             return WuxSheetMain.Table.FlexTableGroup(`<div class="wuxCharBasics">${contents}</div>`);
+                        },
+
+                        // Class Data card: the job chips, and the spirit chips while the
+                        // character is unaspected (their Spirit Affinity, AffinityAspect, is
+                        // "0"; wuxCharSwapAspect-flag, WCSS-Footer.css). The current one of
+                        // each is lit.
+                        classData = function () {
+                            return card(WuxSheetMain.Table.FlexTableGroup(`${WuxSheetMain.Header(WuxDef.GetTitle("Title_ClassData"))}<div class="wuxCharSwap">
+                                ${swapRow(WuxDef.GetTitle("Job"), jobChips())}
+                                <input type="hidden" class="wuxCharSwapAspect-flag" name="${WuxDef.GetAttribute("AffinityAspect")}" value="0">
+                                ${swapRow(WuxDef.GetTitle("Title_Spirit"), spiritChips())}
+                            </div>`));
+                        },
+
+                        // One swap row: its label, its chips below.
+                        swapRow = function (label, chips) {
+                            return `<div class="wuxCharSwapRow">
+                                    <div class="wuxCharSwapLabel">${label}</div>
+                                    <div class="wuxCharSwapChips">${chips}</div>
+                                </div>`;
+                        },
+
+                        // The character's jobs: one chip per job they have (its attribute is
+                        // not "0"), lit while equipped (its _learn slot). A click equips it
+                        // (Forme_SelectJob, WuxWorkerJobs.EquipJobFromEvent).
+                        jobChips = function () {
+                            let selectDef = WuxDef.Get("Forme_SelectJob");
+                            return WuxDef.Filter([new DatabaseFilterData("group", "Job")]).map(jobDef => {
+                                let jobName = jobDef.getTitle();
+                                return WuxSheetMain.HiddenSpanField(jobDef.getAttribute(),
+                                    `<input type="hidden" class="wuxJobSelection-flag" name="${jobDef.getAttribute(WuxDef._learn)}" value="0">
+                                    ${WuxSheetMain.Button(selectDef.getAttribute(), jobName, "wuxCharSwapChip", jobName)}`);
+                            }).join("");
+                        },
+
+                        // The affinities, as a radio group on Affinity (its values are the
+                        // Spirit Affinity select's: "0" for Unaspected), each with its
+                        // element's dot.
+                        spiritChips = function () {
+                            let affinities = [WuxDef.Get("Unaspected")].concat(WuxDef.Filter([new DatabaseFilterData("group", "AffinityType")]));
+                            let affinityAttr = WuxDef.GetAttribute("Affinity");
+                            return affinities.map(def => {
+                                let name = def.getTitle().replace(/ Affinity$/, "");
+                                return `<label class="wuxCharSwapChip wuxCharSwapSpiritChip">
+                                    <input type="radio" class="wuxCharSwapSpiritRadio" name="${affinityAttr}" value="${def.variable}"${def.variable == "0" ? " checked" : ""}>
+                                    <span><span class="wuxCharSwapDot wuxCharSwapDot-${name}"></span>${name}</span>
+                                </label>`;
+                            }).join("");
                         },
 
                         advancement = function () {
@@ -1012,8 +1057,12 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
     'use strict';
 
     var
+        // The Actions page body, also shown on the Styles page (its learned styles
+        // list, buildStylesList, is Styles-only). Cards in the Character and Gear
+        // pages' style (.wuxStyledPage, WCSS-Base.css "Styled pages"); the rest of
+        // its look is under .wuxActionsPage (WCSS-Footer.css, "Actions page").
         print = function () {
-            return WuxSheet.PageDisplay("Actions", MainContentData.Print());
+            return WuxSheet.PageDisplay("Actions", `<div class="wuxStyledPage wuxActionsPage">${MainContentData.Print()}</div>`);
         },
 
         MainContentData = MainContentData || (function () {
@@ -1023,37 +1072,20 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                 print = function () {
                     let contents = "";
                     contents += buildStylesList();
-                    contents += buildEquipTech();
                     contents += buildFormeActions();
                     return WuxSheetMain.Build(contents);
                 },
 
-                buildEquipTech = function () {
-                    let contents = WuxSheetMain.MultiRowGroup(
-                        [buildJobSelection(), buildSpiritChangeSection()],
-                        WuxSheetMain.Table.FlexTable, 2);
-                    contents = WuxSheetMain.TabBlock(contents);
-
-                    let sectionDef = WuxDef.Get("Title_TechniqueChange");
-                    return `${WuxSheet.PageDisplay("ActionsData",
-                        WuxSheetMain.HiddenField(sectionDef.getAttribute(WuxDef._build),
-                            WuxSheetMain.CollapsibleTab(
-                                sectionDef.getAttribute(WuxDef._tab, WuxDef._expand),
-                                sectionDef.getTitle(), contents, sectionDef)))}`;
-                },
-
+                // The Techniques card (filters and the technique cards), then the
+                // Consumables and Custom Techniques cards.
                 buildFormeActions = function () {
-                    let contents = "";
-
-                    contents += buildFilterPresetButtons();
-                    contents += repeatingFormeSection();
-                    contents += buildInstantConsumablesSection();
-                    contents += repeatingCustomTechniquesSection();
-
-                    contents = WuxSheetMain.TabBlock(contents);
                     let sectionDef = WuxDef.Get("Title_Techniques");
-                    return WuxSheetMain.CollapsibleTab(sectionDef.getAttribute(WuxDef._tab, WuxDef._expand),
-                        `${sectionDef.getTitle()}`, contents, sectionDef);
+                    let card = DisplayCoreCharacterSheet.Card;
+                    return `${card(`${WuxSheetMain.Header(sectionDef.getTitle())}
+                            ${buildFilterPresetButtons()}
+                            ${repeatingFormeSection()}`)}
+                        ${buildInstantConsumablesSection()}
+                        ${repeatingCustomTechniquesSection()}`;
                 },
 
                 // Replaces the old checkbox-based TechBaseFilter UI with four
@@ -1132,27 +1164,24 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                             </div>
                     </fieldset></div>`;
 
-                    // Styled like the Emotes section's own Add Outfit button
-                    // (wuxRepeatingTechActionButton, buildStaticTechniqueDisplay's
-                    // sibling ChatDisplayBuilder.outfitCollection) rather than
-                    // matching the preset/custom-filter pill buttons above -
-                    // a small text link, not another pill.
+                    // A page button (wuxActionsTool, WCSS-Footer.css "Actions page"),
+                    // like the Gear page's Open Catalog, under the filter pills.
                     let addFilterDef = WuxDef.Get("Title_AddTechFilter");
-                    let addFilterButton = `<div>${WuxSheetMain.Button(addFilterDef.getAttribute(),
-                        `<span style="color:#4CAF50;">&#43;</span> ${addFilterDef.getTitle()}`, "wuxRepeatingTechActionButton")}</div>`;
+                    let addFilterButton = WuxSheetMain.Button(addFilterDef.getAttribute(),
+                        `<span style="color:#4CAF50;">&#43;</span> ${addFilterDef.getTitle()}`, "wuxPageButton wuxActionsTool");
 
                     // Bulk-sets every technique card's own Show/Hide Effects
                     // toggle (TechShowEffects, printShowEffectsToggle -
                     // WuxGS-FeatureDisplayBuilder.js) at once instead of
-                    // clicking through each one - same wuxRepeatingTechActionButton
-                    // look as Add Custom Filter above, and the same
-                    // right/down-triangle glyphs each card's own toggle uses.
+                    // clicking through each one - page buttons like Add Custom
+                    // Filter above, with the same right/down-triangle glyphs each
+                    // card's own toggle uses.
                     let showAllEffectsDef = WuxDef.Get("Forme_ShowAllEffects");
                     let hideAllEffectsDef = WuxDef.Get("Forme_HideAllEffects");
-                    let showHideAllEffectsButtons = `<div>${WuxSheetMain.Button(showAllEffectsDef.getAttribute(),
-                        `<span style="color:#4CAF50;">&#9662;</span> ${showAllEffectsDef.getTitle()}`, "wuxRepeatingTechActionButton")}
+                    let showHideAllEffectsButtons = `${WuxSheetMain.Button(showAllEffectsDef.getAttribute(),
+                        `<span style="color:#4CAF50;">&#9662;</span> ${showAllEffectsDef.getTitle()}`, "wuxPageButton wuxActionsTool")}
                         ${WuxSheetMain.Button(hideAllEffectsDef.getAttribute(),
-                        `<span style="color:#4CAF50;">&#9656;</span> ${hideAllEffectsDef.getTitle()}`, "wuxRepeatingTechActionButton")}</div>`;
+                        `<span style="color:#4CAF50;">&#9656;</span> ${hideAllEffectsDef.getTitle()}`, "wuxPageButton wuxActionsTool")}`;
 
                     let customFilterDetails = buildCustomFilterDetails();
                     let filterEditModeSection = buildFilterEditModeSection();
@@ -1168,11 +1197,17 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                     // additionalButtons, having moved here from that removed
                     // header.
                     let sectionExpandField = titleDef.getAttribute(WuxDef._expand);
+                    // In the Techniques card, under its title: the filters' own
+                    // collapsible header (TechBaseFilter's title), then the preset
+                    // and custom filter pills in one row, then the tools.
                     let sectionHeader = WuxSheetMain.Header(
-                        WuxSheetMain.CollapsibleHeader(`<span>${WuxDef.Get("Action_FormeTechniques").getTitle()}</span>`,
+                        WuxSheetMain.CollapsibleHeader(`<span>${titleDef.getTitle()}</span>`,
                             sectionExpandField, buildLoadFormeButton()));
                     let sectionContent = WuxSheetMain.HiddenAuxField(sectionExpandField,
-                        `${defaultFlag}${presetsDataField}${WuxSheetMain.Table.FlexTable(buttons.join(""))}${customFilterButtons}${addFilterButton}${showHideAllEffectsButtons}${customFilterDetails}${filterEditModeSection}`);
+                        `${defaultFlag}${presetsDataField}
+                        <div class="wuxActionsFilterRow">${WuxSheetMain.Table.FlexTable(buttons.join(""))}${customFilterButtons}</div>
+                        <div class="wuxActionsTools">${addFilterButton}${showHideAllEffectsButtons}</div>
+                        ${customFilterDetails}${filterEditModeSection}`);
 
                     return sectionHeader + sectionContent;
                 },
@@ -1260,39 +1295,6 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                     return `${flag}<div class="wuxFilterEditModeSection">${header}${buttons}</div>`;
                 },
 
-                buildJobSelection = function () {
-                    let jobSelection = new JobSelectionBuilder();
-                    let specialTechs = buildStaticTechniqueDisplay("Job Change");
-                    let contents = WuxSheetMain.HiddenField(WuxDef.Get("AdvancementJob").getAttribute(),
-                        jobSelection.print() + specialTechs);
-                    return WuxSheetMain.Table.FlexTableGroup(contents, " wuxFlexTableItemGroup");
-                },
-                buildSpiritChangeSection = function () {
-                    let affinityFilter = [WuxDef.Get("Unaspected")].concat(
-                        WuxDef.Filter([new DatabaseFilterData("group", "AffinityType")])
-                    );
-                    let affinitySelect = WuxSheetMain.Select(WuxDef.GetAttribute("Affinity"), affinityFilter, false);
-                    let content = `${WuxSheetMain.Header(WuxDef.GetTitle("Title_ChangeAffinity"))}
-                        ${affinitySelect}
-                        <div class="wuxRow">&nbsp;</div>
-                        ${buildStaticTechniqueDisplay("Spirit Change")}`;
-                    let contents = WuxSheetMain.HiddenField(WuxDef.Get("Perk_Spirit Conduit").getAttribute(), content);
-                    return WuxSheetMain.Table.FlexTableGroup(contents, " wuxFlexTableItemGroup");
-                },
-                buildStaticTechniqueDisplay = function (techniqueName) {
-                    let technique = WuxTechs.Get(techniqueName);
-                    if (technique == undefined) {
-                        return "";
-                    }
-                    let displayData = new TechniqueDisplayData(technique);
-                    displayData.displayname = `@{${WuxDef.GetVariable("DisplayName")}}`;
-                    displayData.technique.displayname = displayData.displayname;
-                    displayData.sheetname = `@{${WuxDef.GetVariable("SheetName")}}`;
-                    let techDisplayDataBuilder = new TechniqueDisplayBuilderUsable(displayData);
-                    techDisplayDataBuilder.setFeatureBonusClasses("wuxActionFeature");
-                    return techDisplayDataBuilder.print();
-                },
-
                 buildItemTechniqueDisplay = function (item) {
                     if (item == undefined || !item.hasTechnique) {
                         return "";
@@ -1323,9 +1325,8 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                         return "";
                     }
                     let sectionDef = WuxDef.Get("Title_InstantConsumables");
-                    return `${WuxSheetMain.Header(sectionDef.getTitle())}
-                    <div class="wuxFlexTable">${output}</div>
-                    ${WuxSheetMain.Row("&nbsp;")}`;
+                    return DisplayCoreCharacterSheet.Card(`${WuxSheetMain.Header(sectionDef.getTitle())}
+                    <div class="wuxFlexTable">${output}</div>`);
                 },
                 // No header of its own anymore - buildFilterPresetButtons'
                 // own "Technique Filters" header now shows Action_FormeTechniques'
@@ -1362,11 +1363,8 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                             </fieldset>
                         </div>`;
 
-                    return `${WuxSheetMain.Header(header)}
-                    ${contents}
-                    ${WuxSheetMain.Row("&nbsp;")}`;
-
-                    // return WuxSheetMain.Table.FlexTableGroup(contents, " wuxMinWidth350 wuxFlexTableItemGroup2");
+                    return DisplayCoreCharacterSheet.Card(`${WuxSheetMain.Header(header)}
+                    ${contents}`);
                 },
 
                 // Moved out of the old (now-removed) repeatingFormeSection
@@ -2447,8 +2445,7 @@ var DisplayPopups = DisplayPopups || (function () {
                 },
 
                 // A static, non-character-bound technique card - same TechniqueDisplayData/
-                // TechniqueDisplayBuilder pair buildStaticTechniqueDisplay above already
-                // uses for a fixed technique with no rank/character context, just without
+                // TechniqueDisplayBuilder pair a static technique card uses for a fixed technique with no rank/character context, just without
                 // TechniqueDisplayBuilderUsable's roll button (this is a reference page,
                 // not something rollable). wuxActionFeature (WCSS-Specialized.css)
                 // fixes the card itself at 240px - same class the repeating Action

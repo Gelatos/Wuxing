@@ -2459,6 +2459,18 @@
       "Group": "Title"
     },
     {
+      "Name": "ClassData",
+      "Title": "Class Data",
+      "Group": "Title",
+      "Description": "The Character page card holding the job and spirit swaps: the character's jobs to equip, and their active spirit if they are unaspected."
+    },
+    {
+      "Name": "Spirit",
+      "Title": "Spirit",
+      "Group": "Title",
+      "Description": "Labels the Actions page's spirit swap row, where an unaspected character changes their active affinity."
+    },
+    {
       "Name": "OpenCatalog",
       "Title": "Open Catalog",
       "Group": "Title",

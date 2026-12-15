@@ -3090,7 +3090,7 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
     flex: 0 0 auto;
 }
 
-/* Character Data: Display Name and the Spirit Affinity select (Unaspected) fill the card alike. */
+/* Character Data: Display Name fills the card. */
 .wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxCharBasics input,
 .wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxCharBasics select {
     width: 100%;
