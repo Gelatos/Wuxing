@@ -1660,7 +1660,7 @@ var staticFormeTechniqueFilterPresetRules = {
 // Bump whenever the code that builds a FormeTechniques row's display changes (effect text,
 // roll template, buttons) so every row rebuilds once to pick the change up. Stored as the
 // first part of each row's stat signature (see getCharacterStatSignature).
-const FormeTechniqueRowDisplayVersion = "7";
+const FormeTechniqueRowDisplayVersion = "8";
 
 class FormeTechniqueDatabaseBase {
     constructor(attributeHandler) {

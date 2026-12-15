@@ -3430,3 +3430,81 @@ input[type=hidden].wuxSidebar-Flag[value="on"] ~ .wuxSheetBody .wuxFloatSidebar 
         transition: none;
     }
 }
+
+/*========================================
+    Gear page (DisplayGearSheet)
+========================================*/
+/* Same cards and columns as the Character page. An empty item list says so quietly. */
+.wuxGearNone {
+    padding: 2px 2px 6px;
+
+    color: #8f969a;
+    font-size: 11px;
+    font-style: italic;
+}
+
+/* Jin: its label above a field the card's width. */
+/* Slot meter, with Unequip All at the right while anything is equipped. */
+.wuxGearSlotRow {
+    display: flex;
+    flex-flow: row wrap;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 4px;
+}
+
+/* An Add section's search buttons: a grid of page buttons that fills the card, as many
+   across as fit. The custom filter buttons get wider cells for their longer labels. */
+.wuxGearSearchGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+    grid-gap: 4px;
+    margin: 4px 0 6px;
+}
+
+.wuxGearSearchGrid.wuxGearSearchGridWide {
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+}
+
+.wuxSheetBody .wuxStyledPage .wuxGearSearchGrid div.wuxButton.wuxPageButton {
+    width: auto;
+    margin: 0;
+}
+
+.wuxSheetBody .wuxStyledPage .wuxGearSearchGrid div.wuxButton.wuxPageButton span {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+/* The custom filter grid follows the type grid without a second gap. */
+.wuxGearSearchGrid + .wuxGearSearchGrid {
+    margin-top: 0;
+}
+
+/* Equipment and Consumables cards: Equipped, then Stored, each a section set off by a
+   faint rule. */
+.wuxGearSection + .wuxGearSection {
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px dashed #4a5054;
+}
+
+.wuxCharCard .wuxGearSection .wuxHeader {
+    color: #e6c88a;
+    font-size: 13px;
+}
+
+/* Your Wealth in the nav bar (Gear page): the slot chip in the nav's ink and gold, the
+   height of a sub-page tab. */
+.wuxFloatHeader .wuxStickySideTab .wuxSlotSection {
+    margin: 0 4px 0 0;
+    background: #2a2927;
+    border-color: #45423d;
+}
+
+.wuxFloatHeader .wuxStickySideTab .wuxSlotSection .wuxSlotLabel {
+    color: #b0a283;
+    background: #1f1e1c;
+    border-right-color: #45423d;
+}

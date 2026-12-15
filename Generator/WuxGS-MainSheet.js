@@ -1417,6 +1417,19 @@ var WuxSheetSidebar = WuxSheetSidebar || (function () {
                 `<div class="wuxSidebarButtonStack">${contents}</div>`, "wuxSidebarDebugSection");
         },
 
+        // Currency: the character's Jin, editable here on every main sheet tab (it used
+        // to be a card on the Gear page). Open by default, like Checks & Boons.
+        buildCurrencySection = function () {
+            let jinDef = WuxDef.Get("Jin");
+            let titleDefinition = WuxDef.Get("Title_Currency");
+            let contents = `<div class="wuxSidebarCurrency">
+                <span class="wuxSidebarCurrencyLabel">${jinDef.getTitle()}</span>
+                <input type="number" class="wuxSidebarCurrencyInput" name="${jinDef.getAttribute()}" value="0">
+                <span class="wuxSidebarCurrencyUnit">J</span>
+            </div>`;
+            return sidebarSection(titleDefinition.getTitle(), titleDefinition.getAttribute(), contents, "wuxSidebarCurrencySection");
+        },
+
         buildGearDebugSection = function () {
             let contents = ["Gear_UpdateEquipment", "Gear_RemoveEquipment", "Gear_UpdateConsumables", "Gear_RemoveConsumables"]
                 .map(name => sidebarButton(WuxDef.Get(name))).join("");
@@ -1437,6 +1450,9 @@ var WuxSheetSidebar = WuxSheetSidebar || (function () {
             // Checks & Boons: normal play only (PageSet=="Core"), always the very first
             // thing in the sidebar.
             contents += WuxSheet.PageSetDisplay("Core", buildRollSkillButton());
+
+            // Currency: normal play only, right under Checks & Boons.
+            contents += WuxSheet.PageSetDisplay("Core", buildCurrencySection());
 
             // Points widgets for the current build page (keyed on Page, not PageSet).
             contents += WuxSheet.PageDisplay("Training",

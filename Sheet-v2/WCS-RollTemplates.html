@@ -6,53 +6,63 @@
     </rolltemplate>
 
 	<rolltemplate class="sheet-rolltemplate-technique">
-		<div class="wuxFeatureHeader">
-            <div class="wuxFeatureHeaderDisplayBlock">
-                <div class="wuxFeatureHeaderDisplayTitleBlock">
-                    <div class="wuxFeatureHeaderName"><span>{{Name}}</span></div>
-                    {{#type-Quick}}
-                    <div class="wuxFeatureHeader-Quick"><span>{{action}}</span></div>
-                    {{/type-Quick}}
-                    {{#type-Full}}
-                    <div class="wuxFeatureHeader-Full"><span>{{action}}</span></div>
-                    {{/type-Full}}
-                    {{#type-Reaction}}
-                    <div class="wuxFeatureHeader-Reaction"><span>{{action}}</span></div>
-                    {{/type-Reaction}}
-                    {{#type-Swift}}
-                    <div class="wuxFeatureHeader-Swift"><span>{{action}}</span></div>
-                    {{/type-Swift}}
-                    {{#type-Passive}}
-                    <div class="wuxFeatureHeader-Passive"><span>{{action}}</span></div>
-                    {{/type-Passive}}
-                    {{#type-Assist}}
-                    <div class="wuxFeatureHeader-Assist"><span>{{action}}</span></div>
-                    {{/type-Assist}}
+        <!-- Same card as the sheet (Generator/WuxGS-FeatureDisplayBuilder.js); styles in
+             WCSS-Footer.css "Feature cards". The action type opens exactly one accent
+             wrapper (and one defense wrapper around the check section) below. -->
+        <div class="wuxFeatCard">
+        {{#type-Quick}}<div class="wuxFeatAccent wuxFeatAccent-Quick">{{/type-Quick}}{{#type-Full}}<div class="wuxFeatAccent wuxFeatAccent-Full">{{/type-Full}}{{#type-Reaction}}<div class="wuxFeatAccent wuxFeatAccent-Reaction">{{/type-Reaction}}{{#type-Swift}}<div class="wuxFeatAccent wuxFeatAccent-Swift">{{/type-Swift}}{{#type-Passive}}<div class="wuxFeatAccent wuxFeatAccent-Passive">{{/type-Passive}}{{#type-Assist}}<div class="wuxFeatAccent wuxFeatAccent-Assist">{{/type-Assist}}{{#type-Brief}}<div class="wuxFeatAccent wuxFeatAccent-Brief">{{/type-Brief}}{{#type-Short}}<div class="wuxFeatAccent wuxFeatAccent-Short">{{/type-Short}}{{#type-Long}}<div class="wuxFeatAccent wuxFeatAccent-Long">{{/type-Long}}
+            <div class="wuxFeatHead">
+                <div class="wuxFeatTitleRow">
+                    <div class="wuxFeatName"><span>{{Name}}</span></div>
+                    {{#type-Quick}}<div class="wuxFeatChip wuxFeatChip-Quick">Quick</div>{{/type-Quick}}
+                    {{#type-Full}}<div class="wuxFeatChip wuxFeatChip-Full">Full</div>{{/type-Full}}
+                    {{#type-Reaction}}<div class="wuxFeatChip wuxFeatChip-Reaction">Reaction</div>{{/type-Reaction}}
+                    {{#type-Swift}}<div class="wuxFeatChip wuxFeatChip-Swift">Swift</div>{{/type-Swift}}
+                    {{#type-Passive}}<div class="wuxFeatChip wuxFeatChip-Passive">Passive</div>{{/type-Passive}}
+                    {{#type-Assist}}<div class="wuxFeatChip wuxFeatChip-Assist">Assist</div>{{/type-Assist}}
+                    {{#type-Brief}}<div class="wuxFeatChip wuxFeatChip-Brief">Brief</div>{{/type-Brief}}
+                    {{#type-Short}}<div class="wuxFeatChip wuxFeatChip-Short">Short</div>{{/type-Short}}
+                    {{#type-Long}}<div class="wuxFeatChip wuxFeatChip-Long">Long</div>{{/type-Long}}
+                    {{#Limits}}<span class="wuxFeatLimit">{{Limits}}</span>{{/Limits}}
                 </div>
-                <div class="wuxFeatureHeaderDisplayInfoBlock">
-                    <div class="wuxFeatureHeaderDisplayInfoRange"><span>{{Range}}</span></div>
-                    {{#Target}}<div class="wuxFeatureHeaderDisplayInfoTargetType"><span>{{Target}}</span></div>{{/Target}}
-                </div>
-                <div class="wuxFeatureHeaderDisplayCostBlock">
-                    {{#En}}<div class="wuxFeatureHeaderDisplayInfoEnCost"><span>{{En}}</span><span class="wuxFeatureHeaderDisplayInfoSubtitle"> Qi</span></div>{{/En}}
-                    {{#Will}}<div class="wuxFeatureHeaderDisplayInfoWillCost"><span>{{Will}}</span><span class="wuxFeatureHeaderDisplayInfoSubtitle"> Will</span></div>{{/Will}}
+                <div class="wuxFeatStrip">
+                    {{#Range}}
+                    <div class="wuxFeatCell">
+                        <div class="wuxFeatCellLabel">Range</div>
+                        <div class="wuxFeatCellMain">{{Range}}{{#RangeUnit}}<span class="wuxFeatUnit"> {{RangeUnit}}</span>{{/RangeUnit}}</div>
+                        {{#RangeFar}}<div class="wuxFeatNote wuxFeatNoteFar">{{RangeNote}}</div>{{/RangeFar}}
+                        {{^RangeFar}}{{#RangeNote}}<div class="wuxFeatNote">{{RangeNote}}</div>{{/RangeNote}}{{/RangeFar}}
+                    </div>
+                    {{/Range}}
+                    {{#Target}}
+                    <div class="wuxFeatCell">
+                        <div class="wuxFeatCellLabel">Target</div>
+                        <div class="wuxFeatCellMain">{{Target}}</div>
+                    </div>
+                    {{/Target}}
+                    <div class="wuxFeatCell">
+                        <div class="wuxFeatCellLabel">Cost</div>
+                        <div class="wuxFeatCellMain">
+                            {{#En}}<span class="wuxFeatQi">{{En}} Qi</span>{{/En}}
+                            {{#Will}}<span class="wuxFeatWill">{{Will}} Will</span>{{/Will}}
+                            {{^En}}{{^Will}}<span class="wuxFeatFreeText">Free</span>{{/Will}}{{/En}}
+                        </div>
+                    </div>
                 </div>
             </div>
-		</div>
-        <div class="wuxFeatureInfoDisplayBlock">
-            {{#Trigger}}
-            <div class="wuxFeatureHeaderInfoTrigger"><span><strong>Trigger. </strong></span><span>{{Trigger}}</span></div>
-            {{/Trigger}}
-            {{#Traits}}
-            <div class="wuxFeatureHeaderInfoTraits"><span><strong>Traits. </strong></span><span>{{Traits}}</span></div>
-            {{/Traits}}
-            {{#FlavorText}}
-            <div class="wuxFeatureHeaderInfoFlavor"><span>{{FlavorText}}</span></div>
-            {{/FlavorText}}
-            {{#Core0Data}}
-            <div class="wuxFeatureHeaderInfoEffect-Core">
-                <div class="wuxFeatureHeaderInfoEffectTitle-Core">
-                    <div class="wuxFeatureHeaderInfoEffectTitleHeader">
+            <div class="wuxFeatureInfoDisplayBlock">
+                {{#Trigger}}
+                <div class="wuxFeatTrigger"><span class="wuxFeatTriggerLabel">Trigger</span> {{Trigger}}</div>
+                {{/Trigger}}
+                {{#Traits}}
+                <div class="wuxFeatTraits"><span class="wuxFeatTag">Traits</span> {{Traits}}</div>
+                {{/Traits}}
+                {{#FlavorText}}
+                <div class="wuxFeatFlavor">{{FlavorText}}</div>
+                {{/FlavorText}}
+                {{#Core0Data}}
+                <div class="wuxFeatSection">
+                    <div class="wuxFeatSectionTitle">
                         {{^Core0Tooltip}}
                         Effects
                         {{/Core0Tooltip}}
@@ -75,34 +85,26 @@
                         </div>
                         {{/Core0Tooltip}}
                     </div>
+                <div class="wuxFeatSectionText">{{Core0Data}}</div>
+                {{#Core1Data}}<div class="wuxFeatSectionText">{{Core1Data}}</div>{{/Core1Data}}
+                {{#Core2Data}}<div class="wuxFeatSectionText">{{Core2Data}}</div>{{/Core2Data}}
+                {{#Core3Data}}<div class="wuxFeatSectionText">{{Core3Data}}</div>{{/Core3Data}}
+                {{#Core4Data}}<div class="wuxFeatSectionText">{{Core4Data}}</div>{{/Core4Data}}
+                {{#Core5Data}}<div class="wuxFeatSectionText">{{Core5Data}}</div>{{/Core5Data}}
+                {{#Core6Data}}<div class="wuxFeatSectionText">{{Core6Data}}</div>{{/Core6Data}}
+                {{#Core7Data}}<div class="wuxFeatSectionText">{{Core7Data}}</div>{{/Core7Data}}
+                {{#Core8Data}}<div class="wuxFeatSectionText">{{Core8Data}}</div>{{/Core8Data}}
+                {{#Core9Data}}<div class="wuxFeatSectionText">{{Core9Data}}</div>{{/Core9Data}}
                 </div>
-                <div class="wuxFeatureHeaderInfoContents">{{Core0Data}}</div>
-                {{#Core1Data}}<div class="wuxFeatureHeaderInfoContents">{{Core1Data}}</div>{{/Core1Data}}
-                {{#Core2Data}}<div class="wuxFeatureHeaderInfoContents">{{Core2Data}}</div>{{/Core2Data}}
-                {{#Core3Data}}<div class="wuxFeatureHeaderInfoContents">{{Core3Data}}</div>{{/Core3Data}}
-                {{#Core4Data}}<div class="wuxFeatureHeaderInfoContents">{{Core4Data}}</div>{{/Core4Data}}
-                {{#Core5Data}}<div class="wuxFeatureHeaderInfoContents">{{Core5Data}}</div>{{/Core5Data}}
-                {{#Core6Data}}<div class="wuxFeatureHeaderInfoContents">{{Core6Data}}</div>{{/Core6Data}}
-                {{#Core7Data}}<div class="wuxFeatureHeaderInfoContents">{{Core7Data}}</div>{{/Core7Data}}
-                {{#Core8Data}}<div class="wuxFeatureHeaderInfoContents">{{Core8Data}}</div>{{/Core8Data}}
-                {{#Core9Data}}<div class="wuxFeatureHeaderInfoContents">{{Core9Data}}</div>{{/Core9Data}}
-            </div>
-            {{/Core0Data}}
-            {{#OnEnter}}
-            <div class="wuxFeatureHeaderInfoEffectOnEnter"><span class="wuxFeatureHeaderInfoEffectTitleHeader">{{OnEnter}}</span></div>
-            {{/OnEnter}}
-            {{#Check0Data}}
-            <div class="wuxFeatureHeaderInfoEffect-Check">
-                {{#Def-}}<div class="wuxFeatureHeaderInfoEffectTitle">{{/Def-}}
-                    {{#Def-0}}<div class="wuxFeatureHeaderInfoEffectTitle-0">{{/Def-0}}
-                        {{#Def-Brace}}<div class="wuxFeatureHeaderInfoEffectTitle-Brace">{{/Def-Brace}}
-                            {{#Def-Warding}}<div class="wuxFeatureHeaderInfoEffectTitle-Warding">{{/Def-Warding}}
-                                {{#Def-Evasion}}<div class="wuxFeatureHeaderInfoEffectTitle-Evasion">{{/Def-Evasion}}
-                                    {{#Def-Ego}}<div class="wuxFeatureHeaderInfoEffectTitle-Ego">{{/Def-Ego}}
-                                        {{#Def-Resolve}}<div class="wuxFeatureHeaderInfoEffectTitle-Resolve">{{/Def-Resolve}}
-                                            {{#Def-Insight}}<div class="wuxFeatureHeaderInfoEffectTitle-Insight">{{/Def-Insight}}
-                                                <div class="wuxFeatureHeaderInfoEffectTitleHeader">
-                                                    {{^Check0Tooltip}}
+                {{/Core0Data}}
+                {{#OnEnter}}
+                <div class="wuxFeatOnEnter">On Enter Effects</div>
+                {{/OnEnter}}
+                {{#Check0Data}}
+                {{#Def-Brace}}<div class="wuxFeatDef-Brace">{{/Def-Brace}}{{#Def-Warding}}<div class="wuxFeatDef-Warding">{{/Def-Warding}}{{#Def-Evasion}}<div class="wuxFeatDef-Evasion">{{/Def-Evasion}}{{#Def-Resolve}}<div class="wuxFeatDef-Resolve">{{/Def-Resolve}}{{#Def-Insight}}<div class="wuxFeatDef-Insight">{{/Def-Insight}}{{#Def-Logic}}<div class="wuxFeatDef-Logic">{{/Def-Logic}}
+                <div class="wuxFeatSection">
+                    <div class="wuxFeatSectionTitle">
+                        {{^Check0Tooltip}}
                                                     {{CheckTitle}}
                                                     {{/Check0Tooltip}}
                                                     {{#Check0Tooltip}}
@@ -123,34 +125,26 @@
                                                         </div>
                                                     </div>
                                                     {{/Check0Tooltip}}
-                                                </div>
-                                            {{#Def-}}</div>{{/Def-}}
-                                        {{#Def-0}}</div>{{/Def-0}}
-                                    {{#Def-Brace}}</div>{{/Def-Brace}}
-                                {{#Def-Warding}}</div>{{/Def-Warding}}
-                            {{#Def-Evasion}}</div>{{/Def-Evasion}}
-                        {{#Def-Ego}}</div>{{/Def-Ego}}
-                    {{#Def-Resolve}}</div>{{/Def-Resolve}}
-                {{#Def-Insight}}</div>{{/Def-Insight}}
-                <div class="wuxFeatureHeaderInfoContents">{{Check0Data}}</div>
-                {{#Check1Data}}<div class="wuxFeatureHeaderInfoContents">{{Check1Data}}</div>{{/Check1Data}}
-                {{#Check2Data}}<div class="wuxFeatureHeaderInfoContents">{{Check2Data}}</div>{{/Check2Data}}
-                {{#Check3Data}}<div class="wuxFeatureHeaderInfoContents">{{Check3Data}}</div>{{/Check3Data}}
-                {{#Check4Data}}<div class="wuxFeatureHeaderInfoContents">{{Check4Data}}</div>{{/Check4Data}}
-                {{#Check5Data}}<div class="wuxFeatureHeaderInfoContents">{{Check5Data}}</div>{{/Check5Data}}
-                {{#Check6Data}}<div class="wuxFeatureHeaderInfoContents">{{Check6Data}}</div>{{/Check6Data}}
-                {{#Check7Data}}<div class="wuxFeatureHeaderInfoContents">{{Check7Data}}</div>{{/Check7Data}}
-                {{#Check8Data}}<div class="wuxFeatureHeaderInfoContents">{{Check8Data}}</div>{{/Check8Data}}
-                {{#Check9Data}}<div class="wuxFeatureHeaderInfoContents">{{Check9Data}}</div>{{/Check9Data}}
-            </div>
-            {{/Check0Data}}
-            {{#EndEffect}}
-            <div class="wuxFeatureHeaderInfoEffect"><span class="wuxFeatureHeaderInfoEffectTitleHeader">{{EndEffect}}</span></div>
-            {{/EndEffect}}
-            {{#Willbreak0Data}}
-            <div class="wuxFeatureHeaderInfoEffect-Core">
-                <div class="wuxFeatureHeaderInfoEffectTitle">
-                    <div class="wuxFeatureHeaderInfoEffectTitleHeader">
+                    </div>
+                <div class="wuxFeatSectionText">{{Check0Data}}</div>
+                {{#Check1Data}}<div class="wuxFeatSectionText">{{Check1Data}}</div>{{/Check1Data}}
+                {{#Check2Data}}<div class="wuxFeatSectionText">{{Check2Data}}</div>{{/Check2Data}}
+                {{#Check3Data}}<div class="wuxFeatSectionText">{{Check3Data}}</div>{{/Check3Data}}
+                {{#Check4Data}}<div class="wuxFeatSectionText">{{Check4Data}}</div>{{/Check4Data}}
+                {{#Check5Data}}<div class="wuxFeatSectionText">{{Check5Data}}</div>{{/Check5Data}}
+                {{#Check6Data}}<div class="wuxFeatSectionText">{{Check6Data}}</div>{{/Check6Data}}
+                {{#Check7Data}}<div class="wuxFeatSectionText">{{Check7Data}}</div>{{/Check7Data}}
+                {{#Check8Data}}<div class="wuxFeatSectionText">{{Check8Data}}</div>{{/Check8Data}}
+                {{#Check9Data}}<div class="wuxFeatSectionText">{{Check9Data}}</div>{{/Check9Data}}
+                </div>
+                {{#Def-Brace}}</div>{{/Def-Brace}}{{#Def-Warding}}</div>{{/Def-Warding}}{{#Def-Evasion}}</div>{{/Def-Evasion}}{{#Def-Resolve}}</div>{{/Def-Resolve}}{{#Def-Insight}}</div>{{/Def-Insight}}{{#Def-Logic}}</div>{{/Def-Logic}}
+                {{/Check0Data}}
+                {{#EndEffect}}
+                <div class="wuxFeatEnd">{{EndEffect}}</div>
+                {{/EndEffect}}
+                {{#Willbreak0Data}}
+                <div class="wuxFeatSection wuxFeatSection-WillBreak">
+                    <div class="wuxFeatSectionTitle">
                         {{^Willbreak0Tooltip}}
                         Will Break Effects
                         {{/Willbreak0Tooltip}}
@@ -173,21 +167,35 @@
                         </div>
                         {{/Willbreak0Tooltip}}
                     </div>
+                <div class="wuxFeatSectionText">{{Willbreak0Data}}</div>
+                {{#Willbreak1Data}}<div class="wuxFeatSectionText">{{Willbreak1Data}}</div>{{/Willbreak1Data}}
+                {{#Willbreak2Data}}<div class="wuxFeatSectionText">{{Willbreak2Data}}</div>{{/Willbreak2Data}}
+                {{#Willbreak3Data}}<div class="wuxFeatSectionText">{{Willbreak3Data}}</div>{{/Willbreak3Data}}
+                {{#Willbreak4Data}}<div class="wuxFeatSectionText">{{Willbreak4Data}}</div>{{/Willbreak4Data}}
+                {{#Willbreak5Data}}<div class="wuxFeatSectionText">{{Willbreak5Data}}</div>{{/Willbreak5Data}}
+                {{#Willbreak6Data}}<div class="wuxFeatSectionText">{{Willbreak6Data}}</div>{{/Willbreak6Data}}
+                {{#Willbreak7Data}}<div class="wuxFeatSectionText">{{Willbreak7Data}}</div>{{/Willbreak7Data}}
+                {{#Willbreak8Data}}<div class="wuxFeatSectionText">{{Willbreak8Data}}</div>{{/Willbreak8Data}}
+                {{#Willbreak9Data}}<div class="wuxFeatSectionText">{{Willbreak9Data}}</div>{{/Willbreak9Data}}
                 </div>
-                <div class="wuxFeatureHeaderInfoContents">{{Willbreak0Data}}</div>
-                {{#Willbreak1Data}}<div class="wuxFeatureHeaderInfoContents">{{Willbreak1Data}}</div>{{/Willbreak1Data}}
-                {{#Willbreak2Data}}<div class="wuxFeatureHeaderInfoContents">{{Willbreak2Data}}</div>{{/Willbreak2Data}}
-                {{#Willbreak3Data}}<div class="wuxFeatureHeaderInfoContents">{{Willbreak3Data}}</div>{{/Willbreak3Data}}
-                {{#Willbreak4Data}}<div class="wuxFeatureHeaderInfoContents">{{Willbreak4Data}}</div>{{/Willbreak4Data}}
-                {{#Willbreak5Data}}<div class="wuxFeatureHeaderInfoContents">{{Willbreak5Data}}</div>{{/Willbreak5Data}}
-                {{#Willbreak6Data}}<div class="wuxFeatureHeaderInfoContents">{{Willbreak6Data}}</div>{{/Willbreak6Data}}
-                {{#Willbreak7Data}}<div class="wuxFeatureHeaderInfoContents">{{Willbreak7Data}}</div>{{/Willbreak7Data}}
-                {{#Willbreak8Data}}<div class="wuxFeatureHeaderInfoContents">{{Willbreak8Data}}</div>{{/Willbreak8Data}}
-                {{#Willbreak9Data}}<div class="wuxFeatureHeaderInfoContents">{{Willbreak9Data}}</div>{{/Willbreak9Data}}
+                {{/Willbreak0Data}}
+                {{#Enhance0Data}}
+                <div class="wuxFeatSection wuxFeatSection-Enhance">
+                    <div class="wuxFeatSectionTitle">Enhancement<span class="wuxFeatPerRank">per rank</span></div>
+                <div class="wuxFeatSectionText">{{Enhance0Data}}</div>
+                {{#Enhance1Data}}<div class="wuxFeatSectionText">{{Enhance1Data}}</div>{{/Enhance1Data}}
+                {{#Enhance2Data}}<div class="wuxFeatSectionText">{{Enhance2Data}}</div>{{/Enhance2Data}}
+                {{#Enhance3Data}}<div class="wuxFeatSectionText">{{Enhance3Data}}</div>{{/Enhance3Data}}
+                {{#Enhance4Data}}<div class="wuxFeatSectionText">{{Enhance4Data}}</div>{{/Enhance4Data}}
+                {{#Enhance5Data}}<div class="wuxFeatSectionText">{{Enhance5Data}}</div>{{/Enhance5Data}}
+                {{#Enhance6Data}}<div class="wuxFeatSectionText">{{Enhance6Data}}</div>{{/Enhance6Data}}
+                {{#Enhance7Data}}<div class="wuxFeatSectionText">{{Enhance7Data}}</div>{{/Enhance7Data}}
+                {{#Enhance8Data}}<div class="wuxFeatSectionText">{{Enhance8Data}}</div>{{/Enhance8Data}}
+                {{#Enhance9Data}}<div class="wuxFeatSectionText">{{Enhance9Data}}</div>{{/Enhance9Data}}
+                </div>
+                {{/Enhance0Data}}
             </div>
-            {{/Willbreak0Data}}
-        </div>
-        <div class="wuxFeatureUseBlock">
+            <div class="wuxFeatureUseBlock">
             <div>{{Displayname}}</div>
             <div>
                 {{#consumeData}}[Consume Resources]({{consumeData}}){{/consumeData}}
@@ -196,8 +204,8 @@
                 {{#structureData}}[Set Token Stats]({{structureData}}$$@{target||token_id}){{/structureData}}
             </div>
         </div>
-
-
+        {{#type-Quick}}</div>{{/type-Quick}}{{#type-Full}}</div>{{/type-Full}}{{#type-Reaction}}</div>{{/type-Reaction}}{{#type-Swift}}</div>{{/type-Swift}}{{#type-Passive}}</div>{{/type-Passive}}{{#type-Assist}}</div>{{/type-Assist}}{{#type-Brief}}</div>{{/type-Brief}}{{#type-Short}}</div>{{/type-Short}}{{#type-Long}}</div>{{/type-Long}}
+        </div>
 	</rolltemplate>
 
 	<rolltemplate class="sheet-rolltemplate-usetechnique">

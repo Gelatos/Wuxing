@@ -1707,18 +1707,21 @@ class ItemInspectionPopup extends InspectionPopup {
         const willAutoEquip = WuxWorkerGear.CanAutoEquipGear(attrHandler, item);
         Debug.Log(`Adding Equipment ${item.name} (autoEquip: ${willAutoEquip})`);
 
-        if (!willAutoEquip) {
-            let repeater = new WorkerRepeatingSectionHandler("RepeatingEquipment");
-            let newRowId = repeater.generateRowId();
-            this.performAddSelectedInspectElementItem(attrHandler, repeater, newRowId, item);
-            // Makes this row visible to existingRepeater's own iterate()/ids for
-            // the rest of THIS cycle - needed when this function is called
-            // multiple times in a row for the same item (adding several units at
-            // once), so the 2nd+ call's duplicate check above actually finds it
-            // instead of creating a separate row per unit.
-            existingRepeater.ids.push(newRowId);
-            attrHandler.addUpdate(WuxDef.GetVariable("Gear_EquipmentIsVisible"), "on");
+        // One list (Gear page Equipment): the new row goes in either way, flagged as
+        // equipped when it is being auto-equipped (WuxWorkerGear.ToggleEquipRow).
+        let repeater = new WorkerRepeatingSectionHandler("RepeatingEquipment");
+        let newRowId = repeater.generateRowId();
+        this.performAddSelectedInspectElementItem(attrHandler, repeater, newRowId, item);
+        attrHandler.addUpdate(repeater.getFieldName(newRowId, WuxDef.GetVariable("Gear_ItemIsEquipped")), willAutoEquip ? "on" : "0");
+        // Makes this row visible to existingRepeater's own iterate()/ids for
+        // the rest of THIS cycle - needed when this function is called
+        // multiple times in a row for the same item (adding several units at
+        // once), so the 2nd+ call's duplicate check above actually finds it
+        // instead of creating a separate row per unit.
+        existingRepeater.ids.push(newRowId);
+        attrHandler.addUpdate(WuxDef.GetVariable("Gear_EquipmentIsVisible"), "on");
 
+        if (!willAutoEquip) {
             let equipBuildVar = WuxDef.GetVariable("Equipment", WuxDef._build);
             let equipBuild = [];
             try { equipBuild = JSON.parse(attrHandler.parseString(equipBuildVar)); } catch (e) {}
@@ -1729,31 +1732,6 @@ class ItemInspectionPopup extends InspectionPopup {
             existingRepeater.iterate(function (id) {
                 attrHandler.addUpdate(existingRepeater.getFieldName(id, slotOpenVar), slotOpenState);
             });
-        }
-
-        // Add to synced repeater. If auto-equipping, make it visible immediately.
-        let existingSyncedRepeater = attrHandler.getRepeatingSection("RepeatingSyncedEquipment");
-        let syncedAlreadyExistsId = null;
-        existingSyncedRepeater.iterate(function (id) {
-            if (attrHandler.parseString(existingSyncedRepeater.getFieldName(id, itemNameVar)) === item.name) {
-                syncedAlreadyExistsId = id;
-                return true;
-            }
-        });
-        if (syncedAlreadyExistsId == null) {
-            let syncedRepeater = new WorkerRepeatingSectionHandler("RepeatingSyncedEquipment");
-            let syncedRowId = syncedRepeater.generateRowId();
-            this.performAddSelectedInspectElementItem(attrHandler, syncedRepeater, syncedRowId, item);
-            // Same reasoning as existingRepeater.ids.push above - keeps repeated
-            // calls for the same item (multiple units) incrementing this same row
-            // instead of creating a duplicate.
-            existingSyncedRepeater.ids.push(syncedRowId);
-            attrHandler.addUpdate(syncedRepeater.getFieldName(syncedRowId, this.getGearVariable("ItemIsVisible")), willAutoEquip ? "on" : "0");
-            attrHandler.addUpdate(syncedRepeater.getFieldName(syncedRowId, itemCountVar), willAutoEquip ? 1 : 0);
-        } else if (willAutoEquip) {
-            let syncedCount = attrHandler.parseInt(existingSyncedRepeater.getFieldName(syncedAlreadyExistsId, itemCountVar)) || 0;
-            attrHandler.addUpdate(existingSyncedRepeater.getFieldName(syncedAlreadyExistsId, itemCountVar), syncedCount + 1);
-            attrHandler.addUpdate(existingSyncedRepeater.getFieldName(syncedAlreadyExistsId, this.getGearVariable("ItemIsVisible")), "on");
         }
 
         let equipBuildMaxVar = WuxDef.GetVariable("Equipment", WuxDef._build + WuxDef._max);

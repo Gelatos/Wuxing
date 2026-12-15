@@ -320,6 +320,113 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
         return "0";
     };
 
+    const parseEquipBuild = function (raw) {
+        let equipBuild = [];
+        try { equipBuild = JSON.parse(raw); } catch (e) {}
+        return Array.isArray(equipBuild) ? equipBuild : [];
+    };
+
+    const parseApparelSlots = function (raw) {
+        let slotJson = {};
+        try { slotJson = JSON.parse(raw || "{}"); } catch (e) {}
+        return typeof slotJson === "object" && slotJson !== null ? slotJson : {};
+    };
+
+    const removeOne = function (list, value) {
+        let index = list.indexOf(value);
+        if (index !== -1) {
+            list.splice(index, 1);
+        }
+    };
+
+    // Everything that follows from the list of equipped names: the slot count and its
+    // meter state, and the Equipped Item Traits line. Needs EquipmentSlots fetched.
+    const writeEquipBuildState = function (attrHandler, equipBuild) {
+        attrHandler.addUpdate(WuxDef.GetVariable("Equipment", WuxDef._build), JSON.stringify(equipBuild));
+        attrHandler.addUpdate(WuxDef.GetVariable("Equipment"), equipBuild.length.toString());
+        attrHandler.addUpdate(WuxDef.GetVariable("Gear_EquipmentIsVisible", WuxDef._gear), equipBuild.length > 0 ? "on" : "0");
+        let slotsMax = attrHandler.parseInt(WuxDef.GetVariable("EquipmentSlots"));
+        attrHandler.addUpdate(equipSlotStateAttr, getSlotState(equipBuild.length, slotsMax));
+        let equippedTraits = collectEquippedTraits(equipBuild);
+        attrHandler.addUpdate(WuxDef.GetVariable("Gear_EquippedItemTraits", WuxDef._max), JSON.stringify(equippedTraits.jsonArray));
+        attrHandler.addUpdate(WuxDef.GetVariable("Gear_EquippedItemTraits"), equippedTraits.display);
+    };
+
+    // A full RepeatingEquipment row for an item that has none yet - the same fields
+    // ItemInspectionPopup.performAddSelectedInspectElementItem (Worker-InspectPopup.js)
+    // writes, including the Show Technique toggle's has-a-technique flag (piggybacked
+    // onto ItemName's max slot).
+    const writeNewEquipmentRow = function (attrHandler, repeater, rowId, itemName, count) {
+        let item = WuxItems.Get(itemName);
+        attrHandler.addUpdate(repeater.getFieldName(rowId, getGearVariable("ItemName")), itemName);
+        attrHandler.addUpdate(repeater.getFieldName(rowId, getGearVariable("ItemIsVisible")), "on");
+        attrHandler.addUpdate(repeater.getFieldName(rowId, getGearVariable("ItemCount")), count);
+        attrHandler.addUpdate(repeater.getFieldName(rowId, getGearVariable("ItemSubGroup")),
+            item != undefined && item.group === "Apparel" ? (item.category || "") : "");
+        if (item != undefined) {
+            let itemDataAttributeHandler = new ItemDataAttributeHandler(attrHandler, "Gear");
+            itemDataAttributeHandler.setRepeaterData(repeater, rowId);
+            itemDataAttributeHandler.setSharedItemInfo(item);
+            let hasAssociatedTechnique = item.itemType == "UsableItem" &&
+                (item.hasTechnique || (item.getCommonTechniques && item.getCommonTechniques().length > 0));
+            attrHandler.addUpdate(repeater.getFieldName(rowId, getGearVariable("ItemName", WuxDef._max)), hasAssociatedTechnique ? "on" : "0");
+        }
+    };
+
+    // The Gear page's belt (consumables): a fixed row of BeltSlotCount tiles, one per
+    // equipped unit, read from Gear_ConsumableSlot_build (one name per filled slot).
+    // Each slot holds its item's name (Gear_BeltSlot<i>), its state (that slot's _max:
+    // "full", "open" for a free slot the character has, "0" for one it doesn't) and
+    // its Use roll (Gear_BeltUse<i>, the same roll template a technique row's Use
+    // stores - the tile's roll button reads it). Worker writes are silent, so every
+    // place that changes the build calls this. consuRepeater (optional, with ItemName
+    // fetched): also marks each stored row with how many of it are on the belt
+    // (Gear_ItemOnBelt), and keeps that row listed while any are.
+    const BeltSlotCount = 10;
+    const beltUseRolls = {};
+    const getBeltUseRoll = function (itemName) {
+        if (beltUseRolls[itemName] == undefined) {
+            let item = WuxItems.Get(itemName);
+            if (item == undefined || item.technique == undefined) {
+                return "0";
+            }
+            let displayData = new TechniqueDisplayData(item.technique);
+            displayData.displayname = `@{${WuxDef.GetVariable("DisplayName")}}`;
+            displayData.technique.displayname = displayData.displayname;
+            displayData.sheetname = `@{${WuxDef.GetVariable("SheetName")}}`;
+            displayData.itemName = item.name;
+            beltUseRolls[itemName] = displayData.getRollTemplate(true);
+        }
+        return beltUseRolls[itemName];
+    };
+
+    const writeBeltState = function (attrHandler, consuBuild, consuRepeater) {
+        // Any change to the belt clears the warning a refused + Belt left (equipConsumable).
+        attrHandler.addUpdate(WuxDef.GetVariable("Gear_BeltWarning"), "0");
+        let slotsMax = attrHandler.parseInt(WuxDef.GetVariable("ConsumableSlots"));
+        for (let i = 1; i <= BeltSlotCount; i++) {
+            let itemName = consuBuild[i - 1];
+            let state = itemName != undefined ? "full" : (i <= slotsMax ? "open" : "0");
+            attrHandler.addUpdate(WuxDef.GetVariable("Gear_BeltSlot", `${i}`), itemName != undefined ? itemName : "0");
+            attrHandler.addUpdate(WuxDef.GetVariable("Gear_BeltSlot", `${i}${WuxDef._max}`), state);
+            attrHandler.addUpdate(WuxDef.GetVariable("Gear_BeltUse", `${i}`), itemName != undefined ? getBeltUseRoll(itemName) : "0");
+        }
+        if (consuRepeater == undefined) {
+            return;
+        }
+        let onBelt = {};
+        consuBuild.forEach(name => onBelt[name] = (onBelt[name] || 0) + 1);
+        let itemNameVar = getGearVariable("ItemName");
+        consuRepeater.iterate(function (id) {
+            let count = onBelt[attrHandler.parseString(consuRepeater.getFieldName(id, itemNameVar))] || 0;
+            attrHandler.addUpdate(consuRepeater.getFieldName(id, WuxDef.GetVariable("Gear_ItemOnBelt")), `${count}`);
+            if (count > 0) {
+                attrHandler.addUpdate(consuRepeater.getFieldName(id, getGearVariable("ItemIsVisible")), "on");
+                attrHandler.addUpdate(WuxDef.GetVariable("Gear_ConsumableIsVisible"), "on");
+            }
+        });
+    };
+
     const collectEquippedTraits = function (equipBuild) {
         let allTitles = new Set();
         equipBuild.forEach(function (itemName) {
@@ -394,213 +501,67 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
             attributeHandler.run();
         },
 
-        equipGear = function (eventinfo) {
+        // One-list Equipment (Gear page): every owned piece of equipment stays in
+        // RepeatingEquipment, in the order the player arranged it, and equipping only
+        // flips that row's own Gear_ItemIsEquipped flag (the row's Equip pill, a
+        // checkbox bound to it) - nothing moves and no count changes. Equipment_build
+        // stays the list of equipped names everything else reads (slots, traits,
+        // the Actions page's item techniques). Rows the worker itself changes (an
+        // apparel swap unequipping another row) fire this too, so only the player's
+        // own clicks are acted on.
+        toggleEquipRow = function (eventinfo) {
+            if (eventinfo.sourceType !== "player") {
+                return;
+            }
+            let isEquipping = eventinfo.newValue === "on";
             let attributeHandler = new WorkerAttributeHandler();
             attributeHandler.addRepeatingSection("RepeatingEquipment");
-            attributeHandler.addRepeatingSection("RepeatingSyncedEquipment");
-
             let equipRepeater = attributeHandler.getRepeatingSection("RepeatingEquipment");
-            let syncedRepeater = attributeHandler.getRepeatingSection("RepeatingSyncedEquipment");
             let selectedId = equipRepeater.getIdFromFieldName(eventinfo.sourceAttribute);
             let itemNameVar = getGearVariable("ItemName");
-            let itemIsVisibleVar = getGearVariable("ItemIsVisible");
-            let itemCountVar = getGearVariable("ItemCount");
+            let isEquippedVar = WuxDef.GetVariable("Gear_ItemIsEquipped");
             let equipBuildVar = WuxDef.GetVariable("Equipment", WuxDef._build);
 
-            equipRepeater.addFieldNames([itemNameVar, itemIsVisibleVar, itemCountVar]);
-            syncedRepeater.addFieldNames([itemNameVar, itemIsVisibleVar, itemCountVar]);
+            equipRepeater.addFieldNames([itemNameVar, isEquippedVar]);
             attributeHandler.addMod(equipBuildVar);
             attributeHandler.addMod(WuxDef.GetVariable("EquipmentSlots"));
             attributeHandler.addMod(apparelSlotVar);
 
             attributeHandler.addGetAttrCallback(function (attrHandler) {
                 let itemName = attrHandler.parseString(equipRepeater.getFieldName(selectedId, itemNameVar));
-
-                let equipBuildRaw = attrHandler.parseString(equipBuildVar);
-                let equipBuild = [];
-                try { equipBuild = JSON.parse(equipBuildRaw); } catch (e) {}
-                if (!Array.isArray(equipBuild)) equipBuild = [];
-                equipBuild.push(itemName);
-
-                // Apparel slot enforcement: swap out any item already occupying this slot
-                let slotJson = {};
-                try { slotJson = JSON.parse(attrHandler.parseString(apparelSlotVar) || "{}"); } catch (e) {}
-                if (typeof slotJson !== "object" || slotJson === null) slotJson = {};
-
+                let equipBuild = parseEquipBuild(attrHandler.parseString(equipBuildVar));
+                let slotJson = parseApparelSlots(attrHandler.parseString(apparelSlotVar));
                 let item = WuxItems.Get(itemName);
-                if (item != undefined && item.group === "Apparel" && item.category !== "") {
-                    let slot = item.category;
-                    let oldItemName = slotJson[slot];
-                    if (oldItemName != undefined && oldItemName !== itemName) {
-                        let oldIndex = equipBuild.indexOf(oldItemName);
-                        if (oldIndex !== -1) equipBuild.splice(oldIndex, 1);
+                let apparelSlot = item != undefined && item.group === "Apparel" && item.category !== "" ? item.category : undefined;
 
-                        syncedRepeater.iterate(function (id) {
-                            if (attrHandler.parseString(syncedRepeater.getFieldName(id, itemNameVar)) === oldItemName) {
-                                attrHandler.addUpdate(syncedRepeater.getFieldName(id, itemIsVisibleVar), "0");
-                                attrHandler.addUpdate(syncedRepeater.getFieldName(id, itemCountVar), 0);
-                                return true;
-                            }
-                        });
-
-                        let foundInBase = false;
-                        equipRepeater.iterate(function (id) {
-                            if (attrHandler.parseString(equipRepeater.getFieldName(id, itemNameVar)) === oldItemName) {
-                                foundInBase = true;
-                                let currentCount = attrHandler.parseInt(equipRepeater.getFieldName(id, itemCountVar)) || 0;
-                                attrHandler.addUpdate(equipRepeater.getFieldName(id, itemCountVar), currentCount + 1);
-                                attrHandler.addUpdate(equipRepeater.getFieldName(id, itemIsVisibleVar), "on");
-                            }
-                        });
-                        if (!foundInBase) {
-                            let swapRepeater = new WorkerRepeatingSectionHandler("RepeatingEquipment");
-                            let swapRowId = swapRepeater.generateRowId();
-                            let oldItem = WuxItems.Get(oldItemName);
-                            attrHandler.addUpdate(swapRepeater.getFieldName(swapRowId, itemNameVar), oldItemName);
-                            attrHandler.addUpdate(swapRepeater.getFieldName(swapRowId, itemIsVisibleVar), "on");
-                            attrHandler.addUpdate(swapRepeater.getFieldName(swapRowId, itemCountVar), 1);
-                            attrHandler.addUpdate(swapRepeater.getFieldName(swapRowId, getGearVariable("ItemSubGroup")), oldItem != undefined && oldItem.group === "Apparel" ? (oldItem.category || "") : "");
+                if (isEquipping) {
+                    // One item per apparel slot: equipping new boots unequips the old pair.
+                    if (apparelSlot != undefined) {
+                        let oldItemName = slotJson[apparelSlot];
+                        if (oldItemName != undefined && oldItemName !== itemName) {
+                            removeOne(equipBuild, oldItemName);
+                            equipRepeater.iterate(function (id) {
+                                if (id !== selectedId
+                                    && attrHandler.parseString(equipRepeater.getFieldName(id, itemNameVar)) === oldItemName
+                                    && attrHandler.parseString(equipRepeater.getFieldName(id, isEquippedVar)) === "on") {
+                                    attrHandler.addUpdate(equipRepeater.getFieldName(id, isEquippedVar), "0");
+                                    return true;
+                                }
+                            });
                         }
+                        slotJson[apparelSlot] = itemName;
                     }
-                    slotJson[slot] = itemName;
-                    attrHandler.addUpdate(apparelSlotVar, JSON.stringify(slotJson));
+                    equipBuild.push(itemName);
                 }
-
-                attrHandler.addUpdate(equipBuildVar, JSON.stringify(equipBuild));
-                attrHandler.addUpdate(WuxDef.GetVariable("Equipment"), equipBuild.length.toString());
-                attrHandler.addUpdate(WuxDef.GetVariable("Gear_EquipmentIsVisible", WuxDef._gear), equipBuild.length > 0 ? "on" : "0");
-                let slotsMax = attrHandler.parseInt(WuxDef.GetVariable("EquipmentSlots"));
-                attrHandler.addUpdate(equipSlotStateAttr, getSlotState(equipBuild.length, slotsMax));
-
-                let equippedTraits = collectEquippedTraits(equipBuild);
-                attrHandler.addUpdate(WuxDef.GetVariable("Gear_EquippedItemTraits", WuxDef._max), JSON.stringify(equippedTraits.jsonArray));
-                attrHandler.addUpdate(WuxDef.GetVariable("Gear_EquippedItemTraits"), equippedTraits.display);
-
-                let currentCount = attrHandler.parseInt(equipRepeater.getFieldName(selectedId, itemCountVar)) || 1;
-                let newCount = currentCount - 1;
-                attrHandler.addUpdate(equipRepeater.getFieldName(selectedId, itemCountVar), newCount);
-                if (newCount <= 0) {
-                    attrHandler.addUpdate(equipRepeater.getFieldName(selectedId, itemIsVisibleVar), "0");
-                }
-
-                let anyVisible = false;
-                equipRepeater.iterate(function (id) {
-                    let isVisible = id === selectedId
-                        ? newCount > 0
-                        : attrHandler.parseString(equipRepeater.getFieldName(id, itemIsVisibleVar)) === "on";
-                    if (isVisible) anyVisible = true;
-                });
-                attrHandler.addUpdate(WuxDef.GetVariable("Gear_EquipmentIsVisible"), anyVisible ? "on" : "0");
-
-                syncedRepeater.iterate(function (id) {
-                    if (attrHandler.parseString(syncedRepeater.getFieldName(id, itemNameVar)) === itemName) {
-                        let syncedCount = attrHandler.parseInt(syncedRepeater.getFieldName(id, itemCountVar)) || 0;
-                        attrHandler.addUpdate(syncedRepeater.getFieldName(id, itemCountVar), syncedCount + 1);
-                        attrHandler.addUpdate(syncedRepeater.getFieldName(id, itemIsVisibleVar), "on");
-                        return true;
-                    }
-                });
-            });
-
-            WuxWorkerActions.UpdateAllActionsFromMenu(attributeHandler);
-            attributeHandler.run();
-        },
-
-        unequipGear = function (eventinfo) {
-            let attributeHandler = new WorkerAttributeHandler();
-            attributeHandler.addRepeatingSection("RepeatingEquipment");
-            attributeHandler.addRepeatingSection("RepeatingSyncedEquipment");
-
-            let equipRepeater = attributeHandler.getRepeatingSection("RepeatingEquipment");
-            let syncedRepeater = attributeHandler.getRepeatingSection("RepeatingSyncedEquipment");
-            let selectedId = syncedRepeater.getIdFromFieldName(eventinfo.sourceAttribute);
-            let itemNameVar = getGearVariable("ItemName");
-            let itemIsVisibleVar = getGearVariable("ItemIsVisible");
-            let equipBuildVar = WuxDef.GetVariable("Equipment", WuxDef._build);
-
-            let itemCountVar = getGearVariable("ItemCount");
-            equipRepeater.addFieldNames([itemNameVar, itemIsVisibleVar, itemCountVar]);
-            syncedRepeater.addFieldNames([itemNameVar, itemCountVar]);
-            attributeHandler.addMod(equipBuildVar);
-            attributeHandler.addMod(WuxDef.GetVariable("EquipmentSlots"));
-            attributeHandler.addMod(apparelSlotVar);
-
-            attributeHandler.addGetAttrCallback(function (attrHandler) {
-                let itemName = attrHandler.parseString(syncedRepeater.getFieldName(selectedId, itemNameVar));
-
-                let equipBuildRaw = attrHandler.parseString(equipBuildVar);
-                let equipBuild = [];
-                try { equipBuild = JSON.parse(equipBuildRaw); } catch (e) {}
-                if (!Array.isArray(equipBuild)) equipBuild = [];
-                let index = equipBuild.indexOf(itemName);
-                if (index !== -1) equipBuild.splice(index, 1);
-
-                // Remove from apparel slot JSON if applicable
-                let item = WuxItems.Get(itemName);
-                if (item != undefined && item.group === "Apparel" && item.category !== "") {
-                    let slotJson = {};
-                    try { slotJson = JSON.parse(attrHandler.parseString(apparelSlotVar) || "{}"); } catch (e) {}
-                    if (typeof slotJson !== "object" || slotJson === null) slotJson = {};
-                    if (slotJson[item.category] === itemName) {
-                        delete slotJson[item.category];
-                        attrHandler.addUpdate(apparelSlotVar, JSON.stringify(slotJson));
+                else {
+                    removeOne(equipBuild, itemName);
+                    if (apparelSlot != undefined && slotJson[apparelSlot] === itemName) {
+                        delete slotJson[apparelSlot];
                     }
                 }
 
-                attrHandler.addUpdate(equipBuildVar, JSON.stringify(equipBuild));
-                attrHandler.addUpdate(WuxDef.GetVariable("Equipment"), equipBuild.length.toString());
-                attrHandler.addUpdate(WuxDef.GetVariable("Gear_EquipmentIsVisible", WuxDef._gear), equipBuild.length > 0 ? "on" : "0");
-                let slotsMax = attrHandler.parseInt(WuxDef.GetVariable("EquipmentSlots"));
-                attrHandler.addUpdate(equipSlotStateAttr, getSlotState(equipBuild.length, slotsMax));
-
-                let equippedTraits = collectEquippedTraits(equipBuild);
-                attrHandler.addUpdate(WuxDef.GetVariable("Gear_EquippedItemTraits", WuxDef._max), JSON.stringify(equippedTraits.jsonArray));
-                attrHandler.addUpdate(WuxDef.GetVariable("Gear_EquippedItemTraits"), equippedTraits.display);
-
-                let syncedCount = attrHandler.parseInt(syncedRepeater.getFieldName(selectedId, itemCountVar)) || 1;
-                let newSyncedCount = Math.max(0, syncedCount - 1);
-                attrHandler.addUpdate(syncedRepeater.getFieldName(selectedId, itemCountVar), newSyncedCount);
-                if (newSyncedCount <= 0) {
-                    attrHandler.addUpdate(syncedRepeater.getFieldName(selectedId, itemIsVisibleVar), "0");
-                }
-
-                let foundInBase = false;
-                equipRepeater.iterate(function (id) {
-                    if (attrHandler.parseString(equipRepeater.getFieldName(id, itemNameVar)) === itemName) {
-                        foundInBase = true;
-                        let currentCount = attrHandler.parseInt(equipRepeater.getFieldName(id, itemCountVar)) || 0;
-                        attrHandler.addUpdate(equipRepeater.getFieldName(id, itemCountVar), currentCount + 1);
-                        attrHandler.addUpdate(equipRepeater.getFieldName(id, itemIsVisibleVar), "on");
-                    }
-                });
-                if (!foundInBase) {
-                    let newRepeater = new WorkerRepeatingSectionHandler("RepeatingEquipment");
-                    let newRowId = newRepeater.generateRowId();
-                    attrHandler.addUpdate(newRepeater.getFieldName(newRowId, itemNameVar), itemName);
-                    attrHandler.addUpdate(newRepeater.getFieldName(newRowId, itemIsVisibleVar), "on");
-                    attrHandler.addUpdate(newRepeater.getFieldName(newRowId, itemCountVar), 1);
-                    attrHandler.addUpdate(newRepeater.getFieldName(newRowId, getGearVariable("ItemSubGroup")), item != undefined && item.group === "Apparel" ? (item.category || "") : "");
-                    // This row never existed in storage (the item was auto-equipped
-                    // straight from the catalog, so performAddSelectedInspectElementItem's
-                    // full item write - WAPI-Database.js's ItemDataAttributeHandler,
-                    // "Gear" prefix - never ran for it) - without this, the row above
-                    // only ever gets name/visibility/count/subgroup, leaving bulk/cost/
-                    // traits/flavor text blank once it's back in storage. Mirrors
-                    // ItemInspectionPopup.performAddSelectedInspectElementItem
-                    // (Worker-InspectPopup.js) exactly, including the Show/Hide
-                    // Effects button's own has-a-technique flag (piggybacked onto
-                    // ItemName's max slot).
-                    if (item != undefined) {
-                        let itemDataAttributeHandler = new ItemDataAttributeHandler(attrHandler, "Gear");
-                        itemDataAttributeHandler.setRepeaterData(newRepeater, newRowId);
-                        itemDataAttributeHandler.setSharedItemInfo(item);
-
-                        let hasAssociatedTechnique = item.itemType == "UsableItem" &&
-                            (item.hasTechnique || (item.getCommonTechniques && item.getCommonTechniques().length > 0));
-                        attrHandler.addUpdate(newRepeater.getFieldName(newRowId, getGearVariable("ItemName", WuxDef._max)), hasAssociatedTechnique ? "on" : "0");
-                    }
-                }
-                attrHandler.addUpdate(WuxDef.GetVariable("Gear_EquipmentIsVisible"), "on");
+                attrHandler.addUpdate(apparelSlotVar, JSON.stringify(slotJson));
+                writeEquipBuildState(attrHandler, equipBuild);
             });
 
             WuxWorkerActions.UpdateAllActionsFromMenu(attributeHandler);
@@ -609,6 +570,76 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
             // Worker-Skills.js.
             WuxWorkerSkills.UpdateKeySkills(attributeHandler);
             attributeHandler.run();
+        },
+
+        // Characters made before the one list kept equipped items in their own
+        // repeater (RepeatingSyncedEquipment), with the stored row's count lowered
+        // by however many were equipped. This puts them back: each equipped item's
+        // count returns to its stored row (or a new row, for items that were
+        // auto-equipped straight from the shop and never had one), that row is
+        // flagged equipped, and the old equipped rows are removed. Run once, from
+        // upgrade_to_2_0_9 (WJS-Loader.js), on the attributeHandler it passes in.
+        mergeEquippedIntoList = function (attributeHandler) {
+            attributeHandler.addRepeatingSection("RepeatingEquipment");
+            attributeHandler.addRepeatingSection("RepeatingSyncedEquipment");
+            let equipRepeater = attributeHandler.getRepeatingSection("RepeatingEquipment");
+            let syncedRepeater = attributeHandler.getRepeatingSection("RepeatingSyncedEquipment");
+            let itemNameVar = getGearVariable("ItemName");
+            let itemIsVisibleVar = getGearVariable("ItemIsVisible");
+            let itemCountVar = getGearVariable("ItemCount");
+            let isEquippedVar = WuxDef.GetVariable("Gear_ItemIsEquipped");
+            let equipBuildVar = WuxDef.GetVariable("Equipment", WuxDef._build);
+
+            equipRepeater.addFieldNames([itemNameVar, itemIsVisibleVar, itemCountVar, isEquippedVar]);
+            syncedRepeater.addFieldNames([itemNameVar, itemCountVar]);
+            attributeHandler.addMod(equipBuildVar);
+            attributeHandler.addMod(WuxDef.GetVariable("EquipmentSlots"));
+
+            attributeHandler.addGetAttrCallback(function (attrHandler) {
+                // One equipped copy per item now - the row's flag is a single on/off.
+                let equipBuild = [...new Set(parseEquipBuild(attrHandler.parseString(equipBuildVar)))];
+                let equippedSet = new Set(equipBuild);
+
+                let returnCounts = {};
+                syncedRepeater.iterate(function (id) {
+                    let name = attrHandler.parseString(syncedRepeater.getFieldName(id, itemNameVar));
+                    let count = attrHandler.parseInt(syncedRepeater.getFieldName(id, itemCountVar)) || 0;
+                    if (name !== "" && count > 0) {
+                        returnCounts[name] = (returnCounts[name] || 0) + count;
+                    }
+                });
+
+                let flagged = {};
+                equipRepeater.iterate(function (id) {
+                    let name = attrHandler.parseString(equipRepeater.getFieldName(id, itemNameVar));
+                    let count = attrHandler.parseInt(equipRepeater.getFieldName(id, itemCountVar)) || 0;
+                    if (returnCounts[name] != undefined) {
+                        count += returnCounts[name];
+                        attrHandler.addUpdate(equipRepeater.getFieldName(id, itemCountVar), count);
+                        delete returnCounts[name];
+                    }
+                    let isEquipped = equippedSet.has(name) && flagged[name] == undefined;
+                    if (isEquipped) {
+                        flagged[name] = true;
+                    }
+                    attrHandler.addUpdate(equipRepeater.getFieldName(id, isEquippedVar), isEquipped ? "on" : "0");
+                    attrHandler.addUpdate(equipRepeater.getFieldName(id, itemIsVisibleVar), "on");
+                });
+
+                for (let itemName in returnCounts) {
+                    let newRepeater = new WorkerRepeatingSectionHandler("RepeatingEquipment");
+                    let newRowId = newRepeater.generateRowId();
+                    writeNewEquipmentRow(attrHandler, newRepeater, newRowId, itemName, returnCounts[itemName]);
+                    attrHandler.addUpdate(newRepeater.getFieldName(newRowId, isEquippedVar), equippedSet.has(itemName) ? "on" : "0");
+                }
+
+                syncedRepeater.removeAllIds();
+                writeEquipBuildState(attrHandler, equipBuild);
+                attrHandler.addUpdate(WuxDef.GetVariable("Gear_EquipmentIsVisible"),
+                    equipRepeater.ids.length > 0 || Object.keys(returnCounts).length > 0 ? "on" : "0");
+            });
+
+            WuxWorkerActions.UpdateAllActionsFromMenu(attributeHandler);
         },
 
         deleteGear = function (eventinfo, repeatingSectionName) {
@@ -620,11 +651,34 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
             let itemNameVar = getGearVariable("ItemName");
             let itemIsVisibleVar = getGearVariable("ItemIsVisible");
             let equipBuildMaxVar = WuxDef.GetVariable("Equipment", WuxDef._build + WuxDef._max);
+            // Equipment rows can be equipped in place (toggleEquipRow) - deleting one
+            // that is equipped unequips it first.
+            let isEquipmentList = repeatingSectionName === "RepeatingEquipment";
+            let isEquippedVar = WuxDef.GetVariable("Gear_ItemIsEquipped");
+            let equipBuildVar = WuxDef.GetVariable("Equipment", WuxDef._build);
             equipRepeater.addFieldNames([itemNameVar, itemIsVisibleVar]);
             attributeHandler.addMod(equipBuildMaxVar);
+            if (isEquipmentList) {
+                equipRepeater.addFieldNames([isEquippedVar]);
+                attributeHandler.addMod(equipBuildVar);
+                attributeHandler.addMod(WuxDef.GetVariable("EquipmentSlots"));
+                attributeHandler.addMod(apparelSlotVar);
+            }
 
             attributeHandler.addGetAttrCallback(function (attrHandler) {
                 let deletedItemName = attrHandler.parseString(equipRepeater.getFieldName(selectedId, itemNameVar));
+                if (isEquipmentList && attrHandler.parseString(equipRepeater.getFieldName(selectedId, isEquippedVar)) === "on") {
+                    let equipBuild = parseEquipBuild(attrHandler.parseString(equipBuildVar));
+                    removeOne(equipBuild, deletedItemName);
+                    let slotJson = parseApparelSlots(attrHandler.parseString(apparelSlotVar));
+                    for (let slot in slotJson) {
+                        if (slotJson[slot] === deletedItemName) {
+                            delete slotJson[slot];
+                        }
+                    }
+                    attrHandler.addUpdate(apparelSlotVar, JSON.stringify(slotJson));
+                    writeEquipBuildState(attrHandler, equipBuild);
+                }
 
                 equipRepeater.removeId(selectedId);
 
@@ -787,6 +841,22 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
                 let consuBuild = [];
                 try { consuBuild = JSON.parse(consuBuildRaw); } catch (e) {}
                 if (!Array.isArray(consuBuild)) consuBuild = [];
+                // + Belt does nothing with no free slot or none left in storage, and says
+                // why under the belt (Gear_BeltWarning, cleared by the next belt change).
+                let storedCount = attrHandler.parseInt(consuRepeater.getFieldName(selectedId, itemCountVar)) || 0;
+                let beltSize = attrHandler.parseInt(WuxDef.GetVariable("ConsumableSlots"));
+                if (consuBuild.length >= beltSize) {
+                    attrHandler.addUpdate(WuxDef.GetVariable("Gear_BeltWarning"),
+                        `The belt is full (${consuBuild.length} of ${beltSize} slots). Take something off the belt to make room for ${itemName}.`);
+                    wasAlreadyEquipped = true;
+                    return;
+                }
+                if (storedCount < 1) {
+                    attrHandler.addUpdate(WuxDef.GetVariable("Gear_BeltWarning"),
+                        `There is no ${itemName} in storage. Buy one first.`);
+                    wasAlreadyEquipped = true;
+                    return;
+                }
                 wasAlreadyEquipped = consuBuild.indexOf(itemName) !== -1;
                 consuBuild.push(itemName);
                 attrHandler.addUpdate(consuBuildVar, JSON.stringify(consuBuild));
@@ -810,6 +880,7 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
                     if (isVisible) anyVisible = true;
                 });
                 attrHandler.addUpdate(WuxDef.GetVariable("Gear_ConsumableIsVisible"), anyVisible ? "on" : "0");
+                writeBeltState(attrHandler, consuBuild, consuRepeater);
 
                 let countAttr = itemCountAttrMap[itemName];
                 if (countAttr != undefined) {
@@ -829,6 +900,31 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
             });
 
             attributeHandler.run();
+        },
+
+        // A belt tile's × (Gear_BeltRemove<index>): puts that slot's unit back in storage.
+        removeFromBelt = function (eventinfo, index) {
+            let slotVar = WuxDef.GetVariable("Gear_BeltSlot", `${index}`);
+            getAttrs([slotVar], function (values) {
+                let itemName = values[slotVar];
+                if (itemName != undefined && itemName !== "" && itemName !== "0") {
+                    unequipConsumable(eventinfo, itemName);
+                }
+            });
+        },
+
+        // Fills the belt tiles from the current build - for characters made before the
+        // belt (upgrade_to_2_0_10, WJS-Loader.js), on the attributeHandler passed in.
+        refreshBelt = function (attributeHandler) {
+            attributeHandler.addRepeatingSection("RepeatingConsumables");
+            let consuRepeater = attributeHandler.getRepeatingSection("RepeatingConsumables");
+            consuRepeater.addFieldNames([getGearVariable("ItemName"), getGearVariable("ItemCount"), getGearVariable("ItemIsVisible")]);
+            let consuBuildVar = WuxDef.GetVariable("Gear_ConsumableSlot", WuxDef._build);
+            attributeHandler.addMod(consuBuildVar);
+            attributeHandler.addMod(WuxDef.GetVariable("ConsumableSlots"));
+            attributeHandler.addGetAttrCallback(function (attrHandler) {
+                writeBeltState(attrHandler, parseEquipBuild(attrHandler.parseString(consuBuildVar)), consuRepeater);
+            });
         },
 
         unequipConsumable = function (eventinfo, itemName) {
@@ -885,11 +981,10 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
                 if (!foundInBase) {
                     let newRepeater = new WorkerRepeatingSectionHandler("RepeatingConsumables");
                     let newRowId = newRepeater.generateRowId();
-                    attrHandler.addUpdate(newRepeater.getFieldName(newRowId, itemNameVar), itemName);
-                    attrHandler.addUpdate(newRepeater.getFieldName(newRowId, itemIsVisibleVar), "on");
-                    attrHandler.addUpdate(newRepeater.getFieldName(newRowId, itemCountVar), 1);
+                    writeNewEquipmentRow(attrHandler, newRepeater, newRowId, itemName, 1);
                 }
                 attrHandler.addUpdate(WuxDef.GetVariable("Gear_ConsumableIsVisible"), "on");
+                writeBeltState(attrHandler, consuBuild, consuRepeater);
             });
 
             attributeHandler.addFinishCallback(function () {
@@ -1015,6 +1110,7 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
                 attrHandler.addUpdate(WuxDef.GetVariable("Gear_ConsumableIsVisible", WuxDef._gear), consuBuild.length > 0 ? "on" : "0");
                 let slotsMax = attrHandler.parseInt(WuxDef.GetVariable("ConsumableSlots"));
                 attrHandler.addUpdate(consuSlotStateAttr, getSlotState(consuBuild.length, slotsMax));
+                writeBeltState(attrHandler, consuBuild);
             });
 
             attributeHandler.run();
@@ -1302,6 +1398,24 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
             attributeHandler.run();
         },
 
+        // Quantity row's Remove One / Add One buttons (Gear_CountDown / Gear_CountUp)
+        // on a stored item card - same row lookup as the Buy/Delete buttons. Never
+        // goes below 0, and costs nothing (buying is still the Buy button).
+        adjustItemCount = function (eventinfo, repeaterName, change) {
+            let attributeHandler = new WorkerAttributeHandler();
+            attributeHandler.addRepeatingSection(repeaterName);
+            let repeater = attributeHandler.getRepeatingSection(repeaterName);
+            let selectedId = repeater.getIdFromFieldName(eventinfo.sourceAttribute);
+            let itemCountVar = getGearVariable("ItemCount");
+            repeater.addFieldNames([itemCountVar]);
+            attributeHandler.addGetAttrCallback(function (attrHandler) {
+                let fieldName = repeater.getFieldName(selectedId, itemCountVar);
+                let currentCount = attrHandler.parseInt(fieldName) || 0;
+                attrHandler.addUpdate(fieldName, Math.max(0, currentCount + change));
+            });
+            attributeHandler.run();
+        },
+
         deleteGearItem = function (eventinfo) {
             let attributeHandler = new WorkerAttributeHandler();
             attributeHandler.addRepeatingSection("RepeatingGear");
@@ -1564,17 +1678,16 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
                 let slotsMax = attrHandler.parseInt(WuxDef.GetVariable("EquipmentSlots"));
                 attrHandler.addUpdate(equipSlotStateAttr, getSlotState(equipBuild.length, slotsMax));
 
+                // One list: every row stays shown, and each equipped name flags one row.
                 let anyVisible = false;
+                let flagged = {};
                 equipRepeater.iterate(function (id) {
                     let itemName = attrHandler.parseString(equipRepeater.getFieldName(id, itemNameVar));
-                    let isEquipped = equipSet.has(itemName);
-                    if (!isEquipped) anyVisible = true;
-                    attrHandler.addUpdate(equipRepeater.getFieldName(id, itemIsVisibleVar), isEquipped ? "0" : "on");
-                });
-
-                syncedRepeater.iterate(function (id) {
-                    let itemName = attrHandler.parseString(syncedRepeater.getFieldName(id, itemNameVar));
-                    attrHandler.addUpdate(syncedRepeater.getFieldName(id, itemIsVisibleVar), equipSet.has(itemName) ? "on" : "0");
+                    let isEquipped = equipSet.has(itemName) && flagged[itemName] == undefined;
+                    if (isEquipped) flagged[itemName] = true;
+                    anyVisible = true;
+                    attrHandler.addUpdate(equipRepeater.getFieldName(id, WuxDef.GetVariable("Gear_ItemIsEquipped")), isEquipped ? "on" : "0");
+                    attrHandler.addUpdate(equipRepeater.getFieldName(id, itemIsVisibleVar), "on");
                 });
 
                 attrHandler.addUpdate(equipBuildVar, JSON.stringify(equipBuild));
@@ -1640,6 +1753,7 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
                 attrHandler.addUpdate(consuBuildMaxVar, JSON.stringify(consuBuildMax));
                 attrHandler.addUpdate(WuxDef.GetVariable("Gear_ConsumableSlot"), consuBuild.length.toString());
                 attrHandler.addUpdate(WuxDef.GetVariable("Gear_EquipmentIsVisible"), anyVisible ? "on" : "0");
+                writeBeltState(attrHandler, consuBuild, consuRepeater);
             });
 
             WuxWorkerActions.UpdateAllActionsFromMenu(attributeHandler);
@@ -1659,12 +1773,15 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
             let consuBuildVar = WuxDef.GetVariable("Gear_ConsumableSlot", WuxDef._build);
             let consuBuildMaxVar = WuxDef.GetVariable("Gear_ConsumableSlot", WuxDef._build + WuxDef._max);
 
+            attributeHandler.addMod(WuxDef.GetVariable("ConsumableSlots"));
+
             attributeHandler.addGetAttrCallback(function (attrHandler) {
                 consuRepeater.removeAllIds();
                 syncedRepeater.removeAllIds();
 
                 attrHandler.addUpdate(consuBuildVar, JSON.stringify([]));
                 attrHandler.addUpdate(consuBuildMaxVar, JSON.stringify([]));
+                writeBeltState(attrHandler, []);
                 attrHandler.addUpdate(WuxDef.GetVariable("Gear_ConsumableSlot"), "0");
                 attrHandler.addUpdate(consuSlotStateAttr, "0");
                 attrHandler.addUpdate(WuxDef.GetVariable("Gear_EquipmentIsVisible"), "0");
@@ -1708,63 +1825,17 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
         unequipAllGear = function (eventinfo) {
             let attributeHandler = new WorkerAttributeHandler();
             attributeHandler.addRepeatingSection("RepeatingEquipment");
-            attributeHandler.addRepeatingSection("RepeatingSyncedEquipment");
-
             let equipRepeater = attributeHandler.getRepeatingSection("RepeatingEquipment");
-            let syncedRepeater = attributeHandler.getRepeatingSection("RepeatingSyncedEquipment");
-            let itemNameVar = getGearVariable("ItemName");
-            let itemIsVisibleVar = getGearVariable("ItemIsVisible");
-            let itemCountVar = getGearVariable("ItemCount");
-            let equipBuildVar = WuxDef.GetVariable("Equipment", WuxDef._build);
-
-            equipRepeater.addFieldNames([itemNameVar, itemIsVisibleVar, itemCountVar]);
-            syncedRepeater.addFieldNames([itemIsVisibleVar]);
-            attributeHandler.addMod(equipBuildVar);
+            let isEquippedVar = WuxDef.GetVariable("Gear_ItemIsEquipped");
+            equipRepeater.addFieldNames([isEquippedVar]);
             attributeHandler.addMod(WuxDef.GetVariable("EquipmentSlots"));
 
             attributeHandler.addGetAttrCallback(function (attrHandler) {
-                let equipBuildRaw = attrHandler.parseString(equipBuildVar);
-                let equipBuild = [];
-                try { equipBuild = JSON.parse(equipBuildRaw); } catch (e) {}
-                if (!Array.isArray(equipBuild)) equipBuild = [];
-
-                let returnCounts = {};
-                equipBuild.forEach(function (itemName) {
-                    returnCounts[itemName] = (returnCounts[itemName] || 0) + 1;
-                });
-
-                syncedRepeater.iterate(function (id) {
-                    attrHandler.addUpdate(syncedRepeater.getFieldName(id, itemIsVisibleVar), "0");
-                    attrHandler.addUpdate(syncedRepeater.getFieldName(id, itemCountVar), 0);
-                });
-
                 equipRepeater.iterate(function (id) {
-                    let rowItemName = attrHandler.parseString(equipRepeater.getFieldName(id, itemNameVar));
-                    if (rowItemName && returnCounts[rowItemName] != undefined) {
-                        let currentCount = attrHandler.parseInt(equipRepeater.getFieldName(id, itemCountVar)) || 0;
-                        attrHandler.addUpdate(equipRepeater.getFieldName(id, itemCountVar), currentCount + returnCounts[rowItemName]);
-                        attrHandler.addUpdate(equipRepeater.getFieldName(id, itemIsVisibleVar), "on");
-                        delete returnCounts[rowItemName];
-                    }
+                    attrHandler.addUpdate(equipRepeater.getFieldName(id, isEquippedVar), "0");
                 });
-
-                for (let itemName in returnCounts) {
-                    let newRepeater = new WorkerRepeatingSectionHandler("RepeatingEquipment");
-                    let newRowId = newRepeater.generateRowId();
-                    attrHandler.addUpdate(newRepeater.getFieldName(newRowId, itemNameVar), itemName);
-                    attrHandler.addUpdate(newRepeater.getFieldName(newRowId, itemIsVisibleVar), "on");
-                    attrHandler.addUpdate(newRepeater.getFieldName(newRowId, itemCountVar), returnCounts[itemName]);
-                }
-
-                attrHandler.addUpdate(equipBuildVar, JSON.stringify([]));
-                attrHandler.addUpdate(WuxDef.GetVariable("Equipment"), "0");
-                attrHandler.addUpdate(WuxDef.GetVariable("Gear_EquipmentIsVisible", WuxDef._gear), "0");
-                attrHandler.addUpdate(equipSlotStateAttr, "0");
                 attrHandler.addUpdate(apparelSlotVar, JSON.stringify({}));
-                let equippedTraits = collectEquippedTraits([]);
-                attrHandler.addUpdate(WuxDef.GetVariable("Gear_EquippedItemTraits", WuxDef._max), JSON.stringify(equippedTraits.jsonArray));
-                attrHandler.addUpdate(WuxDef.GetVariable("Gear_EquippedItemTraits"), equippedTraits.display);
-                attrHandler.addUpdate(WuxDef.GetVariable("Gear_EquipmentIsVisible"), "on");
+                writeEquipBuildState(attrHandler, []);
             });
 
             WuxWorkerActions.UpdateAllActionsFromMenu(attributeHandler);
@@ -1827,6 +1898,7 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
                 }
 
                 attrHandler.addUpdate(consuBuildVar, JSON.stringify([]));
+                writeBeltState(attrHandler, [], consuRepeater);
                 attrHandler.addUpdate(WuxDef.GetVariable("Gear_ConsumableSlot"), "0");
                 attrHandler.addUpdate(WuxDef.GetVariable("Gear_ConsumableIsVisible", WuxDef._gear), "0");
                 attrHandler.addUpdate(consuSlotStateAttr, "0");
@@ -1834,25 +1906,6 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
             });
 
             WuxWorkerActions.UpdateAllActionsFromMenu(attributeHandler);
-            attributeHandler.run();
-        },
-
-        // Clears this character's RepeatingCooking rows and marks Gear_CookingIsVisible
-        // "on" as a locked-in flag — entirely client-side, no API call, so a large group
-        // locking in can't freeze the API. Does NOT touch Gear_ActiveRecipe: the character
-        // should still see the cooking event (recipe, meal count, Cook button) after
-        // locking in, just with their own contribution list cleared. The GM-side !cook
-        // command reads this same flag off every participant before allowing a cook.
-        consumeCookingIngredients = function (eventinfo) {
-            let attributeHandler = new WorkerAttributeHandler();
-            attributeHandler.addRepeatingSection("RepeatingCooking");
-            let cookingRepeater = attributeHandler.getRepeatingSection("RepeatingCooking");
-
-            attributeHandler.addGetAttrCallback(function (attrHandler) {
-                cookingRepeater.removeAllIds();
-                attrHandler.addUpdate(WuxDef.GetVariable("Gear_CookingIsVisible"), "on");
-            });
-
             attributeHandler.run();
         }
 
@@ -1942,6 +1995,7 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
 
         consuBuild.push(item.name);
         attrHandler.addUpdate(consuBuildVar, JSON.stringify(consuBuild));
+        writeBeltState(attrHandler, consuBuild, existingRepeater);
         attrHandler.addUpdate(WuxDef.GetVariable("Gear_ConsumableSlot"), consuBuild.length.toString());
         attrHandler.addUpdate(WuxDef.GetVariable("Gear_ConsumableIsVisible", WuxDef._gear), "on");
         attrHandler.addUpdate(consuSlotStateAttr, getSlotState(consuBuild.length, slotsMax));
@@ -2021,8 +2075,10 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
         ToggleEquipItem: toggleEquipItem,
         EquipWeapon: equipWeapon,
         PurchaseGear: purchaseGear,
-        EquipGear: equipGear,
-        UnequipGear: unequipGear,
+        ToggleEquipRow: toggleEquipRow,
+        RemoveFromBelt: removeFromBelt,
+        RefreshBelt: refreshBelt,
+        MergeEquippedIntoList: mergeEquippedIntoList,
         DeleteGear: deleteGear,
         InspectGear: inspectGear,
         UnequipSetGear: unequipSetGear,
@@ -2043,6 +2099,7 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
         InspectGoodsItem: inspectGoodsItem,
         InspectFoodsItem: inspectFoodsItem,
         DeleteGearItem: deleteGearItem,
+        AdjustItemCount: adjustItemCount,
         DeleteGoodsItem: deleteGoodsItem,
         DeleteFoodsItem: deleteFoodsItem,
         OpenFindConsumables: openFindConsumables,
@@ -2061,7 +2118,6 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
         RemoveAllConsumables: removeAllConsumables,
         UnequipAllGear: unequipAllGear,
         UnequipAllConsumables: unequipAllConsumables,
-        ConsumeCookingIngredients: consumeCookingIngredients,
         BuildConsuItemCountMap: buildConsuItemCountMap,
         CanAutoEquipGear: canAutoEquipGear,
         CanAutoEquipConsumable: canAutoEquipConsumable,

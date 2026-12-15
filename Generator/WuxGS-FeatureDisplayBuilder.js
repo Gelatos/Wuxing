@@ -1,18 +1,40 @@
 class BaseFeatureDisplayBuilder {
     constructor() {
         this.featureBonusClasses = "";
+        this.extraContents = "";
     }
     
     setFeatureBonusClasses(featureBonusClasses) {
         this.featureBonusClasses = featureBonusClasses;
     }
 
+    // Shown at the bottom of the card by print() (e.g. an equipped consumable's
+    // Use / Buy / Unequip buttons).
+    setExtraContents(extraContents) {
+        this.extraContents = extraContents;
+    }
+
     print () {
         return `<div class="wuxFeature${this.featureBonusClasses != "" ? ` ${this.featureBonusClasses}` : ""}">
-            ${this.printHeaderBlock()}
-            ${this.printInfoBlock()}
+            ${this.printCard(this.extraContents)}
         </div>
         `;
+    }
+
+    // The card itself: header (title row, controls, info strip) then body, with
+    // extraContents (an item's technique section, a popup's quantity bar) at the
+    // bottom. The hidden flag in front of it carries the action type or item group,
+    // which colours the card's left edge (WCSS-Footer.css, "Feature cards").
+    printCard (extraContents) {
+        return `${this.printAccentFlag()}
+            <div class="wuxFeatCard">
+                ${this.printHeaderBlock()}
+                ${this.printInfoBlock()}
+                ${extraContents}
+            </div>`;
+    }
+    printAccentFlag() {
+        return `<input type="hidden" class="wuxFeatAccent-flag" value="0">`;
     }
 
     // WuxSheetMain.Button's <div>-based markup - same one RankUp/RankDown/the
@@ -38,24 +60,44 @@ class BaseFeatureDisplayBuilder {
     }
 
     printHeaderBlock() {}
+    // Title row (name, action/group chip, limit chip), then the rank and variant
+    // controls, then contents (the info strip: range/target/cost, or bulk/value/type).
     printHeaderBlockField(contents) {
-        return `<div class="wuxFeatureHeader">
-            <div class="wuxFeatureHeaderDisplayBlock">
-                <div class="wuxFeatureHeaderDisplayTitleBlock">
-                    ${this.printName()}
-                    ${this.printVariants()}
-                    ${this.printRankButtons()}
-                    ${this.printActionType()}
-                </div>
-                ${contents}
+        return `<div class="wuxFeatHead">
+            <div class="wuxFeatTitleRow">
+                ${this.printName()}
+                ${this.printActionType()}
+                ${this.printLimit()}
             </div>
+            ${this.printControls()}
+            ${contents}
         </div>`;
-
     }
 
     printName() {}
     printNameField (contents) {
-        return `<div class="wuxFeatureHeaderName">${contents}</div>`;
+        return `<div class="wuxFeatName">${contents}</div>`;
+    }
+
+    printLimit() {
+        return "";
+    }
+    printLimitField (contents) {
+        return `<span class="wuxFeatLimit">${contents}</span>`;
+    }
+
+    printControls() {
+        let contents = `${this.printRankButtons()}${this.printVariants()}`;
+        return contents.trim() == "" ? "" : `<div class="wuxFeatControls">${contents}</div>`;
+    }
+
+    // One labelled box of the info strip under the title.
+    printCellField (cellClass, label, main, note) {
+        return `<div class="wuxFeatCell${cellClass != "" ? ` ${cellClass}` : ""}">
+            <div class="wuxFeatCellLabel">${label}</div>
+            <div class="wuxFeatCellMain">${main}</div>
+            ${note != undefined ? note : ""}
+        </div>`;
     }
 
     printVariants() {}
@@ -75,7 +117,7 @@ class BaseFeatureDisplayBuilder {
     printActionType() {}
     printActionTypeField (input, contents) {
         return `${input}
-        <div class="wuxFeatureHeaderDisplayInfoActionType">${contents}</div>`;
+        <div class="wuxFeatChip">${contents}</div>`;
     }
 
     printInfoBlock() {
@@ -133,13 +175,10 @@ class BaseTechniqueDisplayBuilder extends BaseFeatureDisplayBuilder {
 
     printHeaderBlock() {
         return this.printHeaderBlockField(
-            `<div class="wuxFeatureHeaderDisplayInfoBlock">
+            `<div class="wuxFeatStrip">
             ${this.printRange()}
             ${this.printTargetType()}
-        </div>
-        <div class="wuxFeatureHeaderDisplayCostBlock">
-            ${this.printEnCost()}
-            ${this.printWillCost()}
+            ${this.printCost()}
         </div>`);
     }
 
@@ -157,28 +196,32 @@ class BaseTechniqueDisplayBuilder extends BaseFeatureDisplayBuilder {
             ${this.printFilterEditButtons()}`);
     }
 
+    // label: "Range" (a More Info button when there's a description), main: the
+    // range itself plus its unit, note: the "not adjacent"-style line under it.
     printRange() {}
-    printRangeField (contents) {
-        return `<div class="wuxFeatureHeaderDisplayInfoRange">${contents}</div>`
+    printRangeField (label, main, note) {
+        return this.printCellField("wuxFeatCellRange", label, main, note);
     }
 
     printTargetType() {}
     printTargetTypeField (contents) {
-        return `<div class="wuxFeatureHeaderDisplayInfoTargetType">${contents}</div>`;
+        return this.printCellField("wuxFeatCellTarget", "Target", contents);
     }
 
-    printEnCost() {}
-    printEnCostField (contents) {
-        return `<div class="wuxFeatureHeaderDisplayInfoEnCost">${contents}<span class="wuxFeatureHeaderDisplayInfoSubtitle"> ${WuxDef.GetAbbreviation("EN")}</span></div>`;
+    printCost() {}
+    printCostField (contents) {
+        return this.printCellField("wuxFeatCellCost", "Cost", contents);
     }
-    printWillCost() {}
+    printEnCostField (contents) {
+        return `<span class="wuxFeatQi">${contents} ${WuxDef.GetTitle("EN")}</span>`;
+    }
     printWillCostField (contents) {
-        return `<div class="wuxFeatureHeaderDisplayInfoWillCost">${contents}<span class="wuxFeatureHeaderDisplayInfoSubtitle"> Will</span></div>`;
+        return `<span class="wuxFeatWill">${contents} Will</span>`;
     }
 
     printTrigger() {}
     printTriggerField (contents) {
-        return `<div class="wuxFeatureHeaderInfoTrigger"><strong>Trigger.</strong> ${contents}</div>`;
+        return `<div class="wuxFeatTrigger"><span class="wuxFeatTriggerLabel">Trigger</span> ${contents}</div>`;
     }
 
     printTraits() {}
@@ -193,49 +236,50 @@ class BaseTechniqueDisplayBuilder extends BaseFeatureDisplayBuilder {
     // (Core/Check/Will Break/Action) gets its bold from its own container
     // class rather than a native <strong> tag.
     printTraitsField (title, contents) {
-        return `<div class="wuxFeatureHeaderInfoTraits">${title} ${contents}</div>`;
+        return `<div class="wuxFeatTraits"><div class="wuxFeatTag">${title}</div> ${contents}</div>`;
     }
 
     printFlavorText() {}
     printFlavorTextField (contents) {
-        return `<div class="wuxFeatureHeaderInfoFlavor">${contents}</div>`;
+        return `<div class="wuxFeatFlavor">${contents}</div>`;
+    }
+
+    // An effect section: flag (its kind - Core, a check title, WillBreak, Enhance -
+    // which colours its left edge), title line, then the effect text.
+    printSectionField (flag, title, contents, titleExtra) {
+        return `${flag}
+        <div class="wuxFeatSection">
+            <div class="wuxFeatSectionTitle">${title}${titleExtra != undefined ? titleExtra : ""}</div>
+            <div class="wuxFeatSectionText">${contents}</div>
+        </div>`;
+    }
+    printSectionFlag (value) {
+        return `<input type="hidden" class="wuxFeatSection-flag" value="${value}">`;
     }
 
     printCoreEffects() {}
     printCoreEffectsField (title, contents) {
-        return `<div class="wuxFeatureHeaderInfoEffect-Core">
-            <input type="hidden" class="wuxFeatureHeader-flag" value="Core">
-            <div class="wuxFeatureHeaderInfoEffectTitle"><span class="wuxFeatureHeaderInfoEffectTitleHeader">${title}</span></div>
-            <div class="wuxFeatureHeaderInfoContents">${contents}</div>
-        </div>`;
+        return this.printSectionField(this.printSectionFlag("Core"), title, contents);
     }
 
     printOnEnter() {}
     printOnEnterField(contents) {
-        return `<div class="wuxFeatureHeaderInfoEffectOnEnter"><span class="wuxFeatureHeaderInfoEffectTitleHeader">${contents}</span></div>`;
+        return `<div class="wuxFeatOnEnter">${contents}</div>`;
     }
 
     printCheckEffects() {}
     printCheckEffectsField (input, title, contents) {
-        return `<div class="wuxFeatureHeaderInfoEffect-Check">
-            ${input}
-            <div class="wuxFeatureHeaderInfoEffectTitle"><span class="wuxFeatureHeaderInfoEffectTitleHeader">${title}</span></div>
-            <div class="wuxFeatureHeaderInfoContents">${contents}</div>
-        </div>`;
+        return this.printSectionField(input, title, contents);
     }
 
     printEndEffects() {}
     printEndEffectsField(contents) {
-        return `<div class="wuxFeatureHeaderInfoEffect"><span class="wuxFeatureHeaderInfoEffectTitleHeader">${contents}</span></div>`;
+        return `<div class="wuxFeatEnd">${contents}</div>`;
     }
 
     printWillBreakEffects() {}
     printWillBreakEffectsField (title, contents) {
-        return `<div class="wuxFeatureHeaderInfoEffect-WillBreak">
-            <input type="hidden" class="wuxFeatureHeader-flag" value="WillBreak">
-            <div class="wuxFeatureHeaderInfoEffectTitle"><span class="wuxFeatureHeaderInfoEffectTitleHeader">${title}</span></div>
-            <div class="wuxFeatureHeaderInfoContents">${contents}</div>
-        </div>`;
+        return this.printSectionField(this.printSectionFlag("WillBreak"), title, contents);
     }
 
     printEnhancementEffects() {}
@@ -248,11 +292,8 @@ class BaseTechniqueDisplayBuilder extends BaseFeatureDisplayBuilder {
     printEnhancementEffectsField(contents) {
         let enhancementDef = WuxDef.Get("Title_TechEnhancement");
         let title = this.printMoreInfoButton(enhancementDef.getTitle(), enhancementDef.getAttribute(WuxDef._moreinfo));
-        return `<div class="wuxFeatureHeaderInfoEffect-Enhance">
-            <input type="hidden" class="wuxFeatureHeader-flag" value="Enhance">
-            <div class="wuxFeatureHeaderInfoEffectTitle"><span class="wuxFeatureHeaderInfoEffectTitleHeader">${title}</span></div>
-            <div class="wuxFeatureHeaderInfoContents">${contents}</div>
-        </div>`;
+        return this.printSectionField(this.printSectionFlag("Enhance"), title, contents,
+            `<span class="wuxFeatPerRank">per rank</span>`);
     }
 
     // Custom-filter edit mode's per-technique Hide/Show pair - only
@@ -280,15 +321,32 @@ class TechniqueDisplayBuilder extends BaseTechniqueDisplayBuilder {
     printName() {
         return this.printNameField(this.printSpan(this.displayData.name));
     }
+    printAccentFlag() {
+        return `<input type="hidden" class="wuxFeatAccent-flag" value="${this.displayData.actionType}">`;
+    }
     printActionType () {
         return this.printActionTypeField(
-            `<input type="hidden" class="wuxFeatureHeader-flag" value="${this.displayData.actionType}">`,
-            this.printSpan(this.displayData.actionName));
+            `<input type="hidden" class="wuxFeatChip-flag" value="${this.displayData.actionType}">`,
+            this.printSpan(this.displayData.actionType));
+    }
+    printLimit() {
+        if (this.displayData.limits == "") {
+            return "";
+        }
+        return this.printLimitField(this.displayData.limits);
     }
     printRange() {
+        let range = `${this.displayData.range}`;
+        if (range == "" || range == "0") {
+            return "";
+        }
+        let unit = this.displayData.rangeUnit != "" ? `<span class="wuxFeatUnit"> ${this.displayData.rangeUnit}</span>` : "";
+        let noteClass = this.displayData.rangeNote == "not adjacent" ? "wuxFeatNote wuxFeatNoteFar" : "wuxFeatNote";
+        let note = this.displayData.rangeNote != "" ? `<div class="${noteClass}">${this.displayData.rangeNote}</div>` : "";
         return this.printRangeField(
-            this.printTooltip(this.displayData.range, "Range", this.displayData.targetDesc,
-                this.displayData.definition.getAttribute("_moreinfo_range")));
+            this.printTooltip("Range", "Range", this.displayData.targetDesc,
+                this.displayData.definition.getAttribute("_moreinfo_range")),
+            `${this.printSpan(range)}${unit}`, note);
     }
     printTargetType() {
         if (this.displayData.targetType == "") {
@@ -302,17 +360,15 @@ class TechniqueDisplayBuilder extends BaseTechniqueDisplayBuilder {
             this.printTooltip(this.displayData.targetType, "Range", this.displayData.targetDesc,
                 this.displayData.definition.getAttribute("_moreinfo_range")));
     }
-    printEnCost() {
-        if (this.displayData.enCost == "") {
-            return "";
+    printCost() {
+        let contents = "";
+        if (this.displayData.enCost != "") {
+            contents += this.printEnCostField(this.printSpan(this.displayData.enCost));
         }
-        return this.printEnCostField(this.printSpan(this.displayData.enCost));
-    }
-    printWillCost() {
-        if (this.displayData.willCost == "") {
-            return "";
+        if (this.displayData.willCost != "") {
+            contents += this.printWillCostField(this.printSpan(this.displayData.willCost));
         }
-        return this.printWillCostField(this.printSpan(this.displayData.willCost));
+        return this.printCostField(contents != "" ? contents : `<span class="wuxFeatFreeText">Free</span>`);
     }
     printTrigger() {
         if (this.displayData.trigger == "") {
@@ -362,7 +418,7 @@ class TechniqueDisplayBuilder extends BaseTechniqueDisplayBuilder {
             return "";
         }
         return this.printCheckEffectsField(
-            `<input type="hidden" class="wuxFeatureHeader-flag" value="${this.displayData.coreDefense}">`,
+            this.printSectionFlag(this.displayData.checkType),
             this.printTooltip(this.displayData.checkType, "Skill Check Effects", this.displayData.checkEffect.effectTypeDesc,
                 this.displayData.definition.getAttribute("_moreinfo_check")),
             this.printSpan(this.displayData.getCheckEffects("\n"))
@@ -414,7 +470,7 @@ class TechniqueDisplayBuilderUsableWithCount extends TechniqueDisplayBuilderUsab
         // is redundant, only 2+ needs the prefix.
         let countInput = this.countAttribute
             ? `<input type="hidden" class="wuxHiddenSingleCount-flag" name="${this.countAttribute}" value="0">
-               <span class="wuxFeatureHeaderNameCount" name="${this.countAttribute}">0</span>`
+               <span class="wuxFeatureHeaderNameCount">&times;<span name="${this.countAttribute}">0</span></span>`
             : "";
         let contents = `${countInput}<button class="wuxFeatureHeaderNameButton" type="roll" value="${this.displayData.getSheetRollTemplate(true)}">
             ${this.printSpan(this.displayData.name)}
@@ -459,10 +515,17 @@ class TechniqueRepeaterDisplayBuilder extends BaseTechniqueDisplayBuilder {
             `${name}`);
     }
 
+    printAccentFlag() {
+        return `<input type="hidden" class="wuxFeatAccent-flag" name="${this.getActionTypeAttribute("TechDisplayType")}" value="0">`;
+    }
     printName() {
         let contents = this.printSpanActionTypeAttribute("TechName");
         return `<input type="hidden" name="${this.getActionTypeAttribute("TechTrueName")}">
         ${this.printNameField(contents)}`;
+    }
+    printLimit() {
+        let fieldName = this.getActionTypeAttribute("TechLimit");
+        return WuxSheetMain.HiddenSpanField(fieldName, this.printLimitField(this.printSpan(fieldName)));
     }
     printVariants() {
         // 6 slots (2 per attribute pair, base+max - see WJS-Service.js) each hold
@@ -490,31 +553,34 @@ class TechniqueRepeaterDisplayBuilder extends BaseTechniqueDisplayBuilder {
         // Each slot is a fixed element index (see WJS-Service.js), not sequentially
         // packed, so no single slot reliably indicates "nothing to show" - the whole
         // row hides in CSS instead, based on whether any of the 6 flags is non-empty.
-        return `<div class="wuxTechVariantButtons"><span class="wuxTechVariantButtonsLabel">Variants: </span>${buttons}</div>`;
+        return `<div class="wuxTechVariantButtons"><span class="wuxTechVariantButtonsLabel">Variant</span>${buttons}</div>`;
     }
-    // The hidden flag input and the visible span both bind to TechActionName -
-    // its value is always the action type name optionally followed by
-    // " - <limit>" (TechniqueDisplayData.setActionName, WAPI-Database.js), so
-    // the flag's live-synced "value" attribute lets CSS pick styling with a
-    // prefix match (WCSS-Specialized.css) instead of needing a second,
-    // type-only attribute (TechActionType) written just for that.
+    // The chip shows the action type alone (TechDisplayType); its limit has its
+    // own chip (printLimit). Its flag colours the chip by type (WCSS-Footer.css).
+    // The More Info still opens the action's description (TechActionName's max).
     printActionType () {
         return this.printActionTypeField(
-            `<input type="hidden" class="wuxFeatureHeader-flag" name="${this.getActionTypeAttribute("TechActionName")}">`,
-            this.printAttributeTooltip(`<span name="${this.getActionTypeAttribute("TechActionName")}"></span>`,
+            `<input type="hidden" class="wuxFeatChip-flag" name="${this.getActionTypeAttribute("TechDisplayType")}">`,
+            this.printAttributeTooltip(`<span name="${this.getActionTypeAttribute("TechDisplayType")}"></span>`,
                 this.getActionTypeAttribute("TechActionName", WuxDef._max),
                 this.getActionTypeAttribute("TechActionName", WuxDef._moreinfo))
         )
     }
+    // Range, then its unit: "spaces", "space" for exactly 1, nothing for Self or a
+    // distance that names its own unit (CSS reads the flag, WCSS-Footer.css). The
+    // note under it (TechLimit's max slot) says whether adjacent targets are allowed.
     printRange() {
         let fieldName = this.getActionTypeAttribute("TechRange");
+        let noteField = this.getActionTypeAttribute("TechLimit", WuxDef._max);
+        let main = `<span name="${fieldName}"></span><input type="hidden" class="wuxFeatUnit-flag" name="${fieldName}" value="0"><span class="wuxFeatUnitMany"> spaces</span><span class="wuxFeatUnitOne"> space</span>`;
+        let note = `<input type="hidden" class="wuxFeatNote-flag" name="${noteField}" value="0"><div class="wuxFeatNote"><span name="${noteField}"></span></div>`;
         return WuxSheetMain.HiddenField(fieldName,
             this.printRangeField(
                 // Target description is piggybacked onto TechTargetType's max slot.
-                this.printAttributeTooltip(`<span name="${fieldName}"></span>`,
+                this.printAttributeTooltip("Range",
                     this.getActionTypeAttribute("TechTargetType", WuxDef._max),
-                    this.getActionTypeAttribute("TechTargetType", WuxDef._moreinfo))
-            )
+                    this.getActionTypeAttribute("TechTargetType", WuxDef._moreinfo)),
+                main, note)
         );
     }
     printTargetType() {
@@ -531,14 +597,15 @@ class TechniqueRepeaterDisplayBuilder extends BaseTechniqueDisplayBuilder {
             )
         );
     }
-    printEnCost() {
-        let fieldName = this.getActionTypeAttribute("TechEnCost");
-        return WuxSheetMain.HiddenField(fieldName, this.printEnCostField(this.printSpan(fieldName)));
-    }
-    printWillCost() {
-        // Piggybacks on TechEnCost's max slot instead of its own attribute - see WJS-Service.js.
-        let fieldName = this.getActionTypeAttribute("TechEnCost", WuxDef._max);
-        return WuxSheetMain.HiddenField(fieldName, this.printWillCostField(this.printSpan(fieldName)));
+    // Qi and Will (Will piggybacks on TechEnCost's max slot - see WJS-Service.js),
+    // or "Free" when both are 0: the two flags in front of it must both read "0".
+    printCost() {
+        let enField = this.getActionTypeAttribute("TechEnCost");
+        let willField = this.getActionTypeAttribute("TechEnCost", WuxDef._max);
+        return this.printCostField(
+            `${WuxSheetMain.HiddenSpanField(enField, this.printEnCostField(this.printSpan(enField)))}
+            ${WuxSheetMain.HiddenSpanField(willField, this.printWillCostField(this.printSpan(willField)))}
+            <input type="hidden" class="wuxFeatFreeA-flag" name="${enField}" value="0"><input type="hidden" class="wuxFeatFreeB-flag" name="${willField}" value="0"><span class="wuxFeatFreeText">Free</span>`);
     }
     printTrigger() {
         // Trigger text is piggybacked onto TechRange's max slot.
@@ -593,7 +660,7 @@ class TechniqueRepeaterDisplayBuilder extends BaseTechniqueDisplayBuilder {
         let fieldName = this.getActionTypeAttribute("TechCheckEffect");
         return WuxSheetMain.HiddenField(fieldName,
             this.printCheckEffectsField(
-                `<input type="hidden" class="wuxFeatureHeader-flag" name="${this.getActionTypeAttribute("TechCoreDefense", WuxDef._max)}">`,
+                `<input type="hidden" class="wuxFeatSection-flag" name="${this.getActionTypeAttribute("TechCoreDefense", WuxDef._max)}">`,
                 this.printAttributeTooltip(this.printSpanActionTypeAttribute("TechCoreDefense", WuxDef._max),
                     this.getActionTypeAttribute("TechCheckEffect", WuxDef._max),
                     this.getActionTypeAttribute("TechCheckEffect", WuxDef._moreinfo)),
@@ -679,7 +746,7 @@ class TechniqueRepeaterDisplayBuilderUsable extends TechniqueRepeaterDisplayBuil
         let rankDownButton = WuxSheetMain.HiddenSpanFieldToggle(this.getActionTypeAttribute("TechRankDown", WuxDef._max),
             WuxSheetMain.Button(rankDownField, "<span class='wuxFeatureButtonIcon wuxRankButtonIcon-Down'></span>", "wuxFeatureButton"),
             WuxSheetMain.Button(rankDownField, "<span class='wuxFeatureButtonIcon wuxRankButtonIcon-Down'></span>", "wuxFeatureButtonDisabled"));
-        let contents = `<div class="wuxTechRankButtons"><span class="wuxTechRankButtonsLabel">Change Rank: </span>${rankDownButton}${rankUpButton}</div>`;
+        let contents = `<div class="wuxTechRankButtons"><span class="wuxTechRankButtonsLabel">Rank</span>${rankDownButton}${rankUpButton}</div>`;
 
         // Only techniques with an enhancement effect can have their rank
         // increased at all - same gate printEnhancementEffects' own text
@@ -793,46 +860,62 @@ class BaseItemDisplayBuilder extends BaseFeatureDisplayBuilder {
         return "";
     }
 
+    // Title row, the editable Quantity row (stored items only), then the
+    // Bulk / Value / Type strip.
     printHeaderBlock() {
         return this.printHeaderBlockField(
-            `<div class="wuxFeatureHeaderDisplayInfoBlock">
+            `${this.printQuantity()}
+            <div class="wuxFeatStrip">
             ${this.printBulk()}
             ${this.printBaseValue()}
+            ${this.printItemType()}
         </div>`);
     }
 
     printInfoBlock() {
         return this.printInfoBlockField(
             `${this.printTraits()}
-            ${this.printFlavorText()}`);
+            ${this.printFlavorText()}
+            ${this.printCraft()}`);
     }
 
+    printQuantity() {
+        return "";
+    }
+
+    printPerFive() {
+        return WuxSheetMain.HiddenField(this.getActionTypeAttribute("ItemPerFive"),
+            `<div class="wuxFeatNote">${WuxDef.GetTitle("ItemPerFive")}</div>`);
+    }
     printBulk() {}
     printBulkField (contents) {
-        return `<div class="wuxFeatureHeaderDisplayInfoBulk">${contents}<span class="wuxFeatureHeaderDisplayInfoSubtitle"> Bulk</span>${WuxSheetMain.HiddenSpanField(this.getActionTypeAttribute("ItemPerFive"), `<sub class="wuxFeatureHeaderDisplayInfoSubtitle">${WuxDef.GetTitle("ItemPerFive")}</sub>`)}</div>`;
+        return this.printCellField("", "Bulk", contents, this.printPerFive());
     }
     printBaseValue() {}
     printBaseValueField (contents) {
-        return `<div class="wuxFeatureHeaderDisplayInfoCoin">${contents}<span class="wuxFeatureHeaderDisplayInfoSubtitle"> J</span>${WuxSheetMain.HiddenSpanField(this.getActionTypeAttribute("ItemPerFive"), `<sub class="wuxFeatureHeaderDisplayInfoSubtitle">${WuxDef.GetTitle("ItemPerFive")}</sub>`)}</div>`;
+        return this.printCellField("", "Value", `${contents}<span class="wuxFeatUnit"> J</span>`, this.printPerFive());
+    }
+    printItemType() {
+        return "";
+    }
+    printItemTypeField (contents) {
+        return this.printCellField("", "Type", contents);
     }
 
     printFlavorText() {}
     printFlavorTextField (contents) {
-        return `<div class="wuxFeatureHeaderInfoFlavor">${contents}</div>`;
+        return `<div class="wuxFeatFlavor">${contents}</div>`;
     }
 
     printTraits() {}
-    // title used to always be plain text ("Traits"), rendered bold+the
-    // trailing "." via a <strong> wrapper ("Traits. {contents}"). Now that
-    // title is a More Info button (a <div>, via WuxSheetMain.Button), it's
-    // placed directly instead - a <div> nested inside <strong> is
-    // semantically off even though browsers render it fine, and the "."
-    // would've glued onto the end of a button rather than a word. Bold is
-    // now applied via .wuxFeatureHeaderInfoTraits's own CSS
-    // (WCSS-Specialized.css) - same fix already applied to the technique
-    // version of this method.
+    // title is plain text or a More Info button (a <div>, via WuxSheetMain.Button),
+    // so it sits in its own wuxFeatTag <div> rather than inside <strong>.
     printTraitsField (title, contents) {
-        return `<div class="wuxFeatureHeaderInfoTraits">${title} ${contents}</div>`;
+        return `<div class="wuxFeatTraits"><div class="wuxFeatTag">${title}</div> ${contents}</div>`;
+    }
+
+    printCraft() {
+        return "";
     }
 }
 
@@ -870,37 +953,57 @@ class ItemRepeaterDisplayBuilder extends BaseItemDisplayBuilder {
             `${name}`);
     }
 
-    // Optional - folds a quantity prefix into the item's own name (e.g. "2
-    // Pistol"), matching TechniqueDisplayBuilderUsableWithCount's identical
-    // convention for equipped consumables - only equippedEquipment
-    // (WuxGS-Base.js) sets this, since the Gear tab's stored-item repeaters
-    // already show their own count via a separate, editable input column.
+    // Optional read-only count badge before the name ("x3"), for equipped items.
+    // wuxHiddenSingleCount-flag mirrors the count so CSS (WCSS-Footer.css) hides
+    // the badge at exactly 1.
     setCountAttribute(countAttribute) {
         this.countAttribute = countAttribute;
     }
+    // Optional editable Quantity row under the title, for stored items: the count
+    // field between Remove One / Add One buttons (Gear_CountDown / Gear_CountUp,
+    // WuxWorkerGear.AdjustItemCount).
+    setQuantityAttribute(countAttribute, downAttribute, upAttribute) {
+        this.quantityAttribute = countAttribute;
+        this.quantityDownAttribute = downAttribute;
+        this.quantityUpAttribute = upAttribute;
+    }
+    printQuantity() {
+        if (!this.quantityAttribute) {
+            return "";
+        }
+        return `<div class="wuxFeatQty">
+            <span class="wuxFeatQtyLabel">Quantity</span>
+            <div class="wuxFeatQtyStepper">
+                ${WuxSheetMain.Button(this.quantityDownAttribute, "&minus;", "wuxFeatQtyStep")}
+                <input type="number" class="wuxFeatQtyInput" name="${this.quantityAttribute}" value="1" min="0">
+                ${WuxSheetMain.Button(this.quantityUpAttribute, "&plus;", "wuxFeatQtyStep")}
+            </div>
+            <span class="wuxFeatQtyHint">owned</span>
+        </div>`;
+    }
+    // The item's group colours the card's left edge and its chip.
+    printAccentFlag() {
+        return `<input type="hidden" class="wuxFeatAccent-flag" name="${this.getActionTypeAttribute("ItemGroup")}" value="0">`;
+    }
     printName() {
-        // wuxHiddenSingleCount-flag mirrors the count attribute's own value so
-        // the adjacent-sibling CSS rule (WCSS-Footer.css) can hide the count
-        // span specifically when it's exactly "1" - "1 Longbow"/"1 Heal Gel"
-        // is redundant, only 2+ needs the prefix.
         let countInput = this.countAttribute
             ? `<input type="hidden" class="wuxHiddenSingleCount-flag" name="${this.countAttribute}" value="0">
-               <span class="wuxFeatureHeaderNameCount" name="${this.countAttribute}">0</span>`
+               <span class="wuxFeatureHeaderNameCount">&times;<span name="${this.countAttribute}">0</span></span>`
             : "";
         let contents = `${countInput}${this.printSpanActionTypeAttribute("ItemName")}`;
         return this.printNameField(contents);
     }
-    // The hidden flag input binds to ItemGroup directly (same field the visible
-    // badge already reads) instead of a hardcoded "Item" literal - its value is
-    // the item's own group name, optionally followed by " (<category>)"
-    // (ItemDisplayData.importItem, WAPI-Database.js), so CSS can style each
-    // item type (gear/consumable/goods group) with a prefix match
-    // (WCSS-Specialized.css) instead of every item sharing one generic style.
+    // The group alone ("Weapon"); its category ("Scattershot") is the strip's
+    // Type cell, piggybacked onto ItemGroup's max slot (WJS-Service.js).
     printActionType () {
         let fieldName = this.getActionTypeAttribute("ItemGroup");
         return this.printActionTypeField(
-            `<input type="hidden" class="wuxFeatureHeader-flag" name="${fieldName}">`,
-            this.printCraftingTooltip(this.printSpan(fieldName)));
+            `<input type="hidden" class="wuxFeatChip-flag" name="${fieldName}">`,
+            this.printSpan(fieldName));
+    }
+    printItemType() {
+        let fieldName = this.getActionTypeAttribute("ItemGroup", WuxDef._max);
+        return WuxSheetMain.HiddenField(fieldName, this.printItemTypeField(this.printSpan(fieldName)));
     }
     printBulk() {
         let fieldName = this.getActionTypeAttribute("ItemBulk");
@@ -923,20 +1026,17 @@ class ItemRepeaterDisplayBuilder extends BaseItemDisplayBuilder {
             )
         );
     }
-    // The item's actual crafting recipe (DC/skill check, time, components - see
-    // ItemDisplayData.setCrafting, WAPI-Database.js) is hidden behind a button
-    // on the item's category label instead of its own always-visible section -
-    // only becomes clickable when the item actually has crafting data
-    // (ItemCraft's base slot). Only that base slot is shown here - ItemCraft's
-    // max slot holds the generic crafting RULES text (System_CraftingRecipe/
-    // System_CraftSkillCheck/etc plus each component's own description), which
-    // is a different concern from this item's specific recipe (unused today,
-    // same as before this button conversion).
-    printCraftingTooltip (categoryContents) {
+    // The item's crafting recipe (DC/skill check, time, components - see
+    // ItemDisplayData.setCrafting, WAPI-Database.js) as its own line, shown only
+    // when the item has crafting data (ItemCraft's base slot); "Craft" opens the
+    // same recipe in the Manual (the listener reads ItemCraft, Worker-Gear.js).
+    printCraft() {
         let fieldName = this.getActionTypeAttribute("ItemCraft");
-        return WuxSheetMain.HiddenSpanFieldToggle(fieldName,
-            this.printMoreInfoButton(categoryContents, this.getActionTypeAttribute("ItemCraft", WuxDef._moreinfo)),
-            categoryContents);
+        return WuxSheetMain.HiddenField(fieldName,
+            this.printTraitsField(
+                this.printMoreInfoButton("Craft", this.getActionTypeAttribute("ItemCraft", WuxDef._moreinfo)),
+                this.printSpan(fieldName)
+            )
+        );
     }
 }
-

@@ -534,6 +534,8 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                                 `<span style="color:#cc3333;">&#10008;</span> ${deleteDef.getTitle()}`, "wuxCatalogSelectButton");
 
                             let rowContents = `<div class="wuxFeature">
+                                ${techniqueDisplayBuilder.printAccentFlag()}
+                                <div class="wuxFeatCard">
                                 ${techniqueDisplayBuilder.printHeaderBlock()}
                                 <div class="wuxFeatureInfoDisplayBlock">
                                     ${techniqueDisplayBuilder.printTrigger()}
@@ -546,6 +548,7 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                                 ${WuxSheetMain.HiddenField(showEffectsAttr, `<div class="wuxFeatureInfoDisplayBlock">${effectsContent}</div>`)}
                                 <div class="wuxCatalogSelectSection">
                                     ${deleteButton}
+                                </div>
                                 </div>
                             </div>`;
                             let perkIsVisibleAttr = WuxDef.GetAttribute("Action_PerkIsVisible");

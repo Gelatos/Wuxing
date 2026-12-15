@@ -1359,6 +1359,15 @@ class TechniqueDataAttributeHandler extends DatabaseItemAttributeHandler {
 			this.getVariable("TechActionName"), displayData.actionName);
 		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
 			this.getVariable("TechActionName", WuxDef._max), displayData.getActionsDescriptions("\n"));
+		// The card's action chip (the type alone - TechDisplayType, since TechActionType
+		// holds the row's visibility flag and stat signature) and limit chip; the range
+		// note is piggybacked onto TechLimit's max slot.
+		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
+			this.getVariable("TechDisplayType"), displayData.actionType);
+		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
+			this.getVariable("TechLimit"), displayData.limits == "" ? 0 : displayData.limits);
+		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
+			this.getVariable("TechLimit", WuxDef._max), displayData.rangeNote == "" ? 0 : displayData.rangeNote);
 		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
 			this.getVariable("TechEnCost"), displayData.enCost);
 		// Will cost is piggybacked onto TechEnCost's max slot (Roll20 allocates a max value
@@ -1484,6 +1493,13 @@ class TechniqueDataAttributeHandler extends DatabaseItemAttributeHandler {
 		// Action tooltip is piggybacked onto TechActionName's max slot.
 		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
 			this.getVariable("TechActionName", WuxDef._max), "");
+		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
+			this.getVariable("TechDisplayType"), "");
+		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
+			this.getVariable("TechLimit"), 0);
+		// Range note is piggybacked onto TechLimit's max slot.
+		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
+			this.getVariable("TechLimit", WuxDef._max), 0);
 		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
 			this.getVariable("TechEnCost"), 0);
 		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
@@ -1670,7 +1686,9 @@ class ItemDataAttributeHandler extends DatabaseItemAttributeHandler {
 		let displayData = new ItemDisplayData(item);
 
 		this.attrHandler.addUpdate(this.getVariable("ItemName"), displayData.name);
-		this.attrHandler.addUpdate(this.getVariable("ItemGroup"), displayData.group);
+		// Group alone for the card's chip; category (Type cell) piggybacked onto its max slot.
+		this.attrHandler.addUpdate(this.getVariable("ItemGroup"), displayData.groupName);
+		this.attrHandler.addUpdate(this.getVariable("ItemGroup", WuxDef._max), displayData.category != "" && displayData.category != undefined ? displayData.category : 0);
 		this.attrHandler.addUpdate(this.getVariable("ItemBulk"), displayData.bulk);
 		this.attrHandler.addUpdate(this.getVariable("ItemBaseValue"), displayData.baseValue);
 
@@ -1691,6 +1709,7 @@ class ItemDataAttributeHandler extends DatabaseItemAttributeHandler {
 	clearItemInfo () {
 		this.attrHandler.addUpdate(this.getVariable("ItemName"), 0);
 		this.attrHandler.addUpdate(this.getVariable("ItemGroup"), "");
+		this.attrHandler.addUpdate(this.getVariable("ItemGroup", WuxDef._max), 0);
 		this.attrHandler.addUpdate(this.getVariable("ItemBulk"), "");
 		this.attrHandler.addUpdate(this.getVariable("ItemBaseValue"), "");
 		this.attrHandler.addUpdate(this.getVariable("ItemDescription"), 0);

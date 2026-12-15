@@ -1,4 +1,21 @@
-var wuxCurrentVersion = "2.0.8";
+var wuxCurrentVersion = "2.0.10";
+
+// The Gear page's consumables became a belt of slot tiles, filled from the equipped
+// list (WuxWorkerGear.RefreshBelt). Fills them once for existing characters.
+var upgrade_to_2_0_10 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.10");
+	WuxWorkerGear.RefreshBelt(attributeHandler);
+	attributeHandler.run();
+};
+
+// The Gear page's Equipment became one list: equipped items stay in their own row
+// (flagged with Gear_ItemIsEquipped) instead of moving to RepeatingSyncedEquipment.
+// Moves every character's equipped items back into that list once.
+var upgrade_to_2_0_9 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.9");
+	WuxWorkerGear.MergeEquippedIntoList(attributeHandler);
+	attributeHandler.run();
+};
 
 // The Character page's lore rows now show each specialization's rank name and check total
 // (LoreRankName/LoreTotal, written by WuxWorkerKnowledges.UpdateStats). Existing characters
@@ -351,6 +368,12 @@ var versioning = function () {
 		switch(v["version"]) {
 			case wuxCurrentVersion:
 				console.log(`Wuxing Sheet modified from 5th Edition OGL by Roll20 v${wuxCurrentVersion}`);
+				break;
+			case "2.0.9":
+				upgrade_to_2_0_10(v["version"]);
+				break;
+			case "2.0.8":
+				upgrade_to_2_0_9(v["version"]);
 				break;
 			case "2.0.7":
 				upgrade_to_2_0_8(v["version"]);

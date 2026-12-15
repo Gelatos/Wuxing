@@ -524,7 +524,9 @@ var DisplayCoreCharacterSheet = DisplayCoreCharacterSheet || (function () {
         }());
 
     return {
-        Print: print
+        Print: print,
+        Card: card,
+        CardColumns: cardColumns
     };
 }());
 
@@ -532,268 +534,208 @@ var DisplayGearSheet = DisplayGearSheet || (function () {
     'use strict';
 
     var
+        // Styled like the Character page (.wuxStyledPage, WCSS-Base.css "Styled pages"):
+        // cards in fixed columns (DisplayCoreCharacterSheet.CardColumns).
         print = function () {
-            return WuxSheet.PageDisplay("Gear", MainContentData.Print());
+            return WuxSheet.PageDisplay("Gear", `<div class="wuxStyledPage">${MainContentData.Print()}</div>`);
         },
 
         MainContentData = MainContentData || (function () {
             'use strict';
 
             var
+                // One column of cards: Equipment, Consumables, Gear, and Food and Reagents
+                // (with the Cooking Event under its Add searches while a recipe is being
+                // cooked, cookingEvents - at the right of the list on a wide sheet, under
+                // the list and the searches on a narrow one). In each card the list
+                // keeps a readable width and its Add searches sit to its right when the
+                // sheet is wide enough, or under it when it isn't (gearCardLayout). Jin is
+                // in the sidebar's Currency section (WuxSheetSidebar).
                 print = function () {
-                    let contents = "";
-                    contents += buildEquipment();
-                    contents += buildConsumables();
-                    return WuxSheetMain.Build(contents);
+                    let card = DisplayCoreCharacterSheet.Card;
+                    let header = WuxSheetMain.Header;
+                    let equipment = card(`${header(WuxDef.GetTitle("Equipment"))}
+                        ${gearCardLayout(ownedEquipment(), addEquipmentFilterButtons())}`);
+                    let consumables = card(`${header(WuxDef.GetTitle("Title_InstantConsumables"))}
+                        ${gearCardLayout(`<div class="wuxGearSection">${consumableBelt()}</div>
+                            <div class="wuxGearSection">${ownedConsumables()}</div>`, addConsumableFilterButtons())}`);
+                    let gear = card(`${header(WuxDef.GetTitle("RepeatingGear"))}
+                        ${gearCardLayout(storedGear(), addGearFilterButtons())}`);
+                    let foods = card(`${header(WuxDef.GetTitle("RepeatingFoods"))}
+                        ${gearCardLayout(storedFoods(), addFoodsFilterButtons() + cookingEvents(), "wuxGearCardAddCooking")}`);
+                    return WuxSheetMain.Build(`<div class="wuxGearPage">${equipment}${consumables}${gear}${foods}</div>`);
                 },
 
-                buildConsumables = function () {
-                    let contents = "";
+                // A Gear card's body: the list (main) with its Add searches (add) beside it.
+                // addClass: an extra class for the add column (Food's, which also holds the
+                // Cooking Event, needs more room before it sits beside the list).
+                gearCardLayout = function (main, add, addClass) {
+                    return `<div class="wuxGearCardLayout">
+                        <div class="wuxGearCardMain">${main}</div>
+                        <div class="wuxGearCardAdd${addClass ? ` ${addClass}` : ""}">${add}</div>
+                    </div>`;
+                },
 
-                    contents += WuxSheetMain.MultiRowGroup([slottedConsumables(), ownedConsumables()], WuxSheetMain.Table.FlexTableReverse, 2);
-                    contents += WuxSheetMain.MultiRowGroup([storedFoods(), cookingEvents()], WuxSheetMain.Table.FlexTable, 2);
+                // An item list's empty state.
+                noneRow = function () {
+                    return `<div class="wuxGearNone">None</div>`;
+                },
 
-                    contents = WuxSheetMain.TabBlock(contents);
+                // Search buttons for an item list's Add section, as a grid of page buttons.
+                // wide: longer labels (the custom filter buttons) get wider cells.
+                searchGrid = function (buttons, wide) {
+                    return `<div class="wuxGearSearchGrid${wide ? " wuxGearSearchGridWide" : ""}">${buttons.join("")}</div>`;
+                },
+                searchButton = function (fieldName, title) {
+                    return WuxSheetMain.Button(fieldName, title, "wuxPageButton wuxGearSearchButton");
+                },
 
-                    let definition = WuxDef.Get("Page_GearConsumables");
-                    return WuxSheetMain.CollapsibleTab(definition.getAttribute(WuxDef._tab, WuxDef._expand), definition.title, contents, definition);
+                // Auto Equip switch (same as the Character page's status switches), More Info
+                // beside it. Equipment and Consumables share the one setting.
+                autoEquipRow = function () {
+                    let autoEquipDef = WuxDef.Get("Gear_AutoEquipItems");
+                    return `<div class="wuxCharacterToggleRow">
+                        ${WuxSheetSidebar.BuildSwitch(autoEquipDef.getAttribute(), autoEquipDef.getTitle(), autoEquipDef.shortDescription)}
+                        <div class="wuxButton wuxRepeatingTechActionButton wuxMoreInfoButton">
+                        <input type="checkbox" name="${autoEquipDef.getAttribute(WuxDef._moreinfo)}">
+                        <span>More Info...</span>
+                        </div>
+                    </div>`;
+                },
+
+                // Slot meter with Unequip All at its right (shown while anything is equipped).
+                slotRow = function (slotDisplay, unequipAllButton) {
+                    return `<div class="wuxGearSlotRow">${slotDisplay}${unequipAllButton}</div>`;
                 },
 
                 ownedConsumables = function () {
                     let repeatingDef = WuxDef.Get("RepeatingConsumables");
                     let eqipmentIsVisibleAttr = WuxDef.GetAttribute("Gear_ConsumableIsVisible");
-                    let repeaterContent = buildRepeater(repeatingDef.getVariable(), addRepeaterContentsConsumables());
+                    let repeaterContent = gearList(repeatingDef.getVariable(), addRepeaterContentsConsumables());
 
-                    let contents = `${WuxSheetMain.Header(`${repeatingDef.getTitle()}`)}
-                    <div>
-                        ${WuxSheetMain.HiddenFieldToggle(eqipmentIsVisibleAttr, repeaterContent, WuxSheetMain.Row(WuxSheetMain.Desc("None")))}
-                        ${WuxSheetMain.Row("&nbsp;")}
-                        ${addConsumableFilterButtons()}
-                    </div>`;
-                    return WuxSheetMain.Table.FlexTableGroup(contents, " wuxMinWidth350 wuxFlexTableItemGroup2");
+                    return `${WuxSheetMain.Header(`${repeatingDef.getTitle()}`)}
+                        <div class="wuxGearListWrap">${WuxSheetMain.HiddenFieldToggle(eqipmentIsVisibleAttr, repeaterContent, noneRow())}</div>`;
                 },
 
                 addConsumableFilterButtons = function () {
                     let consuTypes = WuxDef.Filter([new DatabaseFilterData("group", "ConsuType")]);
                     let searchButtonDef = WuxDef.Get("Popup_SearchButton");
-                    let autoEquipDef = WuxDef.Get("Gear_AutoEquipItems");
-                    // Opens the Manual straight to Gear_AutoEquipItems' own
-                    // description instead of the old MoreInfo/LessInfo inline-textbox
-                    // toggle - listenerOpenManualForGearAutoEquip (WuxGS-Backend.js)
-                    // dispatches the click. Explicit blue, same reasoning as every
-                    // other MoreInfo->Manual conversion this session.
-                    let autoEquip = [WuxSheetMain.Table.FlexTableGroup(
-                        WuxSheetMain.InteractionElement.BuildCheckboxInput(
-                            autoEquipDef.getAttribute(),
-                            WuxSheetMain.Header(autoEquipDef.getTitle())) +
-                        WuxSheetMain.Button(autoEquipDef.getAttribute(WuxDef._moreinfo),
-                            `<span style="color:#71B9DE;">${WuxDef.Get("_moreinfo").getTitle()}</span>`, "wuxManualButton"))];
-
-                    let items = [];
-                    for (let i = 0; i < consuTypes.length; i++) {
-                        items.push(WuxSheetMain.Table.FlexTableGroup(
-                            WuxSheetMain.Button(consuTypes[i].getAttribute(), searchButtonDef.getTitle(consuTypes[i].getTitle()), "wuxWidth120"),
-                            "wuxMaxWidth220"));
-                    }
+                    // More Info opens the Manual at Gear_AutoEquipItems'
+                    // description (listenerOpenManualForGearAutoEquip, WuxGS-Backend.js).
+                    let items = consuTypes.map(type =>
+                        searchButton(type.getAttribute(), searchButtonDef.getTitle(type.getTitle())));
                     return `${WuxSheetMain.Header2(WuxDef.GetTitle("Title_AddConsumable"))}
-                        ${WuxSheetMain.MultiRowGroup(autoEquip, WuxSheetMain.Table.FlexTable, 1)}
-                        ${WuxSheetMain.MultiRowGroup(items, WuxSheetMain.Table.FlexTable, 3)}`;
+                        ${autoEquipRow()}
+                        ${searchGrid(items)}`;
                 },
 
+                // A stored consumable: Buy one and + Belt in the header (+ Belt moves one
+                // unit from storage into a free belt slot), Buy 10 and Delete in the card.
                 addRepeaterContentsConsumables = function () {
                     let buyDef = WuxDef.Get("Gear_Buy");
                     let buyBulkDef = WuxDef.Get("Gear_BuyBulk");
-                    let equipDef = WuxDef.Get("Gear_Equip");
-                    let deleteDef = WuxDef.Get("Gear_Delete");
+                    let addToBeltDef = WuxDef.Get("Gear_AddToBelt");
+                    let headActions = `${WuxSheetMain.Button(buyDef.getAttribute(), `<span name="${buyDef.getAttribute(WuxDef._info)}"></span>`, "wuxRepeatingTechActionButton wuxGearHeadButton wuxGearHeadBuy")}
+                        ${WuxSheetMain.Button(WuxDef.GetAttribute("Gear_Equip"), addToBeltDef.getTitle(), "wuxRepeatingTechActionButton wuxGearHeadButton wuxGearHeadBelt")}`;
+                    let bodyButtons = `${WuxSheetMain.Button(buyBulkDef.getAttribute(), `<span name="${buyBulkDef.getAttribute(WuxDef._info)}"></span>`, "wuxRepeatingTechActionButton wuxActBuy")}
+                        ${deleteButton()}`;
 
-                    let buttons = `${WuxSheetMain.Button(buyDef.getAttribute(), `<span style="color:#5bc0de;">&#9670;</span> <span name="${buyDef.getAttribute(WuxDef._info)}"></span>`, "wuxRepeatingTechActionButton")}
-                        ${WuxSheetMain.Button(buyBulkDef.getAttribute(), `<span style="color:#5bc0de;">&#9670;</span> <span name="${buyBulkDef.getAttribute(WuxDef._info)}"></span>`, "wuxRepeatingTechActionButton")}
-                        ${WuxSheetMain.Button(equipDef.getAttribute(), `<span style="color:#c8a020;">&#9881;</span> ${equipDef.getTitle("")}`, "wuxRepeatingTechActionButton")}
-                        ${WuxSheetMain.Button(deleteDef.getAttribute(), `<span style="color:#cc3333;">&#10008;</span> ${deleteDef.getTitle("")}`, "wuxRepeatingTechActionButton")}`;
-
-                    let rowContents = WuxSheetMain.MultiRow(`
-                        <div class="wuxEquipableRow">
-                            <div class="wuxEquipableCountCol">
-                                <input type="number" name="${getGearAttribute("ItemCount")}" value="1" min="0">
-                            </div>
-                            <div class="wuxEquipableBody">
-                                ${buildOwnedItemCard()}
-                                <div class="wuxEquipableButtonRow">
-                                    ${buttons}
-                                </div>
-                            </div>
-                        </div>`);
-
-                    return WuxSheetMain.HiddenField(getGearAttribute("ItemIsVisible"), rowContents);
+                    return WuxSheetMain.HiddenField(getGearAttribute("ItemIsVisible"),
+                        itemRow(headActions, bodyButtons, "belt"));
                 },
 
-                slottedConsumables = function () {
-                    let syncedDef = WuxDef.Get("Title_EquippedInstantConsumables");
-                    let buyDef = WuxDef.Get("Gear_Buy");
-                    let unequipDef = WuxDef.Get("Gear_Unequip");
-                    let equippedIsVisibleAttr = WuxDef.GetAttribute("Gear_ConsumableIsVisible", WuxDef._gear);
+                // The belt: one tile per consumable slot, each holding one equipped unit
+                // (WuxWorkerGear's writeBeltState fills Gear_BeltSlot<i>): its name, Use
+                // (posts the item's technique - the roll text is in Gear_BeltUse<i>) and
+                // a x that puts it back in storage. Free slots show Empty; slots the
+                // character doesn't have are hidden. Slot count and Unequip All above.
+                consumableBelt = function () {
+                    let unequipAllDef = WuxDef.Get("Gear_UnequipAll");
+                    let removeDef = WuxDef.Get("Gear_BeltRemove");
+                    let useDef = WuxDef.Get("Gear_BeltUse");
+                    let slotDisplay = WuxSheetMain.SlotDisplay("Slots", "attr_gear-consumableslotstate", WuxDef.GetAttribute("Gear_ConsumableSlot"), WuxDef.GetAttribute("ConsumableSlots"));
+                    let unequipAll = WuxSheetMain.HiddenField(WuxDef.GetAttribute("Gear_ConsumableSlot"),
+                        WuxSheetMain.Button(unequipAllDef.getAttribute("consumable"), unequipAllDef.getTitle(), "wuxPageButton wuxGearListTool"));
 
-                    let consuTypes = WuxDef.Filter([new DatabaseFilterData("group", "ConsuType")]);
-                    let rows = "";
-                    for (let i = 0; i < consuTypes.length; i++) {
-                        let itemKeys = WuxItems.Filter(new DatabaseFilterData("group", consuTypes[i].descriptions[0].split(":")[1]));
-                        for (let j = 0; j < itemKeys.length; j++) {
-                            let item = itemKeys[j];
-                            if (item == undefined) {
-                                continue;
-                            }
-                            let countMod = item.technique.fieldName.replace(/_/g, "");
-                            let countAttribute = WuxDef.GetAttribute("ItemCount", countMod);
-                            let displayData = new TechniqueDisplayData(item.technique);
-                            displayData.displayname = `@{${WuxDef.GetVariable("DisplayName")}}`;
-                            displayData.technique.displayname = displayData.displayname;
-                            displayData.sheetname = `@{${WuxDef.GetVariable("SheetName")}}`;
-                            displayData.itemName = item.name;
-
-                            let rowContents = WuxSheetMain.MultiRow(`
-                            <div class="wuxEquipableRow">
-                                <div class="wuxEquipableBody">
-                                    ${buildStaticConsumableCard(item, countMod, displayData)}
-                                    <div class="wuxEquipableButtonRow">
-                                        <button class="wuxRepeatingTechActionButton" type="roll" value="${displayData.getSheetRollTemplate(true)}"><span style="color:#4caf50;">&#9654;</span><span> Use</span></button>
-                                        ${WuxSheetMain.Button(buyDef.getAttribute(countMod), `<span style="color:#5bc0de;">&#9670;</span> ${buyDef.getTitle("")}`, "wuxRepeatingTechActionButton")}
-                                        ${WuxSheetMain.Button(unequipDef.getAttribute(countMod), `<span style="color:#c8a020;">&#9881;</span> ${unequipDef.getTitle("")}`, "wuxRepeatingTechActionButton")}
-                                    </div>
-                                </div>
-                            </div>`);
-                            rows += WuxSheetMain.HiddenField(countAttribute, rowContents);
-                        }
+                    let tiles = "";
+                    for (let i = 1; i <= 10; i++) {
+                        tiles += `<input type="hidden" class="wuxBeltTile-flag" name="${WuxDef.GetAttribute("Gear_BeltSlot", `${i}${WuxDef._max}`)}" value="0">
+                        <div class="wuxBeltTile">
+                            <div class="wuxBeltFull">
+                                <div class="wuxBeltRemove" title="${removeDef.getTitle()}"><input type="checkbox" class="wuxBeltRemoveBox" name="${removeDef.getAttribute(`${i}`)}"><span>&times;</span></div>
+                                <span class="wuxBeltName" name="${WuxDef.GetAttribute("Gear_BeltSlot", `${i}`)}"></span>
+                                <button class="wuxBeltUse" type="roll" value="@{${WuxDef.GetVariable("Gear_BeltUse", `${i}`)}}"><span>${useDef.getTitle()}</span></button>
+                            </div>
+                            <div class="wuxBeltEmpty">Empty</div>
+                        </div>`;
                     }
 
-                    let slotDisplay = WuxSheetMain.SlotDisplay("Slots", "attr_gear-consumableslotstate", WuxDef.GetAttribute("Gear_ConsumableSlot"), WuxDef.GetAttribute("ConsumableSlots"));
-
-                    let unequipAllDef = WuxDef.Get("Gear_UnequipAll");
-                    let contents = `${WuxSheetMain.Header(`${syncedDef.getTitle()}`)}
-                        ${slotDisplay}
-                        ${WuxSheetMain.HiddenField(WuxDef.GetAttribute("Gear_ConsumableSlot"), `<div style="float:right;">${WuxSheetMain.Button(unequipAllDef.getAttribute("consumable"), `<span style="color:#c8a020;">&#9881;</span> ${unequipAllDef.getTitle()}`, "wuxRepeatingTechActionButton")}</div>`)}
-                        ${WuxSheetMain.HiddenFieldToggle(equippedIsVisibleAttr, `<div>${rows}</div>`, WuxSheetMain.Row(WuxSheetMain.Desc("None")))}`;
-
-                    return WuxSheetMain.Table.FlexTableGroup(contents, " wuxMinWidth150");
+                    return `${WuxSheetMain.Header("Belt")}
+                        <div class="wuxGearSlotRow">${slotDisplay}<div class="wuxGearListTools">${unequipAll}</div></div>
+                        <div class="wuxBelt">${tiles}</div>
+                        <input type="hidden" class="wuxBeltWarning-flag" name="${WuxDef.GetAttribute("Gear_BeltWarning")}" value="0">
+                        <div class="wuxBeltWarning"><span class="wuxBeltWarningIcon">!</span><span name="${WuxDef.GetAttribute("Gear_BeltWarning")}"></span></div>`;
                 },
 
                 storedGear = function () {
                     let repeatingDef = WuxDef.Get("RepeatingGear");
-                    let buyDef = WuxDef.Get("Gear_Buy");
-                    let buyBulkDef = WuxDef.Get("Gear_BuyBulk");
-                    let deleteDef = WuxDef.Get("Gear_Delete");
+                    let rowContents = itemRow("", buyButtons() + deleteButton());
 
-                    let buttons = `${WuxSheetMain.Button(buyDef.getAttribute(), `<span style="color:#5bc0de;">&#9670;</span> <span name="${buyDef.getAttribute(WuxDef._info)}"></span>`, "wuxRepeatingTechActionButton")}
-                        ${WuxSheetMain.Button(buyBulkDef.getAttribute(), `<span style="color:#5bc0de;">&#9670;</span> <span name="${buyBulkDef.getAttribute(WuxDef._info)}"></span>`, "wuxRepeatingTechActionButton")}
-                        ${WuxSheetMain.Button(deleteDef.getAttribute(), `<span style="color:#cc3333;">&#10008;</span> ${deleteDef.getTitle("")}`, "wuxRepeatingTechActionButton")}`;
-
-                    let rowContents = WuxSheetMain.MultiRow(`
-                        <div class="wuxEquipableRow">
-                            <div class="wuxEquipableCountCol">
-                                <input type="number" name="${getGearAttribute("ItemCount")}" value="1" min="0">
-                            </div>
-                            <div class="wuxEquipableBody">
-                                ${buildOwnedItemCard()}
-                                <div class="wuxEquipableButtonRow">
-                                    ${buttons}
-                                </div>
-                            </div>
-                        </div>`);
-
-                    let repeaterContent = buildRepeater("repeating_gear",
+                    let repeaterContent = gearList("repeating_gear",
                         `<input type="hidden" name="${getGearAttribute("ItemMainGroup")}" value="0">` +
                         WuxSheetMain.HiddenField(getGearAttribute("ItemIsVisible"), rowContents));
 
-                    let contents = `${WuxSheetMain.Header(`${repeatingDef.getTitle()}`)}
-                        <div>
-                            ${WuxSheetMain.HiddenFieldToggle(WuxDef.GetAttribute("Gear_GearIsVisible"), repeaterContent, WuxSheetMain.Row(WuxSheetMain.Desc("None")))}
-                            ${WuxSheetMain.Row("&nbsp;")}
-                            ${addGearFilterButtons()}
-                        </div>`;
-                    return WuxSheetMain.Table.FlexTableGroup(contents, " wuxMinWidth350 wuxFlexTableItemGroup2");
+                    return `<div class="wuxGearListWrap">${WuxSheetMain.HiddenFieldToggle(WuxDef.GetAttribute("Gear_GearIsVisible"), repeaterContent, noneRow())}</div>`;
                 },
 
                 addGearFilterButtons = function () {
                     let searchButtonDef = WuxDef.Get("Popup_SearchButton");
                     let gearTypes = WuxDef.Filter([new DatabaseFilterData("group", "GearType")]);
-                    let gearItems = [];
-                    for (let i = 0; i < gearTypes.length; i++) {
-                        gearItems.push(WuxSheetMain.Table.FlexTableGroup(
-                            WuxSheetMain.Button(gearTypes[i].getAttribute(), searchButtonDef.getTitle(gearTypes[i].getTitle()), "wuxWidth120"),
-                            "wuxMaxWidth220"));
-                    }
                     let goodsTypes = WuxDef.Filter([new DatabaseFilterData("group", "GoodsType")]);
-                    for (let i = 0; i < goodsTypes.length; i++) {
-                        gearItems.push(WuxSheetMain.Table.FlexTableGroup(
-                            WuxSheetMain.Button(goodsTypes[i].getAttribute(), searchButtonDef.getTitle(goodsTypes[i].getTitle()), "wuxWidth120"),
-                            "wuxMaxWidth220"));
-                    }
+                    let gearItems = gearTypes.concat(goodsTypes).map(type =>
+                        searchButton(type.getAttribute(), searchButtonDef.getTitle(type.getTitle())));
                     return `${WuxSheetMain.Header2(WuxDef.GetTitle("Title_AddGear"))}
-                        ${WuxSheetMain.MultiRowGroup(gearItems, WuxSheetMain.Table.FlexTable, 3)}`;
+                        ${searchGrid(gearItems)}`;
                 },
 
                 storedFoods = function () {
                     let repeatingDef = WuxDef.Get("RepeatingFoods");
-                    let buyDef = WuxDef.Get("Gear_Buy");
-                    let buyBulkDef = WuxDef.Get("Gear_BuyBulk");
-                    let deleteDef = WuxDef.Get("Gear_Delete");
                     let cookDef = WuxDef.Get("Gear_Cook");
 
                     let gearDef = WuxDef.Get("Gear");
                     let itemNameVar = gearDef.getVariable(`-${WuxDef.GetVariable("ItemName")}`);
                     let itemCountVar = gearDef.getVariable(`-${WuxDef.GetVariable("ItemCount")}`);
                     let cookButtonValue = `!addingredient @{${itemNameVar}}|||@{${itemCountVar}}|||@{character_name}`;
+                    let cookButton = `<button class="wuxRepeatingTechActionButton wuxActUse wuxGearHeadButton" type="roll" value="${cookButtonValue}"><span>${cookDef.getTitle("")}</span></button>`;
 
-                    let buttons = `${WuxSheetMain.Button(buyDef.getAttribute(), `<span style="color:#5bc0de;">&#9670;</span> <span name="${buyDef.getAttribute(WuxDef._info)}"></span>`, "wuxRepeatingTechActionButton")}
-                        ${WuxSheetMain.Button(buyBulkDef.getAttribute(), `<span style="color:#5bc0de;">&#9670;</span> <span name="${buyBulkDef.getAttribute(WuxDef._info)}"></span>`, "wuxRepeatingTechActionButton")}
-                        ${WuxSheetMain.Button(deleteDef.getAttribute(), `<span style="color:#cc3333;">&#10008;</span> ${deleteDef.getTitle("")}`, "wuxRepeatingTechActionButton")}
-                        <button class="wuxRepeatingTechActionButton" type="roll" value="${cookButtonValue}"><span style="color:#4caf50;">&#9874;</span> <span>${cookDef.getTitle("")}</span></button>`;
+                    let rowContents = itemRow(cookButton, buyButtons() + deleteButton());
 
-                    let rowContents = WuxSheetMain.MultiRow(`
-                        <div class="wuxEquipableRow">
-                            <input type="hidden" name="${getGearAttribute("ItemName")}">
-                            <div class="wuxEquipableCountCol">
-                                <input type="number" name="${getGearAttribute("ItemCount")}" value="1" min="0">
-                            </div>
-                            <div class="wuxEquipableBody">
-                                ${buildOwnedItemCard()}
-                                <div class="wuxEquipableButtonRow">
-                                    ${buttons}
-                                </div>
-                            </div>
-                        </div>`);
-
-                    let repeaterContent = buildRepeater(repeatingDef.getVariable(),
+                    let repeaterContent = gearList(repeatingDef.getVariable(),
                         `<input type="hidden" name="${getGearAttribute("ItemMainGroup")}" value="0">` +
                         WuxSheetMain.HiddenField(getGearAttribute("ItemIsVisible"), rowContents));
 
-                    let contents = `${WuxSheetMain.Header(`${repeatingDef.getTitle()}`)}
-                        <div>
-                            ${WuxSheetMain.HiddenFieldToggle(WuxDef.GetAttribute("Gear_FoodIsVisible"), repeaterContent, WuxSheetMain.Row(WuxSheetMain.Desc("None")))}
-                            ${WuxSheetMain.Row("&nbsp;")}
-                            ${addFoodsFilterButtons()}
-                        </div>`;
-                    return WuxSheetMain.Table.FlexTableGroup(contents, " wuxMinWidth350 wuxFlexTableItemGroup2");
+                    return `<div class="wuxGearListWrap">${WuxSheetMain.HiddenFieldToggle(WuxDef.GetAttribute("Gear_FoodIsVisible"), repeaterContent, noneRow())}</div>`;
                 },
 
                 addFoodsFilterButtons = function () {
                     let searchButtonDef = WuxDef.Get("Popup_SearchButton");
                     let foodTypes = WuxDef.Filter([new DatabaseFilterData("group", "FoodType")]);
-                    let foodItems = [];
-                    for (let i = 0; i < foodTypes.length; i++) {
-                        foodItems.push(WuxSheetMain.Table.FlexTableGroup(
-                            WuxSheetMain.Button(foodTypes[i].getAttribute(), searchButtonDef.getTitle(foodTypes[i].getTitle()), "wuxWidth120"),
-                            "wuxMaxWidth220"));
-                    }
                     let ingTypes = WuxDef.Filter([new DatabaseFilterData("group", "IngType")]);
-                    for (let i = 0; i < ingTypes.length; i++) {
-                        foodItems.push(WuxSheetMain.Table.FlexTableGroup(
-                            WuxSheetMain.Button(ingTypes[i].getAttribute(), searchButtonDef.getTitle(ingTypes[i].getTitle()), "wuxWidth120"),
-                            "wuxMaxWidth220"));
-                    }
+                    let foodItems = foodTypes.concat(ingTypes).map(type =>
+                        searchButton(type.getAttribute(), searchButtonDef.getTitle(type.getTitle())));
                     return `${WuxSheetMain.Header2(WuxDef.GetTitle("Title_AddFoodReageant"))}
-                        ${WuxSheetMain.MultiRowGroup(foodItems, WuxSheetMain.Table.FlexTable, 3)}`;
+                        ${searchGrid(foodItems)}`;
                 },
 
+                // The Cooking Event, in the Food and Reagents card under its Add searches, shown only
+                // while a recipe is being cooked (the API,
+                // WAPI-Adventure.js, writes every field here as text). The meal being made
+                // in a gold banner, then Cooking Score and Meal Count as two tiles, the
+                // ingredients this character put in (with Remove and Delete) until they lock
+                // in, the whole pot, and the action: Lock In Ingredients before locking in
+                // (Gear_CookingIsVisible "0"), Cook Meal after. Lock In tells the API
+                // (!lockingredients, WAPI-Adventure.js), which clears this character's
+                // contributions and sets Gear_CookingIsVisible "on".
                 cookingEvents = function () {
                     let cookingEventDef = WuxDef.Get("Gear_CookingEvent");
                     let activeRecipeDef = WuxDef.Get("Gear_ActiveRecipe");
@@ -803,24 +745,47 @@ var DisplayGearSheet = DisplayGearSheet || (function () {
                     let updateCookingDef = WuxDef.Get("Gear_UpdateCooking");
                     let updateCookingButtonValue = `!cook @{character_name}`;
                     let consumeDef = WuxDef.Get("Gear_ConsumeIngredients");
+                    let lockedInAttr = WuxDef.GetAttribute("Gear_CookingIsVisible");
+
+                    let stat = function (def, extraClass) {
+                        return `<div class="wuxCookStat${extraClass ? ` ${extraClass}` : ""}">
+                            <span class="wuxCookStatLabel">${def.getTitle()}</span>
+                            <span class="wuxCookStatText" name="${def.getAttribute()}"></span>
+                        </div>`;
+                    };
 
                     let contents = `${WuxSheetMain.Header(cookingEventDef.getTitle())}
-                        ${WuxSheetMain.Row(WuxSheetMain.DescField(activeRecipeDef.getAttribute()))}
-                        ${WuxSheetMain.Row(WuxSheetMain.DescField(activeRecipeDef.getAttribute(WuxDef._info)))}
+                        <div class="wuxCookRecipe">
+                            <span class="wuxCookRecipeLabel">On the stove</span>
+                            <span class="wuxCookRecipeName" name="${activeRecipeDef.getAttribute()}"></span>
+                            <span class="wuxCookRecipeText" name="${activeRecipeDef.getAttribute(WuxDef._info)}"></span>
+                        </div>
+                        <div class="wuxCookStats">
+                            ${stat(cookingScoreDef, "wuxCookStatScore")}
+                            ${stat(mealCountDef)}
+                        </div>
                         ${storedCooking()}
-                        ${WuxSheetMain.Header2(activeIngredientListDef.getTitle())}
-                        ${WuxSheetMain.Row(WuxSheetMain.DescField(activeIngredientListDef.getAttribute()))}
-                        ${WuxSheetMain.Header2(mealCountDef.getTitle())}
-                        ${WuxSheetMain.Row(WuxSheetMain.DescField(mealCountDef.getAttribute()))}
-                        ${WuxSheetMain.Header2(cookingScoreDef.getTitle())}
-                        ${WuxSheetMain.Row(WuxSheetMain.DescField(cookingScoreDef.getAttribute()))}
-                        ${WuxSheetMain.HiddenAuxField(WuxDef.GetAttribute("Gear_CookingIsVisible"), WuxSheetMain.Button(consumeDef.getAttribute(), consumeDef.getTitle(""), "wuxWidth120"))}
-                        ${WuxSheetMain.HiddenField(WuxDef.GetAttribute("Gear_CookingIsVisible"), `<button class="wuxButton wuxWidth120" type="roll" value="${updateCookingButtonValue}"><span>${updateCookingDef.getTitle("")}</span></button>`)}`;
+                        <div class="wuxCookSubhead">${activeIngredientListDef.getTitle()}</div>
+                        <span class="wuxCookPot" name="${activeIngredientListDef.getAttribute()}"></span>
+                        <div class="wuxCookActions">
+                            ${WuxSheetMain.HiddenAuxField(lockedInAttr, `<div class="wuxCookActionRow">
+                                <button class="wuxCookMealButton wuxCookLockButton" type="roll" value="!lockingredients @{character_name}"><span>${consumeDef.getTitle("")}</span></button>
+                                <span class="wuxCookHint">Locking in uses up the ingredients you put in.</span>
+                            </div>`)}
+                            ${WuxSheetMain.HiddenField(lockedInAttr, `<div class="wuxCookActionRow">
+                                <span class="wuxCookLocked">&#10003; Ingredients locked in</span>
+                                <button class="wuxCookButton wuxCookMealButton" type="roll" value="${updateCookingButtonValue}"><span>${updateCookingDef.getTitle("")}</span></button>
+                            </div>`)}
+                        </div>`;
 
-                    return WuxSheetMain.Table.FlexTableGroup(
-                        WuxSheetMain.HiddenField(activeRecipeDef.getAttribute(), contents), " wuxMinWidth150");
+                    // The block wrapper: a HiddenField takes its parent's display, and the card
+                    // is inline-block.
+                    return `<div class="wuxCookWrap">${WuxSheetMain.HiddenField(activeRecipeDef.getAttribute(),
+                        `<div class="wuxCookCard">${contents}</div>`)}</div>`;
                 },
 
+                // This character's ingredients in the pot, until they lock in: count, name and
+                // type, with Remove (one back to the bag) and Delete (all of it back).
                 storedCooking = function () {
                     let repeatingDef = WuxDef.Get("RepeatingCooking");
                     let removeDef = WuxDef.Get("Gear_Remove");
@@ -831,66 +796,50 @@ var DisplayGearSheet = DisplayGearSheet || (function () {
                     let removeButtonValue = `!removeingredient @{${itemNameVar}}|||@{character_name}`;
                     let deleteButtonValue = `!deleteingredient @{${itemNameVar}}|||@{character_name}`;
 
-                    let rowContents = WuxSheetMain.MultiRow(`
-                        <div class="wuxEquipableRow">
+                    let rowContents = `<div class="wuxCookIngredient">
                             <input type="hidden" name="${getGearAttribute("ItemName")}">
-                            <div class="wuxEquipableCountCol">
-                                <span class="wuxEquipableCount" name="${getGearAttribute("ItemCount")}"></span>
-                            </div>
-                            <div class="wuxEquipableBody">
-                                <div class="wuxEquipableName">
-                                    <span class="wuxDescription" name="${getGearAttribute("ItemName")}"></span>
-                                    <span class="wuxSubHeader" name="${getGearAttribute("ItemGroup")}"></span>
-                                </div>
-                                <div class="wuxEquipableButtonRow">
-                                    <button class="wuxRepeatingTechActionButton" type="roll" value="${deleteButtonValue}"><span style="color:#cc3333;">&#10008;</span> ${deleteDef.getTitle("")}</button>
-                                    <button class="wuxRepeatingTechActionButton" type="roll" value="${removeButtonValue}"><span style="color:#e08a3c;">&#8854;</span> ${removeDef.getTitle("")}</button>
-                                </div>
-                            </div>
-                        </div>`);
+                            <span class="wuxCookIngredientCount" name="${getGearAttribute("ItemCount")}"></span>
+                            <span class="wuxCookIngredientName" name="${getGearAttribute("ItemName")}"></span>
+                            <input type="hidden" class="wuxFeatChip-flag" name="${getGearAttribute("ItemGroup")}">
+                            <span class="wuxFeatChip"><span name="${getGearAttribute("ItemGroup")}"></span></span>
+                            <button class="wuxCookSmallButton" type="roll" value="${removeButtonValue}"><span>${removeDef.getTitle("")}</span></button>
+                            <button class="wuxCookSmallButton wuxCookSmallDelete" type="roll" value="${deleteButtonValue}"><span>${deleteDef.getTitle("")}</span></button>
+                        </div>`;
 
                     let repeaterContent = buildRepeater(repeatingDef.getVariable(),
                         `<input type="hidden" name="${getGearAttribute("ItemMainGroup")}" value="0">` +
                         WuxSheetMain.HiddenField(getGearAttribute("ItemIsVisible"), rowContents));
 
-                    return WuxSheetMain.HiddenAuxField(WuxDef.GetAttribute("Gear_CookingIsVisible"), `${WuxSheetMain.Header(`${repeatingDef.getTitle()}`)}
-                        <div>
-                            ${repeaterContent}
-                        </div>`);
+                    return WuxSheetMain.HiddenAuxField(WuxDef.GetAttribute("Gear_CookingIsVisible"),
+                        `<div class="wuxCookSubhead">${repeatingDef.getTitle()}</div>
+                        <div class="wuxCookMine">${repeaterContent}</div>`);
                 },
 
-                buildEquipment = function () {
-                    let contents = "";
-
-                    contents += WuxSheetMain.MultiRowGroup([equippedEquipment(), ownedEquipment(), storedGear()], WuxSheetMain.Table.FlexTableReverse, 3);
-
-                    contents = WuxSheetMain.TabBlock(contents);
-
-                    let definition = WuxDef.Get("Page_GearEquipment");
-                    return WuxSheetMain.CollapsibleTab(definition.getAttribute(WuxDef._tab, WuxDef._expand), definition.title, contents, definition);
-                },
-
+                // Everything owned, in the order the player arranged it (Rearrange). An
+                // equipped item keeps its place and is marked by its row's style and its
+                // Equip pill (Gear_ItemIsEquipped, WuxWorkerGear.ToggleEquipRow). The
+                // slot meter sits above the list, Unequip All beside Rearrange, and the
+                // equipped items' traits under it. The empty repeating_syncequipment
+                // fieldset is the old equipped list, kept only so the 2.0.9 upgrade can
+                // still read it (WuxWorkerGear.MergeEquippedIntoList).
                 ownedEquipment = function () {
                     let repeatingDef = WuxDef.Get("RepeatingEquipment");
+                    let unequipAllDef = WuxDef.Get("Gear_UnequipAll");
                     let eqipmentIsVisibleAttr = WuxDef.GetAttribute("Gear_EquipmentIsVisible");
-                    let repeaterContent = buildRepeater(repeatingDef.getVariable(), addRepeaterContentsEquipment());
 
-                    let contents = `${WuxSheetMain.Header(`${repeatingDef.getTitle()}`)}
-                    <div>
-                        ${WuxSheetMain.HiddenFieldToggle(eqipmentIsVisibleAttr, repeaterContent, WuxSheetMain.Row(WuxSheetMain.Desc("None")))}
-                        ${WuxSheetMain.Row("&nbsp;")}
-                        ${addEquipmentFilterButtons()}
-                    </div>`;
-                    return WuxSheetMain.Table.FlexTableGroup(contents, " wuxMinWidth350 wuxFlexTableItemGroup2");
-                },
+                    let slotDisplay = WuxSheetMain.SlotDisplay("Slots", "attr_gear-equipmentslotstate", WuxDef.GetAttribute("Equipment"), WuxDef.GetAttribute("EquipmentSlots"));
+                    let unequipAll = WuxSheetMain.HiddenField(WuxDef.GetAttribute("Equipment"),
+                        WuxSheetMain.Button(unequipAllDef.getAttribute(), unequipAllDef.getTitle(), "wuxPageButton wuxGearListTool"));
+                    let repeaterContent = gearList(repeatingDef.getVariable(), addRepeaterContentsEquipment(), unequipAll);
 
-                buildCurrency = function () {
-                    let jinDef = WuxDef.Get("Jin");
-                    return `${WuxSheetMain.Header(`${WuxDef.GetTitle("Page_GearCurrency")}`)}
-                    <div class="wuxWidth160">
-                        ${WuxDefinition.BuildHeader(jinDef)}
-                        ${WuxSheetMain.CustomInput("number", jinDef.getAttribute(), "wuxInput wuxMinWidth100")}
-                    </div>`;
+                    let traitsDisplay = WuxDefinition.BuildText(
+                        WuxDef.Get("Gear_EquippedItemTraits"),
+                        `<span name="${WuxDef.GetAttribute("Gear_EquippedItemTraits")}"></span>`);
+
+                    return `${slotRow(slotDisplay, "")}
+                        <div class="wuxGearListWrap">${WuxSheetMain.HiddenFieldToggle(eqipmentIsVisibleAttr, repeaterContent, noneRow())}</div>
+                        ${traitsDisplay}
+                        <div class="wuxGearLegacyList"><fieldset class="${WuxDef.GetVariable("RepeatingSyncedEquipment")}"><input type="hidden" name="${getGearAttribute("ItemName")}"></fieldset></div>`;
                 },
 
                 addEquipmentFilterButtons = function () {
@@ -898,97 +847,117 @@ var DisplayGearSheet = DisplayGearSheet || (function () {
                     let findByFilterDef = WuxDef.Get("Popup_FindItemsByFilter");
                     let findByTechniqueDef = WuxDef.Get("Popup_FindItemsByTechnique");
                     let searchButtonDef = WuxDef.Get("Popup_SearchButton");
-                    let autoEquipDef = WuxDef.Get("Gear_AutoEquipItems");
-                    // Same Manual-button conversion as addConsumableFilterButtons above.
-                    let autoEquip = [WuxSheetMain.Table.FlexTableGroup(
-                        WuxSheetMain.InteractionElement.BuildCheckboxInput(
-                            autoEquipDef.getAttribute(),
-                            WuxSheetMain.Header(autoEquipDef.getTitle())) +
-                        WuxSheetMain.Button(autoEquipDef.getAttribute(WuxDef._moreinfo),
-                            `<span style="color:#71B9DE;">${WuxDef.Get("_moreinfo").getTitle()}</span>`, "wuxManualButton"))];
-                    let items = [];
-                    for (let i = 0; i < equipmentTypes.length; i++) {
-                        items.push(WuxSheetMain.Table.FlexTableGroup(
-                            WuxSheetMain.Button(equipmentTypes[i].getAttribute(), searchButtonDef.getTitle(equipmentTypes[i].getTitle()), "wuxWidth120"),
-                            "wuxMaxWidth220"));
-                    }
-                    items.push(WuxSheetMain.Table.FlexTableGroup(
-                        WuxSheetMain.Button(findByFilterDef.getAttribute(), findByFilterDef.getTitle(), "wuxWidth120"),
-                        "wuxMaxWidth220"));
-                    items.push(WuxSheetMain.Table.FlexTableGroup(
-                        WuxSheetMain.Button(findByTechniqueDef.getAttribute(), findByTechniqueDef.getTitle(), "wuxWidth120"),
-                        "wuxMaxWidth220"));
+                    let items = equipmentTypes.map(type =>
+                        searchButton(type.getAttribute(), searchButtonDef.getTitle(type.getTitle())));
+                    let customItems = [
+                        searchButton(findByFilterDef.getAttribute(), findByFilterDef.getTitle()),
+                        searchButton(findByTechniqueDef.getAttribute(), findByTechniqueDef.getTitle())
+                    ];
                     return `${WuxSheetMain.Header2(WuxDef.GetTitle("Title_AddEquipment"))}
-                        ${WuxSheetMain.MultiRowGroup(autoEquip, WuxSheetMain.Table.FlexTable, 1)}
-                        ${WuxSheetMain.MultiRowGroup(items, WuxSheetMain.Table.FlexTable, 3)}`;
+                        ${autoEquipRow()}
+                        ${searchGrid(items)}
+                        ${searchGrid(customItems, true)}`;
                 },
 
                 addRepeaterContentsEquipment = function () {
-                    let equipDef = WuxDef.Get("Gear_Equip");
-                    let deleteDef = WuxDef.Get("Gear_Delete");
-                    let subGroupAttr = getGearAttribute("ItemSubGroup");
-                    let equipButtonContent = '<span style="color:#c8a020;">&#9881;</span> ' + equipDef.getTitle('<span name="' + subGroupAttr + '"></span>');
-
-                    let buttons = `${WuxSheetMain.Button(equipDef.getAttribute(), equipButtonContent, "wuxRepeatingTechActionButton")}
-                        ${WuxSheetMain.Button(deleteDef.getAttribute(), `<span style="color:#cc3333;">&#10008;</span> ${deleteDef.getTitle("")}`, "wuxRepeatingTechActionButton")}`;
-
-                    let rowContents = WuxSheetMain.MultiRow(`
-                        <div class="wuxEquipableRow">
-                            <div class="wuxEquipableCountCol">
-                                <input type="number" name="${getGearAttribute("ItemCount")}" value="1" min="0">
-                            </div>
-                            <div class="wuxEquipableBody">
-                                ${buildOwnedItemCard()}
-                                <div class="wuxEquipableButtonRow">
-                                    ${buttons}
-                                </div>
-                            </div>
-                        </div>`);
-
-                    return WuxSheetMain.HiddenField(getGearAttribute("ItemIsVisible"), rowContents);
-                },
-
-                equippedEquipment = function () {
-                    let repeatingDef = WuxDef.Get("RepeatingSyncedEquipment");
-                    let unequipDef = WuxDef.Get("Gear_Unequip");
-                    let equippedIsVisibleAttr = WuxDef.GetAttribute("Gear_EquipmentIsVisible", WuxDef._gear);
-
-                    let buttons = WuxSheetMain.Button(unequipDef.getAttribute(), `<span style="color:#c8a020;">&#9881;</span> ${unequipDef.getTitle("")}`, "wuxRepeatingTechActionButton");
-
-                    let rowContents = WuxSheetMain.MultiRow(`
-                    <div class="wuxEquipableRow">
-                        <div class="wuxEquipableBody">
-                                ${buildOwnedItemCard(getGearAttribute("ItemCount"))}
-                            <div class="wuxEquipableButtonRow">
-                                ${buttons}
-                            </div>
-                        </div>
-                    </div>`);
-
-                    let repeaterContent = buildRepeater(repeatingDef.getVariable(),
-                        WuxSheetMain.HiddenField(getGearAttribute("ItemIsVisible"), rowContents));
-
-                    let slotDisplay = WuxSheetMain.SlotDisplay("Slots", "attr_gear-equipmentslotstate", WuxDef.GetAttribute("Equipment"), WuxDef.GetAttribute("EquipmentSlots"));
-
-                    let traitsDisplay = WuxDefinition.BuildText(
-                        WuxDef.Get("Gear_EquippedItemTraits"),
-                        `<span name="${WuxDef.GetAttribute("Gear_EquippedItemTraits")}"></span>`);
-
-                    let unequipAllDef = WuxDef.Get("Gear_UnequipAll");
-                    let contents = `${buildCurrency()}
-                        ${WuxSheetMain.Row("&nbsp;")}
-                        ${WuxSheetMain.Header(`${repeatingDef.getTitle()}`)}
-                        ${slotDisplay}
-                        ${WuxSheetMain.HiddenField(WuxDef.GetAttribute("Equipment"), `<div style="float:right;">${WuxSheetMain.Button(unequipAllDef.getAttribute(), `<span style="color:#c8a020;">&#9881;</span> ${unequipAllDef.getTitle()}`, "wuxRepeatingTechActionButton")}</div>`)}
-                        ${WuxSheetMain.HiddenFieldToggle(equippedIsVisibleAttr, `<div>${repeaterContent}</div>`, WuxSheetMain.Row(WuxSheetMain.Desc("None")))}
-                        ${traitsDisplay}`;
-
-                    return WuxSheetMain.Table.FlexTableGroup(contents, " wuxMinWidth150");
+                    return WuxSheetMain.HiddenField(getGearAttribute("ItemIsVisible"),
+                        itemRow(equipPill(), deleteButton(), "equip"));
                 },
 
                 getGearAttribute = function (attribute, suffix) {
                     let baseDefinition = WuxDef.Get("Gear");
                     return baseDefinition.getAttribute(`-${WuxDef.GetVariable(attribute, suffix)}`);
+                },
+
+                // One owned item in a Gear page list: a header that is always shown (open
+                // toggle and name, group chip, quantity, then headActions) and the item's
+                // full card below it, shown while the row is open (Gear_ItemOpen, kept per
+                // row). The card's own title row is hidden there, since the header shows
+                // it. rowState: "equip" for Equipment rows (their equipped flag restyles the
+                // row), "belt" for Consumables rows (how many are on the belt, shown beside
+                // the name, gives the row a gold edge).
+                itemRow = function (headActions, bodyButtons, rowState) {
+                    let openAttr = WuxDef.GetAttribute("Gear_ItemOpen");
+                    let onBeltAttr = WuxDef.GetAttribute("Gear_ItemOnBelt");
+                    let equippedFlag = "";
+                    let nameExtra = "";
+                    if (rowState === "equip") {
+                        equippedFlag = `<input type="hidden" class="wuxGearEquipped-flag" name="${WuxDef.GetAttribute("Gear_ItemIsEquipped")}" value="0">`;
+                    }
+                    else if (rowState === "belt") {
+                        equippedFlag = `<input type="hidden" class="wuxGearOnBelt-flag" name="${onBeltAttr}" value="0">`;
+                        nameExtra = WuxSheetMain.HiddenSpanField(onBeltAttr,
+                            `<span class="wuxGearOnBeltText">&middot; <span name="${onBeltAttr}"></span> on belt</span>`);
+                    }
+                    // The hidden name input: a roll button in the row (Food's Cook) reaches the
+                    // row's own name through @{gear-itemname} only when the row has an input
+                    // of that name - a span isn't enough.
+                    return `<div class="wuxGearItem">
+                        <input type="hidden" name="${getGearAttribute("ItemName")}">
+                        ${equippedFlag}
+                        <input type="hidden" class="wuxGearOpen-flag" name="${openAttr}" value="0">
+                        <div class="wuxGearItemFrame">
+                            <div class="wuxGearItemHead">
+                                <div class="wuxGearItemToggle">
+                                    <input type="checkbox" class="wuxGearToggleBox" name="${openAttr}" title="${WuxDef.GetTitle("Gear_ItemOpen")}">
+                                    <span class="wuxGearItemChevron">&#9656;</span>
+                                    <span class="wuxGearItemName" name="${getGearAttribute("ItemName")}"></span>
+                                    ${nameExtra}
+                                </div>
+                                <div class="wuxGearItemActions">
+                                    <input type="hidden" class="wuxFeatChip-flag" name="${getGearAttribute("ItemGroup")}">
+                                    <span class="wuxFeatChip"><span name="${getGearAttribute("ItemGroup")}"></span></span>
+                                    ${quantityStepper()}
+                                    ${headActions}
+                                </div>
+                            </div>
+                            <div class="wuxGearItemBody">
+                                ${buildOwnedItemCard(undefined, false, bodyButtons, true)}
+                            </div>
+                        </div>
+                    </div>`;
+                },
+
+                quantityStepper = function () {
+                    return `<div class="wuxGearQtyStepper">
+                        ${WuxSheetMain.Button(WuxDef.GetAttribute("Gear_CountDown"), "&minus;", "wuxFeatQtyStep")}
+                        <input type="number" class="wuxGearQtyInput" name="${getGearAttribute("ItemCount")}" value="1" min="0">
+                        ${WuxSheetMain.Button(WuxDef.GetAttribute("Gear_CountUp"), "&plus;", "wuxFeatQtyStep")}
+                    </div>`;
+                },
+
+                // The row's Equip / Equipped pill: a checkbox bound to the row's equipped flag.
+                equipPill = function () {
+                    return `<div class="wuxGearEquipPill">
+                        <input type="checkbox" class="wuxGearPillBox" name="${WuxDef.GetAttribute("Gear_ItemIsEquipped")}">
+                        <span class="wuxGearPillOff">Equip</span><span class="wuxGearPillOn">Equipped</span>
+                    </div>`;
+                },
+
+                buyButtons = function () {
+                    let buyDef = WuxDef.Get("Gear_Buy");
+                    let buyBulkDef = WuxDef.Get("Gear_BuyBulk");
+                    return `${WuxSheetMain.Button(buyDef.getAttribute(), `<span name="${buyDef.getAttribute(WuxDef._info)}"></span>`, "wuxRepeatingTechActionButton wuxActBuy")}
+                        ${WuxSheetMain.Button(buyBulkDef.getAttribute(), `<span name="${buyBulkDef.getAttribute(WuxDef._info)}"></span>`, "wuxRepeatingTechActionButton wuxActBuy")}`;
+                },
+
+                deleteButton = function () {
+                    let deleteDef = WuxDef.Get("Gear_Delete");
+                    return WuxSheetMain.Button(deleteDef.getAttribute(), deleteDef.getTitle(""), "wuxRepeatingTechActionButton wuxActDelete wuxGearDeleteButton");
+                },
+
+                // A Gear page list with Roll20's own controls, relabelled (WCSS-Footer.css,
+                // "Gear page lists"): its Modify button is Rearrange (drag rows into any
+                // order, saved by Roll20), its Add and per-row delete are hidden (items come
+                // from the Search buttons, and Delete is in each card). tools: more buttons
+                // beside Rearrange.
+                gearList = function (repeaterName, repeaterData, tools) {
+                    return `<div class="wuxGearList">
+                        <fieldset class="${repeaterName}">
+                            ${repeaterData}
+                        </fieldset>
+                        ${tools ? `<div class="wuxGearListTools">${tools}</div>` : ""}
+                    </div>`;
                 },
 
                 // Full item card (name/bulk/value/category+craft tooltip/traits/flavor,
@@ -997,38 +966,26 @@ var DisplayGearSheet = DisplayGearSheet || (function () {
                 // Popup's item catalog uses (ItemRepeaterDisplayBuilder,
                 // WuxGS-FeatureDisplayBuilder.js), but baseDefinition "Gear" (these
                 // repeaters' own established item-field prefix) instead of "Action".
-                // countAttribute (optional): folds a quantity prefix into the item's
-                // own name (equippedEquipment only - the stored-item repeaters already
-                // show their own count via a separate, editable input column).
-                buildOwnedItemCard = function (countAttribute) {
+                // countAttribute (optional): folds a "xN" badge into the item's own name.
+                // editableCount: puts the editable Quantity row (with Remove One / Add
+                // One) under the card's title (stored consumables; the Equipment, Gear
+                // and Food lists show theirs in the row header instead - itemRow).
+                // techniqueShown: the item's technique is always shown in the card, with no
+                // Show Technique toggle (the Equipment, Gear and Food rows - opening the
+                // row fills it in, listenerPopulateItemTechniqueOnOpen, WuxGS-Backend.js).
+                buildOwnedItemCard = function (countAttribute, editableCount, buttons, techniqueShown) {
                     let itemDisplayBuilder = new ItemRepeaterDisplayBuilder(WuxDef.Get("Gear"));
                     if (countAttribute) {
                         itemDisplayBuilder.setCountAttribute(countAttribute);
                     }
+                    if (editableCount) {
+                        itemDisplayBuilder.setQuantityAttribute(getGearAttribute("ItemCount"),
+                            WuxDef.GetAttribute("Gear_CountDown"), WuxDef.GetAttribute("Gear_CountUp"));
+                    }
+                    let buttonRow = buttons != undefined ? `<div class="wuxEquipableButtonRow">${buttons}</div>` : "";
                     return `<div class="wuxFeature">
-                        ${itemDisplayBuilder.printHeaderBlock()}
-                        ${itemDisplayBuilder.printInfoBlock()}
-                        ${DisplayActionSheet.PrintCatalogItemTechniqueSection("Gear")}
+                        ${itemDisplayBuilder.printCard(`${DisplayActionSheet.PrintCatalogItemTechniqueSection("Gear", techniqueShown)}${buttonRow}`)}
                     </div>`;
-                },
-
-                // Equipped Consumables (slottedConsumables) has no backing repeater -
-                // it iterates a fixed catalog list at HTML-generation time, keyed by a
-                // per-item static suffix (countMod, derived from the item's own
-                // technique field name) rather than a repeater row id. Shows the item's
-                // technique only (no item name/bulk/cost/traits/flavor, no Show/Hide
-                // Effects toggle) - matches the Actions tab's own Instant Consumables
-                // display (buildItemTechniqueDisplay, this file) exactly: same
-                // TechniqueDisplayBuilderUsableWithCount + wuxActionFeature styling,
-                // with the item's count folded into the technique's own name
-                // (TechniqueDisplayBuilderUsableWithCount.printName, WuxGS-
-                // FeatureDisplayBuilder.js) instead of a separate line above the card.
-                buildStaticConsumableCard = function (item, countMod, techniqueDisplayData) {
-                    let countAttribute = WuxDef.GetAttribute("ItemCount", countMod);
-                    let techniqueDisplayBuilder = new TechniqueDisplayBuilderUsableWithCount(techniqueDisplayData);
-                    techniqueDisplayBuilder.setFeatureBonusClasses("wuxActionFeature");
-                    techniqueDisplayBuilder.setCountAttribute(countAttribute);
-                    return techniqueDisplayBuilder.print();
                 },
 
                 buildRepeater = function (repeaterName, repeaterData) {
@@ -1485,9 +1442,7 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                     // setUse=false), so there's nothing for it to hold.
                     let cardContent = `<input type="hidden" class="wuxCatalogCard-selected-flag" name="${WuxDef.GetAttribute("Popup_ItemSelectIsOn")}" value="0">
                     <div class="wuxFeature">
-                        ${techniqueDisplayBuilder.printHeaderBlock()}
-                        ${techniqueDisplayBuilder.printInfoBlock()}
-                        ${printCatalogSelectSection()}
+                        ${techniqueDisplayBuilder.printCard(printCatalogSelectSection())}
                     </div>`;
 
                     return `<input type="hidden" name="${getActionTypeAttribute("TechName", WuxDef._max)}" value="" />
@@ -1602,23 +1557,22 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                     // item, never both, so there's no collision reusing it here).
                     let quantitySection = `<div class="wuxCatalogSelectSection wuxQuantityRow">
                         <div class="wuxQuantityStepper">
-                            <span class="wuxQuantityLabel">Qty</span>
+                            <span class="wuxQuantityLabel">Quantity</span>
                             <div class="wuxQuantityControls">
                                 ${WuxSheetMain.Button(WuxDef.GetAttribute("Popup_ItemSelectCount", "3"), "&minus;", "wuxQuantityStepButton")}
                                 <input type="number" min="0" step="1" class="wuxQuantityInput" name="${WuxDef.GetAttribute("Popup_ItemSelectCount")}" value="0">
                                 ${WuxSheetMain.Button(WuxDef.GetAttribute("Popup_ItemSelectCount", "2"), "&plus;", "wuxQuantityStepButton")}
                             </div>
                         </div>
-                        <div class="wuxFeatureHeaderDisplayInfoCoin wuxQuantityCost">
-                            <span name="${WuxDef.GetAttribute("Popup_ItemSelectDisplay")}">0</span><span class="wuxFeatureHeaderDisplayInfoSubtitle"> J</span>
+                        <div class="wuxQuantityCost">
+                            <span class="wuxQuantityCostLabel">Cost</span>
+                            <span name="${WuxDef.GetAttribute("Popup_ItemSelectDisplay")}">0</span> J
                         </div>
                     </div>`;
                     let cardContent = `${selectedFlag}
                     <div class="wuxFeature">
-                        ${itemDisplayBuilder.printHeaderBlock()}
-                        ${itemDisplayBuilder.printInfoBlock()}
-                        ${quantitySection}
-                        ${printCatalogItemTechniqueSection(undefined, true)}
+                        ${itemDisplayBuilder.printCard(`${printCatalogItemTechniqueSection(undefined, true)}
+                        ${quantitySection}`)}
                     </div>`;
                     // HiddenFieldToggle shows param2 when the field is non-"0" ("on" for a
                     // real item) and param3 when "0" (a divider row).
@@ -1661,9 +1615,10 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                     // regardless of whether the technique is shown. Eager mode (the item
                     // catalog) shows it immediately either way, since hasTechniqueField
                     // already gates techniqueContent as a whole there.
-                    let divider = `<div class="wuxItemTechniqueDivider">This item grants the following technique</div>`;
+                    let divider = `<div class="wuxItemTechniqueDivider">Technique</div>`;
 
-                    let techniqueContent = `<div class="wuxFeatureInfoDisplayBlock">
+                    // Framed panel inside the item card (WCSS-Footer.css, wuxFeatInner).
+                    let techniqueContent = `<div class="wuxFeatInner">
                         ${divider}
                         ${techniqueDisplayBuilder.printHeaderBlock()}
                         ${techniqueDisplayBuilder.printInfoBlock()}
@@ -1675,8 +1630,8 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
 
                     let showEffectsAttr = techniqueDisplayBuilder.getActionTypeAttribute("TechShowEffects");
                     let toggleButton = WuxSheetMain.HiddenFieldToggle(showEffectsAttr,
-                        WuxSheetMain.Button(showEffectsAttr, "&#9656; Hide Effects", "wuxShowEffectsButton"),
-                        WuxSheetMain.Button(showEffectsAttr, "&#9662; Show Effects", "wuxShowEffectsButton"));
+                        WuxSheetMain.Button(showEffectsAttr, "&#9656; Hide Technique", "wuxShowEffectsButton"),
+                        WuxSheetMain.Button(showEffectsAttr, "&#9662; Show Technique", "wuxShowEffectsButton"));
 
                     return WuxSheetMain.HiddenField(hasTechniqueField,
                         `<div class="wuxCatalogSelectSection">${toggleButton}</div>
@@ -1752,6 +1707,8 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                         `<span style="color:#cc3333;">&#10008;</span> ${deleteDef.getTitle()}`, "wuxCatalogSelectButton");
 
                     return `<div class="wuxFeature">
+                        ${techniqueDisplayBuilder.printAccentFlag()}
+                        <div class="wuxFeatCard">
                         ${techniqueDisplayBuilder.printHeaderBlock()}
                         <div class="wuxFeatureInfoDisplayBlock">
                             ${techniqueDisplayBuilder.printTrigger()}
@@ -1764,6 +1721,7 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                         ${WuxSheetMain.HiddenField(showEffectsAttr, `<div class="wuxFeatureInfoDisplayBlock">${effectsContent}</div>`)}
                         <div class="wuxCatalogSelectSection">
                             ${deleteButton}
+                        </div>
                         </div>
                     </div>`;
                 },

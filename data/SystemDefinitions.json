@@ -879,6 +879,11 @@
       "Description": "The character's wealth in the form of currency. This is usually measured in Jin or Gold."
     },
     {
+      "Name": "Currency",
+      "Title": "Currency",
+      "Group": "Title"
+    },
+    {
       "Name": "InspectionItemCost",
       "Title": "Cost",
       "Group": "Title"
@@ -2250,6 +2255,51 @@
       "Group": "Gear"
     },
     {
+      "Name": "CountUp",
+      "Title": "Add One",
+      "Group": "Gear"
+    },
+    {
+      "Name": "CountDown",
+      "Title": "Remove One",
+      "Group": "Gear"
+    },
+    {
+      "Name": "ItemOpen",
+      "Title": "Show Details",
+      "Group": "Gear"
+    },
+    {
+      "Name": "BeltSlot",
+      "Title": "Belt Slot",
+      "Group": "Gear"
+    },
+    {
+      "Name": "BeltUse",
+      "Title": "Use",
+      "Group": "Gear"
+    },
+    {
+      "Name": "BeltRemove",
+      "Title": "Back to Storage",
+      "Group": "Gear"
+    },
+    {
+      "Name": "ItemOnBelt",
+      "Title": "On Belt",
+      "Group": "Gear"
+    },
+    {
+      "Name": "AddToBelt",
+      "Title": "+ Belt",
+      "Group": "Gear"
+    },
+    {
+      "Name": "BeltWarning",
+      "Title": "Belt Warning",
+      "Group": "Gear"
+    },
+    {
       "Name": "Use",
       "Title": "Use",
       "Group": "Gear"
@@ -2307,13 +2357,13 @@
     },
     {
       "Name": "RepeatingGear",
-      "Title": "Stored Gear",
+      "Title": "Gear",
       "Group": "Untyped",
       "Variable": "repeating_gear"
     },
     {
       "Name": "RepeatingFoods",
-      "Title": "Stored Food and Reageants",
+      "Title": "Food and Reageants",
       "Group": "Untyped",
       "Variable": "repeating_foods"
     },
@@ -2337,6 +2387,10 @@
     },
     {
       "Name": "FoodIsVisible",
+      "Group": "Gear"
+    },
+    {
+      "Name": "CookingIsVisible",
       "Group": "Gear"
     },
     {

@@ -809,7 +809,7 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
         // (Gear_ActiveRecipe back to "0") so the Cooking Events section hides again.
         // Deliberately does NOT touch Gear_CookingIsVisible — that flag is only ever set by
         // commandStartCooking (a character joining a cooking event) or by the participant's
-        // own Lock in Ingredients click (Worker-Gear's ConsumeCookingIngredients). Since the
+        // own Lock In Ingredients (commandLockIngredients). Since the
         // whole Cooking Events panel is already hidden by the Gear_ActiveRecipe reset below,
         // leaving a stale lock-in flag behind is harmless — it gets reset to "0" for real the
         // next time this character joins a cooking event.
@@ -1373,6 +1373,7 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                     };
                 }
                 applyActiveRecipeToToken(tokenTargetData);
+                state.WuxCookingEvent.tokens[tokenTargetData.charId].lockedIn = false;
                 // Force everyone back to "not locked in" for this meal, regardless of
                 // whatever their lock-in state was left at from a previous round — they
                 // always have to lock in again from scratch.
@@ -1431,6 +1432,9 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                 return;
             }
             const charId = characters[0].id;
+            if (refuseIfLockedIn(msg, charId)) {
+                return;
+            }
 
             if (getFoodsItemCount(charId, ingredientName) <= 0) {
                 return;
@@ -1482,6 +1486,9 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                 return;
             }
             const charId = characters[0].id;
+            if (refuseIfLockedIn(msg, charId)) {
+                return;
+            }
 
             const key         = `${ingredientName}:::${charName}`;
             const ingredients = state.WuxCookingEvent.ingredients;
@@ -1528,6 +1535,9 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                 return;
             }
             const charId = characters[0].id;
+            if (refuseIfLockedIn(msg, charId)) {
+                return;
+            }
 
             const key         = `${ingredientName}:::${charName}`;
             const ingredients = state.WuxCookingEvent.ingredients;
@@ -1608,6 +1618,61 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
         // Content (optional): a character name — used by each character's own "Cook Meal"
         // sheet button so any participant can trigger the cook as themselves. When omitted,
         // falls back to the classic GM/selected-token flow.
+        // Names of the participants who haven't locked in their ingredients yet.
+        getNotLockedInNames = function () {
+            return Object.values(state.WuxCookingEvent.tokens)
+                .filter(function (participant) { return !participant.lockedIn; })
+                .map(function (participant) { return participant.displayName || participant.charName; });
+        },
+
+        // Whispers msg.who that charName has already locked in, when it has; for the
+        // ingredient commands, which can't change a locked-in contribution.
+        refuseIfLockedIn = function (msg, charId) {
+            const participant = state.WuxCookingEvent.tokens[charId];
+            if (participant && participant.lockedIn) {
+                sendChat("System", `/w "${msg.who}" You've already locked in your ingredients for this meal.`, null, { noarchive: true });
+                return true;
+            }
+            return false;
+        },
+
+        // Content: "charName". The sheet's Lock In Ingredients button. Records the lock-in
+        // in the cooking state (commandCook checks it), clears the character's own
+        // contribution rows (one scan of one character, so it can't freeze the API the
+        // way scanning every participant at once did), sets Gear_CookingIsVisible "on" so
+        // their sheet shows Cook Meal, and tells the table who is still to lock in.
+        commandLockIngredients = function (msg, content) {
+            if (!state.WuxCookingEvent.active) {
+                sendChat("System", `/w "${msg.who}" No cooking event is in progress.`, null, { noarchive: true });
+                return;
+            }
+            const charName = content ? content.trim() : "";
+            const characters = findObjs({ _type: "character", name: charName });
+            if (characters.length === 0) {
+                return;
+            }
+            const charId = characters[0].id;
+            const participant = state.WuxCookingEvent.tokens[charId];
+            if (!participant) {
+                sendChat("System", `/w "${msg.who}" ${charName} isn't part of this cooking event.`, null, { noarchive: true });
+                return;
+            }
+            if (refuseIfLockedIn(msg, charId)) {
+                return;
+            }
+
+            participant.lockedIn = true;
+            clearCookingRows(charId);
+            setCharacterAttribute(charId, WuxDef.GetVariable("Gear_CookingIsVisible"), "on");
+
+            const name = participant.displayName || participant.charName;
+            const waiting = getNotLockedInNames();
+            const status = waiting.length > 0
+                ? `Still waiting on ${formatNameList(waiting)}.`
+                : `Everyone has locked in. The meal is ready to cook.`;
+            sendChat("System", `${name} locked in their ingredients. ${status}`, null, { noarchive: true });
+        },
+
         commandCook = function (msg, content) {
             const charName = content ? content.trim() : "";
             if (!charName && !playerIsGM(msg.playerid)) {
@@ -1618,10 +1683,7 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                 sendChat("System", `/w GM No cooking event is in progress.`, null, { noarchive: true });
                 return;
             }
-            const cookingIsVisibleVar = WuxDef.GetVariable("Gear_CookingIsVisible");
-            const notLockedIn = Object.values(state.WuxCookingEvent.tokens)
-                .filter(function (participant) { return getAttrByName(participant.charId, cookingIsVisibleVar, "current") !== "on"; })
-                .map(function (participant) { return participant.charName; });
+            const notLockedIn = getNotLockedInNames();
             if (notLockedIn.length > 0) {
                 sendChat("System", `Cannot cook yet — still waiting on ${notLockedIn.join(", ")} to lock in their ingredients.`, null, { noarchive: true });
                 return;
@@ -1655,10 +1717,9 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                 const mealLabel      = hasSavor ? `Savoury ${cookedMealName}` : cookedMealName;
 
                 // Ingredients are no longer deducted here — each participant locks in their
-                // own ingredients from their sheet (Worker-Gear's ConsumeCookingIngredients),
-                // which clears their RepeatingCooking rows and sets Gear_CookingIsVisible to
-                // "on" client-side. commandCook checks that flag on every participant before
-                // allowing the cook, so by the time this runs everyone has already locked in.
+                // own ingredients from their sheet (!lockingredients, commandLockIngredients),
+                // which clears their RepeatingCooking rows and records the lock-in.
+                // commandCook checks every participant has before allowing the cook.
                 // A successful cook ends the event for everyone: reset each participant's
                 // Active Recipe (hides their Cooking Events panel) and lock-in flag. This is
                 // only safe to loop here because rows are already gone and endCookingForToken
@@ -1734,6 +1795,9 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                     break;
                 case "!cook":
                     commandCook(msg, content);
+                    break;
+                case "!lockingredients":
+                    commandLockIngredients(msg, content);
                     break;
                 case "!viewcooking":
                     commandViewCooking(msg);

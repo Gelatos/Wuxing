@@ -951,59 +951,63 @@ button.wuxRepeatingTechActionButton[type=roll]::before {
     Slot count display
 ========================================*/
 
+/* One flat chip: a small caps label and its value, framed in the page's slate with a
+   gold value. Brings its own background, so it reads the same on cards, popups and the
+   nav bar. The value cell turns green when full and red when over. */
 .wuxSlotSection {
-    display: block;
+    display: inline-flex;
+    align-items: stretch;
     width: auto;
     margin-bottom: 4px;
     margin-right: 10px;
     white-space: nowrap;
+    vertical-align: middle;
+
+    background: #1f2326;
+    border: 1px solid #555b5f;
+    border-radius: 4px;
+    overflow: hidden;
 }
 
 .wuxSlotSection .wuxSlotLabel {
     display: inline-block;
     box-sizing: border-box;
-    vertical-align: bottom;
-    min-width: 70px;
-    padding: 0 4px 0 5px;
-    text-align: right;
+    padding: 0 7px;
     font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-    font-size: 11px;
+    font-size: 9.5px;
     font-weight: bold;
-    line-height: 16px;
-    text-transform: capitalize;
-    color: #ffffdf;
-    background: linear-gradient(to right, #86530f, #815822, #6e420a);
-    border: 1px solid #000;
-    border-width: 1px 0 1px 1px;
-    border-bottom: 2px solid #000;
-    border-radius: 5px 0 0 5px;
+    line-height: 20px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #b0a283;
+    background: #2a2e31;
+    border-right: 1px solid #555b5f;
 }
 
 .wuxSlotSection .wuxSlotData {
     display: inline-block;
     box-sizing: border-box;
-    vertical-align: bottom;
-    width: 80px;
-    padding: 0 4px 0 5px;
+    min-width: 54px;
+    padding: 0 8px;
     font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: bold;
-    line-height: 14.5px;
-    color: #fff;
-    background-color: #ba7417;
-    border: 1px solid #000;
-    border-bottom: 2px solid #000;
-    border-radius: 0 5px 5px 0;
+    line-height: 20px;
+    text-align: center;
+    color: #f2d68a;
+    background-color: transparent;
 }
 
 input.wuxSlotStateFlag[value="full"] + .wuxSlotData,
 input.wuxSlotStateFlag[value="1"] + .wuxSlotData {
-    background-color: #2a7a2a;
+    color: #9fe09f;
+    background-color: rgba(76, 175, 80, 0.22);
 }
 
 input.wuxSlotStateFlag[value="over"] + .wuxSlotData,
 input.wuxSlotStateFlag[value="-1"] + .wuxSlotData {
-    background-color: #8b1a1a;
+    color: #ffb0b0;
+    background-color: rgba(204, 51, 51, 0.35);
 }
 
 /*========================================

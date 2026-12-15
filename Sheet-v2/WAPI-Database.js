@@ -2606,6 +2606,14 @@ class TechniqueDisplayData {
         this.targetDesc = [];
         this.targetType = "";
         this.range = "";
+        // Card text for the range (setTechTargetData): the unit shown beside the number
+        // ("spaces") and a note under it on whether an adjacent character can be
+        // targeted ("not adjacent").
+        this.rangeUnit = "";
+        this.rangeNote = "";
+        // The technique's use limit on its own ("3/Round", "Focus"), for the card's
+        // limit chip; actionName keeps "Quick - 3/Round" for filters and the Manual.
+        this.limits = "";
 
         this.traits = "";
         this.traitsDesc = [];
@@ -2651,6 +2659,7 @@ class TechniqueDisplayData {
         this.actionsDesc = this.actionsDesc.concat(actionTypeDef.descriptions);
         
         this.actionName = technique.action;
+        this.limits = technique.limits;
         if (technique.limits != "") {
             this.actionName += ` - ${technique.limits}`;
             
@@ -2685,6 +2694,7 @@ class TechniqueDisplayData {
         let rangeDesc = WuxDef.Get(technique.rangeType);
         if (technique.target == "Self") {
             this.range = "Self";
+            this.rangeNote = "only you";
             this.targetType = 0;
             this.targetDesc = rangeDesc.descriptions;
             return;
@@ -2731,6 +2741,37 @@ class TechniqueDisplayData {
                 .concat(["", `[${subDefinition.getTitle()}]`])
                 .concat(subDefinition.descriptions);
         }
+        this.rangeUnit = this.getRangeUnit(`${this.range}`);
+        this.rangeNote = this.getRangeNote(`${this.range}`, technique.target);
+    }
+
+    getRangeUnit(range) {
+        let parts = range.match(/^(\d+)(?:-(\d+))?$/);
+        if (parts == null || range == "0") {
+            return "";
+        }
+        return parts[2] == undefined && parts[1] == "1" ? "space" : "spaces";
+    }
+
+    // Plain-language note shown under a technique's range: whether a character right
+    // beside the user can be targeted (ranges starting at 2 can't).
+    getRangeNote(range, target) {
+        if (range == "" || range == "Self") {
+            return "only you";
+        }
+        if (range == "0") {
+            return target != "" && target != undefined ? "centered on you" : "";
+        }
+        let parts = range.match(/^(\d+)(?:-(\d+))?$/);
+        if (parts == null) {
+            return "";
+        }
+        let min = parseInt(parts[1]);
+        let max = parts[2] != undefined ? parseInt(parts[2]) : min;
+        if (min >= 2) {
+            return "not adjacent";
+        }
+        return max == 1 ? "adjacent only" : "adjacent ok";
     }
 
     setTraitsData(technique) {
@@ -3019,6 +3060,18 @@ class TechniqueDisplayData {
         if (this.range != "") {
             output += `{{Range=${this.range}}}`;
         }
+        if (this.rangeUnit != "") {
+            output += `{{RangeUnit=${this.rangeUnit}}}`;
+        }
+        if (this.rangeNote != "") {
+            output += `{{RangeNote=${this.rangeNote}}}`;
+        }
+        if (this.rangeNote == "not adjacent") {
+            output += `{{RangeFar=1}}`;
+        }
+        if (this.limits != "") {
+            output += `{{Limits=${this.limits}}}`;
+        }
         if (this.targetType != "") {
             output += `{{Target=${this.targetType}}}`;
         }
@@ -3047,7 +3100,7 @@ class TechniqueDisplayData {
                 }
             }
             if (this.technique.hasAdv != 0) {
-                output += `{{hascheck=${this.technique.hasAdv}}`;
+                output += `{{hascheck=${this.technique.hasAdv}}}`;
             }
             // Structure-creating techniques (Granite Wall, etc.) - a "Structure"
             // type effect with subType "HP" (always present when the technique
@@ -3110,10 +3163,15 @@ class TechniqueDisplayData {
             output += this.iterateRollTemplateEffects(this.checkEffect, "Check");
         }
         if (this.endEffectDesc) {
-            output += `{{EndEffect=${this.endEffectDesc}}`;
+            output += `{{EndEffect=${this.endEffectDesc}}}`;
         }
         if (this.willBreakEffect != "") {
             output += this.iterateRollTemplateEffects(this.willBreakEffect, "Willbreak");
+        }
+        if (this.enhanceEffect != "") {
+            for (let i = 0; i < this.enhanceEffect.effects.length && i < 10; i++) {
+                output += `{{Enhance${i}Data=${this.enhanceEffect.effects[i]}}}`;
+            }
         }
         
         return output;
@@ -4243,6 +4301,9 @@ class ItemDisplayData {
         this.displayname = item.displayname;
         this.sheetname = item.sheetname;
         this.group = `${item.group}${item.category != "" ? ` (${item.category})` : ""}`;
+        // The card shows the group as its chip and the category in its own cell.
+        this.groupName = item.group;
+        this.category = item.category;
         this.bulk = item.bulk;
         this.baseValue = item.value;
         this.stats = `Base Value: ${item.value}; Bulk: ${item.bulk}`;

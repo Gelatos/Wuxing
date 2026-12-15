@@ -671,6 +671,7 @@ var GearBuilder = GearBuilder || (function () {
             output += listenerBuyGearItem();
             output += listenerBuyGearItemBulk();
             output += listenerDeleteGearItem();
+            output += listenerAdjustItemCount();
             output += listenerBuyFoodsItem();
             output += listenerBuyFoodsItemBulk();
             output += listenerDeleteFoodsItem();
@@ -679,12 +680,11 @@ var GearBuilder = GearBuilder || (function () {
             output += listenerBuyConsumableBulk();
             output += listenerEquipConsumable();
             output += listenerUnequipConsumable();
+            output += listenerRemoveFromBelt();
             output += listenerDeleteRepeatingConsumable();
             output += listenerBuySyncedConsumable();
             output += listenerPurchaseRepeatingEquipment();
             output += listenerEquipRepeatingEquipment();
-            output += listenerEquipGearItem();
-            output += listenerUnequipGearItem();
             output += listenerDeleteRepeatingEquipment();
             output += listenerUpdateEquipment();
             output += listenerRemoveAllEquipment();
@@ -692,7 +692,6 @@ var GearBuilder = GearBuilder || (function () {
             output += listenerUpdateConsumables();
             output += listenerRemoveAllConsumables();
             output += listenerUnequipAllConsumables();
-            output += listenerConsumeCookingIngredients();
             output += listenerSetGearOptions();
             return output;
         },
@@ -732,6 +731,19 @@ var GearBuilder = GearBuilder || (function () {
             return WuxSheetBackend.OnChange(
                 [`repeating_gear:${WuxDef.GetVariable("Gear_BuyBulk")}`],
                 `WuxWorkerGear.BuyGearItemBulk(eventinfo)`, true);
+        },
+        // Quantity row -/+ on the four stored-item lists (ItemRepeaterDisplayBuilder.
+        // printQuantity, WuxGS-FeatureDisplayBuilder.js).
+        listenerAdjustItemCount = function () {
+            let output = "";
+            ["RepeatingGear", "RepeatingFoods", "RepeatingConsumables", "RepeatingEquipment"].forEach((repeaterName) => {
+                let repeaterVar = WuxDef.GetVariable(repeaterName);
+                output += WuxSheetBackend.OnChange([`${repeaterVar}:${WuxDef.GetVariable("Gear_CountUp")}`],
+                    `WuxWorkerGear.AdjustItemCount(eventinfo, "${repeaterName}", 1)`, true);
+                output += WuxSheetBackend.OnChange([`${repeaterVar}:${WuxDef.GetVariable("Gear_CountDown")}`],
+                    `WuxWorkerGear.AdjustItemCount(eventinfo, "${repeaterName}", -1)`, true);
+            });
+            return output;
         },
         listenerDeleteGearItem = function () {
             return WuxSheetBackend.OnChange(
@@ -773,6 +785,15 @@ var GearBuilder = GearBuilder || (function () {
                 [`${WuxDef.GetVariable("RepeatingConsumables")}:${WuxDef.GetVariable("Gear_Equip")}`],
                 `WuxWorkerGear.EquipConsumable(eventinfo)`, true);
         },
+        // The belt tiles' × buttons (Gear page, Consumables).
+        listenerRemoveFromBelt = function () {
+            let output = "";
+            for (let i = 1; i <= 10; i++) {
+                output += WuxSheetBackend.OnChange([WuxDef.GetVariable("Gear_BeltRemove", `${i}`)],
+                    `WuxWorkerGear.RemoveFromBelt(eventinfo, ${i})`, true);
+            }
+            return output;
+        },
         listenerUnequipConsumable = function () {
             let consuTypes = WuxDef.Filter([new DatabaseFilterData("group", "ConsuType")]);
             let output = "";
@@ -813,7 +834,7 @@ var GearBuilder = GearBuilder || (function () {
         listenerEquipRepeatingEquipment = function () {
             return `${WuxSheetBackend.OnChange(
                 [`${WuxDef.GetVariable("RepeatingEquipment")}:${WuxDef.GetVariable("Gear_ItemIsEquipped")}`],
-                `WuxWorkerGear.ToggleEquipItem(eventinfo)`, true)}
+                `WuxWorkerGear.ToggleEquipRow(eventinfo)`, true)}
                 ${WuxSheetBackend.OnChange(
                 [`${WuxDef.GetVariable("RepeatingEquipment")}:${WuxDef.GetVariable("Gear_EquipWeapon")}`],
                 `WuxWorkerGear.EquipWeapon(eventinfo)`, true)}
@@ -823,16 +844,6 @@ var GearBuilder = GearBuilder || (function () {
             return `${WuxSheetBackend.OnChange(
                 [`${WuxDef.GetVariable("RepeatingEquipment")}:${WuxDef.GetVariable("Gear_Purchase")}`],
                 `WuxWorkerGear.PurchaseGear(eventinfo, "RepeatingEquipment")`, true)}`;
-        },
-        listenerEquipGearItem = function () {
-            return `${WuxSheetBackend.OnChange(
-                [`${WuxDef.GetVariable("RepeatingEquipment")}:${WuxDef.GetVariable("Gear_Equip")}`],
-                `WuxWorkerGear.EquipGear(eventinfo)`, true)}`;
-        },
-        listenerUnequipGearItem = function () {
-            return `${WuxSheetBackend.OnChange(
-                [`${WuxDef.GetVariable("RepeatingSyncedEquipment")}:${WuxDef.GetVariable("Gear_Unequip")}`],
-                `WuxWorkerGear.UnequipGear(eventinfo)`, true)}`;
         },
         listenerDeleteRepeatingEquipment = function () {
             return `${WuxSheetBackend.OnChange(
@@ -858,11 +869,6 @@ var GearBuilder = GearBuilder || (function () {
             return `${WuxSheetBackend.OnChange(
                 [WuxDef.GetVariable("Gear_UnequipAll", "consumable")],
                 `WuxWorkerGear.UnequipAllConsumables(eventinfo)`, true)}`;
-        },
-        listenerConsumeCookingIngredients = function () {
-            return `${WuxSheetBackend.OnChange(
-                [WuxDef.GetVariable("Gear_ConsumeIngredients")],
-                `WuxWorkerGear.ConsumeCookingIngredients(eventinfo)`, true)}`;
         },
         listenerUpdateConsumables = function () {
             return `${WuxSheetBackend.OnChange(
@@ -1335,7 +1341,17 @@ var PopupBuilder = PopupBuilder || (function () {
             for (let repeaterId of lazyPopulateItemTechniqueRepeaterIds) {
                 output += listenerPopulateItemAssociatedTechnique(repeaterId);
             }
+            for (let repeaterId of ["RepeatingEquipment", "RepeatingGear", "RepeatingFoods", "RepeatingConsumables"]) {
+                output += listenerPopulateItemTechniqueOnOpen(repeaterId);
+            }
             return output;
+        },
+        // The Gear page's Equipment, Gear and Food rows show the item's technique
+        // whenever the row is open (no Show Technique toggle - itemRow, WuxGS-Base.js),
+        // so opening the row (Gear_ItemOpen) is what fills that technique in.
+        listenerPopulateItemTechniqueOnOpen = function (repeaterId) {
+            return WuxSheetBackend.OnChange([`${WuxDef.GetVariable(repeaterId)}:${WuxDef.GetVariable("Gear_ItemOpen")}`],
+                `WuxWorkerInspectPopup.PopulateItemAssociatedTechnique(eventinfo, "${repeaterId}")`, true);
         },
         // The technique catalog's Load More button (Popup_LoadMore, no suffix) -
         // lives outside the repeater's own fieldset (see printCatalogLoadMoreButton/
