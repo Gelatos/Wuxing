@@ -8234,6 +8234,10 @@ class Database extends Dictionary {
     
     getSortedData(filterData) {
         let filterOutput = this.getSortedGroup(filterData.property, filterData.value[0]);
+        // A copy, so the values added below don't go into the stored index itself.
+        if (filterData.value.length > 1 && Array.isArray(filterOutput)) {
+            filterOutput = filterOutput.slice();
+        }
         for (let i = 1; i < filterData.value.length; i++) {
             let nextFilter = this.getSortedGroup(filterData.property, filterData.value[i]);
             for (let item of nextFilter) {

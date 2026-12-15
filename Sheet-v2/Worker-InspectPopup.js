@@ -161,17 +161,6 @@ const getTechHeader = function (affinity) {
     return `Requires ${list} affinity`;
 };
 
-class FilteredItemsInventoryItemHandler extends InspectionInventoryItemHandler {
-    constructor(filters) {
-        super();
-        let filteredItems = WuxItems.Filter(filters);
-        for (let item of filteredItems) {
-            if (item == undefined) continue;
-            this.addItem(new InspectionInventoryItem(item.name, item.name, false, "", 0, []));
-        }
-    }
-}
-
 class ItemListInventoryItemHandler extends InspectionInventoryItemHandler {
     constructor(items) {
         super();
@@ -746,6 +735,53 @@ class ItemInspectPopupAttributeHandler extends InspectPopupAttributeHandler {
             this.catalogItemAttributeHandler.setItemInfoWithoutTechnique(item);
         }
     }
+    // Every field a catalog row can be written with (no row prefix) - registered on
+    // ItemPopupValues when a catalog opens (InspectionPopup.openItemCatalog) so the
+    // rows' current values are read and WorkerAttributeHandler.run skips the
+    // unchanged writes. Collected by running the real clear methods against a
+    // stand-in handler, so this list can't drift from what they write.
+    static getCatalogRowFieldNames() {
+        let names = new Set([
+            "Popup_ItemSelectType", "Popup_ItemSelectDisplay", "Popup_ItemSelectName",
+            "Popup_ItemSelectIsOn", "Popup_ItemSelectCount"
+        ].map(name => WuxDef.GetVariable(name)));
+        let capture = {
+            addUpdate(attribute) { names.add(attribute); },
+            addRepeatingSectionRowUpdate(definitionId, attribute) { names.add(attribute); }
+        };
+        let itemFields = new ItemDataAttributeHandler(capture, "Action");
+        itemFields.clearItemInfo();
+        names.add(itemFields.getVariable("ItemIsVisible"));
+        names.add(itemFields.getVariable("ItemName", WuxDef._max));
+        new TechniqueDataAttributeHandler(capture, "Action").clearTechniqueInfo();
+        return [...names];
+    }
+
+    // The sibling variants of a root technique, fetched once per population and
+    // passed to setTechniqueVariants as precomputedCandidates - many catalog items
+    // share the same technique, and WuxTechs.Filter rebuilds every variant on each
+    // call. undefined for a technique that isn't its own root (setTechniqueVariants
+    // only uses precomputedCandidates for a root and fetches the rest itself).
+    getVariantCandidates(technique) {
+        if (technique.getRootName() !== technique.name) {
+            return undefined;
+        }
+        if (this.variantCandidates == undefined) {
+            this.variantCandidates = new Map();
+        }
+        if (!this.variantCandidates.has(technique.name)) {
+            this.variantCandidates.set(technique.name, WuxTechs.Filter(new DatabaseFilterData("style", technique.name)));
+        }
+        return this.variantCandidates.get(technique.name);
+    }
+
+    // Only the fields the row will show are written: a group header doesn't clear
+    // the item or technique card (HiddenFieldToggle on Popup_ItemSelectType hides
+    // the card), and an item without a technique doesn't clear the technique
+    // fields (the section is hidden by the has-technique flag). Whenever a row is
+    // reused for an item, populateCatalogItemInfo and setTechniqueInfo clear and
+    // rewrite their whole card first, so nothing stale left on a header or hidden
+    // row can show.
     setInventoryItemData(id, itemData) {
         this.setInventoryItemVisibility(id, true);
         this.catalogItemAttributeHandler.setId(id);
@@ -766,8 +802,6 @@ class ItemInspectPopupAttributeHandler extends InspectPopupAttributeHandler {
         // right here, eagerly, for every row - no Show/Hide Effects button.
         let hasTechniqueField = this.catalogItemAttributeHandler.getVariable("ItemName", WuxDef._max);
         if (itemData.isTitle) {
-            this.catalogItemAttributeHandler.clearItemInfo();
-            this.catalogTechniqueAttributeHandler.clearTechniqueInfo();
             this.attrHandler.addUpdate(itemSelectTypeField, "0");
             this.attrHandler.addUpdate(itemSelectDisplayField, itemData.display);
             this.attrHandler.addUpdate(selectNameField, "");
@@ -788,7 +822,6 @@ class ItemInspectPopupAttributeHandler extends InspectPopupAttributeHandler {
         let item = this.itemCache?.get(itemData.name) ?? this.getCatalogItem(itemData.name);
         if (item == undefined) {
             this.catalogItemAttributeHandler.clearItemInfo();
-            this.catalogTechniqueAttributeHandler.clearTechniqueInfo();
             this.attrHandler.addUpdate(itemSelectTypeField, "on");
             this.attrHandler.addUpdate(itemSelectDisplayField, "0");
             this.attrHandler.addUpdate(selectNameField, "");
@@ -814,12 +847,12 @@ class ItemInspectPopupAttributeHandler extends InspectPopupAttributeHandler {
         let technique = (item.itemType == "UsableItem" && item.hasTechnique) ? item.technique
             : (item.getCommonTechniques ? item.getCommonTechniques()[0] : undefined);
         if (technique == undefined) {
-            this.catalogTechniqueAttributeHandler.clearTechniqueInfo();
             this.attrHandler.addUpdate(hasTechniqueField, "0");
             return;
         }
         this.catalogTechniqueAttributeHandler.setTechniqueInfo(technique, false,
-            {excludeCurrent: true, userAffinities: this.catalogUserAffinities});
+            {excludeCurrent: true, userAffinities: this.catalogUserAffinities,
+                precomputedCandidates: this.getVariantCandidates(technique)});
         this.attrHandler.addUpdate(hasTechniqueField, "on");
     }
 
@@ -839,29 +872,26 @@ class ItemInspectPopupAttributeHandler extends InspectPopupAttributeHandler {
     // attribute - unlike the technique catalog, which piggybacks onto
     // TechActionType's max slot since every technique field is itself piggybacked
     // onto some other slot already).
+    // A hidden row keeps its old card data (ItemIsVisible=0 hides the whole row,
+    // header and card alike, and reusing the row rewrites the card - see
+    // setInventoryItemData). Only what workers read from every row is reset: the
+    // name and quantity, so Add/Purchase (forEachSelectedItem) and the cost total
+    // (recomputeItemSelection) skip it. The base class's Popup_ItemSelectVisible
+    // flag isn't written: the item catalog's markup doesn't use it.
     setInventoryItemVisibility(id, isVisible) {
-        super.setInventoryItemVisibility(id, isVisible);
         this.catalogItemAttributeHandler.setId(id);
         this.attrHandler.addUpdate(this.catalogItemAttributeHandler.getVariable("ItemIsVisible"), isVisible ? "on" : "0");
         if (!isVisible) {
-            this.catalogItemAttributeHandler.clearItemInfo();
-            this.catalogTechniqueAttributeHandler.setId(id);
-            this.catalogTechniqueAttributeHandler.clearTechniqueInfo();
-            this.attrHandler.addUpdate(this.catalogItemAttributeHandler.getVariable("ItemName", WuxDef._max), "0");
-            this.attrHandler.addUpdate(this.repeater.getFieldName(id, WuxDef.GetVariable("Popup_ItemSelectType")), "0");
             this.attrHandler.addUpdate(this.repeater.getFieldName(id, WuxDef.GetVariable("Popup_ItemSelectName")), "");
             this.attrHandler.addUpdate(this.repeater.getFieldName(id, WuxDef.GetVariable("Popup_ItemSelectIsOn")), "0");
             this.attrHandler.addUpdate(this.repeater.getFieldName(id, WuxDef.GetVariable("Popup_ItemSelectCount")), "0");
-            this.attrHandler.addUpdate(this.repeater.getFieldName(id, WuxDef.GetVariable("Popup_ItemSelectDisplay")), "0");
         }
     }
 
+    // The old single-preview fields (itemDataAttributeHandler/techniqueAttributeHandler,
+    // "Popup"-prefixed) are no longer in the sheet's markup, so they aren't cleared here.
     initializePopup() {
         super.initializePopup();
-        this.itemDataAttributeHandler.clearItemInfo();
-        for (let i = 0; i <= 3; i++) {
-            this.hideTechnique(i);
-        }
         this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectPurchaseAffordable"), "0");
         // "0 J" (not blank) - matches the format recomputeItemSelection/every
         // other write to this field uses once a real cost exists (`${cost} J`),
@@ -941,10 +971,6 @@ class ItemInspectPopupAttributeHandler extends InspectPopupAttributeHandler {
 
     onNoItems() {
         super.onNoItems();
-        this.itemDataAttributeHandler.clearItemInfo();
-        for (let i = 0; i <= 3; i++) {
-            this.hideTechnique(i);
-        }
         this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectPurchaseAffordable"), "0");
         this.attrHandler.addUpdate(WuxDef.GetVariable("Title_InspectionItemCost"), "");
     }
@@ -963,6 +989,35 @@ class InspectionPopup {
 
         this.attributeHandler.addGetAttrCallback(function (attrHandler) {
             inspectPopup.setup(attrHandler);
+            inspectPopup.inspectPopupAttrHandler.show(inventoryTitle, inventoryItems, addType);
+        });
+    }
+    // The one open for all 7 item catalogs (ItemPopupValues: Item, Consumables,
+    // Gear, Goods, GoodsForGear, Foods, Ings) - each popup class's open() calls this.
+    // - Every catalog reads the affinity fields, so variant buttons respect "Show
+    //   Element-Restricted Techniques" everywhere (Gear and Foods used to skip them).
+    // - The rows' current values are read (getCatalogRowFieldNames) and
+    //   diffMainUpdate is on, so WorkerAttributeHandler.run writes only what changed.
+    // - show() puts the reveal (Popup_InspectPopupActive) in the same setAttrs as the
+    //   rows, so the popup never appears half written.
+    // itemCache (optional): Map<name, item> the caller already built while
+    // filtering, so rows don't rebuild the same items (see setInventoryItemData).
+    openItemCatalog(inventoryTitle, inventoryItems, addType, itemCache) {
+        let inspectPopup = this;
+        this.attributeHandler.diffMainUpdate = true;
+        this.attributeHandler.addMod([
+            WuxDef.GetVariable("Jin"),
+            WuxDef.GetVariable("Affinity"), WuxDef.GetVariable("AdvancedAffinity"), WuxDef.GetVariable("Ancestry"),
+            WuxDef.GetVariable("Forme_ShowFromNonElement"),
+            WuxDef.GetVariable("Popup_InspectSelectId")
+        ]);
+        this.attributeHandler.addRepeatingSection(this.inspectPopupInventoryId);
+        this.attributeHandler.getRepeatingSection(this.inspectPopupInventoryId)
+            .addFieldNames(ItemInspectPopupAttributeHandler.getCatalogRowFieldNames());
+
+        this.attributeHandler.addGetAttrCallback(function (attrHandler) {
+            inspectPopup.setup(attrHandler);
+            inspectPopup.inspectPopupAttrHandler.itemCache = itemCache;
             inspectPopup.inspectPopupAttrHandler.show(inventoryTitle, inventoryItems, addType);
         });
     }
@@ -1583,18 +1638,9 @@ class ItemInspectionPopup extends InspectionPopup {
         this.inspectPopupAttrHandler = new ItemInspectPopupAttributeHandler(attrHandler);
     }
 
-    // Affinity/AdvancedAffinity/Ancestry/Forme_ShowFromNonElement are fetched
-    // here so ItemInspectPopupAttributeHandler.initializePopup can compute
-    // catalogUserAffinities for the eager technique display each row's
-    // setInventoryItemData writes (unlike the technique catalog, the item
-    // catalog shows its technique immediately, no Show/Hide Effects button).
-    open(inventoryTitle, inventoryItems, addType) {
-        this.attributeHandler.addMod([
-            WuxDef.GetVariable("Jin"),
-            WuxDef.GetVariable("Affinity"), WuxDef.GetVariable("AdvancedAffinity"), WuxDef.GetVariable("Ancestry"),
-            WuxDef.GetVariable("Forme_ShowFromNonElement")
-        ]);
-        super.open(inventoryTitle, inventoryItems, addType);
+    // See InspectionPopup.openItemCatalog (shared by all 7 item catalogs).
+    open(inventoryTitle, inventoryItems, addType, itemCache) {
+        this.openItemCatalog(inventoryTitle, inventoryItems, addType, itemCache);
     }
 
     selectItem(selectedId) {
@@ -2075,9 +2121,9 @@ class GearInspectionPopup extends InspectionPopup {
         this.inspectPopupAttrHandler = new GearInspectPopupAttributeHandler(attrHandler);
     }
 
-    open(inventoryTitle, inventoryItems, addType) {
-        this.attributeHandler.addMod(WuxDef.GetVariable("Jin"));
-        super.open(inventoryTitle, inventoryItems, addType);
+    // See InspectionPopup.openItemCatalog (shared by all 7 item catalogs).
+    open(inventoryTitle, inventoryItems, addType, itemCache) {
+        this.openItemCatalog(inventoryTitle, inventoryItems, addType, itemCache);
     }
 
     selectItem(selectedId) {
@@ -2216,9 +2262,9 @@ class GoodsInspectionPopup extends InspectionPopup {
         this.inspectPopupAttrHandler = new GoodsInspectPopupAttributeHandler(attrHandler);
     }
 
-    open(inventoryTitle, inventoryItems, addType) {
-        this.attributeHandler.addMod(WuxDef.GetVariable("Jin"));
-        super.open(inventoryTitle, inventoryItems, addType);
+    // See InspectionPopup.openItemCatalog (shared by all 7 item catalogs).
+    open(inventoryTitle, inventoryItems, addType, itemCache) {
+        this.openItemCatalog(inventoryTitle, inventoryItems, addType, itemCache);
     }
 
     selectItem(selectedId) {
@@ -2348,9 +2394,9 @@ class GoodsForGearInspectionPopup extends InspectionPopup {
         this.inspectPopupAttrHandler = new GoodsForGearInspectPopupAttributeHandler(attrHandler);
     }
 
-    open(inventoryTitle, inventoryItems, addType) {
-        this.attributeHandler.addMod(WuxDef.GetVariable("Jin"));
-        super.open(inventoryTitle, inventoryItems, addType);
+    // See InspectionPopup.openItemCatalog (shared by all 7 item catalogs).
+    open(inventoryTitle, inventoryItems, addType, itemCache) {
+        this.openItemCatalog(inventoryTitle, inventoryItems, addType, itemCache);
     }
 
     selectItem(selectedId) {
@@ -2480,9 +2526,9 @@ class FoodsInspectionPopup extends InspectionPopup {
         this.inspectPopupAttrHandler = new FoodsInspectPopupAttributeHandler(attrHandler);
     }
 
-    open(inventoryTitle, inventoryItems, addType) {
-        this.attributeHandler.addMod(WuxDef.GetVariable("Jin"));
-        super.open(inventoryTitle, inventoryItems, addType);
+    // See InspectionPopup.openItemCatalog (shared by all 7 item catalogs).
+    open(inventoryTitle, inventoryItems, addType, itemCache) {
+        this.openItemCatalog(inventoryTitle, inventoryItems, addType, itemCache);
     }
 
     selectItem(selectedId) {
@@ -2619,9 +2665,9 @@ class IngsInspectionPopup extends InspectionPopup {
         this.inspectPopupAttrHandler = new IngsInspectPopupAttributeHandler(attrHandler);
     }
 
-    open(inventoryTitle, inventoryItems, addType) {
-        this.attributeHandler.addMod(WuxDef.GetVariable("Jin"));
-        super.open(inventoryTitle, inventoryItems, addType);
+    // See InspectionPopup.openItemCatalog (shared by all 7 item catalogs).
+    open(inventoryTitle, inventoryItems, addType, itemCache) {
+        this.openItemCatalog(inventoryTitle, inventoryItems, addType, itemCache);
     }
 
     selectItem(selectedId) {
@@ -2792,6 +2838,77 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
     }
     'use strict';
 
+    // The 7 catalogs that share the ItemPopupValues card grid. selectType is the
+    // Popup_InspectSelectType value each one's handler writes (setPopupType), used
+    // by Load More to rebuild the right handler. grouped: whether a filter search
+    // groups results under category headers (Consumables has always shown a flat
+    // list). Built on first use, so it doesn't depend on where WuxItems/WuxGoods
+    // sit in the assembled script.
+    let itemCatalogs;
+    const getItemCatalogs = function () {
+        if (itemCatalogs == undefined) {
+            itemCatalogs = {
+                Item: {popupClass: ItemInspectionPopup, handlerClass: ItemInspectPopupAttributeHandler,
+                    database: WuxItems, selectType: "Popup_ItemInspectionName", grouped: true},
+                Consumables: {popupClass: ConsumablesInspectionPopup, handlerClass: ConsumablesInspectPopupAttributeHandler,
+                    database: WuxItems, selectType: "Popup_ConsumablesInspectionName", grouped: false},
+                Gear: {popupClass: GearInspectionPopup, handlerClass: GearInspectPopupAttributeHandler,
+                    database: WuxItems, selectType: "Popup_GearInspectionName", grouped: true},
+                Goods: {popupClass: GoodsInspectionPopup, handlerClass: GoodsInspectPopupAttributeHandler,
+                    database: WuxGoods, selectType: "Popup_GoodsInspectionName", grouped: true},
+                GoodsForGear: {popupClass: GoodsForGearInspectionPopup, handlerClass: GoodsForGearInspectPopupAttributeHandler,
+                    database: WuxGoods, selectType: "Popup_GoodsForGearInspectionName", grouped: true},
+                Foods: {popupClass: FoodsInspectionPopup, handlerClass: FoodsInspectPopupAttributeHandler,
+                    database: WuxItems, selectType: "Popup_FoodsInspectionName", grouped: true},
+                Ings: {popupClass: IngsInspectionPopup, handlerClass: IngsInspectPopupAttributeHandler,
+                    database: WuxGoods, selectType: "Popup_IngsInspectionName", grouped: true}
+            };
+        }
+        return itemCatalogs;
+    };
+    const getItemCatalogBySelectType = function (selectType) {
+        let catalogs = getItemCatalogs();
+        for (let kind in catalogs) {
+            if (catalogs[kind].selectType === selectType) {
+                return catalogs[kind];
+            }
+        }
+        return catalogs.Item;
+    };
+
+    // Builds a catalog's row list from database results: under one header per
+    // category (sorted), or flat when grouped is false. Also returns the items by
+    // name (itemCache), so rows don't rebuild them (Get never caches).
+    const buildCatalogItemList = function (items, grouped) {
+        let itemCache = new Map();
+        let groups = {};
+        let flatItems = [];
+        for (let item of items) {
+            if (item == undefined) continue;
+            itemCache.set(item.name, item);
+            let inventoryItem = new InspectionInventoryItem(item.name, item.name, false, "", 0, []);
+            if (!grouped) {
+                flatItems.push(inventoryItem);
+                continue;
+            }
+            let subGroupKey = item.category;
+            if (!groups[subGroupKey]) {
+                let subGroupTitle = item.category !== "" ? `${item.group} (${item.category})` : item.group;
+                groups[subGroupKey] = { title: subGroupTitle, items: [] };
+            }
+            groups[subGroupKey].items.push(inventoryItem);
+        }
+        if (!grouped) {
+            return { inventoryItems: flatItems, itemCache: itemCache };
+        }
+        let inventoryItems = [];
+        for (let key of Object.keys(groups).sort()) {
+            inventoryItems.push(new InspectionInventoryItem(groups[key].title, "", true));
+            inventoryItems = inventoryItems.concat(groups[key].items);
+        }
+        return { inventoryItems: inventoryItems, itemCache: itemCache };
+    };
+
     const openItemInspection = function (attributeHandler, inventoryTitle, inventoryItems, addType) {
             Debug.Log("Open Item Popup");
             let inspectPopup = new ItemInspectionPopup(attributeHandler);
@@ -2829,46 +2946,25 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
             });
         },
 
-        // Same "populate through a loading screen, then reveal" choreography as
-        // openTechniqueInspectionWithLoadingScreen above, for the item catalog's
-        // own entry point (performItemFilterInspection below). Built as its own
-        // self-contained flow (repeating section + mods + showWithoutReveal,
-        // rather than routing through ItemInspectionPopup.open/show) instead of
-        // changing that shared method's behavior, since openItemInspection/
-        // OpenItemInspection (this same class's other, plain entry point) has
-        // other callers (Worker-Gear.js) that depend on it revealing immediately.
-        // itemCache (optional): Map<itemName, ItemData> the caller already built
-        // while filtering/grouping (performItemFilterInspection/performItemListInspection,
-        // both via a name->item map the caller/handler populated from objects it
-        // already constructed) - threaded through so the catalog population step
-        // (ItemInspectPopupAttributeHandler.setInventoryItemData) can skip calling
-        // WuxItems.Get() a second time for the same name. WuxItems.Get never
-        // caches (WJS-TechDef.js), so every call reconstructs a full item -
-        // including its own embedded TechniqueData - from scratch; mirrors the
-        // technique catalog's own variantsByName precompute-and-thread pattern.
+        // The Equipment catalog (kind "Item") through the shared item catalog open
+        // below. Kept under this name for its callers (performItemListInspection,
+        // the OpenItemInspectionWithLoadingScreen export). itemCache (optional):
+        // Map<itemName, item> already built by the caller, see InspectionPopup.openItemCatalog.
         openItemInspectionWithLoadingScreen = function (inventoryTitle, inventoryItems, addType, itemCache) {
+            openItemCatalogWithLoadingScreen("Item", inventoryTitle, inventoryItems, addType, itemCache);
+        },
+
+        // Opens any of the 7 item catalogs (kind: a key of getItemCatalogs) in 4 round
+        // trips: Loading=1 -> getSectionIDs -> getAttrs -> one setAttrs carrying the rows,
+        // the reveal and Loading=0 together (InspectionPopup.openItemCatalog). No delay
+        // after showing the overlay: the two reads give it time to paint.
+        openItemCatalogWithLoadingScreen = function (kind, inventoryTitle, inventoryItems, addType, itemCache) {
+            let catalog = getItemCatalogs()[kind];
             let attributeHandler = new WorkerAttributeHandler();
-            let inspectPopup = new ItemInspectionPopup(attributeHandler);
-
-            attributeHandler.addMod([
-                WuxDef.GetVariable("Jin"),
-                WuxDef.GetVariable("Affinity"), WuxDef.GetVariable("AdvancedAffinity"), WuxDef.GetVariable("Ancestry"),
-                WuxDef.GetVariable("Forme_ShowFromNonElement")
-            ]);
-            attributeHandler.addRepeatingSection(inspectPopup.inspectPopupInventoryId);
-            attributeHandler.addMod([WuxDef.GetVariable("Popup_InspectSelectId")]);
-            attributeHandler.addGetAttrCallback(function (attrHandler) {
-                inspectPopup.setup(attrHandler);
-                inspectPopup.inspectPopupAttrHandler.itemCache = itemCache;
-                inspectPopup.inspectPopupAttrHandler.showWithoutReveal(inventoryTitle, inventoryItems, addType);
-            });
-
-            let loader = new LoadingScreenHandler(attributeHandler);
-            loader.run().then(function () {
-                let revealAttributeHandler = new WorkerAttributeHandler();
-                revealAttributeHandler.addUpdate(WuxDef.GetVariable("Popup_InspectPopupActive"), "on");
-                revealAttributeHandler.run();
-            });
+            let inspectPopup = new catalog.popupClass(attributeHandler);
+            inspectPopup.open(inventoryTitle, inventoryItems, addType, itemCache);
+            let loader = new LoadingScreenHandler(attributeHandler, {delay: 0, hideWithLastWrite: true});
+            loader.run();
         },
 
         openPerkTechniqueInspection = function (attributeHandler, inventoryTitle, inventoryItems, addType) {
@@ -3344,29 +3440,8 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
                     if (Array.isArray(parsed)) queuedItems = parsed;
                 } catch (e) { /* not JSON (e.g. "0") - nothing queued */ }
 
-                let inspectPopupAttrHandler;
-                switch (attrHandler.parseString(selectTypeVariable)) {
-                    case "Popup_ConsumablesInspectionName":
-                        inspectPopupAttrHandler = new ConsumablesInspectPopupAttributeHandler(attrHandler);
-                        break;
-                    case "Popup_GearInspectionName":
-                        inspectPopupAttrHandler = new GearInspectPopupAttributeHandler(attrHandler);
-                        break;
-                    case "Popup_GoodsInspectionName":
-                        inspectPopupAttrHandler = new GoodsInspectPopupAttributeHandler(attrHandler);
-                        break;
-                    case "Popup_GoodsForGearInspectionName":
-                        inspectPopupAttrHandler = new GoodsForGearInspectPopupAttributeHandler(attrHandler);
-                        break;
-                    case "Popup_FoodsInspectionName":
-                        inspectPopupAttrHandler = new FoodsInspectPopupAttributeHandler(attrHandler);
-                        break;
-                    case "Popup_IngsInspectionName":
-                        inspectPopupAttrHandler = new IngsInspectPopupAttributeHandler(attrHandler);
-                        break;
-                    default:
-                        inspectPopupAttrHandler = new ItemInspectPopupAttributeHandler(attrHandler);
-                }
+                let catalog = getItemCatalogBySelectType(attrHandler.parseString(selectTypeVariable));
+                let inspectPopupAttrHandler = new catalog.handlerClass(attrHandler);
                 let showElementRestricted = attrHandler.parseString(WuxDef.GetVariable("Forme_ShowFromNonElement")) != "0";
                 inspectPopupAttrHandler.catalogUserAffinities = showElementRestricted ? undefined : getUserAffinities(attrHandler);
 
@@ -3378,7 +3453,8 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
                 });
                 inspectPopupAttrHandler.writeRemainingQueue(remainingItems);
             });
-            let loader = new LoadingScreenHandler(attributeHandler);
+            // Same quick loading screen as the catalog open (openItemCatalogWithLoadingScreen).
+            let loader = new LoadingScreenHandler(attributeHandler, {delay: 0, hideWithLastWrite: true});
             loader.run();
         },
 
@@ -3400,35 +3476,16 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
             });
         };
 
+    // Every catalog's filter search (Equipment, Gear, Goods, Goods for Gear, Foods,
+    // Ingredients, Consumables): one path, see openItemCatalogWithLoadingScreen.
+    const performCatalogFilterInspection = function (kind, filters, title, addType) {
+        let catalog = getItemCatalogs()[kind];
+        let { inventoryItems, itemCache } = buildCatalogItemList(catalog.database.Filter(filters), catalog.grouped);
+        openItemCatalogWithLoadingScreen(kind, title, inventoryItems, addType, itemCache);
+    };
+
     const performItemFilterInspection = function (filters, title, addType) {
-        let filteredItems = WuxItems.Filter(filters);
-        let groups = {};
-        // WuxItems.Filter already constructs a full item (including its own
-        // embedded TechniqueData) for every match, just to read .category/.group
-        // here - cache those instances so the catalog population step (below,
-        // ItemInspectPopupAttributeHandler.setInventoryItemData) doesn't call
-        // WuxItems.Get() a second time for the up-to-16 items it actually renders.
-        // WuxItems.Get never caches (WJS-TechDef.js), so every call reconstructs
-        // a fresh object from scratch - this mirrors the technique catalog's own
-        // variantsByName precompute-and-thread pattern (performStyleFilterInspection).
-        let itemCache = new Map();
-        for (let item of filteredItems) {
-            if (item == undefined) continue;
-            itemCache.set(item.name, item);
-            let subGroupKey = item.category;
-            if (!groups[subGroupKey]) {
-                let subGroupTitle = item.category !== "" ? `${item.group} (${item.category})` : item.group;
-                groups[subGroupKey] = { title: subGroupTitle, items: [] };
-            }
-            groups[subGroupKey].items.push(new InspectionInventoryItem(item.name, item.name, false, "", 0, []));
-        }
-        let groupKeys = Object.keys(groups).sort();
-        let inventoryItems = [];
-        for (let key of groupKeys) {
-            inventoryItems.push(new InspectionInventoryItem(groups[key].title, "", true));
-            inventoryItems = inventoryItems.concat(groups[key].items);
-        }
-        openItemInspectionWithLoadingScreen(title, inventoryItems, addType, itemCache);
+        performCatalogFilterInspection("Item", filters, title, addType);
     };
 
     const openItemFilterInspection = function (filters, title, addType) {
@@ -3444,11 +3501,7 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
 
     const openConsumableFilterInspection = function (filters, title) {
         Debug.Log("Open Consumable Filter Inspection");
-        let inventoryItems = new FilteredItemsInventoryItemHandler(filters);
-        let attributeHandler = new WorkerAttributeHandler();
-        let inspectPopup = new ConsumablesInspectionPopup(attributeHandler);
-        inspectPopup.open(title, inventoryItems.items, ["Add Consumable", "Purchase Consumable"]);
-        attributeHandler.run();
+        performCatalogFilterInspection("Consumables", filters, title, ["Add Consumable", "Purchase Consumable"]);
     };
 
     const performItemListInspection = function (items, title, addType) {
@@ -4066,26 +4119,7 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
     };
 
     const performGearFilterInspection = function (filters, title, addType) {
-        let filteredItems = WuxItems.Filter(filters);
-        let groups = {};
-        for (let item of filteredItems) {
-            if (item == undefined) continue;
-            let subGroupKey = item.category;
-            if (!groups[subGroupKey]) {
-                let subGroupTitle = item.category !== "" ? `${item.group} (${item.category})` : item.group;
-                groups[subGroupKey] = { title: subGroupTitle, items: [] };
-            }
-            groups[subGroupKey].items.push(new InspectionInventoryItem(item.name, item.name, false, "", 0, []));
-        }
-        let groupKeys = Object.keys(groups).sort();
-        let inventoryItems = [];
-        for (let key of groupKeys) {
-            inventoryItems.push(new InspectionInventoryItem(groups[key].title, "", true));
-            inventoryItems = inventoryItems.concat(groups[key].items);
-        }
-        let attributeHandler = new WorkerAttributeHandler();
-        openGearInspection(attributeHandler, title, inventoryItems, addType);
-        attributeHandler.run();
+        performCatalogFilterInspection("Gear", filters, title, addType);
     };
 
     const openGearFilterInspection = function (filters, title, addType) {
@@ -4099,34 +4133,6 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
         inspectPopup.open(inventoryTitle, inventoryItems, addType);
     };
 
-    const performGoodsFilterInspection = function (filters, title, addType) {
-        let filteredItems = WuxGoods.Filter(filters);
-        let groups = {};
-        for (let item of filteredItems) {
-            if (item == undefined) continue;
-            let subGroupKey = item.category;
-            if (!groups[subGroupKey]) {
-                let subGroupTitle = item.category !== "" ? `${item.group} (${item.category})` : item.group;
-                groups[subGroupKey] = { title: subGroupTitle, items: [] };
-            }
-            groups[subGroupKey].items.push(new InspectionInventoryItem(item.name, item.name, false, "", 0, []));
-        }
-        let groupKeys = Object.keys(groups).sort();
-        let inventoryItems = [];
-        for (let key of groupKeys) {
-            inventoryItems.push(new InspectionInventoryItem(groups[key].title, "", true));
-            inventoryItems = inventoryItems.concat(groups[key].items);
-        }
-        let attributeHandler = new WorkerAttributeHandler();
-        openGoodsInspection(attributeHandler, title, inventoryItems, addType);
-        attributeHandler.run();
-    };
-
-    const openGoodsFilterInspection = function (filters, title, addType) {
-        Debug.Log("Open Goods Filter Inspection");
-        performGoodsFilterInspection(filters, title, addType);
-    };
-
     const openGoodsForGearInspection = function (attributeHandler, inventoryTitle, inventoryItems, addType) {
         Debug.Log("Open Goods For Gear Popup");
         let inspectPopup = new GoodsForGearInspectionPopup(attributeHandler);
@@ -4134,26 +4140,7 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
     };
 
     const performGoodsForGearFilterInspection = function (filters, title, addType) {
-        let filteredItems = WuxGoods.Filter(filters);
-        let groups = {};
-        for (let item of filteredItems) {
-            if (item == undefined) continue;
-            let subGroupKey = item.category;
-            if (!groups[subGroupKey]) {
-                let subGroupTitle = item.category !== "" ? `${item.group} (${item.category})` : item.group;
-                groups[subGroupKey] = { title: subGroupTitle, items: [] };
-            }
-            groups[subGroupKey].items.push(new InspectionInventoryItem(item.name, item.name, false, "", 0, []));
-        }
-        let groupKeys = Object.keys(groups).sort();
-        let inventoryItems = [];
-        for (let key of groupKeys) {
-            inventoryItems.push(new InspectionInventoryItem(groups[key].title, "", true));
-            inventoryItems = inventoryItems.concat(groups[key].items);
-        }
-        let attributeHandler = new WorkerAttributeHandler();
-        openGoodsForGearInspection(attributeHandler, title, inventoryItems, addType);
-        attributeHandler.run();
+        performCatalogFilterInspection("GoodsForGear", filters, title, addType);
     };
 
     const openGoodsForGearFilterInspection = function (filters, title, addType) {
@@ -4168,26 +4155,7 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
     };
 
     const performFoodsFilterInspection = function (filters, title, addType) {
-        let filteredItems = WuxItems.Filter(filters);
-        let groups = {};
-        for (let item of filteredItems) {
-            if (item == undefined) continue;
-            let subGroupKey = item.category;
-            if (!groups[subGroupKey]) {
-                let subGroupTitle = item.category !== "" ? `${item.group} (${item.category})` : item.group;
-                groups[subGroupKey] = { title: subGroupTitle, items: [] };
-            }
-            groups[subGroupKey].items.push(new InspectionInventoryItem(item.name, item.name, false, "", 0, []));
-        }
-        let groupKeys = Object.keys(groups).sort();
-        let inventoryItems = [];
-        for (let key of groupKeys) {
-            inventoryItems.push(new InspectionInventoryItem(groups[key].title, "", true));
-            inventoryItems = inventoryItems.concat(groups[key].items);
-        }
-        let attributeHandler = new WorkerAttributeHandler();
-        openFoodsInspection(attributeHandler, title, inventoryItems, addType);
-        attributeHandler.run();
+        performCatalogFilterInspection("Foods", filters, title, addType);
     };
 
     const openFoodsFilterInspection = function (filters, title, addType) {
@@ -4202,26 +4170,7 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
     };
 
     const performIngsFilterInspection = function (filters, title, addType) {
-        let filteredItems = WuxGoods.Filter(filters);
-        let groups = {};
-        for (let item of filteredItems) {
-            if (item == undefined) continue;
-            let subGroupKey = item.category;
-            if (!groups[subGroupKey]) {
-                let subGroupTitle = item.category !== "" ? `${item.group} (${item.category})` : item.group;
-                groups[subGroupKey] = { title: subGroupTitle, items: [] };
-            }
-            groups[subGroupKey].items.push(new InspectionInventoryItem(item.name, item.name, false, "", 0, []));
-        }
-        let groupKeys = Object.keys(groups).sort();
-        let inventoryItems = [];
-        for (let key of groupKeys) {
-            inventoryItems.push(new InspectionInventoryItem(groups[key].title, "", true));
-            inventoryItems = inventoryItems.concat(groups[key].items);
-        }
-        let attributeHandler = new WorkerAttributeHandler();
-        openIngsInspection(attributeHandler, title, inventoryItems, addType);
-        attributeHandler.run();
+        performCatalogFilterInspection("Ings", filters, title, addType);
     };
 
     const openIngsFilterInspection = function (filters, title, addType) {
@@ -4245,7 +4194,6 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
         OpenGearInspection: openGearInspection,
         OpenGearFilterInspection: openGearFilterInspection,
         OpenGoodsInspection: openGoodsInspection,
-        OpenGoodsFilterInspection: openGoodsFilterInspection,
         OpenGoodsForGearInspection: openGoodsForGearInspection,
         OpenGoodsForGearFilterInspection: openGoodsForGearFilterInspection,
         OpenFoodsInspection: openFoodsInspection,

@@ -22,24 +22,41 @@ class eventinfo {
 }
 
 class LoadingScreenHandler {
-	constructor(attributeHandler) {
+	// options (optional):
+	//   delay            - ms to wait after showing the overlay before doing the work
+	//                      (default 1000). The item catalogs pass 0: the reads that
+	//                      follow already give the overlay time to paint.
+	//   hideWithLastWrite - write Loading=0 in the same setAttrs as the attribute
+	//                      handler's own writes instead of in a separate call after it
+	//                      (one round trip fewer). A separate hide still runs if the
+	//                      handler's run fails, so the overlay never stays up.
+	constructor(attributeHandler, options) {
 		this.loadingScreenAttr = WuxDef.GetVariable("Loading");
 		if (attributeHandler != undefined) {
 			this.attributeHandler = attributeHandler;
 		}
+		this.delay = options?.delay ?? 1000;
+		this.hideWithLastWrite = options?.hideWithLastWrite == true;
 	}
 
 	async run() {
 		await this.showLoadingScreen();
-		await this.attributeHandler.run();
-		await this.hideLoadingScreen();
+		if (this.hideWithLastWrite) {
+			this.attributeHandler.addUpdate(this.loadingScreenAttr, "0");
+		}
+		let succeeded = await this.attributeHandler.run();
+		if (!this.hideWithLastWrite || succeeded === false) {
+			await this.hideLoadingScreen();
+		}
 	}
 
 	async showLoadingScreen(callback) {
 		let update = {};
 		update[this.loadingScreenAttr] = "1";
 		await setAttrsAsync(update, {silent: true});
-		await this.sleep(1000);
+		if (this.delay > 0) {
+			await this.sleep(this.delay);
+		}
 		if (callback != undefined) {
 			callback();
 		}
@@ -62,6 +79,12 @@ class WorkerAttributeHandler extends AttributeHandler {
 		super(props);
 		this.repeatingSections = {};
 		this.repeatingSectionsUpdate = {};
+		// When true, run() also drops unchanged values from the regular update, not
+		// only from the repeating-row updates (see withoutUnchangedValues). Off by
+		// default: a callback that writes an attribute through its own setAttrs would
+		// otherwise have a later write-back of the value read here skipped. The item
+		// catalogs (Worker-InspectPopup.js) turn it on.
+		this.diffMainUpdate = false;
 	}
 	
 	addRepeatingSection(definitionId, variableId) {
@@ -114,13 +137,18 @@ class WorkerAttributeHandler extends AttributeHandler {
 					await result;
 				}
 			}
-			await setAttrsAsync(attributeHandler.update, {silent: true});
+			// One setAttrs for the regular update and every repeating section's row
+			// update together (each used to be its own round trip). A key in both keeps
+			// the repeating value, as when they were written one after the other.
+			let combinedUpdate = attributeHandler.diffMainUpdate
+				? attributeHandler.withoutUnchangedValues(attributeHandler.update)
+				: Object.assign({}, attributeHandler.update);
 			let repeatingUpdates = attributeHandler.getRepeaterUpdate();
 			for (let i = 0; i < repeatingUpdates.length; i++) {
-				let changedValues = attributeHandler.withoutUnchangedValues(repeatingUpdates[i]);
-				if (Object.keys(changedValues).length > 0) {
-					await setAttrsAsync(changedValues, {silent: true});
-				}
+				Object.assign(combinedUpdate, attributeHandler.withoutUnchangedValues(repeatingUpdates[i]));
+			}
+			if (Object.keys(combinedUpdate).length > 0) {
+				await setAttrsAsync(combinedUpdate, {silent: true});
 			}
 
 			// Same as the get callbacks above: a finish callback that returns a promise
@@ -133,9 +161,12 @@ class WorkerAttributeHandler extends AttributeHandler {
 					await result;
 				}
 			}
+			return true;
 		} catch(e) {
 			// No active character in sandbox — skip silently
 			Debug.LogError(`[WorkerAttributeHandler][run] Caught error: ${e.message}\n${e.stack}`);
+			// LoadingScreenHandler (hideWithLastWrite) hides the overlay itself on false.
+			return false;
 		}
 	}
 	
@@ -1675,11 +1706,11 @@ class ItemDataAttributeHandler extends DatabaseItemAttributeHandler {
 		this.clearItemInfo();
 		this.setSharedItemInfo(item);
 	}
+	// Goods have no technique, so no technique fields are written. (This used to
+	// clear 40 un-prefixed, sheet-wide Tech* attributes that nothing displays.)
 	setGoodsInfo (item) {
 		this.clearItemInfo();
 		this.setSharedItemInfo(item);
-		let techData = new TechniqueDataAttributeHandler(this.attrHandler);
-		techData.clearTechniqueInfo();
 		this.attrHandler.addUpdate(this.getVariable("ItemPerFive"), "on");
 	}
 	setSharedItemInfo (item) {

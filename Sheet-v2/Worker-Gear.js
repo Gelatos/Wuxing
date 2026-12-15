@@ -226,85 +226,56 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
         });
     };
 
-    const seeSetItemTechniques = function (eventinfo, styleFieldName, itemType) {
+    // The info button on an equipped slot (weapon slot 1, equipment slots 1-9 - see
+    // listenerSetGearOptions, WuxGS-Backend.js): opens the item catalog on every
+    // equipped item, the inspected slot's item first. Reads the slots in its own
+    // cycle, then opens the catalog through the shared item catalog open.
+    const seeSetItemTechniques = function (eventinfo, slotFieldName) {
         Debug.Log("See Item Techniques");
 
         let weaponSlotDef = WuxDef.Get("Gear_WeaponSlot");
         let equipSlotDef = WuxDef.Get("Gear_EquipmentSlot");
-        let attributeHandler = new WorkerAttributeHandler();
-        attributeHandler.addMod(weaponSlotDef.getVariable(1));
+        let slotFieldNames = [weaponSlotDef.getVariable(1)];
         for (let i = 1; i <= 9; i++) {
-            attributeHandler.addMod(equipSlotDef.getVariable(i));
+            slotFieldNames.push(equipSlotDef.getVariable(i));
         }
-        
-        WuxWorkerInspectPopup.OpenItemInspection(attributeHandler, function (attrHandler, popupRepeater) {
-            let styleName = attrHandler.parseString(styleFieldName);
-            attrHandler.addUpdate(WuxDef.GetVariable("Popup_SubMenuActive"), "0");
-            attrHandler.addUpdate(styleFieldName + WuxDef._expand, "0");
-            let selectedElement = null;
+        let attributeHandler = new WorkerAttributeHandler();
+        attributeHandler.addMod(slotFieldNames);
+        if (!slotFieldNames.includes(slotFieldName)) {
+            attributeHandler.addMod(slotFieldName);
+        }
 
-            let fieldName = weaponSlotDef.getVariable(1);
-            let itemName = attrHandler.parseString(fieldName);
-            let item = WuxItems.Get(itemName);
-            if (item.group != "") {
-                let isOn = styleName == itemName;
-                let newRowId = createItemInspectionEquipmentListing(attrHandler, popupRepeater, item, itemType, isOn);
-                if (isOn) {
-                    selectedElement = {
-                        item: item,
-                        id: newRowId
-                    }
+        let equippedItems = [];
+        attributeHandler.addGetAttrCallback(function (attrHandler) {
+            attrHandler.addUpdate(WuxDef.GetVariable("Popup_SubMenuActive"), "0");
+            attrHandler.addUpdate(slotFieldName + WuxDef._expand, "0");
+
+            let inspectedName = attrHandler.parseString(slotFieldName);
+            let seenNames = new Set();
+            slotFieldNames.forEach(function (fieldName) {
+                let itemName = attrHandler.parseString(fieldName);
+                if (itemName === "" || seenNames.has(itemName)) {
+                    return;
                 }
-            }
-            for (let i = 1; i <= 9; i++) {
-                fieldName = equipSlotDef.getVariable(i);
-                itemName = attrHandler.parseString(fieldName);
-                item = WuxItems.Get(itemName);
-                if (item.group != "") {
-                    let isOn = styleName == itemName;
-                    let newRowId = createItemInspectionEquipmentListing(attrHandler, popupRepeater, item, itemType, isOn);
-                    if (isOn) {
-                        selectedElement = {
-                            item: item,
-                            id: newRowId
-                        }
-                    }
+                let item = WuxItems.Get(itemName);
+                if (item == undefined || item.group === "") {
+                    return;
                 }
+                seenNames.add(itemName);
+                if (itemName === inspectedName) {
+                    equippedItems.unshift(item);
+                } else {
+                    equippedItems.push(item);
+                }
+            });
+        });
+        attributeHandler.addFinishCallback(function () {
+            if (equippedItems.length > 0) {
+                WuxWorkerInspectPopup.OpenItemListInspection(equippedItems, WuxDef.GetTitle("Title_EquippedGear"));
             }
-            return selectedElement;
         });
         attributeHandler.run();
-        
     };
-    const populateInspectionElements = function (attrHandler, popupRepeater, sectionRepeater, selectedId, itemType) {
-        
-        attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectGroup"), `All Owned Equipment`);
-        
-        let selectedElement = null;
-        sectionRepeater.iterate(function (id) {
-            let itemName = attrHandler.parseString(sectionRepeater.getFieldName(id, getGearVariable("ItemName")));
-            let item = WuxItems.Get(itemName);
-            if (item.group != "") {
-                let isOn = id == selectedId;
-                let newRowId = createItemInspectionEquipmentListing(attrHandler, popupRepeater, item, itemType, isOn);
-                if (isOn) {
-                    selectedElement = {
-                        item: item,
-                        id: newRowId
-                    }
-                }
-            }
-        });
-
-        return selectedElement;
-    };
-    const createItemInspectionEquipmentListing = function (attrHandler, popupRepeater, item, itemType, isOn) {
-        let newRowId = popupRepeater.getNextId();
-        attrHandler.addUpdate(popupRepeater.getFieldName(newRowId, WuxDef.GetVariable("Popup_ItemSelectName")), item.name);
-        attrHandler.addUpdate(popupRepeater.getFieldName(newRowId, WuxDef.GetVariable("Popup_ItemSelectType")), itemType);
-        attrHandler.addUpdate(popupRepeater.getFieldName(newRowId, WuxDef.GetVariable("Popup_ItemSelectIsOn")), isOn ? "on" : 0);
-        return newRowId;
-    }
     const getGearVariable = function (attribute, suffix) {
         let baseDefinition = WuxDef.Get("Gear");
         return baseDefinition.getVariable(`-${WuxDef.GetVariable(attribute, suffix)}`);
@@ -1157,7 +1128,7 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
         },
 
         inspectSetGear = function (eventinfo, slotIndex, equipSlotFieldName) {
-            seeSetItemTechniques(eventinfo, equipSlotFieldName, "Gear");
+            seeSetItemTechniques(eventinfo, equipSlotFieldName);
         },
 
         openFindItems = function (eventinfo) {
@@ -1211,28 +1182,6 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
             }
 
             WuxWorkerInspectPopup.OpenGearFilterInspection(filters, matchedDef.title, ["Add Gear", "Purchase Gear"]);
-        },
-
-        openFindGoods = function (eventinfo) {
-            let goodsTypes = WuxDef.Filter([new DatabaseFilterData("group", "GoodsType")]);
-            let matchedDef;
-            for (let i = 0; i < goodsTypes.length; i++) {
-                if (goodsTypes[i].getVariable() === eventinfo.sourceAttribute) {
-                    matchedDef = goodsTypes[i];
-                    break;
-                }
-            }
-            if (matchedDef == undefined) { return; }
-
-            let filters = [];
-            for (let i = 0; i < matchedDef.descriptions.length; i++) {
-                let parts = matchedDef.descriptions[i].split(":");
-                if (parts.length === 2) {
-                    filters.push(new DatabaseFilterData(parts[0], parts[1]));
-                }
-            }
-
-            WuxWorkerInspectPopup.OpenGoodsFilterInspection(filters, matchedDef.title, ["Add Good", "Purchase Good"]);
         },
 
         buyGearItemWithCount = function (eventinfo, isBulk) {
@@ -2085,7 +2034,6 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
         InspectSetGear: inspectSetGear,
         OpenFindItems: openFindItems,
         OpenFindGear: openFindGear,
-        OpenFindGoods: openFindGoods,
         OpenFindGoodsForGear: openFindGoodsForGear,
         OpenFindFoodsItem: openFindFoodsItem,
         OpenFindIngsItem: openFindIngsItem,
