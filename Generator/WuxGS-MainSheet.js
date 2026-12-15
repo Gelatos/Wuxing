@@ -1499,7 +1499,6 @@ var WuxSheetNavigation = WuxSheetNavigation || (function () {
     //   tab row        - by PageSet (Builder / Training / Advancement / Core)
     //   side area      - Jin (Page Gear), Finish (per build PageSet), Overview/Details/Post
     //                    (Page Character)
-    //   subtitle       - by Page (and the core tab on the Character page)
     //   title          - by PageSet ("Character Creation" / "Training" / "Advancement" /
     //                    the Display Name input in normal play)
     // The workers always set Page and PageSet together (Origin with Builder, Character with
@@ -1610,22 +1609,6 @@ var WuxSheetNavigation = WuxSheetNavigation || (function () {
             return buildStickySideTab(contents);
         },
 
-        buildSubheader = function () {
-            const subheader = (title) => `<div class="wuxHeader2">${title}</div>`;
-            let output = "";
-            for (let page of ["Origin", "Jobs", "Attributes", "Knowledge", "Advancement", "Training", "Gear"]) {
-                output += WuxSheet.PageDisplay(page, subheader(WuxDef.Get(`Page_${page}`).title));
-            }
-            // StylesData/ActionsData, not Styles/Actions: Page "Styles" also reveals
-            // .wuxPage-Actions (see WCSS-Specialized.css).
-            output += WuxSheet.PageDisplay("StylesData", subheader(WuxDef.Get("Page_LearnTechniques").title));
-            output += WuxSheet.PageDisplay("ActionsData", subheader(WuxDef.Get("Page_Actions").title));
-            let coreTabTitles = ["Overview", "Details", "Post"]
-                .map(tab => WuxSheet.CoreTabDisplay(tab, subheader(WuxDef.GetTitle(`Page_${tab}`)))).join("\n");
-            output += WuxSheet.PageDisplay("Character", coreTabTitles);
-            return output;
-        },
-
         buildTitle = function () {
             const header = (contents) => `<div class="wuxHeader">${contents}</div>`;
             let output = "";
@@ -1640,7 +1623,6 @@ var WuxSheetNavigation = WuxSheetNavigation || (function () {
         buildAll = function () {
             return buildSection(`${buildNavRow()}
             ${buildSideTab()}
-            ${buildSubheader()}
             ${buildTitle()}`);
         };
 

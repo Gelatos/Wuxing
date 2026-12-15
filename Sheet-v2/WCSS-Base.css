@@ -525,14 +525,14 @@ input[type=hidden].wuxSidebar-Flag[value="on"] ~ .wuxSheetBody .wuxFloatSidebar 
     padding: 0;
     overflow: hidden;
 
-    background: #71B9DE;
+    background: #d4ac4f;
     border-radius: 0px 10px 0px 0px;
 }
 
 .wuxFloatSidebarHeaderShow {
     display: block;
 
-    color: #0f2430;
+    color: #241a05;
     font-size: 12px;
     font-weight: bold;
     line-height: 24px;
@@ -544,8 +544,8 @@ input[type=hidden].wuxSidebar-Flag[value="on"] ~ .wuxSheetBody .wuxFloatSidebar 
 }
 
 input[type=hidden].wuxSidebar-Flag[value="on"] ~ .wuxSheetBody .wuxFloatSidebar .wuxFloatSidebarHeader {
-    background: linear-gradient(to right, #26292b 0%, #1d1e1f 100%);
-    border-bottom: 2px solid #71B9DE;
+    background: linear-gradient(to right, #2a2927 0%, #161514 100%);
+    border-bottom: 2px solid #d4ac4f;
 }
 
 input[type=hidden].wuxSidebar-Flag[value="on"] ~ .wuxSheetBody .wuxFloatSidebar .wuxFloatSidebarHeaderShow {
@@ -574,13 +574,13 @@ input[type=hidden].wuxSidebar-Flag[value="on"] ~ .wuxSheetBody .wuxFloatSidebar 
     width: 16px;
     height: 16px;
 
-    color: #0f2430;
+    color: #241a05;
     font-size: 11px;
     font-weight: bold;
     line-height: 15px;
     text-align: center;
 
-    background: #71B9DE;
+    background: #d4ac4f;
     border-radius: 50%;
 }
 
@@ -589,7 +589,7 @@ input[type=hidden].wuxSidebar-Flag[value="on"] ~ .wuxSheetBody .wuxFloatSidebar 
 }
 
 .wuxFloatSidebarToggle:hover .wuxFloatSidebarHeaderBadge {
-    background: #a3d3ec;
+    background: #f2d68a;
 }
 
 /* Real sidebar content (Roll Skill/Chat/etc, everything wrapped in WuxSheetMain.Tab) hidden
@@ -857,22 +857,8 @@ input[type=hidden].wuxPageSet-Flag[value="Core"] ~ .wuxSheetBody .wuxNavTabs-Cor
 /* Active tab: keyed off the sheet-wide wuxPage-Flag / wuxCoreTab-Flag (WuxSheet.DisplayFlags),
    not each radio's own :checked state - see WuxSheetNavigation.buildTabButton. Only the
    current page's nav is visible, so matching the value anywhere in the nav header is enough
-   (this also covers the Styles button in the Actions nav shown on the Styles page). */
-input[type=hidden].wuxPage-Flag[value="Origin"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Origin,
-input[type=hidden].wuxPage-Flag[value="Training"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Training,
-input[type=hidden].wuxPage-Flag[value="Advancement"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Advancement,
-input[type=hidden].wuxPage-Flag[value="Jobs"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Jobs,
-input[type=hidden].wuxPage-Flag[value="Attributes"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Attributes,
-input[type=hidden].wuxPage-Flag[value="Knowledge"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Knowledge,
-input[type=hidden].wuxPage-Flag[value="Styles"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Styles,
-input[type=hidden].wuxPage-Flag[value="Gear"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Gear,
-input[type=hidden].wuxPage-Flag[value="Actions"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Actions,
-input[type=hidden].wuxPage-Flag[value="Character"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Character,
-input[type=hidden].wuxCoreTab-Flag[value="Overview"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Overview,
-input[type=hidden].wuxCoreTab-Flag[value="Details"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Details,
-input[type=hidden].wuxCoreTab-Flag[value="Post"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Post {
-    flex: 3;
-}
+   (this also covers the Styles button in the Actions nav shown on the Styles page). Every tab
+   keeps the same width and font size, so switching pages doesn't shift the row. */
 
 input[type=hidden].wuxPage-Flag[value="Origin"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Origin span,
 input[type=hidden].wuxPage-Flag[value="Training"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Training span,
@@ -887,9 +873,10 @@ input[type=hidden].wuxPage-Flag[value="Character"] ~ .wuxSheetBody .wuxFloatHead
 input[type=hidden].wuxCoreTab-Flag[value="Overview"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Overview span,
 input[type=hidden].wuxCoreTab-Flag[value="Details"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Details span,
 input[type=hidden].wuxCoreTab-Flag[value="Post"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Post span {
-    color: #FFFFFF;
-    font-size: 14px;
-    background: #512800;
+    animation: wuxTabLit 0.3s ease-out;
+    color: #241a05;
+    background: linear-gradient(to bottom, #f2d68a 0%, #d4ac4f 100%);
+    border-color: #8a6a22;
 }
 
 /* Nav dropdown fallback (WuxSheetNavigation.buildTabDropdown) - hidden by default, since the
@@ -925,15 +912,6 @@ select.wuxNavDropdown {
         flex: 1 1 auto;
         min-width: 0;
         width: auto;
-    }
-
-    /* The dropdown already conveys "what page you're on", so the subheader text is redundant
-       at this width - scoped to .wuxSectionBlock.wuxLargeLayoutItem (buildSection, unique to
-       the nav header) since .wuxHeader2 is a generic class reused for section titles all over
-       the sheet. The title/character name (.wuxHeader) stays visible - only the page-name
-       subheader hides. */
-    .wuxSectionBlock.wuxLargeLayoutItem .wuxHeader2 {
-        display: none;
     }
 
     /* Finish/Wealth (.wuxStickySideTab) was capped at calc(100% - 210px) to leave room for the
@@ -3118,4 +3096,337 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
     width: 100%;
     max-width: none;
     box-sizing: border-box;
+}
+
+/*========================================
+    Nav header and creation footer buttons
+========================================*/
+/* Navigation has its own ink-and-gold palette, apart from the sheet's grey cards and
+   orange buttons: a near-black bar with a gold edge, ink tabs with a small gap, and the
+   active tab lit gold (rule above). Scoped to the nav header (.wuxFloatHeader) and the creation footer, since
+   .wuxTabButton is also used by the GM tools. */
+.wuxCharacterSheet .wuxFloatHeader {
+    background: #161514;
+    border-color: #0a0a0a #0a0a0a #d4ac4f #0a0a0a;
+}
+
+.wuxCharacterSheet .wuxMainFooter {
+    background: #161514;
+    border-top-color: #d4ac4f;
+}
+
+.wuxCharacterSheet .wuxFloatHeader .wuxTabButtonRow {
+    gap: 3px;
+}
+
+.wuxCharacterSheet .wuxFloatHeader .wuxTabButton,
+.wuxCharacterSheet .wuxMainFooter .wuxTabButton {
+    min-height: 24px;
+}
+
+.wuxCharacterSheet .wuxFloatHeader .wuxTabButton span,
+.wuxCharacterSheet .wuxMainFooter .wuxTabButton span {
+    box-sizing: border-box;
+    height: 24px;
+    padding: 0 8px;
+
+    color: #e4dbc6;
+    font-size: 12px;
+    line-height: 22px;
+    white-space: nowrap;
+
+    background: #2a2927;
+    border: 1px solid #45423d;
+    border-radius: 4px;
+}
+
+/* A radio's own :checked state isn't the active tab here (the page flags are, rule above),
+   so it keeps the normal look and size; that rule still wins for the active tab. */
+.wuxCharacterSheet .wuxFloatHeader .wuxTabButton input:checked + span {
+    color: #e4dbc6;
+    font-size: 12px;
+    background: #2a2927;
+}
+
+.wuxCharacterSheet .wuxFloatHeader .wuxTabButton input:hover + span {
+    color: #FFFFFF;
+    background: #35332f;
+    border-color: #d4ac4f;
+}
+
+/* The page sub-tabs (Sheet/Profile/Notes) and Finish beside the title: a little narrower. */
+.wuxCharacterSheet .wuxFloatHeader .wuxStickySideTab .wuxTabButton {
+    min-width: 70px;
+}
+
+/* Next Section (creation footer) moves you on: the lit gold of the active tab. Finish
+   (beside the title, and in the footer on the last page) commits the build: green. */
+.wuxCharacterSheet .wuxMainFooter .wuxTabButton span {
+    padding: 0 14px;
+    color: #241a05;
+    background: linear-gradient(to bottom, #f2d68a 0%, #d4ac4f 100%);
+    border-color: #8a6a22;
+}
+
+.wuxCharacterSheet .wuxMainFooter .wuxTabButton input:hover + span {
+    color: #241a05;
+    background: linear-gradient(to bottom, #f7e2a3 0%, #ddb862 100%);
+}
+
+.wuxCharacterSheet .wuxFloatHeader .wuxStickySideTab .wuxTabButtonValue-Finish span,
+.wuxCharacterSheet .wuxMainFooter .wuxTabButton.wuxTabButtonValue-Finish span {
+    padding: 0 14px;
+    color: #f2fbf2;
+    background: linear-gradient(to bottom, #5f9e62 0%, #457a48 100%);
+    border-color: #7fc283;
+}
+
+.wuxCharacterSheet .wuxFloatHeader .wuxStickySideTab .wuxTabButtonValue-Finish input:hover + span,
+.wuxCharacterSheet .wuxMainFooter .wuxTabButton.wuxTabButtonValue-Finish input:hover + span {
+    color: #FFFFFF;
+    background: linear-gradient(to bottom, #6cad6f 0%, #4f8852 100%);
+}
+
+/* Sidebar toggle and Manual: ink like the tabs, the same height and corners; the toggle
+   lights gold while the sidebar is open. */
+.wuxCharacterSheet .wuxFloatHeader .wuxSidebarToggleButton,
+.wuxCharacterSheet .wuxFloatHeader .wuxManualOpenButton {
+    width: 28px;
+    min-height: 24px;
+    margin-right: 4px;
+}
+
+.wuxCharacterSheet .wuxFloatHeader .wuxSidebarToggleButton span,
+.wuxCharacterSheet .wuxFloatHeader .wuxManualOpenButton span {
+    box-sizing: border-box;
+    height: 24px;
+    line-height: 22px;
+    color: #e4dbc6;
+    background: #2a2927;
+    border: 1px solid #45423d;
+    border-radius: 4px;
+}
+
+.wuxCharacterSheet .wuxFloatHeader .wuxSidebarToggleButton input:checked + span {
+    color: #241a05;
+    background: linear-gradient(to bottom, #f2d68a 0%, #d4ac4f 100%);
+    border-color: #8a6a22;
+}
+
+.wuxCharacterSheet .wuxFloatHeader .wuxSidebarToggleButton input:hover + span,
+.wuxCharacterSheet .wuxFloatHeader .wuxManualOpenButton input:hover + span {
+    color: #FFFFFF;
+    background: #35332f;
+    border-color: #d4ac4f;
+}
+
+/* The phone dropdown matches the tabs: their height and ink look, gold edge for "current". */
+.wuxCharacterSheet .wuxFloatHeader .wuxNavRow .wuxNavDropdown {
+    height: 24px;
+    color: #f4f6f8;
+    font-weight: bold;
+    background: #2a2927;
+    border: 1px solid #d4ac4f;
+    border-radius: 4px;
+}
+
+/* The title row under the tabs: the title is centred on the 24px side buttons beside it. */
+.wuxCharacterSheet .wuxFloatHeader .wuxStickySideTab {
+    margin-top: 6px;
+}
+
+.wuxCharacterSheet .wuxFloatHeader .wuxSectionBlock .wuxHeader {
+    height: 22px;
+    margin-top: 7px;
+    margin-bottom: 3px;
+}
+
+/* On phones the side buttons take their own row; the title starts below them, so the
+   header grows to fit it instead of the text overflowing past the bottom border. */
+@media (max-width: 600px) {
+    .wuxCharacterSheet .wuxFloatHeader .wuxSectionBlock .wuxHeader {
+        clear: both;
+        margin-top: 4px;
+    }
+}
+
+/*========================================
+    Sidebar: the navigation palette (ink and gold)
+========================================*/
+/* An ink panel with a gold right edge, like the nav header's bottom edge, so it reads
+   as a tool panel rather than sheet data. Section markers and rails are gold; the
+   sheet's orange stays for actions (Roll Skill, the picked chat type). */
+.wuxCharacterSheet .wuxFloatSidebar {
+    background: #161514;
+    background-image: linear-gradient(to bottom, #1b1a19 0%, #161514 40%, #121211 100%);
+    /* The edge is an inset shadow, not a border: a border widens the collapsed 10px sliver,
+       and the main content (sized to fit beside it) then drops below it. */
+    box-shadow: inset -2px 0 0 #d4ac4f;
+}
+
+.wuxCharacterSheet .wuxFloatSidebar .wuxSidebarSectionHeader {
+    background: linear-gradient(to right, #302e2b 0%, #222120 100%);
+}
+
+.wuxCharacterSheet .wuxFloatSidebar .wuxSidebarSectionHeader:hover {
+    background: linear-gradient(to right, #3a3834 0%, #2a2826 100%);
+}
+
+.wuxCharacterSheet .wuxFloatSidebar .wuxSidebarSectionTitle {
+    color: #f1e7d2;
+}
+
+.wuxCharacterSheet .wuxFloatSidebar .wuxSidebarSectionCaret {
+    color: #241a05;
+    background: #d4ac4f;
+}
+
+.wuxCharacterSheet .wuxFloatSidebar .wuxSidebarSectionCaretClosed,
+.wuxCharacterSheet .wuxFloatSidebar .wuxSidebarSectionCaretClosedInverse {
+    color: #d4ac4f;
+    background: transparent;
+    border-color: #d4ac4f;
+}
+
+.wuxCharacterSheet .wuxFloatSidebar .wuxSidebarSectionBody,
+.wuxCharacterSheet .wuxFloatSidebar .wuxSidebarSectionBodyInverse {
+    border-left-color: #d4ac4f;
+}
+
+/* Settings keeps its blue, Debug its grey. */
+.wuxCharacterSheet .wuxFloatSidebar .wuxSidebarSettingsSection .wuxSidebarSectionBodyInverse {
+    border-left-color: #71B9DE;
+}
+
+.wuxCharacterSheet .wuxFloatSidebar .wuxSidebarSettingsSection .wuxSidebarSectionCaretOpenInverse {
+    background: #71B9DE;
+}
+
+.wuxCharacterSheet .wuxFloatSidebar .wuxSidebarSettingsSection .wuxSidebarSectionCaretClosedInverse {
+    color: #71B9DE;
+    border-color: #71B9DE;
+}
+
+.wuxCharacterSheet .wuxFloatSidebar .wuxSidebarDebugSection .wuxSidebarSectionBody {
+    border-left-color: #6f7478;
+}
+
+.wuxCharacterSheet .wuxFloatSidebar .wuxSidebarDebugSection .wuxSidebarSectionCaretOpen {
+    background: #8d9296;
+}
+
+.wuxCharacterSheet .wuxFloatSidebar .wuxSidebarDebugSection .wuxSidebarSectionCaretClosed {
+    color: #8d9296;
+    border-color: #8d9296;
+}
+
+.wuxCharacterSheet .wuxFloatSidebar .wuxSidebarSubLabel {
+    color: #b0a283;
+}
+
+.wuxCharacterSheet .wuxFloatSidebar .wuxSidebarSubLabel::after {
+    background: #33312d;
+}
+
+.wuxCharacterSheet .wuxFloatSidebar .wuxButton.wuxSidebarButton {
+    background: #2a2927;
+    border-color: #45423d;
+}
+
+.wuxCharacterSheet .wuxFloatSidebar .wuxButton.wuxSidebarButton:hover {
+    background: #35332f;
+    border-color: #d4ac4f;
+}
+
+.wuxCharacterSheet .wuxFloatSidebar .wuxSidebarChat .wuxInput {
+    background: #0f0f0e;
+    border-color: #45423d;
+}
+
+.wuxCharacterSheet .wuxFloatSidebar .wuxLanguageChipFace,
+.wuxCharacterSheet .wuxFloatSidebar .wuxChatTypeChipFace {
+    border-color: #45423d;
+}
+
+.wuxCharacterSheet .wuxFloatSidebar .wuxChatTypeChips:hover .wuxChatTypeMenu {
+    background: #0f0f0e;
+    border-color: #45423d;
+}
+
+/*========================================
+    Sidebar slide
+========================================*/
+/* Opening/closing slides the sidebar's width and the main content's width together. The
+   contents stay laid out at their open width (hidden, not display:none, while closed), so
+   they slide in and out with the panel instead of reflowing; they hide only once the close
+   slide has finished (the visibility delay), and show at once on open. */
+.wuxCharacterSheet .wuxFloatSidebar,
+.wuxCharacterSheet .wuxSheetBody .wuxMainContent {
+    transition: width 0.25s ease;
+}
+
+.wuxCharacterSheet .wuxFloatSidebar .wuxTab {
+    display: block;
+    min-width: 230px;
+    visibility: hidden;
+    transition: visibility 0s linear 0.25s;
+}
+
+input[type=hidden].wuxSidebar-Flag[value="on"] ~ .wuxSheetBody .wuxFloatSidebar .wuxTab {
+    visibility: visible;
+    transition-delay: 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .wuxCharacterSheet .wuxFloatSidebar,
+    .wuxCharacterSheet .wuxSheetBody .wuxMainContent,
+    .wuxCharacterSheet .wuxFloatSidebar .wuxTab {
+        transition: none;
+    }
+}
+
+/*========================================
+    Page and tab change animation
+========================================*/
+/* A page or Character sub-page plays this each time it is shown: each has its own
+   .wuxMainContentScroll (WuxSheetMain.Build), which starts the animation again whenever its
+   page block goes from display:none to shown. A quick fade and rise; no fill mode, so
+   nothing is left transformed afterwards. The nav header switches without it. */
+@keyframes wuxPageEnter {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* The newly active tab (the active-tab rule above) lights up: its gold eases in from dim,
+   rather than a glow that flashes on and fades (which read as a flicker). */
+@keyframes wuxTabLit {
+    from {
+        filter: brightness(0.55) saturate(0.5);
+    }
+    to {
+        filter: brightness(1) saturate(1);
+    }
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxMainContentScroll {
+    animation: wuxPageEnter 0.22s ease-out;
+}
+
+/* Tab colours ease between states (hover, and the inactive tab losing its highlight). */
+.wuxCharacterSheet .wuxFloatHeader .wuxTabButton span {
+    transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .wuxCharacterSheet .wuxSheetBody .wuxMainContentScroll,
+    .wuxCharacterSheet .wuxFloatHeader .wuxTabButton span {
+        animation: none;
+        transition: none;
+    }
 }
