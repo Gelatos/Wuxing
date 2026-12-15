@@ -1214,6 +1214,40 @@ input[type=hidden].wuxHiddenSingleCount-flag[value="1"] + .wuxFeatureHeaderNameC
     text-align: center;
 }
 
+/* A perk technique's Perk Point cost: a quiet gold line above the Select
+   button, shown while its _info slot isn't "0" (writeCatalogLock). */
+.wuxInspectPopup .wuxCatalogCost
+{
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+    padding: 3px 8px;
+    border-left: 2px solid #d4b268;
+    border-radius: 2px;
+    background: rgba(212, 178, 104, 0.1);
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 11px;
+    line-height: 14px;
+    color: #e3c98f;
+}
+
+.wuxInspectPopup .wuxCatalogCost-flag[value="0"] + .wuxCatalogCost
+{
+    display: none;
+}
+
+/* A small gold coin. */
+.wuxInspectPopup .wuxCatalogCostIcon
+{
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    width: 10px;
+    height: 10px;
+    border: 2px solid #d4b268;
+    border-radius: 50%;
+}
+
 /* A catalog section's divider (printCatalogDivider, WuxGS-Base.js): a small
    kicker, then the title with a rule running to the note at the far end. The
    kicker is green when the player meets the group's requirements and red when
@@ -5096,4 +5130,783 @@ div.wuxButton.wuxManualButton:hover span {
 .wuxStyledPage .wuxCharSwap .wuxCharSwapDot-Water
 {
     background: #4a90d9;
+}
+
+/*========================================
+    Character Creation and Advancement pages (WuxGS-Advancement.js): cards like the
+    Character page's (WuxSheetMain.PageCard, DisplayCoreCharacterSheet.Card), with the
+    jobs, attributes and skills as tiles inside them.
+========================================*/
+
+/* A card title's "?" help toggle: a small ring beside the title. */
+.wuxStyledPage .wuxCharCardTitle .wuxInfoButton
+{
+    width: 16px;
+    height: 16px;
+    margin-right: 6px;
+    padding: 0;
+    vertical-align: middle;
+}
+
+.wuxStyledPage .wuxCharCardTitle .wuxInfoButton span
+{
+    box-sizing: border-box;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 11px;
+    font-weight: bold;
+    line-height: 14px;
+    text-align: center;
+    color: #a9aeb2;
+    border: 1px solid #6a6f73;
+    border-radius: 50%;
+}
+
+/* The help a card title opens: a quiet panel under the title. */
+.wuxStyledPage .wuxCharCard .wuxInfoContent
+{
+    margin: 0 0 8px;
+    padding: 6px 10px;
+    background: #1f2326;
+    border: 1px solid #3c4246;
+    border-radius: 4px;
+}
+
+/* Jobs, attributes and skills: a darker tile each. */
+.wuxStyledPage .wuxJobTile,
+.wuxStyledPage .wuxAttributeTile,
+.wuxStyledPage .wuxSkillTile
+{
+    box-sizing: border-box;
+    margin: 0 6px 8px 0;
+    padding: 6px 10px 8px;
+    background: #1f2326;
+    border: 1px solid #3c4246;
+    border-radius: 5px;
+}
+
+.wuxStyledPage .wuxJobTile:hover,
+.wuxStyledPage .wuxAttributeTile:hover,
+.wuxStyledPage .wuxSkillTile:hover
+{
+    border-color: #5a6064;
+}
+
+.wuxSheetBody .wuxStyledPage .wuxJobTile .wuxButton.wuxPageButton.wuxJobTechniquesButton
+{
+    width: auto;
+    margin: 6px 0 0;
+    padding: 0 12px;
+}
+
+/* A tile's job name sits over a faint rule instead of the old heavy one. */
+.wuxStyledPage .wuxJobTile .wuxDescription
+{
+    display: block;
+    margin-top: 4px;
+    padding-top: 4px;
+    border-top: 1px solid #3c4246;
+    color: #cfd4d8;
+}
+
+/* More Info: a small link on its own line under the tile's description. */
+.wuxStyledPage .wuxAttributeTile .wuxButton.wuxManualButton,
+.wuxStyledPage .wuxSkillTile .wuxButton.wuxManualButton
+{
+    display: block;
+    margin-top: 2px;
+    font-size: 11px;
+}
+
+.wuxStyledPage .wuxAttributeTile .wuxAttributeRow .wuxHeader
+{
+    font-size: 13px;
+}
+
+/* Skill groups (Athletics, Magic...): a muted label over their tiles. */
+.wuxStyledPage .wuxSkillTile .wuxDescription
+{
+    color: #b0b3b5;
+}
+
+/* Stat Summary's Equip Job buttons (JobSelectionBuilder): chips like the Character
+   page's Class Data, the equipped job lit orange. */
+.wuxSheetBody .wuxStyledPage .wuxJobSelection .wuxButton
+{
+    width: auto;
+    min-width: 0;
+    height: auto;
+    margin: 0 6px 6px 0;
+    padding: 0 12px;
+    background: #1f2326;
+    border: 1px solid #4a5054;
+    border-radius: 12px;
+    box-shadow: none;
+}
+
+.wuxSheetBody .wuxStyledPage .wuxJobSelection .wuxButton span
+{
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 12px;
+    font-weight: normal;
+    line-height: 22px;
+    color: #cfd4d8;
+}
+
+.wuxSheetBody .wuxStyledPage .wuxJobSelection .wuxButton:hover
+{
+    background: #343a3e;
+    border-color: #71B9DE;
+}
+
+.wuxSheetBody .wuxStyledPage .wuxJobSelection .wuxJobSelection-flag[value="on"] + .wuxButton
+{
+    background: #b8714a;
+    border-color: #d08a62;
+}
+
+.wuxSheetBody .wuxStyledPage .wuxJobSelection .wuxJobSelection-flag[value="on"] + .wuxButton span
+{
+    color: #ffffff;
+    font-weight: bold;
+}
+
+/*========================================
+    Language and Lore (Knowledge page, buildLanguageData and buildLoreData in
+    WuxGS-Advancement.js): a tile per language or lore group (wuxLoreTile), each
+    language and general lore a switch, the specializations compact rows.
+========================================*/
+.wuxStyledPage .wuxLoreTile
+{
+    box-sizing: border-box;
+    margin: 0 6px 8px 0;
+    padding: 8px 10px 10px;
+    background: #1f2326;
+    border: 1px solid #3c4246;
+    border-radius: 5px;
+}
+
+.wuxStyledPage .wuxLoreTile .wuxLoreTileTitle
+{
+    margin-bottom: 2px;
+    font-family: Georgia, serif;
+    font-size: 14px;
+    font-weight: bold;
+    color: #d08a62;
+}
+
+/* Language groups (Walthair...) stack down the right-hand column. */
+.wuxStyledPage .wuxLoreTile.wuxLanguageGroupTile .wuxLoreTileTitle
+{
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0;
+}
+
+.wuxStyledPage .wuxLanguageGroupTile .wuxHiddenField
+{
+    margin-top: 6px;
+}
+
+/* A switch with More Info beside it: a language (its name, then where it's
+   spoken) or a Styles page filter option. */
+.wuxStyledPage .wuxSwitchRow
+{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+
+.wuxStyledPage .wuxSwitchRow .wuxSidebarSwitch
+{
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.wuxStyledPage .wuxSwitchRow .wuxSidebarSwitchFace
+{
+    height: 26px;
+}
+
+.wuxStyledPage .wuxLanguageRow .wuxLanguageName
+{
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.wuxStyledPage .wuxLanguageRow .wuxLanguagePlace
+{
+    margin-left: 6px;
+    font-size: 10.5px;
+    font-style: italic;
+    color: #8d9296;
+}
+
+.wuxStyledPage .wuxSwitchRow .wuxButton.wuxManualButton.wuxSwitchRowInfo
+{
+    flex: 0 0 auto;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.wuxStyledPage .wuxSwitchRow .wuxButton.wuxManualButton.wuxSwitchRowInfo span
+{
+    color: #71B9DE;
+}
+
+.wuxStyledPage .wuxLoreTile .wuxLoreGeneral .wuxDescription
+{
+    display: block;
+    margin-bottom: 4px;
+    font-size: 11px;
+    color: #a9aeb2;
+}
+
+.wuxStyledPage .wuxLoreTile .wuxLoreSpecs
+{
+    margin-top: 8px;
+    padding-top: 6px;
+    border-top: 1px solid #3c4246;
+}
+
+.wuxStyledPage .wuxLoreTile .wuxLoreSpecsLabel
+{
+    margin-bottom: 4px;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #a9a083;
+}
+
+/* The general lore's switch: a touch larger than the Status switches. */
+.wuxStyledPage .wuxLoreTile .wuxLoreGeneral .wuxSidebarSwitchFace
+{
+    height: 26px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+/* One specialization: tier and type with Delete on one line, its description under
+   them. */
+.wuxStyledPage .wuxLoreTile .wuxLoreSpecRow
+{
+    margin-bottom: 6px;
+    padding: 6px;
+    background: #2a2e31;
+    border: 1px solid #3c4246;
+    border-radius: 4px;
+}
+
+.wuxStyledPage .wuxLoreTile .wuxLoreSpecTop
+{
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxLoreSpecTop .wuxLoreType
+{
+    flex: 0 0 104px;
+    width: 104px;
+    margin: 0;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxLoreSpecTop .wuxLoreDescription
+{
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+    margin: 0;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxLoreSpecRow .wuxLoreName
+{
+    width: 100%;
+    margin: 4px 0 0;
+}
+
+.wuxStyledPage .wuxLoreSpecRow .wuxLoreDescriptionArea
+{
+    box-sizing: border-box;
+    width: 100%;
+    margin-top: 4px;
+    padding: 2px 2px 0;
+    color: #b0b3b5;
+    font-size: 11px;
+    font-style: italic;
+    background: none;
+}
+
+/* Delete: a small x at the row's end, red on hover. */
+.wuxStyledPage .wuxLoreSpecTop .wuxButton.wuxLoreSpecDelete
+{
+    flex: 0 0 22px;
+    width: 22px;
+    min-width: 0;
+    height: 22px;
+    margin: 0;
+    background: none;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    box-shadow: none;
+}
+
+.wuxStyledPage .wuxLoreSpecTop .wuxButton.wuxLoreSpecDelete span
+{
+    font-size: 12px;
+    line-height: 20px;
+    color: #8d9296;
+}
+
+.wuxStyledPage .wuxLoreSpecTop .wuxButton.wuxLoreSpecDelete:hover
+{
+    background: rgba(182, 74, 58, 0.16);
+    border-color: #b64a3a;
+}
+
+.wuxStyledPage .wuxLoreSpecTop .wuxButton.wuxLoreSpecDelete:hover span
+{
+    color: #f2b4a8;
+}
+
+/* Add Specialization: a dashed outline the width of the rows. */
+.wuxStyledPage .wuxLoreSpecs .wuxButton.wuxLoreSpecAdd
+{
+    display: block;
+    width: 100%;
+    height: 24px;
+    margin: 0;
+    background: none;
+    border: 1px dashed #5a6064;
+    border-radius: 4px;
+    box-shadow: none;
+}
+
+.wuxStyledPage .wuxLoreSpecs .wuxButton.wuxLoreSpecAdd span
+{
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 11px;
+    line-height: 22px;
+    color: #a9aeb2;
+}
+
+.wuxStyledPage .wuxLoreSpecs .wuxButton.wuxLoreSpecAdd:hover
+{
+    border-color: #71B9DE;
+}
+
+.wuxStyledPage .wuxLoreSpecs .wuxButton.wuxLoreSpecAdd:hover span
+{
+    color: #f4f6f8;
+}
+
+/*========================================
+    Styles page (buildStylesList, WuxGS-Base.js): the Learn New Styles card,
+    its filters as pills, beside the Learned Styles card, a list of lines laid
+    out like the inspect popup's Selected sidebar (wuxCart rules above).
+========================================*/
+.wuxStyledPage .wuxStyleFilters .wuxStyleFilterLabel
+{
+    margin: 10px 0 6px;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #a9a083;
+}
+
+.wuxStyledPage .wuxStyleFilters .wuxSwitchRow
+{
+    max-width: 420px;
+}
+
+/* Recommended (orange) and Custom side by side. */
+.wuxStyledPage .wuxStyleFilterMain
+{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.wuxSheetBody .wuxStyledPage .wuxStyleFilterMain .wuxButton.wuxPageButton.wuxStyleFilterMainButton
+{
+    flex: 1 1 160px;
+    width: auto;
+    max-width: 220px;
+    height: 28px;
+    margin: 0;
+}
+
+.wuxSheetBody .wuxStyledPage .wuxStyleFilterMain .wuxButton.wuxPageButton.wuxStyleFilterMainButton span
+{
+    height: 26px;
+    font-size: 12px;
+    line-height: 26px;
+}
+
+/* A group of filters (Melee Weapon...): a tile with its title and Show/Hide,
+   the filters as pills. */
+.wuxStyledPage .wuxStyleFilterGroup
+{
+    margin-bottom: 8px;
+    padding: 6px 10px 8px;
+    background: #1f2326;
+    border: 1px solid #3c4246;
+    border-radius: 5px;
+}
+
+.wuxStyledPage .wuxStyleFilterGroupTitle
+{
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: space-between;
+    align-items: center;
+    font-family: Georgia, serif;
+    font-size: 13px;
+    font-weight: bold;
+    color: #d08a62;
+}
+
+.wuxStyledPage .wuxStyleFilterChips
+{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+}
+
+.wuxStyledPage .wuxStyleFilterChips .wuxButton.wuxStyleFilterChip
+{
+    width: auto;
+    min-width: 0;
+    height: auto;
+    margin: 0;
+    padding: 0 12px;
+    background: #2a2e31;
+    border: 1px solid #4a5054;
+    border-radius: 12px;
+    box-shadow: none;
+}
+
+.wuxStyledPage .wuxStyleFilterChips .wuxButton.wuxStyleFilterChip span
+{
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 12px;
+    font-weight: normal;
+    line-height: 22px;
+    white-space: nowrap;
+    color: #cfd4d8;
+}
+
+.wuxStyledPage .wuxStyleFilterChips .wuxButton.wuxStyleFilterChip:hover
+{
+    background: #b8714a;
+    border-color: #d08a62;
+}
+
+.wuxStyledPage .wuxStyleFilterChips .wuxButton.wuxStyleFilterChip:hover span
+{
+    color: #ffffff;
+}
+
+/* Learned Styles: a card of dark lines, each with its caret, name and remove (the
+   Selected sidebar's wuxCart line, recoloured for the page). */
+.wuxStyledPage .wuxLearnedStyles .wuxLearnedStylesEmpty
+{
+    padding: 10px;
+    border: 1px dashed #4a5054;
+    border-radius: 5px;
+    font-size: 11.5px;
+    color: #a9aeb2;
+}
+
+.wuxStyledPage .wuxRepeatingFlexSection.wuxLearnedStyleRepeater,
+.wuxStyledPage .wuxLearnedStyleRepeater .repcontainer
+{
+    display: block;
+}
+
+.wuxStyledPage .wuxLearnedStyleRepeater .repcontainer > .repitem
+{
+    display: block;
+    width: auto;
+    margin: 0;
+    padding: 0;
+}
+
+.wuxStyledPage .wuxLearnedStyles .wuxCartSlot.wuxLearnedSlot
+{
+    display: block;
+    background: #1f2326;
+    border: 1px solid #3c4246;
+    border-radius: 5px;
+}
+
+.wuxStyledPage .wuxLearnedStyles .wuxCartSlot.wuxLearnedSlot:hover
+{
+    border-color: #5a6064;
+}
+
+.wuxStyledPage .wuxLearnedSlot .wuxCartCaret
+{
+    border-left-color: #a9aeb2;
+}
+
+.wuxStyledPage .wuxLearnedSlot .wuxCartOpen:checked + .wuxCartSlotHead .wuxCartCaret
+{
+    border-left-color: transparent;
+    border-top-color: #d08a62;
+}
+
+.wuxStyledPage .wuxLearnedSlot .wuxCartName
+{
+    color: #f4f6f8;
+}
+
+.wuxStyledPage .wuxLearnedSlot .wuxCartOpen:hover + .wuxCartSlotHead .wuxCartName,
+.wuxStyledPage .wuxLearnedSlot .wuxCartOpen:checked + .wuxCartSlotHead .wuxCartName
+{
+    color: #d08a62;
+}
+
+.wuxStyledPage .wuxLearnedSlot .wuxCartRemove span
+{
+    color: #8d9296;
+}
+
+.wuxStyledPage .wuxLearnedSlot .wuxCartRemove:hover span
+{
+    color: #ffffff;
+}
+
+/* Opened: the full technique card under the line. */
+.wuxStyledPage .wuxLearnedSlot .wuxCartDetails.wuxLearnedDetails
+{
+    margin: 0 6px;
+    padding: 6px 0;
+    border-top-color: #3c4246;
+    white-space: normal;
+}
+
+.wuxStyledPage .wuxLearnedSlot .wuxLearnedDetails .wuxFeature
+{
+    display: block;
+    width: auto;
+    max-width: none;
+}
+
+/*========================================
+    Sidebar points (WuxSheetSidebar buildPointsSection, WuxGS-MainSheet.js): each
+    build page's points as the pages' points chip, one full-width row each.
+========================================*/
+.wuxFloatSidebar .wuxPointsRow
+{
+    display: block;
+    margin: 4px 0 8px;
+}
+
+.wuxFloatSidebar .wuxPointsRow .wuxPointsItem
+{
+    display: block;
+    margin-bottom: 6px;
+}
+
+.wuxFloatSidebar .wuxPointsItem .wuxSlotSection
+{
+    display: flex;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0;
+}
+
+.wuxFloatSidebar .wuxPointsItem .wuxSlotSection .wuxSlotLabel
+{
+    flex: 1 1 auto;
+    font-size: 10.5px;
+    line-height: 26px;
+}
+
+.wuxFloatSidebar .wuxPointsItem .wuxSlotSection .wuxSlotData
+{
+    flex: 0 0 auto;
+    min-width: 70px;
+    font-size: 14px;
+    line-height: 26px;
+}
+
+/* The technique catalog's Jobs version (opened from the Jobs page) has no Selected
+   sidebar: the list takes the popup's whole width. */
+.wuxInspectPopup .wuxCartHide-flag[value="on"] + .wuxCartSidebar
+{
+    display: none;
+}
+
+/*========================================
+    Background Generator (CharacterDetailsBuilder.backgroundGenerator): the field
+    dice/lock toggles as quiet square buttons the height of the fields, and the
+    actions as one full-width stack.
+========================================*/
+.wuxStyledPage .wuxGeneratorFieldRow
+{
+    align-items: flex-end;
+    gap: 6px;
+}
+
+.wuxSheetBody .wuxStyledPage .wuxGeneratorFieldRow div.wuxButton.wuxLockToggleButton
+{
+    top: 0;
+    left: 0;
+    width: 30px;
+    min-width: 30px;
+    height: 28px;
+    margin: 0 0 2px;
+    background: #1f2326;
+    border: 1px solid #4a5054;
+    border-radius: 4px;
+    box-shadow: none;
+}
+
+.wuxSheetBody .wuxStyledPage .wuxGeneratorFieldRow div.wuxButton.wuxLockToggleButton:hover
+{
+    background: #2a2e31;
+    border-color: #71B9DE;
+}
+
+.wuxSheetBody .wuxStyledPage .wuxGeneratorFieldRow div.wuxButton.wuxLockToggleButton span
+{
+    top: 0;
+    height: auto;
+    font-size: 13px;
+    line-height: 26px;
+}
+
+/* Locked: a gold edge, so the kept fields stand out. */
+.wuxSheetBody .wuxStyledPage .wuxGeneratorFieldRow div.wuxButton.wuxLockToggleButton:has(input:checked)
+{
+    background: rgba(242, 214, 138, 0.12);
+    border-color: #c9a45a;
+}
+
+.wuxStyledPage .wuxGeneratorActions
+{
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 14px;
+}
+
+.wuxSheetBody .wuxStyledPage .wuxGeneratorActions div.wuxButton.wuxPageButton
+{
+    display: block;
+    width: 100%;
+    height: 28px;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+.wuxSheetBody .wuxStyledPage .wuxGeneratorActions div.wuxButton.wuxPageButton span
+{
+    width: 100%;
+    height: 26px;
+    font-size: 12px;
+    line-height: 26px;
+}
+
+/*========================================
+    Background card (CharacterDetailsBuilder.printBackground): two equal columns,
+    each pair of fields (Sheet/Full Name, Ancestry/Ethnicity, Age/Gender) side by
+    side at equal widths, and every field filling its cell, with even spacing.
+========================================*/
+.wuxStyledPage .wuxBackgroundFields .wuxFlexTable
+{
+    flex-flow: row nowrap;
+    gap: 18px;
+}
+
+.wuxStyledPage .wuxBackgroundFields .wuxFlexTable .wuxFlexTable
+{
+    gap: 10px;
+}
+
+.wuxStyledPage .wuxBackgroundFields .wuxFlexTableItemGroup
+{
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0;
+}
+
+.wuxStyledPage .wuxBackgroundFields .wuxHeader2
+{
+    margin: 10px 0 3px;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxBackgroundFields input[type=text],
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxBackgroundFields select,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxBackgroundFields textarea
+{
+    display: block;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxBackgroundFields input[type=text],
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxBackgroundFields select
+{
+    height: 28px;
+}
+
+.wuxStyledPage .wuxBackgroundFields .wuxFlexTable .wuxFlexTable,
+.wuxStyledPage .wuxBackgroundFields .wuxMultiRowGroup
+{
+    margin: 0;
+    padding: 0;
+}
+
+/* The Background Generator, inside the Background card (printGeneratorSection):
+   a divider, then its title with Show/Hide on the right. */
+.wuxStyledPage .wuxBackgroundGenerator
+{
+    margin-top: 16px;
+    padding-top: 10px;
+    border-top: 1px solid #3c4246;
+}
+
+.wuxStyledPage .wuxBackgroundGeneratorHead
+{
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 24px;
+}
+
+.wuxStyledPage .wuxBackgroundGeneratorTitle
+{
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #b0a283;
+}
+
+
+/* Each generator field fills its row beside its dice, text boxes and dropdowns alike. */
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxBackgroundGenerator .wuxGeneratorFieldRow input[type=text],
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxBackgroundGenerator .wuxGeneratorFieldRow select
+{
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+    height: 28px;
+    margin: 0 0 2px;
+    box-sizing: border-box;
 }

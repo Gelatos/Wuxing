@@ -1450,7 +1450,8 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                 // Sits in the card's header, under the variant and rank row (see
                 // printCatalogTechniqueFullDisplay above). A technique from a group the
                 // player doesn't meet the requirements of shows them in a red strip
-                // above the button (Popup_ItemSelectDisplay and its Status slot, written
+                // above the button, and a perk technique its Perk Point cost in a quiet
+                // gold line (Popup_ItemSelectDisplay, its Status and _info slots, written
                 // by writeCatalogLock, Worker-InspectPopup.js).
                 printCatalogSelectSection = function () {
                     let selectField = getActionTypeAttribute("TechRequirement", WuxDef._max);
@@ -1469,6 +1470,8 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                     return `<div class="wuxCatalogSelectSection">
                         <input type="hidden" class="wuxCatalogLock-flag" name="${displayDef.getAttribute("Status")}" value="0">
                         <div class="wuxCatalogLock"><span class="wuxCatalogLockIcon"></span><span name="${displayDef.getAttribute()}"></span></div>
+                        <input type="hidden" class="wuxCatalogCost-flag" name="${displayDef.getAttribute(WuxDef._info)}" value="0">
+                        <div class="wuxCatalogCost"><span class="wuxCatalogCostIcon"></span><span name="${displayDef.getAttribute(WuxDef._info)}"></span></div>
                         ${selectButton}
                     </div>`;
                 },
@@ -1662,30 +1665,29 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                     return baseDefinition.getAttribute(`-${WuxDef.GetVariable(attribute, suffix)}`);
                 },
 
+                // Styles page: the Learn New Styles card (style points, filter options
+                // and the filters, with the page's help) beside the Learned Styles list,
+                // which looks like the inspect popup's Selected sidebar.
                 buildStylesList = function () {
-                    let contents = "";
-                    contents += WuxSheetMain.MultiRowGroup([
-                            styleListSection("RepeatingStyles"), buildStyleFilter()],
-                        WuxSheetMain.Table.FlexTableReverse, 2);
-                    contents = WuxSheetMain.TabBlock(contents);
-
                     let sectionDef = WuxDef.Get("Page_Styles");
-                    return `${WuxSheet.PageDisplay("StylesData",
-                        WuxSheetMain.CollapsibleTab(
-                            sectionDef.getAttribute(WuxDef._tab, WuxDef._expand),
-                            sectionDef.getTitle(), contents, sectionDef))}`;
+                    return WuxSheet.PageDisplay("StylesData", DisplayCoreCharacterSheet.CardColumns([
+                        [WuxSheetMain.PageCard(sectionDef, buildStyleFilter(), undefined, WuxDef.GetTitle("Title_LearnNewStyles"))],
+                        [styleListSection("RepeatingStyles")]
+                    ], [0]));
                 },
 
+                // A card listing the learned styles, one line each with remove, laid
+                // out like the inspect popup's Selected sidebar but in the page's dark
+                // look (wuxLearnedStyles, WCSS-Footer.css "Styles page").
                 styleListSection = function (repeatingSectionName) {
                     let repeatingDef = WuxDef.Get(repeatingSectionName);
                     let styleIsVisibleAttr = WuxDef.GetAttribute("Action_StyleIsVisible");
-                    // wuxFormeTechRepeater is the same 240px card grid the live Actions
-                    // tab and technique catalog already use, since each row is now a
-                    // full technique card instead of a plain name+buttons row.
-                    let repeaterContent = buildRepeater(repeatingDef.getVariable(), addStyleListRepeaterContents(), "wuxFormeTechRepeater");
-                    let contents = `${WuxSheetMain.Header(repeatingDef.getTitle())}
-                        ${WuxSheetMain.HiddenFieldToggle(styleIsVisibleAttr, `<div>${repeaterContent}${WuxSheetMain.Row("&nbsp;")}</div>`, WuxSheetMain.Row(WuxSheetMain.Desc("None")))}`;
-                    return WuxSheetMain.Table.FlexTableGroup(contents);
+                    let repeaterContent = buildRepeater(repeatingDef.getVariable(), addStyleListRepeaterContents(), "wuxLearnedStyleRepeater");
+                    return DisplayCoreCharacterSheet.Card(`${WuxSheetMain.Header(repeatingDef.getTitle())}
+                        <div class="wuxLearnedStyles">
+                        ${WuxSheetMain.HiddenFieldToggle(styleIsVisibleAttr, repeaterContent,
+                            `<div class="wuxLearnedStylesEmpty">No styles learned yet. Pick a filter to find some.</div>`)}
+                        </div>`);
                 },
 
                 // Full technique card for each learned style, mirroring the technique
@@ -1718,28 +1720,27 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                         ${techniqueDisplayBuilder.printWillBreakEffects()}
                         ${techniqueDisplayBuilder.printEnhancementEffects()}`;
 
-                    let toggleButton = WuxSheetMain.HiddenFieldToggle(showEffectsAttr,
-                        WuxSheetMain.Button(showEffectsAttr, "&#9656; Hide Effects", "wuxShowEffectsButton"),
-                        WuxSheetMain.Button(showEffectsAttr, "&#9662; Show Effects", "wuxShowEffectsButton"));
-
-                    let deleteButton = WuxSheetMain.Button(deleteDef.getAttribute(),
-                        `<span style="color:#cc3333;">&#10008;</span> ${deleteDef.getTitle()}`, "wuxCatalogSelectButton");
-
-                    return `<div class="wuxFeature">
-                        ${techniqueDisplayBuilder.printAccentFlag()}
-                        <div class="wuxFeatCard">
-                        ${techniqueDisplayBuilder.printHeaderBlock()}
-                        <div class="wuxFeatureInfoDisplayBlock">
-                            ${techniqueDisplayBuilder.printTrigger()}
-                            ${techniqueDisplayBuilder.printTraits()}
+                    // A Selected-sidebar line (wuxCartSlot): caret, name and remove;
+                    // opening it (TechShowEffects) shows the full technique card.
+                    return `<div class="wuxCartSlot wuxLearnedSlot">
+                        <input type="checkbox" class="wuxCartOpen" name="${showEffectsAttr}">
+                        <div class="wuxCartSlotHead">
+                            <span class="wuxCartCaret"></span>
+                            <span class="wuxCartName" name="${techniqueDisplayBuilder.getActionTypeAttribute("TechName")}"></span>
+                            <div class="wuxCartRemove" title="${deleteDef.getTitle()}"><input type="checkbox" class="wuxCartRemoveBox" name="${deleteDef.getAttribute()}"><span>&times;</span></div>
                         </div>
-                        <div class="wuxCatalogSelectSection">
-                            ${toggleButton}
-                        </div>
-                        ${WuxSheetMain.HiddenField(showEffectsAttr, `<div class="wuxFeatureInfoDisplayBlock">${effectsContent}</div>`)}
-                        <div class="wuxCatalogSelectSection">
-                            ${deleteButton}
-                        </div>
+                        <div class="wuxCartDetails wuxLearnedDetails">
+                            <div class="wuxFeature">
+                                ${techniqueDisplayBuilder.printAccentFlag()}
+                                <div class="wuxFeatCard">
+                                ${techniqueDisplayBuilder.printHeaderBlock()}
+                                <div class="wuxFeatureInfoDisplayBlock">
+                                    ${techniqueDisplayBuilder.printTrigger()}
+                                    ${techniqueDisplayBuilder.printTraits()}
+                                </div>
+                                <div class="wuxFeatureInfoDisplayBlock">${effectsContent}</div>
+                                </div>
+                            </div>
                         </div>
                     </div>`;
                 },
@@ -1753,14 +1754,12 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                 },
 
                 buildStyleFilter = function () {
-                    let titleDef = WuxDef.Get("Title_LearnNewStyles");
                     let contents = WuxSheetMain.SlotDisplay("Style Pts", WuxDef.GetAttribute("Technique", WuxDef._error), WuxDef.GetAttribute("Technique"), WuxDef.GetAttribute("Technique", WuxDef._max));
-                    contents += WuxSheetMain.Header(titleDef.getTitle());
                     contents += buildStyleFilterCheckboxes();
-                    contents += WuxSheetMain.Header2(WuxDef.GetTitle("Title_QuickStyleFilter"));
+                    contents += `<div class="wuxStyleFilterLabel">${WuxDef.GetTitle("Title_QuickStyleFilter")}</div>`;
                     contents += buildRecommendedStyleFilterButton();
                     contents += buildStyleAutoFilterButtons();
-                    return WuxSheetMain.Table.FlexTableGroup(contents, " wuxMinWidth350 wuxFlexTableItemGroup2");
+                    return `<div class="wuxStyleFilters">${contents}</div>`;
                 },
 
                 // Opens the Manual straight to each definition's own description
@@ -1771,35 +1770,27 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                 buildStyleFilterCheckboxes = function () {
                     let nonElementDef = WuxDef.Get("Forme_ShowFromNonElement");
                     let levelRestrictedDef = WuxDef.Get("Forme_ShowLevelRestricted");
-                    let items = [
-                        WuxSheetMain.Table.FlexTableGroup(
-                            WuxSheetMain.InteractionElement.BuildCheckboxInput(
-                                nonElementDef.getAttribute(),
-                                WuxSheetMain.Header(nonElementDef.getTitle())) +
-                            WuxSheetMain.Button(nonElementDef.getAttribute(WuxDef._moreinfo),
-                                `<span style="color:#71B9DE;">${WuxDef.Get("_moreinfo").getTitle()}</span>`, "wuxManualButton")),
-                        WuxSheetMain.Table.FlexTableGroup(
-                            WuxSheetMain.InteractionElement.BuildCheckboxInput(
-                                levelRestrictedDef.getAttribute(),
-                                WuxSheetMain.Header(levelRestrictedDef.getTitle())) +
-                            WuxSheetMain.Button(levelRestrictedDef.getAttribute(WuxDef._moreinfo),
-                                `<span style="color:#71B9DE;">${WuxDef.Get("_moreinfo").getTitle()}</span>`, "wuxManualButton"))
-                    ];
-                    return `${WuxSheetMain.Header2(WuxDef.GetTitle("Title_StyleFilterOption"))}
-                    ${WuxSheetMain.MultiRowGroup(items, WuxSheetMain.Table.FlexTable, 1)}`;
+                    // Each a switch (the Status switch) with More Info beside it, like
+                    // the Knowledge page's languages (wuxSwitchRow).
+                    let switchRow = def => `<div class="wuxSwitchRow">
+                        <label class="wuxSidebarSwitch">
+                            <input type="checkbox" name="${def.getAttribute()}">
+                            <span class="wuxSidebarSwitchFace">${def.getTitle()}</span>
+                        </label>
+                        ${WuxSheetMain.Button(def.getAttribute(WuxDef._moreinfo),
+                            `<span>${WuxDef.Get("_moreinfo").getTitle()}</span>`, "wuxManualButton wuxSwitchRowInfo")}
+                    </div>`;
+                    return `<div class="wuxStyleFilterLabel">${WuxDef.GetTitle("Title_StyleFilterOption")}</div>
+                    ${switchRow(nonElementDef)}${switchRow(levelRestrictedDef)}`;
                 },
 
                 buildRecommendedStyleFilterButton = function () {
                     let recommendedFilterDef = WuxDef.Get("Forme_RecommendedStyles");
                     let customFilterDef = WuxDef.Get("Forme_CustomStyleFilter");
-                    let items = [];
-                    items.push(WuxSheetMain.Table.FlexTableGroup(
-                        WuxSheetMain.Button(recommendedFilterDef.getAttribute(), recommendedFilterDef.getTitle(), "wuxWidth160 wuxFocusButton")
-                    ));
-                    items.push(WuxSheetMain.Table.FlexTableGroup(
-                        WuxSheetMain.Button(customFilterDef.getAttribute(), customFilterDef.getTitle(), "wuxWidth160")
-                    ));
-                    return WuxSheetMain.MultiRowGroup(items, WuxSheetMain.Table.FlexTable, 1);
+                    return `<div class="wuxStyleFilterMain">
+                        ${WuxSheetMain.Button(recommendedFilterDef.getAttribute(), recommendedFilterDef.getTitle(), "wuxPageButton wuxPagePrimaryButton wuxStyleFilterMainButton")}
+                        ${WuxSheetMain.Button(customFilterDef.getAttribute(), customFilterDef.getTitle(), "wuxPageButton wuxStyleFilterMainButton")}
+                    </div>`;
                 },
 
                 buildStyleAutoFilterButtons = function () {
@@ -1816,22 +1807,18 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                             new DatabaseFilterData("subGroup", groupDef.getTitle())
                         ]);
 
-                        let items = [];
-                        for (let j = 0; j < groupButtons.length; j++) {
-                            items.push(WuxSheetMain.Table.FlexTableGroup(
-                                WuxSheetMain.Button(groupButtons[j].getAttribute(), groupButtons[j].getTitle(), "wuxWidth90"),
-                                " wuxTechBaseFilterButtonGroup"));
-                        }
+                        // Each filter a pill (wuxStyleFilterChip) in its group's tile.
+                        let chips = groupButtons.map(buttonDef =>
+                            WuxSheetMain.Button(buttonDef.getAttribute(), buttonDef.getTitle(), "wuxStyleFilterChip")).join("");
 
                         let expandField = groupDef.getAttribute(WuxDef._expand);
-                        let categoryHeader = WuxSheetMain.Header2(
-                            WuxSheetMain.CollapsibleHeaderInverse(`<span>${groupDef.getTitle()}</span>`, expandField));
-                        let categoryContent = WuxSheetMain.HiddenField(expandField,
-                            WuxSheetMain.Table.FlexTable(items.join("")));
+                        let categoryHeader = `<div class="wuxStyleFilterGroupTitle">${
+                            WuxSheetMain.CollapsibleHeaderInverse(`<span>${groupDef.getTitle()}</span>`, expandField)}</div>`;
+                        let categoryContent = WuxSheetMain.HiddenField(expandField, `<div class="wuxStyleFilterChips">${chips}</div>`);
 
-                        filterOptions.push(WuxSheetMain.Table.FlexTableGroup(categoryHeader + categoryContent));
+                        filterOptions.push(`<div class="wuxStyleFilterGroup">${categoryHeader}${categoryContent}</div>`);
                     }
-                    return WuxSheetMain.MultiRowGroup(filterOptions, WuxSheetMain.Table.FlexTable, 1);
+                    return filterOptions.join("");
                 }
 
             return {
@@ -1959,6 +1946,9 @@ var DisplayPopups = DisplayPopups || (function () {
                         ${WuxSheetMain.HiddenField(WuxDef.GetAttribute("Popup_InspectSelectType", WuxDef._max), DisplayActionSheet.RepeatingCatalogTechSection())}
                         ${WuxSheetMain.HiddenField(WuxDef.GetAttribute("Popup_InspectSelectType", "2"), DisplayActionSheet.RepeatingCatalogItemSection())}
                     </div>`;
+                    // The Jobs version of the technique catalog has no Selected sidebar
+                    // (suffix "NoCart", setCatalogTabs in Worker-InspectPopup.js).
+                    contents += `<input type="hidden" class="wuxCartHide-flag" name="${WuxDef.GetAttribute("Popup_InspectSelectType", "NoCart")}" value="0">`;
                     contents += printCartSidebar();
                     return `<div class="wuxInspectionPopupContents">${contents}</div>`;
                 },
@@ -2033,6 +2023,7 @@ var DisplayPopups = DisplayPopups || (function () {
                             `<div class="wuxCatalogTabs">${tabs}${extras}</div>`);
                     });
                     output += printStyleCatalogTabs();
+                    output += printJobCatalogTabs();
                     return `<div class="wuxCatalogTabsWrap">${output}</div>`;
                 },
 
@@ -2061,6 +2052,18 @@ var DisplayPopups = DisplayPopups || (function () {
 
                     return WuxSheetMain.HiddenField(WuxDef.GetAttribute("Popup_InspectSelectType", "TabStyle"),
                         `<div class="wuxCatalogTabs wuxCatalogTabsGroups">${groupTabs}</div>${filterRows}`);
+                },
+
+                // The Jobs version of the technique catalog (opened from the Jobs page):
+                // every job as a tab, the open one lit (its _tab flag). A tab is the
+                // same field as the Jobs page's See Techniques button, so the same
+                // listener (WuxWorkerJobs.SeeTechniques) opens it.
+                printJobCatalogTabs = function () {
+                    let tabs = WuxDef.Filter([new DatabaseFilterData("group", "Job")]).map(jobDef =>
+                        `<input type="hidden" class="wuxCatalogTab-flag" name="${jobDef.getAttribute(WuxDef._tab)}" value="0">` +
+                        WuxSheetMain.Button(jobDef.getAttribute(WuxDef._info), jobDef.getTitle(), "wuxCatalogTab", jobDef.getTitle())).join("");
+                    return WuxSheetMain.HiddenField(WuxDef.GetAttribute("Popup_InspectSelectType", "TabJob"),
+                        `<div class="wuxCatalogTabs">${tabs}</div>`);
                 },
 
                 printAddButton = function () {

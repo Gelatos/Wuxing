@@ -117,6 +117,8 @@ var WuxWorkerJobs = WuxWorkerJobs || (function () {
             let resetAttributeHandler = new WorkerAttributeHandler();
             resetAttributeHandler.addUpdate(eventinfo.sourceAttribute, "0");
             resetAttributeHandler.run();
+            // Opens the catalog's Jobs version: the jobs as tabs, no Selected sidebar.
+            pendingJobCatalogTab = jobName;
             WuxWorkerInspectPopup.OpenTechniqueInspectionWithLoadingScreen(inventoryTitle, inventoryItems.items);
         },
     

@@ -105,7 +105,7 @@ var DisplayOriginSheet = DisplayOriginSheet || (function () {
 
     var
         print = function () {
-            return WuxSheet.PageDisplay("Origin", MainContentData.Print());
+            return WuxSheet.PageDisplay("Origin", `<div class="wuxStyledPage">${MainContentData.Print()}</div>`);
         },
 
         MainContentData = MainContentData || (function () {
@@ -129,23 +129,23 @@ var DisplayOriginSheet = DisplayOriginSheet || (function () {
                     'use strict';
 
                     var
+                        // Cards like the Character page's: Background (with the Origin page's
+                        // help), the Background Generator and Outfits in the wide column;
+                        // Starting Data and Influences beside them. Outfits is just the Emotes
+                        // tab's outfit list (ChatDisplayBuilder.outfitCollection); the rest of
+                        // Emotes stays on the Notes page.
                         build = function () {
-                            let contents = "";
-                            let definition = WuxDef.Get("Page_Origin");
                             let backgroundBuilder = new CharacterBackgroundBuilder();
-
-                            // Origin page shows just the Outfits section (already carries its own
-                            // header via ChatDisplayBuilder.outfitCollection's InfoHeader call) below
-                            // the Background generator, instead of the full Emotes tab - the rest of
-                            // Emotes (chat post name/URL etc.) stays on the Post page only. Folded into
-                            // the same TabBlock as the background generator so it renders as one
-                            // section block instead of its own separate one.
-                            let outfitsContents = WuxSheetMain.MultiRowGroup(
-                                [new ChatDisplayBuilder().outfitCollection()], WuxSheetMain.Table.FlexTable, 2);
-
-                            contents += `${WuxSheetMain.CollapsibleTab(definition.getAttribute(WuxDef._tab, WuxDef._expand), definition.title,
-                                WuxSheetMain.TabBlock(backgroundBuilder.print() + outfitsContents), definition)}`;
-                            return contents;
+                            let card = DisplayCoreCharacterSheet.Card;
+                            return DisplayCoreCharacterSheet.CardColumns([[
+                                WuxSheetMain.PageCard(WuxDef.Get("Page_Origin"),
+                                    backgroundBuilder.printBackground() + backgroundBuilder.printGeneratorSection(),
+                                    undefined, WuxDef.GetTitle("Title_Background")),
+                                card(new ChatDisplayBuilder().outfitCollection())
+                            ], [
+                                card(backgroundBuilder.buildAdvancementData()),
+                                card(WuxCharacterSheetBuilders.BuildInfluences())
+                            ]], [0]);
                         }
 
                     return {
@@ -189,12 +189,14 @@ var DisplayTrainingSheet = DisplayTrainingSheet || (function () {
                     'use strict';
 
                     var
+                        // Two cards side by side: converting PP to Training Points, and
+                        // spending them (with the Training page's help).
                         build = function () {
-                            let contents = WuxSheetMain.MultiRowGroup([buildConversion(), buildTraining()], WuxSheetMain.Table.FlexTable, 2);
-                            contents = WuxSheetMain.TabBlock(contents);
-
-                            let definition = WuxDef.Get("Page_Training");
-                            return WuxSheetMain.CollapsibleTab(definition.getAttribute(WuxDef._tab, WuxDef._expand), definition.title, contents, definition);
+                            return DisplayCoreCharacterSheet.CardColumns([
+                                [DisplayCoreCharacterSheet.Card(buildConversion())],
+                                [WuxSheetMain.PageCard(WuxDef.Get("Page_Training"), buildTraining(), undefined,
+                                    WuxDef.GetTitle("Title_OriginTraining"))]
+                            ]);
                         },
 
                         buildConversion = function () {
@@ -211,7 +213,6 @@ var DisplayTrainingSheet = DisplayTrainingSheet || (function () {
 
                         buildTraining = function () {
                             let contents = "";
-                            contents += WuxDefinition.InfoHeader(WuxDef.Get("Title_OriginTraining"));
                             contents += WuxDefinition.BuildText(WuxDef.Get("Training"),
                                 `${WuxSheetMain.Span(WuxDef.GetAttribute("Training"))} / ${WuxSheetMain.Span(WuxDef.GetAttribute("Training", WuxDef._max))}`);
                             contents += WuxDefinition.BuildNumberInput(WuxDef.Get("BonusTraining"), WuxDef.GetAttribute("BonusTraining"));
@@ -253,15 +254,15 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
         },
 
         printJobs = function (sheetsDb) {
-            return WuxSheet.PageDisplay("Jobs", MainContentData.PrintJobs(sheetsDb.job));
+            return WuxSheet.PageDisplay("Jobs", `<div class="wuxStyledPage">${MainContentData.PrintJobs(sheetsDb.job)}</div>`);
         },
 
         printAttributes = function (sheetsDb) {
-            return WuxSheet.PageDisplay("Attributes", MainContentData.PrintAttributes(sheetsDb.skills));
+            return WuxSheet.PageDisplay("Attributes", `<div class="wuxStyledPage">${MainContentData.PrintAttributes(sheetsDb.skills)}</div>`);
         },
 
         printKnowledge = function (sheetsDb) {
-            return WuxSheet.PageDisplay("Knowledge", MainContentData.PrintKnowledge(sheetsDb.language, sheetsDb.lore));
+            return WuxSheet.PageDisplay("Knowledge", `<div class="wuxStyledPage">${MainContentData.PrintKnowledge(sheetsDb.language, sheetsDb.lore)}</div>`);
         },
 
         MainContentData = MainContentData || (function () {
@@ -280,38 +281,25 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                     'use strict';
 
                     var
+                        // Cards like the Character page's. The first column: Advancement
+                        // (points to spend, with the page's help) and Perks (perk points);
+                        // the second: the level and training conversions (not in character
+                        // creation) and the perk groups. Perk Techniques spans the page below.
                         build = function () {
-                            let contents = "";
-                            contents += buildAdvancementTab();
-                            contents += buildPerks();
-                            contents += buildPerkTechniqueList();
-                            return contents;
-                        },
-
-                        buildAdvancementTab = function () {
-                            let fullContents = buildFullAdvancementContents();
-                            let builderContents = buildBuilderAdvancementContents();
-                            let contents = `${WuxSheet.PageSetDisplay("Training", fullContents)}
-                                ${WuxSheet.PageSetDisplay("Advancement", fullContents)}
-                                ${WuxSheet.PageSetDisplay("Core", fullContents)}
-                                ${WuxSheet.PageSetDisplay("Builder", builderContents)}`;
-                            contents = WuxSheetMain.TabBlock(contents);
-
-                            let definition = WuxDef.Get("Page_Advancement");
-                            return WuxSheetMain.CollapsibleTab(definition.getAttribute(WuxDef._tab, WuxDef._expand), definition.title, contents, definition);
-                        },
-
-                        buildFullAdvancementContents = function () {
-                            let leftColumn = WuxSheetMain.Table.FlexTableGroup(buildLevelStats() + buildTrainingConversion());
-                            let rightColumn = WuxSheetMain.Table.FlexTableGroup(buildAdvancementPointsOnly() + buildAdvancementStatsContent());
-                            return WuxSheetMain.MultiRowGroup([leftColumn, rightColumn], WuxSheetMain.Table.FlexTable, 2);
-                        },
-
-                        buildBuilderAdvancementContents = function () {
-                            let contents = buildAdvancementPointsOnly();
-                            contents += buildBonusTrainingInput();
-                            contents += buildAdvancementStatsContent();
-                            return WuxSheetMain.Table.FlexTableGroup(contents);
+                            let card = DisplayCoreCharacterSheet.Card;
+                            let notBuilder = contents => ["Training", "Advancement", "Core"]
+                                .map(pageSet => WuxSheet.PageSetDisplay(pageSet, contents)).join("");
+                            let advancementCard = WuxSheetMain.PageCard(WuxDef.Get("Page_Advancement"),
+                                `${WuxSheet.PageSetDisplay("Builder", WuxSheetMain.Table.FlexTableGroup(
+                                    buildAdvancementPointsOnly() + buildBonusTrainingInput() + buildAdvancementStatsContent()))}
+                                ${notBuilder(WuxSheetMain.Table.FlexTableGroup(buildAdvancementPointsOnly() + buildAdvancementStatsContent()))}`);
+                            return DisplayCoreCharacterSheet.CardColumns([[
+                                advancementCard,
+                                buildPerks()
+                            ], [
+                                notBuilder(card(buildLevelStats()) + card(buildTrainingConversion())),
+                                buildBasicPerkList()
+                            ]], [1]) + buildPerkTechniqueList();
                         },
 
                         buildBonusTrainingInput = function () {
@@ -363,8 +351,6 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                         buildAdvancementPointsOnly = function () {
                             let contents = "";
                             let titleDefinition = WuxDef.Get("Title_Advancement");
-                            contents += WuxSheetMain.Header(titleDefinition.getTitle());
-
                             contents += WuxSheetMain.SlotDisplay("Adv. Pts", WuxDef.GetAttribute("Advancement", WuxDef._error), WuxDef.GetAttribute("Advancement"), WuxDef.GetAttribute("Advancement", WuxDef._max));
 
                             return contents;
@@ -381,7 +367,6 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                             let contents = "";
                             let perkDef = WuxDef.Get("Perk");
                             let perkPageDef = WuxDef.Get("Page_Perks");
-                            contents += WuxSheetMain.Header(`${perkPageDef.getTitle()}`);
                             contents += WuxSheetMain.SlotDisplay("Perk Pts", perkDef.getAttribute(WuxDef._error), perkDef.getAttribute(), perkDef.getAttribute(WuxDef._max));
                             let advJobDef = WuxDef.Get("AdvancementJob");
                             contents += WuxDefinition.BuildNumberLabelInput(WuxDef.Get("AdvancementJob"), advJobDef.getAttribute(), `cost: 2 perk points`);
@@ -389,10 +374,7 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                             let advSkillDef = WuxDef.Get("AdvancementSkill");
                             contents += WuxDefinition.BuildNumberLabelInput(WuxDef.Get("AdvancementSkill"), advSkillDef.getAttribute(), `cost: 1 perk point`);
                             contents += WuxSheetMain.MultiRow(`<div class="wuxDescription">${advSkillDef.getDescription()}</div>`);
-
-                            contents += buildBasicPerkList();
-                            contents = WuxSheetMain.TabBlock(contents);
-                            return WuxSheetMain.CollapsibleTab(perkPageDef.getAttribute(WuxDef._tab, WuxDef._expand), perkPageDef.title, contents, perkPageDef);
+                            return WuxSheetMain.PageCard(perkPageDef, contents);
                         },
 
                         buildBasicPerkList = function () {
@@ -416,7 +398,7 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                                 let headerFn = groupName === "Character Perks"
                                     ? WuxSheetMain.CollapsibleHeaderInverse
                                     : WuxSheetMain.CollapsibleHeader;
-                                contents += WuxSheetMain.Header(headerFn(`<span>${groupName}</span>`, fieldName));
+                                let groupHeader = WuxSheetMain.Header(headerFn(`<span>${groupName}</span>`, fieldName));
                                 let columns = ["", ""];
                                 for (let i = 0; i < perks.length; i++) {
                                     if (perks[i] == undefined) {
@@ -428,9 +410,9 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                                     [WuxSheetMain.Table.FlexTableGroup(columns[0]),
                                      WuxSheetMain.Table.FlexTableGroup(columns[1])],
                                     WuxSheetMain.Table.FlexTable, 2);
-                                contents += groupName === "Character Perks"
+                                contents += DisplayCoreCharacterSheet.Card(groupHeader + (groupName === "Character Perks"
                                     ? WuxSheetMain.HiddenField(fieldName, groupContents)
-                                    : WuxSheetMain.HiddenAuxField(fieldName, groupContents);
+                                    : WuxSheetMain.HiddenAuxField(fieldName, groupContents)));
                             }
                             return contents;
                         },
@@ -562,12 +544,7 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
 
                             let sectionDef = WuxDef.Get("Title_PerkTechniques");
                             let contents = WuxSheetMain.MultiRowGroup([repeaterSection, filterPanel], WuxSheetMain.Table.FlexTableReverse, 2);
-                            contents = WuxSheetMain.TabBlock(contents);
-                            return WuxSheetMain.CollapsibleTab(
-                                sectionDef.getAttribute(WuxDef._expand),
-                                sectionDef.getTitle(),
-                                contents,
-                                sectionDef);
+                            return WuxSheetMain.PageCard(sectionDef, contents);
                         }
                     ;
                     return {
@@ -584,13 +561,16 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
 
                     var
                         build = function (jobsDictionary) {
+                            // The Jobs card (job points and the page's help), then a card per
+                            // job class with its jobs as tiles.
                             let output = WuxSheetMain.SlotDisplay("Job Pts", WuxDef.GetAttribute("Job", WuxDef._error), WuxDef.GetAttribute("Job"), WuxDef.GetAttribute("Job", WuxDef._max));
+                            let sectionDef = WuxDef.Get("Title_JobsByDifficulty");
+                            output = WuxSheetMain.PageCard(sectionDef, output, buildRolesInfo());
                             let jobClasses = WuxDef.Filter([new DatabaseFilterData("group", "JobClass")]);
                             for (let i = 0; i < jobClasses.length; i++) {
                                 output += buildJobClass(jobClasses[i], jobsDictionary);
                             }
-                            let sectionDef = WuxDef.Get("Title_JobsByDifficulty");
-                            return WuxSheetMain.CollapsibleTab(sectionDef.getAttribute(WuxDef._tab, WuxDef._expand), sectionDef.getTitle(), WuxSheetMain.TabBlock(output), sectionDef, buildRolesInfo());
+                            return output;
                         },
 
                         // Name + description of every Role (JobGroup), appended into the Jobs
@@ -618,7 +598,8 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                             const difficultyGroups = ["JobClass_Simple", "JobClass_Intermediate", "JobClass_Advanced"];
                             let description = difficultyGroups.includes(jobClassGroup) ? WuxDefinition.DefinitionContents(jobclassDefinition) : "";
                             let contents = WuxSheetMain.MultiRowGroup(jobData, WuxSheetMain.Table.FlexTable, 2);
-                            let output = WuxSheetMain.Header(headerContents) + description + WuxSheetMain.HiddenAuxField(hiddenField, contents);
+                            let output = DisplayCoreCharacterSheet.Card(WuxSheetMain.Header(headerContents) + description
+                                + WuxSheetMain.HiddenAuxField(hiddenField, contents), "Full");
 
                             if (jobClassGroup === "JobClass_Common") {
                                 return `<input type="hidden" class="wuxIsPlayerSelection-flag" name="${WuxDef.GetAttribute("Title_IsPlayer")}" value="0">
@@ -635,11 +616,10 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                             let jobDefinition = job.createDefinition(WuxDef.Get("Job"));
 
                             let contents = `${buildJobHeader(job, jobDefinition)}
-							${WuxSheetMain.SectionBlockHeaderFooter()}
                             ${buildJobDescription(job)}
                             ${buildTechniquesButton(job, jobDefinition)}`;
 
-                            return `${WuxSheetMain.Table.FlexTableGroup(WuxSheetMain.SectionBlock(contents), "Half wuxMinWidth220")}`;
+                            return `${WuxSheetMain.Table.FlexTableGroup(`<div class="wuxJobTile">${contents}</div>`, "Half wuxMinWidth220")}`;
                         },
 
                         buildJobHeader = function (job, jobDefinition) {
@@ -710,7 +690,7 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                         buildTechniquesButton = function (job, jobDefinition) {
                             return WuxSheetMain.Button(jobDefinition.getAttribute(WuxDef._info), 
                                 `<span>${WuxDef.GetTitle("Forme_SeeTechniques")}</span>`,
-                                "", job.name);
+                                "wuxPageButton wuxJobTechniquesButton", job.name);
                         }
                     ;
                     return {
@@ -740,10 +720,7 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                             // attribute dropdowns.
                             let contents = WuxSheetMain.SlotDisplay("Attr. Pts", WuxDef.GetAttribute("Attribute", WuxDef._error), WuxDef.GetAttribute("Attribute"), WuxDef.GetAttribute("Attribute", WuxDef._max));
                             contents += WuxSheetMain.MultiRowGroup(buildAttributes(), WuxSheetMain.Table.FlexTable, 3);
-                            contents = WuxSheetMain.TabBlock(contents);
-
-                            let definition = WuxDef.Get("Page_Attributes");
-                            return WuxSheetMain.CollapsibleTab(definition.getAttribute(WuxDef._tab, WuxDef._expand), definition.title, contents, definition);
+                            return WuxSheetMain.PageCard(WuxDef.Get("Page_Attributes"), contents);
                         },
                         buildAttributes = function () {
                             let attributes = WuxDef.Filter([new DatabaseFilterData("group", "Attribute")]);
@@ -772,7 +749,7 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                             // icon elsewhere on this sheet.
                             let output = row + WuxSheetMain.Button(attributeDefinition.getAttribute(WuxDef._moreinfo),
                                 `<span style="color:#71B9DE;">${WuxDef.Get("_moreinfo").getTitle()}</span>`, "wuxManualButton");
-                            return WuxSheetMain.Table.FlexTableGroup(output, " wuxMinWidth150");
+                            return WuxSheetMain.Table.FlexTableGroup(`<div class="wuxAttributeTile">${output}</div>`, " wuxMinWidth150");
                         },
 
                         buildSkillsSection = function (database) {
@@ -788,10 +765,7 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                                 ${WuxSheetMain.MultiRowGroup(buildSkillSubGroups(database, subGroups), WuxSheetMain.Table.FlexTable, 3)}
                                 `;
                             }
-                            contents = WuxSheetMain.TabBlock(contents);
-
-                            let definition = WuxDef.Get("Page_Skills");
-                            return WuxSheetMain.CollapsibleTab(definition.getAttribute(WuxDef._tab, WuxDef._expand), definition.title, contents, definition, buildSkillExpertiseInfo());
+                            return WuxSheetMain.PageCard(WuxDef.Get("Page_Skills"), contents, buildSkillExpertiseInfo());
                         },
                         // Skill Expertise's own explanation, appended into this
                         // section's help box (same "<strong>Name.</strong>
@@ -839,7 +813,9 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                             let interactHeader = printInteractiveSkillHeader(skill, skillDefinition);
                             let expertiseHeader = printInteractiveExpertiseHeader(skillDefinition);
 
-                            return WuxSheetMain.HiddenFieldToggle(skillDefinition.getAttribute(WuxDef._learn),
+                            // A tile (wuxSkillTile, WCSS-Footer.css "Character Creation and
+                            // Advancement pages").
+                            return `<div class="wuxSkillTile">` + WuxSheetMain.HiddenFieldToggle(skillDefinition.getAttribute(WuxDef._learn),
                                     `<div class="wuxIsKeySkill">${interactHeader}</div>`,
                                     `${interactHeader}`) +
                                 WuxSheetMain.Desc(skill.quickDescription) +
@@ -850,7 +826,7 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                                     `<span style="color:#71B9DE;">${WuxDef.Get("_moreinfo").getTitle()}</span>`, "wuxManualButton") +
                                 WuxSheetMain.HiddenField(skillDefinition.getAttribute(WuxDef._rank),
                                     `<div class="wuxMarginLeft20">${expertiseHeader}</div>`) +
-                                WuxSheetMain.Row("&nbsp;");
+                                `</div>`;
                         },
                         printInteractiveSkillHeader = function (skill, skillDefinition) {
                             let abilityScores = [WuxDef.GetAbbreviation(skill.abilityScore)];
@@ -896,10 +872,7 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                         buildStatSummarySection = function () {
                             let pageContents = `${buildJobSelection()}
                             ${buildStatSummary()}`;
-                            let contents = WuxSheetMain.TabBlock(pageContents);
-
-                            let definition = WuxDef.Get("Title_StatSummary");
-                            return WuxSheetMain.CollapsibleTab(definition.getAttribute(WuxDef._tab, WuxDef._expand), definition.title, contents, definition);
+                            return WuxSheetMain.PageCard(WuxDef.Get("Title_StatSummary"), pageContents);
                         },
                         buildJobSelection = function () {
                             let jobSelection = new JobSelectionBuilder();
@@ -931,10 +904,7 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                             // above the Common/Walthair/etc. language columns.
                             let contents = WuxSheetMain.SlotDisplay("Know. Pts", WuxDef.GetAttribute("Knowledge", WuxDef._error), WuxDef.GetAttribute("Knowledge"), WuxDef.GetAttribute("Knowledge", WuxDef._max));
                             contents += WuxSheetMain.MultiRowGroup([leftColumn, rightColumn], WuxSheetMain.Table.FlexTable, 2);
-                            contents = WuxSheetMain.TabBlock(contents);
-
-                            let definition = WuxDef.Get("Page_Language");
-                            return WuxSheetMain.CollapsibleTab(definition.getAttribute(WuxDef._tab, WuxDef._expand), definition.title, contents, definition);
+                            return WuxSheetMain.PageCard(WuxDef.Get("Page_Language"), contents);
                         },
 
                         buildCommonSection = function (database) {
@@ -942,11 +912,9 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                             if (commonLanguages.length === 0) { return ""; }
 
                             let definition = WuxDef.Get("Title_LanguageCommon");
-                            let header = WuxSheetMain.Header(definition.getTitle());
-
                             return `<div class="wuxFlexTableItemGroup wuxMinWidth150">
-                                ${header}
-                                <div class="wuxFlexTableItemData wuxTextLeft">
+                                <div class="wuxLoreTile">
+                                    <div class="wuxLoreTileTitle">${definition.getTitle()}</div>
                                     ${buildCommonLanguageSkills(commonLanguages)}
                                 </div>
                             </div>`;
@@ -965,14 +933,7 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                         // subsection specifically, easy to miss since it's a
                         // separate function from the regional one.
                         buildCommonLanguage = function (knowledge) {
-                            let knowledgeDefinition = knowledge.createDefinition(WuxDef.Get("Language"));
-                            return `<div class="wuxSkill">
-                                ${WuxSheetMain.InteractionElement.BuildCheckboxInput(
-                                    knowledgeDefinition.getAttribute(WuxDef._rank),
-                                    buildInteractionMainBlock(knowledge, knowledgeDefinition, knowledge.group))}
-                                ${WuxSheetMain.Button(knowledgeDefinition.getAttribute(WuxDef._moreinfo),
-                                    `<span style="color:#71B9DE;">${WuxDef.Get("_moreinfo").getTitle()}</span>`, "wuxManualButton")}
-                            </div>`;
+                            return buildLanguageRow(knowledge, knowledge.group);
                         },
 
                         buildGroupsColumn = function (database) {
@@ -993,12 +954,10 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
 
                         printGroup = function (groupName, filteredData) {
                             let hiddenField = `attr_Language_${groupName.replace(/\s+/g, "")}_expand`;
-                            let header = WuxSheetMain.Header(
-                                WuxSheetMain.CollapsibleHeaderInverse(`<span>${groupName} Languages</span>`, hiddenField));
+                            let header = `<div class="wuxLoreTileTitle">${
+                                WuxSheetMain.CollapsibleHeaderInverse(`<span>${groupName} Languages</span>`, hiddenField)}</div>`;
                             let body = WuxSheetMain.HiddenField(hiddenField, buildLanguageGroupSkills(filteredData));
-                            return `<div class="wuxFlexTableItemGroup wuxMinWidth150">
-                                ${header}${body}
-                            </div>`;
+                            return `<div class="wuxLoreTile wuxLanguageGroupTile">${header}${body}</div>`;
                         },
 
                         buildLanguageGroupSkills = function (filteredData) {
@@ -1010,31 +969,24 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                         },
 
                         buildLanguage = function (knowledge) {
-                            let knowledgeDefinition = knowledge.createDefinition(WuxDef.Get("Language"));
-                            // Opens the Manual straight to this language's own
-                            // description instead of the old MoreInfo/LessInfo
-                            // inline-textbox toggle - listenerOpenManualForLanguages
-                            // (WuxGS-Backend.js) dispatches the click. Explicit blue,
-                            // same reasoning as printAttribute/printSkill's own
-                            // buttons - wuxManualButton span uses color: inherit
-                            // (WCSS-Footer.css), and nothing in .wuxSkill sets it.
-                            return `<div class="wuxSkill">
-                                ${WuxSheetMain.InteractionElement.BuildCheckboxInput(
-                                    knowledgeDefinition.getAttribute(WuxDef._rank),
-                                    buildInteractionMainBlock(knowledge, knowledgeDefinition, knowledge.location))}
-                                ${WuxSheetMain.Button(knowledgeDefinition.getAttribute(WuxDef._moreinfo),
-                                    `<span style="color:#71B9DE;">${WuxDef.Get("_moreinfo").getTitle()}</span>`, "wuxManualButton")}
-                            </div>`;
+                            return buildLanguageRow(knowledge, knowledge.location);
                         },
 
-                        // subheaderText (optional) - the language's own location/group,
-                        // shown inline next to its name instead of as a separate line
-                        // below it (wuxSubheader, same "[Prereq: ...]" shape
-                        // buildTechnique's own prerequisites note uses elsewhere in
-                        // this file).
-                        buildInteractionMainBlock = function (knowledge, knowledgeDefinition, subheaderText) {
-                            let subheader = subheaderText ? `<div class="wuxSubheader">${subheaderText}</div>` : "";
-                            return `<span class="wuxHeader">${knowledgeDefinition.title}</span>${subheader}`;
+                        // A language: a switch to learn it (the Character page's Status
+                        // switch, .wuxSidebarSwitch) showing its name and where it's
+                        // spoken (place), then More Info, which opens the Manual to it
+                        // (listenerOpenManualForLanguages, WuxGS-Backend.js).
+                        buildLanguageRow = function (knowledge, place) {
+                            let knowledgeDefinition = knowledge.createDefinition(WuxDef.Get("Language"));
+                            return `<div class="wuxLanguageRow wuxSwitchRow">
+                                <label class="wuxSidebarSwitch">
+                                    <input type="checkbox" name="${knowledgeDefinition.getAttribute(WuxDef._rank)}">
+                                    <span class="wuxSidebarSwitchFace"><span class="wuxLanguageName">${knowledgeDefinition.title}</span>${
+                                        place ? `<span class="wuxLanguagePlace">${place}</span>` : ""}</span>
+                                </label>
+                                ${WuxSheetMain.Button(knowledgeDefinition.getAttribute(WuxDef._moreinfo),
+                                    `<span>${WuxDef.Get("_moreinfo").getTitle()}</span>`, "wuxManualButton wuxSwitchRowInfo")}
+                            </div>`;
                         }
 
                     return {
@@ -1051,10 +1003,7 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                             // above the Academic/etc. lore groups.
                             let contents = WuxSheetMain.SlotDisplay("Know. Pts", WuxDef.GetAttribute("Knowledge", WuxDef._error), WuxDef.GetAttribute("Knowledge"), WuxDef.GetAttribute("Knowledge", WuxDef._max));
                             contents += WuxSheetMain.MultiRowGroup(buildGroups(database), WuxSheetMain.Table.FlexTable, 2);
-                            contents = WuxSheetMain.TabBlock(contents);
-
-                            let definition = WuxDef.Get("Page_Lore");
-                            return WuxSheetMain.CollapsibleTab(definition.getAttribute(WuxDef._tab, WuxDef._expand), definition.title, contents, definition);
+                            return WuxSheetMain.PageCard(WuxDef.Get("Page_Lore"), contents);
                         },
 
                         buildGroups = function (database) {
@@ -1072,10 +1021,12 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                             return output;
                         },
 
+                        // A tile per lore group (wuxLoreTile, WCSS-Footer.css "Lore"): its
+                        // title, the general lore, then its specializations.
                         buildGroup = function (groupName, filteredData) {
                             return `<div class="wuxFlexTableItemGroup wuxMinWidth150">
-								<div class="wuxFlexTableItemHeader wuxTextLeft">${groupName} Lore</div>
-								<div class="wuxFlexTableItemData wuxTextLeft">
+								<div class="wuxLoreTile">
+									<div class="wuxLoreTileTitle">${groupName} Lore</div>
 									${buildLoreGroupSkills(filteredData, groupName)}
 								</div>
 							</div>`;
@@ -1116,10 +1067,14 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                             </select>`
                                 : "";
 
-                            let repeaterContents = WuxSheetMain.MultiRow(
-                                WuxSheetMain.Select(WuxDef.GetAttribute("Lore_Tier"), tierOptions, false, "wuxLoreType") +
-                                subTypeSelect
-                            );
+                            // Each specialization is a row: its tier and type with Delete on
+                            // one line, then the custom name and its description.
+                            let deleteDef = WuxDef.Get("Delete");
+                            let repeaterContents = `<div class="wuxLoreSpecTop">
+                                ${WuxSheetMain.Select(WuxDef.GetAttribute("Lore_Tier"), tierOptions, false, "wuxLoreType")}
+                                ${subTypeSelect}
+                                ${WuxSheetMain.Button(deleteDef.getAttribute(), `&#10008;`, "wuxLoreSpecDelete")}
+                            </div>`;
 
                             repeaterContents += WuxSheetMain.HiddenIndexField(
                                 WuxDef.GetAttribute("Lore_SubType"), 1,
@@ -1130,35 +1085,33 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                             repeaterContents += WuxSheetMain.Textarea(
                                 WuxDef.GetAttribute("Lore_Description"), "wuxInput wuxHeight30 wuxLoreDescriptionArea", WuxDef.GetTitle("Lore_Description"));
 
-                            let deleteDef = WuxDef.Get("Delete");
-                            repeaterContents += `<div class="wuxEquipableButtonRow">
-                                ${WuxSheetMain.Button(deleteDef.getAttribute(), `<span style="color:#cc3333;">&#10008;</span> ${deleteDef.getTitle()}`, "wuxRepeatingTechActionButton")}
-                            </div>`;
-                            repeaterContents += WuxSheetMain.Row("&nbsp;");
 
                             let specializedLoreDef = WuxDef.Get("Title_SpecializedLore");
                             let addSpecializationDef = WuxDef.Get("Title_AddSpecialization");
                             let addButton = WuxSheetMain.Button(addSpecializationDef.getAttribute(groupName),
-                                `<span style="color:#4CAF50;">&#43;</span> ${addSpecializationDef.getTitle()}`, "wuxRepeatingTechActionButton");
+                                `&#43; ${addSpecializationDef.getTitle()}`, "wuxLoreSpecAdd");
 
-                            return `<div class="wuxMarginLeft50">
-                                ${WuxSheetMain.Header2(specializedLoreDef.getTitle(groupName))}
+                            return `<div class="wuxLoreSpecs">
+                                <div class="wuxLoreSpecsLabel">${specializedLoreDef.getTitle(groupName)}</div>
                                 <div class="wuxNoRepControl">
                                     <fieldset class="${WuxDef.GetVariable("Repeater" + groupName)}">
-                                        ${repeaterContents}
+                                        <div class="wuxLoreSpecRow">${repeaterContents}</div>
                                     </fieldset>
                                 </div>
-                                <div>${addButton}</div>
+                                ${addButton}
                             </div>`;
                         },
 
+                        // The general lore: its description, then a switch to take it (the
+                        // Character page's Status switch, .wuxSidebarSwitch).
                         buildMainLore = function (knowledge) {
                             let knowledgeDefinition = knowledge.createDefinition(WuxDef.Get("LoreCategory"));
-                            return `<div class="wuxSkill">
+                            return `<div class="wuxSkill wuxLoreGeneral">
                                 <div class="wuxDescription">${knowledgeDefinition.getDescription(" ")}</div>
-                                ${WuxSheetMain.InteractionElement.BuildCheckboxInput(
-                                    knowledgeDefinition.getAttribute(WuxDef._rank),
-                                    `<span class="wuxHeader">General ${knowledge.name}</span>`)}
+                                <label class="wuxSidebarSwitch">
+                                    <input type="checkbox" name="${knowledgeDefinition.getAttribute(WuxDef._rank)}">
+                                    <span class="wuxSidebarSwitchFace">General ${knowledge.name}</span>
+                                </label>
                             </div>`;
                         }
 

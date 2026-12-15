@@ -7,6 +7,15 @@ class CharacterBackgroundBuilder {
             ${this.printGenerator()}`;
     }
     
+    // The Origin page's Background card contents: the basics beside the backstory.
+    // The Origin page's Background card. wuxBackgroundFields (WCSS-Footer.css) evens
+    // out the nested flex tables: two equal columns, paired fields side by side at
+    // equal widths, every field full width.
+    printBackground() {
+        return `<div class="wuxBackgroundFields">${WuxSheetMain.MultiRowGroup([this.backgroundBasics(), this.backgroundBackstory()],
+            WuxSheetMain.Table.FlexTable, 2)}</div>`;
+    }
+
     printBasics() {
         let definition = WuxDef.Get("Title_Background");
         let hiddenField = definition.getAttribute(WuxDef._expand);
@@ -86,6 +95,19 @@ class CharacterBackgroundBuilder {
         return WuxSheetMain.Table.FlexTableGroup(contents, " wuxMinWidth300");
     }
     
+    // The Background Generator as a section at the foot of the Origin page's
+    // Background card: a divider, its title with Show/Hide, then the generator.
+    // Same _expand attribute as printGenerator, so it starts hidden ("0") and keeps
+    // each character's open/closed state.
+    printGeneratorSection() {
+        let definition = WuxDef.Get("Title_BackgroundGenerator");
+        let hiddenField = definition.getAttribute(WuxDef._expand);
+        return `<div class="wuxBackgroundGenerator">
+            <div class="wuxBackgroundGeneratorHead">${WuxSheetMain.CollapsibleHeaderInverse(`<span class="wuxBackgroundGeneratorTitle">${definition.getTitle()}</span>`, hiddenField)}</div>
+            ${WuxSheetMain.HiddenField(hiddenField, this.backgroundGenerator())}
+        </div>`;
+    }
+
     printGenerator() {
         let definition = WuxDef.Get("Title_BackgroundGenerator");
         let hiddenField = definition.getAttribute(WuxDef._expand);
@@ -137,9 +159,13 @@ class CharacterBackgroundBuilder {
             lockToggle(WuxDef.Get("Note_GenPersonality")));
         rightColumn += WuxCharacterSheetBuilders.BuildInfluenceTypeSelect(WuxDef.Get("Note_GenMotivation"), "MotivationType",
             lockToggle(WuxDef.Get("Note_GenMotivation")));
-        rightColumn += WuxSheetMain.MultiRow(WuxSheetMain.Button(generatorDefinition.getAttribute(), generatorDefinition.getTitle(), "wuxPageButton"));
-        rightColumn += WuxSheetMain.MultiRow(WuxSheetMain.Button(useDefinition.getAttribute(), useDefinition.getTitle(), "wuxPageButton"));
-        rightColumn += WuxSheetMain.MultiRow(WuxSheetMain.Button(clearDefinition.getAttribute(), clearDefinition.getTitle(), "wuxPageButton"));
+        // The actions as one full-width stack, Generate first and primary
+        // (wuxGeneratorActions, WCSS-Footer.css "Character Creation and Advancement pages").
+        rightColumn += `<div class="wuxGeneratorActions">
+            ${WuxSheetMain.Button(generatorDefinition.getAttribute(), generatorDefinition.getTitle(), "wuxPageButton wuxPagePrimaryButton")}
+            ${WuxSheetMain.Button(useDefinition.getAttribute(), useDefinition.getTitle(), "wuxPageButton")}
+            ${WuxSheetMain.Button(clearDefinition.getAttribute(), clearDefinition.getTitle(), "wuxPageButton")}
+        </div>`;
         rightColumn = WuxSheetMain.Table.FlexTableGroup(rightColumn);
 
         return `${WuxSheetMain.MultiRowGroup([leftColumn, rightColumn], WuxSheetMain.Table.FlexTable, 2)}`;

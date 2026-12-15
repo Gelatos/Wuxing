@@ -163,6 +163,16 @@ var WuxSheetMain = WuxSheetMain || (function () {
             </div>`;
         },
 
+        // A page section as a card (DisplayCoreCharacterSheet.Card, the Character page's look):
+        // its title with the definition's "?" help toggle, the help (plus any extra), then
+        // its contents. Spans the page; pages lay several out with CardColumns.
+        pageCard = function (definition, contents, extraInfoContent, title) {
+            let infoAttr = definition.getAttribute(WuxDef._info);
+            let title_ = WuxSheetMain.Header(`${WuxSheetMain.Info.Button(infoAttr)}<span>${title || definition.title}</span>`);
+            let help = WuxSheetMain.Info.Contents(infoAttr, WuxDefinition.TooltipDescription(definition) + (extraInfoContent || ""));
+            return DisplayCoreCharacterSheet.Card(`${title_}${help}${contents}`, "Full");
+        },
+
         tabBlock = function (contents) {
             return `<div class="wuxSectionBlock wuxLayoutItem">\n<div class="wuxTabContent">\n${contents}\n</div>\n</div>`;
         },
@@ -764,6 +774,7 @@ var WuxSheetMain = WuxSheetMain || (function () {
         Tab: tab,
         TabHeader: tabHeader,
         CollapsibleTab: collapsibleTab,
+        PageCard: pageCard,
         TabBlock: tabBlock,
         CollapsibleHeader: collapsibleHeader,
         CollapsibleHeaderInverse: collapsibleHeaderInverse,
@@ -1243,13 +1254,13 @@ var WuxSheetSidebar = WuxSheetSidebar || (function () {
             return collapsibleSection(`<div class="wuxSubheader">${header}</div>`, fieldName, contents, defaultOpen);
         },
 
+        // A build page's points in the sidebar: the pages' points chip (SlotDisplay),
+        // a full-width row - green when spent exactly, red when overspent.
         buildPointsSection = function (attrName, header) {
             if (header == undefined) {
                 header = `Build`;
             }
-            let currentValue = `<span name='${attrName}' value="0">0</span>`;
-            let maxValue = `/ <span name='${attrName}_max' value="0">0</span>`;
-            return `<div class="wuxPointsItem"><div class="wuxHeader">&nbsp;${header}</div>\n${attributeSectionWithError(currentValue, maxValue, `${attrName}_error`)}</div>`;
+            return `<div class="wuxPointsItem">${WuxSheetMain.SlotDisplay(header, `${attrName}_error`, attrName, `${attrName}_max`)}</div>`;
         },
 
         // Sidebar section shell (main sheet only): a header with a caret badge on the left,
@@ -1465,7 +1476,7 @@ var WuxSheetSidebar = WuxSheetSidebar || (function () {
 
             // Points widgets for the current build page (keyed on Page, not PageSet).
             contents += WuxSheet.PageDisplay("Training",
-                `<div class="wuxPointsRow">${buildPointsSection(WuxDef.GetAttribute("Training"))}</div>`);
+                `<div class="wuxPointsRow">${buildPointsSection(WuxDef.GetAttribute("Training"), "Training Pts")}</div>`);
             contents += WuxSheet.PageDisplay("Advancement", `<div class="wuxPointsRow">
                 ${buildPointsSection(WuxDef.GetAttribute("Advancement"), "Adv. Pts")}
                 ${buildPointsSection(WuxDef.GetAttribute("Perk"), "Perk Pts")}

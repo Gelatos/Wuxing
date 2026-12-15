@@ -196,6 +196,10 @@ const getCatalogSectionForTitle = function (inventoryTitle) {
 // by setCatalogTabs. A category name alone can't say which tab: several style
 // groups share names (Healing, Empowerment, Sound).
 var pendingStyleCatalogTab = undefined;
+// The job whose techniques the Jobs page's button is opening (WuxWorkerJobs.SeeTechniques,
+// Worker-Jobs.js): the technique catalog then opens in its Jobs version, with the jobs as
+// tabs and no Selected sidebar (setCatalogTabs). Read and cleared by the next open.
+var pendingJobCatalogTab = undefined;
 
 class InspectCart {
     static read(attrHandler) {
@@ -497,7 +501,20 @@ class InspectPopupAttributeHandler extends BasePopupAttributeHandler {
         let isStyleCatalog = this.titleDefinitionName === "Popup_TechniqueInspectionName";
         let pressed = isStyleCatalog ? pendingStyleCatalogTab : undefined;
         pendingStyleCatalogTab = undefined;
-        this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectType", "TabStyle"), isStyleCatalog ? "on" : "0");
+
+        // The Jobs version (pendingJobCatalogTab): the jobs as tabs, the open one lit
+        // (its job's _tab flag), and the Selected sidebar hidden (suffix "NoCart").
+        let openJob = isStyleCatalog ? pendingJobCatalogTab : undefined;
+        pendingJobCatalogTab = undefined;
+        let isJobCatalog = openJob != undefined;
+        this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectType", "TabJob"), isJobCatalog ? "on" : "0");
+        this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectType", "NoCart"), isJobCatalog ? "on" : "0");
+        if (isJobCatalog) {
+            WuxDef.Filter([new DatabaseFilterData("group", "Job")]).forEach(jobDef => {
+                this.attrHandler.addUpdate(jobDef.getVariable(WuxDef._tab), jobDef.getTitle() === openJob ? "on" : "0");
+            });
+        }
+        this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectType", "TabStyle"), isStyleCatalog && !isJobCatalog ? "on" : "0");
         this.attrHandler.addUpdate(WuxDef.GetVariable("Forme_RecommendedStyles", WuxDef._max), pressed === "Recommended" ? "on" : "0");
         let baseGroups = WuxDef.Filter([new DatabaseFilterData("group", "TechAutoFilter"), new DatabaseFilterData("subGroup", "BaseGroup")]);
         baseGroups.forEach(baseDef => {
@@ -626,11 +643,14 @@ class InspectPopupAttributeHandler extends BasePopupAttributeHandler {
     }
 
     // A technique card from a group whose requirements the player doesn't meet
-    // shows them above its Select button (printCatalogSelectSection, WuxGS-Base.js).
+    // shows them above its Select button, and a perk technique what it costs
+    // (printCatalogSelectSection, WuxGS-Base.js). The cost goes in the _info slot a
+    // divider row uses for its note, so it's always written: "0" hides it.
     writeCatalogLock(id, itemData) {
         let field = suffix => this.repeater.getFieldName(id, WuxDef.GetVariable("Popup_ItemSelectDisplay", suffix));
         this.attrHandler.addUpdate(field(), itemData.lock || "0");
         this.attrHandler.addUpdate(field("Status"), itemData.lock ? "locked" : "0");
+        this.attrHandler.addUpdate(field(WuxDef._info), itemData.cost || "0");
     }
 
     // The divider and lock fields, for the catalogs' getCatalogRowFieldNames.
@@ -4596,6 +4616,9 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
                             let iconAffinities = techniqueIconAffinities[technique.name] || [];
                             let perkItem = new InspectionInventoryItem(technique.name, technique.name, false, technique.affinity, technique.tier, iconAffinities);
                             perkItem.lock = requirement.lock;
+                            if (cost > 0) {
+                                perkItem.cost = `Costs ${cost} Perk Point${cost === 1 ? "" : "s"} to take`;
+                            }
                             sortedItems.push(perkItem);
                         });
                     });
