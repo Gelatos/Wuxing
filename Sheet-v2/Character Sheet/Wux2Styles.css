@@ -14167,6 +14167,173 @@ div.wuxButton.wuxManualButton:hover span {
     background-color: #272b2e;
     color: #cfd3d6;
 }
+
+/* Chat card: what the sheet's card has that the shared rules above don't give the
+   chat (the technique roll template, WCS-RollTemplates.html), so a posted technique
+   looks like its card on the sheet. */
+
+/* Title row: the name on the left, the action and limit pills stacked at the right. */
+.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatTitleRow
+{
+    flex-wrap: nowrap;
+}
+
+.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatName
+{
+    flex: 1 1 auto;
+    overflow-wrap: anywhere;
+}
+
+.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatPills
+{
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    white-space: nowrap;
+}
+
+.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatPills .sheet-wuxFeatChip
+{
+    padding: 0 6px;
+    line-height: 13px;
+    font-size: 8.5px;
+}
+
+.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatPills .sheet-wuxFeatLimit
+{
+    padding: 0 5px;
+    line-height: 11px;
+    font-size: 8.5px;
+}
+
+/* Flavor text sits in the header, under the title, as on the sheet. */
+.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatHead .sheet-wuxFeatFlavor
+{
+    margin: 4px 0 5px;
+}
+
+/* Range and Target labels in the sheet's blue. */
+.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatCellLabelInfo
+{
+    color: #71B9DE;
+}
+
+/* Trigger: the Traits box's shape with its red fill. */
+.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatTrigger
+{
+    display: flex;
+    align-items: baseline;
+    margin: 6px 0 0;
+    padding: 3px 6px;
+    border: 1px solid #7a3a3a;
+    border-radius: 3px;
+}
+
+.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatTriggerLabel
+{
+    flex: 0 0 auto;
+    margin-right: 6px;
+}
+
+/* Traits: one line, label in front, a plain thin outline. */
+.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatSection-Traits
+{
+    display: flex;
+    align-items: baseline;
+    border: 1px solid #3c4246;
+    background: none;
+}
+
+.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatSection-Traits .sheet-wuxFeatSectionTitle
+{
+    flex: 0 0 auto;
+    padding: 3px 0 3px 6px;
+    border-bottom: none;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 8.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #71B9DE;
+}
+
+.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatSection-Traits .sheet-wuxFeatSectionText
+{
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 3px 6px;
+    color: #cfd3d6;
+}
+
+/* Will Break and Rank Up edges: as specific as the plain section rule, so they win. */
+.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatSection-WillBreak
+{
+    border-left-color: #e05050;
+}
+
+.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatSection-Enhance
+{
+    border-color: #3c4246;
+    border-left-color: #d4ac4f;
+    border-style: dashed;
+    border-left-style: solid;
+}
+
+/* A section's lines sit together, as the sheet's one block of lines does. */
+.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatSection .sheet-wuxFeatSectionText
+{
+    padding: 1px 6px;
+}
+
+.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatSectionTitle + .sheet-wuxFeatSectionText
+{
+    padding-top: 3px;
+}
+
+.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatSection
+{
+    padding-bottom: 2px;
+}
+
+.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatSection-Traits
+{
+    padding-bottom: 0;
+}
+
+/* A section title with a hover tooltip: the sheet's small "i" badge after the label
+   instead of a dotted underline. */
+.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatSectionTitle .sheet-wuxTooltipText
+{
+    text-decoration: none;
+}
+
+.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatSectionTitle .sheet-wuxTooltipText::after
+{
+    content: "i";
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    padding: 1.5px;
+    margin-left: 1.5px;
+    border-radius: 50%;
+    background-color: #71B9DE;
+    background-clip: content-box;
+    color: #161514;
+    font-family: Georgia, serif;
+    font-size: 7px;
+    font-style: italic;
+    font-weight: bold;
+    line-height: 9px;
+    letter-spacing: 0;
+    text-align: center;
+    vertical-align: 2px;
+}
+
+.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatSectionTitle .sheet-wuxTooltip:hover .sheet-wuxTooltipText::after
+{
+    background-color: #f2d68a;
+}
 /* .wuxButton's own 36px min-width was stretching the 16px variant icons into ovals. */
 .wuxFeatCard .wuxButton.wuxTechVariantButton
 {

@@ -876,8 +876,8 @@ class BaseItemDisplayBuilder extends BaseFeatureDisplayBuilder {
         return "";
     }
 
-    // Title row, the editable Quantity row (stored items only), then the
-    // Bulk / Value / Type strip.
+    // Title row, the flavor text just under it (as on technique cards), the
+    // editable Quantity row (stored items only), then the Bulk / Value / Type strip.
     printHeaderBlock() {
         return this.printHeaderBlockField(
             `${this.printQuantity()}
@@ -885,13 +885,12 @@ class BaseItemDisplayBuilder extends BaseFeatureDisplayBuilder {
             ${this.printBulk()}
             ${this.printBaseValue()}
             ${this.printItemType()}
-        </div>`);
+        </div>`, this.printFlavorText());
     }
 
     printInfoBlock() {
         return this.printInfoBlockField(
             `${this.printTraits()}
-            ${this.printFlavorText()}
             ${this.printCraft()}`);
     }
 
@@ -924,9 +923,17 @@ class BaseItemDisplayBuilder extends BaseFeatureDisplayBuilder {
     }
 
     printTraits() {}
-    // title is plain text or a More Info button (a <div>, via WuxSheetMain.Button),
-    // so it sits in its own wuxFeatTag <div> rather than inside <strong>.
+    // Drawn as a technique card's Traits (BaseTechniqueDisplayBuilder.printTraitsField):
+    // a one-line box, its label (plain text or a More Info button) in front.
     printTraitsField (title, contents) {
+        return `<input type="hidden" class="wuxFeatSection-flag" value="Traits">
+        <div class="wuxFeatSection">
+            <div class="wuxFeatSectionTitle">${title}</div>
+            <div class="wuxFeatSectionText">${contents}</div>
+        </div>`;
+    }
+    // A labelled line in the old Traits look, for the (hidden) crafting line.
+    printTagLineField (title, contents) {
         return `<div class="wuxFeatTraits"><div class="wuxFeatTag">${title}</div> ${contents}</div>`;
     }
 
@@ -1058,7 +1065,7 @@ class ItemRepeaterDisplayBuilder extends BaseItemDisplayBuilder {
         }
         let fieldName = this.getActionTypeAttribute("ItemCraft");
         return WuxSheetMain.HiddenField(fieldName,
-            this.printTraitsField(
+            this.printTagLineField(
                 this.printMoreInfoButton("Craft", this.getActionTypeAttribute("ItemCraft", WuxDef._moreinfo)),
                 this.printSpan(fieldName)
             )

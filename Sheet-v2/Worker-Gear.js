@@ -898,6 +898,32 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
             });
         },
 
+        // The API used a consumable (Consume Resources, TechniqueConsumptionResolver
+        // .consumeItem in WAPI-Combat.js): it took the unit off the build and wrote the
+        // build with setWithWorker, which lands here. Redraws the belt from the build,
+        // and hides a stored row that has none left in storage or on the belt.
+        refreshBeltAfterUse = function () {
+            let attributeHandler = new WorkerAttributeHandler();
+            refreshBelt(attributeHandler);
+            let consuRepeater = attributeHandler.getRepeatingSection("RepeatingConsumables");
+            let consuBuildVar = WuxDef.GetVariable("Gear_ConsumableSlot", WuxDef._build);
+            attributeHandler.addGetAttrCallback(function (attrHandler) {
+                let consuBuild = parseEquipBuild(attrHandler.parseString(consuBuildVar));
+                let itemNameVar = getGearVariable("ItemName");
+                let anyVisible = false;
+                consuRepeater.iterate(function (id) {
+                    let name = attrHandler.parseString(consuRepeater.getFieldName(id, itemNameVar));
+                    let stored = attrHandler.parseInt(consuRepeater.getFieldName(id, getGearVariable("ItemCount"))) || 0;
+                    let visible = stored > 0 || consuBuild.indexOf(name) !== -1;
+                    attrHandler.addUpdate(consuRepeater.getFieldName(id, getGearVariable("ItemIsVisible")), visible ? "on" : "0");
+                    anyVisible = anyVisible || visible;
+                });
+                attrHandler.addUpdate(WuxDef.GetVariable("Gear_ConsumableIsVisible"), anyVisible ? "on" : "0");
+                attrHandler.addUpdate(WuxDef.GetVariable("Gear_ConsumableIsVisible", WuxDef._gear), consuBuild.length > 0 ? "on" : "0");
+            });
+            attributeHandler.run();
+        },
+
         unequipConsumable = function (eventinfo, itemName) {
             let attributeHandler = new WorkerAttributeHandler();
             attributeHandler.addRepeatingSection("RepeatingConsumables");
@@ -2027,6 +2053,7 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
         ToggleEquipRow: toggleEquipRow,
         RemoveFromBelt: removeFromBelt,
         RefreshBelt: refreshBelt,
+        RefreshBeltAfterUse: refreshBeltAfterUse,
         MergeEquippedIntoList: mergeEquippedIntoList,
         DeleteGear: deleteGear,
         InspectGear: inspectGear,

@@ -828,7 +828,13 @@ class TechniqueConsumptionResolver extends TechniqueResolverData {
             if (!Array.isArray(consuBuild)) consuBuild = [];
             let idx = consuBuild.indexOf(itemName);
             if (idx !== -1) consuBuild.splice(idx, 1);
-            attrHandler.addUpdate(consuBuildVar, JSON.stringify(consuBuild));
+            // Written with setWithWorker, not addUpdate: the sheet's listener on the build
+            // (WuxWorkerGear.RefreshBeltAfterUse) then redraws the Gear page's belt slots,
+            // which only the sheet worker can fill (each slot's Use roll).
+            let consuBuildAttrs = findObjs({ _characterid: charId, _type: "attribute", name: consuBuildVar }, {caseInsensitive: true});
+            let consuBuildAttr = consuBuildAttrs.length > 0 ? consuBuildAttrs[0]
+                : createObj("attribute", { _characterid: charId, name: consuBuildVar, current: "" });
+            consuBuildAttr.setWithWorker({ current: JSON.stringify(consuBuild) });
             attrHandler.addUpdate(consuSlotVar, consuBuild.length.toString());
 
             let slotMax = attrHandler.parseInt(slotMaxVar) || 0;

@@ -1578,10 +1578,9 @@ class TokenTargetEffectsData {
                     if (results.remainder < 1) {
                         results.remainder = 1;
                     }
-                    // Draining HP always downs the target now - no vitality
-                    // check or loss.
-                    targetEffect.effectMessages.push(`${tokenTargetData.displayName} is Injured.`);
-                    tokenTargetData.setInjured(true, attrHandler);
+                    let newAttributeHandler = new SandboxAttributeHandler(tokenTargetData.charId);
+                    targetEffect.takeVitalityDamage(targetEffect, newAttributeHandler, 1);
+                    newAttributeHandler.run();
                     results.newValue = results.remainder;
                 }
                 tokenTargetData.applyResultsToHp(results, attrHandler, attributeVar, tokenTargetData);
