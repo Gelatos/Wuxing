@@ -21,12 +21,19 @@ class eventinfo {
 	}
 }
 
+// How long WorkerAttributeHandler.run waits after raising the loading screen
+// (showLoadingScreenOnRun) before it starts its reads, so the page draws the overlay
+// before the work keeps it busy. Raise it if the overlay still shows late.
+const LOADING_SCREEN_PAINT_DELAY = 250;
+
 class LoadingScreenHandler {
 	// The overlay (Loading, DisplayLoadingScreen in WuxGS-Base.js) shows as soon as the
 	// work starts and hides as soon as it ends.
 	// options (optional):
 	//   delay            - ms to wait after raising the overlay before doing the work
 	//                      (default 0).
+	//   alreadyShown     - the overlay is already up (WorkerAttributeHandler's
+	//                      showLoadingScreenOnRun), so it isn't raised again.
 	//   hideWithLastWrite - write Loading=0 in the same setAttrs as the attribute
 	//                      handler's own writes (one round trip fewer). A separate hide
 	//                      still runs if the handler's run fails, so the overlay never
@@ -38,10 +45,13 @@ class LoadingScreenHandler {
 		}
 		this.delay = options?.delay ?? 0;
 		this.hideWithLastWrite = options?.hideWithLastWrite == true;
+		this.alreadyShown = options?.alreadyShown == true;
 	}
 
 	async run() {
-		await this.showLoadingScreen();
+		if (!this.alreadyShown) {
+			await this.showLoadingScreen();
+		}
 		if (this.hideWithLastWrite) {
 			// Added after the caller's own callbacks, so it runs last, right before
 			// the handler's write.
@@ -91,6 +101,13 @@ class WorkerAttributeHandler extends AttributeHandler {
 		// otherwise have a later write-back of the value read here skipped. The item
 		// catalogs (Worker-InspectPopup.js) turn it on.
 		this.diffMainUpdate = false;
+		// When true, run() raises the loading screen and waits LOADING_SCREEN_PAINT_DELAY
+		// ms before its first read, so the overlay is up while this handler's own reads
+		// and writes happen too, not only during work a finish callback starts afterwards. Set by
+		// WuxWorkerActions.UpdateAllActionsFromMenu, whose own LoadingScreenHandler
+		// takes it down when the technique rows are done. If this handler fails before
+		// then, run() takes it down itself.
+		this.showLoadingScreenOnRun = false;
 	}
 	
 	addRepeatingSection(definitionId, variableId) {
@@ -116,8 +133,17 @@ class WorkerAttributeHandler extends AttributeHandler {
 	}
 
 	async run() {
+		let loadingScreenAttr = this.showLoadingScreenOnRun ? WuxDef.GetVariable("Loading") : undefined;
 		try {
 			let attributeHandler = this;
+			if (loadingScreenAttr != undefined) {
+				// The page draws the overlay only once it is free, and the reads and
+				// writes below keep it busy, so after the write lands the worker waits
+				// LOADING_SCREEN_PAINT_DELAY ms to give it a chance to draw first.
+				await setAttrsAsync({[loadingScreenAttr]: "1"}, {silent: true});
+				attributeHandler.loadingScreenShown = true;
+				await new Promise(resolve => setTimeout(resolve, LOADING_SCREEN_PAINT_DELAY));
+			}
 			for (const key in attributeHandler.repeatingSections) {
 				attributeHandler.repeatingSections[key].ids = await getSectionIDsAsync(attributeHandler.repeatingSections[key].repeatingSection);
 				attributeHandler.repeatingSections[key].addAttributeMods(attributeHandler);
@@ -172,6 +198,9 @@ class WorkerAttributeHandler extends AttributeHandler {
 			// No active character in sandbox — skip silently
 			Debug.LogError(`[WorkerAttributeHandler][run] Caught error: ${e.message}\n${e.stack}`);
 			// LoadingScreenHandler (hideWithLastWrite) hides the overlay itself on false.
+			if (loadingScreenAttr != undefined) {
+				try { await setAttrsAsync({[loadingScreenAttr]: "0"}, {silent: true}); } catch (e2) {}
+			}
 			return false;
 		}
 	}

@@ -8261,7 +8261,7 @@ Core Motivation
         <div class="wuxMainContentScroll">
         <div class="wuxGearPage"><div class="wuxCharCard"><div class="wuxHeader wuxCharCardTitle">Equipment</div>
                         <div class="wuxGearCardLayout">
-                        <div class="wuxGearCardMain"><div class="wuxGearSlotRow"><div class="wuxSlotSection"><span class="wuxSlotLabel">Slots</span><input type="hidden" class="wuxSlotStateFlag" name="attr_gear-equipmentslotstate" value="0"><span class="wuxSlotData"><span name="attr_equipment" value="0">0</span> / <span name="attr_equipmentslotcount">0</span></span></div></div>
+                        <div class="wuxGearCardMain"><div class="wuxGearSlotRow"><div class="wuxSlotSection"><span class="wuxSlotLabel">Equipment Slots</span><input type="hidden" class="wuxSlotStateFlag" name="attr_gear-equipmentslotstate" value="0"><span class="wuxSlotData"><span name="attr_equipment" value="0">0</span> / <span name="attr_equipmentslotcount">0</span></span></div></div>
                         <div class="wuxGearListWrap"><input type="hidden" class="wuxHiddenField-flag" name="attr_gear-equipmentisvisible" value="0">
             <div class="wuxHiddenField">
 <div class="wuxGearList">
@@ -8295,7 +8295,8 @@ Core Motivation
             </div>
                     </div>
                                     <div class="wuxGearEquipPill">
-                        <input type="checkbox" class="wuxGearPillBox" name="attr_gear-itemisequipped">
+                        <input type="hidden" class="wuxGearPillState-flag" name="attr_gear-itemisequipped" value="0">
+                        <input type="checkbox" class="wuxGearPillBox" name="attr_gear-itemisequipped_info">
                         <span class="wuxGearPillOff">Equip</span><span class="wuxGearPillOn">Equipped</span>
                     </div>
                                 </div>
@@ -18928,18 +18929,10 @@ WuxWorkerGear.BuySyncedConsumable(eventinfo, "Instant Heat")
 on("change:gear-buystaticremover", function (eventinfo) {
 WuxWorkerGear.BuySyncedConsumable(eventinfo, "Static Remover")
 });
-on("change:repeating_equipment:", function (eventinfo) {
-WuxWorkerGear.PurchaseGear(eventinfo, "RepeatingEquipment")
-});
-on("change:repeating_equipment:gear-itemisequipped", function (eventinfo) {
+on("change:repeating_equipment:gear-itemisequipped_info", function (eventinfo) {
 WuxWorkerGear.ToggleEquipRow(eventinfo)
 });
-
-                on("change:repeating_equipment:", function (eventinfo) {
-WuxWorkerGear.EquipWeapon(eventinfo)
-});
-
-                on("change:repeating_equipment:gear-delete", function (eventinfo) {
+on("change:repeating_equipment:gear-delete", function (eventinfo) {
 WuxWorkerGear.DeleteGear(eventinfo, "RepeatingEquipment")
 });
 on("change:gear-updateequipment", function (eventinfo) {

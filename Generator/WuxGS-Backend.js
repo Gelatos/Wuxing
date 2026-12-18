@@ -684,7 +684,6 @@ var GearBuilder = GearBuilder || (function () {
             output += listenerConsumableUsedByApi();
             output += listenerDeleteRepeatingConsumable();
             output += listenerBuySyncedConsumable();
-            output += listenerPurchaseRepeatingEquipment();
             output += listenerEquipRepeatingEquipment();
             output += listenerDeleteRepeatingEquipment();
             output += listenerUpdateEquipment();
@@ -841,17 +840,8 @@ var GearBuilder = GearBuilder || (function () {
         },
         listenerEquipRepeatingEquipment = function () {
             return `${WuxSheetBackend.OnChange(
-                [`${WuxDef.GetVariable("RepeatingEquipment")}:${WuxDef.GetVariable("Gear_ItemIsEquipped")}`],
-                `WuxWorkerGear.ToggleEquipRow(eventinfo)`, true)}
-                ${WuxSheetBackend.OnChange(
-                [`${WuxDef.GetVariable("RepeatingEquipment")}:${WuxDef.GetVariable("Gear_EquipWeapon")}`],
-                `WuxWorkerGear.EquipWeapon(eventinfo)`, true)}
-                `;
-        },
-        listenerPurchaseRepeatingEquipment = function () {
-            return `${WuxSheetBackend.OnChange(
-                [`${WuxDef.GetVariable("RepeatingEquipment")}:${WuxDef.GetVariable("Gear_Purchase")}`],
-                `WuxWorkerGear.PurchaseGear(eventinfo, "RepeatingEquipment")`, true)}`;
+                [`${WuxDef.GetVariable("RepeatingEquipment")}:${WuxDef.GetVariable("Gear_ItemIsEquipped", WuxDef._info)}`],
+                `WuxWorkerGear.ToggleEquipRow(eventinfo)`, true)}`;
         },
         listenerDeleteRepeatingEquipment = function () {
             return `${WuxSheetBackend.OnChange(

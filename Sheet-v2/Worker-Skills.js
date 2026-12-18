@@ -142,6 +142,10 @@ var WuxWorkerSkills = WuxWorkerSkills || (function () {
             let styleWorker = new WuxStyleWorkerBuild();
             let equippedItemTraitsVar = WuxDef.GetVariable("Gear_EquippedItemTraits", WuxDef._max);
             attributeHandler.addMod([jobWorker.attrBuildDraft, styleWorker.attrBuildDraft, equippedItemTraitsVar]);
+            // Read too, so a handler that writes only changed values (diffMainUpdate, as an
+            // equip does) skips the key-skill flags that stay the same.
+            let skillDefinitions = WuxDef.Filter(new DatabaseFilterData("group", "Skill"));
+            attributeHandler.addMod(skillDefinitions.map(def => def.getVariable(WuxDef._learn)));
 
             attributeHandler.addGetAttrCallback(function (attrHandler) {
                 jobWorker.setBuildStatsDraft(attrHandler);
@@ -153,7 +157,6 @@ var WuxWorkerSkills = WuxWorkerSkills || (function () {
 
                 let keySkillTitles = getKeySkillTitles(jobWorker, styleWorker, equippedItemTraits);
 
-                let skillDefinitions = WuxDef.Filter(new DatabaseFilterData("group", "Skill"));
                 for (let i = 0; i < skillDefinitions.length; i++) {
                     let isKeySkill = keySkillTitles.has(skillDefinitions[i].title);
                     attrHandler.addUpdate(

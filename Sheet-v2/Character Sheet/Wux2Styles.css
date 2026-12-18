@@ -14674,12 +14674,13 @@ div.wuxButton.wuxManualButton:hover span {
     display: none;
 }
 
-.wuxGearPillBox:checked + .wuxGearPillOff
+/* The label follows the worker-written equipped flag, not the request checkbox. */
+.wuxGearPillState-flag[value="on"] + .wuxGearPillBox + .wuxGearPillOff
 {
     display: none;
 }
 
-.wuxGearPillBox:checked + .wuxGearPillOff + .wuxGearPillOn
+.wuxGearPillState-flag[value="on"] + .wuxGearPillBox + .wuxGearPillOff + .wuxGearPillOn
 {
     display: inline;
 }

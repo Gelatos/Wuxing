@@ -77,9 +77,24 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
         });
     }
 
-    const updateAllActions = function (attributeHandler, filters, forceRebuild) {
+    // onlyChangedRows (optional): for changes that leave most rows as they are (equipping
+    // or unequipping an item). Each row is read only for the few fields that say whether
+    // it is out of date (name, version, visibility, stat signature - always read, see
+    // FormeTechniqueDatabaseBase), not for every field a rebuild writes; only out-of-date
+    // rows are rebuilt, and the rest are left untouched. A full pass reads all ~50 fields
+    // of every row so it can skip writing unchanged ones, which is most of an equip's cost.
+    const updateAllActions = function (attributeHandler, filters, forceRebuild, onlyChangedRows) {
         let formeTech = new FormeTechniqueDatabase(attributeHandler, filters);
-        formeTech.readRowDisplayFields(attributeHandler);
+        if (onlyChangedRows) {
+            formeTech.onlyChangedRows = true;
+            attributeHandler.addMod(formeTech.getSortOrderAttribute());
+            // The header flag too, so header rows already built are left alone
+            // (updateRepeaterTechniqueDisplayInfo).
+            attributeHandler.getRepeatingSection(formeTech.formeActionsRepeaterId).addFieldNames([
+                new TechniqueDataAttributeHandler(attributeHandler, "Action").getVariable("TechTrueName", WuxDef._max)]);
+        } else {
+            formeTech.readRowDisplayFields(attributeHandler);
+        }
         attributeHandler.addGetAttrCallback(function (attrHandler) {
             formeTech.setupPostGetAttr(attrHandler);
             formeTech.registerTechDictionary(attrHandler);
@@ -92,16 +107,22 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
             let characterAttrHandler = new WorkerAttributeHandler();
             formeTech.addCharacterFormulaAttributes(characterAttrHandler);
             characterAttrHandler.addGetAttrCallback(function () {
-                formeTech.updateDataAndVisibilityOfRepeaterTechniques(attrHandler, characterAttrHandler, forceRebuild);
-                formeTech.addMissingTechniques(attrHandler, undefined, characterAttrHandler);
-                formeTech.updateLoadTechniques(attrHandler);
+                let update = function () {
+                    formeTech.updateDataAndVisibilityOfRepeaterTechniques(attrHandler, characterAttrHandler, forceRebuild);
+                    formeTech.addMissingTechniques(attrHandler, undefined, characterAttrHandler);
+                    formeTech.updateLoadTechniques(attrHandler);
+                };
+                if (onlyChangedRows) {
+                    return formeTech.readOutOfDateRows(attrHandler, characterAttrHandler, forceRebuild).then(update);
+                }
+                update();
             });
             // Read the stats only once the booster write (which recalculates boosted
             // stats such as Dash) has landed, or the rows bake in the old values.
             return formeTech.afterBoostersApplied(() => characterAttrHandler.run());
         });
-        attributeHandler.addFinishCallback(function () {
-            formeTech.setSortOrder();
+        attributeHandler.addFinishCallback(function (attrHandler) {
+            formeTech.setSortOrder(attrHandler);
         });
     }
 
@@ -123,8 +144,8 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
             });
             return formeTech.afterBoostersApplied(() => characterAttrHandler.run());
         });
-        attributeHandler.addFinishCallback(function () {
-            formeTech.setSortOrder();
+        attributeHandler.addFinishCallback(function (attrHandler) {
+            formeTech.setSortOrder(attrHandler);
         });
     }
 
@@ -194,30 +215,47 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
     'use strict';
 
     const
-        updateAllActionsFromMenuSilent = function (attributeHandler, runFn, forceRebuild) {
+        updateAllActionsFromMenuSilent = function (attributeHandler, runFn, forceRebuild, onlyChangedRows) {
             let formeTechniqueFilterVariable = WuxDef.GetVariable("Action_FormeTechniques", WuxDef._filter);
             attributeHandler.addMod(formeTechniqueFilterVariable);
             attributeHandler.addFinishCallback(function (attrHandler) {
                 let attributeHandler2 = new WorkerAttributeHandler();
                 let filter = attrHandler.parseJSON(formeTechniqueFilterVariable);
-                updateAllActions(attributeHandler2, filter, forceRebuild);
+                updateAllActions(attributeHandler2, filter, forceRebuild, onlyChangedRows);
+                // Returned so the caller's run() waits for the row update: a caller that
+                // wraps its own handler in a LoadingScreenHandler then hides the overlay
+                // after the rows are done, not part way through.
                 if (runFn) {
-                    runFn(attributeHandler2);
-                } else {
-                    attributeHandler2.run();
+                    return runFn(attributeHandler2);
                 }
+                return attributeHandler2.run();
             });
         },
-        updateAllActionsFromMenu = function (attributeHandler, onComplete, forceRebuild) {
+        // The loading screen goes up as soon as the caller's handler starts running
+        // (showLoadingScreenOnRun), not only once the caller's own reads and writes are
+        // done - equipping an item used to sit for that whole first pass with no overlay.
+        updateAllActionsFromMenu = function (attributeHandler, onComplete, forceRebuild, onlyChangedRows) {
             let pageSetVariable = WuxDef.GetVariable("PageSet");
             attributeHandler.addMod(pageSetVariable);
+            attributeHandler.showLoadingScreenOnRun = true;
             updateAllActionsFromMenuSilent(attributeHandler, function (attributeHandler2) {
-                let loader = new LoadingScreenHandler(attributeHandler2);
+                // When the caller's run already raised the loading screen
+                // (showLoadingScreenOnRun - not if the handler was already running when
+                // this was called), it isn't raised again. It comes down in the rows' own
+                // last write rather than in one more call after it.
+                let loader = new LoadingScreenHandler(attributeHandler2,
+                    {alreadyShown: attributeHandler.loadingScreenShown === true, hideWithLastWrite: true});
                 let result = loader.run();
                 if (onComplete) {
-                    result.then(onComplete);
+                    result = result.then(onComplete);
                 }
-            }, forceRebuild);
+                return result;
+            }, forceRebuild, onlyChangedRows);
+        },
+        // Equipping and unequipping: the same update with only the out-of-date rows
+        // rebuilt (see updateAllActions' onlyChangedRows).
+        updateChangedActionsFromMenu = function (attributeHandler) {
+            updateAllActionsFromMenu(attributeHandler, undefined, undefined, true);
         },
         updateJobActionsFromMenu = function (attributeHandler, jobName, onComplete) {
             let formeTechniqueFilterVariable = WuxDef.GetVariable("Action_FormeTechniques", WuxDef._filter);
@@ -1240,6 +1278,7 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
 
     return {
         UpdateAllActionsFromMenu: updateAllActionsFromMenu,
+        UpdateChangedActionsFromMenu: updateChangedActionsFromMenu,
         UpdateAllFormeActions: updateAllFormeActions,
         UpdateJobActionsFromMenu: updateJobActionsFromMenu,
         RefreshAllFormeActions: refreshAllFormeActions,
@@ -1450,6 +1489,19 @@ var WuxWorkerActionsService = WuxWorkerActionsService || (function () {
             addBoostStyleTechFormulaMods(attributeHandler, techBoosters);
             addBoostGearTechFormulaMods(attributeHandler, gearBoosters);
             addBoostStyleTechFormulaMods(attributeHandler, perkBoosters);
+            WuxWorkerGear.AddSlotStateMods(attributeHandler);
+
+            // Only the stats whose values change are written. Everything this writes is read
+            // first so it can be compared - about 190 attributes used to be rewritten on every
+            // equip or style change, and each one written redraws its part of the sheet.
+            attributeHandler.diffMainUpdate = true;
+            let writtenVariables = [];
+            techniqueModifierDefs.forEach(def => writtenVariables.push(def.getVariable(WuxDef._tech), def.getVariable(WuxDef._tech, WuxDef._info)));
+            gearModifierDefs.forEach(def => writtenVariables.push(def.getVariable(WuxDef._gear), def.getVariable(WuxDef._gear, WuxDef._info)));
+            techniqueSetModifierDefs.forEach(def => writtenVariables.push(def.getVariable(WuxDef._techset), def.getVariable(WuxDef._techset, WuxDef._info)));
+            allModifierDefs.forEach(def => writtenVariables.push(
+                def.isResource ? def.getVariable(WuxDef._max) : def.getVariable(), def.getVariable(WuxDef._info)));
+            attributeHandler.addMod(writtenVariables);
 
             attributeHandler.addGetAttrCallback(function (attrHandler) {
 
@@ -1533,6 +1585,9 @@ var WuxWorkerActionsService = WuxWorkerActionsService || (function () {
                 combatDetailsHandler.onUpdateMoveSpeedValue(attrHandler, attrHandler.parseInt(mvVar));
                 combatDetailsHandler.onUpdateDashSpeedValue(attrHandler, attrHandler.parseInt(mvDashVar));
 
+                // The slot maximums may have changed (an equipped pack), so the slot
+                // meters' colour is set again against the new values.
+                WuxWorkerGear.RefreshSlotStates(attrHandler);
             });
             // Returned so callers that read the boosted stats (the technique row builder,
             // via FormeTechniqueDatabase.afterBoostersApplied) can wait for this write.
@@ -1655,6 +1710,8 @@ class FormeTechniqueDatabaseBase {
         this.filters = 0;
 
         this.formeActionsRepeaterId = "RepeatingFormeTech";
+        // See updateAllActions' onlyChangedRows.
+        this.onlyChangedRows = false;
         let techniqueAttributeHandler = new TechniqueDataAttributeHandler(attributeHandler, "Action");
         attributeHandler.addRepeatingSection(this.formeActionsRepeaterId);
         attributeHandler.getRepeatingSection(this.formeActionsRepeaterId).addFieldNames([
@@ -1671,6 +1728,8 @@ class FormeTechniqueDatabaseBase {
     // unchanged values are skipped instead of rewritten (WorkerAttributeHandler.
     // withoutUnchangedValues). Paths that only toggle visibility don't call this.
     readRowDisplayFields(attributeHandler) {
+        // The section's stored order, so setSortOrder can skip re-ordering when nothing moved.
+        attributeHandler.addMod(this.getSortOrderAttribute());
         let repeater = attributeHandler.getRepeatingSection(this.formeActionsRepeaterId);
         let techniqueAttributeHandler = new TechniqueDataAttributeHandler(attributeHandler, "Action");
         let alreadyRead = new Set(repeater.fieldNames);
@@ -1698,9 +1757,22 @@ class FormeTechniqueDatabaseBase {
         }
         return value;
     }
-    setSortOrder() {
+    getSortOrderAttribute() {
+        return `_reporder_${WuxDef.GetVariable(this.formeActionsRepeaterId)}`;
+    }
+    // attrHandler (optional): a handler that read the section's stored order (see
+    // readRowDisplayFields). When the new order matches it, setSectionOrder is skipped -
+    // Roll20 redraws the whole section on every call, which is much of what an equip
+    // used to cost even though the techniques' order rarely changes.
+    setSortOrder(attrHandler) {
         let sortedIds = this.sortList.filter(v => v !== undefined);
         sortedIds = sortedIds.concat(this.endSortList);
+        if (attrHandler != undefined) {
+            let storedOrder = attrHandler.parseString(this.getSortOrderAttribute());
+            if (storedOrder !== "" && storedOrder.toLowerCase() === sortedIds.join(",").toLowerCase()) {
+                return;
+            }
+        }
         let sectionName = WuxDef.GetVariable(this.formeActionsRepeaterId).substring("repeating_".length);
         setSectionOrder(sectionName, sortedIds);
     }
@@ -1788,6 +1860,38 @@ class FormeTechniqueDatabaseBase {
             if (formeTechDatabase.tryUpdateRepeaterTechniqueDisplayInfoSet(techniqueAttributeHandler, techniqueName, repeater, id, characterAttrHandler, forceRebuild)) {
                 formeTechDatabase.setSortId(techniqueName, id);
             }
+        });
+    }
+    // Only changed rows (updateAllActions' onlyChangedRows): reads every field of just
+    // the rows that are out of date and will be rebuilt, into attrHandler's read values,
+    // so their unchanged fields are still skipped when written. One extra round trip,
+    // and only when some row needs it (a stat a row shows changed, or new data).
+    readOutOfDateRows(attrHandler, characterAttrHandler, forceRebuild) {
+        let formeTechDatabase = this;
+        let fieldNames = [];
+        let displayFieldNames = undefined;
+        this.iterateRepeaterTechniques(attrHandler, function (techniqueAttributeHandler, techniqueName, repeater, id) {
+            let techniqueData = formeTechDatabase.techDictionary.get(techniqueName);
+            if (techniqueData == undefined || techniqueData.isHeader) {
+                return;
+            }
+            let technique = techniqueData.technique;
+            let isOutOfDate = technique.version != techniqueAttributeHandler.getTechniqueVersion()
+                || techniqueAttributeHandler.getStatSignature() != formeTechDatabase.getCharacterStatSignature(technique, characterAttrHandler)
+                || (forceRebuild != undefined && forceRebuild.value);
+            if (!isOutOfDate) {
+                return;
+            }
+            if (displayFieldNames == undefined) {
+                displayFieldNames = techniqueAttributeHandler.getRowDisplayFieldNames();
+            }
+            displayFieldNames.forEach((fieldName) => fieldNames.push(repeater.getFieldName(id, fieldName)));
+        });
+        if (fieldNames.length == 0) {
+            return Promise.resolve();
+        }
+        return getAttrsAsync(fieldNames).then(function (values) {
+            Object.assign(attrHandler.current, values);
         });
     }
     updateVisibilityOfRepeaterTechniques(attrHandler) {
@@ -1885,7 +1989,15 @@ class FormeTechniqueDatabaseBase {
     updateRepeaterTechniqueDisplayInfo(techniqueAttributeHandler, techniqueName, characterAttrHandler, forceRebuild) {
         let techniqueData = this.techDictionary.get(techniqueName);
         if (techniqueData.isHeader) {
-            techniqueAttributeHandler.setHeaderInfo(techniqueName, techniqueData.headerText);
+            // A header row already built (its header flag and version are among the few
+            // fields read when only changed rows are updated) is left as it is: rewriting
+            // it writes about 45 fields that weren't read, so none could be skipped.
+            let isBuiltHeader = this.onlyChangedRows
+                && techniqueAttributeHandler.attrHandler.parseString(techniqueAttributeHandler.getVariable("TechTrueName", WuxDef._max)) === "1"
+                && techniqueAttributeHandler.getTechniqueVersion() === "1.0";
+            if (!isBuiltHeader) {
+                techniqueAttributeHandler.setHeaderInfo(techniqueName, techniqueData.headerText);
+            }
             this.techDictionary.get(techniqueName).isSet = true;
             this.setRepeaterTechniqueVisibility(techniqueAttributeHandler, techniqueName);
             return;
@@ -1914,7 +2026,10 @@ class FormeTechniqueDatabaseBase {
             if (characterAttrHandler != undefined) {
                 techniqueAttributeHandler.setStatSignature(currentSignature);
             }
-        } else {
+        } else if (!this.onlyChangedRows) {
+            // Skipped when only changed rows are updated: an up-to-date row's rank
+            // buttons and variants don't depend on what is equipped, and these fields
+            // weren't read, so every one would be rewritten.
             if (Object.keys(technique.enhancementEffects).length > 0) {
                 techniqueAttributeHandler.setTechniqueRankButtons(technique);
             }

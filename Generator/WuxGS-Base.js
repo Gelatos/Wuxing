@@ -886,7 +886,7 @@ var DisplayGearSheet = DisplayGearSheet || (function () {
                     let unequipAllDef = WuxDef.Get("Gear_UnequipAll");
                     let eqipmentIsVisibleAttr = WuxDef.GetAttribute("Gear_EquipmentIsVisible");
 
-                    let slotDisplay = WuxSheetMain.SlotDisplay("Slots", "attr_gear-equipmentslotstate", WuxDef.GetAttribute("Equipment"), WuxDef.GetAttribute("EquipmentSlots"));
+                    let slotDisplay = WuxSheetMain.SlotDisplay("Equipment Slots", "attr_gear-equipmentslotstate", WuxDef.GetAttribute("Equipment"), WuxDef.GetAttribute("EquipmentSlots"));
                     let unequipAll = WuxSheetMain.HiddenField(WuxDef.GetAttribute("Equipment"),
                         WuxSheetMain.Button(unequipAllDef.getAttribute(), unequipAllDef.getTitle(), "wuxPageButton wuxGearListTool"));
                     let repeaterContent = gearList(repeatingDef.getVariable(), addRepeaterContentsEquipment(), unequipAll);
@@ -973,10 +973,16 @@ var DisplayGearSheet = DisplayGearSheet || (function () {
                     </div>`;
                 },
 
-                // The row's Equip / Equipped pill: a checkbox bound to the row's equipped flag.
+                // The row's Equip / Equipped pill. Clicking flips a request checkbox
+                // (Gear_ItemIsEquipped_info) that only the worker reads
+                // (WuxWorkerGear.ToggleEquipRow); the pill's look follows the row's equipped
+                // flag, which only the worker writes. So the pill changes once the sheet has
+                // handled the click, with the sheet's loading screen already up, rather than
+                // the moment it is clicked.
                 equipPill = function () {
                     return `<div class="wuxGearEquipPill">
-                        <input type="checkbox" class="wuxGearPillBox" name="${WuxDef.GetAttribute("Gear_ItemIsEquipped")}">
+                        <input type="hidden" class="wuxGearPillState-flag" name="${WuxDef.GetAttribute("Gear_ItemIsEquipped")}" value="0">
+                        <input type="checkbox" class="wuxGearPillBox" name="${WuxDef.GetAttribute("Gear_ItemIsEquipped", WuxDef._info)}">
                         <span class="wuxGearPillOff">Equip</span><span class="wuxGearPillOn">Equipped</span>
                     </div>`;
                 },

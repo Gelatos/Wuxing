@@ -323,6 +323,42 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
         attrHandler.addUpdate(WuxDef.GetVariable("Gear_EquippedItemTraits"), equippedTraits.display);
     };
 
+    // The slot meters' colour (and the belt's open tiles) depend on the slot maximums,
+    // which item bonuses change - equipping the Outrider Pack raises EquipmentSlots.
+    // Those maximums are only recalculated with the technique boosters
+    // (WuxWorkerActionsService.SetTechniqueBoosters, Worker-Actions.js), after the
+    // equip itself has written its state against the old maximum, so the boosters
+    // call this once the new maximums are known. addSlotStateMods fetches what it reads.
+    const slotStateMods = function () {
+        // The states it writes are read too, so a handler that writes only changed values
+        // (the boosters' diffMainUpdate) skips the ones that stay the same.
+        let mods = [WuxDef.GetVariable("Equipment", WuxDef._build), WuxDef.GetVariable("EquipmentSlots"),
+            WuxDef.GetVariable("Gear_ConsumableSlot", WuxDef._build), WuxDef.GetVariable("ConsumableSlots"),
+            equipSlotStateAttr, consuSlotStateAttr];
+        for (let i = 1; i <= BeltSlotCount; i++) {
+            mods.push(WuxDef.GetVariable("Gear_BeltSlot", `${i}`), WuxDef.GetVariable("Gear_BeltSlot", `${i}${WuxDef._max}`));
+        }
+        return mods;
+    };
+    const addSlotStateMods = function (attributeHandler) {
+        attributeHandler.addMod(slotStateMods());
+    };
+    const refreshSlotStates = function (attrHandler) {
+        let equipBuild = parseEquipBuild(attrHandler.parseString(WuxDef.GetVariable("Equipment", WuxDef._build)));
+        attrHandler.addUpdate(equipSlotStateAttr,
+            getSlotState(equipBuild.length, attrHandler.parseInt(WuxDef.GetVariable("EquipmentSlots"))));
+
+        let consuBuild = parseEquipBuild(attrHandler.parseString(WuxDef.GetVariable("Gear_ConsumableSlot", WuxDef._build)));
+        let consuSlotsMax = attrHandler.parseInt(WuxDef.GetVariable("ConsumableSlots"));
+        attrHandler.addUpdate(consuSlotStateAttr, getSlotState(consuBuild.length, consuSlotsMax));
+        for (let i = 1; i <= BeltSlotCount; i++) {
+            let slotItem = attrHandler.parseString(WuxDef.GetVariable("Gear_BeltSlot", `${i}`));
+            if (slotItem === "" || slotItem === "0") {
+                attrHandler.addUpdate(WuxDef.GetVariable("Gear_BeltSlot", `${i}${WuxDef._max}`), i <= consuSlotsMax ? "open" : "0");
+            }
+        }
+    };
+
     // A full RepeatingEquipment row for an item that has none yet - the same fields
     // ItemInspectionPopup.performAddSelectedInspectElementItem (Worker-InspectPopup.js)
     // writes, including the Show Technique toggle's has-a-technique flag (piggybacked
@@ -474,17 +510,16 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
 
         // One-list Equipment (Gear page): every owned piece of equipment stays in
         // RepeatingEquipment, in the order the player arranged it, and equipping only
-        // flips that row's own Gear_ItemIsEquipped flag (the row's Equip pill, a
-        // checkbox bound to it) - nothing moves and no count changes. Equipment_build
-        // stays the list of equipped names everything else reads (slots, traits,
-        // the Actions page's item techniques). Rows the worker itself changes (an
-        // apparel swap unequipping another row) fire this too, so only the player's
-        // own clicks are acted on.
+        // flips that row's own Gear_ItemIsEquipped flag - nothing moves and no count
+        // changes. The row's Equip pill flips a request checkbox
+        // (Gear_ItemIsEquipped_info) that fires this; the flag itself is written here,
+        // after the loading screen is up. Equipment_build stays the list of equipped
+        // names everything else reads (slots, traits, the Actions page's item
+        // techniques). Only the player's own clicks are acted on.
         toggleEquipRow = function (eventinfo) {
             if (eventinfo.sourceType !== "player") {
                 return;
             }
-            let isEquipping = eventinfo.newValue === "on";
             let attributeHandler = new WorkerAttributeHandler();
             attributeHandler.addRepeatingSection("RepeatingEquipment");
             let equipRepeater = attributeHandler.getRepeatingSection("RepeatingEquipment");
@@ -497,45 +532,55 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
             attributeHandler.addMod(equipBuildVar);
             attributeHandler.addMod(WuxDef.GetVariable("EquipmentSlots"));
             attributeHandler.addMod(apparelSlotVar);
+            // Write only what changes: everything written here is read first (the fields
+            // writeEquipBuildState sets, and the key-skill flags in UpdateKeySkills).
+            attributeHandler.diffMainUpdate = true;
+            attributeHandler.addMod([WuxDef.GetVariable("Equipment"),
+                WuxDef.GetVariable("Gear_EquipmentIsVisible", WuxDef._gear), equipSlotStateAttr,
+                WuxDef.GetVariable("Gear_EquippedItemTraits", WuxDef._max), WuxDef.GetVariable("Gear_EquippedItemTraits")]);
 
             attributeHandler.addGetAttrCallback(function (attrHandler) {
+                // The pill's click only flips a request checkbox (Gear_ItemIsEquipped_info,
+                // see equipPill in WuxGS-Base.js), so the row's own flag still holds the
+                // state before the click: this click equips it if it was not equipped.
+                let isEquipping = attrHandler.parseString(equipRepeater.getFieldName(selectedId, isEquippedVar)) !== "on";
+                attrHandler.addUpdate(equipRepeater.getFieldName(selectedId, isEquippedVar), isEquipping ? "on" : "0");
                 let itemName = attrHandler.parseString(equipRepeater.getFieldName(selectedId, itemNameVar));
-                let equipBuild = parseEquipBuild(attrHandler.parseString(equipBuildVar));
-                let slotJson = parseApparelSlots(attrHandler.parseString(apparelSlotVar));
                 let item = WuxItems.Get(itemName);
                 let apparelSlot = item != undefined && item.group === "Apparel" && item.category !== "" ? item.category : undefined;
 
-                if (isEquipping) {
+                // The equipped list is rebuilt from the rows' own Equip flags rather than
+                // added to or taken from: the stored list could drift from the rows (two
+                // clicks in flight at once each read the same old list), and the slot count
+                // and traits then showed the wrong total.
+                let equipBuild = [];
+                let slotJson = {};
+                equipRepeater.iterate(function (id) {
+                    let rowItemName = attrHandler.parseString(equipRepeater.getFieldName(id, itemNameVar));
+                    let isEquipped = id === selectedId
+                        ? isEquipping
+                        : attrHandler.parseString(equipRepeater.getFieldName(id, isEquippedVar)) === "on";
+                    if (!isEquipped || rowItemName === "") {
+                        return;
+                    }
+                    let rowItem = WuxItems.Get(rowItemName);
+                    let rowApparelSlot = rowItem != undefined && rowItem.group === "Apparel" && rowItem.category !== "" ? rowItem.category : undefined;
                     // One item per apparel slot: equipping new boots unequips the old pair.
-                    if (apparelSlot != undefined) {
-                        let oldItemName = slotJson[apparelSlot];
-                        if (oldItemName != undefined && oldItemName !== itemName) {
-                            removeOne(equipBuild, oldItemName);
-                            equipRepeater.iterate(function (id) {
-                                if (id !== selectedId
-                                    && attrHandler.parseString(equipRepeater.getFieldName(id, itemNameVar)) === oldItemName
-                                    && attrHandler.parseString(equipRepeater.getFieldName(id, isEquippedVar)) === "on") {
-                                    attrHandler.addUpdate(equipRepeater.getFieldName(id, isEquippedVar), "0");
-                                    return true;
-                                }
-                            });
-                        }
-                        slotJson[apparelSlot] = itemName;
+                    if (id !== selectedId && isEquipping && apparelSlot != undefined && rowApparelSlot === apparelSlot) {
+                        attrHandler.addUpdate(equipRepeater.getFieldName(id, isEquippedVar), "0");
+                        return;
                     }
-                    equipBuild.push(itemName);
-                }
-                else {
-                    removeOne(equipBuild, itemName);
-                    if (apparelSlot != undefined && slotJson[apparelSlot] === itemName) {
-                        delete slotJson[apparelSlot];
+                    if (rowApparelSlot != undefined) {
+                        slotJson[rowApparelSlot] = rowItemName;
                     }
-                }
+                    equipBuild.push(rowItemName);
+                });
 
                 attrHandler.addUpdate(apparelSlotVar, JSON.stringify(slotJson));
                 writeEquipBuildState(attrHandler, equipBuild);
             });
 
-            WuxWorkerActions.UpdateAllActionsFromMenu(attributeHandler);
+            WuxWorkerActions.UpdateChangedActionsFromMenu(attributeHandler);
             // Unequipping may drop a trait (e.g. Bow) a learned technique needed to
             // count toward a key skill (Aim/Martial/etc.) - see checkTechniqueItemTraits,
             // Worker-Skills.js.
@@ -865,7 +910,7 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
                 // equipped — its techniques are already present in the menu otherwise.
                 if (!wasAlreadyEquipped) {
                     let actionsAttributeHandler = new WorkerAttributeHandler();
-                    WuxWorkerActions.UpdateAllActionsFromMenu(actionsAttributeHandler);
+                    WuxWorkerActions.UpdateChangedActionsFromMenu(actionsAttributeHandler);
                     actionsAttributeHandler.run();
                 }
             });
@@ -989,7 +1034,7 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
                 // unit of this item — its techniques stay available while any unit remains.
                 if (wasLastUnit) {
                     let actionsAttributeHandler = new WorkerAttributeHandler();
-                    WuxWorkerActions.UpdateAllActionsFromMenu(actionsAttributeHandler);
+                    WuxWorkerActions.UpdateChangedActionsFromMenu(actionsAttributeHandler);
                     actionsAttributeHandler.run();
                 }
             });
@@ -1813,7 +1858,7 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
                 writeEquipBuildState(attrHandler, []);
             });
 
-            WuxWorkerActions.UpdateAllActionsFromMenu(attributeHandler);
+            WuxWorkerActions.UpdateChangedActionsFromMenu(attributeHandler);
             // Unequipping may drop a trait (e.g. Bow) a learned technique needed to
             // count toward a key skill (Aim/Martial/etc.) - see checkTechniqueItemTraits,
             // Worker-Skills.js.
@@ -1880,7 +1925,7 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
                 attrHandler.addUpdate(WuxDef.GetVariable("Gear_EquipmentIsVisible"), "on");
             });
 
-            WuxWorkerActions.UpdateAllActionsFromMenu(attributeHandler);
+            WuxWorkerActions.UpdateChangedActionsFromMenu(attributeHandler);
             attributeHandler.run();
         }
 
@@ -2051,6 +2096,8 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
         EquipWeapon: equipWeapon,
         PurchaseGear: purchaseGear,
         ToggleEquipRow: toggleEquipRow,
+        AddSlotStateMods: addSlotStateMods,
+        RefreshSlotStates: refreshSlotStates,
         RemoveFromBelt: removeFromBelt,
         RefreshBelt: refreshBelt,
         RefreshBeltAfterUse: refreshBeltAfterUse,

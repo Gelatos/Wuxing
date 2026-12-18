@@ -990,24 +990,21 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
             WuxMessage.SendToSender(messageObject, msg);
         },
 
-        // !hunt — GM only. Rolls Notice (DC 7) then the best Athletic skill (DC 10) for each
-        // selected token. On success picks a random AnimalType, rolls a loot table 3+2+1 times
-        // (plus 1 per point over 10), and adds Protein items to RepeatingFoods and Animal Good
-        // items to RepeatingGear.
+        // !hunt — anyone can hunt (a downtime option). Rolls Notice (DC 7) then the best
+        // Athletic skill (DC 10) for each selected token. On success picks a random AnimalType,
+        // rolls a loot table 3+2+1 times (plus 1 per point over 10), and adds Protein items to
+        // RepeatingFoods and Animal Good items to RepeatingGear. Problems are whispered to
+        // whoever ran the command.
         commandHunt = function (msg) {
-            if (!playerIsGM(msg.playerid)) {
-                sendChat("System", `/w "${msg.who}" Only GMs can initiate a hunt.`, null, { noarchive: true });
-                return;
-            }
             const targets = TokenReference.GetTokenTargetDataArray(msg);
             if (targets.length === 0) {
-                sendChat("System", `/w GM No tokens selected.`, null, { noarchive: true });
+                sendChat("System", `/w "${msg.who}" No tokens selected.`, null, { noarchive: true });
                 return;
             }
 
             const animalTypes = WuxDef.Filter([new DatabaseFilterData("group", "AnimalType")]);
             if (animalTypes.length === 0) {
-                sendChat("System", `/w GM No AnimalType definitions found.`, null, { noarchive: true });
+                sendChat("System", `/w "${msg.who}" No AnimalType definitions found.`, null, { noarchive: true });
                 return;
             }
 
@@ -1146,30 +1143,29 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
             });
         },
 
-        // !fish — GM only. Rolls the best Athletic skill (DC 8) for each selected token and
-        // grants loot from items matching the current water source location. Requires a water
-        // source to be set in state. The [Fish] button in Adventure Options is hidden when none
-        // is set.
+        // !fish — anyone can fish (a downtime option). Rolls the best Athletic skill (DC 8) for
+        // each selected token and grants loot from items matching the current water source
+        // location. Requires a water source to be set in state. The [Fish] button in Adventure
+        // Options is hidden when none is set. Problems are whispered to whoever ran the command.
         commandFish = function (msg) {
-            if (!playerIsGM(msg.playerid)) {
-                sendChat("System", `/w "${msg.who}" Only GMs can initiate fishing.`, null, { noarchive: true });
-                return;
-            }
+            const whisperSender = function (text) {
+                sendChat("System", `/w "${msg.who}" ${text}`, null, { noarchive: true });
+            };
             const targets = TokenReference.GetTokenTargetDataArray(msg);
             if (targets.length === 0) {
-                sendChat("System", `/w GM No tokens selected.`, null, { noarchive: true });
+                whisperSender(`No tokens selected.`);
                 return;
             }
 
             const waterSource = (state.WuxAdventureState || {}).waterSource || "";
             if (!waterSource || waterSource === "No Water") {
-                sendChat("System", `/w GM No water source is set.`, null, { noarchive: true });
+                whisperSender(`No water source is set.`);
                 return;
             }
 
             const fishItems = WuxGoods.Filter([new DatabaseFilterData("location", [waterSource])]);
             if (fishItems.length === 0) {
-                sendChat("System", `/w GM No items found for water source: ${waterSource}.`, null, { noarchive: true });
+                whisperSender(`No items found for water source: ${waterSource}.`);
                 return;
             }
 
