@@ -406,9 +406,9 @@ class TechniqueAssessment {
         let energyValue = [8,11,16,22,30,39,50,62,76,91];
         output.points = energyValue[energy];
         
-        if (technique.action == "Full") {
+        if (technique.action == "Full" || technique.action == "Social") {
             output.points += this.basePoints + 6;
-            output.pointCalc.push("Full");
+            output.pointCalc.push(technique.action);
         }
         else if (technique.action == "Assist") {
             output.points += 1;
@@ -435,10 +435,15 @@ class TechniqueAssessment {
         return output;
     }
 
+    // A Social action takes the place of a Full action, so it is assessed as one.
+    isFullAction() {
+        return this.technique.action == "Full" || this.technique.action == "Social";
+    }
+
     getEnhancementPoints() {
         let points = this.getAveragePoints(this.getEnergy(), this.technique);
         let enhancePoints = this.getAveragePoints(this.getEnergy() + 1, this.technique);
-        if (this.technique.action == "Full") {
+        if (this.technique.action == "Full" || this.technique.action == "Social") {
             enhancePoints.points++;
         }
         return enhancePoints.points - points.points;
@@ -627,7 +632,7 @@ class TechniqueAssessment {
                     output.value = Math.floor(output.value * 0.5);
                 }
                 else {
-                    output.value = Math.ceil(output.value * (1.5 - (this.patience * (this.technique.action != "Full" ? 0.5 : 0.25))));
+                    output.value = Math.ceil(output.value * (1.5 - (this.patience * (!this.isFullAction() ? 0.5 : 0.25))));
                 }
             }
             message = `(Psyche)`;
@@ -882,7 +887,7 @@ class TechniqueAssessment {
                 this.lowFavor += output.lowValue;
                 this.highFavor += output.highValue;
                 if (effect.defense != "WillBreak") {
-                    output.value *= (10 - (this.patience * (this.technique.action != "Full" ? 4 : 2)));
+                    output.value *= (10 - (this.patience * (!this.isFullAction() ? 4 : 2)));
                 }
                 message = `(Favor)`;
                 break;
@@ -944,7 +949,7 @@ class TechniqueAssessment {
 
     getRequestAssessment(effect, attributeHandler) {
         let output = this.getDiceFormula(effect, attributeHandler);
-        output.value = Math.ceil(output.value * (2 - (this.patience * (this.technique.action != "Full" ? 0.5 : 0.25))));
+        output.value = Math.ceil(output.value * (2 - (this.patience * (!this.isFullAction() ? 0.5 : 0.25))));
 
         if (effect.subType == "Bargain") {
             output.value += 3;

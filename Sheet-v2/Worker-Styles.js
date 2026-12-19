@@ -1,165 +1,3 @@
-// Styles as the learned unit: each style is a TechAutoFilter definition (not a
-// BaseGroup category) whose Description holds its technique rule, for example
-// "group:Style_PreciseBlade". Learning a style grants every technique its rule
-// matches: the base techniques plus any variants still tied to them (techSet =
-// the base's name). The style catalog's own buttons (openStyleFilterTechniqueInspection,
-// Worker-InspectPopup.js) parse the same rules with ParseRules.
-var WuxStyleSets = WuxStyleSets || (function () {
-    'use strict';
-
-    let styleCache = undefined;
-    let techniqueToStyle = undefined;
-
-    const
-        // "key:value1, value2; key2:value3": "," ORs values of one rule, ";" and
-        // new lines AND rules together. Keys are WuxTechs filter properties.
-        parseRules = function (description) {
-            let filters = [];
-            if (description == undefined || description === "") {
-                return filters;
-            }
-            let rules = description.split("\n").flatMap(line => line.split(";"));
-            for (let rule of rules) {
-                rule = rule.trim();
-                if (rule === "") continue;
-                let colonIndex = rule.indexOf(":");
-                if (colonIndex === -1) continue;
-                let key = rule.substring(0, colonIndex).trim();
-                let values = rule.substring(colonIndex + 1).split(",").map(v => v.trim()).filter(v => v !== "");
-                if (values.length === 0) continue;
-                filters.push(new DatabaseFilterData(key, values.length === 1 ? values[0] : values));
-            }
-            return filters;
-        },
-
-        // A style's base techniques: every matched technique, with a matched
-        // variant counted as its base (same collapse as the catalog's
-        // getFilteredBaseStyles, Worker-InspectPopup.js).
-        findBaseTechniques = function (filters) {
-            let allStyleNames = [...WuxTechs.GetSortedGroup("style", "Style"), "Style"];
-            let matched = WuxTechs.Filter([...filters, new DatabaseFilterData("style", allStyleNames)]);
-            let bases = [];
-            let added = new Set();
-            for (let technique of matched) {
-                if (technique == undefined) continue;
-                let base = technique.techSet == "Style" ? technique : WuxTechs.Get(technique.techSet);
-                if (base == undefined || base.techSet != "Style" || added.has(base.name)) continue;
-                added.add(base.name);
-                bases.push(base);
-            }
-            return bases;
-        },
-
-        loadStyles = function () {
-            if (styleCache != undefined) {
-                return;
-            }
-            styleCache = new Map();
-            techniqueToStyle = new Map();
-            let definitions = WuxDef.Filter([new DatabaseFilterData("group", "TechAutoFilter")]);
-            for (let definition of definitions) {
-                if (definition.subGroup === "BaseGroup") continue;
-                let filters = parseRules(definition.getDescription());
-                if (filters.length === 0) continue;
-                let bases = findBaseTechniques(filters);
-                let baseNames = bases.map(technique => technique.name);
-                let allNames = [];
-                bases.forEach(function (base) {
-                    allNames.push(base.name);
-                    WuxTechs.Filter(new DatabaseFilterData("style", base.name)).forEach(function (variant) {
-                        if (!allNames.includes(variant.name)) allNames.push(variant.name);
-                    });
-                });
-
-                let style = {
-                    key: definition.name,
-                    title: definition.getTitle(),
-                    category: definition.subGroup,
-                    filters: filters,
-                    baseNames: baseNames,
-                    techniqueNames: allNames
-                };
-                styleCache.set(style.key, style);
-                allNames.forEach(function (name) {
-                    if (!techniqueToStyle.has(name)) techniqueToStyle.set(name, style.key);
-                });
-            }
-        },
-
-        getAll = function () {
-            loadStyles();
-            return [...styleCache.values()];
-        },
-
-        get = function (key) {
-            loadStyles();
-            return styleCache.get(key);
-        },
-
-        isStyleKey = function (name) {
-            loadStyles();
-            return styleCache.has(name);
-        },
-
-        // The style that grants a technique (or a variant of it), or undefined.
-        getKeyForTechnique = function (techniqueName) {
-            loadStyles();
-            if (techniqueToStyle.has(techniqueName)) {
-                return techniqueToStyle.get(techniqueName);
-            }
-            let technique = WuxTechs.Get(techniqueName);
-            if (technique == undefined) {
-                return undefined;
-            }
-            return techniqueToStyle.get(technique.getRootName());
-        },
-
-        // A name from the style catalog's selection: a style key, or a technique
-        // name standing in for its style.
-        resolveKey = function (name) {
-            return isStyleKey(name) ? name : getKeyForTechnique(name);
-        },
-
-        getBaseTechniques = function (key) {
-            let style = get(key);
-            return style == undefined ? [] : style.baseNames.map(name => WuxTechs.Get(name)).filter(technique => technique != undefined);
-        },
-
-        getAllTechniques = function (key) {
-            let style = get(key);
-            return style == undefined ? [] : style.techniqueNames.map(name => WuxTechs.Get(name)).filter(technique => technique != undefined);
-        },
-
-        // The text a learned style's row and the catalog's Selected sidebar show
-        // under its name: its category, then one base technique per line.
-        describe = function (key) {
-            let style = get(key);
-            if (style == undefined) {
-                return "";
-            }
-            let lines = [style.category];
-            getBaseTechniques(key).forEach(function (technique) {
-                let level = Format.GetLevelPrerequisites(technique.tier);
-                let affinity = technique.affinity !== "" ? ` · ${technique.affinity.split(";").map(s => s.trim()).join("/")}` : "";
-                lines.push(`${technique.name} (Level ${level > 0 ? level : 1}${affinity})`);
-            });
-            return lines.join("\n");
-        }
-        ;
-
-    return {
-        ParseRules: parseRules,
-        GetAll: getAll,
-        Get: get,
-        IsStyleKey: isStyleKey,
-        GetKeyForTechnique: getKeyForTechnique,
-        ResolveKey: resolveKey,
-        GetBaseTechniques: getBaseTechniques,
-        GetAllTechniques: getAllTechniques,
-        Describe: describe
-    };
-}());
-
 var WuxWorkerStyles = WuxWorkerStyles || (function () {
 
     class EquipStyleWorker {
@@ -968,7 +806,177 @@ var WuxWorkerStyles = WuxWorkerStyles || (function () {
                 repeater.removeId(selectedId);
                 let anyRemaining = repeater.ids.some(id => id !== selectedId);
                 attrHandler.addUpdate(WuxDef.GetVariable("Action_StyleIsVisible"), anyRemaining ? "on" : "0");
+                let learnedKeys = learnedKeysOf(attrHandler, repeater);
+                learnedKeys.delete(styleKey);
+                writeStyleFlags(attrHandler, learnedKeys);
             });
+            WuxWorkerSkills.UpdateKeySkills(attributeHandler);
+            WuxWorkerActions.UpdateAllActionsFromMenu(attributeHandler);
+            attributeHandler.run();
+        },
+
+        // The learned style keys in the Learned Styles rows (repeater: RepeatingStyleSets
+        // with Forme_Name read).
+        learnedKeysOf = function (attrHandler, repeater) {
+            let formeNameVar = WuxDef.GetVariable("Forme_Name");
+            return new Set(repeater.ids.map(id => attrHandler.parseString(repeater.getFieldName(id, formeNameVar))).filter(key => key !== ""));
+        },
+
+        // The Styles page's flags (DisplayStylesPage, WuxGS-Base.js): each style's
+        // learned flag (its _learn), and each card's count of learned styles
+        // (_stylecount, "0" shows the card's empty note).
+        writeStyleFlags = function (attrHandler, learnedKeys) {
+            WuxStyleSets.GetAll().forEach(style => {
+                let definition = WuxDef.Get(style.key);
+                if (definition != undefined) {
+                    attrHandler.addUpdate(definition.getVariable(WuxDef._learn), learnedKeys.has(style.key) ? "on" : "0");
+                }
+            });
+            let cards = WuxStyleSets.GetStyleSkillDefinitions().map(definition => ({definition: definition, title: definition.getTitle()}))
+                .concat([{definition: WuxDef.Get("Forme_GeneralStyles"), title: WuxStyleSets.General}]);
+            cards.forEach(card => {
+                let count = WuxStyleSets.GetStylesForSkill(card.title).filter(key => learnedKeys.has(key)).length;
+                attrHandler.addUpdate(card.definition.getVariable("_stylecount"), `${count}`);
+            });
+            // The style popup's Learned tab shows while any style is learned.
+            attrHandler.addUpdate(WuxDef.GetVariable("Popup_StyleView", "learned"), `${learnedKeys.size}`);
+        },
+
+        // Writes the Styles page's flags from the Learned Styles rows (after an
+        // upgrade, or from the browser console).
+        refreshStyleFlags = function (attributeHandler) {
+            let runHere = attributeHandler == undefined;
+            if (runHere) {
+                attributeHandler = new WorkerAttributeHandler();
+            }
+            attributeHandler.addRepeatingSection("RepeatingStyleSets");
+            let repeater = attributeHandler.getRepeatingSection("RepeatingStyleSets");
+            repeater.addFieldNames([WuxDef.GetVariable("Forme_Name")]);
+            attributeHandler.addGetAttrCallback(function (attrHandler) {
+                writeStyleFlags(attrHandler, learnedKeysOf(attrHandler, repeater));
+            });
+            if (runHere) {
+                attributeHandler.run();
+            }
+        },
+
+        // Forgets styles: refunds their points, removes their techniques' ranks and
+        // their Learned Styles rows, and updates the page's flags. Inside a callback
+        // with RepeatingStyleSets read and the style worker's fields in its mods.
+        forgetStyles = function (attrHandler, repeater, styleKeys) {
+            let worker = new WuxStyleWorkerBuild();
+            let formeNameVar = WuxDef.GetVariable("Forme_Name");
+            worker.setBuildStatsDraft(attrHandler);
+            styleKeys.forEach(key => worker.removeLearnedStyle(key));
+            worker.updatePoints(attrHandler);
+            worker.revertBuildStatsDraft(attrHandler);
+            let removedIds = repeater.ids.filter(id => styleKeys.includes(attrHandler.parseString(repeater.getFieldName(id, formeNameVar))));
+            removedIds.forEach(id => repeater.removeId(id));
+            let learnedKeys = learnedKeysOf(attrHandler, repeater);
+            styleKeys.forEach(key => learnedKeys.delete(key));
+            attrHandler.addUpdate(WuxDef.GetVariable("Action_StyleIsVisible"), learnedKeys.size > 0 ? "on" : "0");
+            writeStyleFlags(attrHandler, learnedKeys);
+        },
+
+        addForgetMods = function (attributeHandler) {
+            let worker = new WuxStyleWorkerBuild();
+            attributeHandler.addRepeatingSection("RepeatingStyleSets");
+            let repeater = attributeHandler.getRepeatingSection("RepeatingStyleSets");
+            repeater.addFieldNames([WuxDef.GetVariable("Forme_Name")]);
+            attributeHandler.addMod([worker.attrMax, worker.attrBuildDraft]);
+            return repeater;
+        },
+
+        // A Styles page card's × on a learned style (its _remove).
+        forgetStyle = function (eventinfo) {
+            let source = (eventinfo.sourceAttribute || "").toLowerCase();
+            let style = WuxStyleSets.GetAll().find(entry => {
+                let definition = WuxDef.Get(entry.key);
+                return definition != undefined && definition.getVariable("_remove") === source;
+            });
+            if (style == undefined) {
+                Debug.Log(`No style for ${eventinfo.sourceAttribute}`);
+                return;
+            }
+            let attributeHandler = new WorkerAttributeHandler();
+            let repeater = addForgetMods(attributeHandler);
+            attributeHandler.addGetAttrCallback(function (attrHandler) {
+                Debug.Log(`Forgetting Style ${style.key}`);
+                forgetStyles(attrHandler, repeater, [style.key]);
+            });
+            WuxWorkerSkills.UpdateKeySkills(attributeHandler);
+            WuxWorkerActions.UpdateAllActionsFromMenu(attributeHandler);
+            attributeHandler.run();
+        },
+
+        // The learned styles untaking skillTitle would leave with none of their skills
+        // taken (removed), and the ones another taken skill keeps (kept).
+        stylesLostWithSkill = function (skillTitle, learnedKeys, takenSkills) {
+            let remaining = new Set(takenSkills);
+            remaining.delete(skillTitle);
+            let removed = [];
+            let kept = [];
+            WuxStyleSets.GetStylesForSkill(skillTitle).forEach(key => {
+                if (!learnedKeys.has(key)) return;
+                if (WuxStyleSets.CanLearn(key, remaining)) kept.push(key); else removed.push(key);
+            });
+            return {removed: removed, kept: kept};
+        },
+
+        // WuxWorkerSkills.UpdateBuildPoints, when a skill holding learned styles is
+        // untaken: puts the skill back and opens the warning (printSkillConfirmOverlay,
+        // WuxGS-Base.js) listing what would go. Returns false, doing nothing, when no
+        // style would be removed, so the untake goes ahead as usual.
+        confirmUntakeSkill = function (attrHandler, skillDefinition, learnedKeys, takenSkills) {
+            let lost = stylesLostWithSkill(skillDefinition.getTitle(), learnedKeys, takenSkills);
+            if (lost.removed.length === 0) {
+                return false;
+            }
+            let titleOf = key => (WuxStyleSets.Get(key) || {title: key}).title;
+            attrHandler.addUpdate(skillDefinition.getVariable(WuxDef._rank), "on");
+            attrHandler.addUpdate(WuxDef.GetVariable("Popup_SkillConfirm"), "on");
+            attrHandler.addUpdate(WuxDef.GetVariable("Popup_SkillConfirm", WuxDef._max), `Untake ${skillDefinition.getTitle()}?`);
+            attrHandler.addUpdate(WuxDef.GetVariable("Popup_SkillConfirm", WuxDef._info),
+                lost.removed.map(key => `${titleOf(key)} (+1 style pt)`).join(", "));
+            attrHandler.addUpdate(WuxDef.GetVariable("Popup_SkillConfirm", "kept"),
+                lost.kept.length > 0 ? lost.kept.map(titleOf).join(", ") : "0");
+            attrHandler.addUpdate(WuxDef.GetVariable("Popup_SkillConfirm", "skill"), skillDefinition.name);
+            return true;
+        },
+
+        // The warning's "Untake and remove styles": untakes the skill (and its
+        // Expertise), forgets the styles that needed it, and closes the warning.
+        acceptUntakeSkill = function () {
+            let skillVar = WuxDef.GetVariable("Popup_SkillConfirm", "skill");
+            let attributeHandler = new WorkerAttributeHandler();
+            let repeater = addForgetMods(attributeHandler);
+            attributeHandler.addMod([skillVar]);
+            attributeHandler.addMod(WuxStyleSets.GetStyleSkillDefinitions().map(definition => definition.getVariable(WuxDef._rank)));
+            WuxWorkerSkills.AddUntakeMods(attributeHandler);
+            attributeHandler.addGetAttrCallback(function (attrHandler) {
+                attrHandler.addUpdate(WuxDef.GetVariable("Popup_SkillConfirm"), "0");
+                let skillDefinition = WuxDef.Get(attrHandler.parseString(skillVar));
+                if (skillDefinition == undefined || skillDefinition.group !== "Skill") {
+                    return;
+                }
+                let takenSkills = new Set(WuxStyleSets.GetStyleSkillDefinitions()
+                    .filter(definition => attrHandler.parseString(definition.getVariable(WuxDef._rank)) == "on")
+                    .map(definition => definition.getTitle()));
+                let lost = stylesLostWithSkill(skillDefinition.getTitle(), learnedKeysOf(attrHandler, repeater), takenSkills);
+                Debug.Log(`Untaking ${skillDefinition.getTitle()}, forgetting ${lost.removed.join(", ")}`);
+                forgetStyles(attrHandler, repeater, lost.removed);
+                attrHandler.addUpdate(skillDefinition.getVariable(WuxDef._rank), "0");
+                attrHandler.addUpdate(skillDefinition.getVariable(WuxDef._expertise), "0");
+            });
+            // The skill's points, after the styles (the skill worker reads the same draft).
+            attributeHandler.addGetAttrCallback(function (attrHandler) {
+                let skillDefinition = WuxDef.Get(attrHandler.parseString(skillVar));
+                if (skillDefinition == undefined || skillDefinition.group !== "Skill") {
+                    return;
+                }
+                WuxWorkerSkills.UntakeSkill(attrHandler, skillDefinition);
+            });
+            WuxWorkerSkills.UpdateStats(attributeHandler);
             WuxWorkerSkills.UpdateKeySkills(attributeHandler);
             WuxWorkerActions.UpdateAllActionsFromMenu(attributeHandler);
             attributeHandler.run();
@@ -991,10 +999,16 @@ var WuxWorkerStyles = WuxWorkerStyles || (function () {
             attributeHandler.run();
         },
 
+        // Techniques renamed since characters learned them: old name -> current name.
+        renamedTechniques = {
+            "Quick Request": "Undeniable Request"
+        },
+
         // Matches a name saved on an older sheet to a technique, allowing for
-        // spacing fixes made to technique names since (for example "Vini ng Run
-        // Bladecast" is now "Vining Run Bladecast").
+        // renames (above) and spacing fixes made to technique names since (for
+        // example "Vini ng Run Bladecast" is now "Vining Run Bladecast").
         findLegacyTechnique = function (name, normalizedNames) {
+            if (renamedTechniques[name.trim()] != undefined) name = renamedTechniques[name.trim()];
             let technique = WuxTechs.Get(name);
             if (technique == undefined) technique = WuxTechs.Get(name.trim());
             if (technique == undefined) {
@@ -1128,6 +1142,11 @@ var WuxWorkerStyles = WuxWorkerStyles || (function () {
         RefreshStyleListDisplay: refreshStyleListDisplay,
         WriteStyleSetRow: writeStyleSetRow,
         DeleteListStyleSet: deleteListStyleSet,
+        WriteStyleFlags: writeStyleFlags,
+        RefreshStyleFlags: refreshStyleFlags,
+        ForgetStyle: forgetStyle,
+        ConfirmUntakeSkill: confirmUntakeSkill,
+        AcceptUntakeSkill: acceptUntakeSkill,
         RefreshStyleSetRows: refreshStyleSetRows,
         MigrateToStyleSets: migrateToStyleSets
     };

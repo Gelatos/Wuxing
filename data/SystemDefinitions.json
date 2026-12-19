@@ -583,7 +583,7 @@
     },
     {
       "Name": "DerivedStats",
-      "Title": "Derived Stats",
+      "Title": "Stats",
       "Group": "Title"
     },
     {
@@ -1043,7 +1043,7 @@
     },
     {
       "Name": "TechniqueInspectionName",
-      "Title": "Technique Inspection",
+      "Title": "Style Inspection",
       "Group": "Popup"
     },
     {
@@ -1079,6 +1079,24 @@
     {
       "Name": "InspectDraftSnapshot",
       "Group": "Popup"
+    },
+    {
+      "Name": "StyleView",
+      "Title": "Style",
+      "Group": "Popup",
+      "Description": "The style the catalog popup is showing: its key, then its title (_max), its skills and technique count (_info), whether it can be selected (state) and the Select Style button (select)."
+    },
+    {
+      "Name": "JobView",
+      "Title": "Job",
+      "Group": "Popup",
+      "Description": "The job the catalog popup is showing: its name, then its title (_max), whether it is learned or selected (state), the Select Job and Unlearn Job buttons (select, forget), how many jobs are to learn (addcount) or learned (learned), and the Job Points left after the selection (pts, with error)."
+    },
+    {
+      "Name": "SkillConfirm",
+      "Title": "Untake Skill",
+      "Group": "Popup",
+      "Description": "Untaking this skill also removes every style you learned with it. Their style points are refunded."
     },
     {
       "Name": "InspectPurchaseAffordable",
@@ -1622,6 +1640,12 @@
       "Title": "Show Techniques",
       "Group": "Forme",
       "Variable": "styleopen"
+    },
+    {
+      "Name": "GeneralStyles",
+      "Title": "General",
+      "Group": "Forme",
+      "Description": "Styles anyone can learn: messaging and sound sculpting, burst arts, gliding, jet control and teleportation."
     },
     {
       "Name": "LegacyTechniques",

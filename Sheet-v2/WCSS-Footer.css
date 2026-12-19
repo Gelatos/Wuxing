@@ -1176,14 +1176,15 @@ input[type=hidden].wuxHiddenSingleCount-flag[value="1"] + .wuxFeatureHeaderNameC
     display: inline;
 }
 
-/* A technique from a group the player doesn't meet the requirements of: its
-   requirements in a red strip above the Select button. */
+/* A technique's requirements, above the Select button: a red strip when the
+   player doesn't meet them, green when they do (writeCatalogLock). */
 .wuxInspectPopup .wuxCatalogLock
 {
     display: none;
 }
 
-.wuxInspectPopup .wuxCatalogLock-flag[value="locked"] + .wuxCatalogLock
+.wuxInspectPopup .wuxCatalogLock-flag[value="locked"] + .wuxCatalogLock,
+.wuxInspectPopup .wuxCatalogLock-flag[value="met"] + .wuxCatalogLock
 {
     display: flex;
     align-items: center;
@@ -1212,6 +1213,19 @@ input[type=hidden].wuxHiddenSingleCount-flag[value="1"] + .wuxFeatureHeaderNameC
     font-size: 10px;
     line-height: 14px;
     text-align: center;
+}
+
+.wuxInspectPopup .wuxCatalogLock-flag[value="met"] + .wuxCatalogLock
+{
+    border-color: #5f9a4c;
+    background: rgba(95, 154, 76, 0.16);
+    color: #b9dfa9;
+}
+
+.wuxInspectPopup .wuxCatalogLock-flag[value="met"] + .wuxCatalogLock .wuxCatalogLockIcon::before
+{
+    content: "✓";
+    background: #5f9a4c;
 }
 
 /* A perk technique's Perk Point cost: a quiet gold line above the Select
@@ -1398,9 +1412,41 @@ input[type=hidden].wuxHiddenSingleCount-flag[value="1"] + .wuxFeatureHeaderNameC
     margin: 0 0 3px;
 }
 
-.wuxCartCheckout .wuxSlotSection .wuxSlotLabel
+/* The popup's points (checkout, and a locked style's Skill Points): light labels and
+   values on the dark slot, so they read clearly against the popup's paper. */
+.wuxCartCheckout .wuxSlotSection .wuxSlotLabel,
+.wuxStyleViewLock .wuxSlotSection .wuxSlotLabel
 {
-    color: #5a4a2e;
+    color: #ece2c8;
+    background: #3a3f43;
+}
+
+.wuxCartCheckout .wuxSlotSection,
+.wuxStyleViewLock .wuxSlotSection
+{
+    background: #1a1d20;
+    border-color: #1a1d20;
+}
+
+.wuxCartCheckout .wuxSlotSection .wuxSlotData,
+.wuxStyleViewLock .wuxSlotSection .wuxSlotData
+{
+    font-size: 13px;
+    color: #ffe08f;
+}
+
+.wuxCartCheckout input.wuxSlotStateFlag[value="1"] + .wuxSlotData,
+.wuxStyleViewLock input.wuxSlotStateFlag[value="1"] + .wuxSlotData
+{
+    color: #b6f5b6;
+    background-color: #2f5a30;
+}
+
+.wuxCartCheckout input.wuxSlotStateFlag[value="-1"] + .wuxSlotData,
+.wuxStyleViewLock input.wuxSlotStateFlag[value="-1"] + .wuxSlotData
+{
+    color: #ffd0d0;
+    background-color: #7a2626;
 }
 
 /* The buttons' shown hidden-field wrappers are flex rows; let them and the
@@ -2969,7 +3015,7 @@ div.wuxButton.wuxManualButton:hover span {
     padding: 1.5px;
     margin-left: 1.5px;
     border-radius: 50%;
-    background-color: #71B9DE;
+    background-color: #7d97a8;
     background-clip: content-box;
     color: #161514;
     font-family: Georgia, serif;
@@ -3307,6 +3353,26 @@ div.wuxButton.wuxManualButton:hover span {
     background-color: #3fd23a;
 }
 
+.wuxFeatAccent-flag[value^="Social"] + .wuxFeatCard
+{
+    border-left-color: #b98cff;
+}
+
+.wuxFeatChip-flag[value^="Social"] + .wuxFeatChip
+{
+    background-color: #b98cff;
+}
+
+.sheet-rolltemplate-technique .sheet-wuxFeatAccent-Social
+{
+    border-left-color: #b98cff;
+}
+
+.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatChip-Social
+{
+    background-color: #b98cff;
+}
+
 .wuxFeatAccent-flag[value^="Assist"] + .wuxFeatCard
 {
     border-left-color: #fb93e7;
@@ -3385,6 +3451,18 @@ div.wuxButton.wuxManualButton:hover span {
 .sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatChip-Boost
 {
     background-color: #b9b29a;
+}
+
+/* Boost and Passive techniques are never actions with a cost, range or target: their
+   cards (every place a technique card shows) drop the action chip and the
+   Range/Target/Cost strip and show only the effects. The chat card leaves them out in
+   the roll template itself (WCS-RollTemplates.html). */
+.wuxFeatAccent-flag[value^="Passive"] + .wuxFeatCard .wuxFeatChip,
+.wuxFeatAccent-flag[value^="Passive"] + .wuxFeatCard .wuxFeatStrip,
+.wuxFeatAccent-flag[value^="Boost"] + .wuxFeatCard .wuxFeatChip,
+.wuxFeatAccent-flag[value^="Boost"] + .wuxFeatCard .wuxFeatStrip
+{
+    display: none;
 }
 
 .wuxFeatAccent-flag[value^="Brief"] + .wuxFeatCard,
@@ -4054,7 +4132,7 @@ div.wuxButton.wuxManualButton:hover span {
     padding: 1.5px;
     margin-left: 1.5px;
     border-radius: 50%;
-    background-color: #71B9DE;
+    background-color: #7d97a8;
     background-clip: content-box;
     color: #161514;
     font-family: Georgia, serif;
@@ -5221,6 +5299,53 @@ div.wuxButton.wuxManualButton:hover span {
     display: block;
 }
 
+/* The Elemental Affinity row in its place once the character has one. */
+.wuxStyledPage .wuxCharSwap .wuxCharSwapAspected-flag[value="0"] + .wuxCharSwapRow
+{
+    display: none;
+}
+
+.wuxStyledPage .wuxCharSwap .wuxCharSwapAffinityChip
+{
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 12px;
+    background: #1f2326;
+    border: 1px solid #4a5054;
+    border-radius: 12px;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 12px;
+    font-weight: bold;
+    line-height: 22px;
+    color: #ffffff;
+}
+
+.wuxStyledPage .wuxCharSwap .wuxCharSwapAffinity-flag[value="Wood"] + .wuxCharSwapAffinityChip .wuxCharSwapDot
+{
+    background: #5cb85c;
+}
+
+.wuxStyledPage .wuxCharSwap .wuxCharSwapAffinity-flag[value="Fire"] + .wuxCharSwapAffinityChip .wuxCharSwapDot
+{
+    background: #e0533a;
+}
+
+.wuxStyledPage .wuxCharSwap .wuxCharSwapAffinity-flag[value="Earth"] + .wuxCharSwapAffinityChip .wuxCharSwapDot
+{
+    background: #c9a24a;
+}
+
+.wuxStyledPage .wuxCharSwap .wuxCharSwapAffinity-flag[value="Metal"] + .wuxCharSwapAffinityChip .wuxCharSwapDot
+{
+    background: #d7dce0;
+}
+
+.wuxStyledPage .wuxCharSwap .wuxCharSwapAffinity-flag[value="Water"] + .wuxCharSwapAffinityChip .wuxCharSwapDot
+{
+    background: #4a90d9;
+}
+
 
 .wuxStyledPage .wuxCharSwap .wuxCharSwapLabel
 {
@@ -5283,6 +5408,191 @@ div.wuxButton.wuxManualButton:hover span {
 {
     color: #ffffff;
     font-weight: bold;
+}
+
+/* The jobs list's own wrapper and empty note: no box of their own on the Character
+   page, where every job shows as a chip. */
+.wuxStyledPage .wuxCharSwap .wuxCharSwapJobList,
+.wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritList
+{
+    display: contents;
+}
+
+.wuxStyledPage .wuxCharSwap .wuxCharSwapJobNone
+{
+    display: none;
+}
+
+/* The sidebar's Stat Summary: the jobs as a hover dropdown. Closed, it shows only the
+   equipped job (or "No job equipped") with a caret; hovering opens every job the
+   character has over the cards below, the equipped one first. The list is always
+   placed over the same spot, so opening it never moves what's under the pointer. */
+.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapChips,
+.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapJobRow .wuxCharSwapChips
+{
+    position: relative;
+    display: block;
+    height: 26px;
+}
+
+.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpiritList,
+.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapJobRow .wuxCharSwapJobList
+{
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 0;
+    border-radius: 13px;
+}
+
+.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpiritList:hover,
+.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapJobRow .wuxCharSwapJobList:hover
+{
+    padding: 4px;
+    margin: -4px;
+    background: #15181a;
+    border: 1px solid #4a5054;
+    border-radius: 15px;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.5);
+}
+
+/* Closed: every job but the equipped one hidden. */
+.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapJobRow .wuxCharSwapJobList .wuxHiddenField-flag:not([value="0"]) + .wuxHiddenInlineField
+{
+    display: none;
+}
+
+.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapJobRow .wuxCharSwapJobList .wuxHiddenField-flag:not([value="0"]) + .wuxHiddenInlineField:has(.wuxJobSelection-flag[value="on"]),
+.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapJobRow .wuxCharSwapJobList:hover .wuxHiddenField-flag:not([value="0"]) + .wuxHiddenInlineField
+{
+    display: block;
+}
+
+.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapJobRow .wuxCharSwapJobList .wuxHiddenInlineField:has(.wuxJobSelection-flag[value="on"])
+{
+    order: -1;
+}
+
+.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapJobRow .wuxButton.wuxCharSwapChip
+{
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    text-align: left;
+}
+
+/* The caret on the closed face (the equipped job, or the empty note). */
+.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapJobRow .wuxCharSwapJobList:not(:hover) .wuxJobSelection-flag[value="on"] + .wuxButton.wuxCharSwapChip span::after,
+.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapJobRow .wuxCharSwapJobNone::after
+{
+    content: "▾";
+    float: right;
+    margin-left: 8px;
+}
+
+.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapJobRow .wuxCharSwapJobList:not(:has(.wuxJobSelection-flag[value="on"])) .wuxCharSwapJobNone
+{
+    display: block;
+    order: -2;
+    box-sizing: border-box;
+    padding: 0 12px;
+    border: 1px dashed #4a5054;
+    border-radius: 12px;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 12px;
+    line-height: 22px;
+    color: #9aa0a5;
+}
+
+/* The sidebar's spirit dropdown (spiritPicks, WuxGS-Base.js): buttons rather than
+   radios, picked out by the Affinity value. Closed, only the current spirit shows
+   (with a caret); hovering lists them all, the current one first. Same box as the
+   jobs above. */
+.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpiritPick
+{
+    display: none;
+}
+
+.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpiritList:hover .wuxCharSwapSpiritPick
+{
+    display: block;
+}
+
+.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpiritPick .wuxButton.wuxCharSwapChip
+{
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpiritPick .wuxButton.wuxCharSwapChip > span
+{
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* The dot keeps its size: the button's span rules reach it too. */
+.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpiritPick .wuxButton.wuxCharSwapChip .wuxCharSwapDot
+{
+    display: inline-block;
+    flex: 0 0 9px;
+    width: 9px;
+    min-width: 9px;
+    max-width: 9px;
+    height: 9px;
+    margin: 0;
+    padding: 0;
+    border-radius: 50%;
+}
+
+.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="0"] ~ .wuxCharSwapSpiritPick-Unaspected,
+.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Wood"] ~ .wuxCharSwapSpiritPick-Wood,
+.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Fire"] ~ .wuxCharSwapSpiritPick-Fire,
+.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Earth"] ~ .wuxCharSwapSpiritPick-Earth,
+.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Metal"] ~ .wuxCharSwapSpiritPick-Metal,
+.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Water"] ~ .wuxCharSwapSpiritPick-Water
+{
+    display: block;
+    order: -1;
+}
+
+.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="0"] ~ .wuxCharSwapSpiritPick-Unaspected .wuxButton.wuxCharSwapChip,
+.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Wood"] ~ .wuxCharSwapSpiritPick-Wood .wuxButton.wuxCharSwapChip,
+.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Fire"] ~ .wuxCharSwapSpiritPick-Fire .wuxButton.wuxCharSwapChip,
+.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Earth"] ~ .wuxCharSwapSpiritPick-Earth .wuxButton.wuxCharSwapChip,
+.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Metal"] ~ .wuxCharSwapSpiritPick-Metal .wuxButton.wuxCharSwapChip,
+.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Water"] ~ .wuxCharSwapSpiritPick-Water .wuxButton.wuxCharSwapChip
+{
+    background: #b8714a;
+    border-color: #d08a62;
+}
+
+.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="0"] ~ .wuxCharSwapSpiritPick-Unaspected .wuxButton.wuxCharSwapChip > span,
+.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Wood"] ~ .wuxCharSwapSpiritPick-Wood .wuxButton.wuxCharSwapChip > span,
+.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Fire"] ~ .wuxCharSwapSpiritPick-Fire .wuxButton.wuxCharSwapChip > span,
+.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Earth"] ~ .wuxCharSwapSpiritPick-Earth .wuxButton.wuxCharSwapChip > span,
+.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Metal"] ~ .wuxCharSwapSpiritPick-Metal .wuxButton.wuxCharSwapChip > span,
+.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Water"] ~ .wuxCharSwapSpiritPick-Water .wuxButton.wuxCharSwapChip > span
+{
+    color: #ffffff;
+    font-weight: bold;
+}
+
+.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpiritList:not(:hover) .wuxCharSwapSpirit-flag[value="0"] ~ .wuxCharSwapSpiritPick-Unaspected .wuxButton.wuxCharSwapChip > span::after,
+.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpiritList:not(:hover) .wuxCharSwapSpirit-flag[value="Wood"] ~ .wuxCharSwapSpiritPick-Wood .wuxButton.wuxCharSwapChip > span::after,
+.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpiritList:not(:hover) .wuxCharSwapSpirit-flag[value="Fire"] ~ .wuxCharSwapSpiritPick-Fire .wuxButton.wuxCharSwapChip > span::after,
+.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpiritList:not(:hover) .wuxCharSwapSpirit-flag[value="Earth"] ~ .wuxCharSwapSpiritPick-Earth .wuxButton.wuxCharSwapChip > span::after,
+.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpiritList:not(:hover) .wuxCharSwapSpirit-flag[value="Metal"] ~ .wuxCharSwapSpiritPick-Metal .wuxButton.wuxCharSwapChip > span::after,
+.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpiritList:not(:hover) .wuxCharSwapSpirit-flag[value="Water"] ~ .wuxCharSwapSpiritPick-Water .wuxButton.wuxCharSwapChip > span::after
+{
+    content: "▾";
+    margin-left: auto;
 }
 
 .wuxStyledPage .wuxCharSwap .wuxCharSwapChips .wuxCharSwapSpiritChip
@@ -6153,4 +6463,1774 @@ div.wuxButton.wuxManualButton:hover span {
     height: 28px;
     margin: 0 0 2px;
     box-sizing: border-box;
+}
+
+/*========================================
+    Styles page (DisplayStylesPage, WuxGS-Base.js): a card per skill that holds
+    styles, in even rows, listing the styles learned under it. A card's taken flag
+    (the skill's _rank) shows the learned list and Expertise, or the locked note.
+========================================*/
+.wuxStylesPage .wuxStylesPoints
+{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 2px 0 6px;
+}
+
+.wuxStylesPage .wuxStylesSection
+{
+    margin-top: 10px;
+}
+
+.wuxStylesPage .wuxStylesSectionTitle
+{
+    margin: 0 0 6px;
+    padding-bottom: 3px;
+    border-bottom: 1px solid #3c4246;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 10.5px;
+    font-weight: bold;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #b0a283;
+}
+
+.wuxStylesPage .wuxStylesGrid
+{
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 8px;
+    align-items: stretch;
+}
+
+.wuxStylesPage .wuxStyleSkillCard
+{
+    display: flex;
+    min-width: 0;
+}
+
+.wuxStylesPage .wuxStyleSkillInner
+{
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 7px 9px 8px;
+    background: #1f2326;
+    border: 1px solid #3c4246;
+    border-radius: 5px;
+}
+
+.wuxStylesPage .wuxStyleSkillInner:hover
+{
+    border-color: #5a6064;
+}
+
+.wuxStylesPage .wuxStyleSkillTaken-flag[value="on"] + .wuxStyleSkillInner
+{
+    border-top: 2px solid #b8714a;
+}
+
+.wuxStylesPage .wuxStyleSkillHead
+{
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* The take checkbox covers its box and the skill's name, so either one takes it. */
+.wuxStylesPage .wuxStyleSkillTake
+{
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1 1 auto;
+    min-width: 0;
+    cursor: pointer;
+}
+
+.wuxStylesPage .wuxStyleSkillHead .wuxStyleSkillTake input[type=checkbox]
+{
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    width: calc(100% + 4px);
+    height: calc(100% + 4px);
+    margin: 0;
+    padding: 0;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 1;
+}
+
+.wuxStylesPage .wuxStyleSkillTakeBox
+{
+    display: block;
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    width: 14px;
+    height: 14px;
+    border: 1px solid #7a8084;
+    border-radius: 3px;
+    background: #2a2e31;
+}
+
+.wuxStylesPage .wuxStyleSkillTake input:checked + .wuxStyleSkillTakeBox
+{
+    background: #d08a62;
+    border-color: #d08a62;
+    box-shadow: inset 0 0 0 2px #1f2326;
+}
+
+.wuxStylesPage .wuxStyleSkillTake:hover .wuxStyleSkillTakeBox
+{
+    border-color: #d08a62;
+}
+
+.wuxStylesPage .wuxStyleSkillTake:hover .wuxStyleSkillName
+{
+    color: #e9b393;
+}
+
+.wuxStylesPage .wuxStyleSkillName
+{
+    flex: 1 1 auto;
+    min-width: 0;
+    font-family: "Candal", serif;
+    font-size: 13px;
+    color: #f4f6f8;
+}
+
+.wuxStylesPage .wuxStyleSkillAttrs
+{
+    flex: 0 0 auto;
+    font-size: 10px;
+    color: #8d9296;
+}
+
+.wuxStylesPage .wuxStyleSkillBonus
+{
+    flex: 0 0 auto;
+    min-width: 22px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: #2a2e31;
+    font-size: 11.5px;
+    font-weight: bold;
+    line-height: 18px;
+    text-align: center;
+    color: #a9aeb2;
+}
+
+.wuxStylesPage .wuxStyleSkillTaken-flag[value="on"] + .wuxStyleSkillInner .wuxStyleSkillBonus
+{
+    color: #f4f6f8;
+}
+
+/* Expertise, only once the skill is taken: the sheet's switch row, then an info button. */
+.wuxStylesPage .wuxStyleSkillRanks
+{
+    display: none;
+    align-items: center;
+    gap: 5px;
+    margin: 6px 0 0;
+}
+
+.wuxStylesPage .wuxStyleSkillTaken-flag[value="on"] + .wuxStyleSkillInner .wuxStyleSkillRanks
+{
+    display: flex;
+}
+
+.wuxStylesPage .wuxStyleSkillRanks .wuxStyleExpertiseSwitch
+{
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.wuxStylesPage .wuxStyleSkillRanks .wuxButton.wuxStyleInfoButton
+{
+    position: relative;
+    flex: 0 0 18px;
+    box-sizing: border-box;
+    width: 18px;
+    min-width: 18px;
+    max-width: 18px;
+    height: 18px;
+    min-height: 18px;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: #7d97a8;
+    cursor: pointer;
+}
+
+.wuxStylesPage .wuxStyleSkillRanks .wuxButton.wuxStyleInfoButton:hover
+{
+    background: #f2d68a;
+}
+
+.wuxStylesPage .wuxStyleSkillRanks .wuxStyleInfoButton input[type=checkbox]
+{
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 1;
+}
+
+.wuxStylesPage .wuxStyleSkillRanks .wuxStyleInfoButton span
+{
+    display: block;
+    font-family: Georgia, serif;
+    font-size: 12px;
+    font-style: italic;
+    font-weight: bold;
+    line-height: 18px;
+    text-align: center;
+    color: #161514;
+}
+
+.wuxStylesPage .wuxStyleSkillBlurb
+{
+    margin: 5px 0 0;
+    font-size: 11px;
+    line-height: 14px;
+    color: #a9aeb2;
+}
+
+.wuxStylesPage .wuxStyleSkillBody
+{
+    margin: 7px 0 0;
+}
+
+.wuxStylesPage .wuxStyleSkillLearned
+{
+    display: none;
+}
+
+.wuxStylesPage .wuxStyleSkillTaken-flag[value="on"] + .wuxStyleSkillInner .wuxStyleSkillLearned,
+.wuxStylesPage .wuxStyleSkillCardGeneral .wuxStyleSkillLearned
+{
+    display: block;
+}
+
+.wuxStylesPage .wuxStyleSkillTaken-flag[value="on"] + .wuxStyleSkillInner .wuxStyleSkillLocked
+{
+    display: none;
+}
+
+.wuxStylesPage .wuxStyleSkillLocked,
+.wuxStylesPage .wuxStyleSkillEmpty
+{
+    padding: 7px 8px;
+    border: 1px dashed #3c4246;
+    border-radius: 5px;
+    font-size: 11px;
+    font-style: italic;
+    color: #8d9296;
+}
+
+.wuxStylesPage .wuxStyleSkillEmpty
+{
+    display: none;
+}
+
+.wuxStylesPage .wuxStyleSkillEmpty-flag[value="0"] + .wuxStyleSkillEmpty
+{
+    display: block;
+}
+
+/* A learned style: one line, its name opening the style popup, then forget (x). The
+   view button stretches across the row, so anywhere left of x opens it. */
+.wuxStylesPage .wuxStyleLearnedRow
+{
+    display: none;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 4px;
+    padding: 0 4px 0 0;
+    background: #2a2e31;
+    border: 1px solid #3c4246;
+    border-radius: 5px;
+}
+
+.wuxStylesPage .wuxStyleLearnedRow-flag[value="on"] + .wuxStyleLearnedRow
+{
+    display: flex;
+}
+
+.wuxStylesPage .wuxStyleLearnedRow:hover
+{
+    border-color: #5a6064;
+}
+
+.wuxStylesPage .wuxStyleLearnedRow .wuxButton.wuxStyleLearnedView
+{
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    width: auto;
+    height: 30px;
+    margin: 0;
+    padding: 0 8px;
+    border: none;
+    border-radius: 5px 0 0 5px;
+    background: transparent;
+    box-shadow: none;
+    text-align: left;
+}
+
+.wuxStylesPage .wuxStyleLearnedRow .wuxButton.wuxStyleLearnedView span
+{
+    margin: 0;
+    padding: 0;
+    line-height: 30px;
+    text-align: left;
+    text-decoration: none;
+}
+
+.wuxStylesPage .wuxStyleLearnedRow .wuxButton.wuxStyleLearnedView > span
+{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+}
+
+.wuxStylesPage .wuxStyleLearnedRow .wuxButton.wuxStyleLearnedView .wuxStyleLearnedName
+{
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-family: Georgia, serif;
+    font-size: 12px;
+    font-weight: bold;
+    color: #f4f6f8;
+}
+
+.wuxStylesPage .wuxStyleLearnedRow .wuxButton.wuxStyleLearnedView .wuxStyleLearnedOpen
+{
+    flex: 0 0 auto;
+    font-size: 10px;
+    color: #8d9296;
+}
+
+.wuxStylesPage .wuxStyleLearnedRow .wuxButton.wuxStyleLearnedView:hover
+{
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.wuxStylesPage .wuxStyleLearnedRow .wuxButton.wuxStyleLearnedView:hover .wuxStyleLearnedName,
+.wuxStylesPage .wuxStyleLearnedRow .wuxButton.wuxStyleLearnedView:hover .wuxStyleLearnedOpen
+{
+    color: #e9b393;
+}
+
+.wuxStylesPage .wuxStyleSkillFoot
+{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: 8px;
+}
+
+.wuxStylesPage .wuxStyleSkillCount
+{
+    font-size: 10.5px;
+    color: #8d9296;
+}
+
+.wuxSheetBody .wuxStylesPage .wuxButton.wuxStyleBrowseButton
+{
+    width: auto;
+    min-width: 0;
+    height: 20px;
+    margin: 0;
+    padding: 0 10px;
+    border: 1px solid #b8714a;
+    border-radius: 10px;
+    background: transparent;
+    box-shadow: none;
+}
+
+.wuxSheetBody .wuxStylesPage .wuxButton.wuxStyleBrowseButton span
+{
+    font-size: 10.5px;
+    font-weight: bold;
+    line-height: 18px;
+    color: #e9b393;
+    text-decoration: none;
+}
+
+.wuxSheetBody .wuxStylesPage .wuxButton.wuxStyleBrowseButton:hover
+{
+    background: #b8714a;
+}
+
+.wuxSheetBody .wuxStylesPage .wuxButton.wuxStyleBrowseButton:hover span
+{
+    color: #ffffff;
+}
+
+.wuxStylesPage .wuxStyleBrowseOn
+{
+    display: none;
+}
+
+.wuxStylesPage .wuxStyleSkillTaken-flag[value="on"] + .wuxStyleSkillInner .wuxStyleBrowseOn,
+.wuxStylesPage .wuxStyleSkillCardGeneral .wuxStyleBrowseOn
+{
+    display: inline;
+}
+
+.wuxStylesPage .wuxStyleSkillTaken-flag[value="on"] + .wuxStyleSkillInner .wuxStyleBrowseOff,
+.wuxStylesPage .wuxStyleSkillCardGeneral .wuxStyleBrowseOff
+{
+    display: none;
+}
+
+.wuxStylesPage .wuxHiddenFields
+{
+    display: none;
+}
+
+/*========================================
+    The style popup's style view (printStyleViewList, printStyleViewHead,
+    WuxGS-Base.js): the open skill's styles down the left, the open style's
+    header over its technique cards, and no Select on the cards.
+========================================*/
+.wuxStyleViewList
+{
+    display: none;
+    flex: 0 0 190px;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 8px 6px 10px;
+    box-sizing: border-box;
+    background: #e7dbc1;
+    border-right: 1px solid #cdb88f;
+}
+
+.wuxStyleViewList-flag[value="on"] + .wuxStyleViewList
+{
+    display: block;
+}
+
+.wuxStyleViewSkill
+{
+    margin: 0 4px 4px;
+    font-family: "Candal", serif;
+    font-size: 13px;
+    color: #3b2f1c;
+}
+
+.wuxStyleViewGroup
+{
+    margin: 8px 4px 2px;
+    font-size: 9.5px;
+    font-weight: bold;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #8a7550;
+}
+
+.wuxStyleViewItem
+{
+    position: relative;
+    display: flex;
+    align-items: center;
+    border-radius: 4px;
+}
+
+.wuxStyleViewItem-flag[value="on"] + .wuxStyleViewItem
+{
+    background: #3b2f1c;
+}
+
+.wuxInspectPopup .wuxStyleViewItem .wuxButton.wuxStyleViewItemButton
+{
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+    height: auto;
+    margin: 0;
+    padding: 3px 6px;
+    border: none;
+    background: transparent;
+    box-shadow: none;
+    text-align: left;
+    justify-content: flex-start;
+}
+
+.wuxInspectPopup .wuxStyleViewItem .wuxButton.wuxStyleViewItemButton span
+{
+    display: block;
+    text-align: left;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 11.5px;
+    font-weight: normal;
+    line-height: 15px;
+    color: #3b2f1c;
+    text-decoration: none;
+}
+
+.wuxInspectPopup .wuxStyleViewItem:hover .wuxButton.wuxStyleViewItemButton span
+{
+    color: #9a5a2e;
+}
+
+.wuxInspectPopup .wuxStyleViewItem-flag[value="on"] + .wuxStyleViewItem .wuxButton.wuxStyleViewItemButton span
+{
+    color: #f3ecdd;
+}
+
+.wuxStyleViewTick
+{
+    display: none;
+    flex: 0 0 auto;
+    padding-right: 6px;
+    font-size: 11px;
+    color: #4f7a3a;
+}
+
+.wuxStyleViewLearned-flag[value="on"] ~ .wuxStyleViewTick
+{
+    display: inline;
+}
+
+.wuxStyleViewItem-flag[value="on"] + .wuxStyleViewItem .wuxStyleViewTick
+{
+    color: #b6d59c;
+}
+
+.wuxStyleViewHead
+{
+    margin: 0 0 10px;
+    padding: 0 0 8px;
+    border-bottom: 1px solid #cdb88f;
+}
+
+.wuxStyleViewTitleRow
+{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.wuxStyleViewTitle
+{
+    flex: 1 1 auto;
+    font-family: "Candal", serif;
+    font-size: 17px;
+    color: #3b2f1c;
+}
+
+.wuxStyleViewInfo
+{
+    display: block;
+    margin-top: 2px;
+    font-size: 11px;
+    color: #8a7550;
+}
+
+.wuxStyleViewNote
+{
+    margin-top: 4px;
+    font-size: 11px;
+    font-style: italic;
+    color: #6f6047;
+}
+
+.wuxStyleViewLock
+{
+    display: none;
+    margin-top: 5px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    background: #f0dcc8;
+    font-size: 11px;
+    color: #8a3b1c;
+}
+
+.wuxStyleViewState-flag[value="locked"] ~ .wuxStyleViewLock
+{
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+}
+
+/* A locked style's Take buttons, one per skill it can use, beside the note. */
+.wuxStyleViewLock .wuxStyleViewTakeSkills
+{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+}
+
+/* The skill points beside the Take buttons, so taking one shows its cost at once. */
+.wuxStyleViewLock .wuxStyleViewTakeSkills .wuxSlotSection
+{
+    flex: 0 0 auto;
+    width: auto;
+    margin: 0;
+}
+
+.wuxInspectPopup .wuxStyleViewLock .wuxButton.wuxStyleViewTakeSkill
+{
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 0;
+    height: 22px;
+    margin: 0;
+    padding: 0 12px;
+    border: 1px solid #a2412f;
+    border-radius: 11px;
+    background: #a2412f;
+    box-shadow: none;
+}
+
+.wuxInspectPopup .wuxStyleViewLock .wuxButton.wuxStyleViewTakeSkill:hover
+{
+    background: #8a3524;
+}
+
+.wuxInspectPopup .wuxStyleViewLock .wuxButton.wuxStyleViewTakeSkill span
+{
+    padding: 0;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 11px;
+    font-weight: bold;
+    line-height: 20px;
+    color: #fff8ee;
+    text-decoration: none;
+}
+
+.wuxInspectPopup .wuxStyleViewTitleRow .wuxButton.wuxStyleViewSelect
+{
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 0;
+    height: 24px;
+    margin: 0;
+    padding: 0 14px;
+    border: 1px solid #9a5a2e;
+    border-radius: 12px;
+    background: #b8714a;
+    box-shadow: none;
+}
+
+.wuxInspectPopup .wuxStyleViewTitleRow .wuxButton.wuxStyleViewSelect span
+{
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 11.5px;
+    font-weight: bold;
+    line-height: 22px;
+    color: #ffffff;
+    text-decoration: none;
+}
+
+.wuxInspectPopup .wuxStyleViewTitleRow .wuxButton.wuxStyleViewSelect:hover
+{
+    background: #9a5a2e;
+}
+
+.wuxInspectPopup .wuxStyleViewSelect .wuxStyleViewSelectOn,
+.wuxStyleViewLearnedTag
+{
+    display: none;
+}
+
+.wuxInspectPopup .wuxStyleViewState-flag[value="selected"] ~ .wuxStyleViewTitleRow .wuxStyleViewSelect .wuxStyleViewSelectOn
+{
+    display: inline;
+}
+
+.wuxInspectPopup .wuxStyleViewState-flag[value="selected"] ~ .wuxStyleViewTitleRow .wuxStyleViewSelect .wuxStyleViewSelectOff
+{
+    display: none;
+}
+
+.wuxInspectPopup .wuxStyleViewState-flag[value="selected"] ~ .wuxStyleViewTitleRow .wuxButton.wuxStyleViewSelect
+{
+    background: #4f7a3a;
+    border-color: #3d5f2c;
+}
+
+.wuxInspectPopup .wuxStyleViewState-flag[value="locked"] ~ .wuxStyleViewTitleRow .wuxButton.wuxStyleViewSelect
+{
+    opacity: 0.4;
+    pointer-events: none;
+}
+
+.wuxInspectPopup .wuxStyleViewState-flag[value="learned"] ~ .wuxStyleViewTitleRow .wuxButton.wuxStyleViewSelect
+{
+    display: none;
+}
+
+.wuxStyleViewState-flag[value="learned"] ~ .wuxStyleViewTitleRow .wuxStyleViewLearnedTag
+{
+    display: inline;
+    padding: 2px 10px;
+    border-radius: 10px;
+    background: #dfe8d4;
+    font-size: 11px;
+    font-weight: bold;
+    color: #4f7a3a;
+}
+
+/* Forget style: only for a learned style, beside its Learned tag. */
+.wuxInspectPopup .wuxStyleViewTitleRow .wuxButton.wuxStyleViewForget
+{
+    display: none;
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 0;
+    height: 24px;
+    margin: 0;
+    padding: 0 14px;
+    border: 1px solid #8a3a2e;
+    border-radius: 12px;
+    background: transparent;
+    box-shadow: none;
+}
+
+.wuxInspectPopup .wuxStyleViewState-flag[value="learned"] ~ .wuxStyleViewTitleRow .wuxButton.wuxStyleViewForget
+{
+    display: block;
+}
+
+.wuxInspectPopup .wuxStyleViewTitleRow .wuxButton.wuxStyleViewForget span
+{
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 11.5px;
+    font-weight: bold;
+    line-height: 22px;
+    color: #e08a7a;
+    text-decoration: none;
+}
+
+.wuxInspectPopup .wuxStyleViewTitleRow .wuxButton.wuxStyleViewForget:hover
+{
+    background: #b64a3a;
+    border-color: #b64a3a;
+}
+
+.wuxInspectPopup .wuxStyleViewTitleRow .wuxButton.wuxStyleViewForget:hover span
+{
+    color: #fffaf0;
+}
+
+/* The Learned tab's list: its empty note once every style is forgotten. */
+.wuxStyleViewEmpty
+{
+    display: none;
+    padding: 6px 8px;
+    font-size: 11px;
+    font-style: italic;
+    color: #8d9296;
+}
+
+.wuxStyleViewEmpty-flag[value="0"] + .wuxStyleViewEmpty
+{
+    display: block;
+}
+
+/* The cards show the style; only the header selects it. */
+.wuxInspectPopup .wuxStyleViewList-flag[value="on"] ~ .wuxInspectionPopupContentData .wuxFeatCard .wuxButton.wuxCatalogSelectButton
+{
+    display: none;
+}
+
+/*========================================
+    Untake Skill warning (printSkillConfirmOverlay, WuxGS-Base.js)
+========================================*/
+.wuxPopupOverlay.wuxSkillConfirmOverlay
+{
+    z-index: 100002;
+}
+
+.wuxSkillConfirm
+{
+    position: absolute;
+    top: 40%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 86%;
+    max-width: 420px;
+    box-sizing: border-box;
+    padding: 14px 16px 12px;
+    background: #f3ecdd;
+    border-top: 3px solid #b8714a;
+    border-radius: 8px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.wuxSkillConfirmTitle
+{
+    display: block;
+    font-family: "Candal", serif;
+    font-size: 16px;
+    color: #3b2f1c;
+}
+
+.wuxSkillConfirmText
+{
+    margin: 6px 0 8px;
+    font-size: 12px;
+    line-height: 16px;
+    color: #4a3d28;
+}
+
+.wuxSkillConfirmLabel
+{
+    margin: 6px 0 2px;
+    font-size: 9.5px;
+    font-weight: bold;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #8a7550;
+}
+
+.wuxSkillConfirmList
+{
+    padding: 5px 8px;
+    border-radius: 4px;
+    background: #f0dcc8;
+    font-size: 12px;
+    color: #8a3b1c;
+}
+
+.wuxSkillConfirmList.wuxSkillConfirmKept
+{
+    background: #e4e9dc;
+    color: #3d5f2c;
+}
+
+.wuxSkillConfirmButtons
+{
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.wuxSkillConfirm .wuxButton.wuxSkillConfirmKeep,
+.wuxSkillConfirm .wuxButton.wuxSkillConfirmAccept
+{
+    width: auto;
+    min-width: 0;
+    height: 26px;
+    margin: 0;
+    padding: 0 14px;
+    border-radius: 13px;
+    box-shadow: none;
+}
+
+.wuxSkillConfirm .wuxButton.wuxSkillConfirmKeep
+{
+    border: 1px solid #8a7550;
+    background: transparent;
+}
+
+.wuxSkillConfirm .wuxButton.wuxSkillConfirmAccept
+{
+    border: 1px solid #8a3b1c;
+    background: #a4482a;
+}
+
+.wuxSkillConfirm .wuxButton.wuxSkillConfirmKeep span,
+.wuxSkillConfirm .wuxButton.wuxSkillConfirmAccept span
+{
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 12px;
+    font-weight: bold;
+    line-height: 24px;
+    color: #3b2f1c;
+    text-decoration: none;
+}
+
+.wuxSkillConfirm .wuxButton.wuxSkillConfirmAccept span
+{
+    color: #ffffff;
+}
+
+.wuxSkillConfirm .wuxButton.wuxSkillConfirmAccept:hover
+{
+    background: #8a3b1c;
+}
+
+/* Styles page: a skill card's closed Rules and Basic Techniques sections. Each
+   opens with its own checkbox, which covers the section's head. */
+.wuxStylesPage .wuxStyleSkillInfo
+{
+    margin: 6px 0 0;
+}
+
+.wuxStylesPage .wuxStyleSkillSection
+{
+    position: relative;
+    margin: 0 0 3px;
+    border-top: 1px solid #33383b;
+}
+
+.wuxStylesPage .wuxStyleSkillInfo .wuxStyleSkillSection input[type=checkbox]
+{
+    position: absolute;
+    top: 0;
+    left: -4px;
+    width: calc(100% + 8px);
+    height: 26px;
+    margin: 0;
+    padding: 0;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 1;
+}
+
+.wuxStylesPage .wuxStyleSkillSectionHead
+{
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 26px;
+    margin: 0 -4px;
+    padding: 0 4px;
+    border-radius: 3px;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #8d9296;
+}
+
+.wuxStylesPage .wuxStyleSkillSectionToggle:hover + .wuxStyleSkillSectionHead
+{
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.wuxStylesPage .wuxStyleSkillSectionToggle:hover + .wuxStyleSkillSectionHead,
+.wuxStylesPage .wuxStyleSkillSectionToggle:checked + .wuxStyleSkillSectionHead
+{
+    color: #d8c9a3;
+}
+
+.wuxStylesPage .wuxStyleSkillSectionCaret
+{
+    width: 0;
+    height: 0;
+    border-top: 4px solid transparent;
+    border-bottom: 4px solid transparent;
+    border-left: 5px solid #8a7550;
+}
+
+.wuxStylesPage .wuxStyleSkillSectionToggle:checked + .wuxStyleSkillSectionHead .wuxStyleSkillSectionCaret
+{
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-top: 5px solid #8a7550;
+    border-bottom: none;
+}
+
+.wuxStylesPage .wuxStyleSkillSectionBody
+{
+    display: none;
+    padding: 2px 0 6px;
+}
+
+.wuxStylesPage .wuxStyleSkillSectionToggle:checked + .wuxStyleSkillSectionHead + .wuxStyleSkillSectionBody
+{
+    display: block;
+}
+
+.wuxStylesPage .wuxStyleSkillRuleText
+{
+    margin: 0 0 5px;
+    font-size: 11px;
+    line-height: 14px;
+    color: #c9ced2;
+}
+
+.wuxStylesPage .wuxStyleSkillRule
+{
+    margin: 6px 0 0;
+    padding: 5px 7px 1px;
+    background: #2a2e31;
+    border-left: 2px solid #8a7550;
+    border-radius: 3px;
+}
+
+.wuxStylesPage .wuxStyleSkillRuleTitle
+{
+    margin: 0 0 3px;
+    font-size: 11px;
+    font-weight: bold;
+    color: #d8c9a3;
+}
+
+.wuxStylesPage .wuxStyleSkillTechCard
+{
+    margin: 4px 0 6px;
+}
+
+.wuxStylesPage .wuxStyleSkillTechCard .wuxFeature.wuxActionFeature
+{
+    min-width: 0;
+    max-width: none;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Style view sidebar (printStyleCart, WuxGS-Base.js): in place of the Selected lines,
+   the styles to learn, then every learned style. One line per style; its _cart flag
+   says which group it sits in, and CSS order puts it there. */
+.wuxStyleCart
+{
+    display: none;
+}
+
+.wuxStyleViewList-flag[value="on"] ~ .wuxCartSidebar .wuxCartList,
+.wuxStyleViewList-flag[value="on"] ~ .wuxCartSidebar .wuxCartEmpty,
+.wuxStyleViewList-flag[value="on"] ~ .wuxCartSidebar .wuxCartMore
+{
+    display: none;
+}
+
+.wuxStyleViewList-flag[value="on"] ~ .wuxCartSidebar .wuxStyleCart
+{
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 0 10px;
+    overflow-y: auto;
+}
+
+.wuxStyleCart .wuxStyleCartGroup
+{
+    margin: 6px 4px 5px;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #8a7550;
+}
+
+.wuxStyleCart .wuxStyleCartAddHead
+{
+    order: 1;
+}
+
+.wuxStyleCart .wuxStyleCartEmpty
+{
+    display: none;
+    order: 3;
+    margin: 0 0 4px;
+    padding: 8px 10px;
+    border: 1px dashed #bfa877;
+    border-radius: 6px;
+    font-size: 11px;
+    color: #6b5b3e;
+}
+
+.wuxStyleCart .wuxStyleCartEmpty-flag[value="0"] + .wuxStyleCartEmpty
+{
+    display: block;
+}
+
+.wuxStyleCart .wuxStyleCartLearnedHead
+{
+    order: 4;
+    margin-top: 12px;
+}
+
+.wuxStyleCart .wuxStyleCartLearnedHead-flag[value="0"] + .wuxStyleCartLearnedHead
+{
+    display: none;
+}
+
+.wuxStyleCart .wuxStyleCartLine
+{
+    display: none;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 5px;
+    padding: 0 4px 0 0;
+    background: #fffaf0;
+    border: 1px solid #d8c8a6;
+    border-radius: 6px;
+}
+
+.wuxStyleCart .wuxStyleCartLine:hover
+{
+    border-color: #b8a070;
+}
+
+.wuxStyleCart .wuxStyleCartLine-flag[value="add"] + .wuxStyleCartLine
+{
+    display: flex;
+    order: 2;
+}
+
+.wuxStyleCart .wuxStyleCartLine-flag[value="learned"] + .wuxStyleCartLine,
+.wuxStyleCart .wuxStyleCartLine-flag[value="forget"] + .wuxStyleCartLine
+{
+    display: flex;
+    order: 5;
+}
+
+.wuxStyleCart .wuxStyleCartLine .wuxButton.wuxStyleCartOpen
+{
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    width: auto;
+    height: 28px;
+    margin: 0;
+    padding: 0 8px;
+    border: none;
+    border-radius: 6px 0 0 6px;
+    background: transparent;
+    box-shadow: none;
+    text-align: left;
+}
+
+.wuxStyleCart .wuxStyleCartLine .wuxButton.wuxStyleCartOpen > span
+{
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    line-height: 28px;
+    text-align: left;
+    text-decoration: none;
+}
+
+.wuxStyleCart .wuxStyleCartName
+{
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-family: Georgia, serif;
+    font-size: 12px;
+    font-weight: bold;
+    color: #3a3226;
+}
+
+.wuxStyleCart .wuxStyleCartLine .wuxButton.wuxStyleCartOpen:hover .wuxStyleCartName
+{
+    color: #9a5a2e;
+}
+
+/* A style to learn: green edge. A learned style to forget: struck through, with undo. */
+.wuxStyleCart .wuxStyleCartLine-flag[value="add"] + .wuxStyleCartLine
+{
+    border-left: 3px solid #4f7a3a;
+}
+
+.wuxStyleCart .wuxStyleCartLine-flag[value="forget"] + .wuxStyleCartLine
+{
+    border-style: dashed;
+    background: #f1e6d0;
+}
+
+.wuxStyleCart .wuxStyleCartLine-flag[value="forget"] + .wuxStyleCartLine .wuxStyleCartName
+{
+    color: #9a8a6a;
+    text-decoration: line-through;
+}
+
+.wuxStyleCart .wuxStyleCartUndoIcon
+{
+    display: none;
+}
+
+.wuxStyleCart .wuxStyleCartLine-flag[value="forget"] + .wuxStyleCartLine .wuxStyleCartRemoveIcon
+{
+    display: none;
+}
+
+.wuxStyleCart .wuxStyleCartLine-flag[value="forget"] + .wuxStyleCartLine .wuxStyleCartUndoIcon
+{
+    display: inline;
+}
+
+/* Element icons on a style's name: the elements its techniques use. The same icons
+   and colour filters as the technique variant buttons (WCSS-Specialized.css); the
+   filter only tints the icon, since the span has no background colour of its own. */
+.wuxStyleDots
+{
+    display: inline-flex;
+    gap: 3px;
+    margin-left: 6px;
+    vertical-align: middle;
+}
+
+.wuxStyleCart .wuxStyleDots
+{
+    flex: 0 0 auto;
+    margin-left: 0;
+}
+
+.wuxStyleDot
+{
+    display: inline-block;
+    width: 13px;
+    height: 13px;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 13px 13px;
+}
+
+.wuxStyleDot-Wood
+{
+    background-image: url(https://i.imgur.com/pjMuXYy.png);
+    filter: brightness(0) saturate(100%) invert(55%) sepia(67%) saturate(700%) hue-rotate(100deg) brightness(100%);
+}
+
+.wuxStyleDot-Fire
+{
+    background-image: url(https://i.imgur.com/aD41Ap4.png);
+    filter: brightness(0) saturate(100%) invert(15%) sepia(100%) saturate(2000%) hue-rotate(350deg) brightness(92%);
+}
+
+.wuxStyleDot-Earth
+{
+    background-image: url(https://i.imgur.com/1efdxRx.png);
+    filter: brightness(0) saturate(100%) invert(52%) sepia(100%) saturate(700%) hue-rotate(10deg) brightness(100%);
+}
+
+.wuxStyleDot-Metal
+{
+    background-image: url(https://i.imgur.com/CFQ9LJx.png);
+    filter: brightness(0) saturate(100%) invert(28%) sepia(100%) saturate(1000%) hue-rotate(250deg) brightness(90%);
+}
+
+.wuxStyleDot-Water
+{
+    background-image: url(https://i.imgur.com/KAcJG5h.png);
+    filter: brightness(0) saturate(100%) invert(52%) sepia(97%) saturate(500%) hue-rotate(200deg) brightness(105%);
+}
+
+/* Style view header: a learned style marked to forget shows Keep style. */
+.wuxStyleViewForgettingTag
+{
+    display: none;
+}
+
+.wuxStyleViewState-flag[value="forgetting"] ~ .wuxStyleViewTitleRow .wuxStyleViewForgettingTag
+{
+    display: inline;
+    padding: 2px 10px;
+    border-radius: 10px;
+    background: #f3d9d2;
+    font-size: 11px;
+    font-weight: bold;
+    color: #a2412f;
+}
+
+.wuxInspectPopup .wuxStyleViewState-flag[value="forgetting"] ~ .wuxStyleViewTitleRow .wuxButton.wuxStyleViewForget
+{
+    display: block;
+}
+
+.wuxInspectPopup .wuxStyleViewTitleRow .wuxButton.wuxStyleViewForget .wuxStyleViewForgetOn
+{
+    display: none;
+}
+
+.wuxInspectPopup .wuxStyleViewState-flag[value="forgetting"] ~ .wuxStyleViewTitleRow .wuxButton.wuxStyleViewForget .wuxStyleViewForgetOn
+{
+    display: inline;
+}
+
+.wuxInspectPopup .wuxStyleViewState-flag[value="forgetting"] ~ .wuxStyleViewTitleRow .wuxButton.wuxStyleViewForget .wuxStyleViewForgetOff
+{
+    display: none;
+}
+
+.wuxInspectPopup .wuxStyleViewState-flag[value="forgetting"] ~ .wuxStyleViewTitleRow .wuxButton.wuxStyleViewSelect
+{
+    display: none;
+}
+
+/* The left list's names: name then dots on one line. Its span rule above reaches the
+   dots too, so they get their size back here. */
+.wuxInspectPopup .wuxStyleViewItem .wuxButton.wuxStyleViewItemButton > span
+{
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.wuxInspectPopup .wuxStyleViewItem .wuxButton.wuxStyleViewItemButton .wuxStyleDots,
+.wuxInspectPopup .wuxStyleCart .wuxButton.wuxStyleCartOpen .wuxStyleDots
+{
+    display: inline-flex;
+    flex: 0 0 auto;
+    gap: 3px;
+    width: auto;
+    padding: 0;
+    line-height: 13px;
+}
+
+.wuxInspectPopup .wuxStyleViewItem .wuxButton.wuxStyleViewItemButton .wuxStyleDots .wuxStyleDot,
+.wuxInspectPopup .wuxStyleCart .wuxButton.wuxStyleCartOpen .wuxStyleDots .wuxStyleDot
+{
+    display: inline-block;
+    flex: 0 0 13px;
+    width: 13px;
+    min-width: 13px;
+    max-width: 13px;
+    height: 13px;
+    margin: 0;
+    padding: 0;
+    line-height: 13px;
+}
+
+/* A Manual field header's "i" badge (WuxDefinition.BuildHeader with useManualButton):
+   the technique cards' badge (a 9px circle, ".wuxFeatCard .wuxButton.wuxManualButton
+   > span::after") after the title, so the header reads as clickable. The header
+   button's span rules (dotted underline, inline) reach it too, so it sets its own.
+   Every "i" badge shares the muted slate colour #7d97a8, gold on hover. */
+.wuxButton.wuxHeaderManualButton .wuxHeaderInfoIcon,
+.wuxButton.wuxHeaderManualButton:hover .wuxHeaderInfoIcon
+{
+    display: inline-block;
+    box-sizing: content-box;
+    width: 9px;
+    min-width: 9px;
+    max-width: 9px;
+    height: 9px;
+    margin: 0 0 0 3px;
+    padding: 1.5px;
+    border-radius: 50%;
+    background-color: #7d97a8;
+    background-clip: content-box;
+    font-family: Georgia, serif;
+    font-size: 7px;
+    font-style: italic;
+    font-weight: bold;
+    line-height: 9px;
+    letter-spacing: 0;
+    text-align: center;
+    text-decoration: none;
+    text-transform: none;
+    vertical-align: 1px;
+    color: #161514;
+}
+
+.wuxHeader2 .wuxButton.wuxHeaderManualButton:hover .wuxHeaderInfoIcon
+{
+    background-color: #f2d68a;
+    color: #161514;
+}
+
+/*========================================
+    The job view (printJobViewList, printJobViewHead, printJobCart, WuxGS-Base.js):
+    the style view's layout for a job's techniques. Every job down the left, the
+    open job's header over its cards, and the jobs to learn and learned in the
+    sidebar, with Job Points. Its flag is apart from the style view's so the style
+    sidebar stays hidden.
+========================================*/
+.wuxJobViewList-flag[value="on"] + .wuxStyleViewList
+{
+    display: block;
+}
+
+.wuxInspectPopup .wuxJobViewList-flag[value="on"] ~ .wuxInspectionPopupContentData .wuxFeatCard .wuxButton.wuxCatalogSelectButton
+{
+    display: none;
+}
+
+.wuxJobViewList-flag[value="on"] ~ .wuxCartSidebar .wuxCartList,
+.wuxJobViewList-flag[value="on"] ~ .wuxCartSidebar .wuxCartEmpty,
+.wuxJobViewList-flag[value="on"] ~ .wuxCartSidebar .wuxCartMore
+{
+    display: none;
+}
+
+.wuxJobCart
+{
+    display: none;
+}
+
+.wuxJobViewList-flag[value="on"] ~ .wuxCartSidebar .wuxJobCart
+{
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 0 10px;
+    overflow-y: auto;
+}
+
+.wuxJobViewList-flag[value="on"] ~ .wuxCartSidebar .wuxJobCart .wuxStyleCart
+{
+    display: flex;
+    flex-direction: column;
+}
+
+/* The style and job headers' facts (printViewFact, WuxGS-Base.js): labelled chips
+   under the title, and a job's description in a panel below them. */
+.wuxStyleViewHead .wuxViewFacts
+{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+}
+
+.wuxStyleViewHead .wuxViewFact
+{
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 3px 10px;
+    border: 1px solid #d9c49c;
+    border-radius: 12px;
+    background: rgba(176, 112, 63, 0.10);
+}
+
+.wuxStyleViewHead .wuxViewFactLabel
+{
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #8a6a3a;
+}
+
+.wuxStyleViewHead .wuxViewFactText
+{
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 13px;
+    font-weight: bold;
+    color: #3b2f22;
+}
+
+.wuxStyleViewHead .wuxViewDescription
+{
+    margin-top: 8px;
+    padding: 8px 12px;
+    border-left: 3px solid #b0703f;
+    border-radius: 0 4px 4px 0;
+    background: #fffaf0;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 14px;
+    line-height: 20px;
+    color: #2a2218;
+}
+
+/* A narrow popup's dropdown toggles (printDropToggle, WuxGS-Base.js): hidden wide. */
+.wuxInspectPopup .wuxDropToggle
+{
+    display: none;
+}
+
+/*========================================
+    Narrow inspection popups (under 700px): each row of tabs (printCatalogDrop,
+    WuxGS-Base.js) and the style or job list (wuxStyleViewListInner) fold into a bar
+    showing the open one. Clicking the bar (its wuxDropToggle checkbox, laid over it)
+    opens the dropdown and clicking it again closes it; picking a tab or a style
+    reopens the popup, which closes it too. The Selected sidebar takes a fixed 20% of
+    the height, its list scrolling on its own between its title and the checkout,
+    whose points (label over value) and button sit side by side.
+========================================*/
+@media (max-width: 699px)
+{
+    .wuxInspectPopup .wuxDropToggle
+    {
+        display: block;
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 24px;
+        margin: 0;
+        opacity: 0;
+        z-index: 32;
+        cursor: pointer;
+    }
+
+    .wuxInspectPopup .wuxStyleViewList .wuxDropToggle
+    {
+        height: 34px;
+    }
+
+    /* The shown (open) tab or style is the bar's label: clicks go through it, and
+       through its own button checkbox (z-index 100, WCSS-Base.css), to the toggle,
+       instead of picking it again. */
+    .wuxInspectPopup .wuxCatalogDrop .wuxCatalogTab-flag[value="on"] + .wuxButton.wuxCatalogTab,
+    .wuxInspectPopup .wuxCatalogDrop .wuxCatalogTab-flag[value="on"] + .wuxButton.wuxCatalogTab input,
+    .wuxInspectPopup .wuxStyleViewList .wuxStyleViewItem-flag[value="on"] + .wuxStyleViewItem,
+    .wuxInspectPopup .wuxStyleViewList .wuxStyleViewItem-flag[value="on"] + .wuxStyleViewItem input
+    {
+        pointer-events: none;
+    }
+
+    /* The header's dropdowns open over the list bar below it. */
+    .wuxInspectPopup .wuxPopupHeader
+    {
+        z-index: 40;
+    }
+    /* Tabs */
+    .wuxInspectPopup .wuxCatalogDrop
+    {
+        position: relative;
+        height: 24px;
+        margin-top: 4px;
+    }
+
+    .wuxInspectPopup .wuxCatalogDrop > .wuxCatalogTabs
+    {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 30;
+        flex-direction: column;
+        flex-wrap: nowrap;
+        gap: 3px;
+        margin: 0;
+        padding: 0;
+        border: none;
+        border-radius: 8px;
+    }
+
+    .wuxInspectPopup .wuxCatalogDrop .wuxButton.wuxCatalogTab
+    {
+        display: none;
+        text-align: left;
+    }
+
+    .wuxInspectPopup .wuxCatalogDrop .wuxCatalogTab-flag[value="on"] + .wuxButton.wuxCatalogTab
+    {
+        display: block;
+        order: -1;
+        padding-right: 26px;
+    }
+
+    .wuxInspectPopup .wuxCatalogDrop .wuxDropToggle:checked + .wuxCatalogTabs
+    {
+        top: -5px;
+        left: -5px;
+        right: -5px;
+        max-height: 60vh;
+        overflow-y: auto;
+        padding: 5px;
+        background: #1e2a30;
+        border: 1px solid #c9a24a;
+        box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45);
+    }
+
+    .wuxInspectPopup .wuxCatalogDrop .wuxDropToggle:checked + .wuxCatalogTabs .wuxButton.wuxCatalogTab
+    {
+        display: block;
+    }
+
+    .wuxInspectPopup .wuxCatalogDrop::after
+    {
+        content: "▾";
+        position: absolute;
+        top: 3px;
+        right: 10px;
+        z-index: 31;
+        font-size: 12px;
+        line-height: 16px;
+        color: #e8c77a;
+        pointer-events: none;
+    }
+
+    /* No tab lit yet (the style catalog's filter row before one is picked). */
+    .wuxInspectPopup .wuxCatalogDrop:not(:has(.wuxCatalogTab-flag[value="on"]))::before
+    {
+        content: "Choose a filter";
+        display: block;
+        box-sizing: border-box;
+        height: 24px;
+        padding: 3px 10px;
+        border: 1px solid rgba(243, 236, 221, 0.22);
+        border-radius: 12px;
+        font-family: Helvetica, Arial, sans-serif;
+        font-size: 11px;
+        font-weight: bold;
+        line-height: 16px;
+        color: #e2d8c3;
+    }
+
+    /* The style or job list */
+    .wuxStyleViewList-flag[value="on"] + .wuxStyleViewList,
+    .wuxJobViewList-flag[value="on"] + .wuxStyleViewList
+    {
+        position: relative;
+        z-index: 20;
+        flex: 0 0 34px;
+        height: 34px;
+        padding: 0;
+        overflow: visible;
+        border-right: none;
+        border-bottom: 1px solid #cdb88f;
+    }
+
+    .wuxStyleViewList .wuxStyleViewListInner
+    {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        display: flex;
+        flex-direction: column;
+        padding: 4px 34px 4px 8px;
+        background: #e7dbc1;
+    }
+
+    .wuxStyleViewList .wuxStyleViewListInner .wuxHiddenField-flag:not([value="0"]) + .wuxHiddenField
+    {
+        display: block;
+    }
+
+    .wuxStyleViewList .wuxStyleViewItem,
+    .wuxStyleViewList .wuxStyleViewSkill,
+    .wuxStyleViewList .wuxStyleViewGroup,
+    .wuxStyleViewList .wuxStyleViewEmpty
+    {
+        display: none;
+    }
+
+    .wuxStyleViewList .wuxStyleViewItem-flag[value="on"] + .wuxStyleViewItem
+    {
+        display: flex;
+    }
+
+    .wuxStyleViewList .wuxDropToggle:checked + .wuxStyleViewListInner
+    {
+        max-height: 60vh;
+        overflow-y: auto;
+        border-bottom: 1px solid #cdb88f;
+        box-shadow: 0 8px 18px rgba(0, 0, 0, 0.3);
+    }
+
+    .wuxStyleViewList .wuxDropToggle:checked + .wuxStyleViewListInner .wuxStyleViewItem
+    {
+        display: flex;
+    }
+
+    .wuxStyleViewList .wuxDropToggle:checked + .wuxStyleViewListInner .wuxStyleViewSkill,
+    .wuxStyleViewList .wuxDropToggle:checked + .wuxStyleViewListInner .wuxStyleViewGroup
+    {
+        display: block;
+    }
+
+    .wuxStyleViewList .wuxDropToggle:checked + .wuxStyleViewListInner .wuxStyleViewEmpty-flag[value="0"] + .wuxStyleViewEmpty
+    {
+        display: block;
+    }
+
+    .wuxStyleViewList::after
+    {
+        content: "▾";
+        position: absolute;
+        top: 8px;
+        right: 14px;
+        font-size: 13px;
+        line-height: 16px;
+        color: #5a4a2e;
+        pointer-events: none;
+    }
+
+    .wuxStyleViewList:not(:has(.wuxStyleViewItem-flag[value="on"])) .wuxStyleViewListInner::before
+    {
+        content: "Choose a style";
+        display: block;
+        padding: 4px 10px;
+        font-family: Helvetica, Arial, sans-serif;
+        font-size: 12px;
+        font-weight: bold;
+        color: #5a4a2e;
+    }
+
+    .wuxJobViewList:not(:has(.wuxStyleViewItem-flag[value="on"])) .wuxStyleViewListInner::before
+    {
+        content: "Choose a job";
+    }
+
+    /* The Selected sidebar and checkout: the list above gives up the room. */
+    .wuxInspectPopup .wuxInspectionPopupContentData
+    {
+        flex: 1 1 0;
+        min-height: 0;
+    }
+
+    /* A fixed height, so picking more doesn't grow it: its list scrolls instead.
+       The floor keeps the title, one line and the checkout in a short window. */
+    .wuxInspectPopup .wuxCartSidebar
+    {
+        flex: 0 0 20%;
+        height: 20%;
+        min-height: 150px;
+        max-height: none;
+    }
+
+    .wuxInspectPopup .wuxCartHead
+    {
+        padding: 6px 12px 4px;
+    }
+
+    .wuxInspectPopup .wuxCartCheckout
+    {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 6px 10px 8px;
+    }
+
+    .wuxInspectPopup .wuxCartCheckout .wuxPopupWealthSection
+    {
+        flex: 1 1 50%;
+        min-width: 0;
+        margin-bottom: 0;
+    }
+
+    .wuxInspectPopup .wuxCartCheckout .wuxPopupWealthSection + div
+    {
+        flex: 1 1 50%;
+        min-width: 0;
+    }
+
+    /* The points: label above value, so a narrow checkout never cuts them off. */
+    .wuxInspectPopup .wuxCartCheckout .wuxSlotSection
+    {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .wuxInspectPopup .wuxCartCheckout .wuxSlotSection .wuxSlotLabel,
+    .wuxInspectPopup .wuxCartCheckout .wuxSlotSection .wuxSlotData
+    {
+        width: auto;
+        text-align: center;
+    }
 }

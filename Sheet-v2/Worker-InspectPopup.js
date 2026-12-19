@@ -153,6 +153,51 @@ const isTechniqueStyleLearned = function (techniqueName, learnedStyleKeys) {
     return styleKey != undefined && learnedStyleKeys.has(styleKey);
 };
 
+// The style view (the style catalog opened on one style, from the Styles page or
+// its own skill tabs): which style, under which skill, and whether the character
+// can select it. A style needs one of its skills taken (WuxStyleSets.CanLearn).
+// addStyleSkillMods reads the skills' taken flags; readTakenStyleSkills turns them
+// into skill titles. makeStyleView also needs the Learned Styles rows read
+// (addLearnedStyleSetSection).
+const addStyleSkillMods = function (attributeHandler) {
+    attributeHandler.addMod(WuxStyleSets.GetStyleSkillDefinitions().map(definition => definition.getVariable(WuxDef._rank)));
+};
+const readTakenStyleSkills = function (attrHandler) {
+    return new Set(WuxStyleSets.GetStyleSkillDefinitions()
+        .filter(definition => attrHandler.parseString(definition.getVariable(WuxDef._rank)) == "on")
+        .map(definition => definition.getTitle()));
+};
+const makeStyleView = function (attrHandler, styleKey, skillTitle) {
+    let learnedKeys = readLearnedStyleKeys(attrHandler);
+    return {
+        key: styleKey,
+        skillTitle: skillTitle,
+        skills: WuxStyleSets.GetSkills(styleKey),
+        learned: learnedKeys.has(styleKey),
+        learnedKeys: learnedKeys,
+        canLearn: WuxStyleSets.CanLearn(styleKey, readTakenStyleSkills(attrHandler))
+    };
+};
+
+// The job view (the catalog opened on one job, from the Jobs page or its own job
+// list): which job, the jobs the character has learned and the Job Points they
+// have left. addJobViewMods reads all of that.
+const getJobDefinitions = function () {
+    return WuxDef.Filter([new DatabaseFilterData("group", "Job")]);
+};
+const addJobViewMods = function (attributeHandler) {
+    attributeHandler.addMod(getJobDefinitions().map(definition => definition.getVariable())
+        .concat([WuxDef.GetVariable("Job"), WuxDef.GetVariable("Popup_InspectSelectedList"), WuxDef.GetVariable("Popup_JobView")]));
+};
+const makeJobView = function (attrHandler, jobName) {
+    return {
+        name: jobName,
+        learnedNames: new Set(getJobDefinitions().filter(definition => attrHandler.parseString(definition.getVariable()) == "on")
+            .map(definition => definition.getTitle())),
+        points: attrHandler.parseInt(WuxDef.GetVariable("Job"))
+    };
+};
+
 const resolveCatalogItemForCost = function (name) {
     let isGoods = name.startsWith("Goods:");
     let actualName = isGoods ? name.slice(6) : name;
@@ -214,9 +259,9 @@ const getCatalogSectionForTitle = function (inventoryTitle) {
 // by setCatalogTabs. A category name alone can't say which tab: several style
 // groups share names (Healing, Empowerment, Sound).
 var pendingStyleCatalogTab = undefined;
-// The job whose techniques the Jobs page's button is opening (WuxWorkerJobs.SeeTechniques,
-// Worker-Jobs.js): the technique catalog then opens in its Jobs version, with the jobs as
-// tabs and no Selected sidebar (setCatalogTabs). Read and cleared by the next open.
+// The job the job view is opening (openJobView, from WuxWorkerJobs.SeeTechniques): the
+// technique catalog then opens as the job view (setCatalogTabs). Read and cleared by the
+// next open.
 var pendingJobCatalogTab = undefined;
 
 class InspectCart {
@@ -453,6 +498,7 @@ class InspectPopupAttributeHandler extends BasePopupAttributeHandler {
         this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectType", "2"), "0");
         this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectType", "3"), "0");
         this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectType", "4"), "0");
+        this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectType", "JobView"), "0");
         this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectId"), "");
         this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectAddType"), "");
         this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectShowAdd"), "0");
@@ -520,23 +566,40 @@ class InspectPopupAttributeHandler extends BasePopupAttributeHandler {
             this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectType", `Tab${sectionName}`), sectionOpen ? "on" : "0");
         }
 
+        // A narrow popup's dropdowns (printDropToggle, WuxGS-Base.js) close on every open.
+        ["droptabs", "dropgroups", "dropfilters", "dropskills", "droplist"].forEach(suffix =>
+            this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectType", suffix), "0"));
+
         let isStyleCatalog = this.titleDefinitionName === "Popup_TechniqueInspectionName";
         let pressed = isStyleCatalog ? pendingStyleCatalogTab : undefined;
         pendingStyleCatalogTab = undefined;
 
-        // The Jobs version (pendingJobCatalogTab): the jobs as tabs, the open one lit
-        // (its job's _tab flag), and the Selected sidebar hidden (suffix "NoCart").
+        // The job view's job (pendingJobCatalogTab).
         let openJob = isStyleCatalog ? pendingJobCatalogTab : undefined;
         pendingJobCatalogTab = undefined;
+        // The job view (jobView, set by TechniqueInspectionPopup.open): the job list
+        // on the left with the open job lit (its _tab), the job's header, and the
+        // jobs sidebar with Job Points in place of Style Points (suffix "4").
         let isJobCatalog = openJob != undefined;
-        this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectType", "TabJob"), isJobCatalog ? "on" : "0");
-        this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectType", "NoCart"), isJobCatalog ? "on" : "0");
+        this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectType", "NoCart"), "0");
+        this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectType", "JobView"), isJobCatalog ? "on" : "0");
         if (isJobCatalog) {
-            WuxDef.Filter([new DatabaseFilterData("group", "Job")]).forEach(jobDef => {
+            this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_PopupName"), "Job Inspection");
+            this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectType", "4"), "0");
+            getJobDefinitions().forEach(jobDef => {
                 this.attrHandler.addUpdate(jobDef.getVariable(WuxDef._tab), jobDef.getTitle() === openJob ? "on" : "0");
             });
+            this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_JobView"), openJob);
+            this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_JobView", WuxDef._max), openJob);
         }
-        this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectType", "TabStyle"), isStyleCatalog && !isJobCatalog ? "on" : "0");
+        // The style view (styleView, set by TechniqueInspectionPopup.open) swaps the
+        // style-group tabs for skill tabs and adds the style list and header.
+        let styleView = isStyleCatalog && !isJobCatalog ? this.styleView : undefined;
+        this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectType", "TabStyle"), isStyleCatalog && !isJobCatalog && styleView == undefined ? "on" : "0");
+        this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectType", "StyleView"), styleView != undefined ? "on" : "0");
+        if (styleView != undefined) {
+            this.writeStyleViewHeader(styleView);
+        }
         this.attrHandler.addUpdate(WuxDef.GetVariable("Forme_RecommendedStyles", WuxDef._max), pressed === "Recommended" ? "on" : "0");
         let baseGroups = WuxDef.Filter([new DatabaseFilterData("group", "TechAutoFilter"), new DatabaseFilterData("subGroup", "BaseGroup")]);
         baseGroups.forEach(baseDef => {
@@ -548,6 +611,31 @@ class InspectPopupAttributeHandler extends BasePopupAttributeHandler {
             });
             this.attrHandler.addUpdate(baseDef.getVariable(WuxDef._max), groupOpen ? "on" : "0");
         });
+    }
+    // The style view's skill tabs (the open one lit) and its header: the style's
+    // key, title, skills and technique count, and what to take to learn it.
+    writeStyleViewHeader(styleView) {
+        let style = WuxStyleSets.Get(styleView.key);
+        let cards = WuxStyleSets.GetStyleSkillDefinitions().map(definition => ({definition: definition, title: definition.getTitle()}))
+            .concat([{definition: WuxDef.Get("Forme_GeneralStyles"), title: WuxStyleSets.General}]);
+        cards.forEach(card => this.attrHandler.addUpdate(card.definition.getVariable("_styletab"), card.title === styleView.skillTitle ? "on" : "0"));
+        this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_StyleView", "learnedtab"), styleView.skillTitle === WuxStyleSets.Learned ? "on" : "0");
+        let count = WuxStyleSets.GetAllTechniques(styleView.key).length;
+        let skillsText = styleView.skills.length > 0 ? styleView.skills.join(", ") : WuxDef.GetTitle("Forme_GeneralStyles");
+        this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_StyleView"), styleView.key);
+        this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_StyleView", WuxDef._max), style != undefined ? style.title : styleView.key);
+        // The header's facts (printStyleViewHead): category, skills and technique count.
+        this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_StyleView", "category"), style != undefined ? style.category.replace(/ Styles$/, "") : " ");
+        this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_StyleView", "skills"), skillsText);
+        this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_StyleView", WuxDef._info), `${count}`);
+        this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_StyleView", "skill"), styleView.skillTitle);
+        // A locked style's Take buttons (printStyleViewHead, WuxGS-Base.js): one per skill it can use.
+        WuxStyleSets.GetStyleSkillDefinitions().forEach(definition => this.attrHandler.addUpdate(definition.getVariable("_styletakeshow"),
+            !styleView.canLearn && styleView.skills.includes(definition.getTitle()) ? "on" : "0"));
+        this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_StyleView", "lock"),
+            styleView.canLearn ? "0" : `Take ${styleView.skills.length > 1
+                ? `${styleView.skills.slice(0, -1).join(", ")} or ${styleView.skills[styleView.skills.length - 1]}`
+                : styleView.skills.join("")} to learn this style.`);
     }
     setAddType(addTypes) {
         this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectShowAdd"), "0");
@@ -664,14 +752,15 @@ class InspectPopupAttributeHandler extends BasePopupAttributeHandler {
         this.attrHandler.addUpdate(field("Status"), itemData.status || "none");
     }
 
-    // A technique card from a group whose requirements the player doesn't meet
-    // shows them above its Select button, and a perk technique what it costs
-    // (printCatalogSelectSection, WuxGS-Base.js). The cost goes in the _info slot a
-    // divider row uses for its note, so it's always written: "0" hides it.
+    // A technique card's requirements, above its Select button: green when the
+    // player meets them ("met"), red when not ("locked"), hidden without any; and a
+    // perk technique what it costs (printCatalogSelectSection, WuxGS-Base.js). The
+    // cost goes in the _info slot a divider row uses for its note, so it's always
+    // written: "0" hides it.
     writeCatalogLock(id, itemData) {
         let field = suffix => this.repeater.getFieldName(id, WuxDef.GetVariable("Popup_ItemSelectDisplay", suffix));
         this.attrHandler.addUpdate(field(), itemData.lock || "0");
-        this.attrHandler.addUpdate(field("Status"), itemData.lock ? "locked" : "0");
+        this.attrHandler.addUpdate(field("Status"), itemData.lock ? (itemData.lockStatus || "locked") : "0");
         this.attrHandler.addUpdate(field(WuxDef._info), itemData.cost || "0");
     }
 
@@ -946,11 +1035,28 @@ class TechniqueInspectPopupAttributeHandler extends InspectPopupAttributeHandler
             Debug.Log(`No style found for ${itemName}`);
             return;
         }
-        let selectedKeys = InspectCart.parseSelectedNames(currentListRaw).filter(key => WuxStyleSets.IsStyleKey(key));
+        // The list holds styles to learn (their keys) and learned styles to forget
+        // ("-" then the key); both apply on Add (TechniqueInspectionPopup.addItem).
+        let entries = InspectCart.parseSelectedNames(currentListRaw)
+            .filter(entry => WuxStyleSets.IsStyleKey(entry.replace(/^-/, "")));
+        let forgetEntry = `-${styleKey}`;
+        if (learnedStyleKeys.has(styleKey)) {
+            entries = entries.includes(forgetEntry) ? entries.filter(entry => entry !== forgetEntry) : entries.concat([forgetEntry]);
+            this.writeStyleSelection(entries, learnedStyleKeys);
+            return;
+        }
+        let selectedKeys = entries.filter(entry => !entry.startsWith("-"));
+        let forgetEntries = entries.filter(entry => entry.startsWith("-"));
         let alreadySelected = selectedKeys.includes(styleKey);
         if (alreadySelected) {
             selectedKeys = selectedKeys.filter(key => key !== styleKey);
-        } else if (!learnedStyleKeys.has(styleKey)) {
+        } else {
+            // A style needs one of its skills taken first (takenSkills, read by
+            // TechniqueInspectionPopup.toggleStyle).
+            if (this.takenSkills != undefined && !WuxStyleSets.CanLearn(styleKey, this.takenSkills)) {
+                Debug.Log(`${styleKey} needs one of its skills taken first`);
+                return;
+            }
             selectedKeys.push(styleKey);
         }
 
@@ -960,24 +1066,112 @@ class TechniqueInspectPopupAttributeHandler extends InspectPopupAttributeHandler
                 this.attrHandler.addUpdate(this.repeater.getFieldName(row.id, WuxDef.GetVariable("Popup_ItemSelectIsOn")), isOn);
             }
         });
-        this.writeTechniqueCart(selectedKeys, "Add Style", "Add Styles");
+        this.writeStyleSelection(selectedKeys.concat(forgetEntries), learnedStyleKeys);
+    }
 
-        // Live points preview, rebuilt each time from the snapshot taken when the
-        // popup opened (Popup_InspectDraftSnapshot, initializePopup) plus every
-        // selected style, so repeated toggles never double-count. This is the
-        // real draft: close() puts the snapshot back if the popup exits without Add.
+    // Writes the selection (styles to learn, "-" styles to forget) everywhere it
+    // shows: Popup_InspectSelectedList, the Selected lines (styles to learn), the
+    // style view's sidebar (writeStyleCart), its header, the Add button's name,
+    // and the live points preview. The preview is rebuilt each time from the
+    // snapshot taken when the popup opened (Popup_InspectDraftSnapshot,
+    // initializePopup), so repeated toggles never double-count. It is the real
+    // draft: closing without Add puts the snapshot back.
+    writeStyleSelection(entries, learnedStyleKeys) {
+        let addKeys = entries.filter(entry => !entry.startsWith("-") && !learnedStyleKeys.has(entry));
+        let forgetKeys = entries.filter(entry => entry.startsWith("-")).map(entry => entry.slice(1)).filter(key => learnedStyleKeys.has(key));
+        entries = addKeys.concat(forgetKeys.map(key => `-${key}`));
+
+        let section = this.cartSection != undefined ? this.cartSection : InspectCart.read(this.attrHandler).s;
+        InspectCart.write(this.attrHandler, { s: section, e: [] });
+        InspectCart.writeLines(this.attrHandler, InspectCart.techniqueLines(addKeys));
+        this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectedList"), entries.length > 0 ? entries.join(";") : "0");
+        let plural = addKeys.length + forgetKeys.length > 1;
+        let addType = addKeys.length > 0 && forgetKeys.length > 0 ? "Save Changes"
+            : forgetKeys.length > 0 ? (plural ? "Forget Styles" : "Forget Style") : (plural ? "Add Styles" : "Add Style");
+        this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectAddType"), addType);
+        this.writeStyleCart(addKeys, forgetKeys, learnedStyleKeys);
+        this.writeStyleViewState(entries);
+
         let worker = new WuxStyleWorkerBuild();
         worker.setBuildStats(WuxDef.GetVariable("Popup_InspectDraftSnapshot"), this.attrHandler);
-        selectedKeys.forEach(key => {
-            if (!learnedStyleKeys.has(key)) {
-                worker.addLearnedStyle(this.attrHandler, key);
-            }
-        });
+        forgetKeys.forEach(key => worker.removeLearnedStyle(key));
+        addKeys.forEach(key => worker.addLearnedStyle(this.attrHandler, key));
+        worker.revertBuildStatsDraft(this.attrHandler);
         worker.updatePoints(this.attrHandler);
+    }
+
+    // The style view's sidebar (printStyleCart, WuxGS-Base.js): each style's _cart
+    // ("add", "forget", "learned" or "0") and how many are to learn.
+    writeStyleCart(addKeys, forgetKeys, learnedStyleKeys) {
+        WuxStyleSets.GetAll().forEach(style => {
+            let definition = WuxDef.Get(style.key);
+            if (definition == undefined) return;
+            let state = addKeys.includes(style.key) ? "add" : forgetKeys.includes(style.key) ? "forget" : learnedStyleKeys.has(style.key) ? "learned" : "0";
+            this.attrHandler.addUpdate(definition.getVariable("_cart"), state);
+        });
+        this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_StyleView", "addcount"), `${addKeys.length}`);
     }
 }
 TechniqueInspectPopupAttributeHandler.prototype.applyCart = function () {
-    this.writeTechniqueCart(this.keptSelection || [], "Add Style", "Add Styles");
+    let entries = this.keptSelection || [];
+    if (this.jobView != undefined) {
+        this.writeJobSelection(entries);
+        return;
+    }
+    if (this.styleView != undefined) {
+        // The style view knows what's learned, so its sidebar can list it.
+        this.writeStyleSelection(entries, this.styleView.learnedKeys);
+        return;
+    }
+    this.writeTechniqueCart(entries.filter(entry => !entry.startsWith("-")), "Add Style", "Add Styles");
+};
+// The job view's selection (jobs to learn, "-" jobs to unlearn) everywhere it
+// shows: Popup_InspectSelectedList, the sidebar (each job's _cart, printJobCart in
+// WuxGS-Base.js), the header's state, the Learn button's name and the Job Points
+// left after it (Popup_JobView pts, with its -1/0/1 error). Nothing is learned
+// until the Learn button (WuxWorkerJobs.ApplyJobSelection).
+TechniqueInspectPopupAttributeHandler.prototype.writeJobSelection = function (entries) {
+    let view = this.jobView;
+    let learned = view.learnedNames;
+    let addNames = entries.filter(entry => !entry.startsWith("-") && !learned.has(entry));
+    let forgetNames = entries.filter(entry => entry.startsWith("-")).map(entry => entry.slice(1)).filter(name => learned.has(name));
+    entries = addNames.concat(forgetNames.map(name => `-${name}`));
+
+    InspectCart.write(this.attrHandler, { s: "Job", e: [] });
+    InspectCart.writeLines(this.attrHandler, []);
+    this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectedList"), entries.length > 0 ? entries.join(";") : "0");
+    let plural = addNames.length + forgetNames.length > 1;
+    let addType = addNames.length > 0 && forgetNames.length > 0 ? "Save Changes"
+        : forgetNames.length > 0 ? (plural ? "Unlearn Jobs" : "Unlearn Job") : (plural ? "Learn Jobs" : "Learn Job");
+    this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectAddType"), addType);
+
+    getJobDefinitions().forEach(definition => {
+        let name = definition.getTitle();
+        let state = addNames.includes(name) ? "add" : forgetNames.includes(name) ? "forget" : learned.has(name) ? "learned" : "0";
+        this.attrHandler.addUpdate(definition.getVariable("_cart"), state);
+    });
+    this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_JobView", "addcount"), `${addNames.length}`);
+    this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_JobView", "learned"), `${learned.size}`);
+
+    let state = learned.has(view.name) ? (forgetNames.includes(view.name) ? "forgetting" : "learned")
+        : addNames.includes(view.name) ? "selected" : "open";
+    this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_JobView", "state"), state);
+
+    let points = view.points - addNames.length + forgetNames.length;
+    this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_JobView", "pts"), `${points}`);
+    this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_JobView", "error"), points == 0 ? "0" : points > 0 ? "1" : "-1");
+};
+// The style view header's state (printStyleViewHead, WuxGS-Base.js): "learned",
+// "forgetting" (learned, to be forgotten on Add), "locked" (none of its skills
+// taken), "selected" (to learn) or "open". selectedKeys: the selection's entries.
+TechniqueInspectPopupAttributeHandler.prototype.writeStyleViewState = function (selectedKeys) {
+    let view = this.styleView;
+    if (view == undefined) {
+        return;
+    }
+    let state = view.learned ? (selectedKeys.includes(`-${view.key}`) ? "forgetting" : "learned")
+        : !view.canLearn ? "locked" : selectedKeys.includes(view.key) ? "selected" : "open";
+    this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_StyleView", "state"), state);
 };
 
 class ItemInspectPopupAttributeHandler extends InspectPopupAttributeHandler {
@@ -1443,7 +1637,10 @@ class InspectionPopup {
             buildDraftAttribute,
             WuxDef.GetVariable("Popup_InspectSelectId"),
             WuxDef.GetVariable("Popup_Cart"), WuxDef.GetVariable("Popup_PopupActive"),
-            WuxDef.GetVariable("Popup_InspectSelectedList")
+            WuxDef.GetVariable("Popup_InspectSelectedList"),
+            // The style view rebuilds its points preview from the snapshot on every
+            // open (writeStyleSelection), so it needs both read here.
+            WuxDef.GetVariable("Popup_InspectDraftSnapshot"), new WuxStyleWorkerBuild().attrMax
         ]);
         this.attributeHandler.addRepeatingSection(this.inspectPopupInventoryId);
         this.attributeHandler.getRepeatingSection(this.inspectPopupInventoryId)
@@ -1452,9 +1649,12 @@ class InspectionPopup {
         this.attributeHandler.addGetAttrCallback(function (attrHandler) {
             inspectPopup.setup(attrHandler);
             inspectPopup.inspectPopupAttrHandler.variantsByName = variantsByName;
+            inspectPopup.inspectPopupAttrHandler.styleView = inspectPopup.styleView;
+            inspectPopup.inspectPopupAttrHandler.jobView = inspectPopup.jobView;
             // A filter switch while this catalog is open keeps its selection.
             let handler = inspectPopup.inspectPopupAttrHandler;
-            handler.cartSection = handler.titleDefinitionName === "Popup_PerkInspectionName" ? "Perk" : "Style";
+            handler.cartSection = handler.titleDefinitionName === "Popup_PerkInspectionName" ? "Perk"
+                : inspectPopup.jobView != undefined ? "Job" : "Style";
             let cart = InspectCart.read(attrHandler);
             let popupOpen = attrHandler.parseString(WuxDef.GetVariable("Popup_PopupActive")) == "on";
             handler.keptSelection = popupOpen && cart.s === handler.cartSection
@@ -1953,7 +2153,11 @@ class TechniqueInspectionPopup extends InspectionPopup {
     // style worker's draft backs this popup's Style Points snapshot. variantsByName
     // (optional): Map<techniqueName, TechniqueData[]> performStyleFilterInspection/
     // openRecommendedStylesInspection already built, so rows skip re-fetching them.
-    open(inventoryTitle, inventoryItems, addType, variantsByName) {
+    // styleView (optional, makeStyleView): open the catalog on one style.
+    // jobView (optional, makeJobView): open the catalog on one job.
+    open(inventoryTitle, inventoryItems, addType, variantsByName, styleView, jobView) {
+        this.styleView = styleView;
+        this.jobView = jobView;
         this.openTechniqueCatalog(inventoryTitle, inventoryItems, addType,
             new WuxStyleWorkerBuild().attrBuildDraft, variantsByName);
     }
@@ -1993,17 +2197,47 @@ class TechniqueInspectionPopup extends InspectionPopup {
         });
     }
 
+    // A locked style's Take button: takes the skill, then redraws the view as it
+    // now stands (the style can be selected). The builder's action update waits for
+    // the popup to close (tookskill, read by closePopup).
+    takeSkill(skillDefinition) {
+        let inspectPopup = this;
+        this.attributeHandler.addRepeatingSection(this.inspectPopupInventoryId);
+        this.attributeHandler.getRepeatingSection(this.inspectPopupInventoryId).addFieldNames([WuxDef.GetVariable("Popup_ItemSelectName")]);
+        this.addSelectionMods();
+        WuxWorkerSkills.TakeSkill(this.attributeHandler, skillDefinition);
+
+        this.attributeHandler.addGetAttrCallback(function (attrHandler) {
+            inspectPopup.setup(attrHandler);
+            attrHandler.addUpdate(WuxDef.GetVariable("Popup_StyleView", "tookskill"), "on");
+            let handler = inspectPopup.inspectPopupAttrHandler;
+            handler.styleView = makeStyleView(attrHandler,
+                attrHandler.parseString(WuxDef.GetVariable("Popup_StyleView")), attrHandler.parseString(WuxDef.GetVariable("Popup_StyleView", "skill")));
+            handler.writeStyleViewHeader(handler.styleView);
+            handler.writeStyleViewState(InspectCart.parseSelectedNames(attrHandler.parseString(WuxDef.GetVariable("Popup_InspectSelectedList"))));
+            WuxWorkerStyles.WriteStyleFlags(attrHandler, readLearnedStyleKeys(attrHandler));
+        });
+    }
+
     addSelectionMods() {
         let worker = new WuxStyleWorkerBuild();
         addLearnedStyleSetSection(this.attributeHandler);
+        addStyleSkillMods(this.attributeHandler);
         this.attributeHandler.addMod([WuxDef.GetVariable("Popup_InspectSelectedList"), worker.attrMax,
-            WuxDef.GetVariable("Popup_InspectDraftSnapshot"), WuxDef.GetVariable("Popup_Cart")]);
+            WuxDef.GetVariable("Popup_InspectDraftSnapshot"), WuxDef.GetVariable("Popup_Cart"),
+            WuxDef.GetVariable("Popup_InspectSelectType", "StyleView"),
+            WuxDef.GetVariable("Popup_StyleView"), WuxDef.GetVariable("Popup_StyleView", "skill")]);
     }
 
     toggleStyle(attrHandler, rowId, itemName) {
         let nameVar = WuxDef.GetVariable("Popup_ItemSelectName");
         let repeater = attrHandler.getRepeatingSection(this.inspectPopupInventoryId);
         let rowNames = repeater.ids.map(id => ({ id: id, name: attrHandler.parseString(repeater.getFieldName(id, nameVar)) }));
+        this.inspectPopupAttrHandler.takenSkills = readTakenStyleSkills(attrHandler);
+        if (attrHandler.parseString(WuxDef.GetVariable("Popup_InspectSelectType", "StyleView")) == "on") {
+            this.inspectPopupAttrHandler.styleView = makeStyleView(attrHandler,
+                attrHandler.parseString(WuxDef.GetVariable("Popup_StyleView")), attrHandler.parseString(WuxDef.GetVariable("Popup_StyleView", "skill")));
+        }
         this.inspectPopupAttrHandler.toggleSelectedItem(rowId, itemName,
             attrHandler.parseString(WuxDef.GetVariable("Popup_InspectSelectedList")), readLearnedStyleKeys(attrHandler), rowNames);
     }
@@ -2014,25 +2248,48 @@ class TechniqueInspectionPopup extends InspectionPopup {
         let inspectPopup = this;
         let worker = new WuxStyleWorkerBuild();
         addLearnedStyleSetSection(this.attributeHandler);
+        addStyleSkillMods(this.attributeHandler);
         this.attributeHandler.addMod([worker.attrMax, worker.attrBuildDraft, WuxDef.GetVariable("Popup_InspectSelectedList")]);
 
         this.attributeHandler.addGetAttrCallback(function (attrHandler) {
             inspectPopup.setup(attrHandler);
-            let selectedKeys = InspectCart.parseSelectedNames(attrHandler.parseString(WuxDef.GetVariable("Popup_InspectSelectedList")));
+            let entries = InspectCart.parseSelectedNames(attrHandler.parseString(WuxDef.GetVariable("Popup_InspectSelectedList")));
+            let selectedKeys = entries.filter(entry => !entry.startsWith("-"));
+            let forgetKeys = entries.filter(entry => entry.startsWith("-")).map(entry => entry.slice(1));
             let learnedStyleKeys = readLearnedStyleKeys(attrHandler);
+            let takenSkills = readTakenStyleSkills(attrHandler);
 
             let worker = new WuxStyleWorkerBuild();
             worker.setBuildStatsDraft(attrHandler);
+            // Styles to forget ("-" entries): their rows and build entries go first.
+            let repeater = attrHandler.getRepeatingSection("RepeatingStyleSets");
+            let formeNameVar = WuxDef.GetVariable("Forme_Name");
+            forgetKeys.filter(key => learnedStyleKeys.has(key)).forEach(key => {
+                Debug.Log(`Forgetting Style ${key}`);
+                repeater.ids.filter(id => attrHandler.parseString(repeater.getFieldName(id, formeNameVar)) === key)
+                    .forEach(id => repeater.removeId(id));
+                worker.removeLearnedStyle(key);
+                learnedStyleKeys.delete(key);
+            });
+            worker.revertBuildStatsDraft(attrHandler);
             selectedKeys.forEach(name => {
                 let styleKey = WuxStyleSets.ResolveKey(name);
                 if (styleKey == undefined || learnedStyleKeys.has(styleKey)) {
                     Debug.Log(`Skipping ${name} - already learned or not a style`);
                     return;
                 }
+                if (!WuxStyleSets.CanLearn(styleKey, takenSkills)) {
+                    Debug.Log(`Skipping ${name} - none of its skills are taken`);
+                    return;
+                }
                 inspectPopup.performAddStyle(attrHandler, worker, styleKey);
                 learnedStyleKeys.add(styleKey);
             });
             worker.updatePoints(attrHandler);
+            attrHandler.addUpdate(WuxDef.GetVariable("Action_StyleIsVisible"), learnedStyleKeys.size > 0 ? "on" : "0");
+            // The action update queued below also covers a skill taken in the popup.
+            attrHandler.addUpdate(WuxDef.GetVariable("Popup_StyleView", "tookskill"), "0");
+            WuxWorkerStyles.WriteStyleFlags(attrHandler, learnedStyleKeys);
         });
         WuxWorkerSkills.UpdateKeySkills(this.attributeHandler);
         WuxWorkerActions.UpdateAllActionsFromMenu(this.attributeHandler);
@@ -2056,6 +2313,14 @@ class TechniqueInspectionPopup extends InspectionPopup {
         WuxWorkerStyles.WriteStyleSetRow(attrHandler, attrHandler.getRepeatingSection("RepeatingStyleSets"), undefined, styleKey);
         worker.addLearnedStyle(attrHandler, styleKey);
         attrHandler.addUpdate(WuxDef.GetVariable("Action_StyleIsVisible"), "on");
+    }
+}
+// The job view's popup: the technique catalog, whose Learn button learns and
+// unlearns the selected jobs (getOpenInspectionPopups picks it while the job view
+// is open).
+class JobInspectionPopup extends TechniqueInspectionPopup {
+    addItem() {
+        WuxWorkerJobs.ApplyJobSelection(this.attributeHandler);
     }
 }
 class ItemInspectionPopup extends InspectionPopup {
@@ -3301,12 +3566,14 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
     const getOpenInspectionPopups = function (callback) {
         let attributeHandler = new WorkerAttributeHandler();
         let selectTypeVariable = WuxDef.GetVariable("Popup_InspectSelectType");
-        attributeHandler.addMod([selectTypeVariable, WuxDef.GetVariable("Popup_Cart")]);
+        let jobViewVariable = WuxDef.GetVariable("Popup_InspectSelectType", "JobView");
+        attributeHandler.addMod([selectTypeVariable, WuxDef.GetVariable("Popup_Cart"), jobViewVariable]);
 
         attributeHandler.addGetAttrCallback(function (attrHandler) {
             let attributeHandler2 = new WorkerAttributeHandler();
             let selectType = attrHandler.parseString(selectTypeVariable);
-            let openPopup = createInspectionPopup(selectType, attributeHandler2);
+            let openPopup = selectType === "Popup_TechniqueInspectionName" && attrHandler.parseString(jobViewVariable) == "on"
+                ? new JobInspectionPopup(attributeHandler2) : createInspectionPopup(selectType, attributeHandler2);
             if (openPopup == undefined) return;
             let popups = [openPopup];
             if (isItemCatalogSelectType(selectType)) {
@@ -3438,10 +3705,10 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
         // getSectionIDs -> getAttrs -> one setAttrs carrying the rows, the reveal and
         // Loading=0 together (InspectionPopup.openTechniqueCatalog). variantsByName (optional): Map<techniqueName,
         // TechniqueData[]> the caller already built while computing the tier-grouped list.
-        openTechniqueInspectionWithLoadingScreen = function (inventoryTitle, inventoryItems, addType, variantsByName) {
+        openTechniqueInspectionWithLoadingScreen = function (inventoryTitle, inventoryItems, addType, variantsByName, styleView, jobView) {
             let attributeHandler = new WorkerAttributeHandler();
             let inspectPopup = new TechniqueInspectionPopup(attributeHandler);
-            inspectPopup.open(inventoryTitle, inventoryItems, addType, variantsByName);
+            inspectPopup.open(inventoryTitle, inventoryItems, addType, variantsByName, styleView, jobView);
             let loader = new LoadingScreenHandler(attributeHandler, {hideWithLastWrite: true});
             loader.run();
         },
@@ -3517,8 +3784,15 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
                     let attributeHandler3 = new WorkerAttributeHandler();
                     let worker = selectType == "Popup_TechniqueInspectionName" ? new WuxStyleWorkerBuild() : new WuxPerkWorkerBuild();
                     let snapshotVar = WuxDef.GetVariable("Popup_InspectDraftSnapshot");
-                    attributeHandler3.addMod([worker.attrMax, snapshotVar]);
+                    let tookSkillVar = WuxDef.GetVariable("Popup_StyleView", "tookskill");
+                    attributeHandler3.addMod([worker.attrMax, snapshotVar, tookSkillVar]);
                     attributeHandler3.addGetAttrCallback(function (attrHandler) {
+                        // A skill taken in the style popup (its lock note's Take
+                        // button) updates the builder's actions now it's closed.
+                        if (attrHandler.parseString(tookSkillVar) == "on") {
+                            attrHandler.addUpdate(tookSkillVar, "0");
+                            attributeHandler3.addFinishCallback(() => WuxWorkerActions.TriggerBuilderActionUpdate());
+                        }
                         // Mirrors WuxWorkerBuild.resetChanges exactly, but reverting
                         // draft to the snapshot taken when this popup opened
                         // (initializePopup, TechniqueInspectPopupAttributeHandler/
@@ -4103,16 +4377,13 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
                 tierData.iterate(function (techsByAffinity, affinity) {
                     if (techsByAffinity.length === 0) return;
 
-                    let count = techsByAffinity.length;
-                    let requirement = makeRequirementDivider(tier, affinity, userCr, userAffinities,
-                        `${count} ${count === 1 ? "technique" : "techniques"}`);
-                    inventoryItemHandler.addItem(requirement.divider);
+                    let requirement = makeRequirement(tier, affinity, userCr, userAffinities);
 
                     techsByAffinity.forEach(function (technique) {
                         let result = displayCallback(technique);
                         variantsByName.set(technique.name, result.variants);
                         let styleItem = new InspectionInventoryItem(result.display, technique.name, false, undefined, undefined, result.iconAffinities);
-                        styleItem.lock = requirement.lock;
+                        applyRequirement(styleItem, requirement);
                         inventoryItemHandler.addItem(styleItem);
                     });
                 });
@@ -4154,11 +4425,11 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
         return `${items.slice(0, -1).join(", ")}, or ${items[items.length - 1]}`;
     };
 
-    // A technique catalog's requirement divider (makeCatalogDivider): titled with
-    // the requirements ("Level 4 · Fire affinity"), its kicker saying whether the
-    // player meets them. lock is the line each card of a group the player doesn't
-    // meet shows above its Select button (undefined when they do).
-    const makeRequirementDivider = function (tier, affinity, userCr, userAffinities, note) {
+    // A technique's requirements for a catalog card ("Level 4 · Fire affinity") and
+    // whether the player meets them: the card's requirement box shows them, green
+    // when met, red when not (writeCatalogLock, printCatalogSelectSection in
+    // WuxGS-Base.js). The technique popups have no group headers.
+    const makeRequirement = function (tier, affinity, userCr, userAffinities) {
         let level = Format.GetLevelPrerequisites(tier);
         let parts = [`Level ${level > 0 ? level : 1}`];
         let affinityParts = affinity.split(";").map(s => s.trim()).filter(s => s !== "");
@@ -4169,11 +4440,15 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
                 : `${formatListWithOr(affinityParts)} affinity`);
         }
         let met = tier <= userCr && (affinityParts.length === 0 || affinityParts.some(part => userAffinities.includes(part)));
-        let title = parts.join(" · ");
-        return {
-            divider: makeCatalogDivider(title, met ? "Requirements met" : "Requirements not met", note, met ? "met" : "locked", affinity, tier),
-            lock: met ? undefined : `Requires ${title}`
-        };
+        return makeRequirementLock(parts.join(" · "), met);
+    };
+    // A requirement box's line and colour (an InspectionInventoryItem's lock and lockStatus).
+    const makeRequirementLock = function (text, met) {
+        return { lock: met ? `Requirements met: ${text}` : `Requires ${text}`, lockStatus: met ? "met" : "locked" };
+    };
+    const applyRequirement = function (item, requirement) {
+        item.lock = requirement.lock;
+        item.lockStatus = requirement.lockStatus;
     };
 
     // Picks up to maxCount styles: first guaranteeing skill variety (one style per skill,
@@ -4398,10 +4673,7 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
                 tierData.iterate(function (techsByAffinity, affinity) {
                     if (techsByAffinity.length === 0) return;
 
-                    let count = techsByAffinity.length;
-                    let requirement = makeRequirementDivider(tier, affinity, userCr, userAffinities,
-                        `${count} ${count === 1 ? "technique" : "techniques"}`);
-                    inventoryItemHandler.addItem(requirement.divider);
+                    let requirement = makeRequirement(tier, affinity, userCr, userAffinities);
 
                     techsByAffinity.forEach(function (technique) {
                         let iconAffinities = technique.getAffinityParts();
@@ -4414,7 +4686,7 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
                             }
                         }
                         let styleItem = new InspectionInventoryItem(technique.name, technique.name, false, undefined, undefined, iconAffinities);
-                        styleItem.lock = requirement.lock;
+                        applyRequirement(styleItem, requirement);
                         inventoryItemHandler.addItem(styleItem);
                     });
                 });
@@ -4470,8 +4742,240 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
         }
         Debug.Log(`Filters: ${JSON.stringify(filters)}`);
 
+        // A style opens the style view: all its techniques, selected as one.
+        if (WuxStyleSets.IsStyleKey(pressedDef.name)) {
+            openStyleView(pressedDef.name);
+            return;
+        }
+
         pendingStyleCatalogTab = pressedDef.getVariable();
         performStyleFilterInspection(filters, pressedDef.getTitle());
+    };
+
+    // The style catalog on one style (the style view): every technique the style
+    // grants, lowest level first, grouped by level and element like the catalog,
+    // with nothing to pick one by one - the header's Select Style takes the whole
+    // style. skillTitle: the skill tab to light (a Styles page card's skill, or
+    // General); left out, the open tab stays if the style is under it, else the
+    // style's first skill.
+    const openStyleView = function (styleKey, skillTitle) {
+        let style = WuxStyleSets.Get(styleKey);
+        if (style == undefined) {
+            Debug.Log(`No style ${styleKey}`);
+            return;
+        }
+        let attributeHandler = new WorkerAttributeHandler();
+        addLearnedStyleSetSection(attributeHandler);
+        addStyleSkillMods(attributeHandler);
+        attributeHandler.addMod([
+            WuxDef.GetVariable("Affinity"),
+            WuxDef.GetVariable("AdvancedAffinity"),
+            WuxDef.GetVariable("Ancestry"),
+            WuxDef.GetVariable("CR", WuxDef._max),
+            WuxDef.GetVariable("Popup_StyleView", "skill")
+        ]);
+
+        attributeHandler.addGetAttrCallback(function (attrHandler) {
+            let userCr = attrHandler.parseInt(WuxDef.GetVariable("CR", WuxDef._max));
+            let userAffinities = getUserAffinities(attrHandler);
+            let skills = WuxStyleSets.GetSkills(styleKey);
+            let openSkill = skillTitle != undefined ? skillTitle : attrHandler.parseString(WuxDef.GetVariable("Popup_StyleView", "skill"));
+            // The Learned tab stays open while its styles are picked from its list.
+            let tabSkill = openSkill === WuxStyleSets.Learned ? WuxStyleSets.Learned
+                : skills.length === 0 ? WuxStyleSets.General : skills.includes(openSkill) ? openSkill : skills[0];
+
+            let techniques = WuxStyleSets.GetAllTechniques(styleKey).map((technique, index) => ({technique: technique, index: index}));
+            techniques.sort((a, b) => (parseInt(a.technique.tier) || 0) - (parseInt(b.technique.tier) || 0)
+                || (a.technique.affinity || "").localeCompare(b.technique.affinity || "") || a.index - b.index);
+
+            let inventoryItemHandler = new InspectionInventoryItemHandler();
+            let variantsByName = new Map();
+            let groupStart = 0;
+            while (groupStart < techniques.length) {
+                let first = techniques[groupStart].technique;
+                let groupEnd = groupStart;
+                while (groupEnd < techniques.length && techniques[groupEnd].technique.tier == first.tier
+                    && (techniques[groupEnd].technique.affinity || "") === (first.affinity || "")) {
+                    groupEnd++;
+                }
+                let requirement = makeRequirement(parseInt(first.tier) || 1, first.affinity || "", userCr, userAffinities);
+                for (let i = groupStart; i < groupEnd; i++) {
+                    let technique = techniques[i].technique;
+                    // No variant buttons: each variant the style grants is its own card.
+                    variantsByName.set(technique.name, []);
+                    let item = new InspectionInventoryItem(technique.name, technique.name, false, undefined, undefined, technique.getAffinityParts());
+                    applyRequirement(item, requirement);
+                    inventoryItemHandler.addItem(item);
+                }
+                groupStart = groupEnd;
+            }
+
+            pendingStyleCatalogTab = WuxDef.GetVariable(styleKey);
+            openTechniqueInspectionWithLoadingScreen(style.title, inventoryItemHandler.items, ["Add Style"], variantsByName,
+                makeStyleView(attrHandler, styleKey, tabSkill));
+        });
+        attributeHandler.run();
+    };
+
+    // A Styles page card's Browse (or Preview) button, and the style view's skill
+    // tabs (the same field): opens the skill's first style.
+    const openSkillStyles = function (eventinfo) {
+        let source = (eventinfo.sourceAttribute || "").toLowerCase();
+        let generalDef = WuxDef.Get("Forme_GeneralStyles");
+        let skillTitle = undefined;
+        if (generalDef.getVariable("_stylebrowse") === source) {
+            skillTitle = WuxStyleSets.General;
+        } else {
+            let skillDef = WuxStyleSets.GetStyleSkillDefinitions().find(definition => definition.getVariable("_stylebrowse") === source);
+            if (skillDef != undefined) skillTitle = skillDef.getTitle();
+        }
+        if (skillTitle == undefined) {
+            Debug.Log(`No skill for ${eventinfo.sourceAttribute}`);
+            return;
+        }
+        let styleKeys = WuxStyleSets.GetStylesForSkill(skillTitle);
+        if (styleKeys.length === 0) {
+            return;
+        }
+        openStyleView(styleKeys[0], skillTitle);
+    };
+
+    // A locked style's Take button (a style skill's _styletake).
+    const takeViewedSkill = function (eventinfo) {
+        let source = (eventinfo.sourceAttribute || "").toLowerCase();
+        let skillDefinition = WuxStyleSets.GetStyleSkillDefinitions().find(definition => definition.getVariable("_styletake") === source);
+        if (skillDefinition == undefined) {
+            Debug.Log(`No skill for ${eventinfo.sourceAttribute}`);
+            return;
+        }
+        let inspectPopup = new TechniqueInspectionPopup(new WorkerAttributeHandler());
+        inspectPopup.takeSkill(skillDefinition);
+        inspectPopup.attributeHandler.run();
+    };
+
+    // The style view sidebar's x on a line (a style's _cartx): unselects a style
+    // to learn, or marks a learned one to forget (or keep) on Add.
+    // The job view on one job (a Jobs page job's See Techniques, or a job in the
+    // popup's list or sidebar): its techniques, the higher tiers with the level each
+    // needs, green once the character has it. The job itself goes without saying.
+    const openJobView = function (jobName) {
+        let attributeHandler = new WorkerAttributeHandler();
+        addJobViewMods(attributeHandler);
+        attributeHandler.addMod(WuxDef.GetVariable("CR", WuxDef._max));
+        attributeHandler.addGetAttrCallback(function (attrHandler) {
+            let jobView = makeJobView(attrHandler, jobName);
+            let userCr = attrHandler.parseInt(WuxDef.GetVariable("CR", WuxDef._max));
+            let items = new FilteredTechniquesInventoryItemHandler(new DatabaseFilterData("style", jobName)).items;
+            items.forEach(item => {
+                let technique = WuxTechs.Get(item.name);
+                let tier = technique != undefined ? (parseInt(technique.tier) || 1) : 1;
+                let level = Format.GetLevelPrerequisites(tier);
+                if (level > 0) {
+                    applyRequirement(item, makeRequirementLock(`Level ${level}`, tier <= userCr));
+                }
+            });
+            pendingJobCatalogTab = jobName;
+            openTechniqueInspectionWithLoadingScreen(`${jobName} Techniques`, items, ["Learn Job"], undefined, undefined, jobView);
+        });
+        attributeHandler.run();
+    };
+
+    // Selects or unselects a job in the job view (jobName; the open job when
+    // undefined): a job to learn, or for a learned one, unlearned on Learn.
+    const toggleJob = function (jobName) {
+        let attributeHandler = new WorkerAttributeHandler();
+        let jobViewVariable = WuxDef.GetVariable("Popup_InspectSelectType", "JobView");
+        addJobViewMods(attributeHandler);
+        attributeHandler.addMod(jobViewVariable);
+        attributeHandler.addGetAttrCallback(function (attrHandler) {
+            if (attrHandler.parseString(jobViewVariable) != "on") {
+                return;
+            }
+            let viewedJob = attrHandler.parseString(WuxDef.GetVariable("Popup_JobView"));
+            let name = jobName != undefined ? jobName : viewedJob;
+            let handler = new TechniqueInspectPopupAttributeHandler(attrHandler);
+            handler.jobView = makeJobView(attrHandler, viewedJob);
+            let entry = handler.jobView.learnedNames.has(name) ? `-${name}` : name;
+            let entries = InspectCart.parseSelectedNames(attrHandler.parseString(WuxDef.GetVariable("Popup_InspectSelectedList")));
+            handler.writeJobSelection(entries.includes(entry) ? entries.filter(other => other !== entry) : entries.concat([entry]));
+        });
+        attributeHandler.run();
+    };
+    const toggleViewedJob = function () {
+        toggleJob(undefined);
+    };
+    const toggleCartJob = function (eventinfo) {
+        let source = (eventinfo.sourceAttribute || "").toLowerCase();
+        let definition = getJobDefinitions().find(jobDef => jobDef.getVariable("_cartx") === source);
+        if (definition == undefined) {
+            Debug.Log(`No job for ${eventinfo.sourceAttribute}`);
+            return;
+        }
+        toggleJob(definition.getTitle());
+    };
+
+    const toggleCartStyle = function (eventinfo) {
+        let source = (eventinfo.sourceAttribute || "").toLowerCase();
+        let style = WuxStyleSets.GetAll().find(entry => {
+            let definition = WuxDef.Get(entry.key);
+            return definition != undefined && definition.getVariable("_cartx") === source;
+        });
+        if (style == undefined) {
+            Debug.Log(`No style for ${eventinfo.sourceAttribute}`);
+            return;
+        }
+        let inspectPopup = new TechniqueInspectionPopup(new WorkerAttributeHandler());
+        inspectPopup.toggleNamedItem(style.key, undefined);
+        inspectPopup.attributeHandler.run();
+    };
+
+    // A learned style's name on the Styles page (its _view): the style popup on the
+    // Learned tab, open on that style.
+    const openLearnedStyle = function (eventinfo) {
+        let source = (eventinfo.sourceAttribute || "").toLowerCase();
+        let style = WuxStyleSets.GetAll().find(entry => {
+            let definition = WuxDef.Get(entry.key);
+            return definition != undefined && definition.getVariable("_view") === source;
+        });
+        if (style == undefined) {
+            Debug.Log(`No style for ${eventinfo.sourceAttribute}`);
+            return;
+        }
+        openStyleView(style.key, WuxStyleSets.Learned);
+    };
+
+    // The style popup's Learned tab: opens the first learned style, in the Styles
+    // page's order.
+    const openLearnedStyles = function () {
+        let attributeHandler = new WorkerAttributeHandler();
+        addLearnedStyleSetSection(attributeHandler);
+        attributeHandler.addGetAttrCallback(function (attrHandler) {
+            let learned = readLearnedStyleKeys(attrHandler);
+            let order = WuxStyleSets.GetStyleSkillDefinitions().map(definition => definition.getTitle()).concat([WuxStyleSets.General])
+                .flatMap(title => WuxStyleSets.GetStylesForSkill(title));
+            let first = order.find(key => learned.has(key));
+            if (first != undefined) {
+                openStyleView(first, WuxStyleSets.Learned);
+            }
+        });
+        attributeHandler.run();
+    };
+
+    // The style view header's Select Style: toggles the open style in the
+    // Selected list, like a card's Select did.
+    const selectViewedStyle = function () {
+        let attributeHandler = new WorkerAttributeHandler();
+        attributeHandler.addMod(WuxDef.GetVariable("Popup_StyleView"));
+        attributeHandler.addGetAttrCallback(function (attrHandler) {
+            let styleKey = attrHandler.parseString(WuxDef.GetVariable("Popup_StyleView"));
+            if (!WuxStyleSets.IsStyleKey(styleKey)) {
+                return;
+            }
+            let inspectPopup = new TechniqueInspectionPopup(new WorkerAttributeHandler());
+            inspectPopup.toggleNamedItem(styleKey, undefined);
+            inspectPopup.attributeHandler.run();
+        });
+        attributeHandler.run();
     };
 
     const performAllPerkTechniqueInspection = function (title) {
@@ -4547,15 +5051,11 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
                     });
 
                     Object.keys(techsByCost).map(Number).sort((a, b) => a - b).forEach(function (cost) {
-                        // Same requirement divider as the Style catalog's, with the
-                        // Perk Point cost as its note.
-                        let requirement = makeRequirementDivider(tier, affinity, userCr, userAffinities,
-                            `${cost} Perk Point${cost === 1 ? "" : "s"}`);
-                        sortedItems.push(requirement.divider);
+                        let requirement = makeRequirement(tier, affinity, userCr, userAffinities);
                         techsByCost[cost].forEach(function (technique) {
                             let iconAffinities = techniqueIconAffinities[technique.name] || [];
                             let perkItem = new InspectionInventoryItem(technique.name, technique.name, false, technique.affinity, technique.tier, iconAffinities);
-                            perkItem.lock = requirement.lock;
+                            applyRequirement(perkItem, requirement);
                             if (cost > 0) {
                                 perkItem.cost = `Costs ${cost} Perk Point${cost === 1 ? "" : "s"} to take`;
                             }
@@ -4723,6 +5223,16 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
         RemoveCartEntry: removeCartEntry,
         StepCartEntry: stepCartEntry,
         OpenStyleFilterTechniqueInspection: openStyleFilterTechniqueInspection,
+        OpenStyleView: openStyleView,
+        OpenSkillStyles: openSkillStyles,
+        OpenLearnedStyle: openLearnedStyle,
+        ToggleCartStyle: toggleCartStyle,
+        OpenJobView: openJobView,
+        ToggleViewedJob: toggleViewedJob,
+        ToggleCartJob: toggleCartJob,
+        TakeViewedSkill: takeViewedSkill,
+        OpenLearnedStyles: openLearnedStyles,
+        SelectViewedStyle: selectViewedStyle,
         OpenAllPerkTechniqueInspection: openAllPerkTechniqueInspection,
         OpenCustomStyleFilterInspection: openCustomStyleFilterInspection,
         OpenConsumableInspection: openConsumableInspection,

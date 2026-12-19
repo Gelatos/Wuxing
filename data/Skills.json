@@ -1,6 +1,6 @@
 {
   "tab": "Skills",
-  "columns": ["Name","Group","Subgroup","Ability Score","Ability Score 2","Description","QuickDesc"],
+  "columns": ["Name","Group","Subgroup","Ability Score","Ability Score 2","Description","QuickDesc","StyleDesc","Rules"],
   "rows": [
     {
       "Name": "Acrobatics",
@@ -12,7 +12,8 @@
       "Subgroup": "Craft",
       "Ability Score": "Attr_INT",
       "Description": "Aesthetics is the ability to design. This could be used to make an art piece more appealing or make a chair more comfortable to sit on.",
-      "QuickDesc": "Design Objects and Create Art"
+      "QuickDesc": "Design Objects and Create Art",
+      "Rules": "System_CraftingRecipe; System_CraftSkillCheck; System_CraftTime; System_CraftingComponent; System_CraftMaterials"
     },
     {
       "Name": "Agility",
@@ -21,7 +22,9 @@
       "Ability Score": "Attr_PRC",
       "Ability Score 2": "Attr_QCK",
       "Description": "Agility is an active skill used for feats of dexterity and reflex. This skill will most often find use whenever a technique requires swift or reflexive action such as quickly  dodging an attack or keeping your balance.",
-      "QuickDesc": "Fast Martial Arts, Escape tools, and Stealth"
+      "QuickDesc": "Fast Martial Arts, Escape tools, and Stealth",
+      "StyleDesc": "Swift strikes and kicks, acrobatics and stealth, plus elemental fist-and-kick styles.",
+      "Rules": "Ter_Slippery"
     },
     {
       "Name": "Aim",
@@ -29,7 +32,8 @@
       "Subgroup": "Athletics",
       "Ability Score": "Attr_PRC",
       "Description": "Aim is an active skill that allows one to pinpoint targets at a distance. It's commonly used with ranged weapon techniques and ranged spells. ",
-      "QuickDesc": "Ranged Weapons and Throwing"
+      "QuickDesc": "Ranged Weapons and Throwing",
+      "StyleDesc": "Bow, gun, sniping and thrown-blade styles, plus elemental volley and marksman styles."
     },
     {
       "Name": "Alchemy",
@@ -37,7 +41,8 @@
       "Subgroup": "Craft",
       "Ability Score": "Attr_RSN",
       "Description": "Alchemy is a technical skill used when making alchemical creations. These creations typically take the form of medicines, poisons, salves, oils, and other consumable crafts.",
-      "QuickDesc": "Craft Medicine, Bombs, and Drugs"
+      "QuickDesc": "Craft Medicine, Bombs, and Drugs",
+      "Rules": "System_CraftingRecipe; System_CraftSkillCheck; System_CraftTime; System_CraftingComponent; System_CraftMaterials"
     },
     {
       "Name": "Analyze",
@@ -45,7 +50,8 @@
       "Subgroup": "Perception",
       "Ability Score": "Attr_RSN",
       "Description": "Analyze is a technical skill used when information must be parsed quickly and efficiently. This skill is often used to find hidden clues that would not be in plain sight. It is also used whenever one wishes to quickly learn about a subject written in text or requires one to reason through a problem. ",
-      "QuickDesc": "Perceive Hidden Clues in Information"
+      "QuickDesc": "Perceive Hidden Clues in Information",
+      "Rules": "Trait_Illusion"
     },
     {
       "Name": "Build",
@@ -62,7 +68,9 @@
       "Subgroup": "Persuade",
       "Ability Score": "Attr_INT",
       "Description": "Charm is a social skill used when attempting to meet another emotionally. This can be done through empathy, support, romance, and allure. Charm is used both for persuasion and deception, as long as the attempt is meant to appeal emotionally. ",
-      "QuickDesc": "Persuade with Flattery and Charisma"
+      "QuickDesc": "Persuade with Flattery and Charisma",
+      "StyleDesc": "Favour-building and appeals through flattery and charisma.",
+      "Rules": "System_Requests; System_ImprovingFavor"
     },
     {
       "Name": "Conjure",
@@ -75,7 +83,8 @@
       "Ability Score": "Attr_QCK",
       "Ability Score 2": "Attr_CNV",
       "Description": "Cook is a technical skill used when dealing with ingredients to be used for consumption and nutrition. This skill is not only used for traditional cooking but anytime food is prepared such as creating beverages. Food is an important resource to survive and keep spirits high. ",
-      "QuickDesc": "Craft Food and Drink"
+      "QuickDesc": "Craft Food and Drink",
+      "Rules": "System_Cooking"
     },
     {
       "Name": "Deception",
@@ -87,7 +96,8 @@
       "Subgroup": "Cunning",
       "Ability Score": "Attr_CNV",
       "Description": "Demoralize is a social skill associated with negativity and intimidating behaviour. Techniques that key off this skill usually attack willpower and invoke many negative emotions to control others' behaviour. ",
-      "QuickDesc": "Manipulate with Insults and Intimidation"
+      "QuickDesc": "Manipulate with Insults and Intimidation",
+      "StyleDesc": "Intimidation and pressure through insults and threats."
     },
     {
       "Name": "Disguise"
@@ -103,7 +113,8 @@
       "Ability Score": "Attr_BOD",
       "Ability Score 2": "Attr_CNV",
       "Description": "You must have an elemental aspect to use this skill. ",
-      "QuickDesc": "Fire, Lightning, Cold, and Sound Magic"
+      "QuickDesc": "Fire, Lightning, Cold, and Sound Magic",
+      "StyleDesc": "Fire, lightning, cold, sound and light bolts, guards and fields, plus ki projection, illusion, darkness and time dilation."
     },
     {
       "Name": "Energize",
@@ -119,7 +130,8 @@
       "Subgroup": "Craft",
       "Ability Score": "Attr_RSN",
       "Description": "Engineer is a crafting skill that is a requirement to craft complicated devices that deal with machinery or magic.",
-      "QuickDesc": "Create Machinery"
+      "QuickDesc": "Create Machinery",
+      "Rules": "System_CraftingRecipe; System_CraftSkillCheck; System_CraftTime; System_CraftingComponent; System_CraftMaterials"
     },
     {
       "Name": "Empathy",
@@ -127,7 +139,8 @@
       "Subgroup": "Perception",
       "Ability Score": "Attr_INT",
       "Description": "Empathy is a social skill used to actively detect another's emotional state. Empathy will often be used to sense another's convictions and influences. It can also see use when seeing through emotional deception. ",
-      "QuickDesc": "Perceive Emotions of Others"
+      "QuickDesc": "Perceive Emotions of Others",
+      "Rules": "Soc_Personality"
     },
     {
       "Name": "Enchant",
@@ -146,7 +159,8 @@
       "Subgroup": "Magic",
       "Ability Score": "Attr_PRC",
       "Description": "You must have an elemental aspect to use this skill. ",
-      "QuickDesc": "Wind, Gravity, and Stasis Magic"
+      "QuickDesc": "Wind, Gravity, and Stasis Magic",
+      "StyleDesc": "Wind blades and currents, gravity, telekinesis, tides, and flight on wind or magnetism."
     },
     {
       "Name": "Flux",
@@ -182,7 +196,9 @@
       "Subgroup": "Persuade",
       "Ability Score": "Attr_CNV",
       "Description": "Inspire is a social skill used to evoke feelings of hope and to counter dispair. Inspire is used when motivating action. Techniques that use inspire often provide emotional boosts and bolster willpower. Inspire is also often used in persuasion attempts to convince another to help. ",
-      "QuickDesc": "Persuade with Hope and Motivation"
+      "QuickDesc": "Persuade with Hope and Motivation",
+      "StyleDesc": "Favour-building and proposals through hope and motivation.",
+      "Rules": "System_Requests; System_ImprovingFavor"
     },
     {
       "Name": "Intimidation"
@@ -208,7 +224,8 @@
       "Ability Score": "Attr_BOD",
       "Ability Score 2": "Attr_PRC",
       "Description": "Martial is an active skill for striking characters with melee weapons. It is exclusively an attacking skill for techniques that benefit from precise strikes to maximize effectiveness. ",
-      "QuickDesc": "Melee Weapons"
+      "QuickDesc": "Melee Weapons",
+      "StyleDesc": "Blade, greatblade, hammer, polearm and whip styles, plus elemental weapon styles for every element."
     },
     {
       "Name": "Materialize",
@@ -217,7 +234,8 @@
       "Ability Score": "Attr_BOD",
       "Ability Score 2": "Attr_CNV",
       "Description": "You must have an elemental aspect to use this skill. ",
-      "QuickDesc": "Wood, Glass, Rock, Metal, and Ice Magic"
+      "QuickDesc": "Wood, Glass, Rock, Metal, and Ice Magic",
+      "StyleDesc": "Conjuring wood, stone, iron, ice and glass, armour and guards, plus smoke, acids, poisons and miasma."
     },
     {
       "Name": "Materialize",
@@ -255,7 +273,8 @@
       "Ability Score": "Attr_INT",
       "Ability Score 2": "Attr_RSN",
       "Description": "Misdirect is a social skill used to obscure information through lies or omitting facts. Misdirect is most often applicable when using outright lies or tactics that try to redirect a conversation or one's attention.",
-      "QuickDesc": "Manipulate with Deception and Omission"
+      "QuickDesc": "Manipulate with Deception and Omission",
+      "StyleDesc": "Provocation and goading through deception."
     },
     {
       "Name": "Musicianship",
@@ -292,7 +311,8 @@
       "Ability Score": "Attr_QCK",
       "Ability Score 2": "Attr_INT",
       "Description": "You must have an elemental aspect to use this skill. ",
-      "QuickDesc": "Health and Empowerment Magic"
+      "QuickDesc": "Health and Empowerment Magic",
+      "StyleDesc": "Healing, empowerment and leaping magic for every element, plus blood mending and hemomancy."
     },
     {
       "Name": "Physio",
@@ -308,7 +328,9 @@
       "Subgroup": "Athletics",
       "Ability Score": "Attr_BOD",
       "Description": "Physique is an active skill used for feats of strength using the body. This skill comes into play when a technique requires raw power such as punching, shoving, jumping, climbing, or lifting.",
-      "QuickDesc": "Strong Martial Arts, Mobility, and Endurance"
+      "QuickDesc": "Strong Martial Arts, Mobility, and Endurance",
+      "StyleDesc": "Heavy fist, knockback and grappling styles, mobility, and elemental brawler styles.",
+      "Rules": "Trait_Move"
     },
     {
       "Name": "Pilot",
@@ -325,7 +347,9 @@
       "Subgroup": "Persuade",
       "Ability Score": "Attr_RSN",
       "Description": "Rationalize is a social skill used when persuading another through reason and logic. Rationalize is usually a tool for negotiation when appealing to a logical mindset such as when pragmatism is necessary. It can also be used to deceive using misinformation and selling it as truth.",
-      "QuickDesc": "Persuade with Reason and Logic"
+      "QuickDesc": "Persuade with Reason and Logic",
+      "StyleDesc": "Reasoned favour, proposals and influence through logic.",
+      "Rules": "System_Requests; System_ImprovingFavor"
     },
     {
       "Name": "Resonance",
@@ -334,7 +358,8 @@
       "Ability Score": "Attr_BOD",
       "Ability Score 2": "Attr_CNV",
       "Description": "Resonance is a skill used to detect the presence of ether. This can be used to detect density of ether in an area but also can be used to determine if a material was made through ether. Complicated techniques can rely on resonance to remove the ether completely.",
-      "QuickDesc": "Perceive Ether and Magic"
+      "QuickDesc": "Perceive Ether and Magic",
+      "Rules": "Trait_Resonant"
     },
     {
       "Name": "Search",
@@ -379,7 +404,8 @@
       "Ability Score": "Attr_PRC",
       "Ability Score 2": "Attr_RSN",
       "Description": "You must have an elemental aspect to use this skill and available material to affect of which you have an elemental affinity it is composed of. ",
-      "QuickDesc": "Plant, Terrain, and Water Magic"
+      "QuickDesc": "Plant, Terrain, and Water Magic",
+      "StyleDesc": "Reshaping plants, terrain, water, ice and dust: overgrowth, hazardous ground, cataclysms and dust grasps."
     },
     {
       "Name": "Transmute",

@@ -31,13 +31,13 @@ var BuildCharacterSheet = BuildCharacterSheet || (function () {
             output += DisplayOriginSheet.Print();
             output += DisplayTrainingSheet.Print(sheetsDb);
             output += DisplayAdvancementSheet.Print(sheetsDb);
-            // No DisplayStylesSheet: its contents are disabled (MainContentData.build returns ""),
-            // and printing it left an empty, viewport-tall .wuxPage-Styles block above the real
-            // Styles content, which DisplayActionSheet renders (Page "Styles" reveals .wuxPage-Actions).
+            // No DisplayStylesSheet: its contents are disabled (MainContentData.build returns "").
+            // The Styles page is DisplayStylesPage (WuxGS-Base.js), printed after the Actions page.
             output += DisplayCoreCharacterSheet.Print(sheetsDb);
             output += DisplayGearSheet.Print(sheetsDb);
             output += DisplayActionSheet.Print(sheetsDb);
-            output += DisplayPopups.Print();
+            output += DisplayStylesPage.Print(sheetsDb);
+            output += DisplayPopups.Print(sheetsDb);
             output += DisplayLoadingScreen.Print();
             // DisplayFlags must stay immediately before .wuxSheetBody: every page-visibility
             // rule is "flag ~ .wuxSheetBody .wuxPage-X" (see WuxSheet.DisplayFlags).
@@ -710,7 +710,6 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                         build = function (database) {
                             let contents = buildAttributesSection();
                             contents += buildSkillsSection(database);
-                            contents += buildStatSummarySection();
                             return contents;
                         },
 
@@ -753,137 +752,21 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                         },
 
                         buildSkillsSection = function (database) {
-                            let skillGroups = ["ActiveSkills", "SocialSkills", "WorldSkills"];
+                            // The Styles page's skill cards (DisplayStylesPage, WuxGS-Base.js),
+                            // without styles; both pages use the same _rank attribute.
                             let contents = WuxSheetMain.SlotDisplay("Skill Pts", WuxDef.GetAttribute("Skill", WuxDef._error), WuxDef.GetAttribute("Skill"), WuxDef.GetAttribute("Skill", WuxDef._max));
-
-                            for (let skillGroup of skillGroups) {
-                                let definitionName = Format.GetDefinitionName("Page", skillGroup);
-                                let definition = WuxDef.Get(definitionName);
-                                let subGroups = WuxDef.Filter([new DatabaseFilterData("subGroup", skillGroup)]);
-
-                                contents += `${WuxSheetMain.Header(definition.getTitle())}
-                                ${WuxSheetMain.MultiRowGroup(buildSkillSubGroups(database, subGroups), WuxSheetMain.Table.FlexTable, 3)}
-                                `;
-                            }
+                            contents += DisplayStylesPage.PrintSkillCards(database);
                             return WuxSheetMain.PageCard(WuxDef.Get("Page_Skills"), contents, buildSkillExpertiseInfo());
                         },
                         // Skill Expertise's own explanation, appended into this
                         // section's help box (same "<strong>Name.</strong>
                         // description" inline shape buildJobs' own buildRolesInfo
-                        // uses for the Jobs page's Role summary) - now the only
-                        // place Skill Expertise's description shows at all, since
-                        // printInteractiveExpertiseHeader's own hover tooltip was
-                        // removed.
+                        // uses for the Jobs page's Role summary). The skill cards'
+                        // info buttons open the same definition in the Manual.
                         buildSkillExpertiseInfo = function () {
                             let expertiseDef = WuxDef.Get("SkillExpertise");
                             return `<div class="wuxDescription"><strong>${expertiseDef.getTitle()}.</strong> ${expertiseDef.getDescription(" ")}</div>`;
-                        },
-                        buildSkillSubGroups = function (database, subGroups) {
-                            let output = [];
-                            let groupName = "";
-                            let filterSettings = new DatabaseFilterData("subGroup", "");
-                            subGroups = subGroups.sort();
-                            for (let i = 0; i < subGroups.length; i++) {
-                                if (subGroups[i].name == "") {
-                                    continue;
-                                }
-                                groupName = subGroups[i].getTitle();
-                                filterSettings.value = [groupName];
-                                let filteredData = database.filter(filterSettings);
-                                output.push(printSkillSubGroup(groupName, filteredData));
-                            }
-                            return output;
-                        },
-                        printSkillSubGroup = function (groupName, filteredData) {
-                            return `<div class="wuxFlexTableItemGroup wuxSkillGroup">
-								<div class="wuxFlexTableItemHeader wuxTextLeft">${groupName}</div>
-								<div class="wuxFlexTableItemData wuxTextLeft">\n${buildSubSkillGroupSkills(filteredData)}\n</div>
-							</div>`;
-                        },
-                        buildSubSkillGroupSkills = function (skillDataArray) {
-                            let output = "";
-                            for (let i = 0; i < skillDataArray.length; i++) {
-                                output += printSkill(skillDataArray[i]);
-                            }
-                            return output;
-                        },
-                        
-                        printSkill = function (skill) {
-                            let skillDefinition = skill.createDefinition(WuxDef.Get("Skill"));
-                            let interactHeader = printInteractiveSkillHeader(skill, skillDefinition);
-                            let expertiseHeader = printInteractiveExpertiseHeader(skillDefinition);
-
-                            // A tile (wuxSkillTile, WCSS-Footer.css "Character Creation and
-                            // Advancement pages").
-                            return `<div class="wuxSkillTile">` + WuxSheetMain.HiddenFieldToggle(skillDefinition.getAttribute(WuxDef._learn),
-                                    `<div class="wuxIsKeySkill">${interactHeader}</div>`,
-                                    `${interactHeader}`) +
-                                WuxSheetMain.Desc(skill.quickDescription) +
-                                // Same Manual-opening button as printAttribute above,
-                                // instead of the old MoreInfo/LessInfo inline toggle -
-                                // same explicit blue too, see its own comment.
-                                WuxSheetMain.Button(skillDefinition.getAttribute(WuxDef._moreinfo),
-                                    `<span style="color:#71B9DE;">${WuxDef.Get("_moreinfo").getTitle()}</span>`, "wuxManualButton") +
-                                WuxSheetMain.HiddenField(skillDefinition.getAttribute(WuxDef._rank),
-                                    `<div class="wuxMarginLeft20">${expertiseHeader}</div>`) +
-                                `</div>`;
-                        },
-                        printInteractiveSkillHeader = function (skill, skillDefinition) {
-                            let abilityScores = [WuxDef.GetAbbreviation(skill.abilityScore)];
-                            if (skill.abilityScore2 != "") {
-                                abilityScores.push(WuxDef.GetAbbreviation(skill.abilityScore2))
-                            }
-                            let attributesLine = `(${abilityScores.join("/")})`;
-                            let interactHeader = `<span class="wuxHeader">${skill.name} ${attributesLine}</span>`;
-
-                            return `<div class="wuxSkill">
-                            ${WuxSheetMain.InteractionElement.BuildCheckboxInput(
-                                skillDefinition.getAttribute(WuxDef._rank), interactHeader)}
-                            ${printSkillStat(skillDefinition, skillDefinition.getAttribute())}
-                            </div>`;
-                        },
-                        // Opens the same combined Manual view (the skill's own
-                        // description, then its live calculation) as the skill's
-                        // own More Info button (printSkill's wuxManualButton,
-                        // triggered off skillDefinition's own _moreinfo attribute) -
-                        // "value" appended to that same trigger matches
-                        // listenerOpenStatMoreInfo's own labelVar/valueVar pairing
-                        // (WuxGS-Backend.js), which already dispatches every group
-                        // Skill definition's value-side trigger through
-                        // WuxWorkerGeneral.OpenStatMoreInfo (Worker-General.js), so
-                        // no new listener is needed here.
-                        printSkillStat = function(definition, fieldAttr) {
-                            return `<span class="wuxFloatRight">
-                                ${WuxSheetMain.Button(`${definition.getAttribute(WuxDef._moreinfo)}value`,
-                                    WuxSheetMain.EvaluatedSpan(fieldAttr, definition.getAttribute(WuxDef._evaluation)), "wuxManualButton")}
-                            </span>`;
-                        },
-                        // No tooltip at all now - Skill Expertise's own explanation
-                        // moved to the section's help box instead
-                        // (buildSkillExpertiseInfo above).
-                        printInteractiveExpertiseHeader = function (skillDefinition) {
-                            let expertiseDef = WuxDef.Get("SkillExpertise");
-                            let interactHeader = `<span class="wuxHeader">${expertiseDef.getTitle()}</span>`;
-
-                            return WuxSheetMain.InteractionElement.BuildCheckboxInput(
-                                skillDefinition.getAttribute(WuxDef._expertise), interactHeader);
-                        },
-
-                        buildStatSummarySection = function () {
-                            let pageContents = `${buildJobSelection()}
-                            ${buildStatSummary()}`;
-                            return WuxSheetMain.PageCard(WuxDef.Get("Title_StatSummary"), pageContents);
-                        },
-                        buildJobSelection = function () {
-                            let jobSelection = new JobSelectionBuilder();
-                            return jobSelection.print();
-                        },
-                        buildStatSummary = function () {
-                            let statsBuilder = new CharacterStatisticsBuilder();
-                            return statsBuilder.print();
-                        }
-                        
-                    ;
+                        };
                     return {
                         Build: build
                     }

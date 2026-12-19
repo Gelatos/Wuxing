@@ -975,7 +975,7 @@ class TechniqueData extends WuxDatabaseData {
             return isMagic;
         }
 
-        return (this.action === "Full" ? 10 : 5) * this.tier * isMagic;
+        return (this.action === "Full" || this.action === "Social" ? 10 : 5) * this.tier * isMagic;
     }
     setRangeType() {
         let rangeParts = this.range.split("-");
@@ -1649,6 +1649,8 @@ class SkillData extends WuxDatabaseData {
         this.abilityScore2 = json.abilityScore2;
         this.descriptions = json.descriptions;
         this.quickDescription = json.quickDescription;
+        this.styleDescription = json.styleDescription || "";
+        this.rules = json.rules || [];
     }
 
     importSheets(dataArray) {
@@ -1669,6 +1671,12 @@ class SkillData extends WuxDatabaseData {
         i++;
         this.quickDescription = "" + dataArray[i];
         i++;
+        // What kinds of styles the skill holds (the Styles page's skill cards).
+        this.styleDescription = dataArray[i] != undefined ? "" + dataArray[i] : "";
+        i++;
+        // Definition names (";"-separated) whose rules the skill card's Rules section shows.
+        this.rules = dataArray[i] != undefined ? ("" + dataArray[i]).split(";").map(name => name.trim()).filter(name => name !== "") : [];
+        i++;
     }
 
     createEmpty() {
@@ -1681,6 +1689,8 @@ class SkillData extends WuxDatabaseData {
         this.abilityScore2 = "";
         this.descriptions = [""];
         this.quickDescription = "";
+        this.styleDescription = "";
+        this.rules = [];
     }
 
     createDefinition(baseDefinition) {

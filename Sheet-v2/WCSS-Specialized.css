@@ -7,9 +7,8 @@
    (PageSet_Core_tab), emitted once right before .wuxSheetBody; each reveals its own
    namespace at any depth inside the body. Never pair a general sibling combinator with the universal selector here - it breaks Roll20's CSS
    parsing sheet-wide; always name the container.
-   Cross-page reveals: Page "Styles" also shows .wuxPage-Actions (the Styles tab renders the
-   Actions page body); .wuxPage-StylesData / -ActionsData are the Styles-only / Actions-only
-   parts of it.
+   The Styles page is its own page (DisplayStylesPage); .wuxPage-ActionsData is the
+   Actions-only part of the Actions page.
    Local: wuxPageDisplay-Flag + .wuxPageDisplay-X siblings, for self-contained switches
    (notebook page type, filter popup display type). */
 .wuxPage-Origin,
@@ -49,7 +48,6 @@ input[type=hidden].wuxPage-Flag[value="Attributes"] ~ .wuxSheetBody .wuxPage-Att
 input[type=hidden].wuxPage-Flag[value="Knowledge"] ~ .wuxSheetBody .wuxPage-Knowledge,
 input[type=hidden].wuxPage-Flag[value="Styles"] ~ .wuxSheetBody .wuxPage-Styles,
 input[type=hidden].wuxPage-Flag[value="Styles"] ~ .wuxSheetBody .wuxPage-StylesData,
-input[type=hidden].wuxPage-Flag[value="Styles"] ~ .wuxSheetBody .wuxPage-Actions,
 input[type=hidden].wuxPage-Flag[value="Actions"] ~ .wuxSheetBody .wuxPage-Actions,
 input[type=hidden].wuxPage-Flag[value="Actions"] ~ .wuxSheetBody .wuxPage-ActionsData,
 input[type=hidden].wuxPage-Flag[value="Character"] ~ .wuxSheetBody .wuxPage-Character,

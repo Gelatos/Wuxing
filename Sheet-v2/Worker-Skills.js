@@ -3,6 +3,51 @@ var WuxWorkerSkills = WuxWorkerSkills || (function () {
 
     var
         updateBuildPoints = function (eventinfo) {
+            // Untaking a skill that holds learned styles asks first
+            // (WuxWorkerStyles.ConfirmUntakeSkill); the rest goes straight through.
+            let source = (eventinfo.sourceAttribute || "").toLowerCase();
+            let skillDefinition = eventinfo.newValue != "on"
+                ? WuxStyleSets.GetStyleSkillDefinitions().find(definition => definition.getVariable(WuxDef._rank) === source)
+                : undefined;
+            if (skillDefinition == undefined) {
+                applyBuildPoints(eventinfo);
+                return;
+            }
+            let checkHandler = new WorkerAttributeHandler();
+            checkHandler.addRepeatingSection("RepeatingStyleSets");
+            let repeater = checkHandler.getRepeatingSection("RepeatingStyleSets");
+            let formeNameVar = WuxDef.GetVariable("Forme_Name");
+            repeater.addFieldNames([formeNameVar]);
+            let styleSkills = WuxStyleSets.GetStyleSkillDefinitions();
+            checkHandler.addMod(styleSkills.map(definition => definition.getVariable(WuxDef._rank)));
+            checkHandler.addGetAttrCallback(function (attrHandler) {
+                let learnedKeys = new Set(repeater.ids.map(id => attrHandler.parseString(repeater.getFieldName(id, formeNameVar))));
+                // The event's own skill was still taken before this change.
+                let takenSkills = new Set(styleSkills
+                    .filter(definition => definition === skillDefinition || attrHandler.parseString(definition.getVariable(WuxDef._rank)) == "on")
+                    .map(definition => definition.getTitle()));
+                if (!WuxWorkerStyles.ConfirmUntakeSkill(attrHandler, skillDefinition, learnedKeys, takenSkills)) {
+                    applyBuildPoints(eventinfo);
+                }
+            });
+            checkHandler.run();
+        },
+
+        // Takes a skill from inside the style popup (WuxWorkerInspectPopup.TakeViewedSkill):
+        // the same points and stats as ticking it on the page, on the given handler, so
+        // the popup can refresh in the same pass. The builder's action update waits
+        // until the popup closes.
+        takeSkill = function (attributeHandler, skillDefinition) {
+            let rankVar = skillDefinition.getVariable(WuxDef._rank);
+            attributeHandler.addMod([WuxDef.GetVariable("CR"), rankVar]);
+            attributeHandler.addGetAttrCallback(function (attrHandler) {
+                attrHandler.addUpdate(rankVar, "on");
+            });
+            new WuxSkillWorkerBuild().changeWorkerAttribute(attributeHandler, rankVar, "on");
+            updateStats(attributeHandler);
+        },
+
+        applyBuildPoints = function (eventinfo) {
             Debug.Log("Update Skills");
             let attributeHandler = new WorkerAttributeHandler();
             let worker = new WuxSkillWorkerBuild();
@@ -12,6 +57,21 @@ var WuxWorkerSkills = WuxWorkerSkills || (function () {
             WuxWorkerActions.TriggerBuilderActionUpdate();
             attributeHandler.run();
 
+        },
+
+        // Untakes skillDefinition's points (its rank and Expertise) for
+        // WuxWorkerStyles.AcceptUntakeSkill, which sets the fields: addUntakeMods
+        // first, then this inside a callback.
+        addUntakeMods = function (attributeHandler) {
+            let worker = new WuxSkillWorkerBuild();
+            attributeHandler.addMod([worker.attrMax, worker.attrBuildDraft, WuxDef.GetVariable("CR")]);
+        },
+        untakeSkill = function (attrHandler, skillDefinition) {
+            let worker = new WuxSkillWorkerBuild();
+            worker.setBuildStatsDraft(attrHandler);
+            worker.updateBuildStats(attrHandler, skillDefinition.getVariable(WuxDef._rank), "0");
+            worker.updateBuildStats(attrHandler, skillDefinition.getVariable(WuxDef._expertise), "0");
+            worker.updatePoints(attrHandler);
         },
 
         refreshStats = function (attributeHandler) {
@@ -168,6 +228,9 @@ var WuxWorkerSkills = WuxWorkerSkills || (function () {
 
     return {
         UpdateBuildPoints: updateBuildPoints,
+        TakeSkill: takeSkill,
+        AddUntakeMods: addUntakeMods,
+        UntakeSkill: untakeSkill,
         RefreshStats: refreshStats,
         UpdateStats: updateStats,
         UpdateKeySkills: updateKeySkills,

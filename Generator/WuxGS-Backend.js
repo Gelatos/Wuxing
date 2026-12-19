@@ -357,11 +357,18 @@ var AdvancementBackend = AdvancementBackend || (function () {
 
             return WuxSheetBackend.OnChange(groupVariableNames, output, true);
         },
+        // A job's See Techniques (the Jobs page, and the popup's job list and sidebar),
+        // and the job view's Select job, Unlearn job and sidebar x buttons.
         listenerSeeJobTechniques = function () {
             let groupVariableNames = WuxDef.GetGroupVariables(new DatabaseFilterData("group", "Job"), WuxDef._info);
             let output = `WuxWorkerJobs.SeeTechniques(eventinfo)`;
+            let jobDefinitions = WuxDef.Filter([new DatabaseFilterData("group", "Job")]);
 
-            return WuxSheetBackend.OnChange(groupVariableNames, output, true);
+            return `${WuxSheetBackend.OnChange(groupVariableNames, output, true)}
+                ${WuxSheetBackend.OnChange([WuxDef.GetVariable("Popup_JobView", "select"), WuxDef.GetVariable("Popup_JobView", "forget")],
+                `WuxWorkerInspectPopup.ToggleViewedJob()`, true)}
+                ${WuxSheetBackend.OnChange(jobDefinitions.map(definition => definition.getVariable("_cartx")),
+                `WuxWorkerInspectPopup.ToggleCartJob(eventinfo)`, true)}`;
         },
         listenerUpdateSkillBuildPoints = function () {
             let groupVariableNames = WuxDef.GetGroupVariables(new DatabaseFilterData("group", "Skill"), WuxDef._rank);
@@ -426,7 +433,13 @@ var OverviewBuilder = OverviewBuilder || (function () {
             let groupVariableNames = [WuxDef.GetVariable("Affinity")];
             let output = `WuxWorkerGeneral.UpdatePrimaryAffinity(eventinfo);\n`;
 
-            return WuxSheetBackend.OnChange(groupVariableNames, output, true);
+            // The sidebar Stat Summary's spirit buttons (spiritPicks, WuxGS-Base.js).
+            let affinityDef = WuxDef.Get("Affinity");
+            let pickNames = [WuxDef.Get("Unaspected")].concat(WuxDef.Filter([new DatabaseFilterData("group", "AffinityType")]))
+                .map(def => affinityDef.getVariable(`_pick${def.getTitle().replace(/ Affinity$/, "").toLowerCase()}`));
+
+            return WuxSheetBackend.OnChange(groupVariableNames, output, true)
+                + WuxSheetBackend.OnChange(pickNames, `WuxWorkerGeneral.PickSpirit(eventinfo);\n`, true);
         },
         listenerGenerateCharacter = function () {
             let groupVariableNames = [`${WuxDef.GetVariable("Note_GenerateCharacter")}`];
@@ -919,6 +932,7 @@ var ActionBuilder = ActionBuilder || (function () {
             output += listenerRefreshBasicActions();
             output += listenerTechniquesFilterPopup();
             output += listenerStyleAutoFilterButtons();
+            output += listenerStylesPageButtons();
             output += listenerFilterPresetButtons();
             output += listenerSelectTechFilter();
             output += listenerAddTechFilter();
@@ -1004,6 +1018,33 @@ var ActionBuilder = ActionBuilder || (function () {
                 ${WuxSheetBackend.OnChange(
                 [WuxDef.GetVariable("Forme_RecommendedStyles")],
                 `WuxWorkerInspectPopup.OpenRecommendedStylesInspection()`, true)}`;
+        },
+        // The Styles page (DisplayStylesPage, WuxGS-Base.js) and the style popup's
+        // style view: a skill card's Browse button (also the popup's skill tab), a
+        // learned style's remove, the popup's Select Style button, and the untake
+        // warning's confirm button.
+        listenerStylesPageButtons = function () {
+            let cards = WuxStyleSets.GetStyleSkillDefinitions().concat([WuxDef.Get("Forme_GeneralStyles")]);
+            let styles = WuxDef.Filter([new DatabaseFilterData("group", "TechAutoFilter")]).filter(definition => WuxStyleSets.IsStyleKey(definition.name));
+            let confirmDef = WuxDef.Get("Popup_SkillConfirm");
+            return `${WuxSheetBackend.OnChange(cards.map(definition => definition.getVariable("_stylebrowse")),
+                `WuxWorkerInspectPopup.OpenSkillStyles(eventinfo)`, true)}
+                ${WuxSheetBackend.OnChange(styles.map(definition => definition.getVariable("_remove")),
+                `WuxWorkerStyles.ForgetStyle(eventinfo)`, true)}
+                ${WuxSheetBackend.OnChange(styles.map(definition => definition.getVariable("_view")),
+                `WuxWorkerInspectPopup.OpenLearnedStyle(eventinfo)`, true)}
+                ${WuxSheetBackend.OnChange([WuxDef.GetVariable("Popup_StyleView", "learnedbrowse")],
+                `WuxWorkerInspectPopup.OpenLearnedStyles()`, true)}
+                ${WuxSheetBackend.OnChange([WuxDef.GetVariable("Popup_StyleView", "forget")],
+                `WuxWorkerInspectPopup.SelectViewedStyle(eventinfo)`, true)}
+                ${WuxSheetBackend.OnChange(styles.map(definition => definition.getVariable("_cartx")),
+                `WuxWorkerInspectPopup.ToggleCartStyle(eventinfo)`, true)}
+                ${WuxSheetBackend.OnChange(WuxStyleSets.GetStyleSkillDefinitions().map(definition => definition.getVariable("_styletake")),
+                `WuxWorkerInspectPopup.TakeViewedSkill(eventinfo)`, true)}
+                ${WuxSheetBackend.OnChange([WuxDef.GetVariable("Popup_StyleView", "select")],
+                `WuxWorkerInspectPopup.SelectViewedStyle(eventinfo)`, true)}
+                ${WuxSheetBackend.OnChange([confirmDef.getVariable("accept")],
+                `WuxWorkerStyles.AcceptUntakeSkill()`, true)}`;
         },
         listenerStyleAutoFilterButtons = function () {
             let autoFilters = WuxDef.Filter([new DatabaseFilterData("group", "TechAutoFilter")]);
@@ -1132,6 +1173,7 @@ var PopupBuilder = PopupBuilder || (function () {
             output += listenerCloseManual();
             output += listenerOpenManualForStatus();
             output += listenerOpenManualForFilterEditMode();
+            output += listenerOpenManualForSkillExpertise();
             output += listenerOpenManualForBoons();
             output += listenerOpenManualForAttributesAndSkills();
             output += listenerOpenManualForJobRoles();
@@ -1478,6 +1520,11 @@ var PopupBuilder = PopupBuilder || (function () {
         listenerOpenManualForFilterEditMode = function () {
             return listenerOpenManualForDefinitions([WuxDef.Get("Title_FilterEditMode")]);
         },
+        // The Styles page skill cards' Expertise info button (DisplayStylesPage's
+        // buildExpertiseRow, WuxGS-Base.js).
+        listenerOpenManualForSkillExpertise = function () {
+            return listenerOpenManualForDefinitions([WuxDef.Get("SkillExpertise")]);
+        },
         // Character Overview's Boon "More Info" buttons (WuxGS-Base.js's
         // resources) - now reuse the same openManualButton markup as Status
         // above instead of WuxSheetMain.MoreInfo's pure-CSS inline reveal, so
@@ -1533,7 +1580,8 @@ var PopupBuilder = PopupBuilder || (function () {
                 "Title_IsPlayer", "CharSheetName", "SheetName", "FullName", "Ancestry", "Ethnicity", "QuickDescription",
                 "Title", "Age", "Gender", "HomeRegion", "Backstory",
                 "Level", "CR", "Potency", "Title_StartingJin",
-                "Title_Name", "Title_FamilyName", "Note_GenGender", "Note_GenHomeRegion", "Note_GenPersonality", "Note_GenMotivation"
+                "Title_Name", "Title_FamilyName", "Note_GenGender", "Note_GenHomeRegion", "Note_GenPersonality", "Note_GenMotivation",
+                "Soc_Personality", "Soc_Motivation"
             ];
             let definitions = originFieldNames.map(name => WuxDef.Get(name));
             // true - see listenerOpenManualForDefinitions' own comment. Most of

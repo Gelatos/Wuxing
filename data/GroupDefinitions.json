@@ -1851,6 +1851,20 @@
       "Description": "When it is your turn you may either use two Quick actions or one Full action unless otherwise specified."
     },
     {
+      "Name": "SocialAction",
+      "Title": "Social Action",
+      "Group": "TechFilterType",
+      "Sub Group": "Action Type",
+      "Description": "A Social action can only be used during social combat.",
+      "Abbr": "Social"
+    },
+    {
+      "Name": "SocialAction",
+      "Group": "TechFilterType",
+      "Sub Group": "Action Type",
+      "Description": "A Social action takes the place of a Full action: when it is your turn you may use one Social action instead of a Full action unless otherwise specified."
+    },
+    {
       "Name": "ReactionAction",
       "Title": "Reaction",
       "Group": "TechFilterType",
@@ -2093,11 +2107,18 @@
       "Sub Group": "BaseGroup"
     },
     {
-      "Name": "PreciseBlade",
-      "Title": "Precise Blade",
+      "Name": "TwinBlades",
+      "Title": "Twin Blades",
       "Group": "TechAutoFilter",
       "Sub Group": "Melee Weapon Styles",
-      "Description": "group:Style_PreciseBlade"
+      "Description": "group:Style_TwinBlades"
+    },
+    {
+      "Name": "RushingBlade",
+      "Title": "Rushing Blade",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Melee Weapon Styles",
+      "Description": "group:Style_RushingBlade"
     },
     {
       "Name": "DancingBlade",
@@ -2107,13 +2128,6 @@
       "Description": "group:Style_DancingBlade"
     },
     {
-      "Name": "SweepingGreatblade",
-      "Title": "Sweeping Greatblade",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Melee Weapon Styles",
-      "Description": "group:Style_SweepingGreatblade"
-    },
-    {
       "Name": "RecklessGreatblade",
       "Title": "Reckless Greatblade",
       "Group": "TechAutoFilter",
@@ -2121,18 +2135,39 @@
       "Description": "group:Style_RecklessGreatblade"
     },
     {
-      "Name": "HammerArts",
-      "Title": "Hammer Arts",
+      "Name": "SweepingGreatblade",
+      "Title": "Sweeping Greatblade",
       "Group": "TechAutoFilter",
       "Sub Group": "Melee Weapon Styles",
-      "Description": "group:Style_HammerArts"
+      "Description": "group:Style_SweepingGreatblade"
     },
     {
-      "Name": "PolearmArts",
-      "Title": "Polearm Arts",
+      "Name": "BreakerHammer",
+      "Title": "Breaker Hammer",
       "Group": "TechAutoFilter",
       "Sub Group": "Melee Weapon Styles",
-      "Description": "group:Style_PolearmArts"
+      "Description": "group:Style_BreakerHammer"
+    },
+    {
+      "Name": "QuakeHammer",
+      "Title": "Quake Hammer",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Melee Weapon Styles",
+      "Description": "group:Style_QuakeHammer"
+    },
+    {
+      "Name": "ReachingPolearm",
+      "Title": "Reaching Polearm",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Melee Weapon Styles",
+      "Description": "group:Style_ReachingPolearm"
+    },
+    {
+      "Name": "AerialPolearm",
+      "Title": "Aerial Polearm",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Melee Weapon Styles",
+      "Description": "group:Style_AerialPolearm"
     },
     {
       "Name": "WhipArts",
@@ -2142,17 +2177,31 @@
       "Description": "group:Style_WhipArts"
     },
     {
+      "Name": "TrippingLash",
+      "Title": "Tripping Lash",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Melee Weapon Styles",
+      "Description": "group:Style_TrippingLash"
+    },
+    {
       "Name": "RangedWeapons",
       "Title": "Ranged Weapon Styles",
       "Group": "TechAutoFilter",
       "Sub Group": "BaseGroup"
     },
     {
-      "Name": "Archery",
-      "Title": "Archery",
+      "Name": "VolleyArchery",
+      "Title": "Volley Archery",
       "Group": "TechAutoFilter",
       "Sub Group": "Ranged Weapon Styles",
-      "Description": "group:Style_Archery"
+      "Description": "group:Style_VolleyArchery"
+    },
+    {
+      "Name": "PreciseArchery",
+      "Title": "Precise Archery",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Ranged Weapon Styles",
+      "Description": "group:Style_PreciseArchery"
     },
     {
       "Name": "Gunslinging",
@@ -2162,11 +2211,11 @@
       "Description": "group:Style_Gunslinging"
     },
     {
-      "Name": "CalledShots",
-      "Title": "Called Shots",
+      "Name": "RunningGunplay",
+      "Title": "Running Gunplay",
       "Group": "TechAutoFilter",
       "Sub Group": "Ranged Weapon Styles",
-      "Description": "group:Style_CalledShots"
+      "Description": "group:Style_RunningGunplay"
     },
     {
       "Name": "Sniping",
@@ -2174,6 +2223,13 @@
       "Group": "TechAutoFilter",
       "Sub Group": "Ranged Weapon Styles",
       "Description": "group:Style_Sniping"
+    },
+    {
+      "Name": "CalledShots",
+      "Title": "Called Shots",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Ranged Weapon Styles",
+      "Description": "group:Style_CalledShots"
     },
     {
       "Name": "QuickBladecasting",
@@ -2203,11 +2259,11 @@
       "Description": "group:Style_ForcefulFist"
     },
     {
-      "Name": "KnockbackFist",
-      "Title": "Knockback Fist",
+      "Name": "BrawlingFist",
+      "Title": "Brawling Fist",
       "Group": "TechAutoFilter",
       "Sub Group": "Athletics Styles",
-      "Description": "group:Style_KnockbackFist"
+      "Description": "group:Style_BrawlingFist"
     },
     {
       "Name": "Grappler",
@@ -2217,6 +2273,13 @@
       "Description": "group:Style_Grappler"
     },
     {
+      "Name": "SkywardKicks",
+      "Title": "Skyward Kicks",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Athletics Styles",
+      "Description": "group:Style_SkywardKicks"
+    },
+    {
       "Name": "SwiftformStrikes",
       "Title": "Swiftform Strikes",
       "Group": "TechAutoFilter",
@@ -2224,11 +2287,11 @@
       "Description": "group:Style_SwiftformStrikes"
     },
     {
-      "Name": "SkywardKicks",
-      "Title": "Skyward Kicks",
+      "Name": "EvasiveStrikes",
+      "Title": "Evasive Strikes",
       "Group": "TechAutoFilter",
       "Sub Group": "Athletics Styles",
-      "Description": "group:Style_SkywardKicks"
+      "Description": "group:Style_EvasiveStrikes"
     },
     {
       "Name": "Mobility",
@@ -2305,309 +2368,6 @@
       "Group": "TechAutoFilter",
       "Sub Group": "Negotiation Styles",
       "Description": "group:Style_Proposals"
-    },
-    {
-      "Name": "WoodMartial",
-      "Title": "Wood Martial Styles",
-      "Group": "TechAutoFilter",
-      "Sub Group": "BaseGroup"
-    },
-    {
-      "Name": "FrostbloomBlades",
-      "Title": "Frostbloom Blades",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Wood Martial Styles",
-      "Description": "group:Style_FrostbloomBlades"
-    },
-    {
-      "Name": "FrostbloomReach",
-      "Title": "Frostbloom Reach",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Wood Martial Styles",
-      "Description": "group:Style_FrostbloomReach"
-    },
-    {
-      "Name": "FrostbloomMarksman",
-      "Title": "Frostbloom Marksman",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Wood Martial Styles",
-      "Description": "group:Style_FrostbloomMarksman"
-    },
-    {
-      "Name": "FrostbloomBrawler",
-      "Title": "Frostbloom Brawler",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Wood Martial Styles",
-      "Description": "group:Style_FrostbloomBrawler"
-    },
-    {
-      "Name": "ViningWeapons",
-      "Title": "Vining Weapons",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Wood Martial Styles",
-      "Description": "group:Style_ViningWeapons"
-    },
-    {
-      "Name": "ViningBrawler",
-      "Title": "Vining Brawler",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Wood Martial Styles",
-      "Description": "group:Style_ViningBrawler"
-    },
-    {
-      "Name": "ViningRanged",
-      "Title": "Vining Ranged",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Wood Martial Styles",
-      "Description": "group:Style_ViningRanged"
-    },
-    {
-      "Name": "FlyingWindArts",
-      "Title": "Flying Wind Arts",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Wood Martial Styles",
-      "Description": "group:Style_FlyingWindArts"
-    },
-    {
-      "Name": "FireMartial",
-      "Title": "Fire Martial Styles",
-      "Group": "TechAutoFilter",
-      "Sub Group": "BaseGroup"
-    },
-    {
-      "Name": "FlameBlades",
-      "Title": "Flame Blades",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Fire Martial Styles",
-      "Description": "group:Style_FlameBlades"
-    },
-    {
-      "Name": "FlamingGreatblade",
-      "Title": "Flaming Greatblade",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Fire Martial Styles",
-      "Description": "group:Style_FlamingGreatblade"
-    },
-    {
-      "Name": "FlameVolleys",
-      "Title": "Flame Volleys",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Fire Martial Styles",
-      "Description": "group:Style_FlameVolleys"
-    },
-    {
-      "Name": "FlameKicks",
-      "Title": "Flame Fist and Kicks",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Fire Martial Styles",
-      "Description": "group:Style_FlameKicks"
-    },
-    {
-      "Name": "BlightburnArms",
-      "Title": "Blightburn Arms",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Fire Martial Styles",
-      "Description": "group:Style_BlightburnArms"
-    },
-    {
-      "Name": "BlightburnGuns",
-      "Title": "Blightburn Guns",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Fire Martial Styles",
-      "Description": "group:Style_BlightburnGuns"
-    },
-    {
-      "Name": "FlyingFlameArts",
-      "Title": "Flying Flame Arts",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Fire Martial Styles",
-      "Description": "group:Style_FlyingFlameArts"
-    },
-    {
-      "Name": "EarthMartial",
-      "Title": "Earth Martial Styles",
-      "Group": "TechAutoFilter",
-      "Sub Group": "BaseGroup"
-    },
-    {
-      "Name": "AshfallBlades",
-      "Title": "Ashfall Blades",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Earth Martial Styles",
-      "Description": "group:Style_AshfallBlades"
-    },
-    {
-      "Name": "AshfallReach",
-      "Title": "Ashfall Reach",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Earth Martial Styles",
-      "Description": "group:Style_AshfallReach"
-    },
-    {
-      "Name": "AshfallMarksman",
-      "Title": "Ashfall Marksman",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Earth Martial Styles",
-      "Description": "group:Style_AshfallMarksman"
-    },
-    {
-      "Name": "AshfallBrawler",
-      "Title": "Ashfall Brawler",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Earth Martial Styles",
-      "Description": "group:Style_AshfallBrawler"
-    },
-    {
-      "Name": "SandWeapons",
-      "Title": "Sand Weapons",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Earth Martial Styles",
-      "Description": "group:Style_SandWeapons"
-    },
-    {
-      "Name": "SandBrawler",
-      "Title": "Sand Brawler",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Earth Martial Styles",
-      "Description": "group:Style_SandBrawler"
-    },
-    {
-      "Name": "MuddyRanged",
-      "Title": "Muddy Ranged",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Earth Martial Styles",
-      "Description": "group:Style_MuddyRanged"
-    },
-    {
-      "Name": "MetalMartial",
-      "Title": "Metal Martial Styles",
-      "Group": "TechAutoFilter",
-      "Sub Group": "BaseGroup"
-    },
-    {
-      "Name": "LightningBlades",
-      "Title": "Lightning Blades",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Metal Martial Styles",
-      "Description": "group:Style_LightningBlades"
-    },
-    {
-      "Name": "LightningGreatblade",
-      "Title": "Lightning Greatblade",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Metal Martial Styles",
-      "Description": "group:Style_LightningGreatblade"
-    },
-    {
-      "Name": "LightningVolleys",
-      "Title": "Lightning Volleys",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Metal Martial Styles",
-      "Description": "group:Style_LightningVolleys"
-    },
-    {
-      "Name": "LightningKicks",
-      "Title": "Lightning Fist and Kicks",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Metal Martial Styles",
-      "Description": "group:Style_LightningKicks"
-    },
-    {
-      "Name": "IronsandArms",
-      "Title": "Ironsand Arms",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Metal Martial Styles",
-      "Description": "group:Style_IronsandArms"
-    },
-    {
-      "Name": "IronsandGuns",
-      "Title": "Ironsand Guns",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Metal Martial Styles",
-      "Description": "group:Style_IronsandGuns"
-    },
-    {
-      "Name": "PolarizedArts",
-      "Title": "Polarized Arts",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Metal Martial Styles",
-      "Description": "group:Style_PolarizedArts"
-    },
-    {
-      "Name": "FlyingIronArts",
-      "Title": "Flying Iron Arts",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Metal Martial Styles",
-      "Description": "group:Style_FlyingIronArts"
-    },
-    {
-      "Name": "WaterMartial",
-      "Title": "Water Martial Styles",
-      "Group": "TechAutoFilter",
-      "Sub Group": "BaseGroup"
-    },
-    {
-      "Name": "CryoshockBlades",
-      "Title": "Cryoshock Blades",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Water Martial Styles",
-      "Description": "group:Style_CryoshockBlades"
-    },
-    {
-      "Name": "CryoshockReach",
-      "Title": "Cryoshock Reach",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Water Martial Styles",
-      "Description": "group:Style_CryoshockReach"
-    },
-    {
-      "Name": "CryoshockMarksman",
-      "Title": "Cryoshock Marksman",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Water Martial Styles",
-      "Description": "group:Style_CryoshockMarksman"
-    },
-    {
-      "Name": "CryoshockBrawler",
-      "Title": "Cryoshock Brawler",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Water Martial Styles",
-      "Description": "group:Style_CryoshockBrawler"
-    },
-    {
-      "Name": "ColdBlades",
-      "Title": "Cold Blades",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Water Martial Styles",
-      "Description": "group:Style_ColdBlades"
-    },
-    {
-      "Name": "ChillingGreatblade",
-      "Title": "Chilling Greatblade",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Water Martial Styles",
-      "Description": "group:Style_ChillingGreatblade"
-    },
-    {
-      "Name": "ColdVolleys",
-      "Title": "Cold Volleys",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Water Martial Styles",
-      "Description": "group:Style_ColdVolleys"
-    },
-    {
-      "Name": "ColdKicks",
-      "Title": "Cold Fist and Kicks",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Water Martial Styles",
-      "Description": "group:Style_ColdKicks"
-    },
-    {
-      "Name": "TidalArts",
-      "Title": "Tidal Arts",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Water Martial Styles",
-      "Description": "group:Style_TidalArts"
     },
     {
       "Name": "WoodMagic",

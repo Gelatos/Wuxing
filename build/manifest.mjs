@@ -18,6 +18,7 @@ export const outputs = {
         S("WJS-Service.js"),
         S("Worker-General.js"),
         S("Worker-Jobs.js"),
+        S("WJS-StyleSets.js"),
         S("Worker-Styles.js"),
         S("Worker-Gear.js"),
         S("Worker-Actions.js"),
@@ -66,4 +67,5 @@ export const GENERATOR_FILES = [
     G("WuxGS-CharacterDetailsBuilder.js"),
     G("WuxGS-FilterDisplayBuilder.js"),
     G("WuxGS-JobDisplayBuilder.js"),
+    S("WJS-StyleSets.js"),
 ];

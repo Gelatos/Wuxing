@@ -1627,12 +1627,13 @@ class FormeTechniqueSort {
             Assist: 3,
             Quick: 4,
             Full: 5,
-            Reaction: 6,
-            Brief: 7,
-            Short: 8,
-            Long: 9,
-            Passive: 10,
-            Boost: 11
+            Social: 6,
+            Reaction: 7,
+            Brief: 8,
+            Short: 9,
+            Long: 10,
+            Passive: 11,
+            Boost: 12
         };
 
         const entries = this.getEntries(techDictionary, includeAll);

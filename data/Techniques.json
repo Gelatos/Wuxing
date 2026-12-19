@@ -265,9 +265,9 @@
     {
       "Action": "Gain Favor",
       "TechSet": "Basic",
-      "Version": "2.1",
+      "Version": "3.1",
       "Tier": "1",
-      "Action#2": "Full",
+      "Action#2": "Social",
       "Generated Groups": "Dmg_Psyche; Trait_Favor; TechFilterType_Social",
       "Keywords": "Social",
       "EN Cst": "2",
@@ -310,9 +310,9 @@
     {
       "Action": "Modify Influence",
       "TechSet": "Basic",
-      "Version": "2.1",
+      "Version": "3.1",
       "Tier": "1",
-      "Action#2": "Full",
+      "Action#2": "Social",
       "Generated Groups": "Dmg_Psyche; Trait_Influence; TechFilterType_Social",
       "Keywords": "Social",
       "EN Cst": "2",
@@ -354,9 +354,9 @@
     {
       "Action": "Bargain",
       "TechSet": "Basic",
-      "Version": "2.1",
+      "Version": "3.1",
       "Tier": "1",
-      "Action#2": "Full",
+      "Action#2": "Social",
       "Generated Groups": "Trait_Request; TechFilterType_Social",
       "Keywords": "Social",
       "Skill": "Persuade:group",
@@ -388,9 +388,9 @@
     {
       "Action": "End Conversation",
       "TechSet": "Basic",
-      "Version": "3.1",
+      "Version": "3.2",
       "Tier": "1",
-      "Action#2": "Full",
+      "Action#2": "Social",
       "Generated Groups": "TechFilterType_Social",
       "Keywords": "Social",
       "Skill": "CNV:attr",
@@ -3527,9 +3527,9 @@
     {
       "Action": "Leverage Ploy",
       "TechSet": "Rogue",
-      "Version": "2.1",
+      "Version": "3.1",
       "Tier": "3",
-      "Action#2": "Quick",
+      "Action#2": "Social",
       "Generated Groups": "Dmg_Psyche; TechFilterType_Social",
       "Keywords": "Social",
       "EN Cst": "3",
@@ -3542,17 +3542,17 @@
       "Core Defense": "Logic",
       "E_Type": "Impatience",
       "Formula": "1",
-      "Assessment": "Average 1",
-      "Pts": "15 <16 <18 <21 <22.\n21; 0"
+      "Assessment": "Average 2",
+      "Pts": "25 <27 <29 <34 <36.\n35; 0"
     },
     {
       "Action": "Leverage Ploy",
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": "1",
-      "D_Val": "6",
+      "D_Val": "8",
       "D_Effect": "Psyche",
-      "Pts": "21; (Psyche)"
+      "Pts": "35; (Psyche)"
     },
     {
       "Action": "Leverage Ploy",
@@ -3565,7 +3565,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": 2,
-      "Pts": "0; 7 (max 8)"
+      "Pts": "0; 7 (max 9)"
     },
     {
       "Action": "Critical Blow",
@@ -5038,9 +5038,9 @@
     {
       "Action": "Guiding Request",
       "TechSet": "Preacher",
-      "Version": "2.1",
+      "Version": "3.1",
       "Tier": "3",
-      "Action#2": "Full",
+      "Action#2": "Social",
       "Generated Groups": "Trait_Request; TechFilterType_Social",
       "Keywords": "Social",
       "EN Cst": "2",
@@ -5411,9 +5411,9 @@
     {
       "Action": "Appealing Negotiator",
       "TechSet": "Bard",
-      "Version": "2.1",
+      "Version": "3.1",
       "Tier": "3",
-      "Action#2": "Quick",
+      "Action#2": "Social",
       "Generated Groups": "Dmg_Psyche; TechFilterType_Social",
       "Keywords": "Social",
       "EN Cst": "3",
@@ -5425,17 +5425,17 @@
       "Core Defense": "Resolve",
       "E_Type": "Impatience",
       "Formula": "1",
-      "Assessment": "Average 1",
-      "Pts": "15 <16 <18 <21 <22.\n21; 0"
+      "Assessment": "Average 2",
+      "Pts": "25 <27 <29 <34 <36.\n35; 0"
     },
     {
       "Action": "Appealing Negotiator",
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": "1",
-      "D_Val": "6",
+      "D_Val": "8",
       "D_Effect": "Psyche",
-      "Pts": "21; (Psyche)"
+      "Pts": "35; (Psyche)"
     },
     {
       "Action": "Appealing Negotiator",
@@ -5448,7 +5448,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": 2,
-      "Pts": "0; 7 (max 8)"
+      "Pts": "0; 7 (max 9)"
     },
     {
       "Action": "Bardic Boon",
@@ -5718,10 +5718,10 @@
     {
       "Action": "Whispers in the Dark",
       "TechSet": "Shade",
-      "Version": "2.1",
+      "Version": "3.1",
       "Affinity": "Spirit",
       "Tier": "2",
-      "Action#2": "Quick",
+      "Action#2": "Social",
       "Generated Groups": "Dmg_Psyche; TechFilterType_Utility; TechFilterType_Social",
       "EN Cst": "1",
       "Range": "1",
@@ -5731,8 +5731,8 @@
       "Flavor": "You whisper from within the shadows, unsettling and disorienting nearby minds.",
       "Core Defense": "Resolve",
       "D_Effect": "You can speak to a creature. All noise you make will be audible as a whisper. ",
-      "Assessment": "Strong 3",
-      "Pts": "11. <12 <13 <14\n14; 0"
+      "Assessment": "Strong 2",
+      "Pts": "25. <27 <29 <30 <32\n30; 0"
     },
     {
       "Action": "Whispers in the Dark",
@@ -5745,9 +5745,9 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": "1",
-      "D_Val": "4",
+      "D_Val": "7",
       "D_Effect": "Psyche",
-      "Pts": "14; (Psyche)"
+      "Pts": "30; (Psyche)"
     },
     {
       "Action": "Whispers in the Dark",
@@ -5762,7 +5762,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "1",
-      "Pts": "0; 3 (max 5)"
+      "Pts": "0; 3 (max 6)"
     },
     {
       "Action": "Object Manifest",
@@ -5971,9 +5971,9 @@
     {
       "Action": "Suggestion",
       "TechSet": "Courtier",
-      "Version": "2.2",
+      "Version": "3.1",
       "Tier": "3",
-      "Action#2": "Full",
+      "Action#2": "Social",
       "Generated Groups": "Trait_Request; TechFilterType_Social",
       "Keywords": "Social",
       "EN Cst": "1",
@@ -6059,9 +6059,9 @@
     {
       "Action": "Opening Offer",
       "TechSet": "Merchant",
-      "Version": "2.1",
+      "Version": "3.1",
       "Tier": "2",
-      "Action#2": "Full",
+      "Action#2": "Social",
       "Generated Groups": "Dmg_Psyche; Trait_Favor; TechFilterType_Social",
       "Keywords": "Social",
       "EN Cst": "2",
@@ -6250,9 +6250,9 @@
     {
       "Action": "Diplomatic Action",
       "TechSet": "Diplomat",
-      "Version": "2.1",
+      "Version": "3.1",
       "Tier": "1",
-      "Action#2": "Full",
+      "Action#2": "Social",
       "Generated Groups": "Dmg_Psyche; Trait_Influence; TechFilterType_Social",
       "Keywords": "Social",
       "EN Cst": "2",
@@ -6538,10 +6538,10 @@
     {
       "Action": "Hypnotic Charm",
       "TechSet": "Phantasm",
-      "Version": "2.1",
+      "Version": "3.1",
       "Affinity": "Spirit",
       "Tier": "3",
-      "Action#2": "Full",
+      "Action#2": "Social",
       "Generated Groups": "Trait_Cleanse:Stat_Distracted; TechFilterType_Utility; Trait_Cleanse; Trait_Influence; TechFilterType_Social",
       "EN Cst": "2",
       "Limits": "1/Round",
@@ -6577,10 +6577,10 @@
     {
       "Action": "Geas",
       "TechSet": "Phantasm",
-      "Version": "2.1",
+      "Version": "3.1",
       "Affinity": "Spirit",
       "Tier": "3",
-      "Action#2": "Full",
+      "Action#2": "Social",
       "Generated Groups": "Trait_Request; TechFilterType_Social",
       "Boon Cst": "1",
       "Limits": "1/Conflict",
@@ -6640,7 +6640,7 @@
     {
       "Action": "Twin Slash",
       "TechSet": "Style",
-      "Group": "Style_PreciseBlade",
+      "Group": "Style_TwinBlades",
       "Version": "3.2",
       "Tier": "1",
       "Action#2": "Full",
@@ -6671,12 +6671,12 @@
     {
       "Action": "Blightburn Twin Slash",
       "TechSet": "Style",
-      "Version": "3.2",
+      "Version": "3.3",
       "Affinity": "Fire",
-      "Tier": "1",
+      "Tier": "2",
       "Action#2": "Full",
       "Generated Groups": "Dmg_Piercing; TechFilterType_Combat",
-      "EN Cst": "2",
+      "EN Cst": "3",
       "Is Magic": "1",
       "Skill": "Martial",
       "Range": "1",
@@ -6688,11 +6688,11 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": "1",
-      "D_Val": "3",
+      "D_Val": "5",
       "D_Effect": "Piercing",
-      "Assessment": "Strong 1",
-      "Pts": "32. <35 <37 <39 <41\n36; 15",
-      "Group": "Style_BlightburnArms"
+      "Assessment": "Average 3",
+      "Pts": "40. <44 <46 <48 <52\n42; 23",
+      "Group": "Style_TwinBlades"
     },
     {
       "Action": "Blightburn Twin Slash",
@@ -6702,14 +6702,14 @@
       "D_Val": "4",
       "Formula": "0",
       "D_Effect": "Piercing",
-      "Pts": "21; (Status) + 7(2 Targets)"
+      "Pts": "19; (Status) + 5(2 Targets)"
     },
     {
       "Action": "Blightburn Twin Slash",
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "1",
-      "Pts": "0; 4 (max 7)"
+      "Pts": "0; 4 (max 9)"
     },
     {
       "Action": "Ironsand Twin Slash",
@@ -6735,7 +6735,7 @@
       "D_Effect": "Piercing",
       "Assessment": "Strong 1",
       "Pts": "32. <35 <37 <39 <41\n36; 15",
-      "Group": "Style_IronsandArms"
+      "Group": "Style_TwinBlades"
     },
     {
       "Action": "Ironsand Twin Slash",
@@ -6761,7 +6761,7 @@
     {
       "Action": "Needle Point",
       "TechSet": "Style",
-      "Group": "Style_PreciseBlade",
+      "Group": "Style_RushingBlade",
       "Version": "3.1",
       "Tier": "2",
       "Action#2": "Quick",
@@ -6823,7 +6823,7 @@
       "D_Effect": "Piercing",
       "Assessment": "Average 3",
       "Pts": "24. <26 <27 <29 <31\n26; 9",
-      "Group": "Style_FrostbloomBlades"
+      "Group": "Style_DancingBlade"
     },
     {
       "Action": "Frostbloom Point",
@@ -6866,7 +6866,7 @@
       "D_Effect": "Piercing",
       "Assessment": "Average 3",
       "Pts": "24. <26 <27 <29 <31\n26; 9",
-      "Group": "Style_AshfallBlades"
+      "Group": "Style_DancingBlade"
     },
     {
       "Action": "Ashfall Point",
@@ -6909,7 +6909,7 @@
       "D_Effect": "Piercing",
       "Assessment": "Average 3",
       "Pts": "24. <26 <27 <29 <31\n26; 9",
-      "Group": "Style_CryoshockBlades"
+      "Group": "Style_RushingBlade"
     },
     {
       "Action": "Cryoshock Point",
@@ -6934,7 +6934,7 @@
     {
       "Action": "Armorpiercer",
       "TechSet": "Style",
-      "Group": "Style_PreciseBlade",
+      "Group": "Style_DancingBlade",
       "Version": "3.3",
       "Tier": "2",
       "Action#2": "Quick",
@@ -6990,8 +6990,7 @@
       "E_SubType": "Remove",
       "D_Effect": "Shielded",
       "Assessment": "Average 3",
-      "Pts": "24. <26 <27 <29 <31\n26; 4",
-      "Group": "Style_FlameBlades"
+      "Pts": "24. <26 <27 <29 <31\n26; 4"
     },
     {
       "Action": "Flame Armorpiercer",
@@ -7048,8 +7047,7 @@
       "E_SubType": "Remove",
       "D_Effect": "Shielded",
       "Assessment": "Strong 1",
-      "Pts": "24. <26 <27 <29 <31\n27; 4",
-      "Group": "Style_LightningBlades"
+      "Pts": "24. <26 <27 <29 <31\n27; 4"
     },
     {
       "Action": "Lightning Armorpiercer",
@@ -7106,8 +7104,7 @@
       "E_SubType": "Remove",
       "D_Effect": "Shielded",
       "Assessment": "Strong 1",
-      "Pts": "24. <26 <27 <29 <31\n27; 4",
-      "Group": "Style_ColdBlades"
+      "Pts": "24. <26 <27 <29 <31\n27; 4"
     },
     {
       "Action": "Cold Armorpiercer",
@@ -7149,7 +7146,7 @@
     {
       "Action": "Rushing Slash",
       "TechSet": "Style",
-      "Group": "Style_DancingBlade",
+      "Group": "Style_RushingBlade",
       "Version": "3.1",
       "Tier": "3",
       "Action#2": "Quick",
@@ -7207,8 +7204,7 @@
       "E_SubType": "FreeMove",
       "Formula": "Cmb_MvDash",
       "Assessment": "Strong 1",
-      "Pts": "25. <27 <29 <30 <32\n29; 10",
-      "Group": "Style_FlameBlades"
+      "Pts": "25. <27 <29 <30 <32\n29; 10"
     },
     {
       "Action": "Flame Rush Slash",
@@ -7265,8 +7261,7 @@
       "E_SubType": "FreeMove",
       "Formula": "Cmb_MvDash",
       "Assessment": "Average 3",
-      "Pts": "25. <27 <29 <30 <32\n27; 10",
-      "Group": "Style_LightningBlades"
+      "Pts": "25. <27 <29 <30 <32\n27; 10"
     },
     {
       "Action": "Lightning Rush Slash",
@@ -7324,7 +7319,7 @@
       "Formula": "Cmb_MvDash",
       "Assessment": "Average 3",
       "Pts": "25. <27 <29 <30 <32\n27; 10",
-      "Group": "Style_ColdBlades"
+      "Group": "Style_RushingBlade"
     },
     {
       "Action": "Cold Rush Slash",
@@ -7424,7 +7419,7 @@
       "D_Effect": "Dodge",
       "Assessment": "Strong 2",
       "Pts": "33. <36 <38 <40 <42\n40; 10",
-      "Group": "Style_FrostbloomBlades"
+      "Group": "Style_DancingBlade"
     },
     {
       "Action": "Frostbloom D. Blade",
@@ -7475,7 +7470,7 @@
       "D_Effect": "Dodge",
       "Assessment": "Strong 2",
       "Pts": "33. <36 <38 <40 <42\n40; 10",
-      "Group": "Style_AshfallBlades"
+      "Group": "Style_DancingBlade"
     },
     {
       "Action": "Ashfall D. Blade",
@@ -7525,8 +7520,7 @@
       "E_SubType": "Add",
       "D_Effect": "Dodge",
       "Assessment": "Strong 2",
-      "Pts": "33. <36 <38 <40 <42\n40; 10",
-      "Group": "Style_CryoshockBlades"
+      "Pts": "33. <36 <38 <40 <42\n40; 10"
     },
     {
       "Action": "Cryoshock D. Blade",
@@ -7560,7 +7554,7 @@
     {
       "Action": "Twin Hindering Cut",
       "TechSet": "Style",
-      "Group": "Style_PreciseBlade",
+      "Group": "Style_TwinBlades",
       "Version": "3.3",
       "Tier": "4",
       "Action#2": "Full",
@@ -7628,7 +7622,7 @@
       "D_Effect": "Piercing",
       "Assessment": "Average 1",
       "Pts": "36 <39 <42 <49 <52.\n49; 29",
-      "Group": "Style_FlameBlades"
+      "Group": "Style_TwinBlades"
     },
     {
       "Action": "Twin Flaming Cut",
@@ -7678,7 +7672,7 @@
       "D_Effect": "Piercing",
       "Assessment": "Average 1",
       "Pts": "36 <39 <42 <49 <52.\n47; 29",
-      "Group": "Style_LightningBlades"
+      "Group": "Style_TwinBlades"
     },
     {
       "Action": "Twin Lightning Cut",
@@ -7727,8 +7721,7 @@
       "D_Val": "6",
       "D_Effect": "Piercing",
       "Assessment": "Average 1",
-      "Pts": "36 <39 <42 <49 <52.\n47; 29",
-      "Group": "Style_ColdBlades"
+      "Pts": "36 <39 <42 <49 <52.\n47; 29"
     },
     {
       "Action": "Twin Chilling Cut",
@@ -7760,7 +7753,7 @@
     {
       "Action": "Rushing Point",
       "TechSet": "Style",
-      "Group": "Style_DancingBlade",
+      "Group": "Style_RushingBlade",
       "Version": "3.1",
       "Tier": "4",
       "Action#2": "Quick",
@@ -7809,7 +7802,6 @@
     {
       "Action": "Rush. Frostbloom Point",
       "TechSet": "Style",
-      "Group": "Style_FrostbloomBlades",
       "Version": "3.1",
       "Affinity": "Wood",
       "Tier": "4",
@@ -7860,7 +7852,6 @@
     {
       "Action": "Rush. Ashfall Point",
       "TechSet": "Style",
-      "Group": "Style_AshfallBlades",
       "Version": "3.1",
       "Affinity": "Earth",
       "Tier": "4",
@@ -7911,7 +7902,7 @@
     {
       "Action": "Rush. Cryoshock Point",
       "TechSet": "Style",
-      "Group": "Style_CryoshockBlades",
+      "Group": "Style_RushingBlade",
       "Version": "3.1",
       "Affinity": "Water",
       "Tier": "4",
@@ -7965,7 +7956,7 @@
     {
       "Action": "Hindering Thrust",
       "TechSet": "Style",
-      "Group": "Style_PolearmArts",
+      "Group": "Style_ReachingPolearm",
       "Version": "3.2",
       "Tier": "1",
       "Action#2": "Full",
@@ -8032,7 +8023,7 @@
       "D_Effect": "Force",
       "Assessment": "Average 3",
       "Pts": "32. <35 <37 <39 <41\n35; 30",
-      "Group": "Style_ViningWeapons"
+      "Group": "Style_ReachingPolearm"
     },
     {
       "Action": "Vining Thrust",
@@ -8073,8 +8064,7 @@
       "D_Val": "7",
       "D_Effect": "Force",
       "Assessment": "Average 3",
-      "Pts": "32. <35 <37 <39 <41\n35; 30",
-      "Group": "Style_SandWeapons"
+      "Pts": "32. <35 <37 <39 <41\n35; 30"
     },
     {
       "Action": "Mud Thrust",
@@ -8098,7 +8088,7 @@
     {
       "Action": "Spinning Sweep",
       "TechSet": "Style",
-      "Group": "Style_PolearmArts",
+      "Group": "Style_ReachingPolearm",
       "Version": "3.2",
       "Tier": "2",
       "Action#2": "Full",
@@ -8147,8 +8137,7 @@
       "D_Val": "7",
       "D_Effect": "Force",
       "Assessment": "Average 3",
-      "Pts": "40. <44 <46 <48 <52\n41; 33",
-      "Group": "Style_PolarizedArts"
+      "Pts": "40. <44 <46 <48 <52\n41; 33"
     },
     {
       "Action": "Polarized Sweep",
@@ -8187,8 +8176,7 @@
       "D_Val": "7",
       "D_Effect": "Force",
       "Assessment": "Average 3",
-      "Pts": "40. <44 <46 <48 <52\n41; 33",
-      "Group": "Style_TidalArts"
+      "Pts": "40. <44 <46 <48 <52\n41; 33"
     },
     {
       "Action": "Soaking Sweep",
@@ -8211,7 +8199,7 @@
     {
       "Action": "Piercing Drive",
       "TechSet": "Style",
-      "Group": "Style_PolearmArts",
+      "Group": "Style_ReachingPolearm",
       "Version": "3.2",
       "Tier": "3",
       "Action#2": "Full",
@@ -8273,7 +8261,7 @@
       "D_Effect": "Force",
       "Assessment": "Strong 1",
       "Pts": "50. <55 <58 <61 <65\n55; 24",
-      "Group": "Style_FrostbloomReach"
+      "Group": "Style_ReachingPolearm"
     },
     {
       "Action": "Frostbloom Drive",
@@ -8315,8 +8303,7 @@
       "D_Val": "4",
       "D_Effect": "Force",
       "Assessment": "Strong 1",
-      "Pts": "50. <55 <58 <61 <65\n55; 24",
-      "Group": "Style_AshfallReach"
+      "Pts": "50. <55 <58 <61 <65\n55; 24"
     },
     {
       "Action": "Ashfall Drive",
@@ -8358,8 +8345,7 @@
       "D_Val": "4",
       "D_Effect": "Force",
       "Assessment": "Strong 1",
-      "Pts": "50. <55 <58 <61 <65\n55; 24",
-      "Group": "Style_CryoshockReach"
+      "Pts": "50. <55 <58 <61 <65\n55; 24"
     },
     {
       "Action": "Cryoshock Drive",
@@ -8384,7 +8370,7 @@
     {
       "Action": "Aerial Pole Smash",
       "TechSet": "Style",
-      "Group": "Style_PolearmArts",
+      "Group": "Style_AerialPolearm",
       "Version": "3.2",
       "Tier": "3",
       "Action#2": "Full",
@@ -8445,8 +8431,7 @@
       "E_SubType": "Fly",
       "Formula": "Cmb_MvDash",
       "Assessment": "Strong 1",
-      "Pts": "50. <55 <58 <61 <65\n58; 10",
-      "Group": "Style_FlyingWindArts"
+      "Pts": "50. <55 <58 <61 <65\n58; 10"
     },
     {
       "Action": "Flying Wind Smash",
@@ -8488,7 +8473,7 @@
       "Formula": "Cmb_MvDash",
       "Assessment": "Strong 2",
       "Pts": "50. <55 <58 <61 <65\n59; 10",
-      "Group": "Style_FlyingFlameArts"
+      "Group": "Style_AerialPolearm"
     },
     {
       "Action": "Flying Flame Smash",
@@ -8538,7 +8523,7 @@
       "Formula": "Cmb_MvDash",
       "Assessment": "Strong 1",
       "Pts": "50. <55 <58 <61 <65\n58; 10",
-      "Group": "Style_FlyingIronArts"
+      "Group": "Style_AerialPolearm"
     },
     {
       "Action": "Flying Iron Smash",
@@ -8562,7 +8547,7 @@
     {
       "Action": "Aerial Pole Lunge",
       "TechSet": "Style",
-      "Group": "Style_PolearmArts",
+      "Group": "Style_AerialPolearm",
       "Version": "3.2",
       "Tier": "4",
       "Action#2": "Quick",
@@ -8623,8 +8608,7 @@
       "E_SubType": "Fly",
       "Formula": "Cmb_MvDash",
       "Assessment": "Strong 1",
-      "Pts": "43. <47 <49 <52 <55\n49; 10",
-      "Group": "Style_FlyingWindArts"
+      "Pts": "43. <47 <49 <52 <55\n49; 10"
     },
     {
       "Action": "Flying Wind Lunge",
@@ -8666,7 +8650,7 @@
       "Formula": "Cmb_MvDash",
       "Assessment": "Strong 2",
       "Pts": "43. <47 <49 <52 <55\n52; 10",
-      "Group": "Style_FlyingFlameArts"
+      "Group": "Style_AerialPolearm"
     },
     {
       "Action": "Flying Flame Lunge",
@@ -8716,7 +8700,7 @@
       "Formula": "Cmb_MvDash",
       "Assessment": "Strong 1",
       "Pts": "43. <47 <49 <52 <55\n49; 10",
-      "Group": "Style_FlyingIronArts"
+      "Group": "Style_AerialPolearm"
     },
     {
       "Action": "Flying Iron Lunge",
@@ -8740,7 +8724,7 @@
     {
       "Action": "Hindering Whip",
       "TechSet": "Style",
-      "Group": "Style_WhipArts",
+      "Group": "Style_TrippingLash",
       "Version": "3.2",
       "Tier": "1",
       "Action#2": "Quick",
@@ -8807,8 +8791,7 @@
       "D_Val": "3",
       "D_Effect": "Force",
       "Assessment": "Average 3",
-      "Pts": "17. <18 <19 <20 <22\n18; 13",
-      "Group": "Style_ViningWeapons"
+      "Pts": "17. <18 <19 <20 <22\n18; 13"
     },
     {
       "Action": "Vine Whip",
@@ -8850,7 +8833,7 @@
       "D_Effect": "Force",
       "Assessment": "Average 3",
       "Pts": "17. <18 <19 <20 <22\n18; 13",
-      "Group": "Style_SandWeapons"
+      "Group": "Style_TrippingLash"
     },
     {
       "Action": "Sand Whip",
@@ -8874,7 +8857,7 @@
     {
       "Action": "Tripping Whip",
       "TechSet": "Style",
-      "Group": "Style_WhipArts",
+      "Group": "Style_TrippingLash",
       "Version": "3.1",
       "Tier": "2",
       "Action#2": "Full",
@@ -8934,7 +8917,7 @@
       "D_Effect": "Force",
       "Assessment": "Strong 2",
       "Pts": "40. <44 <46 <48 <52\n47; 18",
-      "Group": "Style_FrostbloomReach"
+      "Group": "Style_TrippingLash"
     },
     {
       "Action": "Frostbloom Whip Trip",
@@ -8985,7 +8968,7 @@
       "D_Effect": "Force",
       "Assessment": "Strong 2",
       "Pts": "40. <44 <46 <48 <52\n47; 18",
-      "Group": "Style_AshfallReach"
+      "Group": "Style_TrippingLash"
     },
     {
       "Action": "Ashfall Whip Trip",
@@ -9035,8 +9018,7 @@
       "D_Val": "4",
       "D_Effect": "Force",
       "Assessment": "Strong 2",
-      "Pts": "40. <44 <46 <48 <52\n47; 18",
-      "Group": "Style_CryoshockReach"
+      "Pts": "40. <44 <46 <48 <52\n47; 18"
     },
     {
       "Action": "Cryoshock Whip Trip",
@@ -9157,7 +9139,7 @@
       "D_Effect": "Force",
       "Assessment": "Average 3",
       "Pts": "22. <24 <25 <26 <28\n23; 18",
-      "Group": "Style_ViningWeapons"
+      "Group": "Style_WhipArts"
     },
     {
       "Action": "Vine Whip Crack",
@@ -9197,7 +9179,7 @@
       "D_Effect": "Force",
       "Assessment": "Average 3",
       "Pts": "22. <24 <25 <26 <28\n23; 18",
-      "Group": "Style_SandWeapons"
+      "Group": "Style_TrippingLash"
     },
     {
       "Action": "Sand Whip Crack",
@@ -9300,8 +9282,7 @@
       "Assessment": "Average 3",
       "Pts": "32. <35 <37 <39 <41\n33; 5",
       "C.Pts": "-14",
-      "Notes": "The Hindered is self inflicted (-6) Removed multistat(-8)",
-      "Group": "Style_FlamingGreatblade"
+      "Notes": "The Hindered is self inflicted (-6) Removed multistat(-8)"
     },
     {
       "Action": "Flaming Onslaught",
@@ -9360,8 +9341,7 @@
       "Assessment": "Average 2",
       "Pts": "32. <35 <37 <39 <41\n32; 5",
       "C.Pts": "-14",
-      "Notes": "The Hindered is self inflicted (-6) Removed multistat(-8)",
-      "Group": "Style_LightningGreatblade"
+      "Notes": "The Hindered is self inflicted (-6) Removed multistat(-8)"
     },
     {
       "Action": "Lightning Onslaught",
@@ -9421,7 +9401,7 @@
       "Pts": "32. <35 <37 <39 <41\n32; 5",
       "C.Pts": "-14",
       "Notes": "The Hindered is self inflicted (-6) Removed multistat(-8)",
-      "Group": "Style_ChillingGreatblade"
+      "Group": "Style_RecklessGreatblade"
     },
     {
       "Action": "Chilling Onslaught",
@@ -9515,8 +9495,7 @@
       "D_Val": "6",
       "D_Effect": "Piercing",
       "Assessment": "Strong 1",
-      "Pts": "40. <44 <46 <48 <52\n45; 38",
-      "Group": "Style_ViningWeapons"
+      "Pts": "40. <44 <46 <48 <52\n45; 38"
     },
     {
       "Action": "Vining Spin",
@@ -9559,7 +9538,7 @@
       "D_Effect": "Piercing",
       "Assessment": "Strong 1",
       "Pts": "40. <44 <46 <48 <52\n45; 38",
-      "Group": "Style_SandWeapons"
+      "Group": "Style_SweepingGreatblade"
     },
     {
       "Action": "Sand Spin",
@@ -9583,7 +9562,7 @@
     {
       "Action": "Reaving Cut",
       "TechSet": "Style",
-      "Group": "Style_SweepingGreatblade",
+      "Group": "Style_RecklessGreatblade",
       "Version": "3.1",
       "Tier": "3",
       "Action#2": "Full",
@@ -9636,8 +9615,7 @@
       "D_Val": "6",
       "D_Effect": "Piercing",
       "Assessment": "Average 2",
-      "Pts": "50. <55 <58 <61 <65\n50; 26",
-      "Group": "Style_FrostbloomReach"
+      "Pts": "50. <55 <58 <61 <65\n50; 26"
     },
     {
       "Action": "Reaving Frostbloom Cut",
@@ -9680,8 +9658,7 @@
       "D_Val": "6",
       "D_Effect": "Piercing",
       "Assessment": "Average 2",
-      "Pts": "50. <55 <58 <61 <65\n50; 26",
-      "Group": "Style_AshfallReach"
+      "Pts": "50. <55 <58 <61 <65\n50; 26"
     },
     {
       "Action": "Reaving Ashfall Cut",
@@ -9725,7 +9702,7 @@
       "D_Effect": "Piercing",
       "Assessment": "Average 2",
       "Pts": "50. <55 <58 <61 <65\n50; 26",
-      "Group": "Style_CryoshockReach"
+      "Group": "Style_RecklessGreatblade"
     },
     {
       "Action": "Reaving Cryoshock Cut",
@@ -9750,7 +9727,7 @@
     {
       "Action": "Hindering Cleave",
       "TechSet": "Style",
-      "Group": "Style_RecklessGreatblade",
+      "Group": "Style_SweepingGreatblade",
       "Version": "3.2",
       "Tier": "3",
       "Action#2": "Full",
@@ -9820,8 +9797,7 @@
       "D_Val": "4",
       "D_Effect": "Piercing",
       "Assessment": "Strong 2",
-      "Pts": "50. <55 <58 <61 <65\n59; 26",
-      "Group": "Style_FlamingGreatblade"
+      "Pts": "50. <55 <58 <61 <65\n59; 26"
     },
     {
       "Action": "Flaming Cleave",
@@ -9871,8 +9847,7 @@
       "D_Val": "4",
       "D_Effect": "Piercing",
       "Assessment": "Strong 1",
-      "Pts": "50. <55 <58 <61 <65\n57; 26",
-      "Group": "Style_LightningGreatblade"
+      "Pts": "50. <55 <58 <61 <65\n57; 26"
     },
     {
       "Action": "Lighting Cleave",
@@ -9922,8 +9897,7 @@
       "D_Val": "4",
       "D_Effect": "Piercing",
       "Assessment": "Strong 1",
-      "Pts": "50. <55 <58 <61 <65\n57; 26",
-      "Group": "Style_ChillingGreatblade"
+      "Pts": "50. <55 <58 <61 <65\n57; 26"
     },
     {
       "Action": "Chilling Cleave",
@@ -10015,8 +9989,7 @@
       "E_SubType": "FreeMove",
       "Formula": "Cmb_MvDash",
       "Assessment": "Strong 1",
-      "Pts": "61. <67 <70 <74 <79\n68; 10",
-      "Group": "Style_ViningWeapons"
+      "Pts": "61. <67 <70 <74 <79\n68; 10"
     },
     {
       "Action": "Diving Vine Spin",
@@ -10067,7 +10040,7 @@
       "Formula": "Cmb_MvDash",
       "Assessment": "Strong 1",
       "Pts": "61. <67 <70 <74 <79\n68; 10",
-      "Group": "Style_SandWeapons"
+      "Group": "Style_SweepingGreatblade"
     },
     {
       "Action": "Diving Sand Spin",
@@ -10181,8 +10154,7 @@
       "Assessment": "Strong 1",
       "Pts": "61. <67 <70 <74 <79\n69; 5",
       "C.Pts": "-14",
-      "Notes": "The Hindered is self inflicted (-6) Removed multistat(-8)",
-      "Group": "Style_FlamingGreatblade"
+      "Notes": "The Hindered is self inflicted (-6) Removed multistat(-8)"
     },
     {
       "Action": "Flaming Barrage",
@@ -10250,8 +10222,7 @@
       "Assessment": "Average 3",
       "Pts": "61. <67 <70 <74 <79\n67; 5",
       "C.Pts": "-14",
-      "Notes": "The Hindered is self inflicted (-6) Removed multistat(-8)",
-      "Group": "Style_LightningGreatblade"
+      "Notes": "The Hindered is self inflicted (-6) Removed multistat(-8)"
     },
     {
       "Action": "Lighting Barrage",
@@ -10320,7 +10291,7 @@
       "Pts": "61. <67 <70 <74 <79\n67; 5",
       "C.Pts": "-14",
       "Notes": "The Hindered is self inflicted (-6) Removed multistat(-8)",
-      "Group": "Style_ChillingGreatblade"
+      "Group": "Style_RecklessGreatblade"
     },
     {
       "Action": "Chilling Barrage",
@@ -10369,7 +10340,7 @@
     {
       "Action": "Armorsmasher",
       "TechSet": "Style",
-      "Group": "Style_HammerArts",
+      "Group": "Style_BreakerHammer",
       "Version": "3.4",
       "Tier": "1",
       "Action#2": "Full",
@@ -10426,7 +10397,7 @@
       "D_Effect": "Shielded",
       "Assessment": "Strong 2",
       "Pts": "32. <35 <37 <39 <41\n39; 4",
-      "Group": "Style_PolarizedArts"
+      "Group": "Style_BreakerHammer"
     },
     {
       "Action": "Polarized Smash",
@@ -10474,7 +10445,7 @@
       "D_Effect": "Shielded",
       "Assessment": "Strong 2",
       "Pts": "32. <35 <37 <39 <41\n39; 4",
-      "Group": "Style_TidalArts"
+      "Group": "Style_BreakerHammer"
     },
     {
       "Action": "Waterfall Smash",
@@ -10506,7 +10477,7 @@
     {
       "Action": "Slam Down",
       "TechSet": "Style",
-      "Group": "Style_HammerArts",
+      "Group": "Style_QuakeHammer",
       "Version": "3.2",
       "Tier": "2",
       "Action#2": "Full",
@@ -10565,8 +10536,7 @@
       "D_Val": "4",
       "D_Effect": "Force",
       "Assessment": "Average 3",
-      "Pts": "34. <37 <39 <41 <44\n37; 14",
-      "Group": "Style_BlightburnArms"
+      "Pts": "34. <37 <39 <41 <44\n37; 14"
     },
     {
       "Action": "Blightburn Slam",
@@ -10617,7 +10587,7 @@
       "D_Effect": "Force",
       "Assessment": "Average 3",
       "Pts": "34. <37 <39 <41 <44\n37; 14",
-      "Group": "Style_IronsandArms"
+      "Group": "Style_QuakeHammer"
     },
     {
       "Action": "Ironsand Slam",
@@ -10650,7 +10620,7 @@
     {
       "Action": "Shielded Armor Crush",
       "TechSet": "Style",
-      "Group": "Style_HammerArts",
+      "Group": "Style_BreakerHammer",
       "Version": "3.4",
       "Tier": "3",
       "Action#2": "Full",
@@ -10716,8 +10686,7 @@
       "Formula": 3,
       "D_Effect": "Burn Aegis",
       "Assessment": "Average 1",
-      "Pts": "35 <38 <41 <48 <50.\n46; 9",
-      "Group": "Style_FlyingFlameArts"
+      "Pts": "35 <38 <41 <48 <50.\n46; 9"
     },
     {
       "Action": "Burning Aegis Crusher",
@@ -10766,7 +10735,7 @@
       "D_Effect": "Shock Aegis",
       "Assessment": "Average 1",
       "Pts": "35 <38 <41 <48 <50.\n46; 9",
-      "Group": "Style_FlyingIronArts"
+      "Group": "Style_BreakerHammer"
     },
     {
       "Action": "Shock Aegis Crusher",
@@ -10815,7 +10784,7 @@
       "D_Effect": "Cold Aegis",
       "Assessment": "Average 1",
       "Pts": "35 <38 <41 <48 <50.\n46; 9",
-      "Group": "Style_TidalArts"
+      "Group": "Style_BreakerHammer"
     },
     {
       "Action": "Cold Aegis Crusher",
@@ -10846,7 +10815,7 @@
     {
       "Action": "Passing Knockback",
       "TechSet": "Style",
-      "Group": "Style_HammerArts",
+      "Group": "Style_QuakeHammer",
       "Version": "3.1",
       "Tier": "3",
       "Action#2": "Full",
@@ -10912,8 +10881,7 @@
       "E_SubType": "Pulled",
       "Formula": "3",
       "Assessment": "Average 2",
-      "Pts": "35 <38 <41 <48 <50.\n49; 7",
-      "Group": "Style_FlyingWindArts"
+      "Pts": "35 <38 <41 <48 <50.\n49; 7"
     },
     {
       "Action": "Vacuum Hammer",
@@ -10952,8 +10920,7 @@
       "E_SubType": "FreeMove",
       "Formula": "2",
       "Assessment": "Average 3",
-      "Pts": "44. <48 <51 <53 <57\n46; 5",
-      "Group": "Style_AshfallReach"
+      "Pts": "44. <48 <51 <53 <57\n46; 5"
     },
     {
       "Action": "Gravity Hammer",
@@ -11010,7 +10977,7 @@
       "Formula": "3",
       "Assessment": "Average 2",
       "Pts": "35 <38 <41 <48 <50.\n49; 7",
-      "Group": "Style_FlyingIronArts"
+      "Group": "Style_QuakeHammer"
     },
     {
       "Action": "Flux Hammer",
@@ -11034,7 +11001,7 @@
     {
       "Action": "Cleaving Slam",
       "TechSet": "Style",
-      "Group": "Style_HammerArts",
+      "Group": "Style_QuakeHammer",
       "Version": "3.3",
       "Tier": "4",
       "Action#2": "Full",
@@ -11091,8 +11058,7 @@
       "D_Val": "5",
       "D_Effect": "Force",
       "Assessment": "Strong 1",
-      "Pts": "52. <57 <60 <63 <67\n58; 25",
-      "Group": "Style_BlightburnArms"
+      "Pts": "52. <57 <60 <63 <67\n58; 25"
     },
     {
       "Action": "Blightburn Cleave Slam",
@@ -11142,7 +11108,7 @@
       "D_Effect": "Force",
       "Assessment": "Strong 1",
       "Pts": "52. <57 <60 <63 <67\n58; 25",
-      "Group": "Style_IronsandArms"
+      "Group": "Style_QuakeHammer"
     },
     {
       "Action": "Ironsand Cleave Slam",
@@ -11178,7 +11144,7 @@
     {
       "Action": "Arrow Rain",
       "TechSet": "Style",
-      "Group": "Style_Archery",
+      "Group": "Style_VolleyArchery",
       "Version": "3.3",
       "Tier": "1",
       "Action#2": "Full",
@@ -11231,8 +11197,7 @@
       "D_Val": "4",
       "D_Effect": "Piercing",
       "Assessment": "Average 3",
-      "Pts": "32. <35 <37 <39 <41\n35; 27",
-      "Group": "Style_ViningRanged"
+      "Pts": "32. <35 <37 <39 <41\n35; 27"
     },
     {
       "Action": "Vining Arrow Rain",
@@ -11274,8 +11239,7 @@
       "D_Val": "4",
       "D_Effect": "Piercing",
       "Assessment": "Average 3",
-      "Pts": "32. <35 <37 <39 <41\n35; 27",
-      "Group": "Style_MuddyRanged"
+      "Pts": "32. <35 <37 <39 <41\n35; 27"
     },
     {
       "Action": "Muddy Arrow Rain",
@@ -11299,7 +11263,7 @@
     {
       "Action": "Arrow Volley",
       "TechSet": "Style",
-      "Group": "Style_Archery",
+      "Group": "Style_VolleyArchery",
       "Version": "3.3",
       "Tier": "2",
       "Action#2": "Full",
@@ -11351,7 +11315,7 @@
       "D_Effect": "Piercing",
       "Assessment": "Strong 1",
       "Pts": "40. <44 <46 <48 <52\n46; 37",
-      "Group": "Style_FlameVolleys"
+      "Group": "Style_VolleyArchery"
     },
     {
       "Action": "Fire Arrow Volley",
@@ -11392,8 +11356,7 @@
       "D_Val": "6",
       "D_Effect": "Piercing",
       "Assessment": "Strong 1",
-      "Pts": "40. <44 <46 <48 <52\n44; 37",
-      "Group": "Style_LightningVolleys"
+      "Pts": "40. <44 <46 <48 <52\n44; 37"
     },
     {
       "Action": "Lightning Arrow Volley",
@@ -11434,8 +11397,7 @@
       "D_Val": "6",
       "D_Effect": "Piercing",
       "Assessment": "Strong 1",
-      "Pts": "40. <44 <46 <48 <52\n44; 37",
-      "Group": "Style_ColdVolleys"
+      "Pts": "40. <44 <46 <48 <52\n44; 37"
     },
     {
       "Action": "Cold Arrow Volley",
@@ -11459,13 +11421,13 @@
     {
       "Action": "Pinpoint Arrow",
       "TechSet": "Style",
-      "Group": "Style_Archery",
-      "Version": "3.2",
-      "Tier": "3",
+      "Group": "Style_PreciseArchery",
+      "Version": "3.3",
+      "Tier": "4",
       "Action#2": "Full",
       "Generated Groups": "Dmg_Piercing; TechFilterType_Combat",
       "Impacts": "Accurate",
-      "EN Cst": "4",
+      "EN Cst": "5",
       "Skill": "Aim",
       "Range": "2-5",
       "Target": "Target",
@@ -11476,17 +11438,17 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "10",
+      "D_Val": "12",
       "D_Effect": "Piercing",
-      "Assessment": "Average 1",
-      "Pts": "30 <33 <36 <42 <44.\n42; 42"
+      "Assessment": "Average 2",
+      "Pts": "37 <40 <43 <50 <53.\n51; 51"
     },
     {
       "Action": "Pinpoint Arrow",
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": 3,
-      "Pts": "0; 10 (max 10)"
+      "Pts": "0; 10 (max 12)"
     },
     {
       "Action": "Blinding Arrow",
@@ -11512,8 +11474,7 @@
       "D_Val": "6",
       "D_Effect": "Piercing",
       "Assessment": "Weak 3",
-      "Pts": "35 <38 <41 <48 <50.\n44; 26",
-      "Group": "Style_FlameVolleys"
+      "Pts": "35 <38 <41 <48 <50.\n44; 26"
     },
     {
       "Action": "Blinding Arrow",
@@ -11554,8 +11515,7 @@
       "D_Val": "6",
       "D_Effect": "Piercing",
       "Assessment": "Weak 3",
-      "Pts": "35 <38 <41 <48 <50.\n44; 26",
-      "Group": "Style_MuddyRanged"
+      "Pts": "35 <38 <41 <48 <50.\n44; 26"
     },
     {
       "Action": "Shadow Arrow",
@@ -11578,7 +11538,7 @@
     {
       "Action": "Piercing Arrows",
       "TechSet": "Style",
-      "Group": "Style_Archery",
+      "Group": "Style_PreciseArchery",
       "Version": "3.3",
       "Tier": "3",
       "Action#2": "Full",
@@ -11630,7 +11590,7 @@
       "D_Effect": "Piercing",
       "Assessment": "Strong 1",
       "Pts": "42. <46 <48 <51 <54\n47; 37",
-      "Group": "Style_PolarizedArts"
+      "Group": "Style_PreciseArchery"
     },
     {
       "Action": "Polarized Arrows",
@@ -11671,7 +11631,7 @@
       "D_Effect": "Piercing",
       "Assessment": "Strong 1",
       "Pts": "42. <46 <48 <51 <54\n47; 37",
-      "Group": "Style_TidalArts"
+      "Group": "Style_PreciseArchery"
     },
     {
       "Action": "Rainfall Arrows",
@@ -11694,7 +11654,7 @@
     {
       "Action": "Wide Arrow Rain",
       "TechSet": "Style",
-      "Group": "Style_Archery",
+      "Group": "Style_VolleyArchery",
       "Version": "3.3",
       "Tier": "4",
       "Action#2": "Full",
@@ -11748,7 +11708,7 @@
       "D_Effect": "Piercing",
       "Assessment": "Average 3",
       "Pts": "61. <67 <70 <74 <79\n63; 51",
-      "Group": "Style_FlameVolleys"
+      "Group": "Style_VolleyArchery"
     },
     {
       "Action": "Flame Arrow Rain",
@@ -11790,8 +11750,7 @@
       "D_Val": "6",
       "D_Effect": "Piercing",
       "Assessment": "Average 2",
-      "Pts": "61. <67 <70 <74 <79\n61; 51",
-      "Group": "Style_LightningVolleys"
+      "Pts": "61. <67 <70 <74 <79\n61; 51"
     },
     {
       "Action": "Lightning Arrow Rain",
@@ -11833,8 +11792,7 @@
       "D_Val": "6",
       "D_Effect": "Piercing",
       "Assessment": "Average 2",
-      "Pts": "61. <67 <70 <74 <79\n61; 51",
-      "Group": "Style_ColdVolleys"
+      "Pts": "61. <67 <70 <74 <79\n61; 51"
     },
     {
       "Action": "Chilling Arrow Rain",
@@ -11908,8 +11866,7 @@
       "D_Val": "3",
       "D_Effect": "Piercing",
       "Assessment": "Average 2",
-      "Pts": "30. <33 <34 <36 <39\n30; 13",
-      "Group": "Style_FrostbloomMarksman"
+      "Pts": "30. <33 <34 <36 <39\n30; 13"
     },
     {
       "Action": "Rapid Fire Frostbloom",
@@ -11950,8 +11907,7 @@
       "D_Val": "3",
       "D_Effect": "Piercing",
       "Assessment": "Average 2",
-      "Pts": "30. <33 <34 <36 <39\n30; 13",
-      "Group": "Style_AshfallMarksman"
+      "Pts": "30. <33 <34 <36 <39\n30; 13"
     },
     {
       "Action": "Rapid Fire Ashfall",
@@ -11992,8 +11948,7 @@
       "D_Val": "3",
       "D_Effect": "Piercing",
       "Assessment": "Average 2",
-      "Pts": "30. <33 <34 <36 <39\n30; 13",
-      "Group": "Style_CryoshockMarksman"
+      "Pts": "30. <33 <34 <36 <39\n30; 13"
     },
     {
       "Action": "Rapid Fire Cryoshock",
@@ -12070,8 +12025,7 @@
       "D_Val": "3",
       "D_Effect": "Piercing",
       "Assessment": "Strong 1",
-      "Pts": "22. <24 <25 <26 <28\n25; 15",
-      "Group": "Style_BlightburnGuns"
+      "Pts": "22. <24 <25 <26 <28\n25; 15"
     },
     {
       "Action": "Pointblank Blightburn",
@@ -12114,7 +12068,7 @@
       "D_Effect": "Piercing",
       "Assessment": "Strong 1",
       "Pts": "22. <24 <25 <26 <28\n25; 15",
-      "Group": "Style_IronsandGuns"
+      "Group": "Style_Gunslinging"
     },
     {
       "Action": "Pointblank Ironsand",
@@ -12155,7 +12109,7 @@
       "Formula": "RoundEN",
       "Assessment": "Too Weak",
       "Pts": "6 <7 <8 <9.\n6; -2",
-      "Group": "Style_Gunslinging"
+      "Group": "Style_RunningGunplay"
     },
     {
       "Action": "Hindering Gunshot",
@@ -12186,7 +12140,7 @@
     {
       "Action": "Run And Gun",
       "TechSet": "Style",
-      "Group": "Style_Gunslinging",
+      "Group": "Style_RunningGunplay",
       "Version": "3.1",
       "Tier": "3",
       "Action#2": "Quick",
@@ -12242,7 +12196,7 @@
       "Formula": "Cmb_MvDash",
       "Assessment": "Strong 1",
       "Pts": "30. <33 <34 <36 <39\n33; 10",
-      "Group": "Style_FrostbloomMarksman"
+      "Group": "Style_RunningGunplay"
     },
     {
       "Action": "Frostbloom Run N Gun",
@@ -12290,8 +12244,7 @@
       "E_SubType": "FreeMove",
       "Formula": "Cmb_MvDash",
       "Assessment": "Strong 1",
-      "Pts": "30. <33 <34 <36 <39\n33; 10",
-      "Group": "Style_AshfallMarksman"
+      "Pts": "30. <33 <34 <36 <39\n33; 10"
     },
     {
       "Action": "Ashfall Run N Gun",
@@ -12340,7 +12293,7 @@
       "Formula": "Cmb_MvDash",
       "Assessment": "Strong 1",
       "Pts": "30. <33 <34 <36 <39\n33; 10",
-      "Group": "Style_CryoshockMarksman"
+      "Group": "Style_RunningGunplay"
     },
     {
       "Action": "Cryoshock Run N Gun",
@@ -12432,8 +12385,7 @@
       "D_Val": "6",
       "D_Effect": "Piercing",
       "Assessment": "Strong 1",
-      "Pts": "44. <48 <51 <53 <57\n51; 27",
-      "Group": "Style_BlightburnGuns"
+      "Pts": "44. <48 <51 <53 <57\n51; 27"
     },
     {
       "Action": "Execution Blightburn",
@@ -12474,7 +12426,7 @@
       "D_Effect": "Piercing",
       "Assessment": "Strong 1",
       "Pts": "44. <48 <51 <53 <57\n51; 27",
-      "Group": "Style_IronsandGuns"
+      "Group": "Style_Gunslinging"
     },
     {
       "Action": "Execution Ironsand",
@@ -12499,7 +12451,7 @@
     {
       "Action": "Sniper Shot",
       "TechSet": "Style",
-      "Group": "Style_Sniping",
+      "Group": "Style_CalledShots",
       "Version": "3.1",
       "Tier": "1",
       "Action#2": "Full",
@@ -12558,8 +12510,7 @@
       "D_Val": "2",
       "D_Effect": "Piercing",
       "Assessment": "Average 2",
-      "Pts": "30. <33 <34 <36 <39\n30; 9",
-      "Group": "Style_FrostbloomMarksman"
+      "Pts": "30. <33 <34 <36 <39\n30; 9"
     },
     {
       "Action": "Sniper Frostbloom Shot",
@@ -12599,8 +12550,7 @@
       "D_Val": "2",
       "D_Effect": "Piercing",
       "Assessment": "Average 2",
-      "Pts": "30. <33 <34 <36 <39\n30; 9",
-      "Group": "Style_AshfallMarksman"
+      "Pts": "30. <33 <34 <36 <39\n30; 9"
     },
     {
       "Action": "Sniper Ashfall Shot",
@@ -12641,7 +12591,7 @@
       "D_Effect": "Piercing",
       "Assessment": "Average 2",
       "Pts": "30. <33 <34 <36 <39\n30; 9",
-      "Group": "Style_CryoshockMarksman"
+      "Group": "Style_CalledShots"
     },
     {
       "Action": "Sniper Cryoshock Shot",
@@ -12802,7 +12752,7 @@
       "D_Effect": "Shielded",
       "Assessment": "Average 1",
       "Pts": "25 <27 <29 <34 <36.\n34; 4",
-      "Group": "Style_BlightburnGuns"
+      "Group": "Style_Sniping"
     },
     {
       "Action": "Blightburn D. Lancer",
@@ -12850,7 +12800,7 @@
       "D_Effect": "Shielded",
       "Assessment": "Average 1",
       "Pts": "25 <27 <29 <34 <36.\n34; 4",
-      "Group": "Style_IronsandGuns"
+      "Group": "Style_Sniping"
     },
     {
       "Action": "Ironsand D. Lancer",
@@ -13194,7 +13144,7 @@
       "D_Effect": "Piercing",
       "Assessment": "Strong 2",
       "Pts": "11. <12 <13 <14\n13; 5",
-      "Group": "Style_ViningRanged"
+      "Group": "Style_QuickBladecasting"
     },
     {
       "Action": "Vining T. Bladecast",
@@ -13242,8 +13192,7 @@
       "D_Val": "1",
       "D_Effect": "Piercing",
       "Assessment": "Strong 2",
-      "Pts": "11. <12 <13 <14\n13; 5",
-      "Group": "Style_MuddyRanged"
+      "Pts": "11. <12 <13 <14\n13; 5"
     },
     {
       "Action": "Muddy T. Bladecast",
@@ -13327,8 +13276,7 @@
       "D_Val": "4",
       "D_Effect": "Piercing",
       "Assessment": "Strong 3",
-      "Pts": "36. <39 <41 <43 <46\n44; 32",
-      "Group": "Style_FlameVolleys"
+      "Pts": "36. <39 <41 <43 <46\n44; 32"
     },
     {
       "Action": "Fanning Flameblades",
@@ -13368,8 +13316,7 @@
       "D_Val": "4",
       "D_Effect": "Piercing",
       "Assessment": "Strong 1",
-      "Pts": "36. <39 <41 <43 <46\n41; 32",
-      "Group": "Style_LightningVolleys"
+      "Pts": "36. <39 <41 <43 <46\n41; 32"
     },
     {
       "Action": "Fanning Shockblades",
@@ -13410,7 +13357,7 @@
       "D_Effect": "Piercing",
       "Assessment": "Strong 1",
       "Pts": "36. <39 <41 <43 <46\n41; 32",
-      "Group": "Style_ColdVolleys"
+      "Group": "Style_Bladestorm"
     },
     {
       "Action": "Fanning Coldblades",
@@ -13488,7 +13435,7 @@
       "Formula": "Cmb_MvDash",
       "Assessment": "Strong 1",
       "Pts": "22. <24 <25 <26 <28\n25; 7",
-      "Group": "Style_ViningRanged"
+      "Group": "Style_QuickBladecasting"
     },
     {
       "Action": "Vining Run Bladecast",
@@ -13534,8 +13481,7 @@
       "E_Type": "Move",
       "Formula": "Cmb_MvDash",
       "Assessment": "Strong 1",
-      "Pts": "22. <24 <25 <26 <28\n25; 7",
-      "Group": "Style_MuddyRanged"
+      "Pts": "22. <24 <25 <26 <28\n25; 7"
     },
     {
       "Action": "Muddy Run Bladecast",
@@ -13617,8 +13563,7 @@
       "D_Val": "5",
       "D_Effect": "Burn",
       "Assessment": "Average 3",
-      "Pts": "36. <39 <41 <43 <46\n39; 30",
-      "Group": "Style_FlameVolleys"
+      "Pts": "36. <39 <41 <43 <46\n39; 30"
     },
     {
       "Action": "Firebomb Bladecast",
@@ -13657,8 +13602,7 @@
       "D_Val": "5",
       "D_Effect": "Energy",
       "Assessment": "Average 3",
-      "Pts": "36. <39 <41 <43 <46\n37; 30",
-      "Group": "Style_LightningVolleys"
+      "Pts": "36. <39 <41 <43 <46\n37; 30"
     },
     {
       "Action": "Staticbomb Bladecast",
@@ -13698,7 +13642,7 @@
       "D_Effect": "Cold",
       "Assessment": "Average 3",
       "Pts": "36. <39 <41 <43 <46\n37; 30",
-      "Group": "Style_ColdVolleys"
+      "Group": "Style_Bladestorm"
     },
     {
       "Action": "Coldblast Bladecast",
@@ -13821,8 +13765,7 @@
       "D_Val": "3",
       "D_Effect": "Piercing",
       "Assessment": "Average 1",
-      "Pts": "27 <29 <31 <37 <39.\n36; 15",
-      "Group": "Style_FrostbloomMarksman"
+      "Pts": "27 <29 <31 <37 <39.\n36; 15"
     },
     {
       "Action": "Frostbloom Pincushion",
@@ -13862,8 +13805,7 @@
       "D_Val": "3",
       "D_Effect": "Piercing",
       "Assessment": "Average 1",
-      "Pts": "27 <29 <31 <37 <39.\n36; 15",
-      "Group": "Style_AshfallMarksman"
+      "Pts": "27 <29 <31 <37 <39.\n36; 15"
     },
     {
       "Action": "Ashfall Pincushion",
@@ -13904,7 +13846,7 @@
       "D_Effect": "Piercing",
       "Assessment": "Average 1",
       "Pts": "27 <29 <31 <37 <39.\n36; 15",
-      "Group": "Style_CryoshockMarksman"
+      "Group": "Style_Bladestorm"
     },
     {
       "Action": "Cryoshock Pincushion",
@@ -13995,8 +13937,7 @@
       "D_Val": "1",
       "D_Effect": "Force",
       "Assessment": "Strong 2",
-      "Pts": "12. <13 <14 <15\n14; 4",
-      "Group": "Style_FlameKicks"
+      "Pts": "12. <13 <14 <15\n14; 4"
     },
     {
       "Action": "Flame Fist",
@@ -14043,8 +13984,7 @@
       "D_Val": "1",
       "D_Effect": "Force",
       "Assessment": "Average 2",
-      "Pts": "12. <13 <14 <15\n12; 4",
-      "Group": "Style_LightningKicks"
+      "Pts": "12. <13 <14 <15\n12; 4"
     },
     {
       "Action": "Lightning Fist",
@@ -14091,8 +14031,7 @@
       "D_Val": "1",
       "D_Effect": "Force",
       "Assessment": "Average 2",
-      "Pts": "12. <13 <14 <15\n12; 4",
-      "Group": "Style_ColdKicks"
+      "Pts": "12. <13 <14 <15\n12; 4"
     },
     {
       "Action": "Cold Fist",
@@ -14124,7 +14063,7 @@
     {
       "Action": "Knockback Driver",
       "TechSet": "Style",
-      "Group": "Style_KnockbackFist",
+      "Group": "Style_BrawlingFist",
       "Version": "3.1",
       "Tier": "1",
       "Action#2": "Quick",
@@ -14181,8 +14120,7 @@
       "D_Val": "1",
       "D_Effect": "Force",
       "Assessment": "Average 1",
-      "Pts": "8 <9 <11 <12.\n11; 3",
-      "Group": "Style_ViningBrawler"
+      "Pts": "8 <9 <11 <12.\n11; 3"
     },
     {
       "Action": "Vining Driver",
@@ -14231,7 +14169,7 @@
       "D_Effect": "Force",
       "Assessment": "Average 1",
       "Pts": "8 <9 <11 <12.\n11; 3",
-      "Group": "Style_SandBrawler"
+      "Group": "Style_BrawlingFist"
     },
     {
       "Action": "Sand Driver",
@@ -14328,8 +14266,7 @@
       "D_Val": "1",
       "D_Effect": "Force",
       "Assessment": "Average 1",
-      "Pts": "16 <18 <19 <23 <24.\n23; 4",
-      "Group": "Style_FrostbloomBrawler"
+      "Pts": "16 <18 <19 <23 <24.\n23; 4"
     },
     {
       "Action": "Frostbloom Knuckle",
@@ -14378,8 +14315,7 @@
       "D_Val": "1",
       "D_Effect": "Force",
       "Assessment": "Average 3",
-      "Pts": "24. <26 <27 <29 <31\n25; 4",
-      "Group": "Style_AshfallBrawler"
+      "Pts": "24. <26 <27 <29 <31\n25; 4"
     },
     {
       "Action": "Ashfall Knuckle",
@@ -14429,7 +14365,7 @@
       "D_Effect": "Force",
       "Assessment": "Average 1",
       "Pts": "16 <18 <19 <23 <24.\n23; 4",
-      "Group": "Style_CryoshockBrawler"
+      "Group": "Style_ForcefulFist"
     },
     {
       "Action": "Cryoshock Knuckle",
@@ -14463,7 +14399,7 @@
     {
       "Action": "Brickbreaker",
       "TechSet": "Style",
-      "Group": "Style_ForcefulFist",
+      "Group": "Style_BrawlingFist",
       "Version": "3.1",
       "Tier": "2",
       "Action#2": "Quick",
@@ -14487,7 +14423,7 @@
     {
       "Action": "Spellbreaker Punch",
       "TechSet": "Style",
-      "Group": "Style_KnockbackFist",
+      "Group": "Style_ForcefulFist",
       "Version": "3.2",
       "Tier": "3",
       "Action#2": "Full",
@@ -14552,8 +14488,7 @@
       "D_Val": "1",
       "D_Effect": "Force",
       "Assessment": "Average 1",
-      "Pts": "29 <31 <34 <40 <42.\n38; 3",
-      "Group": "Style_BlightburnArms"
+      "Pts": "29 <31 <34 <40 <42.\n38; 3"
     },
     {
       "Action": "Blightburn Spellbreaker",
@@ -14600,8 +14535,7 @@
       "D_Val": "1",
       "D_Effect": "Force",
       "Assessment": "Average 1",
-      "Pts": "29 <31 <34 <40 <42.\n38; 3",
-      "Group": "Style_IronsandArms"
+      "Pts": "29 <31 <34 <40 <42.\n38; 3"
     },
     {
       "Action": "Ironsand Spellbreaker",
@@ -14632,7 +14566,7 @@
     {
       "Action": "Knockback Cannon",
       "TechSet": "Style",
-      "Group": "Style_KnockbackFist",
+      "Group": "Style_BrawlingFist",
       "Version": "3.1",
       "Tier": "3",
       "Action#2": "Quick",
@@ -14697,8 +14631,7 @@
       "D_Val": "4",
       "D_Effect": "Force",
       "Assessment": "Average 2",
-      "Pts": "25. <27 <29 <30 <32\n25; 14",
-      "Group": "Style_ViningBrawler"
+      "Pts": "25. <27 <29 <30 <32\n25; 14"
     },
     {
       "Action": "Vining Cannon",
@@ -14747,7 +14680,7 @@
       "D_Effect": "Force",
       "Assessment": "Average 2",
       "Pts": "25. <27 <29 <30 <32\n25; 14",
-      "Group": "Style_SandBrawler"
+      "Group": "Style_BrawlingFist"
     },
     {
       "Action": "Sand Cannon",
@@ -14836,8 +14769,7 @@
       "D_Val": "4",
       "D_Effect": "Force",
       "Assessment": "Average 1",
-      "Pts": "30 <32 <35 <41 <43.\n39; 18",
-      "Group": "Style_FrostbloomBrawler"
+      "Pts": "30 <32 <35 <41 <43.\n39; 18"
     },
     {
       "Action": "Frostbloom Hammerhead",
@@ -14877,8 +14809,7 @@
       "D_Val": "4",
       "D_Effect": "Force",
       "Assessment": "Average 1",
-      "Pts": "30 <32 <35 <41 <43.\n39; 18",
-      "Group": "Style_AshfallBrawler"
+      "Pts": "30 <32 <35 <41 <43.\n39; 18"
     },
     {
       "Action": "Ashfall Hammerhead",
@@ -14919,7 +14850,7 @@
       "D_Effect": "Force",
       "Assessment": "Average 1",
       "Pts": "30 <32 <35 <41 <43.\n39; 18",
-      "Group": "Style_CryoshockBrawler"
+      "Group": "Style_ForcefulFist"
     },
     {
       "Action": "Cryoshock Hammerhead",
@@ -15004,8 +14935,7 @@
       "E_Type": "Move",
       "Formula": "Cmb_MvDash",
       "Assessment": "Strong 3",
-      "Pts": "12. <13 <14 <15\n15; 7",
-      "Group": "Style_FrostbloomBrawler"
+      "Pts": "12. <13 <14 <15\n15; 7"
     },
     {
       "Action": "Frostbloom Grab",
@@ -15050,8 +14980,7 @@
       "E_Type": "Move",
       "Formula": "Cmb_MvDash",
       "Assessment": "Strong 3",
-      "Pts": "12. <13 <14 <15\n15; 7",
-      "Group": "Style_AshfallBrawler"
+      "Pts": "12. <13 <14 <15\n15; 7"
     },
     {
       "Action": "Ashfall Grab",
@@ -15096,8 +15025,7 @@
       "E_Type": "Move",
       "Formula": "Cmb_MvDash",
       "Assessment": "Strong 3",
-      "Pts": "12. <13 <14 <15\n15; 7",
-      "Group": "Style_CryoshockBrawler"
+      "Pts": "12. <13 <14 <15\n15; 7"
     },
     {
       "Action": "Cryoshock Grab",
@@ -15186,8 +15114,7 @@
       "D_Val": "3",
       "D_Effect": "Force",
       "Assessment": "Average 3",
-      "Pts": "40. <44 <46 <48 <52\n42; 13",
-      "Group": "Style_FrostbloomBrawler"
+      "Pts": "40. <44 <46 <48 <52\n42; 13"
     },
     {
       "Action": "Frostbloom Suplex",
@@ -15237,7 +15164,7 @@
       "D_Effect": "Force",
       "Assessment": "Average 3",
       "Pts": "40. <44 <46 <48 <52\n42; 13",
-      "Group": "Style_AshfallBrawler"
+      "Group": "Style_Grappler"
     },
     {
       "Action": "Ashfall Suplex",
@@ -15286,8 +15213,7 @@
       "D_Val": "3",
       "D_Effect": "Force",
       "Assessment": "Average 3",
-      "Pts": "40. <44 <46 <48 <52\n42; 13",
-      "Group": "Style_CryoshockBrawler"
+      "Pts": "40. <44 <46 <48 <52\n42; 13"
     },
     {
       "Action": "Cryoshock Suplex",
@@ -15392,8 +15318,7 @@
       "E_SubType": "Pushed",
       "Formula": "4",
       "Assessment": "Average 3",
-      "Pts": "33. <36 <38 <40 <42\n36; 20",
-      "Group": "Style_FrostbloomBrawler"
+      "Pts": "33. <36 <38 <40 <42\n36; 20"
     },
     {
       "Action": "Frostbloom Throw",
@@ -15458,7 +15383,7 @@
       "Formula": "4",
       "Assessment": "Average 3",
       "Pts": "33. <36 <38 <40 <42\n36; 20",
-      "Group": "Style_AshfallBrawler"
+      "Group": "Style_Grappler"
     },
     {
       "Action": "Ashfall Throw",
@@ -15522,8 +15447,7 @@
       "E_SubType": "Pushed",
       "Formula": "4",
       "Assessment": "Average 3",
-      "Pts": "33. <36 <38 <40 <42\n36; 20",
-      "Group": "Style_CryoshockBrawler"
+      "Pts": "33. <36 <38 <40 <42\n36; 20"
     },
     {
       "Action": "Cryoshock Throw",
@@ -15647,8 +15571,7 @@
       "D_Val": "11",
       "D_Effect": "Force",
       "Assessment": "Average 2",
-      "Pts": "42 <46 <50 <58 <61.\n59; 38",
-      "Group": "Style_ViningBrawler"
+      "Pts": "42 <46 <50 <58 <61.\n59; 38"
     },
     {
       "Action": "Vining Hold",
@@ -15705,8 +15628,7 @@
       "D_Val": "11",
       "D_Effect": "Force",
       "Assessment": "Average 2",
-      "Pts": "42 <46 <50 <58 <61.\n59; 38",
-      "Group": "Style_SandBrawler"
+      "Pts": "42 <46 <50 <58 <61.\n59; 38"
     },
     {
       "Action": "Sand Hold",
@@ -15747,7 +15669,7 @@
     {
       "Action": "Quick Grapple",
       "TechSet": "Style",
-      "Group": "Style_Grappler",
+      "Group": "Style_BrawlingFist",
       "Version": "2.2",
       "Tier": "4",
       "Action#2": "Quick",
@@ -15824,7 +15746,7 @@
     },
     {
       "Action": "Retreating Strike",
-      "TechSet": "Dash Strike",
+      "TechSet": "Style",
       "Version": "3.1",
       "Tier": "1",
       "Action#2": "Quick",
@@ -15842,7 +15764,7 @@
       "D_Effect": "Force",
       "Assessment": "Strong 3",
       "Pts": "11. <12 <13 <14\n14; 9",
-      "Group": "Style_SwiftformStrikes"
+      "Group": "Style_EvasiveStrikes"
     },
     {
       "Action": "Retreating Strike",
@@ -15920,8 +15842,7 @@
       "E_SubType": "Fly",
       "Formula": "Cmb_MvDash",
       "Assessment": "Strong 2",
-      "Pts": "12. <13 <14 <15\n14; 10",
-      "Group": "Style_FlyingWindArts"
+      "Pts": "12. <13 <14 <15\n14; 10"
     },
     {
       "Action": "Flying Wind Kick",
@@ -15959,8 +15880,7 @@
       "E_SubType": "Fly",
       "Formula": "Cmb_MvDash",
       "Assessment": "Strong 2",
-      "Pts": "12. <13 <14 <15\n14; 10",
-      "Group": "Style_FlyingFlameArts"
+      "Pts": "12. <13 <14 <15\n14; 10"
     },
     {
       "Action": "Flying Flame Kick",
@@ -16006,7 +15926,7 @@
       "Formula": "Cmb_MvDash",
       "Assessment": "Strong 2",
       "Pts": "12. <13 <14 <15\n14; 10",
-      "Group": "Style_FlyingIronArts"
+      "Group": "Style_SkywardKicks"
     },
     {
       "Action": "Flying Iron Kick",
@@ -16086,7 +16006,7 @@
       "D_Effect": "Force",
       "Assessment": "Average 1",
       "Pts": "23 <25 <27 <32 <34.\n32; 22",
-      "Group": "Style_ViningBrawler"
+      "Group": "Style_SwiftformStrikes"
     },
     {
       "Action": "Vining Cross",
@@ -16134,7 +16054,7 @@
       "D_Effect": "Force",
       "Assessment": "Average 1",
       "Pts": "23 <25 <27 <32 <34.\n32; 22",
-      "Group": "Style_SandBrawler"
+      "Group": "Style_SwiftformStrikes"
     },
     {
       "Action": "Sand Cross",
@@ -16228,8 +16148,7 @@
       "E_Type": "Move",
       "E_SubType": "Fall",
       "Assessment": "Strong 3",
-      "Pts": "24. <26 <27 <29 <31\n31; 4",
-      "Group": "Style_FlameKicks"
+      "Pts": "24. <26 <27 <29 <31\n31; 4"
     },
     {
       "Action": "Flame Dive Kick",
@@ -16293,7 +16212,7 @@
       "E_SubType": "Fall",
       "Assessment": "Strong 2",
       "Pts": "24. <26 <27 <29 <31\n29; 4",
-      "Group": "Style_LightningKicks"
+      "Group": "Style_SkywardKicks"
     },
     {
       "Action": "Lightning Dive Kick",
@@ -16357,8 +16276,7 @@
       "E_Type": "Move",
       "E_SubType": "Fall",
       "Assessment": "Strong 2",
-      "Pts": "24. <26 <27 <29 <31\n29; 4",
-      "Group": "Style_ColdKicks"
+      "Pts": "24. <26 <27 <29 <31\n29; 4"
     },
     {
       "Action": "Cold Dive Kick",
@@ -16408,7 +16326,7 @@
     {
       "Action": "Slip Strike",
       "TechSet": "Style",
-      "Group": "Style_SwiftformStrikes",
+      "Group": "Style_EvasiveStrikes",
       "Version": "3.1",
       "Tier": 3,
       "Action#2": "Quick",
@@ -16463,7 +16381,7 @@
       "D_Effect": "Dodge",
       "Assessment": "Average 3",
       "Pts": "33. <36 <38 <40 <42\n35; 10",
-      "Group": "Style_PolarizedArts"
+      "Group": "Style_EvasiveStrikes"
     },
     {
       "Action": "Polarized Slip Strike",
@@ -16510,7 +16428,7 @@
       "D_Effect": "Dodge",
       "Assessment": "Average 3",
       "Pts": "33. <36 <38 <40 <42\n35; 10",
-      "Group": "Style_TidalArts"
+      "Group": "Style_EvasiveStrikes"
     },
     {
       "Action": "Soaking Slip Strike",
@@ -16542,7 +16460,7 @@
     {
       "Action": "Clashing Strike",
       "TechSet": "Style",
-      "Group": "Style_SkywardKicks",
+      "Group": "Style_SwiftformStrikes",
       "Version": "3.1",
       "Tier": 3,
       "Action#2": "Quick",
@@ -16611,7 +16529,7 @@
       "Formula": "Cmb_MvDash",
       "Assessment": "Average 3",
       "Pts": "25. <27 <29 <30 <32\n27; 7",
-      "Group": "Style_FlameKicks"
+      "Group": "Style_SwiftformStrikes"
     },
     {
       "Action": "Flame Clashing Strike",
@@ -16665,8 +16583,7 @@
       "E_Type": "Move",
       "Formula": "Cmb_MvDash",
       "Assessment": "Strong 1",
-      "Pts": "25. <27 <29 <30 <32\n28; 7",
-      "Group": "Style_LightningKicks"
+      "Pts": "25. <27 <29 <30 <32\n28; 7"
     },
     {
       "Action": "Lightning Clashing Strike",
@@ -16720,8 +16637,7 @@
       "E_Type": "Move",
       "Formula": "Cmb_MvDash",
       "Assessment": "Strong 1",
-      "Pts": "25. <27 <29 <30 <32\n28; 7",
-      "Group": "Style_ColdKicks"
+      "Pts": "25. <27 <29 <30 <32\n28; 7"
     },
     {
       "Action": "Cold Clashing Strike",
@@ -16824,8 +16740,7 @@
       "E_Type": "Move",
       "E_SubType": "Fall",
       "Assessment": "Strong 2",
-      "Pts": "43. <47 <49 <52 <55\n51; 4",
-      "Group": "Style_FlameKicks"
+      "Pts": "43. <47 <49 <52 <55\n51; 4"
     },
     {
       "Action": "Flame Skyfall Kick",
@@ -16890,7 +16805,7 @@
       "E_SubType": "Fall",
       "Assessment": "Strong 1",
       "Pts": "43. <47 <49 <52 <55\n49; 4",
-      "Group": "Style_LightningKicks"
+      "Group": "Style_SkywardKicks"
     },
     {
       "Action": "Lightning Skyfall Kick",
@@ -16954,8 +16869,7 @@
       "E_Type": "Move",
       "E_SubType": "Fall",
       "Assessment": "Strong 1",
-      "Pts": "43. <47 <49 <52 <55\n49; 4",
-      "Group": "Style_ColdKicks"
+      "Pts": "43. <47 <49 <52 <55\n49; 4"
     },
     {
       "Action": "Cold Skyfall Kick",
@@ -28546,9 +28460,9 @@
       "Action": "Enthusiasm",
       "TechSet": "Style",
       "Group": "Style_CharmingFavor",
-      "Version": "3.2",
+      "Version": "3.3",
       "Tier": "1",
-      "Action#2": "Quick",
+      "Action#2": "Social",
       "Generated Groups": "Trait_Favor; TechFilterType_Social",
       "Keywords": "Social; Soc-Fire",
       "EN Cst": "1",
@@ -28560,15 +28474,15 @@
       "Core Defense": "Resolve",
       "E_Type": "Impatience",
       "Formula": "1",
-      "Assessment": "Average 3",
-      "Pts": "11. <12 <13 <14\n12; 0"
+      "Assessment": "Strong 3",
+      "Pts": "25. <27 <29 <30 <32\n32; 0"
     },
     {
       "Action": "Enthusiasm",
       "Defense": "Core",
       "E_Type": "Favor",
-      "Formula": "2",
-      "Pts": "12; (Favor)"
+      "Formula": "4",
+      "Pts": "32; (Favor)"
     },
     {
       "Action": "Sway Favor"
@@ -28577,9 +28491,9 @@
       "Action": "Sway Favor",
       "TechSet": "Style",
       "Group": "Style_ReasonedFavor",
-      "Version": "3.2",
+      "Version": "3.3",
       "Tier": "1",
-      "Action#2": "Quick",
+      "Action#2": "Social",
       "Generated Groups": "Trait_Favor; TechFilterType_Social",
       "Keywords": "Social; Soc-Metal",
       "EN Cst": "1",
@@ -28591,15 +28505,15 @@
       "Core Defense": "Logic",
       "E_Type": "Impatience",
       "Formula": "1",
-      "Assessment": "Average 3",
-      "Pts": "11. <12 <13 <14\n12; 0"
+      "Assessment": "Strong 3",
+      "Pts": "25. <27 <29 <30 <32\n32; 0"
     },
     {
       "Action": "Sway Favor",
       "Defense": "Core",
       "E_Type": "Favor",
-      "Formula": "2",
-      "Pts": "12; (Favor)"
+      "Formula": "4",
+      "Pts": "32; (Favor)"
     },
     {
       "Action": "Velvet Words"
@@ -28608,9 +28522,9 @@
       "Action": "Velvet Words",
       "TechSet": "Style",
       "Group": "Style_CharmingFavor",
-      "Version": "3.2",
+      "Version": "3.3",
       "Tier": "2",
-      "Action#2": "Quick",
+      "Action#2": "Social",
       "Generated Groups": "Dmg_Psyche; Trait_Favor; TechFilterType_Social",
       "Keywords": "Social; Soc-Water",
       "EN Cst": "1",
@@ -28621,17 +28535,17 @@
       "Core Defense": "Insight",
       "E_Type": "Impatience",
       "Formula": "1",
-      "Assessment": "Weak 2",
-      "Pts": "7 <8 <9 <10 <11.\n9; 0"
+      "Assessment": "Average 1",
+      "Pts": "17 <19 <20 <24 <25.\n23; 0"
     },
     {
       "Action": "Velvet Words",
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": "1",
-      "D_Val": "2",
+      "D_Val": "4",
       "D_Effect": "Psyche",
-      "Pts": "9; (Psyche) + 2(Effective)"
+      "Pts": "23; (Psyche) + 5(Effective)"
     },
     {
       "Action": "Velvet Words",
@@ -28646,7 +28560,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "1",
-      "Pts": "0; 3 (max 5)"
+      "Pts": "0; 3 (max 6)"
     },
     {
       "Action": "Fast Talk"
@@ -28655,9 +28569,9 @@
       "Action": "Fast Talk",
       "TechSet": "Style",
       "Group": "Style_ReasonedFavor",
-      "Version": "3.2",
+      "Version": "3.3",
       "Tier": "2",
-      "Action#2": "Quick",
+      "Action#2": "Social",
       "Generated Groups": "Dmg_Psyche; Trait_Favor; TechFilterType_Social",
       "Keywords": "Social; Soc-Wood",
       "EN Cst": "1",
@@ -28669,17 +28583,17 @@
       "Core Defense": "Logic",
       "E_Type": "Impatience",
       "Formula": "1",
-      "Assessment": "Average 1",
-      "Pts": "7 <8 <9 <10 <11.\n10; 0"
+      "Assessment": "Average 3",
+      "Pts": "25. <27 <29 <30 <32\n27; 0"
     },
     {
       "Action": "Fast Talk",
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": "1",
-      "D_Val": "3",
+      "D_Val": "6",
       "D_Effect": "Psyche",
-      "Pts": "10; (Psyche)"
+      "Pts": "27; (Psyche)"
     },
     {
       "Action": "Fast Talk",
@@ -28694,7 +28608,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "1",
-      "Pts": "0; 3 (max 5)"
+      "Pts": "0; 3 (max 6)"
     },
     {
       "Action": "Silver Tongue"
@@ -28703,9 +28617,9 @@
       "Action": "Silver Tongue",
       "TechSet": "Style",
       "Group": "Style_CharmingFavor",
-      "Version": "3.2",
+      "Version": "3.3",
       "Tier": "3",
-      "Action#2": "Full",
+      "Action#2": "Social",
       "Generated Groups": "Dmg_Psyche; Trait_Favor; TechFilterType_Social",
       "Keywords": "Social; Soc-Water",
       "EN Cst": "4",
@@ -28751,9 +28665,9 @@
       "Action": "Zeal",
       "TechSet": "Style",
       "Group": "Style_CharmingFavor",
-      "Version": "3.2",
+      "Version": "3.3",
       "Tier": "3",
-      "Action#2": "Full",
+      "Action#2": "Social",
       "Generated Groups": "Dmg_Psyche; Trait_Favor; TechFilterType_Social",
       "Keywords": "Social; Soc-Fire",
       "EN Cst": "4",
@@ -28799,9 +28713,9 @@
       "Action": "Negotiate",
       "TechSet": "Style",
       "Group": "Style_ReasonedFavor",
-      "Version": "3.2",
+      "Version": "3.3",
       "Tier": "3",
-      "Action#2": "Full",
+      "Action#2": "Social",
       "Generated Groups": "Dmg_Psyche; Trait_Favor; TechFilterType_Social",
       "Keywords": "Social; Soc-Metal",
       "EN Cst": "4",
@@ -28847,9 +28761,9 @@
       "Action": "Appealing Request",
       "TechSet": "Style",
       "Group": "Style_Appeals",
-      "Version": "3.2",
+      "Version": "3.3",
       "Tier": "2",
-      "Action#2": "Full",
+      "Action#2": "Social",
       "Generated Groups": "Trait_Request; TechFilterType_Social",
       "Keywords": "Social; Soc-Earth",
       "EN Cst": "1",
@@ -28885,9 +28799,9 @@
       "Action": "Pandering Request",
       "TechSet": "Style",
       "Group": "Style_Appeals",
-      "Version": "3.2",
+      "Version": "3.3",
       "Tier": "2",
-      "Action#2": "Full",
+      "Action#2": "Social",
       "Generated Groups": "Trait_Request; TechFilterType_Social",
       "Keywords": "Social; Soc-Earth",
       "Skill": "Charm",
@@ -28924,9 +28838,9 @@
       "Action": "Insisting Request",
       "TechSet": "Style",
       "Group": "Style_Proposals",
-      "Version": "3.2",
+      "Version": "3.3",
       "Tier": "2",
-      "Action#2": "Full",
+      "Action#2": "Social",
       "Generated Groups": "Trait_Request; TechFilterType_Social",
       "Keywords": "Social; Soc-Fire",
       "EN Cst": "1",
@@ -28962,9 +28876,9 @@
       "Action": "Inspiring Command",
       "TechSet": "Style",
       "Group": "Style_Appeals",
-      "Version": "3.2",
+      "Version": "3.3",
       "Tier": "2",
-      "Action#2": "Full",
+      "Action#2": "Social",
       "Generated Groups": "Trait_Request; TechFilterType_Social",
       "Keywords": "Social; Soc-Fire",
       "Skill": "Charm",
@@ -29001,9 +28915,9 @@
       "Action": "Propose Request",
       "TechSet": "Style",
       "Group": "Style_Proposals",
-      "Version": "3.2",
+      "Version": "3.3",
       "Tier": "2",
-      "Action#2": "Full",
+      "Action#2": "Social",
       "Generated Groups": "Trait_Request; TechFilterType_Social",
       "Keywords": "Social; Soc-Metal",
       "EN Cst": "1",
@@ -29033,15 +28947,15 @@
       "Pts": "15; (Request)"
     },
     {
-      "Action": "Quick Request"
+      "Action": "Undeniable Request"
     },
     {
-      "Action": "Quick Request",
+      "Action": "Undeniable Request",
       "TechSet": "Style",
       "Group": "Style_Proposals",
-      "Version": "3.2",
+      "Version": "3.4",
       "Tier": "3",
-      "Action#2": "Quick",
+      "Action#2": "Social",
       "Generated Groups": "Trait_Request; TechFilterType_Social",
       "Keywords": "Social; Soc-Wood",
       "EN Cst": "1",
@@ -29049,20 +28963,20 @@
       "Range": "1-10",
       "Target": "Target",
       "Size": "1",
-      "Flavor": "You make a quick, rational request that's hard to argue against.",
+      "Flavor": "You make a rational request that's hard to argue against.",
       "Core Defense": "Logic",
       "E_Type": "Impatience",
       "Formula": "2",
       "Assessment": "Strong 2",
-      "Pts": "11. <12 <13 <14\n13; 0"
+      "Pts": "25. <27 <29 <30 <32\n30; 0"
     },
     {
-      "Action": "Quick Request",
+      "Action": "Undeniable Request",
       "Defense": "Core",
       "E_Type": "Request",
-      "D_Val": "2",
+      "D_Val": "4",
       "Formula": "CR; TargetFavor",
-      "Pts": "13; (Request)"
+      "Pts": "30; (Request)"
     },
     {
       "Action": "Velvet Words"
@@ -29071,9 +28985,9 @@
       "Action": "Velvet Importance",
       "TechSet": "Style",
       "Group": "Style_Influence",
-      "Version": "3.1",
+      "Version": "3.2",
       "Tier": "2",
-      "Action#2": "Full",
+      "Action#2": "Social",
       "Generated Groups": "Dmg_Psyche; Trait_Influence; TechFilterType_Social",
       "Keywords": "Social; Soc-Water",
       "EN Cst": "2",
@@ -29119,9 +29033,9 @@
       "Action": "Insist Importance",
       "TechSet": "Style",
       "Group": "Style_Influence",
-      "Version": "3.1",
+      "Version": "3.2",
       "Tier": "2",
-      "Action#2": "Full",
+      "Action#2": "Social",
       "Generated Groups": "Dmg_Psyche; Trait_Influence; TechFilterType_Social",
       "Keywords": "Social; Soc-Earth",
       "EN Cst": "2",
@@ -29166,9 +29080,9 @@
       "Action": "Sway Importance",
       "TechSet": "Style",
       "Group": "Style_Influence",
-      "Version": "3.1",
+      "Version": "3.2",
       "Tier": "2",
-      "Action#2": "Full",
+      "Action#2": "Social",
       "Generated Groups": "Dmg_Psyche; Trait_Influence; TechFilterType_Social",
       "Keywords": "Social; Soc-Metal",
       "EN Cst": "2",
@@ -29213,9 +29127,9 @@
       "Action": "Build Pressure",
       "TechSet": "Style",
       "Group": "Style_Intimidation",
-      "Version": "3.2",
+      "Version": "3.3",
       "Tier": "1",
-      "Action#2": "Full",
+      "Action#2": "Social",
       "Generated Groups": "Dmg_Psyche; TechFilterType_Utility; TechFilterType_Social",
       "Keywords": "Social; Soc-Wood",
       "EN Cst": "2",
@@ -29262,9 +29176,9 @@
       "Action": "Threaten",
       "TechSet": "Style",
       "Group": "Style_Intimidation",
-      "Version": "3.2",
+      "Version": "3.3",
       "Tier": "1",
-      "Action#2": "Full",
+      "Action#2": "Social",
       "Generated Groups": "Dmg_Psyche; TechFilterType_Utility; TechFilterType_Social",
       "Keywords": "Social; Soc-Fire",
       "EN Cst": "2",
@@ -29311,9 +29225,9 @@
       "Action": "Provoke",
       "TechSet": "Style",
       "Group": "Style_Provocation",
-      "Version": "3.2",
+      "Version": "3.3",
       "Tier": "1",
-      "Action#2": "Full",
+      "Action#2": "Social",
       "Generated Groups": "Dmg_Psyche; TechFilterType_Utility; TechFilterType_Social",
       "Keywords": "Social; Soc-Metal",
       "EN Cst": "2",
@@ -29368,9 +29282,9 @@
       "Action": "Goad",
       "TechSet": "Style",
       "Group": "Style_Provocation",
-      "Version": "3.2",
+      "Version": "3.3",
       "Tier": "1",
-      "Action#2": "Full",
+      "Action#2": "Social",
       "Generated Groups": "Dmg_Psyche; TechFilterType_Utility; TechFilterType_Social",
       "Keywords": "Social; Soc-Water",
       "EN Cst": "2",
@@ -29417,9 +29331,9 @@
       "Action": "Ridicule",
       "TechSet": "Style",
       "Group": "Style_Provocation",
-      "Version": "3.2",
+      "Version": "3.3",
       "Tier": "1",
-      "Action#2": "Full",
+      "Action#2": "Social",
       "Generated Groups": "Dmg_Psyche; TechFilterType_Utility; TechFilterType_Social",
       "Keywords": "Social; Soc-Fire",
       "EN Cst": "2",
@@ -29474,9 +29388,9 @@
       "Action": "Build Doubt",
       "TechSet": "Style",
       "Group": "Style_Intimidation",
-      "Version": "3.2",
+      "Version": "3.3",
       "Tier": "2",
-      "Action#2": "Full",
+      "Action#2": "Social",
       "Generated Groups": "Dmg_Psyche; TechFilterType_Utility; TechFilterType_Social",
       "Keywords": "Social; Soc-Wood",
       "EN Cst": "3",
@@ -29530,9 +29444,9 @@
       "Action": "Menace",
       "TechSet": "Style",
       "Group": "Style_Intimidation",
-      "Version": "3.2",
+      "Version": "3.3",
       "Tier": "2",
-      "Action#2": "Full",
+      "Action#2": "Social",
       "Generated Groups": "Dmg_Psyche; TechFilterType_Utility; TechFilterType_Social",
       "Keywords": "Social; Soc-Fire",
       "EN Cst": "2",
@@ -29587,9 +29501,9 @@
       "Action": "Redirect Anger",
       "TechSet": "Style",
       "Group": "Style_Provocation",
-      "Version": "3.2",
+      "Version": "3.3",
       "Tier": "3",
-      "Action#2": "Full",
+      "Action#2": "Social",
       "Generated Groups": "Dmg_Psyche; TechFilterType_Social",
       "Keywords": "Social; Soc-Water",
       "EN Cst": "2",
@@ -29634,9 +29548,9 @@
     {
       "Action": "Cool Off",
       "TechSet": "Cool Off",
-      "Version": "3.1",
+      "Version": "3.2",
       "Tier": "3",
-      "Action#2": "Full",
+      "Action#2": "Social",
       "Generated Groups": "Dmg_Psyche; TechFilterType_Social",
       "Keywords": "Social; Soc-Earth",
       "EN Cst": "3",
@@ -29677,9 +29591,9 @@
     {
       "Action": "Cheer Up",
       "TechSet": "Cheer Up",
-      "Version": "3.1",
+      "Version": "3.2",
       "Tier": "3",
-      "Action#2": "Full",
+      "Action#2": "Social",
       "Generated Groups": "Dmg_Psyche; TechFilterType_Social",
       "Keywords": "Social; Soc-Fire",
       "EN Cst": "3",

@@ -34,10 +34,9 @@ class CharacterBackgroundBuilder {
 
         let sheetNameField = `${WuxSheet.PageDisplay("Origin", WuxDefinition.BuildTextInput(WuxDef.Get("CharSheetName"), WuxDef.GetAttribute("CharSheetName"), undefined, true))}
                 ${WuxSheet.PageDisplay("Character", WuxDefinition.BuildTextInput(WuxDef.Get("SheetName"), WuxDef.GetAttribute("SheetName"), undefined, true))}`;
-        let nameFields = WuxSheetMain.MultiRowGroup([
-                WuxSheetMain.Table.FlexTableGroup(sheetNameField),
-                WuxSheetMain.Table.FlexTableGroup(WuxDefinition.BuildTextInput(WuxDef.Get("FullName"), WuxDef.GetAttribute("FullName"), undefined, true), " wuxFlexTableItemGroup2")],
-            WuxSheetMain.Table.FlexTable, 2);
+        // Each name on its own full-width row: side by side they were too narrow to read.
+        let nameFields = `${sheetNameField}
+            ${WuxDefinition.BuildTextInput(WuxDef.Get("FullName"), WuxDef.GetAttribute("FullName"), undefined, true)}`;
 
         let ancestryField = WuxDefinition.BuildSelect(WuxDef.Get("Ancestry"), WuxDef.GetAttribute("Ancestry"),
             WuxDef.Filter([new DatabaseFilterData("group", "AncestryType")]), undefined, true);

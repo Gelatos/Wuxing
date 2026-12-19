@@ -183,8 +183,26 @@ var WuxWorkerGeneral = WuxWorkerGeneral || (function () {
             });
             attributeHandler.run();
         },
-        updatePrimaryAffinity = function (eventinfo) {
+        // The sidebar's spirit buttons (Affinity's _pick<name>, spiritPicks in
+        // WuxGS-Base.js): sets Affinity, then does what changing it on the Character
+        // page does (worker writes are silent, so its listener won't run).
+        pickSpirit = function (eventinfo) {
+            let source = (eventinfo.sourceAttribute || "").toLowerCase();
+            let affinityDef = WuxDef.Get("Affinity");
+            let picked = [WuxDef.Get("Unaspected")].concat(WuxDef.Filter([new DatabaseFilterData("group", "AffinityType")]))
+                .find(def => affinityDef.getVariable(`_pick${def.getTitle().replace(/ Affinity$/, "").toLowerCase()}`) === source);
+            if (picked == undefined) {
+                return;
+            }
+            updatePrimaryAffinity({ newValue: picked.variable }, affinityDef.getVariable());
+        },
+
+        // affinityVariable (optional): also writes this new value to it (pickSpirit).
+        updatePrimaryAffinity = function (eventinfo, affinityVariable) {
             let attributeHandler = new WorkerAttributeHandler();
+            if (affinityVariable != undefined) {
+                attributeHandler.addUpdate(affinityVariable, eventinfo.newValue);
+            }
             WuxWorkerActions.UpdateAllActionsFromMenu(attributeHandler);
 
             // Opening the matching Magic filter category (and Special Magic, which always
@@ -791,6 +809,7 @@ var WuxWorkerGeneral = WuxWorkerGeneral || (function () {
         UpdatePersonalityDescription: updatePersonalityDescription,
         UpdateMotivationDescription: updateMotivationDescription,
         UpdatePrimaryAffinity: updatePrimaryAffinity,
+        PickSpirit: pickSpirit,
         GenerateCharacter: generateCharacter,
         UseGeneration: useGeneration,
         UnlockAllFields: unlockAllFields,

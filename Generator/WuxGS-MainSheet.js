@@ -1053,8 +1053,10 @@ var WuxDefinition = WuxDefinition || (function () {
         // template, so it's used here unconditionally rather than only for the
         // fields that actually need it.
         buildHeader = function (definition, useManualButton) {
+            // A Manual header ends in a small "i" badge (wuxHeaderInfoIcon) so it reads as clickable.
             let title = useManualButton
-                ? WuxSheetMain.Button(`${definition.getAttribute()}${WuxDef._moreinfo}`, definition.title, "wuxManualButton")
+                ? WuxSheetMain.Button(`${definition.getAttribute()}${WuxDef._moreinfo}`,
+                    `${definition.title}<span class="wuxHeaderInfoIcon">i</span>`, "wuxManualButton wuxHeaderManualButton")
                 : WuxSheetMain.Tooltip.Text(definition.title, WuxDefinition.TooltipDescription(definition));
             return WuxSheetMain.Header2(title);
         },
@@ -1475,25 +1477,34 @@ var WuxSheetSidebar = WuxSheetSidebar || (function () {
             contents += WuxSheet.PageSetDisplay("Core", buildCurrencySection());
 
             // Points widgets for the current build page (keyed on Page, not PageSet).
-            contents += WuxSheet.PageDisplay("Training",
-                `<div class="wuxPointsRow">${buildPointsSection(WuxDef.GetAttribute("Training"), "Training Pts")}</div>`);
-            contents += WuxSheet.PageDisplay("Advancement", `<div class="wuxPointsRow">
+            // Each page's points, in a collapsible Points section like the Stat Summary
+            // below. Every page's section shares one open/closed field.
+            let pointsSection = row => sidebarSection("Points", WuxDef.GetAttribute("Page_Sidebar", "_points"), row, "wuxSidebarPointsSection");
+            contents += WuxSheet.PageDisplay("Training", pointsSection(`<div class="wuxPointsRow">${buildPointsSection(WuxDef.GetAttribute("Training"), "Training Pts")}</div>`));
+            contents += WuxSheet.PageDisplay("Advancement", pointsSection(`<div class="wuxPointsRow">
                 ${buildPointsSection(WuxDef.GetAttribute("Advancement"), "Adv. Pts")}
                 ${buildPointsSection(WuxDef.GetAttribute("Perk"), "Perk Pts")}
-            </div>`);
-            contents += WuxSheet.PageDisplay("Jobs",
-                `<div class="wuxPointsRow">${buildPointsSection(WuxDef.GetAttribute("Job"), "Job Pts")}</div>`);
-            contents += WuxSheet.PageDisplay("Attributes", `<div class="wuxPointsRow">
+            </div>`));
+            contents += WuxSheet.PageDisplay("Jobs", pointsSection(`<div class="wuxPointsRow">${buildPointsSection(WuxDef.GetAttribute("Job"), "Job Pts")}</div>`));
+            contents += WuxSheet.PageDisplay("Attributes", pointsSection(`<div class="wuxPointsRow">
                 ${buildPointsSection(WuxDef.GetAttribute("Attribute"), "Attr. Pts")}
                 ${buildPointsSection(WuxDef.GetAttribute("Skill"), "Skill Pts")}
-            </div>`);
-            contents += WuxSheet.PageDisplay("Knowledge",
-                `<div class="wuxPointsRow">${buildPointsSection(WuxDef.GetAttribute("Knowledge"), "Know. Pts")}</div>`);
-            contents += WuxSheet.PageDisplay("Styles",
-                `<div class="wuxPointsRow">${buildPointsSection(WuxDef.GetAttribute("Technique"), "Style Pts")}</div>`);
+            </div>`));
+            contents += WuxSheet.PageDisplay("Knowledge", pointsSection(`<div class="wuxPointsRow">${buildPointsSection(WuxDef.GetAttribute("Knowledge"), "Know. Pts")}</div>`));
+            contents += WuxSheet.PageDisplay("Styles", pointsSection(`<div class="wuxPointsRow">${buildPointsSection(WuxDef.GetAttribute("Technique"), "Style Pts")}</div>`));
 
             // Chat & Language: normal play only - shown exclusively when PageSet=="Core",
             // never while inside any build flow (Builder/Training/Advancement).
+            // Character Creation's Gear page has its Jin here too, as the Core pages do.
+            contents += WuxSheet.PageSetDisplay("Builder", WuxSheet.PageDisplay("Gear", buildCurrencySection()));
+
+            // Character Creation (Builder) and Advancement: the Stat Summary on every
+            // page, below the points. One block for both page sets (either one's
+            // wuxPageSet rule shows it), so its fields aren't printed twice.
+            let statSummaryDef = WuxDef.Get("Title_StatSummary");
+            contents += `<div class="wuxPageSet-Builder wuxPageSet-Advancement">${sidebarSection(statSummaryDef.getTitle(),
+                statSummaryDef.getAttribute(WuxDef._expand), DisplayCoreCharacterSheet.PrintStatSummaryStack(), "wuxSidebarStatSummarySection")}</div>`;
+
             contents += WuxSheet.PageSetDisplay("Core", buildChatSection());
 
             // Settings: normal play only, after the play sections, closed by default.
@@ -1762,7 +1773,8 @@ var WuxCharacterSheetBuilders = WuxCharacterSheetBuilders || (function () {
             let select = `<select class="wuxInput" name="${selectDef.getAttribute()}" value="0">${optionsHtml}
                 </select>`;
 
-            return `${WuxDefinition.BuildHeader(selectDef)}
+            // A Manual header like the Origin page's other fields (listenerOpenManualForOrigin).
+            return `${WuxDefinition.BuildHeader(selectDef, true)}
                 ${extraContent ? `<div class="wuxGeneratorFieldRow">${select}${extraContent}</div>` : select}
                 ${WuxSheetMain.DescField(selectDef.getAttribute(WuxDef._db))}`;
         },

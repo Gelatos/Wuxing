@@ -42,9 +42,45 @@ var WuxWorkerJobs = WuxWorkerJobs || (function () {
             let style = WuxStyles.GetByVariableName(eventinfo.sourceAttribute);
             if (eventinfo.newValue == "on") {
                 equipJob(attributeHandler, style.name);
+                WuxWorkerActions.UpdateJobActionsFromMenu(attributeHandler, style.name, refreshStatEvaluations);
+            } else {
+                replaceUnlearnedJob(attributeHandler, style.name, eventinfo.sourceAttribute);
             }
-            WuxWorkerActions.UpdateJobActionsFromMenu(attributeHandler, style.name, refreshStatEvaluations);
             attributeHandler.run();
+        },
+
+        // Unlearning the equipped job equips the next job the character still has (in
+        // the jobs' list order), so the job selection never points at a job they've
+        // dropped. With no job left the slot empties and the selection hides.
+        replaceUnlearnedJob = function (attributeHandler, jobName, jobVariable) {
+            let jobSlotVariable = WuxDef.GetVariable("Forme_JobSlot");
+            let jobDefs = WuxDef.Filter([new DatabaseFilterData("group", "Job")]);
+            let removedVariable = (jobVariable || "").toLowerCase();
+            // Read here, not by UpdateJobActionsFromMenu: it's only called once the
+            // next job is known, inside this pass, too late to add its own fetch.
+            attributeHandler.addMod([jobSlotVariable, WuxDef.GetVariable("Action_FormeTechniques", WuxDef._filter)]
+                .concat(jobDefs.map(definition => definition.getVariable())));
+            attributeHandler.addGetAttrCallback(function (attrHandler) {
+                let equipped = attrHandler.parseString(jobSlotVariable);
+                let actionsJobName = jobName;
+                if (equipped === jobName || equipped === "" || equipped === "0") {
+                    let removedDef = WuxDef.Get(Format.GetDefinitionName("Job", jobName));
+                    if (removedDef != undefined) {
+                        attrHandler.addUpdate(removedDef.getVariable(WuxDef._learn), "0");
+                    }
+                    let nextDef = jobDefs.find(definition => definition.getVariable() !== removedVariable
+                        && !["", "0"].includes(attrHandler.parseString(definition.getVariable())));
+                    if (nextDef != undefined) {
+                        Debug.Log(`Unlearned equipped job ${jobName}, equipping ${nextDef.getTitle()}`);
+                        attrHandler.addUpdate(nextDef.getVariable(WuxDef._learn), "on");
+                        attrHandler.addUpdate(jobSlotVariable, nextDef.getTitle());
+                        actionsJobName = nextDef.getTitle();
+                    } else {
+                        attrHandler.addUpdate(jobSlotVariable, "");
+                    }
+                }
+                WuxWorkerActions.UpdateJobActionsFromMenu(attrHandler, actionsJobName, refreshStatEvaluations);
+            });
         },
 
         refreshStats = function (attributeHandler) {
@@ -88,38 +124,77 @@ var WuxWorkerJobs = WuxWorkerJobs || (function () {
             });
         },
 
+        // The Jobs page's See Techniques (and the job view's job list): the catalog
+        // popup's job view on that job (WuxWorkerInspectPopup.OpenJobView).
         seeTechniques = function (eventinfo) {
             let jobName = eventinfo.newValue;
             Debug.Log(`See Techniques for ${jobName}`);
-            let inventoryTitle = `${jobName} Techniques`;
-            let inventoryItems = new FilteredTechniquesInventoryItemHandler(
-                new DatabaseFilterData("style", jobName),
-                (tier) => {
-                    if (tier > 1) {
-                        let level = Format.GetLevelPrerequisites(tier);
-                        return new InspectionInventoryItem(`These techniques are gained when you reach Level ${level}`,
-                            `Level ${level}`,
-                            true);
-                    }
-                    // Tier 1 has no level prerequisite (GetLevelPrerequisites(1) === 0,
-                    // so it can't share the "Level X" phrasing above) - these are the
-                    // techniques learned immediately on taking the job itself.
-                    return new InspectionInventoryItem(`These Techniques are gained when you acquire the ${jobName} Job`,
-                        `Level 1`,
-                        true);
-                });
-            if (inventoryItems.items.length == 0) {
+            if (WuxDef.Get(Format.GetDefinitionName("Job", jobName)) == undefined) {
                 return;
             }
             // Resetting the clicked field back to "0" is its own quick, separate
-            // round trip - openTechniqueInspectionWithLoadingScreen owns its own
-            // attributeHandler internally, so it can't be batched into that one.
+            // round trip, apart from the popup's own open.
             let resetAttributeHandler = new WorkerAttributeHandler();
             resetAttributeHandler.addUpdate(eventinfo.sourceAttribute, "0");
             resetAttributeHandler.run();
-            // Opens the catalog's Jobs version: the jobs as tabs, no Selected sidebar.
-            pendingJobCatalogTab = jobName;
-            WuxWorkerInspectPopup.OpenTechniqueInspectionWithLoadingScreen(inventoryTitle, inventoryItems.items);
+            WuxWorkerInspectPopup.OpenJobView(jobName);
+        },
+
+        // The job view's Learn button: learns each job in the selection and unlearns
+        // each "-" one (Popup_InspectSelectedList), the way the Jobs page's own
+        // checkboxes do (updateBuildPoints): the job's build entry and points, the
+        // newest learned job equipped, and an equipped job that's unlearned replaced
+        // by the next one the character keeps. Everything it reads is fetched here,
+        // before the pass.
+        applyJobSelection = function (attributeHandler) {
+            let worker = new WuxJobWorkerBuild();
+            let jobDefs = WuxDef.Filter([new DatabaseFilterData("group", "Job")]);
+            let listVariable = WuxDef.GetVariable("Popup_InspectSelectedList");
+            let jobSlotVariable = WuxDef.GetVariable("Forme_JobSlot");
+            attributeHandler.addMod([worker.attrMax, worker.attrBuildDraft, listVariable, jobSlotVariable,
+                WuxDef.GetVariable("Action_FormeTechniques", WuxDef._filter)]
+                .concat(jobDefs.map(definition => definition.getVariable())));
+            WuxWorkerSkills.UpdateKeySkills(attributeHandler);
+
+            attributeHandler.addGetAttrCallback(function (attrHandler) {
+                let entries = InspectCart.parseSelectedNames(attrHandler.parseString(listVariable));
+                let isLearned = definition => attrHandler.parseString(definition.getVariable()) == "on";
+                let byName = name => jobDefs.find(definition => definition.getTitle() === name);
+                let learnDefs = entries.filter(entry => !entry.startsWith("-")).map(byName)
+                    .filter(definition => definition != undefined && !isLearned(definition));
+                let unlearnDefs = entries.filter(entry => entry.startsWith("-")).map(entry => byName(entry.slice(1)))
+                    .filter(definition => definition != undefined && isLearned(definition));
+                if (learnDefs.length === 0 && unlearnDefs.length === 0) {
+                    return;
+                }
+
+                worker.setBuildStatsDraft(attrHandler);
+                let changes = learnDefs.map(definition => ({ definition: definition, value: "on" }))
+                    .concat(unlearnDefs.map(definition => ({ definition: definition, value: "0" })));
+                changes.forEach(change => {
+                    Debug.Log(`Setting ${change.definition.getTitle()} to ${change.value}`);
+                    attrHandler.addUpdate(change.definition.getVariable(), change.value);
+                    worker.updateBuildStats(attrHandler, change.definition.getVariable(), change.value);
+                });
+                worker.updatePoints(attrHandler);
+
+                let kept = jobDefs.filter(definition => !unlearnDefs.includes(definition) && (isLearned(definition) || learnDefs.includes(definition)));
+                let equipped = attrHandler.parseString(jobSlotVariable);
+                let equippedDef = byName(equipped);
+                let nextDef = learnDefs.length > 0 ? learnDefs[learnDefs.length - 1]
+                    : kept.includes(equippedDef) ? equippedDef : kept[0];
+                if (nextDef !== equippedDef) {
+                    if (equippedDef != undefined) {
+                        attrHandler.addUpdate(equippedDef.getVariable(WuxDef._learn), "0");
+                    }
+                    if (nextDef != undefined) {
+                        attrHandler.addUpdate(nextDef.getVariable(WuxDef._learn), "on");
+                    }
+                    attrHandler.addUpdate(jobSlotVariable, nextDef != undefined ? nextDef.getTitle() : "");
+                }
+                let actionsJob = nextDef != undefined ? nextDef : unlearnDefs[0];
+                WuxWorkerActions.UpdateJobActionsFromMenu(attrHandler, actionsJob.getTitle(), refreshStatEvaluations);
+            });
         },
     
         equipJobFromEvent = function (eventinfo) {
@@ -135,6 +210,7 @@ var WuxWorkerJobs = WuxWorkerJobs || (function () {
         RefreshStats: refreshStats,
         UpdateStats: updateStats,
         SeeTechniques: seeTechniques,
+        ApplyJobSelection: applyJobSelection,
         EquipJobFromEvent: equipJobFromEvent
     };
 }());

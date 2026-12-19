@@ -1,4 +1,20 @@
-var wuxCurrentVersion = "2.0.11";
+var wuxCurrentVersion = "2.0.13";
+
+// The style popup gained a Learned tab, shown while any style is learned. Writes
+// its count (with the Styles page's flags) once for existing characters.
+var upgrade_to_2_0_13 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.13");
+	WuxWorkerStyles.RefreshStyleFlags(attributeHandler);
+	attributeHandler.run();
+};
+
+// The Styles page became skill cards that list each learned style (DisplayStylesPage).
+// Writes the cards' learned flags and counts once for existing characters.
+var upgrade_to_2_0_12 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.12");
+	WuxWorkerStyles.RefreshStyleFlags(attributeHandler);
+	attributeHandler.run();
+};
 
 // A style (a themed group of techniques) became what a player learns, instead of
 // single techniques. Learns every style holding a technique the character had
@@ -377,6 +393,12 @@ var versioning = function () {
 		switch(v["version"]) {
 			case wuxCurrentVersion:
 				console.log(`Wuxing Sheet modified from 5th Edition OGL by Roll20 v${wuxCurrentVersion}`);
+				break;
+			case "2.0.12":
+				upgrade_to_2_0_13(v["version"]);
+				break;
+			case "2.0.11":
+				upgrade_to_2_0_12(v["version"]);
 				break;
 			case "2.0.10":
 				upgrade_to_2_0_11(v["version"]);
