@@ -1773,6 +1773,22 @@
       "Description": "action"
     },
     {
+      "Name": "RoundStartAction",
+      "Title": "Round Start",
+      "Group": "TechFilterType",
+      "Sub Group": "Action Type",
+      "Description": "In a conflict, a Round Start action can only be used at the start of the round.",
+      "Abbr": "RoundStart"
+    },
+    {
+      "Name": "TurnStartAction",
+      "Title": "Turn Start",
+      "Group": "TechFilterType",
+      "Sub Group": "Action Type",
+      "Description": "In a conflict, a Turn Start action can only be used at the start of your turn.",
+      "Abbr": "TurnStart"
+    },
+    {
       "Name": "SwiftAction",
       "Title": "Swift Action",
       "Group": "TechFilterType",
@@ -1873,6 +1889,14 @@
       "Sub Group": "Action Type",
       "Description": "This technique's effects are always active.",
       "Abbr": "Passive"
+    },
+    {
+      "Name": "BoostAction",
+      "Title": "Boost",
+      "Group": "TechFilterType",
+      "Sub Group": "Action Type",
+      "Description": "This technique's effects are always active. A Boost only changes stat values.",
+      "Abbr": "Boost"
     },
     {
       "Name": "Targeting",
@@ -2064,462 +2088,1135 @@
     },
     {
       "Name": "MeleeWeapons",
-      "Title": "Melee Weapon Technique Filters",
+      "Title": "Melee Weapon Styles",
       "Group": "TechAutoFilter",
       "Sub Group": "BaseGroup"
     },
     {
-      "Name": "LightBlade",
-      "Title": "Light Blade Styles",
+      "Name": "PreciseBlade",
+      "Title": "Precise Blade",
       "Group": "TechAutoFilter",
-      "Sub Group": "Melee Weapon Technique Filters",
-      "Description": "keywords:Trait_LightBlade"
+      "Sub Group": "Melee Weapon Styles",
+      "Description": "group:Style_PreciseBlade"
     },
     {
-      "Name": "HeavyBlade",
-      "Title": "Heavy Blade Styles",
+      "Name": "DancingBlade",
+      "Title": "Dancing Blade",
       "Group": "TechAutoFilter",
-      "Sub Group": "Melee Weapon Technique Filters",
-      "Description": "keywords:Trait_HeavyBlade"
+      "Sub Group": "Melee Weapon Styles",
+      "Description": "group:Style_DancingBlade"
     },
     {
-      "Name": "Hammer",
-      "Title": "Hammer Styles",
+      "Name": "SweepingGreatblade",
+      "Title": "Sweeping Greatblade",
       "Group": "TechAutoFilter",
-      "Sub Group": "Melee Weapon Technique Filters",
-      "Description": "keywords:Trait_Hammer"
+      "Sub Group": "Melee Weapon Styles",
+      "Description": "group:Style_SweepingGreatblade"
     },
     {
-      "Name": "Polearm",
-      "Title": "Polearm Styles",
+      "Name": "RecklessGreatblade",
+      "Title": "Reckless Greatblade",
       "Group": "TechAutoFilter",
-      "Sub Group": "Melee Weapon Technique Filters",
-      "Description": "keywords:Trait_Polearm"
+      "Sub Group": "Melee Weapon Styles",
+      "Description": "group:Style_RecklessGreatblade"
     },
     {
-      "Name": "Whip",
-      "Title": "Whip Styles",
+      "Name": "HammerArts",
+      "Title": "Hammer Arts",
       "Group": "TechAutoFilter",
-      "Sub Group": "Melee Weapon Technique Filters",
-      "Description": "keywords:Trait_Whip"
+      "Sub Group": "Melee Weapon Styles",
+      "Description": "group:Style_HammerArts"
+    },
+    {
+      "Name": "PolearmArts",
+      "Title": "Polearm Arts",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Melee Weapon Styles",
+      "Description": "group:Style_PolearmArts"
+    },
+    {
+      "Name": "WhipArts",
+      "Title": "Whip Arts",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Melee Weapon Styles",
+      "Description": "group:Style_WhipArts"
     },
     {
       "Name": "RangedWeapons",
-      "Title": "Ranged Weapon Technique Filters",
+      "Title": "Ranged Weapon Styles",
       "Group": "TechAutoFilter",
       "Sub Group": "BaseGroup"
     },
     {
-      "Name": "Bow",
-      "Title": "Bow Styles",
+      "Name": "Archery",
+      "Title": "Archery",
       "Group": "TechAutoFilter",
-      "Sub Group": "Ranged Weapon Technique Filters",
-      "Description": "keywords:Trait_Bow"
+      "Sub Group": "Ranged Weapon Styles",
+      "Description": "group:Style_Archery"
     },
     {
-      "Name": "Handgun",
-      "Title": "Handgun Styles",
+      "Name": "Gunslinging",
+      "Title": "Gunslinging",
       "Group": "TechAutoFilter",
-      "Sub Group": "Ranged Weapon Technique Filters",
-      "Description": "keywords:Trait_Handgun"
+      "Sub Group": "Ranged Weapon Styles",
+      "Description": "group:Style_Gunslinging"
     },
     {
-      "Name": "Longshot",
-      "Title": "Longshot Styles",
+      "Name": "CalledShots",
+      "Title": "Called Shots",
       "Group": "TechAutoFilter",
-      "Sub Group": "Ranged Weapon Technique Filters",
-      "Description": "keywords:Trait_Longshot"
+      "Sub Group": "Ranged Weapon Styles",
+      "Description": "group:Style_CalledShots"
     },
     {
-      "Name": "ThrownBlade",
-      "Title": "Thrown Blade Styles",
+      "Name": "Sniping",
+      "Title": "Sniping",
       "Group": "TechAutoFilter",
-      "Sub Group": "Ranged Weapon Technique Filters",
-      "Description": "keywords:Trait_ThrownBlade"
+      "Sub Group": "Ranged Weapon Styles",
+      "Description": "group:Style_Sniping"
+    },
+    {
+      "Name": "QuickBladecasting",
+      "Title": "Quick Bladecasting",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Ranged Weapon Styles",
+      "Description": "group:Style_QuickBladecasting"
+    },
+    {
+      "Name": "Bladestorm",
+      "Title": "Bladestorm",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Ranged Weapon Styles",
+      "Description": "group:Style_Bladestorm"
     },
     {
       "Name": "Athletics",
-      "Title": "Athletics Technique Filters",
+      "Title": "Athletics Styles",
       "Group": "TechAutoFilter",
       "Sub Group": "BaseGroup"
     },
     {
       "Name": "ForcefulFist",
-      "Title": "Forceful Fist Style",
+      "Title": "Forceful Fist",
       "Group": "TechAutoFilter",
-      "Sub Group": "Athletics Technique Filters",
+      "Sub Group": "Athletics Styles",
       "Description": "group:Style_ForcefulFist"
     },
     {
-      "Name": "Grappler",
-      "Title": "Grappler Style",
+      "Name": "KnockbackFist",
+      "Title": "Knockback Fist",
       "Group": "TechAutoFilter",
-      "Sub Group": "Athletics Technique Filters",
+      "Sub Group": "Athletics Styles",
+      "Description": "group:Style_KnockbackFist"
+    },
+    {
+      "Name": "Grappler",
+      "Title": "Grappler",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Athletics Styles",
       "Description": "group:Style_Grappler"
     },
     {
-      "Name": "Swiftform",
-      "Title": "Swiftform Arts",
+      "Name": "SwiftformStrikes",
+      "Title": "Swiftform Strikes",
       "Group": "TechAutoFilter",
-      "Sub Group": "Athletics Technique Filters",
-      "Description": "group:Style_Swiftform"
+      "Sub Group": "Athletics Styles",
+      "Description": "group:Style_SwiftformStrikes"
+    },
+    {
+      "Name": "SkywardKicks",
+      "Title": "Skyward Kicks",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Athletics Styles",
+      "Description": "group:Style_SkywardKicks"
     },
     {
       "Name": "Mobility",
       "Title": "Mobility",
       "Group": "TechAutoFilter",
-      "Sub Group": "Athletics Technique Filters",
+      "Sub Group": "Athletics Styles",
       "Description": "group:Style_Mobility"
     },
     {
       "Name": "Acrobatics",
       "Title": "Acrobatics",
       "Group": "TechAutoFilter",
-      "Sub Group": "Athletics Technique Filters",
+      "Sub Group": "Athletics Styles",
       "Description": "group:Style_Acrobatics"
     },
     {
       "Name": "Stealth",
       "Title": "Stealth",
       "Group": "TechAutoFilter",
-      "Sub Group": "Athletics Technique Filters",
+      "Sub Group": "Athletics Styles",
       "Description": "group:Style_Stealth"
     },
     {
       "Name": "Social",
-      "Title": "Negotiation Technique Filters",
+      "Title": "Negotiation Styles",
       "Group": "TechAutoFilter",
       "Sub Group": "BaseGroup"
     },
     {
-      "Name": "FavorBuilding",
-      "Title": "Favor Building",
+      "Name": "Intimidation",
+      "Title": "Intimidation",
       "Group": "TechAutoFilter",
-      "Sub Group": "Negotiation Technique Filters",
-      "Description": "group:Style_FavorBuilding"
+      "Sub Group": "Negotiation Styles",
+      "Description": "group:Style_Intimidation"
     },
     {
-      "Name": "Request",
-      "Title": "Request Actions",
+      "Name": "Provocation",
+      "Title": "Provocation",
       "Group": "TechAutoFilter",
-      "Sub Group": "Negotiation Technique Filters",
-      "Description": "group:Style_Request"
+      "Sub Group": "Negotiation Styles",
+      "Description": "group:Style_Provocation"
+    },
+    {
+      "Name": "CharmingFavor",
+      "Title": "Charming Favor",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Negotiation Styles",
+      "Description": "group:Style_CharmingFavor"
+    },
+    {
+      "Name": "ReasonedFavor",
+      "Title": "Reasoned Favor",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Negotiation Styles",
+      "Description": "group:Style_ReasonedFavor"
     },
     {
       "Name": "Influence",
       "Title": "Influence Modifying",
       "Group": "TechAutoFilter",
-      "Sub Group": "Negotiation Technique Filters",
+      "Sub Group": "Negotiation Styles",
       "Description": "group:Style_Influence"
     },
     {
-      "Name": "Emotion",
-      "Title": "Emotion Manipulation",
+      "Name": "Appeals",
+      "Title": "Appeals",
       "Group": "TechAutoFilter",
-      "Sub Group": "Negotiation Technique Filters",
-      "Description": "group:Style_EmotionManip"
+      "Sub Group": "Negotiation Styles",
+      "Description": "group:Style_Appeals"
     },
     {
-      "Name": "WoodMagic",
-      "Title": "Wood Magic Technique Filters",
+      "Name": "Proposals",
+      "Title": "Proposals",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Negotiation Styles",
+      "Description": "group:Style_Proposals"
+    },
+    {
+      "Name": "WoodMartial",
+      "Title": "Wood Martial Styles",
       "Group": "TechAutoFilter",
       "Sub Group": "BaseGroup"
     },
     {
-      "Name": "PlantMartial",
-      "Title": "Martial Plants",
+      "Name": "FrostbloomBlades",
+      "Title": "Frostbloom Blades",
       "Group": "TechAutoFilter",
-      "Sub Group": "Wood Magic Technique Filters",
-      "Description": "group:Branch_GrowthEnergy, Branch_BindingMatter"
+      "Sub Group": "Wood Martial Styles",
+      "Description": "group:Style_FrostbloomBlades"
     },
     {
-      "Name": "Plants",
-      "Title": "Plants",
+      "Name": "FrostbloomReach",
+      "Title": "Frostbloom Reach",
       "Group": "TechAutoFilter",
-      "Sub Group": "Wood Magic Technique Filters",
-      "Description": "group:Branch_Plant"
+      "Sub Group": "Wood Martial Styles",
+      "Description": "group:Style_FrostbloomReach"
     },
     {
-      "Name": "Wood",
-      "Title": "Wood Material",
+      "Name": "FrostbloomMarksman",
+      "Title": "Frostbloom Marksman",
       "Group": "TechAutoFilter",
-      "Sub Group": "Wood Magic Technique Filters",
-      "Description": "group:Branch_Wood, Branch_Material"
+      "Sub Group": "Wood Martial Styles",
+      "Description": "group:Style_FrostbloomMarksman"
     },
     {
-      "Name": "Wind",
-      "Title": "Wind Flux",
+      "Name": "FrostbloomBrawler",
+      "Title": "Frostbloom Brawler",
       "Group": "TechAutoFilter",
-      "Sub Group": "Wood Magic Technique Filters",
-      "Description": "group:Branch_Wind, Branch_Force"
+      "Sub Group": "Wood Martial Styles",
+      "Description": "group:Style_FrostbloomBrawler"
+    },
+    {
+      "Name": "ViningWeapons",
+      "Title": "Vining Weapons",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Wood Martial Styles",
+      "Description": "group:Style_ViningWeapons"
+    },
+    {
+      "Name": "ViningBrawler",
+      "Title": "Vining Brawler",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Wood Martial Styles",
+      "Description": "group:Style_ViningBrawler"
+    },
+    {
+      "Name": "ViningRanged",
+      "Title": "Vining Ranged",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Wood Martial Styles",
+      "Description": "group:Style_ViningRanged"
+    },
+    {
+      "Name": "FlyingWindArts",
+      "Title": "Flying Wind Arts",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Wood Martial Styles",
+      "Description": "group:Style_FlyingWindArts"
+    },
+    {
+      "Name": "FireMartial",
+      "Title": "Fire Martial Styles",
+      "Group": "TechAutoFilter",
+      "Sub Group": "BaseGroup"
+    },
+    {
+      "Name": "FlameBlades",
+      "Title": "Flame Blades",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Fire Martial Styles",
+      "Description": "group:Style_FlameBlades"
+    },
+    {
+      "Name": "FlamingGreatblade",
+      "Title": "Flaming Greatblade",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Fire Martial Styles",
+      "Description": "group:Style_FlamingGreatblade"
+    },
+    {
+      "Name": "FlameVolleys",
+      "Title": "Flame Volleys",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Fire Martial Styles",
+      "Description": "group:Style_FlameVolleys"
+    },
+    {
+      "Name": "FlameKicks",
+      "Title": "Flame Fist and Kicks",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Fire Martial Styles",
+      "Description": "group:Style_FlameKicks"
+    },
+    {
+      "Name": "BlightburnArms",
+      "Title": "Blightburn Arms",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Fire Martial Styles",
+      "Description": "group:Style_BlightburnArms"
+    },
+    {
+      "Name": "BlightburnGuns",
+      "Title": "Blightburn Guns",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Fire Martial Styles",
+      "Description": "group:Style_BlightburnGuns"
+    },
+    {
+      "Name": "FlyingFlameArts",
+      "Title": "Flying Flame Arts",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Fire Martial Styles",
+      "Description": "group:Style_FlyingFlameArts"
+    },
+    {
+      "Name": "EarthMartial",
+      "Title": "Earth Martial Styles",
+      "Group": "TechAutoFilter",
+      "Sub Group": "BaseGroup"
+    },
+    {
+      "Name": "AshfallBlades",
+      "Title": "Ashfall Blades",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Earth Martial Styles",
+      "Description": "group:Style_AshfallBlades"
+    },
+    {
+      "Name": "AshfallReach",
+      "Title": "Ashfall Reach",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Earth Martial Styles",
+      "Description": "group:Style_AshfallReach"
+    },
+    {
+      "Name": "AshfallMarksman",
+      "Title": "Ashfall Marksman",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Earth Martial Styles",
+      "Description": "group:Style_AshfallMarksman"
+    },
+    {
+      "Name": "AshfallBrawler",
+      "Title": "Ashfall Brawler",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Earth Martial Styles",
+      "Description": "group:Style_AshfallBrawler"
+    },
+    {
+      "Name": "SandWeapons",
+      "Title": "Sand Weapons",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Earth Martial Styles",
+      "Description": "group:Style_SandWeapons"
+    },
+    {
+      "Name": "SandBrawler",
+      "Title": "Sand Brawler",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Earth Martial Styles",
+      "Description": "group:Style_SandBrawler"
+    },
+    {
+      "Name": "MuddyRanged",
+      "Title": "Muddy Ranged",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Earth Martial Styles",
+      "Description": "group:Style_MuddyRanged"
+    },
+    {
+      "Name": "MetalMartial",
+      "Title": "Metal Martial Styles",
+      "Group": "TechAutoFilter",
+      "Sub Group": "BaseGroup"
+    },
+    {
+      "Name": "LightningBlades",
+      "Title": "Lightning Blades",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Metal Martial Styles",
+      "Description": "group:Style_LightningBlades"
+    },
+    {
+      "Name": "LightningGreatblade",
+      "Title": "Lightning Greatblade",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Metal Martial Styles",
+      "Description": "group:Style_LightningGreatblade"
+    },
+    {
+      "Name": "LightningVolleys",
+      "Title": "Lightning Volleys",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Metal Martial Styles",
+      "Description": "group:Style_LightningVolleys"
+    },
+    {
+      "Name": "LightningKicks",
+      "Title": "Lightning Fist and Kicks",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Metal Martial Styles",
+      "Description": "group:Style_LightningKicks"
+    },
+    {
+      "Name": "IronsandArms",
+      "Title": "Ironsand Arms",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Metal Martial Styles",
+      "Description": "group:Style_IronsandArms"
+    },
+    {
+      "Name": "IronsandGuns",
+      "Title": "Ironsand Guns",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Metal Martial Styles",
+      "Description": "group:Style_IronsandGuns"
+    },
+    {
+      "Name": "PolarizedArts",
+      "Title": "Polarized Arts",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Metal Martial Styles",
+      "Description": "group:Style_PolarizedArts"
+    },
+    {
+      "Name": "FlyingIronArts",
+      "Title": "Flying Iron Arts",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Metal Martial Styles",
+      "Description": "group:Style_FlyingIronArts"
+    },
+    {
+      "Name": "WaterMartial",
+      "Title": "Water Martial Styles",
+      "Group": "TechAutoFilter",
+      "Sub Group": "BaseGroup"
+    },
+    {
+      "Name": "CryoshockBlades",
+      "Title": "Cryoshock Blades",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Water Martial Styles",
+      "Description": "group:Style_CryoshockBlades"
+    },
+    {
+      "Name": "CryoshockReach",
+      "Title": "Cryoshock Reach",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Water Martial Styles",
+      "Description": "group:Style_CryoshockReach"
+    },
+    {
+      "Name": "CryoshockMarksman",
+      "Title": "Cryoshock Marksman",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Water Martial Styles",
+      "Description": "group:Style_CryoshockMarksman"
+    },
+    {
+      "Name": "CryoshockBrawler",
+      "Title": "Cryoshock Brawler",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Water Martial Styles",
+      "Description": "group:Style_CryoshockBrawler"
+    },
+    {
+      "Name": "ColdBlades",
+      "Title": "Cold Blades",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Water Martial Styles",
+      "Description": "group:Style_ColdBlades"
+    },
+    {
+      "Name": "ChillingGreatblade",
+      "Title": "Chilling Greatblade",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Water Martial Styles",
+      "Description": "group:Style_ChillingGreatblade"
+    },
+    {
+      "Name": "ColdVolleys",
+      "Title": "Cold Volleys",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Water Martial Styles",
+      "Description": "group:Style_ColdVolleys"
+    },
+    {
+      "Name": "ColdKicks",
+      "Title": "Cold Fist and Kicks",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Water Martial Styles",
+      "Description": "group:Style_ColdKicks"
+    },
+    {
+      "Name": "TidalArts",
+      "Title": "Tidal Arts",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Water Martial Styles",
+      "Description": "group:Style_TidalArts"
+    },
+    {
+      "Name": "WoodMagic",
+      "Title": "Wood Magic Styles",
+      "Group": "TechAutoFilter",
+      "Sub Group": "BaseGroup"
+    },
+    {
+      "Name": "Overgrowth",
+      "Title": "Overgrowth",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Wood Magic Styles",
+      "Description": "group:Style_Overgrowth"
+    },
+    {
+      "Name": "BloomingFields",
+      "Title": "Blooming Fields",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Wood Magic Styles",
+      "Description": "group:Style_BloomingFields"
+    },
+    {
+      "Name": "Herbalism",
+      "Title": "Herbalism",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Wood Magic Styles",
+      "Description": "group:Style_Herbalism"
+    },
+    {
+      "Name": "VerdantHealing",
+      "Title": "Verdant Healing",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Wood Magic Styles",
+      "Description": "group:Style_VerdantHealing"
+    },
+    {
+      "Name": "WindBlades",
+      "Title": "Wind Blades",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Wood Magic Styles",
+      "Description": "group:Style_WindBlades"
+    },
+    {
+      "Name": "WindCurrents",
+      "Title": "Wind Currents",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Wood Magic Styles",
+      "Description": "group:Style_WindCurrents"
+    },
+    {
+      "Name": "TimberConjuring",
+      "Title": "Timber Conjuring",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Wood Magic Styles",
+      "Description": "group:Style_TimberConjuring"
+    },
+    {
+      "Name": "WoodDust",
+      "Title": "Wood Dust",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Wood Magic Styles",
+      "Description": "group:Style_WoodDust"
     },
     {
       "Name": "Mana",
       "Title": "Mana",
       "Group": "TechAutoFilter",
-      "Sub Group": "Wood Magic Technique Filters",
-      "Description": "group:Branch_Mana"
+      "Sub Group": "Wood Magic Styles",
+      "Description": "group:Style_Mana"
     },
     {
-      "Name": "WoodSound",
-      "Title": "Sound",
+      "Name": "WindForce",
+      "Title": "Wind Force",
       "Group": "TechAutoFilter",
-      "Sub Group": "Wood Magic Technique Filters",
-      "Description": "group:Branch_Sound; affinity:Wood"
+      "Sub Group": "Wood Magic Styles",
+      "Description": "group:Style_WindForce"
     },
     {
-      "Name": "WoodHealing",
-      "Title": "Healing",
+      "Name": "WindborneFlight",
+      "Title": "Windborne Flight",
       "Group": "TechAutoFilter",
-      "Sub Group": "Wood Magic Technique Filters",
-      "Description": "group:Branch_Heal; affinity:Wood"
+      "Sub Group": "Wood Magic Styles",
+      "Description": "group:Style_WindborneFlight"
     },
     {
-      "Name": "WoodEmpowering",
-      "Title": "Empowerment",
+      "Name": "WindGliding",
+      "Title": "Wind Gliding",
       "Group": "TechAutoFilter",
-      "Sub Group": "Wood Magic Technique Filters",
-      "Description": "group:Branch_Empower, Branch_Flight; affinity:Wood"
+      "Sub Group": "Wood Magic Styles",
+      "Description": "group:Style_WindGliding"
+    },
+    {
+      "Name": "WhisperingLeaves",
+      "Title": "Whispering Leaves",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Wood Magic Styles",
+      "Description": "group:Style_WhisperingLeaves"
     },
     {
       "Name": "FireMagic",
-      "Title": "Fire Magic Technique Filters",
+      "Title": "Fire Magic Styles",
       "Group": "TechAutoFilter",
       "Sub Group": "BaseGroup"
     },
     {
-      "Name": "FlameMartial",
-      "Title": "Martial Flames",
+      "Name": "FireBolts",
+      "Title": "Fire Bolts",
       "Group": "TechAutoFilter",
-      "Sub Group": "Fire Magic Technique Filters",
-      "Description": "group:Branch_NobleMartialEnergy, Branch_GenEnergy"
+      "Sub Group": "Fire Magic Styles",
+      "Description": "group:Style_FireBolts"
     },
     {
-      "Name": "Flames",
-      "Title": "Flame Energy",
+      "Name": "BlazingFlames",
+      "Title": "Blazing Flames",
       "Group": "TechAutoFilter",
-      "Sub Group": "Fire Magic Technique Filters",
-      "Description": "group:Branch_Flame, Branch_NobleEnergy"
+      "Sub Group": "Fire Magic Styles",
+      "Description": "group:Style_BlazingFlames"
     },
     {
-      "Name": "Glass",
-      "Title": "Glass Material",
+      "Name": "FireFields",
+      "Title": "Fire Fields",
       "Group": "TechAutoFilter",
-      "Sub Group": "Fire Magic Technique Filters",
-      "Description": "group:Branch_Glass, Branch_Material"
+      "Sub Group": "Fire Magic Styles",
+      "Description": "group:Style_FireFields"
+    },
+    {
+      "Name": "FlameGuard",
+      "Title": "Flame Guard",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Fire Magic Styles",
+      "Description": "group:Style_FlameGuard"
+    },
+    {
+      "Name": "Glassworking",
+      "Title": "Glassworking",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Fire Magic Styles",
+      "Description": "group:Style_Glassworking"
     },
     {
       "Name": "Smoke",
-      "Title": "Smoke Materialization",
+      "Title": "Smoke",
       "Group": "TechAutoFilter",
-      "Sub Group": "Fire Magic Technique Filters",
-      "Description": "group:Branch_Smoke"
+      "Sub Group": "Fire Magic Styles",
+      "Description": "group:Style_Smoke"
     },
     {
-      "Name": "FireHealing",
-      "Title": "Healing",
+      "Name": "KindledHealing",
+      "Title": "Kindled Healing",
       "Group": "TechAutoFilter",
-      "Sub Group": "Fire Magic Technique Filters",
-      "Description": "group:Branch_Heal; affinity:Fire"
+      "Sub Group": "Fire Magic Styles",
+      "Description": "group:Style_KindledHealing"
     },
     {
-      "Name": "FireEmpowering",
-      "Title": "Empowerment",
+      "Name": "KindlingLife",
+      "Title": "Kindling Life",
       "Group": "TechAutoFilter",
-      "Sub Group": "Fire Magic Technique Filters",
-      "Description": "group:Branch_Empower, Branch_Flight; affinity:Fire"
+      "Sub Group": "Fire Magic Styles",
+      "Description": "group:Style_KindlingLife"
+    },
+    {
+      "Name": "JetFlight",
+      "Title": "Jet Flight",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Fire Magic Styles",
+      "Description": "group:Style_JetFlight"
+    },
+    {
+      "Name": "JetControl",
+      "Title": "Jet Control",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Fire Magic Styles",
+      "Description": "group:Style_JetControl"
+    },
+    {
+      "Name": "FireEmpowerment",
+      "Title": "Fire Empowerment",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Fire Magic Styles",
+      "Description": "group:Style_FireEmpowerment"
+    },
+    {
+      "Name": "FireLeaping",
+      "Title": "Fire Leaping",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Fire Magic Styles",
+      "Description": "group:Style_FireLeaping"
     },
     {
       "Name": "EarthMagic",
-      "Title": "Earth Magic Technique Filters",
+      "Title": "Earth Magic Styles",
       "Group": "TechAutoFilter",
       "Sub Group": "BaseGroup"
     },
     {
-      "Name": "SandMartial",
-      "Title": "Martial Sand",
+      "Name": "StoneConjuring",
+      "Title": "Stone Conjuring",
       "Group": "TechAutoFilter",
-      "Sub Group": "Earth Magic Technique Filters",
-      "Description": "group:Branch_Sand, Branch_GrowthEnergy, Branch_BindingMatter"
+      "Sub Group": "Earth Magic Styles",
+      "Description": "group:Style_StoneConjuring"
     },
     {
-      "Name": "Rock",
-      "Title": "Rock Material",
+      "Name": "StoneDust",
+      "Title": "Stone Dust",
       "Group": "TechAutoFilter",
-      "Sub Group": "Earth Magic Technique Filters",
-      "Description": "group:Branch_Rock, Branch_Material"
+      "Sub Group": "Earth Magic Styles",
+      "Description": "group:Style_StoneDust"
     },
     {
-      "Name": "Terrain",
-      "Title": "Terrain Transmutation",
+      "Name": "SandGuard",
+      "Title": "Sand Guard",
       "Group": "TechAutoFilter",
-      "Sub Group": "Earth Magic Technique Filters",
-      "Description": "group:Branch_Terrain"
+      "Sub Group": "Earth Magic Styles",
+      "Description": "group:Style_SandGuard"
     },
     {
-      "Name": "Gravity",
+      "Name": "TerrainShaping",
+      "Title": "Terrain Shaping",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Earth Magic Styles",
+      "Description": "group:Style_TerrainShaping"
+    },
+    {
+      "Name": "HazardousGround",
+      "Title": "Hazardous Ground",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Earth Magic Styles",
+      "Description": "group:Style_HazardousGround"
+    },
+    {
+      "Name": "Cataclysm",
+      "Title": "Cataclysm",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Earth Magic Styles",
+      "Description": "group:Style_Cataclysm"
+    },
+    {
+      "Name": "GravityFlux",
       "Title": "Gravity Flux",
       "Group": "TechAutoFilter",
-      "Sub Group": "Earth Magic Technique Filters",
-      "Description": "group:Branch_Gravity, Branch_Force"
+      "Sub Group": "Earth Magic Styles",
+      "Description": "group:Style_GravityFlux"
     },
     {
-      "Name": "EarthEmpowering",
-      "Title": "Empowerment",
+      "Name": "GravityForce",
+      "Title": "Gravity Force",
       "Group": "TechAutoFilter",
-      "Sub Group": "Earth Magic Technique Filters",
-      "Description": "group:Branch_Empower, Branch_Flight; affinity:Earth"
+      "Sub Group": "Earth Magic Styles",
+      "Description": "group:Style_GravityForce"
+    },
+    {
+      "Name": "EarthenEmpowerment",
+      "Title": "Earthen Empowerment",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Earth Magic Styles",
+      "Description": "group:Style_EarthenEmpowerment"
+    },
+    {
+      "Name": "EarthenLeaping",
+      "Title": "Earthen Leaping",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Earth Magic Styles",
+      "Description": "group:Style_EarthenLeaping"
     },
     {
       "Name": "MetalMagic",
-      "Title": "Metal Magic Technique Filters",
+      "Title": "Metal Magic Styles",
       "Group": "TechAutoFilter",
       "Sub Group": "BaseGroup"
     },
     {
-      "Name": "LightningMartial",
-      "Title": "Martial Lightning",
+      "Name": "IronConjuring",
+      "Title": "Iron Conjuring",
       "Group": "TechAutoFilter",
-      "Sub Group": "Metal Magic Technique Filters",
-      "Description": "group:Branch_NobleMartialEnergy, Branch_GrowthEnergy"
+      "Sub Group": "Metal Magic Styles",
+      "Description": "group:Style_IronConjuring"
     },
     {
-      "Name": "Ironsand",
-      "Title": "Ironsand Martial",
+      "Name": "MetalDust",
+      "Title": "Metal Dust",
       "Group": "TechAutoFilter",
-      "Sub Group": "Metal Magic Technique Filters",
-      "Description": "group:Branch_GenEnergy, Branch_RestrictingMatter"
+      "Sub Group": "Metal Magic Styles",
+      "Description": "group:Style_MetalDust"
     },
     {
-      "Name": "Metal",
-      "Title": "Metal Material",
+      "Name": "IronArmor",
+      "Title": "Iron Armor",
       "Group": "TechAutoFilter",
-      "Sub Group": "Metal Magic Technique Filters",
-      "Description": "group:Branch_Metal, Branch_Material"
+      "Sub Group": "Metal Magic Styles",
+      "Description": "group:Style_IronArmor"
     },
     {
       "Name": "Lightning",
-      "Title": "Lightning Energy",
+      "Title": "Lightning",
       "Group": "TechAutoFilter",
-      "Sub Group": "Metal Magic Technique Filters",
-      "Description": "group:Branch_Lightning, Branch_NobleEnergy"
+      "Sub Group": "Metal Magic Styles",
+      "Description": "group:Style_Lightning"
     },
     {
-      "Name": "Stasis",
-      "Title": "Stasis Flux",
+      "Name": "ShockGuard",
+      "Title": "Shock Guard",
       "Group": "TechAutoFilter",
-      "Sub Group": "Metal Magic Technique Filters",
-      "Description": "group:Branch_Stasis, Branch_Force"
+      "Sub Group": "Metal Magic Styles",
+      "Description": "group:Style_ShockGuard"
     },
     {
-      "Name": "MetalEmpowering",
-      "Title": "Empowerment",
+      "Name": "ShockBolts",
+      "Title": "Shock Bolts",
       "Group": "TechAutoFilter",
-      "Sub Group": "Metal Magic Technique Filters",
-      "Description": "group:Branch_Empower, Branch_Flight; affinity:Metal"
+      "Sub Group": "Metal Magic Styles",
+      "Description": "group:Style_ShockBolts"
+    },
+    {
+      "Name": "Telekinesis",
+      "Title": "Telekinesis",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Metal Magic Styles",
+      "Description": "group:Style_Telekinesis"
+    },
+    {
+      "Name": "StasisForce",
+      "Title": "Stasis Force",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Metal Magic Styles",
+      "Description": "group:Style_StasisForce"
+    },
+    {
+      "Name": "MagneticFlight",
+      "Title": "Magnetic Flight",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Metal Magic Styles",
+      "Description": "group:Style_MagneticFlight"
+    },
+    {
+      "Name": "MagneticGliding",
+      "Title": "Magnetic Gliding",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Metal Magic Styles",
+      "Description": "group:Style_MagneticGliding"
     },
     {
       "Name": "WaterMagic",
-      "Title": "Water Magic Technique Filters",
+      "Title": "Water Magic Styles",
       "Group": "TechAutoFilter",
       "Sub Group": "BaseGroup"
     },
     {
-      "Name": "IceMartial",
-      "Title": "Martial Ice",
+      "Name": "Frost",
+      "Title": "Frost",
       "Group": "TechAutoFilter",
-      "Sub Group": "Water Magic Technique Filters",
-      "Description": "group:Branch_NobleMartialEnergy, Branch_GrowthEnergy"
+      "Sub Group": "Water Magic Styles",
+      "Description": "group:Style_Frost"
     },
     {
-      "Name": "Water",
-      "Title": "Water",
+      "Name": "FrozenFields",
+      "Title": "Frozen Fields",
       "Group": "TechAutoFilter",
-      "Sub Group": "Water Magic Technique Filters",
-      "Description": "group:Branch_Water, Branch_RestrictingMatter"
+      "Sub Group": "Water Magic Styles",
+      "Description": "group:Style_FrozenFields"
     },
     {
-      "Name": "Cold",
-      "Title": "Cold Energy",
+      "Name": "ColdGuard",
+      "Title": "Cold Guard",
       "Group": "TechAutoFilter",
-      "Sub Group": "Water Magic Technique Filters",
-      "Description": "group:Branch_Cold, Branch_NobleEnergy"
+      "Sub Group": "Water Magic Styles",
+      "Description": "group:Style_ColdGuard"
     },
     {
-      "Name": "Ice",
-      "Title": "Ice Material",
+      "Name": "ColdBolts",
+      "Title": "Cold Bolts",
       "Group": "TechAutoFilter",
-      "Sub Group": "Water Magic Technique Filters",
-      "Description": "group:Branch_Ice, Branch_Material"
+      "Sub Group": "Water Magic Styles",
+      "Description": "group:Style_ColdBolts"
+    },
+    {
+      "Name": "IceConjuring",
+      "Title": "Ice Conjuring",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Water Magic Styles",
+      "Description": "group:Style_IceConjuring"
+    },
+    {
+      "Name": "IceSheets",
+      "Title": "Ice Sheets",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Water Magic Styles",
+      "Description": "group:Style_IceSheets"
+    },
+    {
+      "Name": "IceDust",
+      "Title": "Ice Dust",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Water Magic Styles",
+      "Description": "group:Style_IceDust"
+    },
+    {
+      "Name": "Tides",
+      "Title": "Tides",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Water Magic Styles",
+      "Description": "group:Style_Tides"
+    },
+    {
+      "Name": "WaterShaping",
+      "Title": "Water Shaping",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Water Magic Styles",
+      "Description": "group:Style_WaterShaping"
+    },
+    {
+      "Name": "Springs",
+      "Title": "Springs",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Water Magic Styles",
+      "Description": "group:Style_Springs"
     },
     {
       "Name": "WaterHealing",
-      "Title": "Healing",
+      "Title": "Water Healing",
       "Group": "TechAutoFilter",
-      "Sub Group": "Water Magic Technique Filters",
-      "Description": "group:Branch_Heal; affinity:Water"
+      "Sub Group": "Water Magic Styles",
+      "Description": "group:Style_WaterHealing"
     },
     {
-      "Name": "WaterSound",
-      "Title": "Sound",
+      "Name": "Purification",
+      "Title": "Purification",
       "Group": "TechAutoFilter",
-      "Sub Group": "Water Magic Technique Filters",
-      "Description": "group:Branch_Sound; affinity:Water"
+      "Sub Group": "Water Magic Styles",
+      "Description": "group:Style_Purification"
     },
     {
-      "Name": "WaterEmpowering",
-      "Title": "Empowerment",
+      "Name": "SonicBlasts",
+      "Title": "Sonic Blasts",
       "Group": "TechAutoFilter",
-      "Sub Group": "Water Magic Technique Filters",
-      "Description": "group:Branch_Empower, Branch_Flight; affinity:Water"
+      "Sub Group": "Water Magic Styles",
+      "Description": "group:Style_SonicBlasts"
     },
     {
-      "Name": "SpecialMagic",
-      "Title": "Special Magic Technique Filters",
+      "Name": "SoundSculpting",
+      "Title": "Sound Sculpting",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Water Magic Styles",
+      "Description": "group:Style_SoundSculpting"
+    },
+    {
+      "Name": "Messaging",
+      "Title": "Messaging",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Water Magic Styles",
+      "Description": "group:Style_Messaging"
+    },
+    {
+      "Name": "UniversalMagic",
+      "Title": "Universal Magic Styles",
       "Group": "TechAutoFilter",
       "Sub Group": "BaseGroup"
     },
     {
-      "Name": "Ether",
-      "Title": "Ether",
+      "Name": "KiProjection",
+      "Title": "Ki Projection",
       "Group": "TechAutoFilter",
-      "Sub Group": "Special Magic Technique Filters",
-      "Description": "group:Branch_Ether"
+      "Sub Group": "Universal Magic Styles",
+      "Description": "group:Style_KiProjection"
     },
     {
-      "Name": "Corrosion",
-      "Title": "Corrosion",
+      "Name": "SpiritWalking",
+      "Title": "Spirit Walking",
       "Group": "TechAutoFilter",
-      "Sub Group": "Special Magic Technique Filters",
-      "Description": "group:Branch_Corrosion"
+      "Sub Group": "Universal Magic Styles",
+      "Description": "group:Style_SpiritWalking"
     },
     {
-      "Name": "Light",
-      "Title": "Light",
+      "Name": "BurstArts",
+      "Title": "Burst Arts",
       "Group": "TechAutoFilter",
-      "Sub Group": "Special Magic Technique Filters",
-      "Description": "group:Branch_Light, Branch_LumenEnergy"
+      "Sub Group": "Universal Magic Styles",
+      "Description": "group:Style_BurstArts"
     },
     {
-      "Name": "Shadow",
-      "Title": "Shadow",
+      "Name": "MatterConjuring",
+      "Title": "Matter Conjuring",
       "Group": "TechAutoFilter",
-      "Sub Group": "Special Magic Technique Filters",
-      "Description": "group:Branch_Shadow, Branch_LumenEnergy"
+      "Sub Group": "Universal Magic Styles",
+      "Description": "group:Style_MatterConjuring"
     },
     {
-      "Name": "Blood",
-      "Title": "Blood",
+      "Name": "MatterConstruction",
+      "Title": "Matter Construction",
       "Group": "TechAutoFilter",
-      "Sub Group": "Special Magic Technique Filters",
-      "Description": "group:Branch_Blood"
+      "Sub Group": "Universal Magic Styles",
+      "Description": "group:Style_MatterConstruction"
     },
     {
-      "Name": "Time",
-      "Title": "Time",
+      "Name": "DustFlux",
+      "Title": "Dust Flux",
       "Group": "TechAutoFilter",
-      "Sub Group": "Special Magic Technique Filters",
-      "Description": "group:Branch_Time"
+      "Sub Group": "Universal Magic Styles",
+      "Description": "group:Style_DustFlux"
+    },
+    {
+      "Name": "DustShaping",
+      "Title": "Dust Shaping",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Universal Magic Styles",
+      "Description": "group:Style_DustShaping"
+    },
+    {
+      "Name": "DustGrasp",
+      "Title": "Dust Grasp",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Universal Magic Styles",
+      "Description": "group:Style_DustGrasp"
+    },
+    {
+      "Name": "HeavyDustGrasp",
+      "Title": "Heavy Dust Grasp",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Universal Magic Styles",
+      "Description": "group:Style_HeavyDustGrasp"
+    },
+    {
+      "Name": "SpecialMagic",
+      "Title": "Special Magic Styles",
+      "Group": "TechAutoFilter",
+      "Sub Group": "BaseGroup"
+    },
+    {
+      "Name": "BloodMending",
+      "Title": "Blood Mending",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Special Magic Styles",
+      "Description": "group:Style_BloodMending"
+    },
+    {
+      "Name": "BloodSurge",
+      "Title": "Blood Surge",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Special Magic Styles",
+      "Description": "group:Style_BloodSurge"
+    },
+    {
+      "Name": "Hemomancy",
+      "Title": "Hemomancy",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Special Magic Styles",
+      "Description": "group:Style_Hemomancy"
+    },
+    {
+      "Name": "AcidsAndPoisons",
+      "Title": "Acids and Poisons",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Special Magic Styles",
+      "Description": "group:Style_AcidsAndPoisons"
+    },
+    {
+      "Name": "Miasma",
+      "Title": "Miasma",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Special Magic Styles",
+      "Description": "group:Style_Miasma"
+    },
+    {
+      "Name": "Radiance",
+      "Title": "Radiance",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Special Magic Styles",
+      "Description": "group:Style_Radiance"
+    },
+    {
+      "Name": "Invisibility",
+      "Title": "Invisibility",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Special Magic Styles",
+      "Description": "group:Style_Invisibility"
+    },
+    {
+      "Name": "Illusion",
+      "Title": "Illusion",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Special Magic Styles",
+      "Description": "group:Style_Illusion"
+    },
+    {
+      "Name": "UmbralBlasts",
+      "Title": "Umbral Blasts",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Special Magic Styles",
+      "Description": "group:Style_UmbralBlasts"
+    },
+    {
+      "Name": "Darkness",
+      "Title": "Darkness",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Special Magic Styles",
+      "Description": "group:Style_Darkness"
+    },
+    {
+      "Name": "TimeDilation",
+      "Title": "Time Dilation",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Special Magic Styles",
+      "Description": "group:Style_TimeDilation"
+    },
+    {
+      "Name": "Teleportation",
+      "Title": "Teleportation",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Special Magic Styles",
+      "Description": "group:Style_Teleportation"
     },
     {
       "Title": "Technique Quick Filters"

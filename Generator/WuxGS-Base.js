@@ -1678,8 +1678,34 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                     let sectionDef = WuxDef.Get("Page_Styles");
                     return WuxSheet.PageDisplay("StylesData", DisplayCoreCharacterSheet.CardColumns([
                         [WuxSheetMain.PageCard(sectionDef, buildStyleFilter(), undefined, WuxDef.GetTitle("Title_LearnNewStyles"))],
-                        [styleListSection("RepeatingStyles")]
+                        [styleSetListSection("RepeatingStyleSets")]
                     ], [0]));
+                },
+
+                // The Learned Styles card: one line per learned style (RepeatingStyleSets,
+                // written by WuxWorkerStyles.WriteStyleSetRow), opening to its
+                // techniques, with remove. Same Selected-sidebar line as before; the
+                // old per-technique list (RepeatingStyles) is no longer shown but its
+                // rows are kept as the record of what was learned before styles.
+                styleSetListSection = function (repeatingSectionName) {
+                    let repeatingDef = WuxDef.Get(repeatingSectionName);
+                    let styleIsVisibleAttr = WuxDef.GetAttribute("Action_StyleIsVisible");
+                    let deleteDef = WuxDef.Get("Forme_Delete");
+                    let rowContents = `<div class="wuxCartSlot wuxLearnedSlot">
+                        <input type="checkbox" class="wuxCartOpen" name="${WuxDef.GetAttribute("Forme_StyleOpen")}">
+                        <div class="wuxCartSlotHead">
+                            <span class="wuxCartCaret"></span>
+                            <span class="wuxCartName" name="${WuxDef.GetAttribute("Forme_StyleTitle")}"></span>
+                            <div class="wuxCartRemove" title="${deleteDef.getTitle()}"><input type="checkbox" class="wuxCartRemoveBox" name="${deleteDef.getAttribute()}"><span>&times;</span></div>
+                        </div>
+                        <div class="wuxCartDetails wuxLearnedStyleSetDetails"><span name="${WuxDef.GetAttribute("Forme_StyleTechniques")}"></span></div>
+                    </div>`;
+                    let repeaterContent = buildRepeater(repeatingDef.getVariable(), rowContents, "wuxLearnedStyleRepeater");
+                    return DisplayCoreCharacterSheet.Card(`${WuxSheetMain.Header(repeatingDef.getTitle())}
+                        <div class="wuxLearnedStyles">
+                        ${WuxSheetMain.HiddenFieldToggle(styleIsVisibleAttr, repeaterContent,
+                            `<div class="wuxLearnedStylesEmpty">No styles learned yet. Pick a filter to find some.</div>`)}
+                        </div>`);
                 },
 
                 // A card listing the learned styles, one line each with remove, laid

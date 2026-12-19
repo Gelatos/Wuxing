@@ -274,11 +274,9 @@ class WuxWorkerBuildManager {
 
 	// Several pools (Technique/Attribute/Perk/Advancement) have their own WuxWorkerBuild
 	// subclass overriding updatePoints/getPointsTotal with pool-specific counting rules -
-	// e.g. WuxStyleWorkerBuild ("Technique") only counts build-stat entries whose group is
-	// exactly "Style", since a learned style's variants each get their own entry too (group
-	// set to the style's own techSet name, not "Style" - see performAddItem in
-	// Worker-InspectPopup.js) so they don't also cost a point on top of the base style's own
-	// 1 point. Constructing the plain base class here instead (as this used to do
+	// e.g. WuxStyleWorkerBuild ("Technique") charges 1 point per learned style and 1 per
+	// technique rank above 1, and nothing for variants or Basic techniques (see
+	// StyleWorkerBuildStats.getPointsTotal). Constructing the plain base class here instead (as this used to do
 	// unconditionally) silently drops that filtering: WuxWorkerBuild's own getPointsTotal
 	// sums every build-stat entry regardless of group, so it counted the base style AND
 	// every one of its variants as separate points - inflating the spent-point total by
@@ -818,6 +816,10 @@ class StyleWorkerBuildStats extends WorkerBuildStats {
 		super();
 	}
 
+	// A learned style (group StyleSetGroup, keyed by its AutoFilter definition
+	// name) costs 1 point and grants all of its techniques at rank 1. A technique
+	// entry in group "Style" is a rank: each rank above 1 costs a point. Variants
+	// (group: their base's name) and Basic techniques cost nothing.
 	getPointsTotal() {
 		if (this.keys == undefined) {
 			return 0;
@@ -825,18 +827,20 @@ class StyleWorkerBuildStats extends WorkerBuildStats {
 		let points = 0;
 		for (let i = 0; i < this.keys.length; i++) {
 			let val = this.values[this.keys[i]];
-			if (val.group != "Style") {
-				continue;
-			}
-			if (val.value == "on") {
+			if (val.group == StyleWorkerBuildStats.StyleSetGroup) {
 				points++;
 				continue;
 			}
-			points += isNaN(parseInt(val.value)) ? 0 : parseInt(val.value);
+			if (val.group != "Style") {
+				continue;
+			}
+			let rank = val.value == "on" ? 1 : parseInt(val.value);
+			points += isNaN(rank) ? 0 : Math.max(rank - 1, 0);
 		}
 		return points;
 	}
 }
+StyleWorkerBuildStats.StyleSetGroup = "StyleSet";
 
 class WuxStyleWorkerBuild extends WuxWorkerBuild {
 	constructor() {
@@ -857,7 +861,27 @@ class WuxStyleWorkerBuild extends WuxWorkerBuild {
 
 	initializeData() {
 		let worker = this;
+		this.styledTechniqueData = {};
+		this.basicTechniqueData = {};
+		this.learnedStyleKeys = [];
+
+		// Learned styles first: every technique they grant starts at rank 1.
+		this.iterateBuildStats(function (buildStat) {
+			if (buildStat.group != StyleWorkerBuildStats.StyleSetGroup || !WuxStyleSets.IsStyleKey(buildStat.name)) {
+				return;
+			}
+			worker.learnedStyleKeys.push(buildStat.name);
+			WuxStyleSets.GetAllTechniques(buildStat.name).forEach(function (technique) {
+				if (!worker.styledTechniqueData.hasOwnProperty(technique.name)) {
+					worker.styledTechniqueData[technique.name] = {technique: technique, rank: 1};
+				}
+			});
+		});
+
 		this.iterateBuildStats(function (techniqueVariableData) {
+			if (techniqueVariableData.group == StyleWorkerBuildStats.StyleSetGroup) {
+				return;
+			}
 			// Entries in this build-stats blob are keyed inconsistently depending on how they
 			// were written: rankTechnique() (Worker-Actions.js) stores by attribute variable
 			// name, while learning a style (TechniqueInspectionPopup.performAddItem in
@@ -877,9 +901,34 @@ class WuxStyleWorkerBuild extends WuxWorkerBuild {
 				worker.basicTechniqueData[technique.name] = {technique: technique, rank: rank};
 				return;
 			}
+			// A style technique's entry only sets the rank of one a learned style
+			// grants; on its own it no longer teaches the technique. Other entries
+			// (job or perk technique ranks) work as before.
+			if (techniqueVariableData.group == "Style" && !worker.styledTechniqueData.hasOwnProperty(technique.name)) {
+				return;
+			}
 			if (rank > 0) {
 				worker.styledTechniqueData[technique.name] = {technique: technique, rank: rank};
 			}
+		});
+	}
+
+	getLearnedStyleKeys() {
+		return this.learnedStyleKeys != undefined ? this.learnedStyleKeys : [];
+	}
+
+	addLearnedStyle(attributeHandler, styleKey) {
+		this.updateBuildStats(attributeHandler, styleKey, {value: 1, group: StyleWorkerBuildStats.StyleSetGroup});
+	}
+
+	// Takes a style off the build: its own entry and the ranks of its techniques
+	// (stored under each technique's variable name, or its plain name).
+	removeLearnedStyle(styleKey) {
+		let worker = this;
+		worker.removeBuildStat(styleKey);
+		WuxStyleSets.GetAllTechniques(styleKey).forEach(function (technique) {
+			worker.removeBuildStat(technique.name);
+			worker.removeBuildStat(technique.createDefinition(WuxDef.Get("Technique")).getVariable());
 		});
 	}
 
@@ -899,7 +948,7 @@ class WuxStyleWorkerBuild extends WuxWorkerBuild {
 	}
 
 	getBuildVariables() {
-		return WuxTechs.GetKeys();
+		return WuxTechs.GetKeys().concat(WuxStyleSets.GetAll().map(style => style.key));
 	}
 	
 	getTechniques() {
@@ -1429,7 +1478,7 @@ class TechniqueDataAttributeHandler extends DatabaseItemAttributeHandler {
 		// holds the row's visibility flag and stat signature) and limit chip; the range
 		// note is piggybacked onto TechLimit's max slot.
 		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
-			this.getVariable("TechDisplayType"), displayData.actionType);
+			this.getVariable("TechDisplayType"), displayData.actionLabel);
 		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
 			this.getVariable("TechLimit"), displayData.limits == "" ? 0 : displayData.limits);
 		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,

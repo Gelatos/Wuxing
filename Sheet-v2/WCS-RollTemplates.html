@@ -11,7 +11,7 @@
              "Chat card" section. Keep the markup in step with the sheet's. The action type opens exactly one accent
              wrapper (and one defense wrapper around the check section) below. -->
         <div class="wuxFeatCard">
-        {{#type-Quick}}<div class="wuxFeatAccent wuxFeatAccent-Quick">{{/type-Quick}}{{#type-Full}}<div class="wuxFeatAccent wuxFeatAccent-Full">{{/type-Full}}{{#type-Reaction}}<div class="wuxFeatAccent wuxFeatAccent-Reaction">{{/type-Reaction}}{{#type-Swift}}<div class="wuxFeatAccent wuxFeatAccent-Swift">{{/type-Swift}}{{#type-Passive}}<div class="wuxFeatAccent wuxFeatAccent-Passive">{{/type-Passive}}{{#type-Assist}}<div class="wuxFeatAccent wuxFeatAccent-Assist">{{/type-Assist}}{{#type-Brief}}<div class="wuxFeatAccent wuxFeatAccent-Brief">{{/type-Brief}}{{#type-Short}}<div class="wuxFeatAccent wuxFeatAccent-Short">{{/type-Short}}{{#type-Long}}<div class="wuxFeatAccent wuxFeatAccent-Long">{{/type-Long}}
+        {{#type-Quick}}<div class="wuxFeatAccent wuxFeatAccent-Quick">{{/type-Quick}}{{#type-Full}}<div class="wuxFeatAccent wuxFeatAccent-Full">{{/type-Full}}{{#type-Reaction}}<div class="wuxFeatAccent wuxFeatAccent-Reaction">{{/type-Reaction}}{{#type-RoundStart}}<div class="wuxFeatAccent wuxFeatAccent-RoundStart">{{/type-RoundStart}}{{#type-TurnStart}}<div class="wuxFeatAccent wuxFeatAccent-TurnStart">{{/type-TurnStart}}{{#type-Swift}}<div class="wuxFeatAccent wuxFeatAccent-Swift">{{/type-Swift}}{{#type-Passive}}<div class="wuxFeatAccent wuxFeatAccent-Passive">{{/type-Passive}}{{#type-Boost}}<div class="wuxFeatAccent wuxFeatAccent-Boost">{{/type-Boost}}{{#type-Assist}}<div class="wuxFeatAccent wuxFeatAccent-Assist">{{/type-Assist}}{{#type-Brief}}<div class="wuxFeatAccent wuxFeatAccent-Brief">{{/type-Brief}}{{#type-Short}}<div class="wuxFeatAccent wuxFeatAccent-Short">{{/type-Short}}{{#type-Long}}<div class="wuxFeatAccent wuxFeatAccent-Long">{{/type-Long}}
             <div class="wuxFeatHead">
                 <div class="wuxFeatTitleRow">
                     <div class="wuxFeatName"><span>{{Name}}</span></div>
@@ -19,8 +19,11 @@
                     {{#type-Quick}}<div class="wuxFeatChip wuxFeatChip-Quick">Quick</div>{{/type-Quick}}
                     {{#type-Full}}<div class="wuxFeatChip wuxFeatChip-Full">Full</div>{{/type-Full}}
                     {{#type-Reaction}}<div class="wuxFeatChip wuxFeatChip-Reaction">Reaction</div>{{/type-Reaction}}
+                    {{#type-RoundStart}}<div class="wuxFeatChip wuxFeatChip-RoundStart">Round Start</div>{{/type-RoundStart}}
+                    {{#type-TurnStart}}<div class="wuxFeatChip wuxFeatChip-TurnStart">Turn Start</div>{{/type-TurnStart}}
                     {{#type-Swift}}<div class="wuxFeatChip wuxFeatChip-Swift">Swift</div>{{/type-Swift}}
                     {{#type-Passive}}<div class="wuxFeatChip wuxFeatChip-Passive">Passive</div>{{/type-Passive}}
+                    {{#type-Boost}}<div class="wuxFeatChip wuxFeatChip-Boost">Boost</div>{{/type-Boost}}
                     {{#type-Assist}}<div class="wuxFeatChip wuxFeatChip-Assist">Assist</div>{{/type-Assist}}
                     {{#type-Brief}}<div class="wuxFeatChip wuxFeatChip-Brief">Brief</div>{{/type-Brief}}
                     {{#type-Short}}<div class="wuxFeatChip wuxFeatChip-Short">Short</div>{{/type-Short}}
@@ -207,7 +210,7 @@
                 {{#structureData}}[Set Token Stats]({{structureData}}$$@{target||token_id}){{/structureData}}
             </div>
         </div>
-        {{#type-Quick}}</div>{{/type-Quick}}{{#type-Full}}</div>{{/type-Full}}{{#type-Reaction}}</div>{{/type-Reaction}}{{#type-Swift}}</div>{{/type-Swift}}{{#type-Passive}}</div>{{/type-Passive}}{{#type-Assist}}</div>{{/type-Assist}}{{#type-Brief}}</div>{{/type-Brief}}{{#type-Short}}</div>{{/type-Short}}{{#type-Long}}</div>{{/type-Long}}
+        {{#type-Quick}}</div>{{/type-Quick}}{{#type-Full}}</div>{{/type-Full}}{{#type-Reaction}}</div>{{/type-Reaction}}{{#type-RoundStart}}</div>{{/type-RoundStart}}{{#type-TurnStart}}</div>{{/type-TurnStart}}{{#type-Swift}}</div>{{/type-Swift}}{{#type-Passive}}</div>{{/type-Passive}}{{#type-Boost}}</div>{{/type-Boost}}{{#type-Assist}}</div>{{/type-Assist}}{{#type-Brief}}</div>{{/type-Brief}}{{#type-Short}}</div>{{/type-Short}}{{#type-Long}}</div>{{/type-Long}}
         </div>
 	</rolltemplate>
 

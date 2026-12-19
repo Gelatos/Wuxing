@@ -1580,6 +1580,12 @@
       "Variable": "repeating_styles"
     },
     {
+      "Name": "RepeatingStyleSets",
+      "Title": "Learned Styles",
+      "Group": "Untyped",
+      "Variable": "repeating_stylesets"
+    },
+    {
       "Name": "RepeatingPerks",
       "Title": "Learned Perks",
       "Group": "Untyped",
@@ -1598,6 +1604,35 @@
       "Title": "Name",
       "Group": "Forme",
       "Variable": "name"
+    },
+    {
+      "Name": "StyleTitle",
+      "Title": "Style",
+      "Group": "Forme",
+      "Variable": "styletitle"
+    },
+    {
+      "Name": "StyleTechniques",
+      "Title": "Techniques",
+      "Group": "Forme",
+      "Variable": "styletechniques"
+    },
+    {
+      "Name": "StyleOpen",
+      "Title": "Show Techniques",
+      "Group": "Forme",
+      "Variable": "styleopen"
+    },
+    {
+      "Name": "LegacyTechniques",
+      "Title": "Techniques Learned Before Styles",
+      "Group": "Forme",
+      "Description": "The techniques this character had learned before a style became what a player learns. Written once by the style update; kept as a record."
+    },
+    {
+      "Name": "LegacyBuild",
+      "Group": "Forme",
+      "Description": "The technique build stats as they were before the style update, kept as a record."
     },
     {
       "Name": "Inspect",

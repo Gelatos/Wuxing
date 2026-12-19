@@ -1410,7 +1410,7 @@ var WuxWorkerActionsService = WuxWorkerActionsService || (function () {
             if (technique == undefined) {
                 return false;
             }
-            if (technique.action == "Passive") {
+            if (technique.action == "Passive" || technique.action == "Boost") {
                 let passiveStyleTechniques = attrHandler.parseJSON(boosterFieldName);
                 if (passiveStyleTechniques == "0" || passiveStyleTechniques == "") {
                     passiveStyleTechniques = [];
@@ -1621,15 +1621,18 @@ class FormeTechniqueSort {
 
     sortByActionType (techDictionary, includeAll) {
         const actionPriority = {
-            Swift: 0,
-            Assist: 1,
-            Quick: 2,
-            Full: 3,
-            Reaction: 4,
-            Brief:5,
-            Short:6,
-            Long:7,
-            Passive:8
+            RoundStart: 0,
+            TurnStart: 1,
+            Swift: 2,
+            Assist: 3,
+            Quick: 4,
+            Full: 5,
+            Reaction: 6,
+            Brief: 7,
+            Short: 8,
+            Long: 9,
+            Passive: 10,
+            Boost: 11
         };
 
         const entries = this.getEntries(techDictionary, includeAll);
@@ -2606,7 +2609,7 @@ class FormeTechniqueDatabase extends FormeTechniqueDatabaseBase {
         this.gearEquipBuild.forEach(itemName => {
             let item = WuxItems.Get(itemName);
             if (item == undefined || !item.hasTechnique || item.technique == undefined) return;
-            if (item.technique.action == "Passive") {
+            if (item.technique.action == "Passive" || item.technique.action == "Boost") {
                 newGearBoosters.push(itemName);
             }
         });

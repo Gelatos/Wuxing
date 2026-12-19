@@ -13538,6 +13538,46 @@ div.wuxButton.wuxManualButton:hover span {
 
 /* Action type and item group colours: card edge and chip */
 
+.wuxFeatAccent-flag[value^="Round Start"] + .wuxFeatCard
+{
+    border-left-color: #ff9f43;
+}
+
+.wuxFeatChip-flag[value^="Round Start"] + .wuxFeatChip
+{
+    background-color: #ff9f43;
+}
+
+.sheet-rolltemplate-technique .sheet-wuxFeatAccent-RoundStart
+{
+    border-left-color: #ff9f43;
+}
+
+.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatChip-RoundStart
+{
+    background-color: #ff9f43;
+}
+
+.wuxFeatAccent-flag[value^="Turn Start"] + .wuxFeatCard
+{
+    border-left-color: #ffbf3a;
+}
+
+.wuxFeatChip-flag[value^="Turn Start"] + .wuxFeatChip
+{
+    background-color: #ffbf3a;
+}
+
+.sheet-rolltemplate-technique .sheet-wuxFeatAccent-TurnStart
+{
+    border-left-color: #ffbf3a;
+}
+
+.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatChip-TurnStart
+{
+    background-color: #ffbf3a;
+}
+
 .wuxFeatAccent-flag[value^="Swift"] + .wuxFeatCard
 {
     border-left-color: #ffdf29;
@@ -13656,6 +13696,26 @@ div.wuxButton.wuxManualButton:hover span {
 .sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatChip-Passive
 {
     background-color: #9f9f9f;
+}
+
+.wuxFeatAccent-flag[value^="Boost"] + .wuxFeatCard
+{
+    border-left-color: #b9b29a;
+}
+
+.wuxFeatChip-flag[value^="Boost"] + .wuxFeatChip
+{
+    background-color: #b9b29a;
+}
+
+.sheet-rolltemplate-technique .sheet-wuxFeatAccent-Boost
+{
+    border-left-color: #b9b29a;
+}
+
+.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatChip-Boost
+{
+    background-color: #b9b29a;
 }
 
 .wuxFeatAccent-flag[value^="Brief"] + .wuxFeatCard,
@@ -13869,14 +13929,16 @@ div.wuxButton.wuxManualButton:hover span {
    of the panel holds the technique's action type (printCatalogItemTechniqueSection,
    WuxGS-Base.js). The panel's own frame goes too, leaving the Effects box alone. */
 
-.wuxItemTechPassive-flag[value="Passive"] + .wuxFeatInner
+.wuxItemTechPassive-flag[value="Passive"] + .wuxFeatInner,
+.wuxItemTechPassive-flag[value="Boost"] + .wuxFeatInner
 {
     padding: 0;
     border: none;
     background: none;
 }
 
-.wuxItemTechToggle-flag[value="Passive"] + .wuxCatalogSelectSection
+.wuxItemTechToggle-flag[value="Passive"] + .wuxCatalogSelectSection,
+.wuxItemTechToggle-flag[value="Boost"] + .wuxCatalogSelectSection
 {
     display: none;
 }
@@ -13886,7 +13948,13 @@ div.wuxButton.wuxManualButton:hover span {
 .wuxItemTechPassive-flag[value="Passive"] + .wuxFeatInner .wuxFeatTrigger,
 .wuxItemTechPassive-flag[value="Passive"] + .wuxFeatInner .wuxFeatTraits,
 .wuxItemTechPassive-flag[value="Passive"] + .wuxFeatInner .wuxFeatFlavor,
-.wuxItemTechPassive-flag[value="Passive"] + .wuxFeatInner .wuxFeatSection-flag[value="Traits"] + .wuxFeatSection
+.wuxItemTechPassive-flag[value="Passive"] + .wuxFeatInner .wuxFeatSection-flag[value="Traits"] + .wuxFeatSection,
+.wuxItemTechPassive-flag[value="Boost"] + .wuxFeatInner .wuxItemTechniqueDivider,
+.wuxItemTechPassive-flag[value="Boost"] + .wuxFeatInner .wuxFeatHead,
+.wuxItemTechPassive-flag[value="Boost"] + .wuxFeatInner .wuxFeatTrigger,
+.wuxItemTechPassive-flag[value="Boost"] + .wuxFeatInner .wuxFeatTraits,
+.wuxItemTechPassive-flag[value="Boost"] + .wuxFeatInner .wuxFeatFlavor,
+.wuxItemTechPassive-flag[value="Boost"] + .wuxFeatInner .wuxFeatSection-flag[value="Traits"] + .wuxFeatSection
 {
     display: none;
 }
@@ -16191,6 +16259,14 @@ div.wuxButton.wuxManualButton:hover span {
     padding: 6px 0;
     border-top-color: #3c4246;
     white-space: normal;
+}
+
+/* Opened learned style: its category and techniques, one per line. */
+.wuxStyledPage .wuxLearnedSlot .wuxCartDetails.wuxLearnedStyleSetDetails
+{
+    margin: 0 8px;
+    border-top-color: #3c4246;
+    color: #c9ced2;
 }
 
 .wuxStyledPage .wuxLearnedSlot .wuxLearnedDetails .wuxFeature

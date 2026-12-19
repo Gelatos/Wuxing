@@ -1065,7 +1065,7 @@ class TechniqueData extends WuxDatabaseData {
         definition.subGroup = this.techSet;
         definition.tier = this.tier;
         definition.affinity = this.affinity;
-        if (this.action == "Passive") {
+        if (this.action == "Passive" || this.action == "Boost") {
             definition.passiveBoosts = this.effects.getBoostEffects();
         }
         definition.jsonData = this;
@@ -2604,6 +2604,8 @@ class TechniqueDisplayData {
         this.itemName = "";
 
         this.actionType = ""
+        // The action type as the card's chip shows it: "TurnStart" reads "Turn Start".
+        this.actionLabel = "";
         this.actionName = "";
         this.actionsDesc = [];
 
@@ -2657,6 +2659,7 @@ class TechniqueDisplayData {
     setActionName(technique) {
         this.actionsDesc = [];
         this.actionType = technique.action;
+        this.actionLabel = technique.action.replace(/([a-z])([A-Z])/g, "$1 $2");
         
         let actionTypeDef = WuxDef.Get(`TechFilterType_${technique.action}Action`);
         this.actionsDesc.push(`[${actionTypeDef.getTitle()}]`);
@@ -2929,7 +2932,7 @@ class TechniqueDisplayData {
     // "highest of" needs {a,b}kh1 and a "}}" would end the roll template field early.
     printSkillCheck(technique, characterAttributeHandler) {
         if (technique.skill == "") {
-            return technique.action != "Passive" ? "[No Check]" : "[]";
+            return technique.action != "Passive" && technique.action != "Boost" ? "[No Check]" : "[]";
         }
 
         let printValue = (variableName, name) => {

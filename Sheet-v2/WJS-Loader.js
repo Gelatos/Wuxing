@@ -1,4 +1,13 @@
-var wuxCurrentVersion = "2.0.10";
+var wuxCurrentVersion = "2.0.11";
+
+// A style (a themed group of techniques) became what a player learns, instead of
+// single techniques. Learns every style holding a technique the character had
+// learned, keeping the old techniques as a record (WuxWorkerStyles.MigrateToStyleSets).
+var upgrade_to_2_0_11 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.11");
+	WuxWorkerStyles.MigrateToStyleSets(attributeHandler);
+	attributeHandler.run();
+};
 
 // The Gear page's consumables became a belt of slot tiles, filled from the equipped
 // list (WuxWorkerGear.RefreshBelt). Fills them once for existing characters.
@@ -368,6 +377,9 @@ var versioning = function () {
 		switch(v["version"]) {
 			case wuxCurrentVersion:
 				console.log(`Wuxing Sheet modified from 5th Edition OGL by Roll20 v${wuxCurrentVersion}`);
+				break;
+			case "2.0.10":
+				upgrade_to_2_0_11(v["version"]);
 				break;
 			case "2.0.9":
 				upgrade_to_2_0_10(v["version"]);

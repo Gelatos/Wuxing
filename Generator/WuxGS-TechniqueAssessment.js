@@ -248,7 +248,7 @@ class TechniqueAssessment {
     pointVarianceRange() {
 
         let restTypes = ["Brief", "Short", "Long"];
-        if (restTypes.includes(this.technique.action) || this.technique.action == "Passive") {
+        if (restTypes.includes(this.technique.action) || this.technique.action == "Passive" || this.technique.action == "Boost") {
             return "0 < 15 < 30";
         }
 
@@ -315,7 +315,7 @@ class TechniqueAssessment {
             this.setAssessment();
         } else {
             let restTypes = ["Brief", "Short", "Long"];
-            if (restTypes.includes(this.technique.action) || this.technique.action == "Passive") {
+            if (restTypes.includes(this.technique.action) || this.technique.action == "Passive" || this.technique.action == "Boost") {
                 this.assessmentPercentage = 20 + (assessor.points * 2);
             }
             else {
@@ -414,7 +414,7 @@ class TechniqueAssessment {
             output.points += 1;
             output.pointCalc.push("Assist");
         }
-        else if (technique.action == "Swift") {
+        else if (technique.action == "Swift" || technique.action == "TurnStart" || technique.action == "RoundStart") {
             let lookupName = WuxDef.GetAbbreviation("Job") + "_" + technique.techSet.split(";")[0].trim();
             if (WuxDef.GetTitle(lookupName) == "") {
                 output.points = Math.ceil(output.points * 0.5);

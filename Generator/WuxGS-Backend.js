@@ -610,9 +610,12 @@ var FormeBuilder = FormeBuilder || (function () {
                 `WuxWorkerJobs.EquipJobFromEvent(eventinfo)`, true)}`;
         },
         listenerDeleteListStyle = function () {
-            return WuxSheetBackend.OnChange(
+            return `${WuxSheetBackend.OnChange(
                 [`${WuxDef.GetVariable("RepeatingStyles")}:${WuxDef.GetVariable("Forme_Delete")}`],
-                `WuxWorkerStyles.DeleteListStyle(eventinfo)`, true);
+                `WuxWorkerStyles.DeleteListStyle(eventinfo)`, true)}
+                ${WuxSheetBackend.OnChange(
+                [`${WuxDef.GetVariable("RepeatingStyleSets")}:${WuxDef.GetVariable("Forme_Delete")}`],
+                `WuxWorkerStyles.DeleteListStyleSet(eventinfo)`, true)}`;
         },
         // Learned Styles' full-card display's variant quick-switch buttons
         // (TechVariant pair 3, same shared click trigger as the catalog/live tab -

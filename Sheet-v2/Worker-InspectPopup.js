@@ -135,6 +135,24 @@ const getUserAffinities = function (attrHandler) {
 // anything WuxItems doesn't recognize as a good instead (covers the dedicated
 // Goods/GoodsForGear/Ings catalogs, whose row names carry no prefix at all
 // since every row there is already a good).
+// The character's learned styles (RepeatingStyleSets, one row per style, its
+// Forme_Name the style's key - WuxStyleSets, Worker-Styles.js). Register the
+// section with addLearnedStyleSetSection before the get, read with readLearnedStyleKeys.
+const addLearnedStyleSetSection = function (attributeHandler) {
+    attributeHandler.addRepeatingSection("RepeatingStyleSets");
+    attributeHandler.getRepeatingSection("RepeatingStyleSets").addFieldNames([WuxDef.GetVariable("Forme_Name")]);
+};
+const readLearnedStyleKeys = function (attrHandler) {
+    let repeater = attrHandler.getRepeatingSection("RepeatingStyleSets");
+    let formeNameVar = WuxDef.GetVariable("Forme_Name");
+    return new Set(repeater.ids.map(id => attrHandler.parseString(repeater.getFieldName(id, formeNameVar))));
+};
+// Whether a catalog technique belongs to a style the character already knows.
+const isTechniqueStyleLearned = function (techniqueName, learnedStyleKeys) {
+    let styleKey = WuxStyleSets.GetKeyForTechnique(techniqueName);
+    return styleKey != undefined && learnedStyleKeys.has(styleKey);
+};
+
 const resolveCatalogItemForCost = function (name) {
     let isGoods = name.startsWith("Goods:");
     let actualName = isGoods ? name.slice(6) : name;
@@ -288,6 +306,10 @@ class InspectCart {
 
     static techniqueLines(names) {
         return names.map(name => {
+            let style = WuxStyleSets.Get(name);
+            if (style != undefined) {
+                return { name: style.title, amount: "0", details: WuxStyleSets.Describe(name) };
+            }
             let technique = WuxTechs.Get(name);
             if (technique == undefined) {
                 return { name: name, amount: "0", details: "" };
@@ -904,56 +926,52 @@ class TechniqueInspectPopupAttributeHandler extends InspectPopupAttributeHandler
     // selected by default when the popup opens.
     setSelectedItem(selectedItemId, itemName) {}
 
-    // currentListRaw is the semicolon-delimited Popup_InspectSelectedList value
-    // as it stood before this click, and learnedStyleNames the character's
-    // already-learned style names (both fetched by
-    // TechniqueInspectionPopup.selectItem, since reading them here would
-    // require them to already be fetched onto attrHandler - simpler for the
-    // caller, which already fetches per-click data, to pass them in).
-    toggleSelectedItem(selectedItemId, itemName, currentListRaw, learnedStyleNames) {
-        let selectedNames = currentListRaw.split(";").map(s => s.trim()).filter(s => s !== "" && s !== "0");
-        let alreadySelected = selectedNames.includes(itemName);
+    // The selection is whole styles (their keys, WuxStyleSets), so a card shows as
+    // selected when its technique's style is in the cart.
+    isKeptSelection(name) {
+        if (this.keptSelection == undefined) return false;
+        let styleKey = WuxStyleSets.ResolveKey(name);
+        return styleKey != undefined && this.keptSelection.includes(styleKey);
+    }
+
+    // Selecting a card selects (or clears) the whole style its technique belongs
+    // to. itemName is a technique name (a card's Select) or a style key (the
+    // Selected sidebar's remove); currentListRaw is Popup_InspectSelectedList
+    // before this click; learnedStyleKeys the styles already learned; rowNames
+    // every catalog row ({id, name}), so all of the style's cards light up or
+    // clear together. All of these are fetched by TechniqueInspectionPopup.
+    toggleSelectedItem(selectedItemId, itemName, currentListRaw, learnedStyleKeys, rowNames) {
+        let styleKey = WuxStyleSets.ResolveKey(itemName);
+        if (styleKey == undefined) {
+            Debug.Log(`No style found for ${itemName}`);
+            return;
+        }
+        let selectedKeys = InspectCart.parseSelectedNames(currentListRaw).filter(key => WuxStyleSets.IsStyleKey(key));
+        let alreadySelected = selectedKeys.includes(styleKey);
         if (alreadySelected) {
-            selectedNames = selectedNames.filter(name => name !== itemName);
-        } else {
-            selectedNames.push(itemName);
+            selectedKeys = selectedKeys.filter(key => key !== styleKey);
+        } else if (!learnedStyleKeys.has(styleKey)) {
+            selectedKeys.push(styleKey);
         }
 
-        // selectedItemId is undefined when the sidebar removes a technique whose row
-        // isn't listed under the current filter.
-        if (selectedItemId != undefined) {
-            this.attrHandler.addUpdate(this.repeater.getFieldName(selectedItemId, WuxDef.GetVariable("Popup_ItemSelectIsOn")), alreadySelected ? "0" : "on");
-        }
-        this.writeTechniqueCart(selectedNames, "Add Style", "Add Styles");
+        let isOn = selectedKeys.includes(styleKey) ? "on" : "0";
+        (rowNames || []).forEach(row => {
+            if (row.name !== "" && WuxStyleSets.GetKeyForTechnique(row.name) === styleKey) {
+                this.attrHandler.addUpdate(this.repeater.getFieldName(row.id, WuxDef.GetVariable("Popup_ItemSelectIsOn")), isOn);
+            }
+        });
+        this.writeTechniqueCart(selectedKeys, "Add Style", "Add Styles");
 
-        // Live style-points preview: recompute the draft from the snapshot taken
-        // when this popup opened (Popup_InspectDraftSnapshot, initializePopup
-        // above) plus every currently-selected, not-yet-learned style, so the
-        // popup's Style Points row (and the sidebar's own points widget, which
-        // reads the same attribute) reflects what confirming Add right now would
-        // actually cost. Built from the snapshot rather than attrBuildFinal,
-        // which is only updated by the Advancement tab's commit flow and can be
-        // stale relative to other draft-only changes (deleting a style, for
-        // instance) - rebuilding from a stale final would silently undo those.
-        // Recomputed fresh from the snapshot each time (never incrementally
-        // patching the existing draft) so repeated toggles can't double-count -
-        // this IS actually spending the points as a draft, not a separate
-        // read-only preview (TechniqueInspectionPopup's close() reverts it back
-        // to the snapshot if the popup exits without confirming).
+        // Live points preview, rebuilt each time from the snapshot taken when the
+        // popup opened (Popup_InspectDraftSnapshot, initializePopup) plus every
+        // selected style, so repeated toggles never double-count. This is the
+        // real draft: close() puts the snapshot back if the popup exits without Add.
         let worker = new WuxStyleWorkerBuild();
         worker.setBuildStats(WuxDef.GetVariable("Popup_InspectDraftSnapshot"), this.attrHandler);
-        selectedNames.forEach(name => {
-            if (learnedStyleNames.has(name)) {
-                return;
+        selectedKeys.forEach(key => {
+            if (!learnedStyleKeys.has(key)) {
+                worker.addLearnedStyle(this.attrHandler, key);
             }
-            let baseTechnique = WuxTechs.Get(name);
-            if (baseTechnique == undefined) {
-                return;
-            }
-            worker.updateBuildStats(this.attrHandler, baseTechnique.name, {value: 1, group: "Style"});
-            WuxTechs.Filter(new DatabaseFilterData("style", name)).forEach(technique => {
-                worker.updateBuildStats(this.attrHandler, technique.name, {value: 1, group: technique.techSet});
-            });
         });
         worker.updatePoints(this.attrHandler);
     }
@@ -1161,11 +1179,11 @@ class ItemInspectPopupAttributeHandler extends InspectPopupAttributeHandler {
         // Otherwise it stays behind the card's Show Technique button, which fills it
         // in when clicked (populateItemAssociatedTechnique), as does Show All
         // Techniques (showAllCatalogTechniques) - about 40 fewer writes per row.
-        // A Passive technique is always written now: its card shows just the
-        // effects, with no Show/Hide Technique button (the button hides when
-        // TechDisplayType reads "Passive" - printCatalogItemTechniqueSection,
+        // A Passive or Boost technique is always written now: its card shows just
+        // the effects, with no Show/Hide Technique button (the button hides when
+        // TechDisplayType reads "Passive" or "Boost" - printCatalogItemTechniqueSection,
         // WuxGS-Base.js).
-        if (this.showTechniquesOnOpen || technique.action == "Passive") {
+        if (this.showTechniquesOnOpen || technique.action == "Passive" || technique.action == "Boost") {
             this.writeCatalogTechnique(id, technique);
         } else {
             this.attrHandler.addUpdate(this.catalogTechniqueAttributeHandler.getVariable("TechShowEffects"), "0");
@@ -1940,140 +1958,103 @@ class TechniqueInspectionPopup extends InspectionPopup {
             new WuxStyleWorkerBuild().attrBuildDraft, variantsByName);
     }
 
-    // Overrides the base class's single-select selectItem - this popup supports
-    // selecting multiple techniques at once (toggleSelectedItem,
-    // TechniqueInspectPopupAttributeHandler), so the current selected-list value
-    // needs fetching here too (not just the clicked row's own name), plus enough
-    // style-points build-stats data for toggleSelectedItem to update the live
-    // points preview.
+    // Overrides the base class's single-select selectItem: a card's Select toggles
+    // its whole style in the selection (toggleSelectedItem,
+    // TechniqueInspectPopupAttributeHandler), so this also fetches the selected
+    // list, the learned styles, every catalog row's name (to light up all of the
+    // style's cards) and the points data for the live preview.
     selectItem(selectedId) {
         let inspectPopup = this;
+        let nameVar = WuxDef.GetVariable("Popup_ItemSelectName");
         this.attributeHandler.addRepeatingSection(this.inspectPopupInventoryId);
+        this.attributeHandler.getRepeatingSection(this.inspectPopupInventoryId).addFieldNames([nameVar]);
         let repeater = this.attributeHandler.getRepeatingSection(this.inspectPopupInventoryId);
-        let inventoryItemNameVar = repeater.getFieldName(selectedId, WuxDef.GetVariable("Popup_ItemSelectName"));
-        let selectedListVar = WuxDef.GetVariable("Popup_InspectSelectedList");
-
-        let worker = new WuxStyleWorkerBuild();
-        let styleRepeaterId = "RepeatingStyles";
-        this.attributeHandler.addRepeatingSection(styleRepeaterId);
-        let formeNameVar = WuxDef.GetVariable("Forme_Name");
-        this.attributeHandler.getRepeatingSection(styleRepeaterId).addFieldNames([formeNameVar]);
-
-        this.attributeHandler.addMod([inventoryItemNameVar, selectedListVar, worker.attrMax, WuxDef.GetVariable("Popup_InspectDraftSnapshot"), WuxDef.GetVariable("Popup_Cart")]);
+        let inventoryItemNameVar = repeater.getFieldName(selectedId, nameVar);
+        this.addSelectionMods();
+        this.attributeHandler.addMod(inventoryItemNameVar);
 
         this.attributeHandler.addGetAttrCallback(function (attrHandler) {
             inspectPopup.setup(attrHandler);
-            let styleRepeater = attrHandler.getRepeatingSection(styleRepeaterId);
-            let learnedStyleNames = new Set(styleRepeater.ids.map(id =>
-                attrHandler.parseString(styleRepeater.getFieldName(id, formeNameVar))));
-            inspectPopup.inspectPopupAttrHandler.toggleSelectedItem(selectedId,
-                attrHandler.parseString(inventoryItemNameVar), attrHandler.parseString(selectedListVar), learnedStyleNames);
+            inspectPopup.toggleStyle(attrHandler, selectedId, attrHandler.parseString(inventoryItemNameVar));
         });
     }
 
     // The Selected sidebar's remove (WuxWorkerInspectPopup.RemoveCartEntry): the
-    // same toggle as selectItem for a technique known by name. rowId is its row
-    // when the current filter lists it, else undefined.
+    // same toggle as selectItem, for a style known by its key.
     toggleNamedItem(itemName, rowId) {
         let inspectPopup = this;
-        let selectedListVar = WuxDef.GetVariable("Popup_InspectSelectedList");
-        let worker = new WuxStyleWorkerBuild();
-        let styleRepeaterId = "RepeatingStyles";
         this.attributeHandler.addRepeatingSection(this.inspectPopupInventoryId);
-        this.attributeHandler.addRepeatingSection(styleRepeaterId);
-        let formeNameVar = WuxDef.GetVariable("Forme_Name");
-        this.attributeHandler.getRepeatingSection(styleRepeaterId).addFieldNames([formeNameVar]);
-        this.attributeHandler.addMod([selectedListVar, worker.attrMax, WuxDef.GetVariable("Popup_InspectDraftSnapshot"), WuxDef.GetVariable("Popup_Cart")]);
+        this.attributeHandler.getRepeatingSection(this.inspectPopupInventoryId).addFieldNames([WuxDef.GetVariable("Popup_ItemSelectName")]);
+        this.addSelectionMods();
 
         this.attributeHandler.addGetAttrCallback(function (attrHandler) {
             inspectPopup.setup(attrHandler);
-            let styleRepeater = attrHandler.getRepeatingSection(styleRepeaterId);
-            let learnedStyleNames = new Set(styleRepeater.ids.map(id =>
-                attrHandler.parseString(styleRepeater.getFieldName(id, formeNameVar))));
-            inspectPopup.inspectPopupAttrHandler.toggleSelectedItem(rowId, itemName, attrHandler.parseString(selectedListVar), learnedStyleNames);
+            inspectPopup.toggleStyle(attrHandler, rowId, itemName);
         });
     }
 
-    // Overrides the base class's single-item addItem - processes every technique
-    // in Popup_InspectSelectedList instead of just Popup_InspectSelectId, and
-    // skips any style the character already has learned (RepeatingStyles' own
-    // Forme_Name list) rather than adding a duplicate entry.
+    addSelectionMods() {
+        let worker = new WuxStyleWorkerBuild();
+        addLearnedStyleSetSection(this.attributeHandler);
+        this.attributeHandler.addMod([WuxDef.GetVariable("Popup_InspectSelectedList"), worker.attrMax,
+            WuxDef.GetVariable("Popup_InspectDraftSnapshot"), WuxDef.GetVariable("Popup_Cart")]);
+    }
+
+    toggleStyle(attrHandler, rowId, itemName) {
+        let nameVar = WuxDef.GetVariable("Popup_ItemSelectName");
+        let repeater = attrHandler.getRepeatingSection(this.inspectPopupInventoryId);
+        let rowNames = repeater.ids.map(id => ({ id: id, name: attrHandler.parseString(repeater.getFieldName(id, nameVar)) }));
+        this.inspectPopupAttrHandler.toggleSelectedItem(rowId, itemName,
+            attrHandler.parseString(WuxDef.GetVariable("Popup_InspectSelectedList")), readLearnedStyleKeys(attrHandler), rowNames);
+    }
+
+    // Overrides the base class's single-item addItem: learns every style in
+    // Popup_InspectSelectedList, skipping any the character already knows.
     addItem() {
         let inspectPopup = this;
         let worker = new WuxStyleWorkerBuild();
-        let styleRepeaterId = "RepeatingStyles";
-        this.attributeHandler.addRepeatingSection(styleRepeaterId);
-        let formeNameVar = WuxDef.GetVariable("Forme_Name");
-        this.attributeHandler.getRepeatingSection(styleRepeaterId).addFieldNames([formeNameVar]);
-        this.attributeHandler.addMod([
-            worker.attrMax, worker.attrBuildDraft, WuxDef.GetVariable("Popup_InspectSelectedList"),
-            // Needed so performAddItem can populate the new full-card display
-            // (WuxWorkerStyles.PopulateStyleTechniqueDisplay) with correctly
-            // filtered variant buttons, same as the catalog/live tab.
-            WuxDef.GetVariable("Affinity"), WuxDef.GetVariable("AdvancedAffinity"), WuxDef.GetVariable("Ancestry"),
-            WuxDef.GetVariable("Forme_ShowFromNonElement")
-        ]);
+        addLearnedStyleSetSection(this.attributeHandler);
+        this.attributeHandler.addMod([worker.attrMax, worker.attrBuildDraft, WuxDef.GetVariable("Popup_InspectSelectedList")]);
 
         this.attributeHandler.addGetAttrCallback(function (attrHandler) {
             inspectPopup.setup(attrHandler);
+            let selectedKeys = InspectCart.parseSelectedNames(attrHandler.parseString(WuxDef.GetVariable("Popup_InspectSelectedList")));
+            let learnedStyleKeys = readLearnedStyleKeys(attrHandler);
 
-            let selectedListRaw = attrHandler.parseString(WuxDef.GetVariable("Popup_InspectSelectedList"));
-            let selectedNames = selectedListRaw.split(";").map(s => s.trim()).filter(s => s !== "" && s !== "0");
-
-            let styleRepeater = attrHandler.getRepeatingSection(styleRepeaterId);
-            let learnedStyleNames = new Set(styleRepeater.ids.map(id =>
-                attrHandler.parseString(styleRepeater.getFieldName(id, formeNameVar))));
-
-            selectedNames.forEach(itemName => {
-                if (learnedStyleNames.has(itemName)) {
-                    Debug.Log(`Skipping ${itemName} - already learned`);
+            let worker = new WuxStyleWorkerBuild();
+            worker.setBuildStatsDraft(attrHandler);
+            selectedKeys.forEach(name => {
+                let styleKey = WuxStyleSets.ResolveKey(name);
+                if (styleKey == undefined || learnedStyleKeys.has(styleKey)) {
+                    Debug.Log(`Skipping ${name} - already learned or not a style`);
                     return;
                 }
-                inspectPopup.performAddItem(attrHandler, itemName);
-                learnedStyleNames.add(itemName);
+                inspectPopup.performAddStyle(attrHandler, worker, styleKey);
+                learnedStyleKeys.add(styleKey);
             });
+            worker.updatePoints(attrHandler);
         });
         WuxWorkerSkills.UpdateKeySkills(this.attributeHandler);
         WuxWorkerActions.UpdateAllActionsFromMenu(this.attributeHandler);
     }
 
     performAddItem(attrHandler, itemName) {
-        Debug.Log(`Adding Style ${itemName}`);
-
-        let baseTechnique = WuxTechs.Get(itemName);
-        if (baseTechnique == undefined) {
+        let styleKey = WuxStyleSets.ResolveKey(itemName);
+        if (styleKey == undefined) {
             return;
         }
-
         let worker = new WuxStyleWorkerBuild();
-        let styleRepeaterId = "RepeatingStyles";
-
-        // only the base technique gets add to the styles list
-        let repeater = attrHandler.getRepeatingSection(styleRepeaterId);
-        let newRowId = repeater.generateRowId();
-        attrHandler.addUpdate(repeater.getFieldName(newRowId, WuxDef.GetVariable("Forme_Name")), baseTechnique.name);
-
-        // Populates the row's full technique card (header/effects/variants) -
-        // same "Action"-prefixed fields and helper the one-time backfill
-        // (WuxWorkerStyles.RefreshStyleListDisplay) uses for pre-existing rows.
-        let showElementRestricted = attrHandler.parseString(WuxDef.GetVariable("Forme_ShowFromNonElement")) != "0";
-        let advancedAffinities = attrHandler.parseString(WuxDef.GetVariable("AdvancedAffinity")).split(";").map(s => s.trim()).filter(s => s !== "");
-        let userAffinities = showElementRestricted ? undefined : [
-            attrHandler.parseString(WuxDef.GetVariable("Affinity")),
-            ...advancedAffinities,
-            attrHandler.parseString(WuxDef.GetVariable("Ancestry"))
-        ];
-        WuxWorkerStyles.PopulateStyleTechniqueDisplay(attrHandler, repeater, newRowId, baseTechnique.name, userAffinities);
-
-        // add all the techniques to the style worker as this is how we track styles tracked and their level
         worker.setBuildStatsDraft(attrHandler);
-        worker.updateBuildStats(attrHandler, baseTechnique.name, {value: 1, group: "Style"});
-
-        let variantTechniques = WuxTechs.Filter(new DatabaseFilterData("style", itemName));
-        variantTechniques.forEach(function (technique) {
-            worker.updateBuildStats(attrHandler, technique.name, {value: 1, group: technique.techSet});
-        });
+        this.performAddStyle(attrHandler, worker, styleKey);
         worker.updatePoints(attrHandler);
+    }
+
+    // One new Learned Styles row plus the style's build-stat entry (1 point, and
+    // every technique it grants - WuxStyleWorkerBuild.initializeData).
+    performAddStyle(attrHandler, worker, styleKey) {
+        Debug.Log(`Adding Style ${styleKey}`);
+        WuxWorkerStyles.WriteStyleSetRow(attrHandler, attrHandler.getRepeatingSection("RepeatingStyleSets"), undefined, styleKey);
+        worker.addLearnedStyle(attrHandler, styleKey);
         attrHandler.addUpdate(WuxDef.GetVariable("Action_StyleIsVisible"), "on");
     }
 }
@@ -4068,9 +4049,7 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
         };
 
         let attributeHandler = new WorkerAttributeHandler();
-        attributeHandler.addRepeatingSection("RepeatingStyles");
-        let formeNameVar = WuxDef.GetVariable("Forme_Name");
-        attributeHandler.getRepeatingSection("RepeatingStyles").addFieldNames([formeNameVar]);
+        addLearnedStyleSetSection(attributeHandler);
         attributeHandler.addMod([
             WuxDef.GetVariable("Forme_ShowFromNonElement"),
             WuxDef.GetVariable("Forme_ShowLevelRestricted"),
@@ -4086,20 +4065,11 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
             let userAffinities = getUserAffinities(attrHandler);
             let userCr = attrHandler.parseInt(WuxDef.GetVariable("CR", WuxDef._max));
 
-            // Styles the character already has learned should never show up in the
-            // catalog at all - previously they were still listed (relying on
-            // toggleSelectedItem to skip charging points for them again), which was
-            // confusing since selecting one visibly did nothing. Read directly from
-            // RepeatingStyles (the same source selectItem/addItem already use for
-            // this exact purpose) rather than the "Technique" build-stats draft
-            // (WuxStyleWorkerBuild.getStyles()) - that draft is a derived/cached
-            // blob that can drift out of sync with the actual learned-style rows
-            // (confirmed via diagnostic logging: it read back completely empty on
-            // a character with several learned styles still present in
-            // RepeatingStyles), so it's not a reliable source for this check.
-            let styleRepeater = attrHandler.getRepeatingSection("RepeatingStyles");
-            let learnedStyleNames = new Set(styleRepeater.ids.map(id =>
-                attrHandler.parseString(styleRepeater.getFieldName(id, formeNameVar))));
+            // Techniques of a style the character already knows are left out: a
+            // style is learned whole, so there is nothing left to select there.
+            // Read from the Learned Styles rows (RepeatingStyleSets), the same
+            // source selectItem/addItem use.
+            let learnedStyleKeys = readLearnedStyleKeys(attrHandler);
 
             let matchesAffinity = function (style) {
                 if (showFromNonElement !== "0") return true;
@@ -4108,8 +4078,10 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
                 return affinityParts.some(part => userAffinities.includes(part));
             };
 
+            // Only techniques some style grants can be learned (a style is the unit).
             let baseStyles = getFilteredBaseStyles(filters).filter(function (style) {
-                return !learnedStyleNames.has(style.name);
+                return WuxStyleSets.GetKeyForTechnique(style.name) != undefined
+                    && !isTechniqueStyleLearned(style.name, learnedStyleKeys);
             });
             let learnableStyles = baseStyles.filter(function (style) {
                 return matchesAffinity(style) && style.tier <= userCr;
@@ -4133,7 +4105,7 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
 
                     let count = techsByAffinity.length;
                     let requirement = makeRequirementDivider(tier, affinity, userCr, userAffinities,
-                        `${count} ${count === 1 ? "style" : "styles"}`);
+                        `${count} ${count === 1 ? "technique" : "techniques"}`);
                     inventoryItemHandler.addItem(requirement.divider);
 
                     techsByAffinity.forEach(function (technique) {
@@ -4275,9 +4247,7 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
         let styleWorker = new WuxStyleWorkerBuild();
 
         let attributeHandler = new WorkerAttributeHandler();
-        attributeHandler.addRepeatingSection("RepeatingStyles");
-        let formeNameVar = WuxDef.GetVariable("Forme_Name");
-        attributeHandler.getRepeatingSection("RepeatingStyles").addFieldNames([formeNameVar]);
+        addLearnedStyleSetSection(attributeHandler);
         attributeHandler.addMod([
             skillWorker.attrBuildDraft,
             jobWorker.attrBuildDraft,
@@ -4333,16 +4303,8 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
             let userAffinities = getUserAffinities(attrHandler);
             let userCr = attrHandler.parseInt(WuxDef.GetVariable("CR", WuxDef._max));
 
-            // Learned style names to exclude - read directly from RepeatingStyles
-            // (the same source selectItem/addItem already use for this exact
-            // purpose) rather than the "Technique" build-stats draft
-            // (styleWorker.getStyles()), which is a derived/cached blob that can
-            // drift out of sync with the actual learned-style rows (confirmed via
-            // diagnostic logging: it read back completely empty on a character
-            // with several learned styles still present in RepeatingStyles).
-            let styleRepeater = attrHandler.getRepeatingSection("RepeatingStyles");
-            let learnedStyleNames = new Set(styleRepeater.ids.map(id =>
-                attrHandler.parseString(styleRepeater.getFieldName(id, formeNameVar))));
+            // Techniques of styles the character already knows are left out.
+            let learnedStyleKeys = readLearnedStyleKeys(attrHandler);
 
             // All base style techniques (techSet == "Style")
             let allStyleNames = [...WuxTechs.GetSortedGroup("style", "Style"), "Style"];
@@ -4404,7 +4366,8 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
             // Base criteria shared by learnable and unlearnable styles: skill/trait match, not learned, affinity
             let matchesBaseCriteria = function (style) {
                 if (!skillMatchedStyleNames.has(style.name) && !itemTraitMatchedStyleNames.has(style.name)) return false;
-                if (learnedStyleNames.has(style.name)) return false;
+                if (WuxStyleSets.GetKeyForTechnique(style.name) == undefined) return false;
+                if (isTechniqueStyleLearned(style.name, learnedStyleKeys)) return false;
                 if (style.affinity !== "") {
                     let affinityParts = style.affinity.split(";").map(function (s) { return s.trim(); });
                     if (!affinityParts.some(function (part) { return userAffinities.includes(part); })) return false;
@@ -4437,7 +4400,7 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
 
                     let count = techsByAffinity.length;
                     let requirement = makeRequirementDivider(tier, affinity, userCr, userAffinities,
-                        `${count} ${count === 1 ? "style" : "styles"}`);
+                        `${count} ${count === 1 ? "technique" : "techniques"}`);
                     inventoryItemHandler.addItem(requirement.divider);
 
                     techsByAffinity.forEach(function (technique) {
@@ -4498,32 +4461,9 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
             pressedDef = firstFilter;
         }
 
-        // Parse filter rules from the definition's description.
-        // Format: "key:value1, value2; key2:value3" where:
-        //   ","  separates multiple values for one rule (OR'd together)
-        //   ";"  separates additional filter rules on the same line (AND'd together)
-        //   "\n" (multiple description entries) also separates rules (AND'd together)
-        // Keys map directly to ExtendedTechniqueDatabase sorting properties:
-        //   "group", "keywords", "affinity", "style", "tier", "action", etc.
-        let description = pressedDef.getDescription();
-        if (description === "") {
-            Debug.Log(`No filter rules defined for "${pressedDef.getTitle()}"`);
-            return;
-        }
-
-        let filters = [];
-        let rules = description.split("\n").flatMap(line => line.split(";"));
-        for (let rule of rules) {
-            rule = rule.trim();
-            if (rule === "") continue;
-            let colonIndex = rule.indexOf(":");
-            if (colonIndex === -1) continue;
-            let key = rule.substring(0, colonIndex).trim();
-            let values = rule.substring(colonIndex + 1).split(",").map(v => v.trim()).filter(v => v !== "");
-            if (values.length === 0) continue;
-            filters.push(new DatabaseFilterData(key, values.length === 1 ? values[0] : values));
-        }
-
+        // The definition's Description holds its filter rules (WuxStyleSets.ParseRules,
+        // Worker-Styles.js): "key:value1, value2; key2:value3".
+        let filters = WuxStyleSets.ParseRules(pressedDef.getDescription());
         if (filters.length === 0) {
             Debug.Log(`No valid filter rules found for "${pressedDef.getTitle()}"`);
             return;
