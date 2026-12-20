@@ -41,8 +41,8 @@ var WuxWorkerGeneral = WuxWorkerGeneral || (function () {
 
             let perkDefName = WuxDef.Get("Perk").name;
             // Build-point-pool definitions (Skill/Job/Knowledge/Attribute/Perk/Technique)
-            // all have formulas referencing CR (e.g. Technique's is "2;CR:_max;
-            // AdvancementTechnique"), so they match the formulaMods=CR filter above and
+            // all have formulas referencing CR (e.g. Technique's is "2;CR:_max"),
+            // so they match the formulaMods=CR filter above and
             // land in formulaDefinitions alongside true stat fields like HP/EN. Their
             // base slot isn't a plain formula output though - it's "remaining points"
             // (max minus spent), maintained separately by each definition's own
@@ -187,6 +187,8 @@ var WuxWorkerGeneral = WuxWorkerGeneral || (function () {
         // WuxGS-Base.js): sets Affinity, then does what changing it on the Character
         // page does (worker writes are silent, so its listener won't run).
         pickSpirit = function (eventinfo) {
+            // Closes the sidebar's spirit dropdown (swapRow, WuxGS-Base.js).
+            setAttrs({ [WuxDef.GetVariable("Title_ClassData", "dropspirit")]: "0" }, { silent: true });
             let source = (eventinfo.sourceAttribute || "").toLowerCase();
             let affinityDef = WuxDef.Get("Affinity");
             let picked = [WuxDef.Get("Unaspected")].concat(WuxDef.Filter([new DatabaseFilterData("group", "AffinityType")]))

@@ -213,7 +213,7 @@
       "Description": "Experience is a resource that is gained after completing challenges in a plot. When you gain enough experience you level up.",
       "Abbr": "XP",
       "Variable": "xp",
-      "Formula": 60,
+      "Formula": 100,
       "Is Resourse": true
     },
     {
@@ -303,25 +303,25 @@
       "Group": "Training",
       "Description": "TP is gained when a character spends time learning new knowledge, styles, or techniques. This is usually gained by practicing a task during freetime at a rate of 1 per day. You may gain an additional TP if a character devotes an entire day to training. ",
       "Variable": "pp",
-      "Formula": 60
+      "Formula": 100
     },
     {
       "Name": "PP",
       "Group": "Training",
-      "Description": "Once a character reaches 60 TP, they may spend their TP to gain an advancement point."
+      "Description": "Every 100 PP can be converted into one bonus Training Point."
     },
     {
       "Name": "BonusTraining",
-      "Title": "Bonus Advancement Points",
+      "Title": "Bonus Training Points",
       "Group": "Training",
-      "Description": "Bonus advancement points are gained by spending TP - experience gained when performing tasks.",
+      "Description": "Bonus Training Points are gained by converting PP - experience gained when practicing tasks. They add to the Training Points a heroic character gains from their level.",
       "Variable": "bonustraining",
       "Is Resourse": true
     },
     {
       "Name": "BonusTraining",
       "Group": "Training",
-      "Description": "Whenever you gain 60 TP, you gain one Advancement Point."
+      "Description": "Whenever you gain 100 PP, you gain one bonus Training Point."
     },
     {
       "Title": "Defenses"
@@ -686,7 +686,7 @@
       "Title": "Jing",
       "Group": "General",
       "Sub Group": "EnStat",
-      "Description": "Jing is a representation of how much EN you can gain with your actions. You will often add your Jing to your Qi when you perform Assist Techniques.",
+      "Description": "Jing is a representation of how much EN you can gain with your actions. You will often add your Jing to your Qi when you perform Basic actions.",
       "Abbr": "Jing",
       "Variable": "rounden",
       "Formula": "CR*0.5$1",

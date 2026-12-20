@@ -1127,7 +1127,7 @@
     },
     {
       "Name": "BasicAction",
-      "Title": "Basic Actions",
+      "Title": "Common Actions",
       "Group": "BasicStyleGroup",
       "Sub Group": "StyleCategory_Basic"
     },
@@ -1803,24 +1803,38 @@
       "Description": "When it is your turn you may use any number of swift actions unless otherwise specified."
     },
     {
-      "Name": "AssistAction",
-      "Title": "Assist Action",
+      "Name": "AsideAction",
+      "Title": "Aside Action",
       "Group": "TechFilterType",
       "Sub Group": "Action Type",
-      "Description": "An Assist action is a fast technique that generates EN for the user.",
-      "Abbr": "Assist"
+      "Description": "An Aside action can only be used on your turn during social combat.",
+      "Abbr": "Aside"
     },
     {
-      "Name": "AssistAction",
+      "Name": "AsideAction",
       "Group": "TechFilterType",
       "Sub Group": "Action Type",
-      "Description": "In a conflict, an Assist action can be used in place of a Quick action. When it is your turn you may either use two Quick actions or one Full action unless otherwise specified."
+      "Description": "An Aside action works like a Swift action: when it is your turn you may use any number of Aside actions unless otherwise specified."
     },
     {
-      "Name": "AssistAction",
+      "Name": "BasicAction",
+      "Title": "Basic Action",
       "Group": "TechFilterType",
       "Sub Group": "Action Type",
-      "Description": "Assist actions have the special quality of being able to be used on allies' turns when they grant an ally the ability to use an Assist action."
+      "Description": "A Basic action is a fast technique that generates EN for the user.",
+      "Abbr": "Basic"
+    },
+    {
+      "Name": "BasicAction",
+      "Group": "TechFilterType",
+      "Sub Group": "Action Type",
+      "Description": "In a conflict, a Basic action can be used in place of a Quick action. When it is your turn you may either use two Quick actions or one Full action unless otherwise specified."
+    },
+    {
+      "Name": "BasicAction",
+      "Group": "TechFilterType",
+      "Sub Group": "Action Type",
+      "Description": "Basic actions have the special quality of being able to be used on allies' turns when they grant an ally the ability to use a Basic action."
     },
     {
       "Name": "QuickAction",
@@ -2128,6 +2142,20 @@
       "Description": "group:Style_DancingBlade"
     },
     {
+      "Name": "AdvancingBlades",
+      "Title": "Advancing Blades",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Melee Weapon Styles",
+      "Description": "group:Style_AdvancingBlades"
+    },
+    {
+      "Name": "FlowingBlades",
+      "Title": "Flowing Blades",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Melee Weapon Styles",
+      "Description": "group:Style_FlowingBlades"
+    },
+    {
       "Name": "RecklessGreatblade",
       "Title": "Reckless Greatblade",
       "Group": "TechAutoFilter",
@@ -2140,6 +2168,20 @@
       "Group": "TechAutoFilter",
       "Sub Group": "Melee Weapon Styles",
       "Description": "group:Style_SweepingGreatblade"
+    },
+    {
+      "Name": "RagingGreatblade",
+      "Title": "Raging Greatblade",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Melee Weapon Styles",
+      "Description": "group:Style_RagingGreatblade"
+    },
+    {
+      "Name": "WhirlingGreatblade",
+      "Title": "Whirling Greatblade",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Melee Weapon Styles",
+      "Description": "group:Style_WhirlingGreatblade"
     },
     {
       "Name": "BreakerHammer",
@@ -2156,6 +2198,13 @@
       "Description": "group:Style_QuakeHammer"
     },
     {
+      "Name": "PinningHammer",
+      "Title": "Pinning Hammer",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Melee Weapon Styles",
+      "Description": "group:Style_PinningHammer"
+    },
+    {
       "Name": "ReachingPolearm",
       "Title": "Reaching Polearm",
       "Group": "TechAutoFilter",
@@ -2168,6 +2217,20 @@
       "Group": "TechAutoFilter",
       "Sub Group": "Melee Weapon Styles",
       "Description": "group:Style_AerialPolearm"
+    },
+    {
+      "Name": "BulwarkPolearm",
+      "Title": "Bulwark Polearm",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Melee Weapon Styles",
+      "Description": "group:Style_BulwarkPolearm"
+    },
+    {
+      "Name": "SoaringPolearm",
+      "Title": "Soaring Polearm",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Melee Weapon Styles",
+      "Description": "group:Style_SoaringPolearm"
     },
     {
       "Name": "WhipArts",
@@ -2204,6 +2267,20 @@
       "Description": "group:Style_PreciseArchery"
     },
     {
+      "Name": "SkirmishArchery",
+      "Title": "Skirmish Archery",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Ranged Weapon Styles",
+      "Description": "group:Style_SkirmishArchery"
+    },
+    {
+      "Name": "SnaringArchery",
+      "Title": "Snaring Archery",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Ranged Weapon Styles",
+      "Description": "group:Style_SnaringArchery"
+    },
+    {
       "Name": "Gunslinging",
       "Title": "Gunslinging",
       "Group": "TechAutoFilter",
@@ -2216,6 +2293,20 @@
       "Group": "TechAutoFilter",
       "Sub Group": "Ranged Weapon Styles",
       "Description": "group:Style_RunningGunplay"
+    },
+    {
+      "Name": "CloseQuartersGunplay",
+      "Title": "Close Quarters Gunplay",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Ranged Weapon Styles",
+      "Description": "group:Style_CloseQuartersGunplay"
+    },
+    {
+      "Name": "CoveringFire",
+      "Title": "Covering Fire",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Ranged Weapon Styles",
+      "Description": "group:Style_CoveringFire"
     },
     {
       "Name": "Sniping",
@@ -2232,6 +2323,13 @@
       "Description": "group:Style_CalledShots"
     },
     {
+      "Name": "OverwatchSniping",
+      "Title": "Overwatch Sniping",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Ranged Weapon Styles",
+      "Description": "group:Style_OverwatchSniping"
+    },
+    {
       "Name": "QuickBladecasting",
       "Title": "Quick Bladecasting",
       "Group": "TechAutoFilter",
@@ -2244,6 +2342,20 @@
       "Group": "TechAutoFilter",
       "Sub Group": "Ranged Weapon Styles",
       "Description": "group:Style_Bladestorm"
+    },
+    {
+      "Name": "BurstBladecasting",
+      "Title": "Burst Bladecasting",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Ranged Weapon Styles",
+      "Description": "group:Style_BurstBladecasting"
+    },
+    {
+      "Name": "PinningBlades",
+      "Title": "Pinning Blades",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Ranged Weapon Styles",
+      "Description": "group:Style_PinningBlades"
     },
     {
       "Name": "Athletics",

@@ -1,4 +1,33 @@
-var wuxCurrentVersion = "2.0.13";
+var wuxCurrentVersion = "2.0.14";
+
+// Advancement Points are gone: Job, Style and Knowledge points draw Training Points
+// past their own max instead (WuxTrainingPool, WJS-Service.js). Recomputes the three's
+// max (Advancement Points spent on them no longer count) and their Training state once,
+// and Perk Points, which only heroic characters now gain. Character creation lost its
+// Advancement page (now a card on Origin) for a Perks page, and Advancement lost its
+// page altogether (XP and PP convert from the Character page): a character left on
+// it moves to Perks, Jobs or the Character page. Writes the Convert buttons' flags.
+var upgrade_to_2_0_14 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.14");
+	let manager = new WuxWorkerBuildManager(["Job", "Technique", "Knowledge", "Perk"]);
+	manager.setupAttributeHandlerForPointUpdate(attributeHandler);
+	let trainingWorker = new WuxTrainingWorkerBuild();
+	let pageVar = WuxDef.GetVariable("Page");
+	let pageSetVar = WuxDef.GetVariable("PageSet");
+	attributeHandler.addMod([pageVar, pageSetVar, WuxDef.GetVariable("XP"), WuxDef.GetVariable("PP")]);
+	attributeHandler.addGetAttrCallback(function (attrHandler) {
+		if (attrHandler.parseString(pageVar) == "Advancement") {
+			let pageSet = attrHandler.parseString(pageSetVar);
+			attrHandler.addUpdate(pageVar, pageSet == "Builder" ? "Perks" : pageSet == "Advancement" ? "Jobs" : "Character");
+		}
+		WuxConversionFlags.Write(attrHandler, "XP", attrHandler.parseInt(WuxDef.GetVariable("XP")));
+		WuxConversionFlags.Write(attrHandler, "PP", attrHandler.parseInt(WuxDef.GetVariable("PP")));
+		manager.setAttributeHandlerPoints(attrHandler);
+		trainingWorker.setPointsMax(attrHandler);
+		trainingWorker.updatePoints(attrHandler);
+	});
+	attributeHandler.run();
+};
 
 // The style popup gained a Learned tab, shown while any style is learned. Writes
 // its count (with the Styles page's flags) once for existing characters.
@@ -393,6 +422,9 @@ var versioning = function () {
 		switch(v["version"]) {
 			case wuxCurrentVersion:
 				console.log(`Wuxing Sheet modified from 5th Edition OGL by Roll20 v${wuxCurrentVersion}`);
+				break;
+			case "2.0.13":
+				upgrade_to_2_0_14(v["version"]);
 				break;
 			case "2.0.12":
 				upgrade_to_2_0_13(v["version"]);

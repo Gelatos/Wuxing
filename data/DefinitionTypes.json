@@ -57,7 +57,7 @@
       "Group": "Type",
       "Abbr": "Know",
       "Variable": "knw",
-      "Formula": "3;CR:_max;TrainingKnowledge",
+      "Formula": "3;CR:_max",
       "LinkedGroups": "Language:_rank; Lore:_rank; LoreCategory:_rank"
     },
     {
@@ -87,7 +87,7 @@
       "Group": "Type",
       "Abbr": "Style",
       "Variable": "sty",
-      "Formula": "2;CR:_max; AdvancementTechnique",
+      "Formula": "2;CR:_max",
       "LinkedGroups": "Style"
     },
     {
@@ -117,7 +117,7 @@
       "Group": "Type",
       "Abbr": "Tech",
       "Variable": "tch",
-      "Formula": "2;CR:_max; AdvancementTechnique",
+      "Formula": "2;CR:_max",
       "LinkedGroups": "Technique"
     },
     {
@@ -160,7 +160,7 @@
       "Name": "Advancement",
       "Title": "Advancement Points",
       "Group": "Type",
-      "Description": "Advancement points are a currency used to gain more knowledges or styles. ",
+      "Description": "Advancement Points are no longer used. Extra job, style and knowledge points come from Training Points.",
       "Abbr": "Adv",
       "Variable": "adv",
       "Formula": "1; Level;BonusTraining",
@@ -169,13 +169,13 @@
     {
       "Name": "Advancement",
       "Group": "Type",
-      "Description": "Player characters start with two advancement points and gain an additional point whenever they gain a level. You can gain bonus advancement points by gaining training points and converting them to advancement points after reaching 60 of them."
+      "Description": "Heroic characters gain Training Points instead: one per level, plus any bonus Training Points converted from PP."
     },
     {
       "Name": "Training",
       "Title": "Training Points",
       "Group": "Type",
-      "Description": "Training points are gained through training and whenever you level. You can spend training points on bonus build points for both knowledge and techniques. ",
+      "Description": "Training Points are extra build points for heroic characters. A heroic character has Training Points equal to their level, plus any bonus Training Points converted from PP. They are spent for you: once your Job, Style or Knowledge points run out, the next points in those sections come from Training Points, and removing a choice gives Training Points back first.",
       "Abbr": "Trn",
       "Variable": "trn",
       "Is Resourse": true
@@ -183,7 +183,7 @@
     {
       "Name": "Training",
       "Group": "Type",
-      "Description": "Whenever you gain 30 PP, you gain one Training Point."
+      "Description": "Whenever you gain 100 PP, you gain one bonus Training Point."
     },
     {
       "Name": "Perk",

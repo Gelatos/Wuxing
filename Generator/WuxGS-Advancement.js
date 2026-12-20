@@ -144,6 +144,7 @@ var DisplayOriginSheet = DisplayOriginSheet || (function () {
                                 card(new ChatDisplayBuilder().outfitCollection())
                             ], [
                                 card(backgroundBuilder.buildAdvancementData()),
+                                DisplayAdvancementSheet.CreationAdvancementCard(),
                                 card(WuxCharacterSheetBuilders.BuildInfluences())
                             ]], [0]);
                         }
@@ -216,8 +217,6 @@ var DisplayTrainingSheet = DisplayTrainingSheet || (function () {
                             contents += WuxDefinition.BuildText(WuxDef.Get("Training"),
                                 `${WuxSheetMain.Span(WuxDef.GetAttribute("Training"))} / ${WuxSheetMain.Span(WuxDef.GetAttribute("Training", WuxDef._max))}`);
                             contents += WuxDefinition.BuildNumberInput(WuxDef.Get("BonusTraining"), WuxDef.GetAttribute("BonusTraining"));
-
-                            contents += WuxDefinition.BuildNumberLabelInput(WuxDef.Get("TrainingTechniques"), WuxDef.GetAttribute("TrainingTechniques"), `cost: 1 training point`);
                             return WuxSheetMain.Table.FlexTableGroup(contents);
                         }
 
@@ -242,15 +241,16 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
     var
         print = function (sheetsDb) {
             let output = "";
-            output += printAdvancement(sheetsDb);
+            output += printPerks(sheetsDb);
             output += printJobs(sheetsDb);
             output += printAttributes(sheetsDb);
             output += printKnowledge(sheetsDb);
             return output;
         },
 
-        printAdvancement = function () {
-            return WuxSheet.PageDisplay("Advancement", `<div class="wuxStyledPage">${MainContentData.PrintAdvancement()}</div>`);
+        // Perks: in both Character Creation and Advancement.
+        printPerks = function () {
+            return WuxSheet.PageDisplay("Perks", `<div class="wuxStyledPage">${MainContentData.PrintPerks()}</div>`);
         },
 
         printJobs = function (sheetsDb) {
@@ -269,35 +269,27 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
             'use strict';
 
             var
-                printAdvancement = function () {
-                    let contents = "";
-
-                    contents += buildAdvancement.Build();
-
-                    return WuxSheetMain.Build(contents);
+                printPerks = function () {
+                    return WuxSheetMain.Build(buildAdvancement.BuildPerksPage());
                 },
 
                 buildAdvancement = buildAdvancement || (function () {
                     'use strict';
 
                     var
-                        // Cards like the Character page's. The first column: Advancement
-                        // (points to spend, with the page's help) and Perks (perk points);
-                        // the second: the level and training conversions (not in character
-                        // creation) and the perk groups. Perk Techniques spans the page below.
-                        build = function () {
-                            let card = DisplayCoreCharacterSheet.Card;
-                            let notBuilder = contents => ["Training", "Advancement", "Core"]
-                                .map(pageSet => WuxSheet.PageSetDisplay(pageSet, contents)).join("");
-                            let advancementCard = WuxSheetMain.PageCard(WuxDef.Get("Page_Advancement"),
-                                `${WuxSheet.PageSetDisplay("Builder", WuxSheetMain.Table.FlexTableGroup(
-                                    buildAdvancementPointsOnly() + buildBonusTrainingInput() + buildAdvancementStatsContent()))}
-                                ${notBuilder(WuxSheetMain.Table.FlexTableGroup(buildAdvancementPointsOnly() + buildAdvancementStatsContent()))}`);
+                        // Character creation's Advancement card, on the Origin page below
+                        // Starting Data: Training Points and the bonus to set by hand.
+                        buildCreationCard = function () {
+                            return WuxSheetMain.PageCard(WuxDef.Get("Page_Advancement"),
+                                WuxSheetMain.Table.FlexTableGroup(buildTrainingPointsOnly() + buildBonusTrainingInput()));
+                        },
+
+                        // The Perks page (Character Creation and Advancement): Perks (perk
+                        // points) beside the perk groups, Perk Techniques across the page below.
+                        buildPerksPage = function () {
                             return DisplayCoreCharacterSheet.CardColumns([[
-                                advancementCard,
                                 buildPerks()
                             ], [
-                                notBuilder(card(buildLevelStats()) + card(buildTrainingConversion())),
                                 buildBasicPerkList()
                             ]], [1]) + buildPerkTechniqueList();
                         },
@@ -306,63 +298,10 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                             return WuxDefinition.BuildTextInput(WuxDef.Get("BonusTraining"), WuxDef.GetAttribute("BonusTraining"), "wuxMaxWidth100");
                         },
 
-                        buildLevelStats = function () {
-                            let contents = "";
-                            let titleDefinition = WuxDef.Get("Level");
-                            contents += WuxSheetMain.Header(titleDefinition.getTitle());
-
-                            let xpDefinition = WuxDef.Get("XP");
-                            let conversionDef = WuxDef.Get("Title_AdvancementConversion");
-                            contents += WuxSheetMain.MultiRowGroup([
-                                    WuxSheetMain.Table.FlexTableGroup(
-                                        `${WuxDefinition.BuildResourceField(xpDefinition, xpDefinition.getAttribute(),
-                                            xpDefinition.formula.getValue(), "to level")}
-                                        ${WuxSheetMain.MultiRow(WuxSheetMain.Button(conversionDef.getAttribute(),
-                                            `Convert To Levels`, "wuxPageButton"))}`),
-                                    WuxSheetMain.Table.FlexTableGroup(
-                                        WuxDefinition.BuildTextInput(WuxDef.Get("Level"), WuxDef.GetAttribute("Level")))
-                                ],
-                                WuxSheetMain.Table.FlexTable, 2);
-                            contents += WuxDefinition.BuildText(WuxDef.Get("MaxCR"), WuxSheetMain.Span(WuxDef.GetAttribute("CR", WuxDef._max)));
-
-                            return contents;
+                        buildTrainingPointsOnly = function () {
+                            return `<div class="wuxPoolPoints"><div class="wuxPoolChips">${WuxSheetMain.TrainingSlotDisplay()}</div></div>`;
                         },
 
-                        buildTrainingConversion = function () {
-                            let contents = "";
-                            let titleDefinition = WuxDef.Get("Title_TrainingConversion");
-                            contents += WuxSheetMain.Header(titleDefinition.getTitle());
-
-                            let conversionTitleDef = WuxDef.Get("Title_TrainingConversion");
-                            let ppDefinition = WuxDef.Get("PP");
-                            contents += WuxSheetMain.MultiRowGroup([
-                                    WuxSheetMain.Table.FlexTableGroup(
-                                        `${WuxDefinition.BuildResourceField(ppDefinition, ppDefinition.getAttribute(),
-                                            ppDefinition.formula.getValue(), "to AP")}
-                                        ${WuxSheetMain.MultiRow(WuxSheetMain.Button(conversionTitleDef.getAttribute(),
-                                            `Convert To AP`, "wuxPageButton"))}`),
-                                    WuxSheetMain.Table.FlexTableGroup(buildBonusTrainingInput())
-                                ],
-                                WuxSheetMain.Table.FlexTable, 2);
-
-                            return contents;
-                        },
-
-                        buildAdvancementPointsOnly = function () {
-                            let contents = "";
-                            let titleDefinition = WuxDef.Get("Title_Advancement");
-                            contents += WuxSheetMain.SlotDisplay("Adv. Pts", WuxDef.GetAttribute("Advancement", WuxDef._error), WuxDef.GetAttribute("Advancement"), WuxDef.GetAttribute("Advancement", WuxDef._max));
-
-                            return contents;
-                        },
-
-                        buildAdvancementStatsContent = function () {
-                            let contents = WuxDefinition.BuildNumberLabelInput(WuxDef.Get("AdvancementTechnique"), WuxDef.GetAttribute("AdvancementTechnique"), `cost: 2 advancement points`);
-                            contents += WuxDefinition.BuildNumberLabelInput(WuxDef.Get("TrainingKnowledge"), WuxDef.GetAttribute("TrainingKnowledge"), `cost: 1 advancement point`);
-
-                            return contents;
-                        },
-                        
                         buildPerks = function () {
                             let contents = "";
                             let perkDef = WuxDef.Get("Perk");
@@ -548,7 +487,8 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                         }
                     ;
                     return {
-                        Build: build
+                        BuildCreationCard: buildCreationCard,
+                        BuildPerksPage: buildPerksPage
                     }
                 }()),
 
@@ -563,14 +503,64 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                         build = function (jobsDictionary) {
                             // The Jobs card (job points and the page's help), then a card per
                             // job class with its jobs as tiles.
-                            let output = WuxSheetMain.SlotDisplay("Job Pts", WuxDef.GetAttribute("Job", WuxDef._error), WuxDef.GetAttribute("Job"), WuxDef.GetAttribute("Job", WuxDef._max));
+                            // Sort Jobs By (Title_JobSort): "0" lists the job classes by
+                            // complexity, "role" a card per primary role. Both are built; the
+                            // setting's flag shows one (the job popup's list does the same,
+                            // printJobViewList, WuxGS-Base.js).
+                            let sortAttr = WuxDef.GetAttribute("Title_JobSort");
+                            let output = WuxSheetMain.PoolPointsDisplay("Job Pts", "Job");
+                            output += `<div class="wuxJobSortSetting">
+                                <span class="wuxJobSortLabel">${WuxDef.GetTitle("Title_JobSort")}</span>
+                                ${WuxSheetMain.Select(sortAttr, [{variable: "0", title: "Complexity"}, {variable: "role", title: "Primary Role"}], false, "wuxJobSortSelect")}
+                            </div>`;
                             let sectionDef = WuxDef.Get("Title_JobsByDifficulty");
                             output = WuxSheetMain.PageCard(sectionDef, output, buildRolesInfo());
+                            let byClass = "";
                             let jobClasses = WuxDef.Filter([new DatabaseFilterData("group", "JobClass")]);
                             for (let i = 0; i < jobClasses.length; i++) {
-                                output += buildJobClass(jobClasses[i], jobsDictionary);
+                                byClass += buildJobClass(jobClasses[i], jobsDictionary);
                             }
+                            let byRole = "";
+                            let roleDefs = WuxDef.Filter([new DatabaseFilterData("group", "JobGroup")]);
+                            for (let i = 0; i < roleDefs.length; i++) {
+                                byRole += buildJobRole(roleDefs[i], jobsDictionary);
+                            }
+                            output += `<input type="hidden" class="wuxJobSort-flag" name="${sortAttr}" value="0">
+                                <div class="wuxJobSortComplexity">${byClass}</div>
+                                <div class="wuxJobSortRole">${byRole}</div>`;
                             return output;
+                        },
+
+                        // A primary role's card: its jobs, simplest first (then in job
+                        // class order). Commoner and spirit jobs are gated one tile at a
+                        // time, as their whole class cards are (buildJobClass).
+                        buildJobRole = function (roleDefinition, jobsDictionary) {
+                            let jobs = sortJobsForRole(jobsDictionary, roleDefinition.getTitle());
+                            if (jobs.length === 0) {
+                                return "";
+                            }
+                            let tiles = jobs.map(job => buildJob(job, gateJobTileClass(job.group)));
+                            let hiddenField = roleDefinition.getAttribute(WuxDef._expand);
+                            let headerContents = WuxSheetMain.CollapsibleHeader(`<span>${roleDefinition.getTitle()}</span>`, hiddenField);
+                            let description = WuxSheetMain.Desc(roleDefinition.getDescription(" "));
+                            return DisplayCoreCharacterSheet.Card(WuxSheetMain.Header(headerContents) + description
+                                + WuxSheetMain.HiddenAuxField(hiddenField, WuxSheetMain.Table.FlexTable(tiles.join(""))), "Full");
+                        },
+                        // A role's jobs: by difficulty, then in job class order.
+                        sortJobsForRole = function (jobsDictionary, roleName) {
+                            return WuxDef.Filter([new DatabaseFilterData("group", "JobClass")])
+                                .flatMap(classDefinition => jobsDictionary.filter(new DatabaseFilterData("group", classDefinition.name)))
+                                .filter(job => job.role === roleName)
+                                .sort((a, b) => a.difficulty - b.difficulty);
+                        },
+                        gateJobTileClass = function (jobClassGroup) {
+                            if (jobClassGroup === "JobClass_Common") {
+                                return { flag: `<input type="hidden" class="wuxIsPlayerSelection-flag" name="${WuxDef.GetAttribute("Title_IsPlayer")}" value="0">`, className: " wuxIsPlayerSelection-NotPlayer" };
+                            }
+                            if (jobClassGroup === "JobClass_Spirit") {
+                                return { flag: `<input type="hidden" class="wuxAncestrySelection-flag" name="${WuxDef.GetAttribute("Ancestry")}" value="0">`, className: " wuxAncestrySelection-Spirit" };
+                            }
+                            return { flag: "", className: "" };
                         },
 
                         // Name + description of every Role (JobGroup), appended into the Jobs
@@ -612,14 +602,15 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                             return output;
                         },
 
-                        buildJob = function (job) {
+                        buildJob = function (job, gate) {
                             let jobDefinition = job.createDefinition(WuxDef.Get("Job"));
+                            gate = gate || { flag: "", className: "" };
 
                             let contents = `${buildJobHeader(job, jobDefinition)}
                             ${buildJobDescription(job)}
                             ${buildTechniquesButton(job, jobDefinition)}`;
 
-                            return `${WuxSheetMain.Table.FlexTableGroup(`<div class="wuxJobTile">${contents}</div>`, "Half wuxMinWidth220")}`;
+                            return `${gate.flag}${WuxSheetMain.Table.FlexTableGroup(`<div class="wuxJobTile">${contents}</div>`, `Half wuxMinWidth220${gate.className}`)}`;
                         },
 
                         buildJobHeader = function (job, jobDefinition) {
@@ -730,24 +721,15 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                             }
                             return output;
                         },
+                        // The title opens the Manual to this attribute (its _moreinfo,
+                        // listenerOpenManualForAttributesAndSkills, WuxGS-Backend.js), with
+                        // the headers' "i" badge; the dropdown sits on its own row below.
                         printAttribute = function (attributeDefinition, attributeValuesFilter) {
-                            let select = WuxSheetMain.Select(attributeDefinition.getAttribute(), attributeValuesFilter, false, "wuxMaxWidth150");
-                            let row = `<div class="wuxAttributeRow">
-                                <span class="wuxHeader">${attributeDefinition.title}</span>
-                                ${select}
-                            </div>`;
-                            // Opens the Manual straight to this attribute's own
-                            // description instead of the old MoreInfo/LessInfo
-                            // inline toggle - listenerOpenManualForAttributesAndSkills
-                            // (WuxGS-Backend.js) dispatches the click. wuxManualButton
-                            // span uses color: inherit (WCSS-Footer.css), so without an
-                            // explicit color here it just picks up this row's own
-                            // ambient (gray) text instead of the light blue the old
-                            // MoreInfo button had (#71B9DE, WCSS-Specialized.css) -
-                            // same inline-span-color convention used for every button
-                            // icon elsewhere on this sheet.
-                            let output = row + WuxSheetMain.Button(attributeDefinition.getAttribute(WuxDef._moreinfo),
-                                `<span style="color:#71B9DE;">${WuxDef.Get("_moreinfo").getTitle()}</span>`, "wuxManualButton");
+                            let select = WuxSheetMain.Select(attributeDefinition.getAttribute(), attributeValuesFilter, false, "wuxAttributeSelect");
+                            let title = WuxSheetMain.Button(attributeDefinition.getAttribute(WuxDef._moreinfo),
+                                `<span class="wuxHeader">${attributeDefinition.title.trim()}<span class="wuxHeaderInfoIcon">i</span></span>`,
+                                "wuxManualButton wuxHeaderManualButton wuxAttributeTitleButton");
+                            let output = `<div class="wuxAttributeTitle">${title}</div>${select}`;
                             return WuxSheetMain.Table.FlexTableGroup(`<div class="wuxAttributeTile">${output}</div>`, " wuxMinWidth150");
                         },
 
@@ -785,7 +767,10 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                             let rightColumn = buildGroupsColumn(database);
                             // Below the collapsible tab's own auto-generated info/help box,
                             // above the Common/Walthair/etc. language columns.
-                            let contents = WuxSheetMain.SlotDisplay("Know. Pts", WuxDef.GetAttribute("Knowledge", WuxDef._error), WuxDef.GetAttribute("Knowledge"), WuxDef.GetAttribute("Knowledge", WuxDef._max));
+                            // The Language Point first: the one point only a language can use
+                            // (WuxKnowledgeWorkerBuild), spent before Knowledge and Training.
+                            let contents = WuxSheetMain.LanguageSlotDisplay();
+                            contents += WuxSheetMain.PoolPointsDisplay("Know. Pts", "Knowledge");
                             contents += WuxSheetMain.MultiRowGroup([leftColumn, rightColumn], WuxSheetMain.Table.FlexTable, 2);
                             return WuxSheetMain.PageCard(WuxDef.Get("Page_Language"), contents);
                         },
@@ -884,7 +869,7 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                         build = function (database) {
                             // Below the collapsible tab's own auto-generated info/help box,
                             // above the Academic/etc. lore groups.
-                            let contents = WuxSheetMain.SlotDisplay("Know. Pts", WuxDef.GetAttribute("Knowledge", WuxDef._error), WuxDef.GetAttribute("Knowledge"), WuxDef.GetAttribute("Knowledge", WuxDef._max));
+                            let contents = WuxSheetMain.PoolPointsDisplay("Know. Pts", "Knowledge");
                             contents += WuxSheetMain.MultiRowGroup(buildGroups(database), WuxSheetMain.Table.FlexTable, 2);
                             return WuxSheetMain.PageCard(WuxDef.Get("Page_Lore"), contents);
                         },
@@ -1004,7 +989,8 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                 })();
 
             return {
-                PrintAdvancement: printAdvancement,
+                PrintPerks: printPerks,
+                CreationAdvancementCard: () => buildAdvancement.BuildCreationCard(),
                 PrintJobs: printJobs,
                 PrintAttributes: printAttributes,
                 PrintKnowledge: printKnowledge
@@ -1012,7 +998,8 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
         }())
 
     return {
-        Print: print
+        Print: print,
+        CreationAdvancementCard: () => MainContentData.CreationAdvancementCard()
     };
 }());
 

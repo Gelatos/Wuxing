@@ -108,10 +108,12 @@ var WuxConflictManager = WuxConflictManager || (function () {
                         let crDiff = enemyCR - allyTeamXp[j].cr;
                         
                         let xpMod = (levelDiff > 0 ? Math.floor(levelDiff * 0.75) : Math.floor(levelDiff / 3)) + (crDiff * 2);
-                        let xpGain = Math.max(1, 5 + xpMod) * enemyVitality;
+                        // Base 10 (was 5): levels now take 100 XP instead of 60.
+                        let xpGain = Math.max(1, 10 + xpMod) * enemyVitality;
                         
                         let ppMod = (levelDiff > 0 ? Math.floor(levelDiff * 0.75) : Math.floor(levelDiff / 2));
-                        let ppGain = Math.max(1, 2 + ppMod) * enemyVitality;
+                        // Base 4 (was 2): a bonus Training Point now takes 100 PP instead of 60.
+                        let ppGain = Math.max(1, 4 + ppMod) * enemyVitality;
                         
                         allyTeamXp[j].xp += xpGain;
                         if (allyTeamXp[j].xpBreakdown != "") {
@@ -1139,7 +1141,7 @@ class TechniqueUseResolver extends TechniqueResolverData {
     static advantageRules() {
         const isSocial = resolver => resolver.technique.forms.indexOf("Social") >= 0;
         return [
-            {status: "Stat_Injured", side: "sender", amount: -1, perRank: true, when: resolver => resolver.technique.action != "Assist"},
+            {status: "Stat_Injured", side: "sender", amount: -1, perRank: true, when: resolver => resolver.technique.action != "Basic"},
             {status: "Stat_Impaired", side: "sender", amount: -1},
             {status: "Stat_Sickened", side: "sender", amount: -1},
             {status: "Stat_Soaked", side: "sender", amount: -1},

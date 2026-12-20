@@ -198,6 +198,20 @@ const makeJobView = function (attrHandler, jobName) {
     };
 };
 
+// The confirm button's Training line in the style and job views: how many Training
+// Points confirming the selection would draw (Popup_InspectAddType tpnote, "0" for
+// none) and its color (tpstate: "2" covered, "-1" short). remainingBefore/After: the
+// pool's own points left before and after the selection (WuxTrainingPool).
+const writeSelectionTrainingCost = function (attrHandler, poolId, remainingBefore, remainingAfter) {
+    let cost = WuxTrainingPool.GetSelectionCost(attrHandler, poolId, remainingBefore, remainingAfter);
+    attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectAddType", "tpnote"), cost.note);
+    attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectAddType", "tpstate"), cost.state);
+};
+const clearSelectionTrainingCost = function (attrHandler) {
+    attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectAddType", "tpnote"), "0");
+    attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectAddType", "tpstate"), "0");
+};
+
 const resolveCatalogItemForCost = function (name) {
     let isGoods = name.startsWith("Goods:");
     let actualName = isGoods ? name.slice(6) : name;
@@ -493,6 +507,7 @@ class InspectPopupAttributeHandler extends BasePopupAttributeHandler {
         InspectCart.clear(this.attrHandler);
     }
     resetInspectionVariables() {
+        clearSelectionTrainingCost(this.attrHandler);
         this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectType"), "");
         this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectType", WuxDef._max), "0");
         this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectType", "2"), "0");
@@ -638,6 +653,7 @@ class InspectPopupAttributeHandler extends BasePopupAttributeHandler {
                 : styleView.skills.join("")} to learn this style.`);
     }
     setAddType(addTypes) {
+        clearSelectionTrainingCost(this.attrHandler);
         this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectShowAdd"), "0");
         this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectAddType"), "");
         this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectShowAdd", "2"), "0");
@@ -1098,6 +1114,13 @@ class TechniqueInspectPopupAttributeHandler extends InspectPopupAttributeHandler
         addKeys.forEach(key => worker.addLearnedStyle(this.attrHandler, key));
         worker.revertBuildStatsDraft(this.attrHandler);
         worker.updatePoints(this.attrHandler);
+
+        // The Add button's Training line: what this selection draws from Training.
+        let pointsMax = this.attrHandler.parseInt(worker.attrMax);
+        let snapshotWorker = new WuxStyleWorkerBuild();
+        snapshotWorker.setBuildStats(WuxDef.GetVariable("Popup_InspectDraftSnapshot"), this.attrHandler);
+        writeSelectionTrainingCost(this.attrHandler, "Technique",
+            pointsMax - snapshotWorker.buildStats.getPointsTotal(), pointsMax - worker.buildStats.getPointsTotal());
     }
 
     // The style view's sidebar (printStyleCart, WuxGS-Base.js): each style's _cart
@@ -1157,9 +1180,16 @@ TechniqueInspectPopupAttributeHandler.prototype.writeJobSelection = function (en
         : addNames.includes(view.name) ? "selected" : "open";
     this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_JobView", "state"), state);
 
+    // Job Points left after the selection (negative once it draws Training), with the
+    // counter's Training state as the Jobs page would show it (WuxTrainingPool).
     let points = view.points - addNames.length + forgetNames.length;
-    this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_JobView", "pts"), `${points}`);
-    this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_JobView", "error"), points == 0 ? "0" : points > 0 ? "1" : "-1");
+    let trainingMax = WuxTrainingPool.GetMax(this.attrHandler);
+    let trainingLeft = trainingMax - WuxTrainingPool.GetUsedByOthers(this.attrHandler, "Job") - Math.max(0, -points);
+    let poolState = WuxTrainingPool.GetPoolState(points, trainingLeft, trainingMax);
+    this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_JobView", "pts"), `${Math.max(0, points)}`);
+    this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_JobView", "error"), poolState.error);
+    this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_JobView", "tpnote"), poolState.note);
+    writeSelectionTrainingCost(this.attrHandler, "Job", view.points, points);
 };
 // The style view header's state (printStyleViewHead, WuxGS-Base.js): "learned",
 // "forgetting" (learned, to be forgotten on Add), "locked" (none of its skills

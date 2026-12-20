@@ -76,7 +76,7 @@
     {
       "Name": "Skills",
       "Group": "Page",
-      "Description": "You begin play with 6 skill points. You gain an additional skill point whenever you increase your CR. You may choose to gain additional skill points by spending advancement points on level up."
+      "Description": "You begin play with 6 skill points. You gain an additional skill point whenever you increase your CR. You may choose to gain additional skill points by spending perk points."
     },
     {
       "Name": "Skills",
@@ -107,12 +107,12 @@
     {
       "Name": "Knowledge",
       "Group": "Page",
-      "Description": "On this page you can see the number of knowledge points you have available to spend on the left column. Each time you spend a knowledge point you may raise the rank of any lore or learn a language. To raise the rank of a lore, you may change the value of a lore with its dropdown. To learn a language you must check the language off on the checkbox."
+      "Description": "On this page you can see the number of knowledge points you have available to spend on the left column. Each time you spend a knowledge point you may raise the rank of any lore or learn a language. Your first language uses your Language Point instead. To raise the rank of a lore, you may change the value of a lore with its dropdown. To learn a language you must check the language off on the checkbox."
     },
     {
       "Name": "Knowledge",
       "Group": "Page",
-      "Description": "You gain a number of skill points equal to 6 + your Character Rank. You may choose to gain additional knowledge points by spending training points through training on level up."
+      "Description": "You gain a number of knowledge points equal to 3 + your Character Rank. Heroic characters can go past that: further points come from Training Points."
     },
     {
       "Name": "Language",
@@ -123,7 +123,7 @@
     {
       "Name": "Language",
       "Group": "Page",
-      "Description": "Learning a language always costs one knowledge point. You always begin play with 4 knowledge points and gain an additional 1 every time you increase your Character Rank."
+      "Description": "Every character has one Language Point, which only a language can use, so your first language is free. Each language after that costs one knowledge point, and Training Points once your knowledge points run out."
     },
     {
       "Name": "Lore",
@@ -181,7 +181,7 @@
     {
       "Name": "Styles",
       "Group": "Page",
-      "Description": "Each style you select costs one style point. You start with three style points and gain an additional one every time you gain CR. You may purchase more points in the Advancement section by spending Advancement points."
+      "Description": "Each style you select costs one style point. You start with three style points and gain an additional one every time you gain CR. Heroic characters can go past that: further points come from Training Points."
     },
     {
       "Name": "LearnTechniques",
@@ -207,7 +207,7 @@
     {
       "Name": "LearnTechniques",
       "Group": "Page",
-      "Description": "You begin play with 4 technique points and gain an additional point at 2nd, 3rd, and 4th level. You gain an additional 3 technique points whenever you increase in Character Rank. You may choose to gain additional technique points by spending advancement points on level up. You may also choose to gain additional technique points by spending training points through training on level up."
+      "Description": "You begin play with 4 technique points and gain an additional point at 2nd, 3rd, and 4th level. You gain an additional 3 technique points whenever you increase in Character Rank. Heroic characters can go past that: further points come from Training Points."
     },
     {
       "Name": "AdvancedStyles",
@@ -504,13 +504,13 @@
     {
       "Name": "Advancement",
       "Group": "Page",
-      "Description": "Whenever you level up or gain enough training points you can gain an advancement point. Advancement points can be spent to give you additional knowledge or styles. Fill in the slots in the appropriate sections to spend these points."
+      "Description": "Heroic characters gain a Training Point every level, and bonus Training Points from PP. They are spent on the Jobs, Styles and Knowledge pages: once a section runs out of its own points, the next ones come from Training Points. Look for the amber diamond - a section's counter turns amber while it is using Training Points, and the Add or Learn button says how many a choice will use."
     },
     {
       "Name": "Perks",
       "Title": "Perks",
       "Group": "Page",
-      "Description": "Perks are bonuses granted to a character to represent special aspects of a character. You gain one perk point whenever you level up and can bank it for future use."
+      "Description": "Perks are bonuses granted to a character to represent special aspects of a character. Only heroic characters gain perk points: one whenever they level up, which they can bank for future use."
     },
     {
       "Name": "Perks",
@@ -610,7 +610,7 @@
     {
       "Name": "OriginAdvancement",
       "Group": "Title",
-      "Description": "Here you can set your character's level. You may also spend any advancement points gained from increasing your character level on additional build points for jobs, skills, or techniques."
+      "Description": "Here you can set your character's level. A heroic character gains one Training Point per level, spent on the Jobs, Styles and Knowledge pages once those run out of their own points."
     },
     {
       "Name": "OriginTraining",
@@ -621,7 +621,7 @@
     {
       "Name": "OriginTraining",
       "Group": "Title",
-      "Description": "Here you can set any training points your character may have gained prior to character creation. You may also immediately spend these points on further build points."
+      "Description": "Here you can set any bonus Training Points your character gained before character creation. They are spent on the Jobs, Styles and Knowledge pages once those run out of their own points."
     },
     {
       "Name": "Advancement",
@@ -649,7 +649,7 @@
     {
       "Name": "Training",
       "Group": "Title",
-      "Description": "In this section you can see how many training points you have gained along with your current PP values. When you are ready, you may also access the training menu which will calculate your current training points and allow you to spend them to learn new knowledge and techniques."
+      "Description": "In this section you can see how many Training Points you have along with your current PP. Converting PP gives you bonus Training Points, which are spent on the Jobs, Styles and Knowledge pages once those run out of their own points."
     },
     {
       "Name": "TrainingConversion",
@@ -913,6 +913,12 @@
       "Name": "SubRole",
       "Title": "Sub-Role",
       "Group": "Title"
+    },
+    {
+      "Name": "JobSort",
+      "Title": "Sort Jobs By",
+      "Group": "Title",
+      "Description": "Lists the jobs by complexity (their job class) or by their primary role, on this page and in the job inspection popup."
     },
     {
       "Name": "NextSection",
@@ -1942,31 +1948,31 @@
     },
     {
       "Name": "ActionsBasicActions",
-      "Title": "Basic Action Techniques",
+      "Title": "Common Action Techniques",
       "Group": "Untyped",
       "Variable": "_action_basicaction{0}"
     },
     {
       "Name": "ActionsBasicRecovery",
-      "Title": "Basic Recovery Techniques",
+      "Title": "Common Recovery Techniques",
       "Group": "Untyped",
       "Variable": "_action_basicrecovery{0}"
     },
     {
       "Name": "ActionsBasicAttack",
-      "Title": "Basic Attack Techniques",
+      "Title": "Common Attack Techniques",
       "Group": "Untyped",
       "Variable": "_action_basicattack{0}"
     },
     {
       "Name": "ActionsBasicSocial",
-      "Title": "Basic Social Techniques",
+      "Title": "Common Social Techniques",
       "Group": "Untyped",
       "Variable": "_action_basicsocial{0}"
     },
     {
       "Name": "ActionsBasicSpirit",
-      "Title": "Basic Spirit Techniques",
+      "Title": "Common Spirit Techniques",
       "Group": "Untyped",
       "Variable": "_action_basicspirit{0}"
     },
@@ -1984,31 +1990,31 @@
     },
     {
       "Name": "BasicActions",
-      "Title": "Basic Action Techniques",
+      "Title": "Common Action Techniques",
       "Group": "Untyped",
       "Variable": "basicaction{0}"
     },
     {
       "Name": "BasicRecovery",
-      "Title": "Basic Recovery Techniques",
+      "Title": "Common Recovery Techniques",
       "Group": "Untyped",
       "Variable": "basicrecovery{0}"
     },
     {
       "Name": "BasicAttack",
-      "Title": "Basic Attack Techniques",
+      "Title": "Common Attack Techniques",
       "Group": "Untyped",
       "Variable": "basicattack{0}"
     },
     {
       "Name": "BasicSocial",
-      "Title": "Basic Social Techniques",
+      "Title": "Common Social Techniques",
       "Group": "Untyped",
       "Variable": "basicsocial{0}"
     },
     {
       "Name": "BasicSpirit",
-      "Title": "Basic Spirit Techniques",
+      "Title": "Common Spirit Techniques",
       "Group": "Untyped",
       "Variable": "basicspirit{0}"
     },
@@ -2952,7 +2958,7 @@
       "Name": "ChannelingQi",
       "Group": "System",
       "Sub Group": "SysEncounter",
-      "Description": "Many techniques will interact with Qi by spending it to fuel the technique. Some techniques like Assist techniques will help you generate Qi. You will also generate Qi whenever you start a future round."
+      "Description": "Many techniques will interact with Qi by spending it to fuel the technique. Some techniques like Basic actions will help you generate Qi. You will also generate Qi whenever you start a future round."
     },
     {
       "Name": "TheGrid",

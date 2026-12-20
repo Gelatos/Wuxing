@@ -199,6 +199,8 @@ var WuxWorkerJobs = WuxWorkerJobs || (function () {
     
         equipJobFromEvent = function (eventinfo) {
             let jobName = eventinfo.newValue;
+            // Closes the sidebar's job dropdown (swapRow, WuxGS-Base.js).
+            setAttrs({ [WuxDef.GetVariable("Title_ClassData", "dropjob")]: "0" }, { silent: true });
             let attributeHandler = new WorkerAttributeHandler();
             equipJob(attributeHandler, jobName);
             WuxWorkerActions.UpdateJobActionsFromMenu(attributeHandler, jobName, refreshStatEvaluations);

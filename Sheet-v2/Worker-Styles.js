@@ -1001,7 +1001,62 @@ var WuxWorkerStyles = WuxWorkerStyles || (function () {
 
         // Techniques renamed since characters learned them: old name -> current name.
         renamedTechniques = {
-            "Quick Request": "Undeniable Request"
+            "Quick Request": "Undeniable Request",
+            // Light Blade variants rebuilt on the Advancing and Flowing Blades bases.
+            "Flame Rush Slash": "Flame Advancing Slash",
+            "Lightning Rush Slash": "Lightning Advancing Slash",
+            "Flame Armorpiercer": "Flame Advancing Piercer",
+            "Lightning Armorpiercer": "Lightning Advancing Piercer",
+            "Cold Armorpiercer": "Cold Feinting Pierce",
+            "Cryoshock D. Blade": "Cryoshock Twin Dance",
+            // Heavy Blade variants rebuilt on the Raging and Whirling Greatblade bases.
+            "Flaming Onslaught": "Flame Raging Charge",
+            "Lightning Onslaught": "Lightning Raging Charge",
+            "Flaming Cleave": "Flame Rampage Cleave",
+            "Lighting Cleave": "Lightning Rampage Cleave",
+            "Vining Spin": "Vining Leaping Spin",
+            "Reaving Frostbloom Cut": "Frostbloom Whirling Reave",
+            "Reaving Ashfall Cut": "Ashfall Whirling Reave",
+            // Polearm variants rebuilt on the Bulwark and Soaring Polearm bases.
+            "Mud Thrust": "Mud Bracing Thrust",
+            "Soaking Sweep": "Soaking Wheeling Sweep",
+            "Ashfall Drive": "Ashfall Wheeling Sweep",
+            "Cryoshock Drive": "Cryoshock Wheeling Sweep",
+            "Polarized Sweep": "Polarized Landing Sweep",
+            "Flying Wind Smash": "Flying Wind Vault",
+            "Flying Wind Lunge": "Flying Wind Sweep",
+            // Whip variant rebuilt on Whip Arts' Snapping Lash.
+            "Vine Whip": "Vine Snapping Lash",
+            // Hammer variants rebuilt on the Pinning Hammer bases.
+            "Blightburn Slam": "Blightburn Pinning Slam",
+            "Blightburn Cleave Slam": "Blightburn Pinning Cleave",
+            "Burning Aegis Crusher": "Burning Crushing Aegis",
+            "Gravity Hammer": "Gravity Pinning Slam",
+            // Bow variants rebuilt on the Skirmish and Snaring Archery bases.
+            "Lightning Arrow Volley": "Lightning Skirmish Volley",
+            "Cold Arrow Volley": "Cold Skirmish Volley",
+            "Lightning Arrow Rain": "Lightning Withdrawing Rain",
+            "Chilling Arrow Rain": "Chilling Withdrawing Rain",
+            "Vining Arrow Rain": "Vining Snaring Rain",
+            "Muddy Arrow Rain": "Muddy Snaring Rain",
+            "Shadow Arrow": "Shadow Hobbling Shot",
+            // Handgun and Longshot variants rebuilt on the Close Quarters Gunplay,
+            // Covering Fire and Overwatch Sniping bases.
+            "Rapid Fire Ashfall": "Ashfall Close Burst",
+            "Pointblank Blightburn": "Blightburn Close Burst",
+            "Ashfall Run N Gun": "Ashfall Sliding Shot",
+            "Execution Blightburn": "Blightburn Execution Burst",
+            "Rapid Fire Frostbloom": "Frostbloom Suppressing Shots",
+            "Rapid Fire Cryoshock": "Cryoshock Suppressing Shots",
+            "Sniper Frostbloom Shot": "Frostbloom Steady Shot",
+            "Sniper Ashfall Shot": "Ashfall Steady Shot",
+            // Thrown blade variants rebuilt on the Burst Bladecasting and Pinning Blades bases.
+            "Fanning Flameblades": "Flame Scatter Fan",
+            "Fanning Shockblades": "Shock Scatter Fan",
+            "Muddy T. Bladecast": "Muddy Pinning Bladecast",
+            "Muddy Run Bladecast": "Muddy Running Pin",
+            "Frostbloom Pincushion": "Frostbloom Skewer",
+            "Ashfall Pincushion": "Ashfall Skewer"
         },
 
         // Matches a name saved on an older sheet to a technique, allowing for

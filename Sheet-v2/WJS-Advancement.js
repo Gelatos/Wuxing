@@ -75,7 +75,7 @@ var WuxWorkerCharacterCreation = WuxWorkerCharacterCreation || (function () {
 			}
 		},
 		goToNextSection = function () {
-			const sectionOrder = ["Origin", "Jobs", "Attributes", "Knowledge", "Gear", "Styles", "Advancement"];
+			const sectionOrder = ["Origin", "Jobs", "Attributes", "Knowledge", "Gear", "Styles", "Perks"];
 			let pageVar = WuxDef.GetVariable("Page");
 			let attributeHandler = new WorkerAttributeHandler();
 			attributeHandler.addMod(pageVar);
@@ -361,26 +361,19 @@ var WuxWorkerTraining = WuxWorkerTraining || (function () {
 			attributeHandler.addUpdate(WuxDef.GetVariable("Core", WuxDef._tab), "Overview");
 		},
 
+		// PP becomes bonus Training Points (BonusTraining).
 		convertPp = function () {
-			Debug.Log("Converting PP to Level");
+			Debug.Log("Converting PP to Training Points");
 			let attributeHandler = new WorkerAttributeHandler();
 			let worker = new WuxTrainingWorkerBuild();
 			worker.convertPp(attributeHandler);
-			let advWorker = new WuxAdvancementWorkerBuild();
-			advWorker.updateAdvancementPoints(attributeHandler);
 			attributeHandler.run();
 		},
+		// Level, BonusTraining or the character type changed: Training's max, and with
+		// it every Job/Style/Knowledge counter's Training state (WuxTrainingPool).
 		setTrainingPoints = function () {
 			let attributeHandler = new WorkerAttributeHandler();
 			let worker = new WuxTrainingWorkerBuild();
-			worker.updateTrainingPoints(attributeHandler);
-			attributeHandler.run();
-		},
-		setTrainingPointsUpdate = function (eventinfo) {
-			Debug.Log("Setting Training Points Values");
-			let attributeHandler = new WorkerAttributeHandler();
-			let worker = new WuxTrainingWorkerBuild();
-			worker.changeWorkerAttribute(attributeHandler, eventinfo.sourceAttribute, eventinfo.newValue);
 			worker.updateTrainingPoints(attributeHandler);
 			attributeHandler.run();
 		}
@@ -390,8 +383,7 @@ var WuxWorkerTraining = WuxWorkerTraining || (function () {
 		FinishBuild: finishBuild,
 		ExitBuild: exitBuild,
 		ConvertPp: convertPp,
-		SetTrainingPoints: setTrainingPoints,
-		SetTrainingPointsUpdate: setTrainingPointsUpdate
+		SetTrainingPoints: setTrainingPoints
 	};
 }());
 
@@ -402,7 +394,8 @@ var WuxWorkerAdvancement = WuxWorkerAdvancement || (function () {
 		goToPageSet = function () {
 			Debug.Log("Go to Advancement Page");
 			let attributeHandler = new WorkerAttributeHandler();
-			attributeHandler.addUpdate(WuxDef.GetVariable("Page"), "Advancement");
+			// Advancement has no page of its own any more: it opens on Jobs.
+			attributeHandler.addUpdate(WuxDef.GetVariable("Page"), "Jobs");
 			attributeHandler.addUpdate(WuxDef.GetVariable("PageSet"), "Advancement");
 			attributeHandler.addUpdate(WuxDef.GetVariable("PageSet_Advancement"), "Advancement");
 
@@ -511,6 +504,14 @@ var WuxWorkerAdvancement = WuxWorkerAdvancement || (function () {
 			attributeHandler.addUpdate(WuxDef.GetVariable("Core", WuxDef._tab), "Overview");
 		},
 
+		// XP or PP was edited on the sheet: show or hide its Convert button.
+		updateConversionFlag = function (eventinfo) {
+			let definitionName = eventinfo.sourceAttribute == WuxDef.GetVariable("PP") ? "PP" : "XP";
+			let attributeHandler = new WorkerAttributeHandler();
+			WuxConversionFlags.Write(attributeHandler, definitionName, eventinfo.newValue);
+			attributeHandler.run();
+		},
+
 		convertXp = function () {
 			Debug.Log("Converting XP to Level");
 			let attributeHandler = new WorkerAttributeHandler();
@@ -557,34 +558,6 @@ var WuxWorkerAdvancement = WuxWorkerAdvancement || (function () {
 				WuxWorkerActions.UpdateAllActionsFromMenu(rowAttributeHandler);
 				await rowAttributeHandler.run();
 			}
-		},
-		setBonusTrainingAdvancementPoints = function () {
-			Debug.Log("Setting Bonus Training Advancement Points");
-			let attributeHandler = new WorkerAttributeHandler();
-			let advWorker = new WuxAdvancementWorkerBuild();
-			advWorker.updateAdvancementPoints(attributeHandler);
-			attributeHandler.run();
-		},
-		setAdvancementPointsUpdate = function (eventinfo) {
-			let attributeHandler = new WorkerAttributeHandler();
-			let worker = new WuxAdvancementWorkerBuild();
-			worker.changeWorkerAttribute(attributeHandler, eventinfo.sourceAttribute, eventinfo.newValue);
-			worker.updateAdvancementPoints(attributeHandler);
-			attributeHandler.run();
-		},
-		setAdvancementPerkTransferPointsUpdate = function (eventinfo) {
-			let attributeHandler = new WorkerAttributeHandler();
-			let rank = parseInt(eventinfo.newValue) || 0;
-			let ppCost = WuxDef.Get("PP").formula.getValue();
-
-			let perkWorker = new WuxPerkWorkerBuild();
-			perkWorker.changeCostOnly(attributeHandler, eventinfo.sourceAttribute, rank * ppCost);
-
-			let advWorker = new WuxAdvancementWorkerBuild();
-			advWorker.changeWorkerAttribute(attributeHandler, eventinfo.sourceAttribute, eventinfo.newValue);
-			advWorker.updateAdvancementPoints(attributeHandler);
-
-			attributeHandler.run();
 		},
 		setAffinityStats = function (attributeHandler) {
 			let affinityVariable = WuxDef.GetVariable("Affinity");
@@ -681,11 +654,9 @@ var WuxWorkerAdvancement = WuxWorkerAdvancement || (function () {
 		FinishBuild: finishBuild,
 		ExitBuild: exitBuild,
 		ConvertXp: convertXp,
+		UpdateConversionFlag: updateConversionFlag,
 		SetLevel: setLevel,
 		SetLevelDirect: setLevelDirect,
-		SetBonusTrainingAdvancementPoints: setBonusTrainingAdvancementPoints,
-		SetAdvancementPointsUpdate: setAdvancementPointsUpdate,
-		SetAdvancementPerkTransferPointsUpdate: setAdvancementPerkTransferPointsUpdate,
 		SetAffinityStats: setAffinityStats,
 		UpdateStats: updateStats
 	};
@@ -909,6 +880,21 @@ var WuxWorkerPerks = WuxWorkerPerks || (function () {
 			Debug.Log("eventinfo.newValue: " + eventinfo.newValue);
 			let newValue = parseInt(eventinfo.newValue) || 0;
 
+			// Perk Points are heroic-only (WuxPerkWorkerBuild.setPointsMax): recount them
+			// first, then do the rest once that's written.
+			let pointsHandler = new WorkerAttributeHandler();
+			let manager = new WuxWorkerBuildManager(["Perk"]);
+			manager.setupAttributeHandlerForPointUpdate(pointsHandler);
+			pointsHandler.addGetAttrCallback(function (attrHandler) {
+				manager.setAttributeHandlerPoints(attrHandler);
+			});
+			pointsHandler.addFinishCallback(function () {
+				applyIsPlayer(newValue);
+			});
+			pointsHandler.run();
+		},
+
+		applyIsPlayer = function (newValue) {
 			if (newValue === 2) {
 				let attributeHandler = new WorkerAttributeHandler();
 				attributeHandler.addUpdate(WuxDef.GetVariable("FullName"), "GenericOverride");
@@ -1097,7 +1083,7 @@ var WuxWorkerKnowledges = WuxWorkerKnowledges || (function () {
 
 		refreshStats = function (attributeHandler) {
 			Debug.Log("Refresh Knowledge Stats");
-			let worker = new WuxWorkerBuild("Knowledge");
+			let worker = new WuxKnowledgeWorkerBuild();
 			attributeHandler.addMod([worker.attrBuildDraft, worker.attrMax]);
 
 			attributeHandler.addGetAttrCallback(function (attrHandler) {
@@ -1110,7 +1096,7 @@ var WuxWorkerKnowledges = WuxWorkerKnowledges || (function () {
 		updateStats = function (attributeHandler) {
 			let loreCategoryDefinitions = WuxDef.Filter(new DatabaseFilterData("group", "LoreCategory"));
 			let languageDefinitions = WuxDef.Filter(new DatabaseFilterData("group", "Language"));
-			let knowledgeWorker = new WuxWorkerBuild("Knowledge");
+			let knowledgeWorker = new WuxKnowledgeWorkerBuild();
 
 			for (let i = 0; i < loreCategoryDefinitions.length; i++) {
 				attributeHandler.addMod(loreCategoryDefinitions[i].getVariable(WuxDef._rank));

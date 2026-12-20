@@ -410,11 +410,12 @@ class TechniqueAssessment {
             output.points += this.basePoints + 6;
             output.pointCalc.push(technique.action);
         }
-        else if (technique.action == "Assist") {
+        else if (technique.action == "Basic") {
             output.points += 1;
-            output.pointCalc.push("Assist");
+            output.pointCalc.push("Basic");
         }
-        else if (technique.action == "Swift" || technique.action == "TurnStart" || technique.action == "RoundStart") {
+        // An Aside action takes the place of a Swift action, so it is assessed as one.
+        else if (technique.action == "Swift" || technique.action == "Aside" || technique.action == "TurnStart" || technique.action == "RoundStart") {
             let lookupName = WuxDef.GetAbbreviation("Job") + "_" + technique.techSet.split(";")[0].trim();
             if (WuxDef.GetTitle(lookupName) == "") {
                 output.points = Math.ceil(output.points * 0.5);

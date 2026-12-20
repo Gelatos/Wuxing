@@ -13,7 +13,7 @@
    (notebook page type, filter popup display type). */
 .wuxPage-Origin,
 .wuxPage-Training,
-.wuxPage-Advancement,
+.wuxPage-Perks,
 .wuxPage-Jobs,
 .wuxPage-Attributes,
 .wuxPage-Knowledge,
@@ -42,7 +42,7 @@
 
 input[type=hidden].wuxPage-Flag[value="Origin"] ~ .wuxSheetBody .wuxPage-Origin,
 input[type=hidden].wuxPage-Flag[value="Training"] ~ .wuxSheetBody .wuxPage-Training,
-input[type=hidden].wuxPage-Flag[value="Advancement"] ~ .wuxSheetBody .wuxPage-Advancement,
+input[type=hidden].wuxPage-Flag[value="Perks"] ~ .wuxSheetBody .wuxPage-Perks,
 input[type=hidden].wuxPage-Flag[value="Jobs"] ~ .wuxSheetBody .wuxPage-Jobs,
 input[type=hidden].wuxPage-Flag[value="Attributes"] ~ .wuxSheetBody .wuxPage-Attributes,
 input[type=hidden].wuxPage-Flag[value="Knowledge"] ~ .wuxSheetBody .wuxPage-Knowledge,
@@ -1009,6 +1009,85 @@ input.wuxSlotStateFlag[value="-1"] + .wuxSlotData {
 }
 
 /*========================================
+    Training Points (WuxTrainingPool, WJS-Service.js; PoolSlotDisplay,
+    WuxGS-MainSheet.js). Training has its own amber and diamond, used for
+    nothing else. A Job/Style/Knowledge counter turns amber while it draws
+    Training (_error "2"); the Training chip is always amber, red when over.
+========================================*/
+input.wuxSlotStateFlag[value="2"] + .wuxSlotData {
+    color: #ffd27a;
+    background-color: rgba(224, 160, 48, 0.28);
+}
+
+.wuxPoolPoints {
+    display: inline-block;
+    margin-right: 10px;
+    vertical-align: middle;
+}
+
+.wuxPoolChips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.wuxTrainingSlot {
+    border-color: #8a6420;
+}
+
+.wuxTrainingSlot .wuxSlotLabel {
+    color: #f0b44c;
+    background: #3d2d10;
+    border-right-color: #8a6420;
+}
+
+.wuxTrainingSlot .wuxSlotData {
+    color: #ffcf70;
+}
+
+.wuxTrainingSlot input.wuxSlotStateFlag[value="1"] + .wuxSlotData,
+.wuxTrainingSlot input.wuxSlotStateFlag[value="0"] + .wuxSlotData {
+    color: #ffcf70;
+    background-color: rgba(224, 160, 48, 0.16);
+}
+
+.wuxTrainingIcon {
+    color: #f0b44c;
+}
+
+/* The line under a counter or a confirm button: a small dark pill, so it reads the
+   same on the pages and on the popups' paper. */
+.wuxTrainingNote {
+    display: inline-block;
+    box-sizing: border-box;
+    margin: 0 0 4px;
+    padding: 2px 8px;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 11px;
+    font-weight: bold;
+    line-height: 16px;
+    white-space: normal;
+    color: #d9a441;
+    background: #1f2326;
+    border: 1px solid #6b5020;
+    border-radius: 4px;
+}
+
+input.wuxSlotStateFlag[value="2"] + .wuxTrainingNote {
+    color: #ffd27a;
+    border-color: #c08a2c;
+}
+
+input.wuxSlotStateFlag[value="-1"] + .wuxTrainingNote {
+    color: #ffb0b0;
+    border-color: #a33a3a;
+}
+
+input.wuxSlotStateFlag[value="-1"] + .wuxTrainingNote .wuxTrainingIcon {
+    color: #ff8f8f;
+}
+
+/*========================================
     Techniques
 ========================================*/
 
@@ -1816,7 +1895,7 @@ button[type=roll].wuxFeatureHeaderNameButton::before
 .sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Swift,
 .sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Quick,
 .sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Full,
-.sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Assist,
+.sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Basic,
 .sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Reaction,
 .sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Passive
 {
@@ -1835,7 +1914,7 @@ button[type=roll].wuxFeatureHeaderNameButton::before
 .sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Swift,
 .sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Quick,
 .sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Full,
-.sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Assist,
+.sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Basic,
 .sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Reaction,
 .sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Passive
 {
@@ -1944,9 +2023,9 @@ input.wuxFeatureHeader-flag[value^="Full"] + .wuxFeatureHeaderDisplayInfoActionT
     #2cb12800);
 }
 
-input.wuxFeatureHeader-flag[value^="Assist"] + .wuxFeatureHeaderDisplayInfoActionType,
-.wuxFeatureHeader-Assist,
-.sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Assist
+input.wuxFeatureHeader-flag[value^="Basic"] + .wuxFeatureHeaderDisplayInfoActionType,
+.wuxFeatureHeader-Basic,
+.sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Basic
 {
     background: linear-gradient(to right,
     #fb93e7 80%,

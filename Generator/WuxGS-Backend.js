@@ -128,8 +128,6 @@ var TrainingBackend = TrainingBackend || (function () {
             output += listenerTrainingExitButton();
             output += listenerConvertPp();
             output += listenerSetTrainingPoints();
-            output += listenerSetTrainingPointsUpdate();
-            output += listenerSetAdvancementKnowledgePoints();
             output += listenerUpdateKnowledgeBuildPoints();
             output += listenerRemoveLoreSpecialization();
             output += listenerUpdateLoreDescription();
@@ -164,19 +162,7 @@ var TrainingBackend = TrainingBackend || (function () {
         },
         listenerSetTrainingPoints = function () {
             let groupVariableNames = [WuxDef.GetVariable("BonusTraining")];
-            let output = `WuxWorkerAdvancement.SetBonusTrainingAdvancementPoints();\n`;
-
-            return WuxSheetBackend.OnChange(groupVariableNames, output, true);
-        },
-        listenerSetTrainingPointsUpdate = function () {
-            let groupVariableNames = [WuxDef.GetVariable("TrainingTechniques")];
-            let output = `WuxWorkerTraining.SetTrainingPointsUpdate(eventinfo);\n`;
-
-            return WuxSheetBackend.OnChange(groupVariableNames, output, true);
-        },
-        listenerSetAdvancementKnowledgePoints = function () {
-            let groupVariableNames = [WuxDef.GetVariable("TrainingKnowledge")];
-            let output = `WuxWorkerAdvancement.SetAdvancementPointsUpdate(eventinfo);\n`;
+            let output = `WuxWorkerTraining.SetTrainingPoints();\n`;
 
             return WuxSheetBackend.OnChange(groupVariableNames, output, true);
         },
@@ -263,9 +249,8 @@ var AdvancementBackend = AdvancementBackend || (function () {
             output += listenerFinishButton();
             output += listenerExitButton();
             output += listenerConvertXp();
+            output += listenerConversionFlags();
             output += listenerSetLevel();
-            output += listenerSetAdvancementPoints();
-            output += listenerSetAdvancementPerkTransferPoints();
             output += listenerSetAdvancementJobSkillPerkPoints();
             output += listenerUpdatePerkPoints();
             output += listenerUpdateSecondAffinityBranch();
@@ -302,15 +287,16 @@ var AdvancementBackend = AdvancementBackend || (function () {
 
             return WuxSheetBackend.OnChange(groupVariableNames, output, true);
         },
-        listenerSetLevel = function () {
-            let groupVariableNames = [WuxDef.GetVariable("Level")];
-            let output = `WuxWorkerAdvancement.SetLevel(eventinfo);\nWuxWorkerActions.TriggerBuilderActionUpdate();\n`;
+        // XP or PP edited: the Character page's Convert buttons show once there's enough.
+        listenerConversionFlags = function () {
+            let groupVariableNames = [WuxDef.GetVariable("XP"), WuxDef.GetVariable("PP")];
+            let output = `WuxWorkerAdvancement.UpdateConversionFlag(eventinfo);\n`;
 
             return WuxSheetBackend.OnChange(groupVariableNames, output, true);
         },
-        listenerSetAdvancementPoints = function () {
-            let groupVariableNames = [WuxDef.GetVariable("AdvancementTechnique")];
-            let output = `WuxWorkerAdvancement.SetAdvancementPointsUpdate(eventinfo);\n`;
+        listenerSetLevel = function () {
+            let groupVariableNames = [WuxDef.GetVariable("Level")];
+            let output = `WuxWorkerAdvancement.SetLevel(eventinfo);\nWuxWorkerActions.TriggerBuilderActionUpdate();\n`;
 
             return WuxSheetBackend.OnChange(groupVariableNames, output, true);
         },
@@ -321,13 +307,6 @@ var AdvancementBackend = AdvancementBackend || (function () {
 
             return WuxSheetBackend.OnChange(groupVariableNames, output, true);
         },
-        listenerSetAdvancementPerkTransferPoints = function () {
-            let groupVariableNames = [WuxDef.GetVariable("AdvancementPerkTransfer")];
-            let output = `WuxWorkerAdvancement.SetAdvancementPerkTransferPointsUpdate(eventinfo);\n`;
-
-            return WuxSheetBackend.OnChange(groupVariableNames, output, true);
-        },
-
         listenerUpdatePerkPoints = function () {
             let variables = [];
             WuxPerks.Iterate(function (perk) {
@@ -349,7 +328,7 @@ var AdvancementBackend = AdvancementBackend || (function () {
             return WuxSheetBackend.OnChange(groupVariableNames, `WuxWorkerInspectPopup.OpenAllPerkTechniqueInspection(eventinfo)`, true);
         },
         listenerSetIsPlayer = function () {
-            return WuxSheetBackend.OnChange([WuxDef.GetVariable("Title_IsPlayer")], `WuxWorkerPerks.SetIsPlayer(eventinfo);\nWuxWorkerActions.TriggerBuilderActionUpdate();\n`, true);
+            return WuxSheetBackend.OnChange([WuxDef.GetVariable("Title_IsPlayer")], `WuxWorkerPerks.SetIsPlayer(eventinfo);\nWuxWorkerTraining.SetTrainingPoints();\nWuxWorkerActions.TriggerBuilderActionUpdate();\n`, true);
         },
         listenerUpdateJobBuildPoints = function () {
             let groupVariableNames = WuxDef.GetGroupVariables(new DatabaseFilterData("group", "Job"));

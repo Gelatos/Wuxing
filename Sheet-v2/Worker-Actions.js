@@ -1624,16 +1624,17 @@ class FormeTechniqueSort {
             RoundStart: 0,
             TurnStart: 1,
             Swift: 2,
-            Assist: 3,
-            Quick: 4,
-            Full: 5,
-            Social: 6,
-            Reaction: 7,
-            Brief: 8,
-            Short: 9,
-            Long: 10,
-            Passive: 11,
-            Boost: 12
+            Aside: 3,
+            Basic: 4,
+            Quick: 5,
+            Full: 6,
+            Social: 7,
+            Reaction: 8,
+            Brief: 9,
+            Short: 10,
+            Long: 11,
+            Passive: 12,
+            Boost: 13
         };
 
         const entries = this.getEntries(techDictionary, includeAll);

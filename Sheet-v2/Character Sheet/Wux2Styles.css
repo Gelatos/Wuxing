@@ -862,7 +862,7 @@ input[type=hidden].wuxPageSet-Flag[value="Core"] ~ .wuxSheetBody .wuxNavTabs-Cor
 
 input[type=hidden].wuxPage-Flag[value="Origin"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Origin span,
 input[type=hidden].wuxPage-Flag[value="Training"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Training span,
-input[type=hidden].wuxPage-Flag[value="Advancement"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Advancement span,
+input[type=hidden].wuxPage-Flag[value="Perks"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Perks span,
 input[type=hidden].wuxPage-Flag[value="Jobs"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Jobs span,
 input[type=hidden].wuxPage-Flag[value="Attributes"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Attributes span,
 input[type=hidden].wuxPage-Flag[value="Knowledge"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Knowledge span,
@@ -4184,7 +4184,7 @@ input[type=hidden].wuxInteractiveExpandingContent-flag[value="on"] + .wuxInterac
    (notebook page type, filter popup display type). */
 .wuxPage-Origin,
 .wuxPage-Training,
-.wuxPage-Advancement,
+.wuxPage-Perks,
 .wuxPage-Jobs,
 .wuxPage-Attributes,
 .wuxPage-Knowledge,
@@ -4213,7 +4213,7 @@ input[type=hidden].wuxInteractiveExpandingContent-flag[value="on"] + .wuxInterac
 
 input[type=hidden].wuxPage-Flag[value="Origin"] ~ .wuxSheetBody .wuxPage-Origin,
 input[type=hidden].wuxPage-Flag[value="Training"] ~ .wuxSheetBody .wuxPage-Training,
-input[type=hidden].wuxPage-Flag[value="Advancement"] ~ .wuxSheetBody .wuxPage-Advancement,
+input[type=hidden].wuxPage-Flag[value="Perks"] ~ .wuxSheetBody .wuxPage-Perks,
 input[type=hidden].wuxPage-Flag[value="Jobs"] ~ .wuxSheetBody .wuxPage-Jobs,
 input[type=hidden].wuxPage-Flag[value="Attributes"] ~ .wuxSheetBody .wuxPage-Attributes,
 input[type=hidden].wuxPage-Flag[value="Knowledge"] ~ .wuxSheetBody .wuxPage-Knowledge,
@@ -5180,6 +5180,85 @@ input.wuxSlotStateFlag[value="-1"] + .wuxSlotData {
 }
 
 /*========================================
+    Training Points (WuxTrainingPool, WJS-Service.js; PoolSlotDisplay,
+    WuxGS-MainSheet.js). Training has its own amber and diamond, used for
+    nothing else. A Job/Style/Knowledge counter turns amber while it draws
+    Training (_error "2"); the Training chip is always amber, red when over.
+========================================*/
+input.wuxSlotStateFlag[value="2"] + .wuxSlotData {
+    color: #ffd27a;
+    background-color: rgba(224, 160, 48, 0.28);
+}
+
+.wuxPoolPoints {
+    display: inline-block;
+    margin-right: 10px;
+    vertical-align: middle;
+}
+
+.wuxPoolChips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.wuxTrainingSlot {
+    border-color: #8a6420;
+}
+
+.wuxTrainingSlot .wuxSlotLabel {
+    color: #f0b44c;
+    background: #3d2d10;
+    border-right-color: #8a6420;
+}
+
+.wuxTrainingSlot .wuxSlotData {
+    color: #ffcf70;
+}
+
+.wuxTrainingSlot input.wuxSlotStateFlag[value="1"] + .wuxSlotData,
+.wuxTrainingSlot input.wuxSlotStateFlag[value="0"] + .wuxSlotData {
+    color: #ffcf70;
+    background-color: rgba(224, 160, 48, 0.16);
+}
+
+.wuxTrainingIcon {
+    color: #f0b44c;
+}
+
+/* The line under a counter or a confirm button: a small dark pill, so it reads the
+   same on the pages and on the popups' paper. */
+.wuxTrainingNote {
+    display: inline-block;
+    box-sizing: border-box;
+    margin: 0 0 4px;
+    padding: 2px 8px;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 11px;
+    font-weight: bold;
+    line-height: 16px;
+    white-space: normal;
+    color: #d9a441;
+    background: #1f2326;
+    border: 1px solid #6b5020;
+    border-radius: 4px;
+}
+
+input.wuxSlotStateFlag[value="2"] + .wuxTrainingNote {
+    color: #ffd27a;
+    border-color: #c08a2c;
+}
+
+input.wuxSlotStateFlag[value="-1"] + .wuxTrainingNote {
+    color: #ffb0b0;
+    border-color: #a33a3a;
+}
+
+input.wuxSlotStateFlag[value="-1"] + .wuxTrainingNote .wuxTrainingIcon {
+    color: #ff8f8f;
+}
+
+/*========================================
     Techniques
 ========================================*/
 
@@ -5987,7 +6066,7 @@ button[type=roll].wuxFeatureHeaderNameButton::before
 .sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Swift,
 .sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Quick,
 .sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Full,
-.sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Assist,
+.sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Basic,
 .sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Reaction,
 .sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Passive
 {
@@ -6006,7 +6085,7 @@ button[type=roll].wuxFeatureHeaderNameButton::before
 .sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Swift,
 .sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Quick,
 .sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Full,
-.sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Assist,
+.sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Basic,
 .sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Reaction,
 .sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Passive
 {
@@ -6115,9 +6194,9 @@ input.wuxFeatureHeader-flag[value^="Full"] + .wuxFeatureHeaderDisplayInfoActionT
     #2cb12800);
 }
 
-input.wuxFeatureHeader-flag[value^="Assist"] + .wuxFeatureHeaderDisplayInfoActionType,
-.wuxFeatureHeader-Assist,
-.sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Assist
+input.wuxFeatureHeader-flag[value^="Basic"] + .wuxFeatureHeaderDisplayInfoActionType,
+.wuxFeatureHeader-Basic,
+.sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Basic
 {
     background: linear-gradient(to right,
     #fb93e7 80%,
@@ -10980,11 +11059,15 @@ input[type=hidden].wuxHiddenSingleCount-flag[value="1"] + .wuxFeatureHeaderNameC
    A dark ink header holding the title and the always-visible tabs, a parchment list
    that scrolls on its own, and the Selected sidebar at the right with the checkout
    at its foot (InspectionPopup, WuxGS-Base.js). ===== */
+/* The gap below it is half the one above (7% / 3.5%): pinned 7% from the top rather
+   than centred, and that much taller. */
 .wuxPopup.wuxInspectPopup
 {
+    top: 7%;
+    transform: translate(-50%, 0);
     width: 94%;
     max-width: 1060px;
-    height: 86%;
+    height: 89.5%;
     overflow: hidden;
     background: #f3ecdd;
     border: 1px solid #b89d68;
@@ -13642,6 +13725,26 @@ div.wuxButton.wuxManualButton:hover span {
     background-color: #ffdf29;
 }
 
+.wuxFeatAccent-flag[value^="Aside"] + .wuxFeatCard
+{
+    border-left-color: #d4b8ff;
+}
+
+.wuxFeatChip-flag[value^="Aside"] + .wuxFeatChip
+{
+    background-color: #d4b8ff;
+}
+
+.sheet-rolltemplate-technique .sheet-wuxFeatAccent-Aside
+{
+    border-left-color: #d4b8ff;
+}
+
+.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatChip-Aside
+{
+    background-color: #d4b8ff;
+}
+
 .wuxFeatAccent-flag[value^="Quick"] + .wuxFeatCard
 {
     border-left-color: #22e3c6;
@@ -13702,22 +13805,22 @@ div.wuxButton.wuxManualButton:hover span {
     background-color: #b98cff;
 }
 
-.wuxFeatAccent-flag[value^="Assist"] + .wuxFeatCard
+.wuxFeatAccent-flag[value^="Basic"] + .wuxFeatCard
 {
     border-left-color: #fb93e7;
 }
 
-.wuxFeatChip-flag[value^="Assist"] + .wuxFeatChip
+.wuxFeatChip-flag[value^="Basic"] + .wuxFeatChip
 {
     background-color: #fb93e7;
 }
 
-.sheet-rolltemplate-technique .sheet-wuxFeatAccent-Assist
+.sheet-rolltemplate-technique .sheet-wuxFeatAccent-Basic
 {
     border-left-color: #fb93e7;
 }
 
-.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatChip-Assist
+.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatChip-Basic
 {
     background-color: #fb93e7;
 }
@@ -15752,9 +15855,27 @@ div.wuxButton.wuxManualButton:hover span {
     display: none;
 }
 
-/* The sidebar's Stat Summary: the jobs as a hover dropdown. Closed, it shows only the
-   equipped job (or "No job equipped") with a caret; hovering opens every job the
-   character has over the cards below, the equipped one first. The list is always
+/* The click toggle: an invisible checkbox over the closed face, above the list (its
+   z-index 30 holds the chips' own buttons). Open, it still covers the top entry (the
+   current one), so clicking that closes the list. */
+.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapToggle
+{
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 31;
+    width: 100%;
+    height: 26px;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+/* The sidebar's Stat Summary: the jobs as a click dropdown. Closed, it shows only the
+   equipped job (or "No job equipped") with a caret; clicking it (its wuxCharSwapToggle
+   checkbox, laid over the face) opens every job the character has over the cards
+   below, the equipped one first, and clicking the face again or picking one closes it. The list is always
    placed over the same spot, so opening it never moves what's under the pointer. */
 .wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapChips,
 .wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapJobRow .wuxCharSwapChips
@@ -15762,6 +15883,18 @@ div.wuxButton.wuxManualButton:hover span {
     position: relative;
     display: block;
     height: 26px;
+}
+
+/* Each row's dropdown in its own layer, the jobs' above the spirits', so the open job
+   list covers the Spirit bar below it (both lists are z-index 30 inside). */
+.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapJobRow .wuxCharSwapChips
+{
+    z-index: 2;
+}
+
+.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapChips
+{
+    z-index: 1;
 }
 
 .wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpiritList,
@@ -15779,8 +15912,8 @@ div.wuxButton.wuxManualButton:hover span {
     border-radius: 13px;
 }
 
-.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpiritList:hover,
-.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapJobRow .wuxCharSwapJobList:hover
+.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapToggle:checked + .wuxCharSwapSpiritList,
+.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapJobRow .wuxCharSwapToggle:checked + .wuxCharSwapJobList
 {
     padding: 4px;
     margin: -4px;
@@ -15797,7 +15930,7 @@ div.wuxButton.wuxManualButton:hover span {
 }
 
 .wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapJobRow .wuxCharSwapJobList .wuxHiddenField-flag:not([value="0"]) + .wuxHiddenInlineField:has(.wuxJobSelection-flag[value="on"]),
-.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapJobRow .wuxCharSwapJobList:hover .wuxHiddenField-flag:not([value="0"]) + .wuxHiddenInlineField
+.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapJobRow .wuxCharSwapToggle:checked + .wuxCharSwapJobList .wuxHiddenField-flag:not([value="0"]) + .wuxHiddenInlineField
 {
     display: block;
 }
@@ -15816,7 +15949,7 @@ div.wuxButton.wuxManualButton:hover span {
 }
 
 /* The caret on the closed face (the equipped job, or the empty note). */
-.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapJobRow .wuxCharSwapJobList:not(:hover) .wuxJobSelection-flag[value="on"] + .wuxButton.wuxCharSwapChip span::after,
+.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapJobRow .wuxCharSwapToggle:not(:checked) + .wuxCharSwapJobList .wuxJobSelection-flag[value="on"] + .wuxButton.wuxCharSwapChip span::after,
 .wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapJobRow .wuxCharSwapJobNone::after
 {
     content: "▾";
@@ -15840,14 +15973,14 @@ div.wuxButton.wuxManualButton:hover span {
 
 /* The sidebar's spirit dropdown (spiritPicks, WuxGS-Base.js): buttons rather than
    radios, picked out by the Affinity value. Closed, only the current spirit shows
-   (with a caret); hovering lists them all, the current one first. Same box as the
+   (with a caret); clicking lists them all, the current one first. Same box as the
    jobs above. */
 .wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpiritPick
 {
     display: none;
 }
 
-.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpiritList:hover .wuxCharSwapSpiritPick
+.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapToggle:checked + .wuxCharSwapSpiritList .wuxCharSwapSpiritPick
 {
     display: block;
 }
@@ -15913,12 +16046,12 @@ div.wuxButton.wuxManualButton:hover span {
     font-weight: bold;
 }
 
-.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpiritList:not(:hover) .wuxCharSwapSpirit-flag[value="0"] ~ .wuxCharSwapSpiritPick-Unaspected .wuxButton.wuxCharSwapChip > span::after,
-.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpiritList:not(:hover) .wuxCharSwapSpirit-flag[value="Wood"] ~ .wuxCharSwapSpiritPick-Wood .wuxButton.wuxCharSwapChip > span::after,
-.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpiritList:not(:hover) .wuxCharSwapSpirit-flag[value="Fire"] ~ .wuxCharSwapSpiritPick-Fire .wuxButton.wuxCharSwapChip > span::after,
-.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpiritList:not(:hover) .wuxCharSwapSpirit-flag[value="Earth"] ~ .wuxCharSwapSpiritPick-Earth .wuxButton.wuxCharSwapChip > span::after,
-.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpiritList:not(:hover) .wuxCharSwapSpirit-flag[value="Metal"] ~ .wuxCharSwapSpiritPick-Metal .wuxButton.wuxCharSwapChip > span::after,
-.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpiritList:not(:hover) .wuxCharSwapSpirit-flag[value="Water"] ~ .wuxCharSwapSpiritPick-Water .wuxButton.wuxCharSwapChip > span::after
+.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapToggle:not(:checked) + .wuxCharSwapSpiritList .wuxCharSwapSpirit-flag[value="0"] ~ .wuxCharSwapSpiritPick-Unaspected .wuxButton.wuxCharSwapChip > span::after,
+.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapToggle:not(:checked) + .wuxCharSwapSpiritList .wuxCharSwapSpirit-flag[value="Wood"] ~ .wuxCharSwapSpiritPick-Wood .wuxButton.wuxCharSwapChip > span::after,
+.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapToggle:not(:checked) + .wuxCharSwapSpiritList .wuxCharSwapSpirit-flag[value="Fire"] ~ .wuxCharSwapSpiritPick-Fire .wuxButton.wuxCharSwapChip > span::after,
+.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapToggle:not(:checked) + .wuxCharSwapSpiritList .wuxCharSwapSpirit-flag[value="Earth"] ~ .wuxCharSwapSpiritPick-Earth .wuxButton.wuxCharSwapChip > span::after,
+.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapToggle:not(:checked) + .wuxCharSwapSpiritList .wuxCharSwapSpirit-flag[value="Metal"] ~ .wuxCharSwapSpiritPick-Metal .wuxButton.wuxCharSwapChip > span::after,
+.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapToggle:not(:checked) + .wuxCharSwapSpiritList .wuxCharSwapSpirit-flag[value="Water"] ~ .wuxCharSwapSpiritPick-Water .wuxButton.wuxCharSwapChip > span::after
 {
     content: "▾";
     margin-left: auto;
@@ -16092,9 +16225,41 @@ div.wuxButton.wuxManualButton:hover span {
     font-size: 11px;
 }
 
-.wuxStyledPage .wuxAttributeTile .wuxAttributeRow .wuxHeader
+/* An attribute tile: its title (the Manual button, with the "i" badge) over its
+   dropdown, which fills the tile. */
+.wuxStyledPage .wuxAttributeTile .wuxAttributeTitle
 {
+    margin-bottom: 5px;
+}
+
+.wuxStyledPage .wuxAttributeTile .wuxButton.wuxManualButton.wuxAttributeTitleButton
+{
+    display: inline-block;
+    margin: 0;
     font-size: 13px;
+}
+
+.wuxStyledPage .wuxAttributeTile .wuxAttributeTitleButton .wuxHeader
+{
+    display: inline;
+    width: auto;
+    font-size: 13px;
+    font-weight: bold;
+    color: #DE9B72;
+}
+
+.wuxStyledPage .wuxAttributeTile .wuxButton.wuxHeaderManualButton:hover .wuxHeaderInfoIcon
+{
+    background-color: #f2d68a;
+}
+
+.wuxStyledPage .wuxAttributeTile .wuxAttributeSelect
+{
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    margin: 0;
 }
 
 /* Skill groups (Athletics, Magic...): a muted label over their tiles. */
@@ -18177,6 +18342,50 @@ div.wuxButton.wuxManualButton:hover span {
 }
 
 /*========================================
+    Sort Jobs By (Title_JobSort, the Jobs page's card): "0" shows the jobs by
+    complexity (job class), "role" by primary role, on the Jobs page (buildJobs,
+    WuxGS-Advancement.js) and in the job popup's list (printJobViewList). Each place
+    builds both and its own copy of the setting's flag picks one.
+========================================*/
+.wuxJobSortSetting
+{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+.wuxJobSortLabel
+{
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #a8987a;
+}
+
+.wuxJobSortSelect
+{
+    width: 150px;
+}
+
+.wuxJobSortRole
+{
+    display: none;
+}
+
+.wuxJobSort-flag[value="role"] + .wuxJobSortComplexity
+{
+    display: none;
+}
+
+.wuxJobSort-flag[value="role"] + .wuxJobSortComplexity + .wuxJobSortRole
+{
+    display: block;
+}
+
+/*========================================
     The job view (printJobViewList, printJobViewHead, printJobCart, WuxGS-Base.js):
     the style view's layout for a job's techniques. Every job down the left, the
     open job's header over its cards, and the jobs to learn and learned in the
@@ -18517,9 +18726,9 @@ div.wuxButton.wuxManualButton:hover span {
        The floor keeps the title, one line and the checkout in a short window. */
     .wuxInspectPopup .wuxCartSidebar
     {
-        flex: 0 0 20%;
-        height: 20%;
-        min-height: 150px;
+        flex: 0 0 calc(20% + 50px);
+        height: calc(20% + 50px);
+        min-height: 200px;
         max-height: none;
     }
 
@@ -18561,5 +18770,147 @@ div.wuxButton.wuxManualButton:hover span {
     {
         width: auto;
         text-align: center;
+    }
+}
+
+/*========================================
+    Training Points in the catalog popup and the sidebar (PoolSlotDisplay,
+    WuxGS-MainSheet.js; printAddButton, WuxGS-Base.js).
+========================================*/
+.wuxCartCheckout .wuxTrainingSlot .wuxSlotLabel
+{
+    color: #f0b44c;
+    background: #3d2d10;
+}
+
+.wuxCartCheckout .wuxTrainingSlot input.wuxSlotStateFlag[value="1"] + .wuxSlotData,
+.wuxCartCheckout .wuxTrainingSlot input.wuxSlotStateFlag[value="0"] + .wuxSlotData
+{
+    color: #ffcf70;
+    background-color: #4a3812;
+}
+
+.wuxCartCheckout input.wuxSlotStateFlag[value="2"] + .wuxSlotData
+{
+    color: #ffd27a;
+    background-color: #5c4212;
+}
+
+/* Full-width rows, like the popup's Jin and Cost. */
+.wuxCartCheckout .wuxPoolPoints,
+.wuxCartCheckout .wuxPoolChips
+{
+    display: block;
+    margin: 0;
+}
+
+.wuxCartCheckout .wuxTrainingNote
+{
+    display: block;
+    margin: 0 0 3px;
+}
+
+.wuxCartCheckout .wuxTrainingButton
+{
+    display: flex;
+    flex: 1 1 auto;
+    width: 100%;
+}
+
+.wuxInspectPopup .wuxCartCheckout input.wuxSlotStateFlag[value="2"] + .wuxTrainingButton .wuxButton.wuxPopupActionButton
+{
+    background: #5c4212;
+}
+
+.wuxCartCheckout input.wuxSlotStateFlag[value="2"] + .wuxTrainingButton .wuxPopupActionButton span
+{
+    color: #ffd27a;
+}
+
+.wuxInspectPopup .wuxCartCheckout input.wuxSlotStateFlag[value="2"] + .wuxTrainingButton .wuxButton.wuxPopupActionButton:hover
+{
+    background: #c9a24a;
+}
+
+.wuxCartCheckout input.wuxSlotStateFlag[value="2"] + .wuxTrainingButton .wuxPopupActionButton:hover span
+{
+    color: #1e2a30;
+}
+
+.wuxTrainingCost
+{
+    margin-top: 2px;
+    text-align: center;
+}
+
+.wuxFloatSidebar .wuxPoolPoints,
+.wuxFloatSidebar .wuxPoolChips
+{
+    display: block;
+    margin: 0;
+}
+
+.wuxFloatSidebar .wuxPoolChips .wuxTrainingSlot
+{
+    margin-top: 4px;
+}
+
+.wuxFloatSidebar .wuxTrainingNote
+{
+    display: block;
+    margin: 4px 0 0;
+}
+
+
+/* The narrow catalog popup (same width as its own narrow layout above): the pool's
+   points and Training side by side, the pool's points first, so the shrunken
+   checkout doesn't grow a row for each. Without Training the points take the row. */
+@media (max-width: 699px)
+{
+    .wuxInspectPopup .wuxCartCheckout .wuxPoolChips
+    {
+        display: flex;
+        flex-direction: row;
+        align-items: stretch;
+        gap: 6px;
+    }
+
+    .wuxInspectPopup .wuxCartCheckout .wuxPoolChips > div
+    {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+
+    /* Training's wrapper (a hidden field) passes the row's height on to its chip. */
+    .wuxInspectPopup .wuxCartCheckout .wuxPoolChips > div
+    {
+        display: flex;
+    }
+
+    .wuxInspectPopup .wuxCartCheckout .wuxPoolChips .wuxSlotSection
+    {
+        flex: 1 1 0;
+        min-width: 0;
+        box-sizing: border-box;
+        margin: 0;
+    }
+
+    /* Half the width each: tighter labels so "Style Pts" and "Training" fit, and a
+       fixed label and value height so both chips match whatever their glyphs are. */
+    .wuxInspectPopup .wuxCartCheckout .wuxPoolChips .wuxSlotSection .wuxSlotLabel
+    {
+        height: 22px;
+        padding: 0 3px;
+        line-height: 22px;
+        letter-spacing: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .wuxInspectPopup .wuxCartCheckout .wuxPoolChips .wuxSlotSection .wuxSlotData
+    {
+        height: 26px;
+        line-height: 26px;
     }
 }

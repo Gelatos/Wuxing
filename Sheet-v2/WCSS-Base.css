@@ -862,7 +862,7 @@ input[type=hidden].wuxPageSet-Flag[value="Core"] ~ .wuxSheetBody .wuxNavTabs-Cor
 
 input[type=hidden].wuxPage-Flag[value="Origin"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Origin span,
 input[type=hidden].wuxPage-Flag[value="Training"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Training span,
-input[type=hidden].wuxPage-Flag[value="Advancement"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Advancement span,
+input[type=hidden].wuxPage-Flag[value="Perks"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Perks span,
 input[type=hidden].wuxPage-Flag[value="Jobs"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Jobs span,
 input[type=hidden].wuxPage-Flag[value="Attributes"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Attributes span,
 input[type=hidden].wuxPage-Flag[value="Knowledge"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Knowledge span,

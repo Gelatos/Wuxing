@@ -131,8 +131,8 @@ var DisplayCoreCharacterSheet = DisplayCoreCharacterSheet || (function () {
                                 + `<div class="wuxStatTiles">${["HP", "WILL"].map(name => resourceTile(WuxDef.Get(name))).join("")}</div>`
                                 + statTileGroup(WuxDef.GetTitle("Title_DerivedQi"), subGroupDefs("EnStat"))
                                 + statTileGroup(WuxDef.GetTitle("Title_DerivedMovement"), subGroupDefs("MoveStat"))
-                                + statTileGroup(WuxDef.GetTitle("Title_DerivedCombat"), [WuxDef.Get("Potency")].concat(subGroupDefs("CombatStat")))
-                                + statTileGroup(WuxDef.GetTitle("Page_Knowledge"), [WuxDef.Get("Recall")]);
+                                // Potency, with the stats it scales: Regen and Recall (Lore).
+                                + statTileGroup(WuxDef.GetTitle("Potency"), [WuxDef.Get("Potency")].concat(subGroupDefs("CombatStat"), [WuxDef.Get("Recall")]));
                         },
 
                         basics = function () {
@@ -158,9 +158,9 @@ var DisplayCoreCharacterSheet = DisplayCoreCharacterSheet || (function () {
                         // of them checked.
                         classData = function (inSidebar) {
                             return card(WuxSheetMain.Table.FlexTableGroup(`${WuxSheetMain.Header(WuxDef.GetTitle("Title_ClassData"))}<div class="wuxCharSwap">
-                                ${swapRow(WuxDef.GetTitle("Job"), `<div class="wuxCharSwapJobList"><span class="wuxCharSwapJobNone">No job equipped</span>${jobChips()}</div>`, "wuxCharSwapJobRow")}
+                                ${swapRow(WuxDef.GetTitle("Job"), `<div class="wuxCharSwapJobList"><span class="wuxCharSwapJobNone">No job equipped</span>${jobChips()}</div>`, "wuxCharSwapJobRow", inSidebar ? "dropjob" : undefined)}
                                 <input type="hidden" class="wuxCharSwapAspect-flag" name="${WuxDef.GetAttribute("AffinityAspect")}" value="0">
-                                ${swapRow(WuxDef.GetTitle("Title_Spirit"), `<div class="wuxCharSwapSpiritList">${inSidebar ? spiritPicks() : spiritChips()}</div>`, "wuxCharSwapSpiritRow")}
+                                ${swapRow(WuxDef.GetTitle("Title_Spirit"), `<div class="wuxCharSwapSpiritList">${inSidebar ? spiritPicks() : spiritChips()}</div>`, "wuxCharSwapSpiritRow", inSidebar ? "dropspirit" : undefined)}
                                 <input type="hidden" class="wuxCharSwapAspected-flag" name="${WuxDef.GetAttribute("AffinityAspect")}" value="0">
                                 ${swapRow(WuxDef.GetTitle("Affinity"), affinityChip(), "wuxCharSwapAffinityRow")}
                             </div>`));
@@ -178,10 +178,14 @@ var DisplayCoreCharacterSheet = DisplayCoreCharacterSheet || (function () {
                         // One swap row: its label, its chips below.
                         // rowClass (optional): the jobs row's wuxCharSwapJobRow, which the
                         // sidebar's Stat Summary turns into a hover dropdown (WCSS-Footer.css).
-                        swapRow = function (label, chips, rowClass) {
+                        // toggleSuffix: the sidebar's dropdowns, opened by a click on their
+                        // face (a checkbox laid over it, Title_ClassData's dropjob or
+                        // dropspirit; the worker clears it once something is picked).
+                        swapRow = function (label, chips, rowClass, toggleSuffix) {
+                            let toggle = toggleSuffix ? `<input type="checkbox" class="wuxCharSwapToggle" name="${WuxDef.GetAttribute("Title_ClassData", toggleSuffix)}" value="on">` : "";
                             return `<div class="wuxCharSwapRow${rowClass ? ` ${rowClass}` : ""}">
                                     <div class="wuxCharSwapLabel">${label}</div>
-                                    <div class="wuxCharSwapChips">${chips}</div>
+                                    <div class="wuxCharSwapChips">${toggle}${chips}</div>
                                 </div>`;
                         },
 
@@ -245,9 +249,16 @@ var DisplayCoreCharacterSheet = DisplayCoreCharacterSheet || (function () {
                             let xpDefinition = WuxDef.Get("XP");
                             let ppDefinition = WuxDef.Get("PP");
                             // Same compact fields as Resources, a little wider for the caption.
+                            // Each Convert button shows only once there's enough to convert
+                            // (WuxConversionFlags: the XP or PP _convert flag).
+                            let convertButton = (definition, titleName, label) => WuxSheetMain.HiddenField(
+                                definition.getAttribute("_convert"),
+                                WuxSheetMain.Button(WuxDef.GetAttribute(titleName), label, "wuxPageButton wuxCharConvertButton"));
                             contents += `<div class="wuxCharResourceRow">
-                                <div class="wuxCharResourceItem wuxCharResourceItemWide">${WuxDefinition.BuildResourceField(xpDefinition, xpDefinition.getAttribute(), xpDefinition.formula.getValue(), "to level")}</div>
-                                <div class="wuxCharResourceItem wuxCharResourceItemWide">${WuxDefinition.BuildResourceField(ppDefinition, ppDefinition.getAttribute(), ppDefinition.formula.getValue(), "to TP")}</div>
+                                <div class="wuxCharResourceItem wuxCharResourceItemWide">${WuxDefinition.BuildResourceField(xpDefinition, xpDefinition.getAttribute(), xpDefinition.formula.getValue(), "to level")}
+                                    ${convertButton(xpDefinition, "Title_AdvancementConversion", "Convert To Levels")}</div>
+                                <div class="wuxCharResourceItem wuxCharResourceItemWide">${WuxDefinition.BuildResourceField(ppDefinition, ppDefinition.getAttribute(), ppDefinition.formula.getValue(), "to TP")}
+                                    ${convertButton(ppDefinition, "Title_TrainingConversion", "Convert To TP")}</div>
                             </div>`;
 
                             return WuxSheetMain.Table.FlexTableGroup(contents);
@@ -1163,6 +1174,11 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                     let filterPresetField = sectionDefinition.getAttribute("FilterPreset");
                     let filterPresetsField = sectionDefinition.getAttribute("FilterPresets");
                     let presetNames = ["All", "Basic Actions", "Basic Social", "Job + Style"];
+                    // The names above are the stored radio values and the keys of the
+                    // FilterPresets JSON (staticFormeTechniqueFilterPresetRules), so
+                    // saved sheets keep them; only the button text differs. "Basic" is
+                    // also an action type, so the basic techniques show as "Common".
+                    let presetLabels = {"Basic Actions": "Common Actions", "Basic Social": "Common Social"};
 
                     let defaultFlag = WuxSheetMain.CustomInput("hidden", filterPresetField, "", ` value="All"`);
                     let presetsDataField = WuxSheetMain.CustomInput("hidden", filterPresetsField, "");
@@ -1177,7 +1193,7 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                     // WCSS-Content.css).
                     let buttons = presetNames.map(name => WuxSheetMain.Table.FlexTableGroup(
                         `<div class="wuxTechFilterPresetButton wuxWidth120">
-                            ${WuxSheetMain.CustomInput("radio", filterPresetField, "", ` value="${name}"`)}<span>${name}</span>
+                            ${WuxSheetMain.CustomInput("radio", filterPresetField, "", ` value="${name}"`)}<span>${presetLabels[name] || name}</span>
                         </div>`));
 
                     // One custom-filter button per RepeatingTechFilters row -
@@ -1838,7 +1854,7 @@ var DisplayStylesPage = DisplayStylesPage || (function () {
         buildPage = function () {
             let points = `<div class="wuxStylesPoints">
                 ${WuxSheetMain.SlotDisplay("Skill Pts", WuxDef.GetAttribute("Skill", WuxDef._error), WuxDef.GetAttribute("Skill"), WuxDef.GetAttribute("Skill", WuxDef._max))}
-                ${WuxSheetMain.SlotDisplay("Style Pts", WuxDef.GetAttribute("Technique", WuxDef._error), WuxDef.GetAttribute("Technique"), WuxDef.GetAttribute("Technique", WuxDef._max))}
+                ${WuxSheetMain.PoolPointsDisplay("Style Pts", "Technique")}
             </div>`;
             let sections = buildSection(WuxDef.GetTitle("Forme_GeneralStyles"), [buildGeneralCard()]);
             sections += WuxStyleSets.GetSkillGroups().map(entry =>
@@ -2286,19 +2302,41 @@ var DisplayPopups = DisplayPopups || (function () {
                     return contents;
                 },
 
+                printJobViewItem = function (entry) {
+                    return `<input type="hidden" class="wuxStyleViewItem-flag" name="${entry.definition.getAttribute(WuxDef._tab)}" value="0">
+                        <div class="wuxStyleViewItem">
+                            <input type="hidden" class="wuxStyleViewLearned-flag" name="${entry.definition.getAttribute()}" value="0">
+                            ${WuxSheetMain.Button(entry.definition.getAttribute(WuxDef._info), entry.job.name, "wuxStyleViewItemButton", entry.job.name)}
+                            <span class="wuxStyleViewTick">&#10003;</span>
+                        </div>`;
+                },
+
                 // The job view's left column: every job by class. A job's button is its
                 // See Techniques field (the Jobs page's, WuxWorkerJobs.SeeTechniques); the
                 // open one is lit (its _tab) and learned ones ticked (the job itself).
                 printJobViewList = function (jobsDictionary) {
                     let blocks = getJobViewClasses(jobsDictionary).map(jobClass => gateJobClass(jobClass.definition,
-                        `<div class="wuxStyleViewSkill">${jobClass.definition.getTitle()}</div>` + jobClass.jobs.map(entry =>
-                            `<input type="hidden" class="wuxStyleViewItem-flag" name="${entry.definition.getAttribute(WuxDef._tab)}" value="0">
-                            <div class="wuxStyleViewItem">
-                                <input type="hidden" class="wuxStyleViewLearned-flag" name="${entry.definition.getAttribute()}" value="0">
-                                ${WuxSheetMain.Button(entry.definition.getAttribute(WuxDef._info), entry.job.name, "wuxStyleViewItemButton", entry.job.name)}
-                                <span class="wuxStyleViewTick">&#10003;</span>
-                            </div>`).join(""))).join("");
-                    return `<div class="wuxStyleViewList wuxJobViewList">${printDropToggle("droplist")}<div class="wuxStyleViewListInner">${blocks}</div></div>`;
+                        `<div class="wuxStyleViewSkill">${jobClass.definition.getTitle()}</div>` + jobClass.jobs.map(printJobViewItem).join(""))).join("");
+                    // By primary role (Sort Jobs By, Title_JobSort, set on the Jobs page):
+                    // a heading per role, its jobs simplest first, commoner and spirit
+                    // jobs gated one at a time.
+                    let classOrder = getJobViewClasses(jobsDictionary);
+                    let roleBlocks = WuxDef.Filter([new DatabaseFilterData("group", "JobGroup")]).map(function (roleDefinition) {
+                        let entries = classOrder.flatMap(jobClass => jobClass.jobs.map(entry => ({ entry: entry, classDefinition: jobClass.definition })))
+                            .filter(item => item.entry.job.role === roleDefinition.getTitle())
+                            .sort((a, b) => a.entry.job.difficulty - b.entry.job.difficulty);
+                        if (entries.length === 0) {
+                            return "";
+                        }
+                        return `<div class="wuxStyleViewSkill">${roleDefinition.getTitle()}</div>`
+                            + entries.map(item => gateJobClass(item.classDefinition, printJobViewItem(item.entry))).join("");
+                    }).join("");
+                    let sortAttr = WuxDef.GetAttribute("Title_JobSort");
+                    return `<div class="wuxStyleViewList wuxJobViewList">${printDropToggle("droplist")}<div class="wuxStyleViewListInner">
+                        <input type="hidden" class="wuxJobSort-flag" name="${sortAttr}" value="0">
+                        <div class="wuxJobSortComplexity">${blocks}</div>
+                        <div class="wuxJobSortRole">${roleBlocks}</div>
+                    </div></div>`;
                 },
 
                 // One labelled fact in a style or job header (wuxViewFacts): "Role
@@ -2607,9 +2645,9 @@ var DisplayPopups = DisplayPopups || (function () {
                     // value and colors wuxSlotData's background accordingly
                     // (WCSS-Specialized.css), matching that same pattern exactly.
                     let stylePointsDef = WuxDef.Get("Technique");
+                    // With Training Points beside it (PoolPointsDisplay, WuxGS-MainSheet.js).
                     let stylePoints = WuxSheetMain.HiddenField(WuxDef.GetAttribute("Popup_InspectShowAdd"),
-                        WuxSheetMain.SlotDisplay("Style Points", stylePointsDef.getAttribute(WuxDef._error),
-                            stylePointsDef.getAttribute(), stylePointsDef.getAttribute(WuxDef._max)));
+                        WuxSheetMain.PoolPointsDisplay("Style Pts", stylePointsDef.name));
 
                     // Only the style/technique catalog spends style points - the item
                     // catalog also opens with Popup_InspectShowAdd "on" (its own
@@ -2645,7 +2683,12 @@ var DisplayPopups = DisplayPopups || (function () {
                     // Job Points in the job view: what's left after the selection (Popup_JobView pts).
                     let jobViewDef = WuxDef.Get("Popup_JobView");
                     let jobPointsSection = WuxSheetMain.HiddenField(WuxDef.GetAttribute("Popup_InspectSelectType", "JobView"),
-                        WuxSheetMain.SlotDisplay("Job Points", jobViewDef.getAttribute("error"), jobViewDef.getAttribute("pts"), WuxDef.GetAttribute("Job", WuxDef._max)));
+                        WuxSheetMain.PoolSlotDisplay("Job Points", {
+                            error: jobViewDef.getAttribute("error"),
+                            shown: jobViewDef.getAttribute("pts"),
+                            max: WuxDef.GetAttribute("Job", WuxDef._max),
+                            note: jobViewDef.getAttribute("tpnote")
+                        }));
 
                     let wealthSection = `<div class="wuxPopupWealthSection">${jinAndCost}${stylePointsSection}${perkPointsSection}${jobPointsSection}</div>`;
 
@@ -2662,9 +2705,15 @@ var DisplayPopups = DisplayPopups || (function () {
                                 disabledPurchaseButton)) +
                         WuxSheetMain.HiddenField(WuxDef.GetAttribute("Popup_InspectShowAdd"),
                             WuxSheetMain.HiddenFieldToggle(WuxDef.GetAttribute("Popup_InspectSelectedList"),
+                                // Training's amber while the selection draws Training (tpstate "2").
+                                `<input type="hidden" class="wuxSlotStateFlag" name="${WuxDef.GetAttribute("Popup_InspectAddType", "tpstate")}" value="0"><div class="wuxTrainingButton">` +
                                 WuxSheetMain.Button(WuxDef.GetAttribute("Popup_InspectAddClick"),
-                                    `<span name="${WuxDef.GetAttribute("Popup_InspectAddType")}">Add</span>`, "wuxPopupActionButton"),
+                                    `<span name="${WuxDef.GetAttribute("Popup_InspectAddType")}">Add</span>`, "wuxPopupActionButton") + `</div>`,
                                 disabledAddButton)) +
+                        // Before Add/Learn: how many Training Points the style or job
+                        // selection will draw (writeSelectionTrainingCost, Worker-InspectPopup.js).
+                        `<div class="wuxTrainingCost">${WuxSheetMain.TrainingNote(WuxDef.GetAttribute("Popup_InspectAddType", "tpnote"),
+                            WuxDef.GetAttribute("Popup_InspectAddType", "tpstate"))}</div>` +
                         `</div>`;
                     return wealthSection + buttons;
                 }

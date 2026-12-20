@@ -3664,7 +3664,7 @@ class BaseTechniqueEffectDisplayData {
     }
 
     formatCallAssistEffect() {
-        this.effectDescription += `The target may use an Assist action`;
+        this.effectDescription += `The target may use a Basic action`;
     }
 
     formatResistanceEffect(effect) {
@@ -7394,3 +7394,35 @@ class WuxingHumanCharacterGenerator {
     }
 }
 
+
+// "Enough to convert" flags for XP (to levels) and PP (to bonus Training Points): "1"
+// once the value reaches what one conversion needs, "0" below it. The Character page
+// shows each Convert button only while its flag is "1". Shared by the sheet (its own
+// edits and conversions, WJS-Advancement.js) and the API (XP and PP awards,
+// TokenTargetData.addModNoCap), since API writes don't trigger sheet workers.
+var WuxConversionFlags = WuxConversionFlags || (function () {
+    'use strict';
+
+    const definitionNames = ["XP", "PP"];
+
+    var
+        isConvertible = function (definitionName) {
+            return definitionNames.includes(definitionName);
+        },
+
+        // Adds the flag update for definitionName ("XP" or "PP") at value.
+        write = function (attributeHandler, definitionName, value) {
+            if (!isConvertible(definitionName)) {
+                return;
+            }
+            let definition = WuxDef.Get(definitionName);
+            let needed = parseInt(definition.formula.getValue()) || 0;
+            let current = parseInt(value) || 0;
+            attributeHandler.addUpdate(definition.getVariable("_convert"), needed > 0 && current >= needed ? "1" : "0");
+        };
+
+    return {
+        IsConvertible: isConvertible,
+        Write: write
+    };
+}());

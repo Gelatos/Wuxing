@@ -135,7 +135,7 @@ var WuxSheetMain = WuxSheetMain || (function () {
             ${WuxSheet.PageDisplay("Knowledge", nextSectionButton)}
             ${WuxSheet.PageDisplay("Gear", nextSectionButton)}
             ${WuxSheet.PageDisplay("StylesData", nextSectionButton)}
-            ${WuxSheet.PageDisplay("Advancement", finishButton)}`;
+            ${WuxSheet.PageDisplay("Perks", finishButton)}`;
         },
 
         tab = function (contents) {
@@ -614,6 +614,50 @@ var WuxSheetMain = WuxSheetMain || (function () {
             return `<div class="wuxSlotSection"><span class="wuxSlotLabel">${label}</span><input type="hidden" class="wuxSlotStateFlag" name="${stateAttrName}" value="0"><span class="wuxSlotData"><span name="${currentAttrName}" value="0">0</span> / <span name="${maxAttrName}">0</span></span></div>`;
         },
 
+        // A Job/Style/Knowledge counter with Training Points (WuxTrainingPool,
+        // WJS-Service.js): the pool's own points left (never below 0) and, beside it,
+        // the shared Training chip (heroic characters only: hidden while Training's max
+        // is 0), with the line under them saying when the pool draws Training. Its state
+        // (attrs.error): "1" points left (green), "0" spent, "2" drawing Training (amber),
+        // "-1" over even with Training (red). attrs: error, shown, max, note.
+        poolSlotDisplay = function (label, attrs) {
+            let poolChip = `<div class="wuxSlotSection wuxPoolSlot"><span class="wuxSlotLabel">${label}</span><input type="hidden" class="wuxSlotStateFlag" name="${attrs.error}" value="0"><span class="wuxSlotData"><span name="${attrs.shown}" value="0">0</span> / <span name="${attrs.max}">0</span></span></div>`;
+            return `<div class="wuxPoolPoints"><div class="wuxPoolChips">${poolChip}${trainingSlotDisplay()}</div>${trainingNote(attrs.note, attrs.error)}</div>`;
+        },
+
+        // The Language Point (WuxKnowledgeWorkerBuild, WJS-Service.js): green while the
+        // character's free language is still to pick, spent once they've learned one.
+        languageSlotDisplay = function () {
+            let knowledgeDef = WuxDef.Get("Knowledge");
+            return slotDisplay("Language Pt", knowledgeDef.getAttribute("_langerror"),
+                knowledgeDef.getAttribute("_lang"), knowledgeDef.getAttribute("_langmax"));
+        },
+
+        // The counter for a pool definition (Job, Technique or Knowledge).
+        poolPointsDisplay = function (label, definitionName) {
+            let definition = WuxDef.Get(definitionName);
+            return poolSlotDisplay(label, {
+                error: definition.getAttribute(WuxDef._error),
+                shown: definition.getAttribute("_shown"),
+                max: definition.getAttribute(WuxDef._max),
+                note: definition.getAttribute("_tpnote")
+            });
+        },
+
+        // Training's own chip, in Training's amber with its diamond: points left / max.
+        trainingSlotDisplay = function () {
+            let trainingDef = WuxDef.Get("Training");
+            return hiddenField(trainingDef.getAttribute(WuxDef._max),
+                `<div class="wuxSlotSection wuxTrainingSlot"><span class="wuxSlotLabel"><span class="wuxTrainingIcon">&#9670;</span> Training</span><input type="hidden" class="wuxSlotStateFlag" name="${trainingDef.getAttribute(WuxDef._error)}" value="0"><span class="wuxSlotData"><span name="${trainingDef.getAttribute()}" value="0">0</span> / <span name="${trainingDef.getAttribute(WuxDef._max)}">0</span></span></div>`);
+        },
+
+        // A Training line (◆ and the text in noteAttr), hidden while noteAttr is "0".
+        // stateAttr colors it: "2" amber, "-1" red, otherwise Training's muted amber.
+        trainingNote = function (noteAttr, stateAttr) {
+            return hiddenField(noteAttr,
+                `<input type="hidden" class="wuxSlotStateFlag" name="${stateAttr}" value="0"><div class="wuxTrainingNote"><span class="wuxTrainingIcon">&#9670;</span> <span name="${noteAttr}"></span></div>`);
+        },
+
         distinctSection = distinctSection || (function () {
             'use strict';
             var
@@ -825,7 +869,12 @@ var WuxSheetMain = WuxSheetMain || (function () {
         InteractionElement: interactionElement,
         Chat: chat,
         Language: language,
-        SlotDisplay: slotDisplay
+        SlotDisplay: slotDisplay,
+        PoolSlotDisplay: poolSlotDisplay,
+        PoolPointsDisplay: poolPointsDisplay,
+        LanguageSlotDisplay: languageSlotDisplay,
+        TrainingSlotDisplay: trainingSlotDisplay,
+        TrainingNote: trainingNote
     };
 }());
 
@@ -1092,7 +1141,7 @@ var WuxDefinition = WuxDefinition || (function () {
         },
 
         // A resource: the header, then one box holding the value and, on its right, its
-        // limit ("/ 12", or "/ 60 to level" with a caption). maxContent is HTML (a span bound
+        // limit ("/ 12", or "/ 100 to level" with a caption). maxContent is HTML (a span bound
         // to the _max attribute, or a fixed number); omit it for a value with no limit.
         // readOnly shows the value as text (a calculated stat such as Potency) instead of an
         // input. Styled in WCSS-Base.css ("Resource fields").
@@ -1258,6 +1307,11 @@ var WuxSheetSidebar = WuxSheetSidebar || (function () {
 
         // A build page's points in the sidebar: the pages' points chip (SlotDisplay),
         // a full-width row - green when spent exactly, red when overspent.
+        // A Job/Style/Knowledge counter with its Training chip and note (PoolPointsDisplay).
+        buildPoolPointsSection = function (definitionName, header) {
+            return `<div class="wuxPointsItem">${WuxSheetMain.PoolPointsDisplay(header, definitionName)}</div>`;
+        },
+
         buildPointsSection = function (attrName, header) {
             if (header == undefined) {
                 header = `Build`;
@@ -1480,18 +1534,21 @@ var WuxSheetSidebar = WuxSheetSidebar || (function () {
             // Each page's points, in a collapsible Points section like the Stat Summary
             // below. Every page's section shares one open/closed field.
             let pointsSection = row => sidebarSection("Points", WuxDef.GetAttribute("Page_Sidebar", "_points"), row, "wuxSidebarPointsSection");
-            contents += WuxSheet.PageDisplay("Training", pointsSection(`<div class="wuxPointsRow">${buildPointsSection(WuxDef.GetAttribute("Training"), "Training Pts")}</div>`));
-            contents += WuxSheet.PageDisplay("Advancement", pointsSection(`<div class="wuxPointsRow">
-                ${buildPointsSection(WuxDef.GetAttribute("Advancement"), "Adv. Pts")}
+            // Training's chip is in every Job/Style/Knowledge counter (PoolPointsDisplay),
+            // so it's only on its own on the Training and Origin pages.
+            let trainingOnly = `<div class="wuxPointsRow"><div class="wuxPointsItem wuxPoolPoints"><div class="wuxPoolChips">${WuxSheetMain.TrainingSlotDisplay()}</div></div></div>`;
+            contents += WuxSheet.PageDisplay("Training", pointsSection(trainingOnly));
+            contents += WuxSheet.PageDisplay("Origin", pointsSection(trainingOnly));
+            contents += WuxSheet.PageDisplay("Perks", pointsSection(`<div class="wuxPointsRow">
                 ${buildPointsSection(WuxDef.GetAttribute("Perk"), "Perk Pts")}
             </div>`));
-            contents += WuxSheet.PageDisplay("Jobs", pointsSection(`<div class="wuxPointsRow">${buildPointsSection(WuxDef.GetAttribute("Job"), "Job Pts")}</div>`));
+            contents += WuxSheet.PageDisplay("Jobs", pointsSection(`<div class="wuxPointsRow">${buildPoolPointsSection("Job", "Job Pts")}</div>`));
             contents += WuxSheet.PageDisplay("Attributes", pointsSection(`<div class="wuxPointsRow">
                 ${buildPointsSection(WuxDef.GetAttribute("Attribute"), "Attr. Pts")}
                 ${buildPointsSection(WuxDef.GetAttribute("Skill"), "Skill Pts")}
             </div>`));
-            contents += WuxSheet.PageDisplay("Knowledge", pointsSection(`<div class="wuxPointsRow">${buildPointsSection(WuxDef.GetAttribute("Knowledge"), "Know. Pts")}</div>`));
-            contents += WuxSheet.PageDisplay("Styles", pointsSection(`<div class="wuxPointsRow">${buildPointsSection(WuxDef.GetAttribute("Technique"), "Style Pts")}</div>`));
+            contents += WuxSheet.PageDisplay("Knowledge", pointsSection(`<div class="wuxPointsRow"><div class="wuxPointsItem">${WuxSheetMain.LanguageSlotDisplay()}</div>${buildPoolPointsSection("Knowledge", "Know. Pts")}</div>`));
+            contents += WuxSheet.PageDisplay("Styles", pointsSection(`<div class="wuxPointsRow">${buildPoolPointsSection("Technique", "Style Pts")}</div>`));
 
             // Chat & Language: normal play only - shown exclusively when PageSet=="Core",
             // never while inside any build flow (Builder/Training/Advancement).
@@ -1553,9 +1610,9 @@ var WuxSheetNavigation = WuxSheetNavigation || (function () {
     // covers every page.
     const tabSets = {
         // Listed right-to-left: .wuxTabButtonRow is row-reverse.
-        Builder: ["Advancement", "Styles", "Gear", "Knowledge", "Attributes", "Jobs", "Origin"],
+        Builder: ["Perks", "Styles", "Gear", "Knowledge", "Attributes", "Jobs", "Origin"],
         Training: ["Knowledge", "Styles", "Training"],
-        Advancement: ["Styles", "Knowledge", "Attributes", "Jobs", "Advancement"],
+        Advancement: ["Perks", "Styles", "Knowledge", "Attributes", "Jobs"],
         Core: ["Actions", "Gear", "Character"]
     };
     const titles = {

@@ -148,6 +148,13 @@ class WorkerAttributeHandler extends AttributeHandler {
 				attributeHandler.repeatingSections[key].ids = await getSectionIDsAsync(attributeHandler.repeatingSections[key].repeatingSection);
 				attributeHandler.repeatingSections[key].addAttributeMods(attributeHandler);
 			}
+			// Any Job/Style/Knowledge point update also rewrites the shared Training Points
+			// display of all three (WuxTrainingPool), so every handler that reads anything
+			// reads the few values that needs. updatePoints is called from too many
+			// places to add them at each one.
+			if (attributeHandler.mods.length > 0) {
+				attributeHandler.addMod(WuxTrainingPool.GetMods());
+			}
 			// getAttrsAsync/setAttrsAsync are independent, self-contained wrappers
 			// (each does its own active-character-id save/restore around the
 			// underlying Roll20 call) - skipping the fetch entirely when nothing was
@@ -260,6 +267,139 @@ class WorkerRepeatingSectionHandler extends RepeatingSectionHandler {
 	}
 }
 
+// Training Points (TP): one pool a heroic character (Title_IsPlayer "1") shares between
+// Job, Style (Technique) and Knowledge points. Each of those spends its own points
+// first; whatever it spends past its own max comes out of Training. Nothing is
+// converted by hand: how much each draws is worked out from its remaining points
+// (job/tch/knw = max - spent, negative once it draws Training) every time any of
+// them changes, so un-spending always gives Training back first.
+// TP max = Level + BonusTraining (from PP) for a heroic character, 0 otherwise.
+//
+// Written for each of the three (e.g. job_shown, all read by the sheet):
+//   _shown  - its own points left, never below 0 (the counter's first number)
+//   _error  - "1" points left, "0" all spent, "2" drawing Training (covered),
+//             "-1" over even with Training
+//   _tpuse  - how many Training Points it draws
+//   _tpnote - the line under its counter ("0" when there's nothing to say)
+// and for Training: trn (left, never below 0), trn_max, trn_error ("1" some left, "0" all used,
+// "-1" over).
+var WuxTrainingPool = WuxTrainingPool || (function () {
+	'use strict';
+
+	const poolIds = ["Job", "Technique", "Knowledge"];
+	const heroicValue = "1";
+
+	var
+		isPool = function (definitionName) {
+			return poolIds.includes(definitionName);
+		},
+
+		getMods = function () {
+			let mods = [WuxDef.GetVariable("Level"), WuxDef.GetVariable("BonusTraining"), WuxDef.GetVariable("Title_IsPlayer")];
+			poolIds.forEach(function (poolId) {
+				mods.push(WuxDef.GetVariable(poolId));
+			});
+			return mods;
+		},
+
+		isHeroic = function (attrHandler) {
+			return attrHandler.parseString(WuxDef.GetVariable("Title_IsPlayer")) == heroicValue;
+		},
+
+		getMax = function (attrHandler) {
+			if (!isHeroic(attrHandler)) {
+				return 0;
+			}
+			return Math.max(0, attrHandler.parseInt(WuxDef.GetVariable("Level")) + attrHandler.parseInt(WuxDef.GetVariable("BonusTraining")));
+		},
+
+		// How many Training Points a pool draws: how far its remaining points are below 0.
+		getPoolUse = function (attrHandler, poolId) {
+			return Math.max(0, -attrHandler.parseInt(WuxDef.GetVariable(poolId)));
+		},
+
+		// Training Points used by every pool but the one named (to preview a change
+		// to that one, e.g. the job view's selection).
+		getUsedByOthers = function (attrHandler, poolId) {
+			return poolIds.filter(id => id != poolId)
+				.reduce((total, id) => total + getPoolUse(attrHandler, id), 0);
+		},
+
+		// A pool's counter state and note for `remaining` of its own points left
+		// (negative when drawing Training) and `trainingLeft` Training Points left
+		// after every pool's use (negative when over).
+		getPoolState = function (remaining, trainingLeft, trainingMax) {
+			let use = Math.max(0, -remaining);
+			if (remaining > 0) {
+				return {error: "1", note: "0"};
+			}
+			if (remaining == 0) {
+				return {error: "0", note: trainingLeft > 0 ? "Next point uses Training" : "0"};
+			}
+			if (trainingLeft >= 0) {
+				return {error: "2", note: trainingLeft > 0 ? `Using ${use} Training · next point uses Training`
+						: `Using ${use} Training · none left`};
+			}
+			if (trainingMax <= 0) {
+				return {error: "-1", note: `Over by ${use}`};
+			}
+			return {error: "-1", note: `Training short by ${Math.min(use, -trainingLeft)}`};
+		},
+
+		// Rewrites Training and the state of all three pools from their remaining points.
+		refresh = function (attrHandler) {
+			let trainingMax = getMax(attrHandler);
+			let used = poolIds.reduce((total, id) => total + getPoolUse(attrHandler, id), 0);
+			let trainingLeft = trainingMax - used;
+
+			let trainingDef = WuxDef.Get("Training");
+			attrHandler.addUpdate(trainingDef.getVariable(WuxDef._max), trainingMax);
+			// Never below 0 on the chip: the counters' notes say how far short it is.
+			attrHandler.addUpdate(trainingDef.getVariable(), Math.max(0, trainingLeft));
+			attrHandler.addUpdate(trainingDef.getVariable(WuxDef._error), trainingLeft > 0 ? "1" : trainingLeft == 0 ? "0" : "-1");
+
+			poolIds.forEach(function (poolId) {
+				let definition = WuxDef.Get(poolId);
+				let remaining = attrHandler.parseInt(definition.getVariable());
+				let state = getPoolState(remaining, trainingLeft, trainingMax);
+				attrHandler.addUpdate(definition.getVariable("_shown"), Math.max(0, remaining));
+				attrHandler.addUpdate(definition.getVariable(WuxDef._error), state.error);
+				attrHandler.addUpdate(definition.getVariable("_tpuse"), Math.max(0, -remaining));
+				attrHandler.addUpdate(definition.getVariable("_tpnote"), state.note);
+			});
+		},
+
+		// What confirming a selection would cost in Training: `remainingBefore` and
+		// `remainingAfter` are the pool's own points left before and after it.
+		// Returns the button note ("0" when it uses none) and its state ("2" covered,
+		// "-1" short, "0" none).
+		getSelectionCost = function (attrHandler, poolId, remainingBefore, remainingAfter) {
+			let trainingMax = getMax(attrHandler);
+			let useBefore = Math.max(0, -remainingBefore);
+			let useAfter = Math.max(0, -remainingAfter);
+			let cost = useAfter - useBefore;
+			if (cost <= 0) {
+				return {note: "0", state: "0"};
+			}
+			let trainingLeft = trainingMax - getUsedByOthers(attrHandler, poolId) - useAfter;
+			if (trainingLeft < 0) {
+				return {note: trainingMax > 0 ? `Not enough Training (short by ${Math.min(cost, -trainingLeft)})` : `Over by ${cost}`, state: "-1"};
+			}
+			return {note: `Uses ${cost} Training Point${cost > 1 ? "s" : ""}`, state: "2"};
+		}
+
+	return {
+		IsPool: isPool,
+		GetMods: getMods,
+		IsHeroic: isHeroic,
+		GetMax: getMax,
+		GetUsedByOthers: getUsedByOthers,
+		GetPoolState: getPoolState,
+		GetSelectionCost: getSelectionCost,
+		Refresh: refresh
+	};
+}());
+
 class WuxWorkerBuildManager {
 	constructor(definitionIds) {
 		this.workers = [];
@@ -289,6 +429,7 @@ class WuxWorkerBuildManager {
 			case "Attribute": return new WuxAttributeWorkerBuild();
 			case "Perk": return new WuxPerkWorkerBuild();
 			case "Advancement": return new WuxAdvancementWorkerBuild();
+			case "Knowledge": return new WuxKnowledgeWorkerBuild();
 			default: return new WuxWorkerBuild(definitionId);
 		}
 	}
@@ -362,14 +503,25 @@ class WuxWorkerBuild {
 		attributeHandler.addUpdate(this.attrMax, max);
 	}
 
+	// The points this build spends from its own max (WuxKnowledgeWorkerBuild leaves out
+	// what its Language Point covers).
+	getSpentPoints() {
+		return this.buildStats.getPointsTotal();
+	}
+
 	updatePoints(attributeHandler) {
-		let buildPoints = this.buildStats.getPointsTotal();
+		let buildPoints = this.getSpentPoints();
 		let buildPointsMax = attributeHandler.parseInt(this.attrMax);
 
 		attributeHandler.addUpdate(this.definition.getVariable(), buildPointsMax - buildPoints);
+		if (WuxTrainingPool.IsPool(this.definition.name)) {
+			// Job, Style and Knowledge spend Training Points past their own max.
+			WuxTrainingPool.Refresh(attributeHandler);
+			return;
+		}
 		attributeHandler.addUpdate(this.definition.getVariable(WuxDef._error), buildPoints == buildPointsMax ? "0" : buildPoints < buildPointsMax ? "1" : "-1");
 	}
-	
+
 	addBuildStat(attributeHandler, updatingAttr, newValue) {
 		let workerBuildStat = new WorkerBuildStat([updatingAttr, newValue]);
 		this.buildStats.add(updatingAttr, workerBuildStat);
@@ -484,31 +636,13 @@ class WuxAdvancementWorkerBuild extends WuxWorkerBuild {
 		super("Advancement");
 	}
 
+	// Advancement Points are gone: this worker only tracks Level and XP now. Extra
+	// Job/Style/Knowledge points come from Training Points instead (WuxTrainingPool).
 	updatePoints(attributeHandler) {
-		let buildPoints = 0;
-		let advTechs = WuxDef.GetVariable("AdvancementTechnique");
-		let perkConversion = WuxDef.GetVariable("AdvancementPerkTransfer");
-		let trainingKnowledge = WuxDef.GetVariable("TrainingKnowledge");
-
-		if (this.buildStats.has(advTechs)) {
-			buildPoints += this.buildStats.getIntValue(advTechs) * 2;
-		}
-		if (this.buildStats.has(perkConversion)) {
-			buildPoints -= this.buildStats.getIntValue(perkConversion);
-		}
-		if (this.buildStats.has(trainingKnowledge)) {
-			buildPoints += this.buildStats.getIntValue(trainingKnowledge);
-		}
-		let buildPointsMax = attributeHandler.parseInt(this.attrMax);
-
-		attributeHandler.addUpdate(this.definition.getVariable(), buildPointsMax - buildPoints);
-		attributeHandler.addUpdate(this.definition.getVariable(WuxDef._error), buildPoints == buildPointsMax ? "0" : buildPoints < buildPointsMax ? "1" : "-1");
 	}
 
 	getBuildVariables() {
-		return [WuxDef.GetVariable("Level"), WuxDef.GetVariable("XP"),
-			WuxDef.GetVariable("AdvancementTechnique"), WuxDef.GetVariable("AdvancementPerkTransfer"),
-			WuxDef.GetVariable("TrainingKnowledge")];
+		return [WuxDef.GetVariable("Level"), WuxDef.GetVariable("XP")];
 	}
 
 	updateLevel(attributeHandler, fieldName, level) {
@@ -591,6 +725,7 @@ class WuxAdvancementWorkerBuild extends WuxWorkerBuild {
 				xp -= xpNeeded;
 			}
 			attrHandler.addUpdate(xpDefinition.getVariable(), xp);
+			WuxConversionFlags.Write(attrHandler, "XP", xp);
 			attrHandler.addUpdate(WuxDef.GetVariable("Level"), level);
 
 			let cr = worker.getCharacterRank(level);
@@ -650,24 +785,18 @@ class WuxTrainingWorkerBuild extends WuxWorkerBuild {
 		super("Training");
 	}
 
+	// Training Points aren't spent here: Job, Style and Knowledge draw them once their
+	// own points run out (WuxTrainingPool), so this only rewrites the shared totals.
+	setPointsMax(attributeHandler) {
+		attributeHandler.addUpdate(this.attrMax, WuxTrainingPool.GetMax(attributeHandler));
+	}
+
 	updatePoints(attributeHandler) {
-		let buildPoints = 0;
-		let advTechs = WuxDef.GetVariable("TrainingTechniques");
-
-		if (this.buildStats.has(advTechs)) {
-			Debug.Log(`adding ${this.buildStats.getIntValue(advTechs)} to buildPoints`);
-			buildPoints += this.buildStats.getIntValue(advTechs);
-		}
-		let buildPointsMax = attributeHandler.parseInt(this.attrMax);
-		Debug.Log(`this.attrMax: ${this.attrMax} buildPoints: ${buildPoints}, buildPointsMax: ${buildPointsMax}`);
-
-		attributeHandler.addUpdate(this.definition.getVariable(), buildPointsMax - buildPoints);
-		attributeHandler.addUpdate(this.definition.getVariable(WuxDef._error), buildPoints == buildPointsMax ? "0" : buildPoints < buildPointsMax ? "1" : "-1");
+		WuxTrainingPool.Refresh(attributeHandler);
 	}
 
 	getBuildVariables() {
-		return [WuxDef.GetVariable("Training", WuxDef._max), WuxDef.GetVariable("PP"),
-			WuxDef.GetVariable("TrainingTechniques")];
+		return [WuxDef.GetVariable("Training", WuxDef._max), WuxDef.GetVariable("PP")];
 	}
 
 	updateLevel(attributeHandler) {
@@ -708,6 +837,7 @@ class WuxTrainingWorkerBuild extends WuxWorkerBuild {
 				pp -= xpNeeded;
 			}
 			attrHandler.addUpdate(ppDefinition.getVariable(), pp);
+			WuxConversionFlags.Write(attrHandler, "PP", pp);
 			attrHandler.addUpdate(bonusTrainingVariable, trainingPoints);
 
 			worker.updateBuildStats(attrHandler, ppDefinition.getVariable(), pp);
@@ -1056,6 +1186,16 @@ class WuxPerkWorkerBuild extends WuxWorkerBuild {
 		super.changeWorkerAttribute(attributeHandler, updatingAttr, cost);
 	}
 
+	// Only heroic characters gain Perk Points; anyone else has none to spend.
+	// (WorkerAttributeHandler always reads Title_IsPlayer alongside other mods.)
+	setPointsMax(attributeHandler) {
+		if (!WuxTrainingPool.IsHeroic(attributeHandler)) {
+			attributeHandler.addUpdate(this.attrMax, 0);
+			return;
+		}
+		super.setPointsMax(attributeHandler);
+	}
+
 	updatePoints(attributeHandler) {
 		let buildPoints = this.getPointsTotal();
 		let buildPointsMax = attributeHandler.parseInt(this.attrMax);
@@ -1186,6 +1326,47 @@ class WuxSkillWorkerBuild extends WuxWorkerBuild {
 		}
 	}
 }
+
+// Knowledge with its Language Point: every character has one point that only a language
+// can use, spent before anything else. Every other language, and all lore, spends
+// Knowledge points, then Training Points (WuxTrainingPool).
+// Writes knw_lang (Language Points left), knw_langmax and knw_langerror ("1" left,
+// "0" used) for the Language page's Language Pt counter.
+class WuxKnowledgeWorkerBuild extends WuxWorkerBuild {
+	constructor() {
+		super("Knowledge");
+	}
+
+	// Learned languages in the build: their rank entries ("on").
+	getLearnedLanguageCount() {
+		let languageVariables = new Set(WuxDef.Filter(new DatabaseFilterData("group", "Language"))
+			.map(definition => definition.getVariable(WuxDef._rank).toLowerCase()));
+		let count = 0;
+		this.iterateBuildStats(function (buildStat) {
+			if (buildStat.value == "on" && languageVariables.has(String(buildStat.name).toLowerCase())) {
+				count++;
+			}
+		});
+		return count;
+	}
+
+	getLanguagePointUse() {
+		return Math.min(WuxKnowledgeWorkerBuild.LanguagePoints, this.getLearnedLanguageCount());
+	}
+
+	getSpentPoints() {
+		return super.getSpentPoints() - this.getLanguagePointUse();
+	}
+
+	updatePoints(attributeHandler) {
+		let used = this.getLanguagePointUse();
+		attributeHandler.addUpdate(this.definition.getVariable("_lang"), WuxKnowledgeWorkerBuild.LanguagePoints - used);
+		attributeHandler.addUpdate(this.definition.getVariable("_langmax"), WuxKnowledgeWorkerBuild.LanguagePoints);
+		attributeHandler.addUpdate(this.definition.getVariable("_langerror"), used < WuxKnowledgeWorkerBuild.LanguagePoints ? "1" : "0");
+		super.updatePoints(attributeHandler);
+	}
+}
+WuxKnowledgeWorkerBuild.LanguagePoints = 1;
 
 class WuxLoreWorkerBuild extends WuxWorkerBuild {
 	constructor() {
