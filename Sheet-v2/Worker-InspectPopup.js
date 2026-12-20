@@ -32,6 +32,149 @@ class InspectionInventoryItemHandler {
         this.items.push(inspectionInventoryItem);
     }
 }
+// The Perks catalog (PerkTechniqueInspectionPopup) lists every perk a player can
+// take. A Perk Technique shows its own technique card; any other perk a card built
+// here from its description (and, for an Awakening, the techniques of the style it
+// grants). Skill Points is the one ranked perk: taken any number of times, 1 Perk
+// Point a rank (AdvancementSkill).
+const SKILL_POINTS_PERK = "Skill Points";
+// The Perk catalog's three primary tabs (printPerkCatalogTabs, WuxGS-Base.js, builds
+// the same list): Awakenings, then each Perk Technique Tab (Perks.json's Tab, in data
+// order: Survival, Expertise). A tab's groups are its sub filters (a Perk
+// Technique's Category; Skill Points leads the Expertise tab), each a heading over
+// its perks in the perk view's left column. key is Popup_PerkTab's suffix; title is
+// also the catalog's title while the tab is open; perks: every perk name in the tab.
+const SKILL_POINTS_TAB = "Expertise";
+const getPerkCatalogTabs = function () {
+    let awakenings = WuxWorkerPerks.GetBranchPerks().map(perk => perk.name);
+    let tabs = [{key: "awakening", title: "Awakenings", perks: awakenings, groups: [{title: "Awakenings", perks: awakenings}]}];
+    let addToTab = function (tabTitle, groupTitle, name) {
+        let tab = tabs.find(entry => entry.title === tabTitle);
+        if (tab == undefined) {
+            tab = {key: Format.ToFieldName(tabTitle), title: tabTitle, perks: [], groups: []};
+            if (tabTitle === SKILL_POINTS_TAB) tab.groups.push({title: SKILL_POINTS_PERK, perks: []});
+            tabs.push(tab);
+        }
+        let group = tab.groups.find(entry => entry.title === groupTitle);
+        if (group == undefined) {
+            group = {title: groupTitle, perks: []};
+            tab.groups.push(group);
+        }
+        group.perks.push(name);
+    };
+    WuxPerks.Filter([new DatabaseFilterData("group", "Perk Technique")]).forEach(perk => {
+        if (perk.tab === "" || perk.tab == undefined) return;
+        addToTab(perk.tab, perk.category, perk.name);
+    });
+    addToTab(SKILL_POINTS_TAB, SKILL_POINTS_PERK, SKILL_POINTS_PERK);
+    tabs.forEach(tab => { if (tab.key !== "awakening") tab.perks = [].concat(...tab.groups.map(group => group.perks)); });
+    return tabs;
+};
+// The sub filter (a tab's group title) a perk is listed under.
+const getPerkCatalogGroup = function (tab, name) {
+    let group = tab.groups.find(entry => entry.perks.includes(name));
+    return group != undefined ? group.title : tab.title;
+};
+// A perk's slot in the perk view's list (Popup_PerkView's suffix, printPerkViewList).
+const getPerkViewKey = function (name) {
+    return Format.ToFieldName(name);
+};
+// Each Awakening's affinity and the element a character needs to take it.
+const AWAKENING_ELEMENTS = {Corrosion: "Wood", Light: "Fire", Shadow: "Earth", Blood: "Metal", Time: "Water"};
+// Branch perks only a Human can take; unaspected: one with no affinity of their own.
+const HUMAN_ONLY_PERKS = {"Second Affinity": {unaspected: false}, "Spirit Conduit": {unaspected: true}};
+const getPerkCost = function (name) {
+    if (name === SKILL_POINTS_PERK) return 1;
+    let perk = WuxPerks.Get(name);
+    return perk != undefined ? perk.cost : 0;
+};
+const makePerkCardTechnique = function (name) {
+    // The perk's own text is the card's flavor line; an Awakening's style
+    // techniques are its effects, one a line.
+    let description = [];
+    let lines = [];
+    let action = "Perk";
+    if (name === SKILL_POINTS_PERK) {
+        action = "Ranked Perk";
+        description.push(WuxDef.Get("AdvancementSkill").getDescription());
+        description.push("Take it as many times as you like: each rank costs 1 Perk Point and gives 1 skill point.");
+    } else {
+        let perk = WuxPerks.Get(name);
+        if (perk == undefined) return undefined;
+        (perk.descriptions || []).forEach(text => { if (text != undefined && text !== "") description.push(text); });
+        let styleKey = perk.style ? WuxStyleSets.GetKeyByTitle(perk.style) : undefined;
+        if (styleKey != undefined) {
+            action = "Awakening";
+            // One effect, a technique a line (separate effects would run together).
+            let techniques = WuxStyleSets.Describe(styleKey).split("\n").slice(1);
+            if (techniques.length > 0) lines.push(techniques.join("\n"));
+        }
+    }
+    let values = {};
+    let keys = [];
+    lines.forEach((text, i) => {
+        keys.push(`T${i}`);
+        values[`T${i}`] = {name: `T${i}`, defense: "", target: "", type: "", subType: "", enhancing: "", dVal: "", dType: "",
+            formula: {formulaString: "", workers: []}, effect: text, traits: ""};
+    });
+    return new TechniqueData({name: name, techSet: "Perk", group: "", version: "", affinity: "", tier: 1, action: action,
+        forms: "", impacts: "", en: 0, willPower: 0, boon: 0, resourceCost: "", limits: "", skill: "", hasAdv: "",
+        range: "", rangeType: "", target: "", size: 0, requirement: "", itemTraits: "", trigger: "", flavorText: description.join(" "),
+        coreDefense: "", definitions: [], effects: {keys: keys, values: values, sortingGroups: {type: {"": keys}}, useDefaultWillBreak: false},
+        enhancementEffects: {}, damageTypes: [], endEffectConditionName: "", endEffectConditionEffect: ""});
+};
+// The Perks catalog's Selected lines: one per perk, Skill Points with its ranks.
+const makePerkCartLines = function (selectedNames) {
+    let lines = [];
+    let seen = new Set();
+    selectedNames.forEach(name => {
+        if (seen.has(name)) return;
+        seen.add(name);
+        let cost = getPerkCost(name);
+        if (name === SKILL_POINTS_PERK) {
+            let count = selectedNames.filter(entry => entry === name).length;
+            lines.push({name: name, amount: `${count}`, details: `${count} Perk Point${count === 1 ? "" : "s"} · +${count} skill point${count === 1 ? "" : "s"}`});
+            return;
+        }
+        let technique = WuxTechs.Get(name);
+        let details = `${cost} Perk Point${cost === 1 ? "" : "s"}`;
+        let perk = WuxPerks.Get(name);
+        if (technique == undefined && perk != undefined && perk.style) {
+            details += ` · ${perk.style} style free`;
+        } else if (technique != undefined && technique.action) {
+            details += ` · ${technique.action}`;
+        }
+        lines.push({name: name, amount: "0", details: details});
+    });
+    return lines;
+};
+// The perks a character already has, for the Perks catalog: learned Perk
+// Techniques (RepeatingPerks' Forme_Name) and taken Branch perks. Read with
+// addOwnedPerkMods before the get.
+const addOwnedPerkMods = function (attributeHandler) {
+    attributeHandler.addRepeatingSection("RepeatingPerks");
+    attributeHandler.getRepeatingSection("RepeatingPerks").addFieldNames([WuxDef.GetVariable("Forme_Name")]);
+    attributeHandler.addMod(WuxWorkerPerks.GetBranchPerks().map(perk => perk.createDefinition(WuxDef.Get("Perk")).getVariable())
+        .concat([WuxDef.GetVariable("AdvancementSkill")]));
+};
+const readOwnedPerkNames = function (attrHandler) {
+    let repeater = attrHandler.getRepeatingSection("RepeatingPerks");
+    let formeNameVar = WuxDef.GetVariable("Forme_Name");
+    // A learned technique counts its perk as taken (a perk can grant several).
+    let owned = new Set();
+    repeater.ids.map(id => attrHandler.parseString(repeater.getFieldName(id, formeNameVar))).forEach(name => {
+        owned.add(name);
+        let perk = WuxWorkerPerks.GetTechniquePerk(name);
+        if (perk != undefined) owned.add(perk.name);
+    });
+    WuxWorkerPerks.GetBranchPerks().forEach(perk => {
+        if (!["", "0"].includes(attrHandler.parseString(perk.createDefinition(WuxDef.Get("Perk")).getVariable()))) {
+            owned.add(perk.name);
+        }
+    });
+    return owned;
+};
+
 class FilteredTechniquesInventoryItemHandler extends InspectionInventoryItemHandler {
     constructor(filters, titleCallback, displayCallback) {
         super();
@@ -581,6 +724,39 @@ class InspectPopupAttributeHandler extends BasePopupAttributeHandler {
             this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectType", `Tab${sectionName}`), sectionOpen ? "on" : "0");
         }
 
+        // The Perk catalog's tabs: the open one is the one titled as the catalog.
+        let isPerkCatalog = this.titleDefinitionName === "Popup_PerkInspectionName";
+        this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectType", "TabPerk"), isPerkCatalog ? "on" : "0");
+        getPerkCatalogTabs().forEach(tab => this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_PerkTab", `${tab.key}lit`),
+            isPerkCatalog && tab.title === inventoryTitle ? "on" : "0"));
+        // The perk view (perkView, performAllPerkTechniqueInspection): its head, and
+        // its list: every perk's lit (open) and own (taken) flag.
+        let perkView = isPerkCatalog ? this.perkView : undefined;
+        this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectType", "PerkView"), perkView != undefined ? "on" : "0");
+        if (perkView != undefined) {
+            this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_PerkView"), perkView.name);
+            this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_PerkView", WuxDef._max), perkView.name);
+            this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_PerkView", "state"), perkView.state);
+            this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_PerkView", "cost"), perkView.cost);
+            this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_PerkView", "group"), perkView.group);
+            getPerkCatalogTabs().forEach(tab => tab.perks.forEach(name => {
+                let key = getPerkViewKey(name);
+                let owned = name === SKILL_POINTS_PERK ? perkView.ownedRanks > 0 : perkView.owned.has(name);
+                this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_PerkView", `lit_${key}`), name === perkView.name ? "on" : "0");
+                this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_PerkView", `own_${key}`), owned ? "on" : "0");
+            }));
+            this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_PerkView", WuxDef._info), `${perkView.count}`);
+            this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_PerkView", "desc"), perkView.desc);
+            // kind: "ranked" (Skill Points: Add a rank), "none" (grants no techniques)
+            // or "0" (grants techniques); hasdesc: whether it has a description.
+            this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_PerkView", "kind"),
+                perkView.name === SKILL_POINTS_PERK ? "ranked" : perkView.count === 0 ? "none" : "0");
+            this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_PerkView", "hasdesc"), perkView.desc.trim() !== "" ? "on" : "0");
+            this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_PerkView", "lock"), perkView.lock);
+        } else {
+            this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_PerkView"), "0");
+        }
+
         // A narrow popup's dropdowns (printDropToggle, WuxGS-Base.js) close on every open.
         ["droptabs", "dropgroups", "dropfilters", "dropskills", "droplist"].forEach(suffix =>
             this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectType", suffix), "0"));
@@ -642,6 +818,7 @@ class InspectPopupAttributeHandler extends BasePopupAttributeHandler {
         // The header's facts (printStyleViewHead): category, skills and technique count.
         this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_StyleView", "category"), style != undefined ? style.category.replace(/ Styles$/, "") : " ");
         this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_StyleView", "skills"), skillsText);
+        this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_StyleView", "desc"), style != undefined && style.description !== "" ? style.description : " ");
         this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_StyleView", WuxDef._info), `${count}`);
         this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_StyleView", "skill"), styleView.skillTitle);
         // A locked style's Take buttons (printStyleViewHead, WuxGS-Base.js): one per skill it can use.
@@ -1681,6 +1858,7 @@ class InspectionPopup {
             inspectPopup.inspectPopupAttrHandler.variantsByName = variantsByName;
             inspectPopup.inspectPopupAttrHandler.styleView = inspectPopup.styleView;
             inspectPopup.inspectPopupAttrHandler.jobView = inspectPopup.jobView;
+            inspectPopup.inspectPopupAttrHandler.perkView = inspectPopup.perkView;
             // A filter switch while this catalog is open keeps its selection.
             let handler = inspectPopup.inspectPopupAttrHandler;
             handler.cartSection = handler.titleDefinitionName === "Popup_PerkInspectionName" ? "Perk"
@@ -1834,6 +2012,11 @@ class InspectionPopup {
     performAddItem2(attrHandler, itemName) {}
 }
 class PerkTechniqueInspectPopupAttributeHandler extends InspectPopupAttributeHandler {
+    // A perk that grants no techniques shows only its head (no empty note).
+    onNoItems() {
+        if (this.perkView == undefined) super.onNoItems();
+    }
+
     // Own dedicated repeater ("TechPopupValues", not the shared "ItemPopupValues"
     // every item-catalog type populates) - this used to default to "ItemPopupValues"
     // via the base class, which left stale full item-card fields (ItemBulk,
@@ -1886,10 +2069,9 @@ class PerkTechniqueInspectPopupAttributeHandler extends InspectPopupAttributeHan
         super.initializePopup();
         this.itemDataAttributeHandler.clearItemInfo();
 
-        // Same variant-filtering convention as TechniqueInspectPopupAttributeHandler -
-        // undefined means "don't filter" (Forme_ShowFromNonElement is "on").
-        let showElementRestricted = this.attrHandler.parseString(WuxDef.GetVariable("Forme_ShowFromNonElement")) != "0";
-        this.catalogUserAffinities = showElementRestricted ? undefined : getUserAffinities(this.attrHandler);
+        // Every variant shows (undefined: don't filter by affinity); the cards'
+        // requirement boxes say what the character can take.
+        this.catalogUserAffinities = undefined;
 
         // Nothing is selected by default (see setSelectedItem below) - matches
         // TechniqueInspectPopupAttributeHandler's own multi-select reset, which
@@ -1924,45 +2106,64 @@ class PerkTechniqueInspectPopupAttributeHandler extends InspectPopupAttributeHan
     // both fetched by PerkTechniqueInspectionPopup.selectItem, mirroring
     // TechniqueInspectPopupAttributeHandler.toggleSelectedItem exactly, but
     // spending Perk Points (WuxPerkWorkerBuild) instead of Style Points.
-    toggleSelectedItem(selectedItemId, itemName, currentListRaw, learnedPerkTechniqueNames) {
-        let selectedNames = currentListRaw.split(";").map(s => s.trim()).filter(s => s !== "" && s !== "0");
+    // currentListRaw is the Popup_InspectSelectedList value before this click and
+    // ownedPerkNames the perks the character already has (readOwnedPerkNames),
+    // both fetched by PerkTechniqueInspectionPopup.selectItem. A perk toggles in and
+    // out of the selection; Skill Points (ranked) gains a rank on every click, and
+    // loses them from the Selected sidebar's - (setRankedCount).
+    toggleSelectedItem(selectedItemId, itemName, currentListRaw, ownedPerkNames, ownedSkillRanks) {
+        let selectedNames = InspectCart.parseSelectedNames(currentListRaw);
         let alreadySelected = selectedNames.includes(itemName);
-        if (alreadySelected) {
+        if (itemName === SKILL_POINTS_PERK) {
+            selectedNames.push(itemName);
+            alreadySelected = false;
+        } else if (alreadySelected) {
             selectedNames = selectedNames.filter(name => name !== itemName);
         } else {
             selectedNames.push(itemName);
         }
-
-        // selectedItemId is undefined when the sidebar removes a technique whose row
+        // selectedItemId is undefined when the sidebar removes a perk whose row
         // isn't listed under the current filter.
         if (selectedItemId != undefined) {
             this.attrHandler.addUpdate(this.repeater.getFieldName(selectedItemId, WuxDef.GetVariable("Popup_ItemSelectIsOn")), alreadySelected ? "0" : "on");
         }
-        this.writeTechniqueCart(selectedNames, "Add Perk Technique", "Add Perk Techniques");
+        this.writePerkSelection(selectedNames, ownedPerkNames, ownedSkillRanks);
+    }
 
-        // Live perk-points preview: recompute the draft from the snapshot taken
-        // when this popup opened (Popup_InspectDraftSnapshot, initializePopup
-        // above) plus every currently-selected, not-yet-learned perk technique,
-        // so the popup's Perk Points row (and the sidebar's own points widget,
-        // which reads the same attribute) reflects what confirming Add right now
-        // would actually cost. Recomputed fresh from the snapshot each time
-        // (never incrementally patching the existing draft) so repeated toggles
-        // can't double-count - this IS actually spending the points as a draft,
-        // not a read-only preview (PerkTechniqueInspectionPopup's close handling,
-        // WuxWorkerInspectPopup.Close, reverts it back to the snapshot if the
-        // popup exits without confirming).
+    // The selection everywhere it shows: Popup_InspectSelectedList, the Selected
+    // sidebar, the Add button's name, and the Perk Points left after it. The points
+    // are spent as a draft rebuilt from the snapshot taken when the popup opened
+    // (Popup_InspectDraftSnapshot), so repeated clicks never double-count; closing
+    // without adding reverts it (WuxWorkerInspectPopup.Close).
+    writePerkSelection(selectedNames, ownedPerkNames, ownedSkillRanks) {
+        // The awakening view's head follows its awakening in or out of the selection.
+        let viewedPerk = this.attrHandler.parseString(WuxDef.GetVariable("Popup_PerkView"));
+        let viewState = this.attrHandler.parseString(WuxDef.GetVariable("Popup_PerkView", "state"));
+        if (!["", "0", SKILL_POINTS_PERK].includes(viewedPerk) && (viewState === "open" || viewState === "selected")) {
+            this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_PerkView", "state"), selectedNames.includes(viewedPerk) ? "selected" : "open");
+        }
+        // Always the Perk cart, so a tab switch (openPerkTab) keeps the selection.
+        InspectCart.write(this.attrHandler, { s: "Perk", e: [] });
+        InspectCart.writeLines(this.attrHandler, makePerkCartLines(selectedNames));
+        this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectedList"), selectedNames.length > 0 ? selectedNames.join(";") : "0");
+        let count = new Set(selectedNames).size;
+        this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectAddType"), count > 1 ? "Add Perks" : "Add Perk");
+
         let worker = new WuxPerkWorkerBuild();
         worker.setBuildStats(WuxDef.GetVariable("Popup_InspectDraftSnapshot"), this.attrHandler);
-        selectedNames.forEach(name => {
-            if (learnedPerkTechniqueNames.has(name)) {
-                return;
-            }
+        if (worker.buildStats.keys == undefined) {
+            // An empty snapshot ("{}") imports without its lists.
+            worker.buildStats = new WorkerBuildStats();
+        }
+        let skillRanks = selectedNames.filter(name => name === SKILL_POINTS_PERK).length;
+        if (skillRanks > 0) {
+            worker.updateBuildStats(this.attrHandler, WuxDef.GetVariable("AdvancementSkill"), (ownedSkillRanks || 0) + skillRanks);
+        }
+        new Set(selectedNames).forEach(name => {
+            if (name === SKILL_POINTS_PERK || ownedPerkNames.has(name)) return;
             let perk = WuxPerks.Get(name);
-            if (perk == undefined) {
-                return;
-            }
-            let perkAttr = perk.createDefinition(WuxDef.Get("Perk")).getVariable();
-            worker.updateBuildStats(this.attrHandler, perkAttr, perk.cost);
+            if (perk == undefined) return;
+            worker.updateBuildStats(this.attrHandler, perk.createDefinition(WuxDef.Get("Perk")).getVariable(), perk.cost);
         });
         worker.updatePoints(this.attrHandler);
     }
@@ -1985,16 +2186,17 @@ class PerkTechniqueInspectPopupAttributeHandler extends InspectPopupAttributeHan
         }
         this.writeCatalogLock(id, itemData);
 
-        let technique = WuxTechs.Get(itemData.name);
+        let technique = WuxTechs.Get(itemData.name) || makePerkCardTechnique(itemData.name);
         if (technique == undefined) {
             this.catalogTechniqueAttributeHandler.clearTechniqueInfo();
             this.catalogTechniqueAttributeHandler.setVisibilityAttribute(false);
             this.attrHandler.addUpdate(selectNameField, "");
             return;
         }
+        // A perk already taken (or not takeable yet) has no Select button.
         this.catalogTechniqueAttributeHandler.setTechniqueCatalogInfo(technique,
             {excludeCurrent: true, userAffinities: this.catalogUserAffinities},
-            this.canSelectForAdd);
+            this.canSelectForAdd && !itemData.noSelect);
         this.attrHandler.addUpdate(selectNameField, itemData.name);
     }
 
@@ -2015,7 +2217,11 @@ class PerkTechniqueInspectPopupAttributeHandler extends InspectPopupAttributeHan
 }
 
 PerkTechniqueInspectPopupAttributeHandler.prototype.applyCart = function () {
-    this.writeTechniqueCart(this.keptSelection || [], "Add Perk Technique", "Add Perk Techniques");
+    let selectedNames = this.keptSelection || [];
+    InspectCart.write(this.attrHandler, { s: "Perk", e: [] });
+    InspectCart.writeLines(this.attrHandler, makePerkCartLines(selectedNames));
+    this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectedList"), selectedNames.length > 0 ? selectedNames.join(";") : "0");
+    this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectAddType"), new Set(selectedNames).size > 1 ? "Add Perks" : "Add Perk");
 };
 
 class PerkTechniqueInspectionPopup extends InspectionPopup {
@@ -2037,89 +2243,106 @@ class PerkTechniqueInspectionPopup extends InspectionPopup {
         this.openTechniqueCatalog(inventoryTitle, inventoryItems, addType, new WuxPerkWorkerBuild().attrBuildDraft);
     }
 
-    // Overrides the base class's single-select selectItem - this popup supports
-    // selecting multiple perk techniques at once (toggleSelectedItem,
-    // PerkTechniqueInspectPopupAttributeHandler), so the current selected-list
-    // value needs fetching here too (not just the clicked row's own name), plus
-    // enough perk-points build-stats data for toggleSelectedItem to update the
-    // live points preview. Mirrors TechniqueInspectionPopup.selectItem.
+    // Selects the clicked perk card (toggleSelectedItem), with the selection, the
+    // perk points and what the character already has fetched first.
     selectItem(selectedId) {
-        let inspectPopup = this;
         this.attributeHandler.addRepeatingSection(this.inspectPopupInventoryId);
         let repeater = this.attributeHandler.getRepeatingSection(this.inspectPopupInventoryId);
-        let inventoryItemNameVar = repeater.getFieldName(selectedId, WuxDef.GetVariable("Popup_ItemSelectName"));
-        let selectedListVar = WuxDef.GetVariable("Popup_InspectSelectedList");
-
-        let worker = new WuxPerkWorkerBuild();
-        let perkRepeaterId = "RepeatingPerks";
-        this.attributeHandler.addRepeatingSection(perkRepeaterId);
-        let formeNameVar = WuxDef.GetVariable("Forme_Name");
-        this.attributeHandler.getRepeatingSection(perkRepeaterId).addFieldNames([formeNameVar]);
-
-        this.attributeHandler.addMod([inventoryItemNameVar, selectedListVar, worker.attrMax, WuxDef.GetVariable("Popup_InspectDraftSnapshot"), WuxDef.GetVariable("Popup_Cart")]);
-
-        this.attributeHandler.addGetAttrCallback(function (attrHandler) {
-            inspectPopup.setup(attrHandler);
-            let perkRepeater = attrHandler.getRepeatingSection(perkRepeaterId);
-            let learnedPerkTechniqueNames = new Set(perkRepeater.ids.map(id =>
-                attrHandler.parseString(perkRepeater.getFieldName(id, formeNameVar))));
-            inspectPopup.inspectPopupAttrHandler.toggleSelectedItem(selectedId,
-                attrHandler.parseString(inventoryItemNameVar), attrHandler.parseString(selectedListVar), learnedPerkTechniqueNames);
-        });
+        let nameVar = repeater.getFieldName(selectedId, WuxDef.GetVariable("Popup_ItemSelectName"));
+        this.attributeHandler.addMod(nameVar);
+        this.changeSelection((handler, attrHandler, owned, skillRanks, selectedRaw) =>
+            handler.toggleSelectedItem(selectedId, attrHandler.parseString(nameVar), selectedRaw, owned, skillRanks));
     }
 
     // The Selected sidebar's remove (WuxWorkerInspectPopup.RemoveCartEntry): the
-    // same toggle as selectItem for a technique known by name. rowId is its row
-    // when the current filter lists it, else undefined.
+    // same toggle as selectItem for a perk known by name. rowId is its row when the
+    // current filter lists it, else undefined. Removing Skill Points drops every rank.
     toggleNamedItem(itemName, rowId) {
-        let inspectPopup = this;
-        let selectedListVar = WuxDef.GetVariable("Popup_InspectSelectedList");
-        let worker = new WuxPerkWorkerBuild();
-        let perkRepeaterId = "RepeatingPerks";
-        this.attributeHandler.addRepeatingSection(this.inspectPopupInventoryId);
-        this.attributeHandler.addRepeatingSection(perkRepeaterId);
-        let formeNameVar = WuxDef.GetVariable("Forme_Name");
-        this.attributeHandler.getRepeatingSection(perkRepeaterId).addFieldNames([formeNameVar]);
-        this.attributeHandler.addMod([selectedListVar, worker.attrMax, WuxDef.GetVariable("Popup_InspectDraftSnapshot"), WuxDef.GetVariable("Popup_Cart")]);
+        if (itemName === SKILL_POINTS_PERK) {
+            this.setRankedCount(0);
+            return;
+        }
+        this.changeSelection((handler, attrHandler, owned, skillRanks, selectedRaw) =>
+            handler.toggleSelectedItem(rowId, itemName, selectedRaw, owned, skillRanks));
+    }
 
-        this.attributeHandler.addGetAttrCallback(function (attrHandler) {
-            inspectPopup.setup(attrHandler);
-            let perkRepeater = attrHandler.getRepeatingSection(perkRepeaterId);
-            let learnedPerkTechniqueNames = new Set(perkRepeater.ids.map(id =>
-                attrHandler.parseString(perkRepeater.getFieldName(id, formeNameVar))));
-            inspectPopup.inspectPopupAttrHandler.toggleSelectedItem(rowId, itemName, attrHandler.parseString(selectedListVar), learnedPerkTechniqueNames);
+    // The Selected sidebar's - and + on Skill Points: its ranks in the selection.
+    setRankedCount(count) {
+        this.changeSelection((handler, attrHandler, owned, skillRanks, selectedRaw) => {
+            let names = InspectCart.parseSelectedNames(selectedRaw).filter(name => name !== SKILL_POINTS_PERK);
+            for (let i = 0; i < count; i++) names.push(SKILL_POINTS_PERK);
+            handler.writePerkSelection(names, owned, skillRanks);
         });
     }
 
-    // Overrides the base class's single-item addItem - processes every technique
-    // in Popup_InspectSelectedList instead of just Popup_InspectSelectId, and
-    // skips any perk technique already learned (RepeatingPerks' own Forme_Name
-    // list) rather than adding a duplicate entry. Mirrors TechniqueInspectionPopup.addItem.
+    changeSelection(change) {
+        let inspectPopup = this;
+        let selectedListVar = WuxDef.GetVariable("Popup_InspectSelectedList");
+        let worker = new WuxPerkWorkerBuild();
+        this.attributeHandler.addRepeatingSection(this.inspectPopupInventoryId);
+        addOwnedPerkMods(this.attributeHandler);
+        this.attributeHandler.addMod([selectedListVar, worker.attrMax, WuxDef.GetVariable("Popup_InspectDraftSnapshot"), WuxDef.GetVariable("Popup_Cart"),
+            WuxDef.GetVariable("Popup_PerkView"), WuxDef.GetVariable("Popup_PerkView", "state")]);
+        this.attributeHandler.addGetAttrCallback(function (attrHandler) {
+            inspectPopup.setup(attrHandler);
+            change(inspectPopup.inspectPopupAttrHandler, attrHandler, readOwnedPerkNames(attrHandler),
+                attrHandler.parseInt(WuxDef.GetVariable("AdvancementSkill")), attrHandler.parseString(selectedListVar));
+        });
+    }
+
+    // Takes every perk in the selection: Skill Points ranks, Branch perks (with their
+    // styles and affinities, WuxWorkerPerks.ApplyBranchPerkChanges, which also drops
+    // one whose required perk isn't taken) and Perk Techniques (a RepeatingPerks row
+    // each). Perks already taken are skipped.
     addItem() {
         let inspectPopup = this;
-        let worker = new WuxPerkWorkerBuild();
-        let perkRepeaterId = "RepeatingPerks";
-        this.attributeHandler.addRepeatingSection(perkRepeaterId);
-        let formeNameVar = WuxDef.GetVariable("Forme_Name");
-        this.attributeHandler.getRepeatingSection(perkRepeaterId).addFieldNames([formeNameVar]);
+        let skillManager = new WuxWorkerBuildManager(["Skill"]);
+        skillManager.setupAttributeHandlerForPointUpdate(this.attributeHandler);
+        let styleRepeater = WuxWorkerPerks.AddBranchPerkMods(this.attributeHandler);
+        addOwnedPerkMods(this.attributeHandler);
         this.attributeHandler.addMod([
-            worker.attrMax, worker.attrBuildDraft, WuxDef.GetVariable("Popup_InspectSelectedList"),
+            WuxDef.GetVariable("Popup_InspectSelectedList"),
             // Needed so performAddItem can populate the new full-card display
             // (WuxWorkerStyles.PopulateStyleTechniqueDisplay) with correctly
             // filtered variant buttons, same as the Learned Styles list.
-            WuxDef.GetVariable("Affinity"), WuxDef.GetVariable("AdvancedAffinity"), WuxDef.GetVariable("Ancestry"),
+            WuxDef.GetVariable("Affinity"), WuxDef.GetVariable("Ancestry"),
             WuxDef.GetVariable("Forme_ShowFromNonElement")
         ]);
 
         this.attributeHandler.addGetAttrCallback(function (attrHandler) {
             inspectPopup.setup(attrHandler);
+            let selectedNames = InspectCart.parseSelectedNames(attrHandler.parseString(WuxDef.GetVariable("Popup_InspectSelectedList")));
+            let owned = readOwnedPerkNames(attrHandler);
 
-            let selectedListRaw = attrHandler.parseString(WuxDef.GetVariable("Popup_InspectSelectedList"));
-            let selectedNames = selectedListRaw.split(";").map(s => s.trim()).filter(s => s !== "" && s !== "0");
+            let skillRanks = selectedNames.filter(name => name === SKILL_POINTS_PERK).length;
+            if (skillRanks > 0) {
+                let skillVar = WuxDef.GetVariable("AdvancementSkill");
+                let newRanks = attrHandler.parseInt(skillVar) + skillRanks;
+                attrHandler.addUpdate(skillVar, newRanks);
+                let worker = new WuxPerkWorkerBuild();
+                worker.setBuildStatsDraft(attrHandler);
+                worker.updateBuildStats(attrHandler, skillVar, newRanks);
+                worker.updatePoints(attrHandler);
+                skillManager.setAttributeHandlerPoints(attrHandler);
+            }
 
-            let perkRepeater = attrHandler.getRepeatingSection(perkRepeaterId);
-            let learnedPerkTechniqueNames = new Set(perkRepeater.ids.map(id =>
-                attrHandler.parseString(perkRepeater.getFieldName(id, formeNameVar))));
+            let branchChanges = new Map();
+            let ancestry = attrHandler.parseString(WuxDef.GetVariable("Ancestry"));
+            let affinity = attrHandler.parseString(WuxDef.GetVariable("Affinity"));
+            let userElements = [affinity].concat(attrHandler.parseString(WuxDef.GetVariable("AdvancedAffinity")).split(";").map(s => s.trim()));
+            new Set(selectedNames).forEach(name => {
+                let perk = WuxPerks.Get(name);
+                if (perk == undefined || perk.group !== "Branch Perks" || owned.has(name)) return;
+                let element = AWAKENING_ELEMENTS[perk.statVariable];
+                let humanRule = HUMAN_ONLY_PERKS[name];
+                if (element != undefined && !userElements.includes(element)) return;
+                if (humanRule != undefined && (ancestry !== "Human"
+                    || (humanRule.unaspected && !["", "0", "None", "Unaspected"].includes(affinity)))) return;
+                branchChanges.set(name, true);
+            });
+            if (branchChanges.size > 0) {
+                WuxWorkerPerks.ApplyBranchPerkChanges(attrHandler, branchChanges, styleRepeater);
+            }
 
             let showElementRestricted = attrHandler.parseString(WuxDef.GetVariable("Forme_ShowFromNonElement")) != "0";
             let advancedAffinities = attrHandler.parseString(WuxDef.GetVariable("AdvancedAffinity")).split(";").map(s => s.trim()).filter(s => s !== "");
@@ -2128,34 +2351,37 @@ class PerkTechniqueInspectionPopup extends InspectionPopup {
                 ...advancedAffinities,
                 attrHandler.parseString(WuxDef.GetVariable("Ancestry"))
             ];
-
-            selectedNames.forEach(itemName => {
-                if (learnedPerkTechniqueNames.has(itemName)) {
+            new Set(selectedNames).forEach(itemName => {
+                let perk = WuxPerks.Get(itemName);
+                if (perk == undefined || perk.group !== "Perk Technique") return;
+                if (owned.has(itemName)) {
                     Debug.Log(`Skipping ${itemName} - already learned`);
                     return;
                 }
                 inspectPopup.performAddItem(attrHandler, itemName, userAffinities);
-                learnedPerkTechniqueNames.add(itemName);
+                owned.add(itemName);
             });
         });
+        WuxWorkerSkills.UpdateKeySkills(this.attributeHandler);
         WuxWorkerActions.UpdateAllActionsFromMenu(this.attributeHandler);
     }
 
+    // A row in RepeatingPerks for each technique the perk grants, and its cost once.
     performAddItem(attrHandler, itemName, userAffinities) {
         Debug.Log(`Adding Perk Technique ${itemName}`);
-        let technique = WuxTechs.Get(itemName);
-        if (technique == undefined) return;
-        let repeater = attrHandler.getRepeatingSection("RepeatingPerks");
-        let newRowId = repeater.generateRowId();
-        attrHandler.addUpdate(repeater.getFieldName(newRowId, WuxDef.GetVariable("Forme_Name")), technique.name);
-
-        // Populates the row's full technique card (header/effects/variants) -
-        // same shared helper (and "Action"-prefixed fields) the Learned Styles
-        // list uses for its own newly-learned rows.
-        WuxWorkerStyles.PopulateStyleTechniqueDisplay(attrHandler, repeater, newRowId, technique.name, userAffinities);
-
         let perk = WuxPerks.Get(itemName);
         if (perk == undefined) return;
+        let repeater = attrHandler.getRepeatingSection("RepeatingPerks");
+        WuxWorkerPerks.GetPerkTechniqueNames(perk).forEach(techniqueName => {
+            let technique = WuxTechs.Get(techniqueName);
+            if (technique == undefined) return;
+            let newRowId = repeater.generateRowId();
+            attrHandler.addUpdate(repeater.getFieldName(newRowId, WuxDef.GetVariable("Forme_Name")), technique.name);
+            // Populates the row's full technique card (header/effects/variants) -
+            // same shared helper (and "Action"-prefixed fields) the Learned Styles
+            // list uses for its own newly-learned rows.
+            WuxWorkerStyles.PopulateStyleTechniqueDisplay(attrHandler, repeater, newRowId, technique.name, userAffinities);
+        });
         let perkAttr = perk.createDefinition(WuxDef.Get("Perk")).getVariable();
         let worker = new WuxPerkWorkerBuild();
         worker.setBuildStatsDraft(attrHandler);
@@ -2339,6 +2565,10 @@ class TechniqueInspectionPopup extends InspectionPopup {
     // One new Learned Styles row plus the style's build-stat entry (1 point, and
     // every technique it grants - WuxStyleWorkerBuild.initializeData).
     performAddStyle(attrHandler, worker, styleKey) {
+        if (WuxStyleSets.IsPerkStyle(styleKey)) {
+            Debug.Log(`${styleKey} only comes with its Awakening perk`);
+            return;
+        }
         Debug.Log(`Adding Style ${styleKey}`);
         WuxWorkerStyles.WriteStyleSetRow(attrHandler, attrHandler.getRepeatingSection("RepeatingStyleSets"), undefined, styleKey);
         worker.addLearnedStyle(attrHandler, styleKey);
@@ -4383,8 +4613,10 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
             };
 
             // Only techniques some style grants can be learned (a style is the unit).
+            // An Awakening's styles come only with its perk (WuxStyleSets.IsPerkStyle).
             let baseStyles = getFilteredBaseStyles(filters).filter(function (style) {
-                return WuxStyleSets.GetKeyForTechnique(style.name) != undefined
+                let styleKey = WuxStyleSets.GetKeyForTechnique(style.name);
+                return styleKey != undefined && !WuxStyleSets.IsPerkStyle(styleKey)
                     && !isTechniqueStyleLearned(style.name, learnedStyleKeys);
             });
             let learnableStyles = baseStyles.filter(function (style) {
@@ -5008,97 +5240,122 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
         attributeHandler.run();
     };
 
-    const performAllPerkTechniqueInspection = function (title) {
-        let matchingPerks = WuxPerks.Filter([new DatabaseFilterData("group", "Perk Technique")]);
-        let techniques = [];
-        let techniqueIconAffinities = {};
-        let techniquePerkCost = {};
-        for (let perk of matchingPerks) {
-            Debug.Log(`Found Perk ${perk.name}`);
-            let technique = WuxTechs.Get(perk.name);
-            if (technique == undefined) continue;
-            let iconAffinities = technique.getAffinityParts();
-            let variants = WuxTechs.Filter(new DatabaseFilterData("style", technique.name));
-            for (let i = 0; i < variants.length; i++) {
-                let variantParts = variants[i].getAffinityParts();
-                for (let j = 0; j < variantParts.length; j++) {
-                    if (!iconAffinities.includes(variantParts[j])) {
-                        iconAffinities.push(variantParts[j]);
-                    }
-                }
+    // The Perks catalog's Awakenings section (Branch perks): each perk with its
+    // cost and what it needs: an element for an Awakening, its base Awakening for a
+    // further one (both can be taken together), Human ancestry (and no affinity)
+    // for Second Affinity and Spirit Conduit. A perk already taken, or whose element
+    // or ancestry the character lacks, has no Select button.
+    const makeBranchPerkItems = function (ownedPerks, userAffinities, character) {
+        let isUnaspected = ["", "0", "None", "Unaspected"].includes(character.affinity);
+        let perks = WuxWorkerPerks.GetBranchPerks();
+        let items = [];
+        perks.forEach(perk => {
+            let item = new InspectionInventoryItem(perk.name, perk.name, false, "", 1, []);
+            item.cost = `${perk.cost} Perk Point${perk.cost === 1 ? "" : "s"}`;
+            if (ownedPerks.has(perk.name)) {
+                item.lock = "Already taken";
+                item.lockStatus = "met";
+                item.noSelect = true;
+            } else if (perk.requires !== "") {
+                applyRequirement(item, makeRequirementLock(perk.requires, ownedPerks.has(perk.requires)));
+            } else if (AWAKENING_ELEMENTS[perk.statVariable] != undefined) {
+                let element = AWAKENING_ELEMENTS[perk.statVariable];
+                let met = userAffinities.includes(element);
+                applyRequirement(item, makeRequirementLock(`${element} affinity`, met));
+                item.noSelect = !met;
+            } else if (HUMAN_ONLY_PERKS[perk.name] != undefined) {
+                let rule = HUMAN_ONLY_PERKS[perk.name];
+                let met = character.ancestry === "Human" && (!rule.unaspected || isUnaspected);
+                applyRequirement(item, makeRequirementLock(rule.unaspected ? "Human with no affinity" : "Human", met));
+                item.noSelect = !met;
             }
-            techniqueIconAffinities[technique.name] = iconAffinities;
-            techniquePerkCost[technique.name] = perk.cost;
-            techniques.push(technique);
+            items.push(item);
+        });
+        return items;
+    };
+    // The perk view: the perk's head (taken, locked with what it requires, selected
+    // or open) and a card for each technique it grants, by level, each with its
+    // requirement and no Select (the head's Select takes the perk). An Awakening
+    // grants its style's techniques; a Perk Technique its Techniques; Second
+    // Affinity, Spirit Conduit and Skill Points none (their description says what).
+    const makePerkView = function (name, tab, ownedPerks, userAffinities, userCr, character, selectedNames, ownedRanks) {
+        let isRanked = name === SKILL_POINTS_PERK;
+        let perk = isRanked ? undefined : WuxPerks.Get(name);
+        if (!isRanked && perk == undefined) return undefined;
+        let techniques = [];
+        let grantedAffinities = userAffinities;
+        let state = "open";
+        let lock = " ";
+        if (isRanked) {
+            // Every Select adds a rank, so it stays open.
+            state = "open";
+        } else if (perk.group === "Branch Perks") {
+            let styleKey = perk.style ? WuxStyleSets.GetKeyByTitle(perk.style) : undefined;
+            if (styleKey != undefined) techniques = WuxStyleSets.GetAllTechniques(styleKey);
+            // The awakening grants its affinity (its Variable, e.g. Corrosion), so its
+            // techniques ask only for their level.
+            if (perk.statVariable) grantedAffinities = userAffinities.concat([perk.statVariable]);
+            let card = makeBranchPerkItems(ownedPerks, userAffinities, character).find(item => item.name === name);
+            state = ownedPerks.has(name) ? "learned" : card != undefined && card.noSelect ? "locked"
+                : selectedNames.includes(name) ? "selected" : "open";
+            if (state === "locked" && card.lock) lock = card.lock;
+        } else {
+            techniques = WuxWorkerPerks.GetPerkTechniqueNames(perk).map(techniqueName => WuxTechs.Get(techniqueName)).filter(technique => technique != undefined);
+            state = ownedPerks.has(name) ? "learned" : selectedNames.includes(name) ? "selected" : "open";
         }
+        let sorted = techniques.map((technique, index) => ({technique: technique, index: index}));
+        sorted.sort((a, b) => (parseInt(a.technique.tier) || 0) - (parseInt(b.technique.tier) || 0)
+            || (a.technique.affinity || "").localeCompare(b.technique.affinity || "") || a.index - b.index);
+        let items = sorted.map(entry => {
+            let technique = entry.technique;
+            let item = new InspectionInventoryItem(technique.name, technique.name, false, technique.affinity, technique.tier, technique.getAffinityParts());
+            applyRequirement(item, makeRequirement(parseInt(technique.tier) || 1, technique.affinity || "", userCr, grantedAffinities));
+            item.noSelect = true;
+            return item;
+        });
+        let desc = isRanked
+            ? `${WuxDef.Get("AdvancementSkill").getDescription()} Take it as many times as you like: each rank costs 1 Perk Point and gives 1 skill point.${ownedRanks > 0 ? ` You have ${ownedRanks} rank${ownedRanks === 1 ? "" : "s"}.` : ""}`
+            : (perk.descriptions || []).join(" ");
+        let cost = isRanked ? "1 Perk Point a rank" : `${perk.cost} Perk Point${perk.cost === 1 ? "" : "s"}`;
+        return {name: name, state: state, cost: cost, group: getPerkCatalogGroup(tab, name), count: items.length,
+            desc: desc || " ", lock: lock, items: items, tab: tab, owned: ownedPerks, ownedRanks: ownedRanks};
+    };
+
+    // The perk catalog, always a perk view: tabKey's tab (getPerkCatalogTabs,
+    // Awakenings by default) lists its perks on the left; viewName (one of them,
+    // its tab's first by default) is open in the centre.
+    const performAllPerkTechniqueInspection = function (tabKey, viewName) {
+        let perkTabs = getPerkCatalogTabs();
+        let tab = viewName != undefined ? perkTabs.find(entry => entry.perks.includes(viewName)) : undefined;
+        if (tab == undefined) tab = perkTabs.find(entry => entry.key === tabKey) || perkTabs[0];
+        if (viewName == undefined || !tab.perks.includes(viewName)) viewName = tab.perks[0];
 
         let attributeHandler = new WorkerAttributeHandler();
         attributeHandler.addMod([
-            WuxDef.GetVariable("Forme_ShowFromNonElement"),
-            WuxDef.GetVariable("Forme_ShowLevelRestricted"),
             WuxDef.GetVariable("Affinity"),
             WuxDef.GetVariable("AdvancedAffinity"),
             WuxDef.GetVariable("Ancestry"),
-            WuxDef.GetVariable("CR", WuxDef._max)
+            WuxDef.GetVariable("CR", WuxDef._max),
+            WuxDef.GetVariable("Popup_InspectSelectedList")
         ]);
+        addOwnedPerkMods(attributeHandler);
 
         attributeHandler.addGetAttrCallback(function (attrHandler) {
-            let showFromNonElement = attrHandler.parseString(WuxDef.GetVariable("Forme_ShowFromNonElement"));
-            let showLevelRestricted = attrHandler.parseString(WuxDef.GetVariable("Forme_ShowLevelRestricted"));
-            let userAffinities = getUserAffinities(attrHandler);
-            let userCr = attrHandler.parseInt(WuxDef.GetVariable("CR", WuxDef._max));
-
-            let filteredTechniques = techniques.filter(function (technique) {
-                if (showFromNonElement === "0") {
-                    if (technique.affinity.includes(";")) {
-                        let affinityParts = technique.affinity.split(";").map(s => s.trim());
-                        if (!affinityParts.some(part => userAffinities.includes(part))) return false;
-                    } else if (technique.affinity !== "" && !userAffinities.includes(technique.affinity)) {
-                        return false;
-                    }
-                }
-                if (showLevelRestricted === "0") {
-                    if (technique.tier > userCr) return false;
-                }
-                return true;
-            });
-
-            let sortedTechniques = WuxTechs.SortFilteredTechniquesByRequirement(filteredTechniques);
-            let sortedItems = [];
-            for (let tier = 1; tier <= 9; tier++) {
-                let tierData = sortedTechniques.get(tier);
-                tierData.iterate(function (techsByAffinity, affinity) {
-                    if (techsByAffinity.length == 0) return;
-
-                    // Perks at the same tier/affinity can still cost different amounts
-                    // of Perk Points, so each divider needs its own cost subgroup on
-                    // top of SortFilteredTechniquesByRequirement's tier/affinity split.
-                    let techsByCost = {};
-                    techsByAffinity.forEach(function (technique) {
-                        let cost = techniquePerkCost[technique.name] || 0;
-                        if (techsByCost[cost] == undefined) techsByCost[cost] = [];
-                        techsByCost[cost].push(technique);
-                    });
-
-                    Object.keys(techsByCost).map(Number).sort((a, b) => a - b).forEach(function (cost) {
-                        let requirement = makeRequirement(tier, affinity, userCr, userAffinities);
-                        techsByCost[cost].forEach(function (technique) {
-                            let iconAffinities = techniqueIconAffinities[technique.name] || [];
-                            let perkItem = new InspectionInventoryItem(technique.name, technique.name, false, technique.affinity, technique.tier, iconAffinities);
-                            applyRequirement(perkItem, requirement);
-                            if (cost > 0) {
-                                perkItem.cost = `Costs ${cost} Perk Point${cost === 1 ? "" : "s"} to take`;
-                            }
-                            sortedItems.push(perkItem);
-                        });
-                    });
-                });
-            }
+            let character = {
+                ancestry: attrHandler.parseString(WuxDef.GetVariable("Ancestry")),
+                affinity: attrHandler.parseString(WuxDef.GetVariable("Affinity"))
+            };
+            let perkView = makePerkView(viewName, tab, readOwnedPerkNames(attrHandler), getUserAffinities(attrHandler),
+                attrHandler.parseInt(WuxDef.GetVariable("CR", WuxDef._max)), character,
+                InspectCart.parseSelectedNames(attrHandler.parseString(WuxDef.GetVariable("Popup_InspectSelectedList"))),
+                attrHandler.parseInt(WuxDef.GetVariable("AdvancementSkill")));
+            if (perkView == undefined) return;
 
             // Same open as the technique catalog (openTechniqueInspectionWithLoadingScreen).
             let attributeHandler2 = new WorkerAttributeHandler();
             let inspectPopup = new PerkTechniqueInspectionPopup(attributeHandler2);
-            inspectPopup.open(title, sortedItems, ["Add Perk Technique"]);
+            inspectPopup.perkView = perkView;
+            inspectPopup.open(tab.title, perkView.items, ["Add Perk"]);
             let loader = new LoadingScreenHandler(attributeHandler2, {hideWithLastWrite: true});
             loader.run();
         });
@@ -5108,7 +5365,41 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
 
     const openAllPerkTechniqueInspection = function (eventinfo) {
         Debug.Log("Open All Perk Technique Inspection");
-        performAllPerkTechniqueInspection(WuxDef.GetTitle("Title_PerkTechniques"));
+        performAllPerkTechniqueInspection("awakening");
+    };
+    // A perk in the perk view's list (Popup_PerkView's "item_<perk>"): opens it.
+    const viewPerk = function (eventinfo) {
+        let source = (eventinfo.sourceAttribute || "").toLowerCase();
+        let tab = getPerkCatalogTabs().find(entry => entry.perks.some(name =>
+            WuxDef.GetVariable("Popup_PerkView", `item_${getPerkViewKey(name)}`).toLowerCase() === source));
+        if (tab == undefined) return;
+        let name = tab.perks.find(name => WuxDef.GetVariable("Popup_PerkView", `item_${getPerkViewKey(name)}`).toLowerCase() === source);
+        performAllPerkTechniqueInspection(tab.key, name);
+    };
+    // The perk view's Select: its perk in or out of the selection.
+    const selectViewedPerk = function (eventinfo) {
+        let attributeHandler = new WorkerAttributeHandler();
+        let viewVar = WuxDef.GetVariable("Popup_PerkView");
+        let stateVar = WuxDef.GetVariable("Popup_PerkView", "state");
+        attributeHandler.addMod([viewVar, stateVar]);
+        attributeHandler.addGetAttrCallback(function (attrHandler) {
+            let name = attrHandler.parseString(viewVar);
+            let state = attrHandler.parseString(stateVar);
+            if (["", "0"].includes(name) || (state !== "open" && state !== "selected")) return;
+            // A card's toggle (Skill Points gains a rank on every click).
+            let attributeHandler2 = new WorkerAttributeHandler();
+            new PerkTechniqueInspectionPopup(attributeHandler2).changeSelection((handler, attrHandler2, owned, skillRanks, selectedRaw) =>
+                handler.toggleSelectedItem(undefined, name, selectedRaw, owned, skillRanks));
+            attributeHandler2.run();
+        });
+        attributeHandler.run();
+    };
+    // A Perk catalog tab (Popup_PerkTab's key, printPerkCatalogTabs): the catalog on
+    // that kind of perk, keeping the selection.
+    const openPerkTab = function (eventinfo) {
+        let source = (eventinfo.sourceAttribute || "").toLowerCase();
+        let tab = getPerkCatalogTabs().find(entry => WuxDef.GetVariable("Popup_PerkTab", entry.key).toLowerCase() === source);
+        performAllPerkTechniqueInspection(tab != undefined ? tab.key : undefined);
     };
 
     const openGearInspection = function (attributeHandler, inventoryTitle, inventoryItems, addType) {
@@ -5207,7 +5498,25 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
 
         attributeHandler.addGetAttrCallback(function (attrHandler) {
             let selectType = attrHandler.parseString(selectTypeVariable);
-            if (selectType === "Popup_TechniqueInspectionName" || selectType === "Popup_PerkInspectionName") {
+            if (selectType === "Popup_PerkInspectionName") {
+                // One sidebar line per perk (makePerkCartLines): Skill Points' ranks
+                // step up and down, any other perk can only be taken out.
+                let names = InspectCart.parseSelectedNames(attrHandler.parseString(selectedListVariable));
+                let name = [...new Set(names)][index - 1];
+                if (name == undefined) return;
+                let inspectPopup = new PerkTechniqueInspectionPopup(new WorkerAttributeHandler());
+                if (name === SKILL_POINTS_PERK) {
+                    inspectPopup.setRankedCount(getCount(names.filter(entry => entry === name).length));
+                } else {
+                    if (getCount(1) > 0) return;
+                    let repeater = attrHandler.getRepeatingSection("TechPopupValues");
+                    let rowId = repeater.ids.find(id => attrHandler.parseString(repeater.getFieldName(id, nameVar)) === name);
+                    inspectPopup.toggleNamedItem(name, rowId);
+                }
+                inspectPopup.attributeHandler.run();
+                return;
+            }
+            if (selectType === "Popup_TechniqueInspectionName") {
                 if (getCount(1) > 0) return;
                 let names = InspectCart.parseSelectedNames(attrHandler.parseString(selectedListVariable));
                 let name = names[index - 1];
@@ -5264,6 +5573,9 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
         OpenLearnedStyles: openLearnedStyles,
         SelectViewedStyle: selectViewedStyle,
         OpenAllPerkTechniqueInspection: openAllPerkTechniqueInspection,
+        OpenPerkTab: openPerkTab,
+        ViewPerk: viewPerk,
+        SelectViewedPerk: selectViewedPerk,
         OpenCustomStyleFilterInspection: openCustomStyleFilterInspection,
         OpenConsumableInspection: openConsumableInspection,
         OpenConsumableFilterInspection: openConsumableFilterInspection,

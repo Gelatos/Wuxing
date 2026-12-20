@@ -4539,6 +4539,16 @@ input[type=hidden].wuxIsPlayerSelection-flag:not([value="1"]) + .wuxIsPlayerSele
     display: block;
 }
 
+.wuxIsPlayerSelection-Epic
+{
+    display: none;
+}
+
+input[type=hidden].wuxIsPlayerSelection-flag[value="3"] + .wuxIsPlayerSelection-Epic
+{
+    display: block;
+}
+
 /*========================================
     Stat Summary Evaluation Coloring
 ========================================*/
@@ -11640,22 +11650,23 @@ input[type=hidden].wuxHiddenSingleCount-flag[value="1"] + .wuxFeatureHeaderNameC
     background: #5f9a4c;
 }
 
-/* A perk technique's Perk Point cost: a quiet gold line above the Select
-   button, shown while its _info slot isn't "0" (writeCatalogLock). */
+/* A perk's Perk Point cost (the Perk catalog): one cell like the cards' stats strip,
+   above the Select button, shown while its _info slot isn't "0" (writeCatalogLock). */
 .wuxInspectPopup .wuxCatalogCost
 {
     display: flex;
-    align-items: center;
-    gap: 6px;
+    align-items: baseline;
+    gap: 8px;
     margin-bottom: 6px;
     padding: 3px 8px;
-    border-left: 2px solid #d4b268;
-    border-radius: 2px;
-    background: rgba(212, 178, 104, 0.1);
+    background: #1f2326;
+    border: 1px solid #4a5054;
+    border-radius: 4px;
     font-family: Helvetica, Arial, sans-serif;
-    font-size: 11px;
-    line-height: 14px;
-    color: #e3c98f;
+    font-size: 12px;
+    font-weight: bold;
+    line-height: 16px;
+    color: #f4f6f8;
 }
 
 .wuxInspectPopup .wuxCatalogCost-flag[value="0"] + .wuxCatalogCost
@@ -11663,15 +11674,14 @@ input[type=hidden].wuxHiddenSingleCount-flag[value="1"] + .wuxFeatureHeaderNameC
     display: none;
 }
 
-/* A small gold coin. */
-.wuxInspectPopup .wuxCatalogCostIcon
+/* The cell's label, as the strip's (RANGE, TARGET, COST). */
+.wuxInspectPopup .wuxCatalogCostIcon::before
 {
-    flex: 0 0 auto;
-    box-sizing: border-box;
-    width: 10px;
-    height: 10px;
-    border: 2px solid #d4b268;
-    border-radius: 50%;
+    content: "Cost";
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #d4b268;
 }
 
 /* A catalog section's divider (printCatalogDivider, WuxGS-Base.js): a small
@@ -13889,6 +13899,16 @@ div.wuxButton.wuxManualButton:hover span {
    cards (every place a technique card shows) drop the action chip and the
    Range/Target/Cost strip and show only the effects. The chat card leaves them out in
    the roll template itself (WCS-RollTemplates.html). */
+/* A perk that isn't a technique (the Perk catalog's Awakenings, Second Affinity and
+   Skill Points cards, makePerkCardTechnique, Worker-InspectPopup.js) has no range,
+   target or cost of its own: its card drops the strip and shows its Perk Point cost. */
+.wuxFeatAccent-flag[value="Perk"] + .wuxFeatCard .wuxFeatStrip,
+.wuxFeatAccent-flag[value="Awakening"] + .wuxFeatCard .wuxFeatStrip,
+.wuxFeatAccent-flag[value="Ranked Perk"] + .wuxFeatCard .wuxFeatStrip
+{
+    display: none;
+}
+
 .wuxFeatAccent-flag[value^="Passive"] + .wuxFeatCard .wuxFeatChip,
 .wuxFeatAccent-flag[value^="Passive"] + .wuxFeatCard .wuxFeatStrip,
 .wuxFeatAccent-flag[value^="Boost"] + .wuxFeatCard .wuxFeatChip,
@@ -16960,6 +16980,288 @@ div.wuxButton.wuxManualButton:hover span {
 }
 
 /*========================================
+    Perks page (buildPerksPage, WuxGS-Advancement.js): the Styles page's layout
+    (wuxStylesPage: section titles over grids of tiles). Perk Points and Learn Perks
+    on top; Awakenings, Skill Points, the learned perk
+    techniques, and the GM-only Character Perks below.
+========================================*/
+.wuxPerksPage .wuxPerksTop
+{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.wuxPerksPage .wuxPerksTop .wuxStylesPoints
+{
+    margin: 0;
+}
+
+/* Learn Perks: the page's one main action, a filled copper pill. */
+.wuxSheetBody .wuxPerksPage .wuxButton.wuxPerksLearnButton
+{
+    width: auto;
+    min-width: 0;
+    height: 26px;
+    margin: 0;
+    padding: 0 18px;
+    border: 1px solid #d08a62;
+    border-radius: 13px;
+    background: #b8714a;
+    box-shadow: none;
+}
+
+.wuxSheetBody .wuxPerksPage .wuxButton.wuxPerksLearnButton span
+{
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 12px;
+    font-weight: bold;
+    line-height: 24px;
+    letter-spacing: 0.02em;
+    color: #ffffff;
+    text-decoration: none;
+}
+
+.wuxSheetBody .wuxPerksPage .wuxButton.wuxPerksLearnButton:hover
+{
+    background: #d08a62;
+}
+
+/* A section's empty note, hidden once one of its tiles shows. */
+.wuxPerksPage .wuxPerksEmpty
+{
+    padding: 7px 8px;
+    border: 1px dashed #3c4246;
+    border-radius: 5px;
+    font-size: 11px;
+    font-style: italic;
+    color: #8d9296;
+}
+
+.wuxPerksPage .wuxPerksSection:has(.wuxPerkTile-flag:not([value="0"])) .wuxPerksEmpty
+{
+    display: none;
+}
+
+.wuxPerksPage .wuxPerksSection .wuxStylesGrid:not(:has(.wuxPerkTile)) 
+{
+    display: none;
+}
+
+.wuxPerksPage .wuxPerkTile-flag[value="0"] + .wuxPerkTile
+{
+    display: none;
+}
+
+.wuxPerksPage .wuxPerkTile
+{
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 7px 9px 8px;
+    background: #1f2326;
+    border: 1px solid #3c4246;
+    border-radius: 5px;
+}
+
+.wuxPerksPage .wuxPerkTile:hover
+{
+    border-color: #5a6064;
+}
+
+/* A taken Awakening has the Styles page's taken edge. */
+.wuxPerksPage .wuxPerkTile-flag + .wuxPerkTile
+{
+    border-top: 2px solid #b8714a;
+}
+
+.wuxPerksPage .wuxPerkTileHead
+{
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+.wuxPerksPage .wuxPerkTileName
+{
+    font-family: Georgia, serif;
+    font-size: 13px;
+    font-weight: bold;
+    color: #f4f6f8;
+}
+
+.wuxPerksPage .wuxPerkTileCost
+{
+    flex: 0 0 auto;
+    font-size: 10.5px;
+    color: #b0a283;
+}
+
+.wuxPerksPage .wuxPerkTileBlurb
+{
+    margin-top: 3px;
+    font-size: 11px;
+    line-height: 1.4;
+    color: #cfd4d8;
+}
+
+.wuxPerksPage .wuxPerkTileList
+{
+    margin-top: 6px;
+    padding: 5px 8px;
+    background: #2a2e31;
+    border: 1px solid #3c4246;
+    border-radius: 5px;
+}
+
+.wuxPerksPage .wuxPerkTileListTitle
+{
+    margin-bottom: 2px;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #b0a283;
+}
+
+.wuxPerksPage .wuxPerkTileListItem
+{
+    font-size: 11px;
+    line-height: 1.45;
+    color: #cfd4d8;
+}
+
+.wuxPerksPage .wuxPerkTileField
+{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.wuxPerksPage .wuxPerkTileFieldLabel
+{
+    flex: 0 0 auto;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #b0a283;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxPerksPage .wuxPerkTileField input[type=number],
+.wuxCharacterSheet .wuxSheetBody .wuxPerksPage .wuxPerkTileField select
+{
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+    height: 26px;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+.wuxPerksPage .wuxPerkTileFieldNote
+{
+    flex: 0 0 auto;
+    font-size: 10.5px;
+    color: #8d9296;
+}
+
+.wuxPerksPage .wuxPerkTileFoot
+{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: 8px;
+}
+
+.wuxPerksPage .wuxPerkTileTaken
+{
+    font-size: 10.5px;
+    font-weight: bold;
+    color: #8fc28a;
+}
+
+/* Drop: the Styles page's outlined pill, in a muted red. */
+.wuxSheetBody .wuxPerksPage .wuxButton.wuxPerkDropButton
+{
+    width: auto;
+    min-width: 0;
+    height: 20px;
+    margin: 0;
+    padding: 0 10px;
+    border: 1px solid #8a4a42;
+    border-radius: 10px;
+    background: transparent;
+    box-shadow: none;
+}
+
+.wuxSheetBody .wuxPerksPage .wuxButton.wuxPerkDropButton span
+{
+    font-size: 10.5px;
+    font-weight: bold;
+    line-height: 18px;
+    color: #e0a39b;
+    text-decoration: none;
+}
+
+.wuxSheetBody .wuxPerksPage .wuxButton.wuxPerkDropButton:hover
+{
+    background: #8a4a42;
+}
+
+.wuxSheetBody .wuxPerksPage .wuxButton.wuxPerkDropButton:hover span
+{
+    color: #ffffff;
+}
+
+/* A learned perk technique's Delete: the Drop pill. */
+.wuxSheetBody .wuxPerksPage .wuxPerkTechniques .wuxCatalogSelectSection:has(.wuxCatalogSelectButton)
+{
+    display: flex;
+    justify-content: flex-end;
+    padding: 6px 8px 8px;
+}
+
+.wuxSheetBody .wuxPerksPage .wuxPerkTechniques .wuxButton.wuxCatalogSelectButton
+{
+    width: auto;
+    min-width: 0;
+    height: 20px;
+    margin: 0;
+    padding: 0 10px;
+    border: 1px solid #8a4a42;
+    border-radius: 10px;
+    background: transparent;
+    box-shadow: none;
+}
+
+.wuxSheetBody .wuxPerksPage .wuxPerkTechniques .wuxButton.wuxCatalogSelectButton span
+{
+    font-size: 10.5px;
+    font-weight: bold;
+    line-height: 18px;
+    color: #e0a39b;
+    text-decoration: none;
+}
+
+.wuxSheetBody .wuxPerksPage .wuxPerkTechniques .wuxButton.wuxCatalogSelectButton:hover
+{
+    background: #8a4a42;
+}
+
+.wuxSheetBody .wuxPerksPage .wuxPerkTechniques .wuxButton.wuxCatalogSelectButton:hover span
+{
+    color: #ffffff;
+}
+
+/*========================================
     Styles page (DisplayStylesPage, WuxGS-Base.js): a card per skill that holds
     styles, in even rows, listing the styles learned under it. A card's taken flag
     (the skill's _rank) shows the learned list and Expertise, or the locked note.
@@ -17412,7 +17714,7 @@ div.wuxButton.wuxManualButton:hover span {
     flex: 0 0 190px;
     min-height: 0;
     overflow-y: auto;
-    padding: 8px 6px 10px;
+    padding: 8px 4px 10px;
     box-sizing: border-box;
     background: #e7dbc1;
     border-right: 1px solid #cdb88f;
@@ -17461,7 +17763,7 @@ div.wuxButton.wuxManualButton:hover span {
     min-width: 0;
     height: auto;
     margin: 0;
-    padding: 3px 6px;
+    padding: 3px 4px;
     border: none;
     background: transparent;
     box-shadow: none;
@@ -17538,6 +17840,13 @@ div.wuxButton.wuxManualButton:hover span {
     margin-top: 2px;
     font-size: 11px;
     color: #8a7550;
+}
+
+.wuxStyleViewDesc
+{
+    margin-top: 6px;
+    font-size: 12px;
+    color: #3b2f1c;
 }
 
 .wuxStyleViewNote
@@ -18275,7 +18584,8 @@ div.wuxButton.wuxManualButton:hover span {
 {
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    white-space: nowrap;
 }
 
 .wuxInspectPopup .wuxStyleViewItem .wuxButton.wuxStyleViewItemButton .wuxStyleDots,
@@ -18395,6 +18705,45 @@ div.wuxButton.wuxManualButton:hover span {
 .wuxJobViewList-flag[value="on"] + .wuxStyleViewList
 {
     display: block;
+}
+
+/* The perk view (printPerkViewList, printPerkViewHead, WuxGS-Base.js): the open
+   tab's perks down the left, the open perk's header over the cards of what it
+   grants. The sidebar stays the Perk cart. */
+.wuxPerkViewList-flag[value="on"] + .wuxStyleViewList
+{
+    display: block;
+}
+
+.wuxInspectPopup .wuxPerkViewList-flag[value="on"] ~ .wuxInspectionPopupContentData .wuxFeatCard .wuxButton.wuxCatalogSelectButton
+{
+    display: none;
+}
+
+/* The head's parts that only some perks have: the description, the technique
+   count and note (a perk that grants techniques), and Add a rank (Skill Points). */
+.wuxPerkViewHead .wuxPerkViewAddRank
+{
+    display: none;
+}
+
+.wuxPerkViewKind-flag[value="ranked"] ~ .wuxStyleViewTitleRow .wuxPerkViewAddRank
+{
+    display: inline;
+}
+
+.wuxPerkViewKind-flag[value="ranked"] ~ .wuxStyleViewTitleRow .wuxPerkViewSelectPerk,
+.wuxPerkViewKind-flag:not([value="0"]) ~ .wuxViewFacts .wuxPerkViewCount,
+.wuxPerkViewKind-flag:not([value="0"]) ~ .wuxPerkViewNote,
+.wuxPerkViewDesc-flag[value="0"] ~ .wuxPerkViewDesc
+{
+    display: none;
+}
+
+/* A perk that needs another (an Awakening's further style), under it. */
+.wuxStyleViewList .wuxStyleViewItem.wuxPerkViewSubItem
+{
+    margin-left: 12px;
 }
 
 .wuxInspectPopup .wuxJobViewList-flag[value="on"] ~ .wuxInspectionPopupContentData .wuxFeatCard .wuxButton.wuxCatalogSelectButton
@@ -18621,7 +18970,8 @@ div.wuxButton.wuxManualButton:hover span {
 
     /* The style or job list */
     .wuxStyleViewList-flag[value="on"] + .wuxStyleViewList,
-    .wuxJobViewList-flag[value="on"] + .wuxStyleViewList
+    .wuxJobViewList-flag[value="on"] + .wuxStyleViewList,
+    .wuxPerkViewList-flag[value="on"] + .wuxStyleViewList
     {
         position: relative;
         z-index: 20;
@@ -18913,4 +19263,42 @@ div.wuxButton.wuxManualButton:hover span {
         height: 26px;
         line-height: 26px;
     }
+}
+
+/* The left list's element dots at half size, so a name and its dots keep to one
+   line (style titles are capped at 22 characters, printStyleViewList). */
+.wuxInspectPopup .wuxStyleViewItem .wuxButton.wuxStyleViewItemButton .wuxStyleDots
+{
+    gap: 2px;
+    margin-left: 4px;
+    line-height: 7px;
+}
+
+.wuxInspectPopup .wuxStyleViewItem .wuxButton.wuxStyleViewItemButton .wuxStyleDots .wuxStyleDot
+{
+    flex: 0 0 7px;
+    width: 7px;
+    min-width: 7px;
+    max-width: 7px;
+    height: 7px;
+    line-height: 7px;
+    background-size: 7px 7px;
+}
+
+/*========================================
+    Class Data card's Level row (Character Creation's sidebar only: levelRow,
+    WuxGS-Base.js).
+========================================*/
+.wuxStyledPage .wuxCharSwap .wuxCharLevelInput
+{
+    width: 64px;
+    height: 24px;
+    box-sizing: border-box;
+    padding: 0 6px;
+    border: 1px solid #b9a57c;
+    border-radius: 6px;
+    background: #fbf7ee;
+    font-size: 13px;
+    font-weight: bold;
+    color: #3b2f1c;
 }

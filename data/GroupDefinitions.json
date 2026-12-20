@@ -2121,130 +2121,158 @@
       "Sub Group": "BaseGroup"
     },
     {
-      "Name": "TwinBlades",
-      "Title": "Twin Blades",
+      "Name": "AdvancingBlades",
+      "Title": "Advancing Blades",
       "Group": "TechAutoFilter",
       "Sub Group": "Melee Weapon Styles",
-      "Description": "group:Style_TwinBlades"
-    },
-    {
-      "Name": "RushingBlade",
-      "Title": "Rushing Blade",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Melee Weapon Styles",
-      "Description": "group:Style_RushingBlade"
+      "Description": "group:Style_AdvancingBlades\nPress forward with every cut, driving foes back while flame or lightning rides your blades."
     },
     {
       "Name": "DancingBlade",
       "Title": "Dancing Blade",
       "Group": "TechAutoFilter",
       "Sub Group": "Melee Weapon Styles",
-      "Description": "group:Style_DancingBlade"
-    },
-    {
-      "Name": "AdvancingBlades",
-      "Title": "Advancing Blades",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Melee Weapon Styles",
-      "Description": "group:Style_AdvancingBlades"
+      "Description": "group:Style_DancingBlade\nWeave between foes with precise thrusts that slip past armor and leave entangling or blinding residue."
     },
     {
       "Name": "FlowingBlades",
       "Title": "Flowing Blades",
       "Group": "TechAutoFilter",
       "Sub Group": "Melee Weapon Styles",
-      "Description": "group:Style_FlowingBlades"
+      "Description": "group:Style_FlowingBlades\nFeints and twin dancing cuts that draw foes off guard and punish openings with cold."
     },
     {
-      "Name": "RecklessGreatblade",
-      "Title": "Reckless Greatblade",
+      "Name": "RushingBlade",
+      "Title": "Rushing Blade",
       "Group": "TechAutoFilter",
       "Sub Group": "Melee Weapon Styles",
-      "Description": "group:Style_RecklessGreatblade"
+      "Description": "group:Style_RushingBlade\nClose the distance in a burst and cut or stab as you arrive, chilling foes with cold-edged strikes."
     },
     {
-      "Name": "SweepingGreatblade",
-      "Title": "Sweeping Greatblade",
+      "Name": "SuddenBlades",
+      "Title": "Sudden Blades",
       "Group": "TechAutoFilter",
       "Sub Group": "Melee Weapon Styles",
-      "Description": "group:Style_SweepingGreatblade"
+      "Description": "group:Style_SuddenBlades\nStrike before the foe can react with abrupt lunges and points that catch them flat-footed."
+    },
+    {
+      "Name": "TwinBlades",
+      "Title": "Twin Blades",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Melee Weapon Styles",
+      "Description": "group:Style_TwinBlades\nPaired light blades strike in quick double cuts that wear foes down and hinder their movement."
     },
     {
       "Name": "RagingGreatblade",
       "Title": "Raging Greatblade",
       "Group": "TechAutoFilter",
       "Sub Group": "Melee Weapon Styles",
-      "Description": "group:Style_RagingGreatblade"
+      "Description": "group:Style_RagingGreatblade\nCharge into the fray and cleave through crowds, fueling your rampage with fire or lightning."
+    },
+    {
+      "Name": "RecklessGreatblade",
+      "Title": "Reckless Greatblade",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Melee Weapon Styles",
+      "Description": "group:Style_RecklessGreatblade\nTrade safety for raw force with heavy onslaughts and reaving cuts that chill as they land."
+    },
+    {
+      "Name": "RelentlessGreatblade",
+      "Title": "Relentless Greatblade",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Melee Weapon Styles",
+      "Description": "group:Style_RelentlessGreatblade\nKeep up the pressure with cut after cut, a barrage that never lets the foe recover."
+    },
+    {
+      "Name": "SweepingGreatblade",
+      "Title": "Sweeping Greatblade",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Melee Weapon Styles",
+      "Description": "group:Style_SweepingGreatblade\nWide arcs of a heavy blade that strike every adjacent foe and hinder their footing."
     },
     {
       "Name": "WhirlingGreatblade",
       "Title": "Whirling Greatblade",
       "Group": "TechAutoFilter",
       "Sub Group": "Melee Weapon Styles",
-      "Description": "group:Style_WhirlingGreatblade"
+      "Description": "group:Style_WhirlingGreatblade\nLeap and spin with a heavy blade, reaving through groups and tangling them in vines or ash."
     },
     {
       "Name": "BreakerHammer",
       "Title": "Breaker Hammer",
       "Group": "TechAutoFilter",
       "Sub Group": "Melee Weapon Styles",
-      "Description": "group:Style_BreakerHammer"
+      "Description": "group:Style_BreakerHammer\nCrush armor and shields with focused smashes that strip a foe's defenses."
     },
     {
-      "Name": "QuakeHammer",
-      "Title": "Quake Hammer",
+      "Name": "DrawingHammer",
+      "Title": "Drawing Hammer",
       "Group": "TechAutoFilter",
       "Sub Group": "Melee Weapon Styles",
-      "Description": "group:Style_QuakeHammer"
+      "Description": "group:Style_DrawingHammer\nHook and pull foes into your reach with heavy swings, keeping the fight on your terms."
     },
     {
       "Name": "PinningHammer",
       "Title": "Pinning Hammer",
       "Group": "TechAutoFilter",
       "Sub Group": "Melee Weapon Styles",
-      "Description": "group:Style_PinningHammer"
+      "Description": "group:Style_PinningHammer\nPin foes in place with crushing blows that hold them down and grind through their guard."
     },
     {
-      "Name": "ReachingPolearm",
-      "Title": "Reaching Polearm",
+      "Name": "QuakeHammer",
+      "Title": "Quake Hammer",
       "Group": "TechAutoFilter",
       "Sub Group": "Melee Weapon Styles",
-      "Description": "group:Style_ReachingPolearm"
+      "Description": "group:Style_QuakeHammer\nSlam the ground and knock foes away with shockwaves of raw impact."
     },
     {
       "Name": "AerialPolearm",
       "Title": "Aerial Polearm",
       "Group": "TechAutoFilter",
       "Sub Group": "Melee Weapon Styles",
-      "Description": "group:Style_AerialPolearm"
+      "Description": "group:Style_AerialPolearm\nVault into the air and come down hard with smashes and lunges wreathed in flame or iron."
     },
     {
       "Name": "BulwarkPolearm",
       "Title": "Bulwark Polearm",
       "Group": "TechAutoFilter",
       "Sub Group": "Melee Weapon Styles",
-      "Description": "group:Style_BulwarkPolearm"
+      "Description": "group:Style_BulwarkPolearm\nBrace and sweep with a polearm, holding a line and punishing foes who press against it."
+    },
+    {
+      "Name": "ReachingPolearm",
+      "Title": "Reaching Polearm",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Melee Weapon Styles",
+      "Description": "group:Style_ReachingPolearm\nUse a polearm's reach to hinder and drive through foes before they can close in."
     },
     {
       "Name": "SoaringPolearm",
       "Title": "Soaring Polearm",
       "Group": "TechAutoFilter",
       "Sub Group": "Melee Weapon Styles",
-      "Description": "group:Style_SoaringPolearm"
+      "Description": "group:Style_SoaringPolearm\nVault across the field and land in sweeping strikes carried by wind or magnetism."
     },
     {
-      "Name": "WhipArts",
-      "Title": "Whip Arts",
+      "Name": "CoilingLash",
+      "Title": "Coiling Lash",
       "Group": "TechAutoFilter",
       "Sub Group": "Melee Weapon Styles",
-      "Description": "group:Style_WhipArts"
+      "Description": "group:Style_CoilingLash\nCoil a whip around foes to trip and constrict them, binding them in place."
     },
     {
       "Name": "TrippingLash",
       "Title": "Tripping Lash",
       "Group": "TechAutoFilter",
       "Sub Group": "Melee Weapon Styles",
-      "Description": "group:Style_TrippingLash"
+      "Description": "group:Style_TrippingLash\nLash at the legs to hinder, trip and knock foes to the ground."
+    },
+    {
+      "Name": "WhipArts",
+      "Title": "Whip Arts",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Melee Weapon Styles",
+      "Description": "group:Style_WhipArts\nSnap, grab and swing with a whip, controlling distance and pulling foes where you want them."
     },
     {
       "Name": "RangedWeapons",
@@ -2253,109 +2281,109 @@
       "Sub Group": "BaseGroup"
     },
     {
-      "Name": "VolleyArchery",
-      "Title": "Volley Archery",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Ranged Weapon Styles",
-      "Description": "group:Style_VolleyArchery"
-    },
-    {
       "Name": "PreciseArchery",
       "Title": "Precise Archery",
       "Group": "TechAutoFilter",
       "Sub Group": "Ranged Weapon Styles",
-      "Description": "group:Style_PreciseArchery"
+      "Description": "group:Style_PreciseArchery\nCarefully aimed arrows that pierce defenses and find the gaps in armor."
     },
     {
       "Name": "SkirmishArchery",
       "Title": "Skirmish Archery",
       "Group": "TechAutoFilter",
       "Sub Group": "Ranged Weapon Styles",
-      "Description": "group:Style_SkirmishArchery"
+      "Description": "group:Style_SkirmishArchery\nLoose volleys while repositioning, striking and withdrawing before foes can respond."
     },
     {
       "Name": "SnaringArchery",
       "Title": "Snaring Archery",
       "Group": "TechAutoFilter",
       "Sub Group": "Ranged Weapon Styles",
-      "Description": "group:Style_SnaringArchery"
+      "Description": "group:Style_SnaringArchery\nArrows that snare and hobble, slowing foes so they cannot escape or close in."
     },
     {
-      "Name": "Gunslinging",
-      "Title": "Gunslinging",
+      "Name": "VolleyArchery",
+      "Title": "Volley Archery",
       "Group": "TechAutoFilter",
       "Sub Group": "Ranged Weapon Styles",
-      "Description": "group:Style_Gunslinging"
-    },
-    {
-      "Name": "RunningGunplay",
-      "Title": "Running Gunplay",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Ranged Weapon Styles",
-      "Description": "group:Style_RunningGunplay"
+      "Description": "group:Style_VolleyArchery\nRain arrows over an area to strike many foes at once, with fire and blinding flares."
     },
     {
       "Name": "CloseQuartersGunplay",
       "Title": "Close Quarters Gunplay",
       "Group": "TechAutoFilter",
       "Sub Group": "Ranged Weapon Styles",
-      "Description": "group:Style_CloseQuartersGunplay"
+      "Description": "group:Style_CloseQuartersGunplay\nPoint-blank bursts and sliding shots for fights where the enemy is right in front of you."
     },
     {
       "Name": "CoveringFire",
       "Title": "Covering Fire",
       "Group": "TechAutoFilter",
       "Sub Group": "Ranged Weapon Styles",
-      "Description": "group:Style_CoveringFire"
+      "Description": "group:Style_CoveringFire\nSuppressive shots that pin foes down and protect allies as they move."
     },
     {
-      "Name": "Sniping",
-      "Title": "Sniping",
+      "Name": "Gunslinging",
+      "Title": "Gunslinging",
       "Group": "TechAutoFilter",
       "Sub Group": "Ranged Weapon Styles",
-      "Description": "group:Style_Sniping"
+      "Description": "group:Style_Gunslinging\nFast handgun work that fires rapidly at close range and finishes weakened foes."
+    },
+    {
+      "Name": "RunningGunplay",
+      "Title": "Running Gunplay",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Ranged Weapon Styles",
+      "Description": "group:Style_RunningGunplay\nKeep moving and keep firing, hindering pursuers while you run and gun."
     },
     {
       "Name": "CalledShots",
       "Title": "Called Shots",
       "Group": "TechAutoFilter",
       "Sub Group": "Ranged Weapon Styles",
-      "Description": "group:Style_CalledShots"
+      "Description": "group:Style_CalledShots\nMark a target and set up decisive shots that allies can capitalize on."
     },
     {
       "Name": "OverwatchSniping",
       "Title": "Overwatch Sniping",
       "Group": "TechAutoFilter",
       "Sub Group": "Ranged Weapon Styles",
-      "Description": "group:Style_OverwatchSniping"
+      "Description": "group:Style_OverwatchSniping\nHold a watchful position and cripple any foe who moves into your sights."
     },
     {
-      "Name": "QuickBladecasting",
-      "Title": "Quick Bladecasting",
+      "Name": "Sniping",
+      "Title": "Sniping",
       "Group": "TechAutoFilter",
       "Sub Group": "Ranged Weapon Styles",
-      "Description": "group:Style_QuickBladecasting"
+      "Description": "group:Style_Sniping\nLong-range shots from a hidden position that strike hard and keep you concealed."
     },
     {
       "Name": "Bladestorm",
       "Title": "Bladestorm",
       "Group": "TechAutoFilter",
       "Sub Group": "Ranged Weapon Styles",
-      "Description": "group:Style_Bladestorm"
+      "Description": "group:Style_Bladestorm\nFan out thrown blades to cover an area or bury a single foe in a pincushion of steel."
     },
     {
       "Name": "BurstBladecasting",
       "Title": "Burst Bladecasting",
       "Group": "TechAutoFilter",
       "Sub Group": "Ranged Weapon Styles",
-      "Description": "group:Style_BurstBladecasting"
+      "Description": "group:Style_BurstBladecasting\nThrow blades that scatter and burst, carrying fire or static into a crowd."
     },
     {
       "Name": "PinningBlades",
       "Title": "Pinning Blades",
       "Group": "TechAutoFilter",
       "Sub Group": "Ranged Weapon Styles",
-      "Description": "group:Style_PinningBlades"
+      "Description": "group:Style_PinningBlades\nThrown blades that pin foes to the ground and skewer them in place."
+    },
+    {
+      "Name": "QuickBladecasting",
+      "Title": "Quick Bladecasting",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Ranged Weapon Styles",
+      "Description": "group:Style_QuickBladecasting\nThrow blades on the move with fast, hindering casts that keep foes off balance."
     },
     {
       "Name": "Athletics",
@@ -2364,67 +2392,165 @@
       "Sub Group": "BaseGroup"
     },
     {
-      "Name": "ForcefulFist",
-      "Title": "Forceful Fist",
+      "Name": "BindingGrapple",
+      "Title": "Binding Grapple",
       "Group": "TechAutoFilter",
       "Sub Group": "Athletics Styles",
-      "Description": "group:Style_ForcefulFist"
+      "Description": "group:Style_BindingGrapple\nBind a foe in your grip and toss them off balance before they can break free."
     },
     {
       "Name": "BrawlingFist",
       "Title": "Brawling Fist",
       "Group": "TechAutoFilter",
       "Sub Group": "Athletics Styles",
-      "Description": "group:Style_BrawlingFist"
+      "Description": "group:Style_BrawlingFist\nStraightforward brawling that knocks foes back and grabs them when they get close."
     },
     {
-      "Name": "Grappler",
-      "Title": "Grappler",
+      "Name": "BreakingFist",
+      "Title": "Breaking Fist",
       "Group": "TechAutoFilter",
       "Sub Group": "Athletics Styles",
-      "Description": "group:Style_Grappler"
+      "Description": "group:Style_BreakingFist\nJabs and palm strikes that break a foe's guard and shatter their footing."
     },
     {
-      "Name": "SkywardKicks",
-      "Title": "Skyward Kicks",
+      "Name": "CloudHands",
+      "Title": "Cloud Hands",
       "Group": "TechAutoFilter",
       "Sub Group": "Athletics Styles",
-      "Description": "group:Style_SkywardKicks"
+      "Description": "group:Style_CloudHands\nYielding push hands that redirect a foe's force and keep them off balance."
     },
     {
-      "Name": "SwiftformStrikes",
-      "Title": "Swiftform Strikes",
+      "Name": "CraneWing",
+      "Title": "Crane Wing",
       "Group": "TechAutoFilter",
       "Sub Group": "Athletics Styles",
-      "Description": "group:Style_SwiftformStrikes"
+      "Description": "group:Style_CraneWing\nBalanced stances and pecking strikes that keep foes at bay with graceful precision."
+    },
+    {
+      "Name": "DrunkenFist",
+      "Title": "Drunken Fist",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Athletics Styles",
+      "Description": "group:Style_DrunkenFist\nStagger, sway and lurch unpredictably, toppling foes who cannot read your movements."
     },
     {
       "Name": "EvasiveStrikes",
       "Title": "Evasive Strikes",
       "Group": "TechAutoFilter",
       "Sub Group": "Athletics Styles",
-      "Description": "group:Style_EvasiveStrikes"
+      "Description": "group:Style_EvasiveStrikes\nStrike and slip away, punishing foes while staying out of their reach."
     },
     {
-      "Name": "Mobility",
-      "Title": "Mobility",
+      "Name": "FallingStarKicks",
+      "Title": "Falling Star Kicks",
       "Group": "TechAutoFilter",
       "Sub Group": "Athletics Styles",
-      "Description": "group:Style_Mobility"
+      "Description": "group:Style_FallingStarKicks\nStomping kicks and descending heels that strike from above like falling stars."
     },
     {
-      "Name": "Acrobatics",
-      "Title": "Acrobatics",
+      "Name": "ForcefulFist",
+      "Title": "Forceful Fist",
       "Group": "TechAutoFilter",
       "Sub Group": "Athletics Styles",
-      "Description": "group:Style_Acrobatics"
+      "Description": "group:Style_ForcefulFist\nHeavy punches that disrupt foes and break through magical defenses."
     },
     {
-      "Name": "Stealth",
-      "Title": "Stealth",
+      "Name": "Grappler",
+      "Title": "Grappler",
       "Group": "TechAutoFilter",
       "Sub Group": "Athletics Styles",
-      "Description": "group:Style_Stealth"
+      "Description": "group:Style_Grappler\nGrab, suplex and throw foes, ending the fight with a submission hold."
+    },
+    {
+      "Name": "GrindingFist",
+      "Title": "Grinding Fist",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Athletics Styles",
+      "Description": "group:Style_GrindingFist\nGrinding knuckles and hammerfists that wear down a foe's endurance blow by blow."
+    },
+    {
+      "Name": "IronBody",
+      "Title": "Iron Body",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Athletics Styles",
+      "Description": "group:Style_IronBody\nHarden your body to shrug off blows and ram through foes with unmovable force."
+    },
+    {
+      "Name": "JointLocks",
+      "Title": "Joint Locks",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Athletics Styles",
+      "Description": "group:Style_JointLocks\nTwist joints to jolt and break a foe's guard, controlling them through pain."
+    },
+    {
+      "Name": "MantisHooks",
+      "Title": "Mantis Hooks",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Athletics Styles",
+      "Description": "group:Style_MantisHooks\nHooking hands trap a foe's limbs, setting up swift and punishing mantis strikes."
+    },
+    {
+      "Name": "MonkeySpirit",
+      "Title": "Monkey Spirit",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Athletics Styles",
+      "Description": "group:Style_MonkeySpirit\nLeap, swing and bound around the field, striking from unexpected angles."
+    },
+    {
+      "Name": "PressurePoints",
+      "Title": "Pressure Points",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Athletics Styles",
+      "Description": "group:Style_PressurePoints\nPrecise strikes to vital points that seal a foe's flow and paralyze their limbs."
+    },
+    {
+      "Name": "RedirectingHands",
+      "Title": "Redirecting Hands",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Athletics Styles",
+      "Description": "group:Style_RedirectingHands\nDeflect and turn a foe's momentum against them, redirecting attacks with open palms."
+    },
+    {
+      "Name": "ShadowSteps",
+      "Title": "Shadow Steps",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Athletics Styles",
+      "Description": "group:Style_ShadowSteps\nStrike from concealment, slip away after each blow, and duck back into hiding behind smoke."
+    },
+    {
+      "Name": "SkywardKicks",
+      "Title": "Skyward Kicks",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Athletics Styles",
+      "Description": "group:Style_SkywardKicks\nVault upward and come crashing down with diving and skyfall kicks."
+    },
+    {
+      "Name": "SweepingThrows",
+      "Title": "Sweeping Throws",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Athletics Styles",
+      "Description": "group:Style_SweepingThrows\nHip throws and sweeps that put foes on the ground, with breakfalls to recover yourself."
+    },
+    {
+      "Name": "SwiftformStrikes",
+      "Title": "Swiftform Strikes",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Athletics Styles",
+      "Description": "group:Style_SwiftformStrikes\nDash through foes with crossing strikes that clash and carry you onward."
+    },
+    {
+      "Name": "TigerClaw",
+      "Title": "Tiger Claw",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Athletics Styles",
+      "Description": "group:Style_TigerClaw\nRaking claws and pouncing strikes that maul foes with ferocious power."
+    },
+    {
+      "Name": "WhirlwindKicks",
+      "Title": "Whirlwind Kicks",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Athletics Styles",
+      "Description": "group:Style_WhirlwindKicks\nSpinning hook kicks and tornado kicks that strike around you."
     },
     {
       "Name": "Social",
@@ -2433,53 +2559,53 @@
       "Sub Group": "BaseGroup"
     },
     {
-      "Name": "Intimidation",
-      "Title": "Intimidation",
+      "Name": "Appeals",
+      "Title": "Appeals",
       "Group": "TechAutoFilter",
       "Sub Group": "Negotiation Styles",
-      "Description": "group:Style_Intimidation"
-    },
-    {
-      "Name": "Provocation",
-      "Title": "Provocation",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Negotiation Styles",
-      "Description": "group:Style_Provocation"
+      "Description": "group:Style_Appeals\nMake requests that appeal to someone's interests and inspire them to act."
     },
     {
       "Name": "CharmingFavor",
       "Title": "Charming Favor",
       "Group": "TechAutoFilter",
       "Sub Group": "Negotiation Styles",
-      "Description": "group:Style_CharmingFavor"
-    },
-    {
-      "Name": "ReasonedFavor",
-      "Title": "Reasoned Favor",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Negotiation Styles",
-      "Description": "group:Style_ReasonedFavor"
+      "Description": "group:Style_CharmingFavor\nFlattery and enthusiasm that win people over to your side."
     },
     {
       "Name": "Influence",
       "Title": "Influence Modifying",
       "Group": "TechAutoFilter",
       "Sub Group": "Negotiation Styles",
-      "Description": "group:Style_Influence"
+      "Description": "group:Style_Influence\nRaise or lower how much a matter weighs in someone's mind."
     },
     {
-      "Name": "Appeals",
-      "Title": "Appeals",
+      "Name": "Intimidation",
+      "Title": "Intimidation",
       "Group": "TechAutoFilter",
       "Sub Group": "Negotiation Styles",
-      "Description": "group:Style_Appeals"
+      "Description": "group:Style_Intimidation\nBuild pressure and threaten until the other side gives way."
     },
     {
       "Name": "Proposals",
       "Title": "Proposals",
       "Group": "TechAutoFilter",
       "Sub Group": "Negotiation Styles",
-      "Description": "group:Style_Proposals"
+      "Description": "group:Style_Proposals\nPut forward requests backed by reasoning too compelling to refuse."
+    },
+    {
+      "Name": "Provocation",
+      "Title": "Provocation",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Negotiation Styles",
+      "Description": "group:Style_Provocation\nProvoke, goad and ridicule to draw anger and redirect it where you want."
+    },
+    {
+      "Name": "ReasonedFavor",
+      "Title": "Reasoned Favor",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Negotiation Styles",
+      "Description": "group:Style_ReasonedFavor\nSway opinion with quick reasoning and careful negotiation."
     },
     {
       "Name": "WoodMagic",
@@ -2488,95 +2614,95 @@
       "Sub Group": "BaseGroup"
     },
     {
-      "Name": "Overgrowth",
-      "Title": "Overgrowth",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Wood Magic Styles",
-      "Description": "group:Style_Overgrowth"
-    },
-    {
       "Name": "BloomingFields",
       "Title": "Blooming Fields",
       "Group": "TechAutoFilter",
       "Sub Group": "Wood Magic Styles",
-      "Description": "group:Style_BloomingFields"
+      "Description": "group:Style_BloomingFields\nBloom fields of flowers that smother foes or heal and cleanse allies."
     },
     {
       "Name": "Herbalism",
       "Title": "Herbalism",
       "Group": "TechAutoFilter",
       "Sub Group": "Wood Magic Styles",
-      "Description": "group:Style_Herbalism"
-    },
-    {
-      "Name": "VerdantHealing",
-      "Title": "Verdant Healing",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Wood Magic Styles",
-      "Description": "group:Style_VerdantHealing"
-    },
-    {
-      "Name": "WindBlades",
-      "Title": "Wind Blades",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Wood Magic Styles",
-      "Description": "group:Style_WindBlades"
-    },
-    {
-      "Name": "WindCurrents",
-      "Title": "Wind Currents",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Wood Magic Styles",
-      "Description": "group:Style_WindCurrents"
-    },
-    {
-      "Name": "TimberConjuring",
-      "Title": "Timber Conjuring",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Wood Magic Styles",
-      "Description": "group:Style_TimberConjuring"
-    },
-    {
-      "Name": "WoodDust",
-      "Title": "Wood Dust",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Wood Magic Styles",
-      "Description": "group:Style_WoodDust"
+      "Description": "group:Style_Herbalism\nConjure herbs and aromas that soothe, cure and renew."
     },
     {
       "Name": "Mana",
       "Title": "Mana",
       "Group": "TechAutoFilter",
       "Sub Group": "Wood Magic Styles",
-      "Description": "group:Style_Mana"
+      "Description": "group:Style_Mana\nCharge, store and drain Ki to fuel your techniques."
     },
     {
-      "Name": "WindForce",
-      "Title": "Wind Force",
+      "Name": "Overgrowth",
+      "Title": "Overgrowth",
       "Group": "TechAutoFilter",
       "Sub Group": "Wood Magic Styles",
-      "Description": "group:Style_WindForce"
+      "Description": "group:Style_Overgrowth\nGrow plants that entangle foes and cultivate thorny fields."
     },
     {
-      "Name": "WindborneFlight",
-      "Title": "Windborne Flight",
+      "Name": "TimberConjuring",
+      "Title": "Timber Conjuring",
       "Group": "TechAutoFilter",
       "Sub Group": "Wood Magic Styles",
-      "Description": "group:Style_WindborneFlight"
+      "Description": "group:Style_TimberConjuring\nConjure seeds, spears of wood and entire groves."
     },
     {
-      "Name": "WindGliding",
-      "Title": "Wind Gliding",
+      "Name": "VerdantHealing",
+      "Title": "Verdant Healing",
       "Group": "TechAutoFilter",
       "Sub Group": "Wood Magic Styles",
-      "Description": "group:Style_WindGliding"
+      "Description": "group:Style_VerdantHealing\nChannel wood energy to mend wounds and restore vitality."
     },
     {
       "Name": "WhisperingLeaves",
       "Title": "Whispering Leaves",
       "Group": "TechAutoFilter",
       "Sub Group": "Wood Magic Styles",
-      "Description": "group:Style_WhisperingLeaves"
+      "Description": "group:Style_WhisperingLeaves\nSend whispers through rustling leaves to speak over distances."
+    },
+    {
+      "Name": "WindBlades",
+      "Title": "Wind Blades",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Wood Magic Styles",
+      "Description": "group:Style_WindBlades\nShape wind into slicing blades, blasts and lances."
+    },
+    {
+      "Name": "WindCurrents",
+      "Title": "Wind Currents",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Wood Magic Styles",
+      "Description": "group:Style_WindCurrents\nRaise updrafts and downdrafts, and spin up twisters and tornadoes."
+    },
+    {
+      "Name": "WindForce",
+      "Title": "Wind Force",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Wood Magic Styles",
+      "Description": "group:Style_WindForce\nGusts of wind that push foes and lift them off their feet."
+    },
+    {
+      "Name": "WindGliding",
+      "Title": "Wind Gliding",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Wood Magic Styles",
+      "Description": "group:Style_WindGliding\nUse the wind to soften landings, sustain flight and stop a fall."
+    },
+    {
+      "Name": "WindborneFlight",
+      "Title": "Windborne Flight",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Wood Magic Styles",
+      "Description": "group:Style_WindborneFlight\nRide the wind to glide, fly and burst through the air."
+    },
+    {
+      "Name": "WoodDust",
+      "Title": "Wood Dust",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Wood Magic Styles",
+      "Description": "group:Style_WoodDust\nTransmute dust into plant matter and hardened ironwood."
     },
     {
       "Name": "FireMagic",
@@ -2585,88 +2711,88 @@
       "Sub Group": "BaseGroup"
     },
     {
-      "Name": "FireBolts",
-      "Title": "Fire Bolts",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Fire Magic Styles",
-      "Description": "group:Style_FireBolts"
-    },
-    {
       "Name": "BlazingFlames",
       "Title": "Blazing Flames",
       "Group": "TechAutoFilter",
       "Sub Group": "Fire Magic Styles",
-      "Description": "group:Style_BlazingFlames"
+      "Description": "group:Style_BlazingFlames\nRelease sudden bursts and pulses of searing flame."
     },
     {
-      "Name": "FireFields",
-      "Title": "Fire Fields",
+      "Name": "FireBolts",
+      "Title": "Fire Bolts",
       "Group": "TechAutoFilter",
       "Sub Group": "Fire Magic Styles",
-      "Description": "group:Style_FireFields"
-    },
-    {
-      "Name": "FlameGuard",
-      "Title": "Flame Guard",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Fire Magic Styles",
-      "Description": "group:Style_FlameGuard"
-    },
-    {
-      "Name": "Glassworking",
-      "Title": "Glassworking",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Fire Magic Styles",
-      "Description": "group:Style_Glassworking"
-    },
-    {
-      "Name": "Smoke",
-      "Title": "Smoke",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Fire Magic Styles",
-      "Description": "group:Style_Smoke"
-    },
-    {
-      "Name": "KindledHealing",
-      "Title": "Kindled Healing",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Fire Magic Styles",
-      "Description": "group:Style_KindledHealing"
-    },
-    {
-      "Name": "KindlingLife",
-      "Title": "Kindling Life",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Fire Magic Styles",
-      "Description": "group:Style_KindlingLife"
-    },
-    {
-      "Name": "JetFlight",
-      "Title": "Jet Flight",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Fire Magic Styles",
-      "Description": "group:Style_JetFlight"
-    },
-    {
-      "Name": "JetControl",
-      "Title": "Jet Control",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Fire Magic Styles",
-      "Description": "group:Style_JetControl"
+      "Description": "group:Style_FireBolts\nHurl bolts, blades and balls of fire at foes near and far."
     },
     {
       "Name": "FireEmpowerment",
       "Title": "Fire Empowerment",
       "Group": "TechAutoFilter",
       "Sub Group": "Fire Magic Styles",
-      "Description": "group:Style_FireEmpowerment"
+      "Description": "group:Style_FireEmpowerment\nFuel yourself and allies with fire to drive forward and act faster."
+    },
+    {
+      "Name": "FireFields",
+      "Title": "Fire Fields",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Fire Magic Styles",
+      "Description": "group:Style_FireFields\nSet fields, pools and walls of fire that burn anyone who passes."
     },
     {
       "Name": "FireLeaping",
       "Title": "Fire Leaping",
       "Group": "TechAutoFilter",
       "Sub Group": "Fire Magic Styles",
-      "Description": "group:Style_FireLeaping"
+      "Description": "group:Style_FireLeaping\nEmpower your legs and back with fire to leap and carry heavy loads."
+    },
+    {
+      "Name": "FlameGuard",
+      "Title": "Flame Guard",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Fire Magic Styles",
+      "Description": "group:Style_FlameGuard\nWrap yourself and allies in protective flames."
+    },
+    {
+      "Name": "Glassworking",
+      "Title": "Glassworking",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Fire Magic Styles",
+      "Description": "group:Style_Glassworking\nConjure and transmute glass into spikes, storms and walls."
+    },
+    {
+      "Name": "JetControl",
+      "Title": "Jet Control",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Fire Magic Styles",
+      "Description": "group:Style_JetControl\nUse jets of flame to soften landings, sustain flight and stop a fall."
+    },
+    {
+      "Name": "JetFlight",
+      "Title": "Jet Flight",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Fire Magic Styles",
+      "Description": "group:Style_JetFlight\nPropel yourself through the air on jets of flame."
+    },
+    {
+      "Name": "KindledHealing",
+      "Title": "Kindled Healing",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Fire Magic Styles",
+      "Description": "group:Style_KindledHealing\nChannel fire energy to mend wounds and restore vitality."
+    },
+    {
+      "Name": "KindlingLife",
+      "Title": "Kindling Life",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Fire Magic Styles",
+      "Description": "group:Style_KindlingLife\nRekindle the spark of life, even calling back a departing soul."
+    },
+    {
+      "Name": "Smoke",
+      "Title": "Smoke",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Fire Magic Styles",
+      "Description": "group:Style_Smoke\nFill an area with choking smoke and burning ash."
     },
     {
       "Name": "EarthMagic",
@@ -2675,74 +2801,74 @@
       "Sub Group": "BaseGroup"
     },
     {
-      "Name": "StoneConjuring",
-      "Title": "Stone Conjuring",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Earth Magic Styles",
-      "Description": "group:Style_StoneConjuring"
-    },
-    {
-      "Name": "StoneDust",
-      "Title": "Stone Dust",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Earth Magic Styles",
-      "Description": "group:Style_StoneDust"
-    },
-    {
-      "Name": "SandGuard",
-      "Title": "Sand Guard",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Earth Magic Styles",
-      "Description": "group:Style_SandGuard"
-    },
-    {
-      "Name": "TerrainShaping",
-      "Title": "Terrain Shaping",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Earth Magic Styles",
-      "Description": "group:Style_TerrainShaping"
-    },
-    {
-      "Name": "HazardousGround",
-      "Title": "Hazardous Ground",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Earth Magic Styles",
-      "Description": "group:Style_HazardousGround"
-    },
-    {
       "Name": "Cataclysm",
       "Title": "Cataclysm",
       "Group": "TechAutoFilter",
       "Sub Group": "Earth Magic Styles",
-      "Description": "group:Style_Cataclysm"
-    },
-    {
-      "Name": "GravityFlux",
-      "Title": "Gravity Flux",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Earth Magic Styles",
-      "Description": "group:Style_GravityFlux"
-    },
-    {
-      "Name": "GravityForce",
-      "Title": "Gravity Force",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Earth Magic Styles",
-      "Description": "group:Style_GravityForce"
+      "Description": "group:Style_Cataclysm\nUnleash spikes, tremors and earthquakes across a wide area."
     },
     {
       "Name": "EarthenEmpowerment",
       "Title": "Earthen Empowerment",
       "Group": "TechAutoFilter",
       "Sub Group": "Earth Magic Styles",
-      "Description": "group:Style_EarthenEmpowerment"
+      "Description": "group:Style_EarthenEmpowerment\nFuel yourself and allies with earth to drive forward and act faster."
     },
     {
       "Name": "EarthenLeaping",
       "Title": "Earthen Leaping",
       "Group": "TechAutoFilter",
       "Sub Group": "Earth Magic Styles",
-      "Description": "group:Style_EarthenLeaping"
+      "Description": "group:Style_EarthenLeaping\nEmpower your legs and back with earth to leap and carry heavy loads."
+    },
+    {
+      "Name": "GravityFlux",
+      "Title": "Gravity Flux",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Earth Magic Styles",
+      "Description": "group:Style_GravityFlux\nIncrease or lighten gravity to crush foes or let allies fall gently."
+    },
+    {
+      "Name": "GravityForce",
+      "Title": "Gravity Force",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Earth Magic Styles",
+      "Description": "group:Style_GravityForce\nUse gravity to restrain foes and press them to the ground."
+    },
+    {
+      "Name": "HazardousGround",
+      "Title": "Hazardous Ground",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Earth Magic Styles",
+      "Description": "group:Style_HazardousGround\nTurn the ground into quicksand, burning coals or seismic hazards."
+    },
+    {
+      "Name": "SandGuard",
+      "Title": "Sand Guard",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Earth Magic Styles",
+      "Description": "group:Style_SandGuard\nRaise sand and earth to shield yourself and allies."
+    },
+    {
+      "Name": "StoneConjuring",
+      "Title": "Stone Conjuring",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Earth Magic Styles",
+      "Description": "group:Style_StoneConjuring\nConjure rockslides, stalagmites and granite walls."
+    },
+    {
+      "Name": "StoneDust",
+      "Title": "Stone Dust",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Earth Magic Styles",
+      "Description": "group:Style_StoneDust\nTransmute dust into stone, crystal and obsidian."
+    },
+    {
+      "Name": "TerrainShaping",
+      "Title": "Terrain Shaping",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Earth Magic Styles",
+      "Description": "group:Style_TerrainShaping\nReshape the ground, leveling it, roughening it or splitting it apart."
     },
     {
       "Name": "MetalMagic",
@@ -2751,74 +2877,74 @@
       "Sub Group": "BaseGroup"
     },
     {
-      "Name": "IronConjuring",
-      "Title": "Iron Conjuring",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Metal Magic Styles",
-      "Description": "group:Style_IronConjuring"
-    },
-    {
-      "Name": "MetalDust",
-      "Title": "Metal Dust",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Metal Magic Styles",
-      "Description": "group:Style_MetalDust"
-    },
-    {
       "Name": "IronArmor",
       "Title": "Iron Armor",
       "Group": "TechAutoFilter",
       "Sub Group": "Metal Magic Styles",
-      "Description": "group:Style_IronArmor"
+      "Description": "group:Style_IronArmor\nEncase yourself and allies in protective iron."
+    },
+    {
+      "Name": "IronConjuring",
+      "Title": "Iron Conjuring",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Metal Magic Styles",
+      "Description": "group:Style_IronConjuring\nConjure steel spikes, shard storms and walls of iron."
     },
     {
       "Name": "Lightning",
       "Title": "Lightning",
       "Group": "TechAutoFilter",
       "Sub Group": "Metal Magic Styles",
-      "Description": "group:Style_Lightning"
-    },
-    {
-      "Name": "ShockGuard",
-      "Title": "Shock Guard",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Metal Magic Styles",
-      "Description": "group:Style_ShockGuard"
-    },
-    {
-      "Name": "ShockBolts",
-      "Title": "Shock Bolts",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Metal Magic Styles",
-      "Description": "group:Style_ShockBolts"
-    },
-    {
-      "Name": "Telekinesis",
-      "Title": "Telekinesis",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Metal Magic Styles",
-      "Description": "group:Style_Telekinesis"
-    },
-    {
-      "Name": "StasisForce",
-      "Title": "Stasis Force",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Metal Magic Styles",
-      "Description": "group:Style_StasisForce"
+      "Description": "group:Style_Lightning\nCall down shafts and bolts of lightning."
     },
     {
       "Name": "MagneticFlight",
       "Title": "Magnetic Flight",
       "Group": "TechAutoFilter",
       "Sub Group": "Metal Magic Styles",
-      "Description": "group:Style_MagneticFlight"
+      "Description": "group:Style_MagneticFlight\nRide magnetic currents to glide, fly and hover."
     },
     {
       "Name": "MagneticGliding",
       "Title": "Magnetic Gliding",
       "Group": "TechAutoFilter",
       "Sub Group": "Metal Magic Styles",
-      "Description": "group:Style_MagneticGliding"
+      "Description": "group:Style_MagneticGliding\nUse magnetism to soften landings, sustain flight and stop a fall."
+    },
+    {
+      "Name": "MetalDust",
+      "Title": "Metal Dust",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Metal Magic Styles",
+      "Description": "group:Style_MetalDust\nTransmute dust into raw metal, steel and mithral."
+    },
+    {
+      "Name": "ShockBolts",
+      "Title": "Shock Bolts",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Metal Magic Styles",
+      "Description": "group:Style_ShockBolts\nHurl bolts, blades and bombs of static at foes near and far."
+    },
+    {
+      "Name": "ShockGuard",
+      "Title": "Shock Guard",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Metal Magic Styles",
+      "Description": "group:Style_ShockGuard\nWrap yourself and allies in crackling protective energy."
+    },
+    {
+      "Name": "StasisForce",
+      "Title": "Stasis Force",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Metal Magic Styles",
+      "Description": "group:Style_StasisForce\nUse magnetic force to displace foes and hurl them away."
+    },
+    {
+      "Name": "Telekinesis",
+      "Title": "Telekinesis",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Metal Magic Styles",
+      "Description": "group:Style_Telekinesis\nGrab, send and swing objects and creatures with magnetic force."
     },
     {
       "Name": "WaterMagic",
@@ -2827,109 +2953,109 @@
       "Sub Group": "BaseGroup"
     },
     {
-      "Name": "Frost",
-      "Title": "Frost",
+      "Name": "ColdBolts",
+      "Title": "Cold Bolts",
       "Group": "TechAutoFilter",
       "Sub Group": "Water Magic Styles",
-      "Description": "group:Style_Frost"
-    },
-    {
-      "Name": "FrozenFields",
-      "Title": "Frozen Fields",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Water Magic Styles",
-      "Description": "group:Style_FrozenFields"
+      "Description": "group:Style_ColdBolts\nHurl shots, blades and blasts of cold at foes near and far."
     },
     {
       "Name": "ColdGuard",
       "Title": "Cold Guard",
       "Group": "TechAutoFilter",
       "Sub Group": "Water Magic Styles",
-      "Description": "group:Style_ColdGuard"
+      "Description": "group:Style_ColdGuard\nWrap yourself and allies in protective cold."
     },
     {
-      "Name": "ColdBolts",
-      "Title": "Cold Bolts",
+      "Name": "Frost",
+      "Title": "Frost",
       "Group": "TechAutoFilter",
       "Sub Group": "Water Magic Styles",
-      "Description": "group:Style_ColdBolts"
+      "Description": "group:Style_Frost\nBite, chill and freeze foes with cold energy."
+    },
+    {
+      "Name": "FrozenFields",
+      "Title": "Frozen Fields",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Water Magic Styles",
+      "Description": "group:Style_FrozenFields\nFill an area with freezing mist and frost that slows and binds."
     },
     {
       "Name": "IceConjuring",
       "Title": "Ice Conjuring",
       "Group": "TechAutoFilter",
       "Sub Group": "Water Magic Styles",
-      "Description": "group:Style_IceConjuring"
-    },
-    {
-      "Name": "IceSheets",
-      "Title": "Ice Sheets",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Water Magic Styles",
-      "Description": "group:Style_IceSheets"
+      "Description": "group:Style_IceConjuring\nConjure hail, glaciers, walls of ice and blizzards."
     },
     {
       "Name": "IceDust",
       "Title": "Ice Dust",
       "Group": "TechAutoFilter",
       "Sub Group": "Water Magic Styles",
-      "Description": "group:Style_IceDust"
+      "Description": "group:Style_IceDust\nTransmute dust into ice and albryst."
     },
     {
-      "Name": "Tides",
-      "Title": "Tides",
+      "Name": "IceSheets",
+      "Title": "Ice Sheets",
       "Group": "TechAutoFilter",
       "Sub Group": "Water Magic Styles",
-      "Description": "group:Style_Tides"
-    },
-    {
-      "Name": "WaterShaping",
-      "Title": "Water Shaping",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Water Magic Styles",
-      "Description": "group:Style_WaterShaping"
-    },
-    {
-      "Name": "Springs",
-      "Title": "Springs",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Water Magic Styles",
-      "Description": "group:Style_Springs"
-    },
-    {
-      "Name": "WaterHealing",
-      "Title": "Water Healing",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Water Magic Styles",
-      "Description": "group:Style_WaterHealing"
-    },
-    {
-      "Name": "Purification",
-      "Title": "Purification",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Water Magic Styles",
-      "Description": "group:Style_Purification"
-    },
-    {
-      "Name": "SonicBlasts",
-      "Title": "Sonic Blasts",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Water Magic Styles",
-      "Description": "group:Style_SonicBlasts"
-    },
-    {
-      "Name": "SoundSculpting",
-      "Title": "Sound Sculpting",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Water Magic Styles",
-      "Description": "group:Style_SoundSculpting"
+      "Description": "group:Style_IceSheets\nSpread slick sheets and paths of ice across the ground."
     },
     {
       "Name": "Messaging",
       "Title": "Messaging",
       "Group": "TechAutoFilter",
       "Sub Group": "Water Magic Styles",
-      "Description": "group:Style_Messaging"
+      "Description": "group:Style_Messaging\nSend spoken messages across great distances."
+    },
+    {
+      "Name": "Purification",
+      "Title": "Purification",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Water Magic Styles",
+      "Description": "group:Style_Purification\nCleanse ailments, revitalize allies and purge harmful effects."
+    },
+    {
+      "Name": "SonicBlasts",
+      "Title": "Sonic Blasts",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Water Magic Styles",
+      "Description": "group:Style_SonicBlasts\nRelease thunderclaps and booming blasts of sound."
+    },
+    {
+      "Name": "SoundSculpting",
+      "Title": "Sound Sculpting",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Water Magic Styles",
+      "Description": "group:Style_SoundSculpting\nTransmit, amplify, shape and muffle sound."
+    },
+    {
+      "Name": "Springs",
+      "Title": "Springs",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Water Magic Styles",
+      "Description": "group:Style_Springs\nCall up springs that drench foes or heal and cleanse allies."
+    },
+    {
+      "Name": "Tides",
+      "Title": "Tides",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Water Magic Styles",
+      "Description": "group:Style_Tides\nSurge water from a container to strike and sweep foes away."
+    },
+    {
+      "Name": "WaterHealing",
+      "Title": "Water Healing",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Water Magic Styles",
+      "Description": "group:Style_WaterHealing\nChannel water energy to mend wounds and restore vitality."
+    },
+    {
+      "Name": "WaterShaping",
+      "Title": "Water Shaping",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Water Magic Styles",
+      "Description": "group:Style_WaterShaping\nShift currents and turn ground into mire and marsh."
     },
     {
       "Name": "UniversalMagic",
@@ -2938,67 +3064,67 @@
       "Sub Group": "BaseGroup"
     },
     {
-      "Name": "KiProjection",
-      "Title": "Ki Projection",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Universal Magic Styles",
-      "Description": "group:Style_KiProjection"
-    },
-    {
-      "Name": "SpiritWalking",
-      "Title": "Spirit Walking",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Universal Magic Styles",
-      "Description": "group:Style_SpiritWalking"
-    },
-    {
       "Name": "BurstArts",
       "Title": "Burst Arts",
       "Group": "TechAutoFilter",
       "Sub Group": "Universal Magic Styles",
-      "Description": "group:Style_BurstArts"
-    },
-    {
-      "Name": "MatterConjuring",
-      "Title": "Matter Conjuring",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Universal Magic Styles",
-      "Description": "group:Style_MatterConjuring"
-    },
-    {
-      "Name": "MatterConstruction",
-      "Title": "Matter Construction",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Universal Magic Styles",
-      "Description": "group:Style_MatterConstruction"
+      "Description": "group:Style_BurstArts\nRelease bursts of elemental energy to empower, move, cleanse and endure."
     },
     {
       "Name": "DustFlux",
       "Title": "Dust Flux",
       "Group": "TechAutoFilter",
       "Sub Group": "Universal Magic Styles",
-      "Description": "group:Style_DustFlux"
-    },
-    {
-      "Name": "DustShaping",
-      "Title": "Dust Shaping",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Universal Magic Styles",
-      "Description": "group:Style_DustShaping"
+      "Description": "group:Style_DustFlux\nLaunch elemental dust from a container to strike and impact foes."
     },
     {
       "Name": "DustGrasp",
       "Title": "Dust Grasp",
       "Group": "TechAutoFilter",
       "Sub Group": "Universal Magic Styles",
-      "Description": "group:Style_DustGrasp"
+      "Description": "group:Style_DustGrasp\nGrasp, return and send objects with tendrils of dust."
+    },
+    {
+      "Name": "DustShaping",
+      "Title": "Dust Shaping",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Universal Magic Styles",
+      "Description": "group:Style_DustShaping\nShape elemental dust into clouds, camouflage, crafts and weapons."
     },
     {
       "Name": "HeavyDustGrasp",
       "Title": "Heavy Dust Grasp",
       "Group": "TechAutoFilter",
       "Sub Group": "Universal Magic Styles",
-      "Description": "group:Style_HeavyDustGrasp"
+      "Description": "group:Style_HeavyDustGrasp\nGrasp and send heavy or distant objects with dust."
+    },
+    {
+      "Name": "KiProjection",
+      "Title": "Ki Projection",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Universal Magic Styles",
+      "Description": "group:Style_KiProjection\nProject raw Ki as shots, blades and blasts."
+    },
+    {
+      "Name": "MatterConjuring",
+      "Title": "Matter Conjuring",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Universal Magic Styles",
+      "Description": "group:Style_MatterConjuring\nConjure masses of elemental matter and drop them from above."
+    },
+    {
+      "Name": "MatterConstruction",
+      "Title": "Matter Construction",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Universal Magic Styles",
+      "Description": "group:Style_MatterConstruction\nConstruct platforms and walls from elemental matter."
+    },
+    {
+      "Name": "SpiritWalking",
+      "Title": "Spirit Walking",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Universal Magic Styles",
+      "Description": "group:Style_SpiritWalking\nSet spirit beacons and walk through the spirit realm to reach them."
     },
     {
       "Name": "SpecialMagic",
@@ -3007,88 +3133,88 @@
       "Sub Group": "BaseGroup"
     },
     {
+      "Name": "AcidsAndPoisons",
+      "Title": "Acids and Poisons",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Special Magic Styles",
+      "Description": "group:Style_AcidsAndPoisons\nConjure acid and poisonous spores to corrode and sicken foes."
+    },
+    {
       "Name": "BloodMending",
       "Title": "Blood Mending",
       "Group": "TechAutoFilter",
       "Sub Group": "Special Magic Styles",
-      "Description": "group:Style_BloodMending"
+      "Description": "group:Style_BloodMending\nKnit blood to heal, transfuse life and even resurrect."
     },
     {
       "Name": "BloodSurge",
       "Title": "Blood Surge",
       "Group": "TechAutoFilter",
       "Sub Group": "Special Magic Styles",
-      "Description": "group:Style_BloodSurge"
-    },
-    {
-      "Name": "Hemomancy",
-      "Title": "Hemomancy",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Special Magic Styles",
-      "Description": "group:Style_Hemomancy"
-    },
-    {
-      "Name": "AcidsAndPoisons",
-      "Title": "Acids and Poisons",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Special Magic Styles",
-      "Description": "group:Style_AcidsAndPoisons"
-    },
-    {
-      "Name": "Miasma",
-      "Title": "Miasma",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Special Magic Styles",
-      "Description": "group:Style_Miasma"
-    },
-    {
-      "Name": "Radiance",
-      "Title": "Radiance",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Special Magic Styles",
-      "Description": "group:Style_Radiance"
-    },
-    {
-      "Name": "Invisibility",
-      "Title": "Invisibility",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Special Magic Styles",
-      "Description": "group:Style_Invisibility"
-    },
-    {
-      "Name": "Illusion",
-      "Title": "Illusion",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Special Magic Styles",
-      "Description": "group:Style_Illusion"
-    },
-    {
-      "Name": "UmbralBlasts",
-      "Title": "Umbral Blasts",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Special Magic Styles",
-      "Description": "group:Style_UmbralBlasts"
+      "Description": "group:Style_BloodSurge\nSurge blood through the body to embolden allies or lacerate foes."
     },
     {
       "Name": "Darkness",
       "Title": "Darkness",
       "Group": "TechAutoFilter",
       "Sub Group": "Special Magic Styles",
-      "Description": "group:Style_Darkness"
+      "Description": "group:Style_Darkness\nFill an area with darkness and walk through the shadows."
     },
     {
-      "Name": "TimeDilation",
-      "Title": "Time Dilation",
+      "Name": "Hemomancy",
+      "Title": "Hemomancy",
       "Group": "TechAutoFilter",
       "Sub Group": "Special Magic Styles",
-      "Description": "group:Style_TimeDilation"
+      "Description": "group:Style_Hemomancy\nControl a foe's blood to clot, weaken or seize their heart."
+    },
+    {
+      "Name": "Illusion",
+      "Title": "Illusion",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Special Magic Styles",
+      "Description": "group:Style_Illusion\nShape light into torches, mirages and convincing illusions."
+    },
+    {
+      "Name": "Invisibility",
+      "Title": "Invisibility",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Special Magic Styles",
+      "Description": "group:Style_Invisibility\nBend light to make yourself, allies or a wall unseen."
+    },
+    {
+      "Name": "Miasma",
+      "Title": "Miasma",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Special Magic Styles",
+      "Description": "group:Style_Miasma\nSpread miasma and spores that put foes to sleep and blight the land."
+    },
+    {
+      "Name": "Radiance",
+      "Title": "Radiance",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Special Magic Styles",
+      "Description": "group:Style_Radiance\nRelease bursts of light that blind and sear."
     },
     {
       "Name": "Teleportation",
       "Title": "Teleportation",
       "Group": "TechAutoFilter",
       "Sub Group": "Special Magic Styles",
-      "Description": "group:Style_Teleportation"
+      "Description": "group:Style_Teleportation\nAnchor yourself in time, rewind your steps and teleport."
+    },
+    {
+      "Name": "TimeDilation",
+      "Title": "Time Dilation",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Special Magic Styles",
+      "Description": "group:Style_TimeDilation\nBend time to act faster or stop it entirely."
+    },
+    {
+      "Name": "UmbralBlasts",
+      "Title": "Umbral Blasts",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Special Magic Styles",
+      "Description": "group:Style_UmbralBlasts\nLash foes with coils and blasts of chilling shadow."
     },
     {
       "Title": "Technique Quick Filters"

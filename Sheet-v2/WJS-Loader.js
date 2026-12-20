@@ -1,4 +1,149 @@
-var wuxCurrentVersion = "2.0.14";
+var wuxCurrentVersion = "2.0.18";
+
+// Perk Techniques were combined into fewer perks (Perks.json's Techniques), Duskstep
+// is gone, and Darkvision and Time Sensitivity moved into Awakening styles (Illusion
+// and Darkness, Time Dilation). A character keeps every combined perk they had any
+// part of, gains its other techniques, and pays its one cost instead of the old
+// perks' costs; a removed perk is forgotten and refunded. Several combined perks
+// now also hold a Boost technique (Base Speed, Dash Speed, WILL or HP), which the
+// builder's action update applies.
+var REMOVED_PERK_TECHNIQUES = ["Darkvision", "Time Sensitivity", "Duskstep"];
+var COMBINED_PERK_TECHNIQUES = ["Sea Legs", "Fast Climb", "Fast Swim", "Earthglide", "Windwalker", "Stonegrip", "Ice Skate",
+	"Cooking Expertise", "Joyful Meal", "Steadfast Meal", "Permanent Creations", "Tinker Expertise", "Expel Spirit", "Spirit Sense",
+	"Find Ether Signature", "Trace Ether Signature", "Extinguish Fire", "Quick-Dry", "Resilient Mind", "Cool Head",
+	"Loosen Vines", "Clean Mud", "Demagnetize", "Build Expertise"];
+var upgrade_to_2_0_18 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.18");
+	let perkWorker = new WuxPerkWorkerBuild();
+	let formeNameVar = WuxDef.GetVariable("Forme_Name");
+	let perkVariable = perk => new PerkData(perk).createDefinition(WuxDef.Get("Perk")).getVariable();
+	let oldVariable = name => `${WuxDef.GetVariable("Perk")}-${Format.ToFieldName(name)}`;
+	let oldNames = REMOVED_PERK_TECHNIQUES.concat(COMBINED_PERK_TECHNIQUES);
+	attributeHandler.addRepeatingSection("RepeatingPerks");
+	let repeater = attributeHandler.getRepeatingSection("RepeatingPerks");
+	repeater.addFieldNames([formeNameVar]);
+	attributeHandler.addMod([perkWorker.attrMax, perkWorker.attrBuildDraft, perkWorker.attrBuildFinal]);
+	attributeHandler.addGetAttrCallback(function (attrHandler) {
+		let rows = repeater.ids.map(id => ({id: id, name: attrHandler.parseString(repeater.getFieldName(id, formeNameVar))}));
+		let finalStats = attrHandler.parseJSON(perkWorker.attrBuildFinal);
+		let draftStats = attrHandler.parseJSON(perkWorker.attrBuildDraft);
+		let hadPerk = name => rows.some(row => row.name === name)
+			|| [finalStats, draftStats].some(stats => stats && stats.keys && stats.keys.includes(oldVariable(name)));
+
+		// The combined perks a character had any part of.
+		let gained = [];
+		WuxPerks.Filter([new DatabaseFilterData("group", "Perk Technique")]).forEach(perk => {
+			let names = WuxWorkerPerks.GetPerkTechniqueNames(perk);
+			if (names.length > 1 && names.some(name => hadPerk(name))) gained.push(new PerkData(perk));
+		});
+
+		rows.filter(row => REMOVED_PERK_TECHNIQUES.includes(row.name)).forEach(row => repeater.removeId(row.id));
+		gained.forEach(perk => {
+			WuxWorkerPerks.GetPerkTechniqueNames(perk).forEach(techniqueName => {
+				if (rows.some(row => row.name === techniqueName) || WuxTechs.Get(techniqueName) == undefined) return;
+				let rowId = repeater.generateRowId();
+				attrHandler.addUpdate(repeater.getFieldName(rowId, formeNameVar), techniqueName);
+				WuxWorkerStyles.PopulateStyleTechniqueDisplay(attrHandler, repeater, rowId, techniqueName, undefined);
+			});
+		});
+
+		let rewrite = function () {
+			oldNames.forEach(name => perkWorker.removeBuildStat(oldVariable(name)));
+			gained.forEach(perk => perkWorker.addBuildStat(attrHandler, perkVariable(perk), perk.cost));
+		};
+		perkWorker.setBuildStatsFinal(attrHandler);
+		rewrite();
+		perkWorker.saveBuildStatsToFinal(attrHandler);
+		perkWorker.setBuildStatsDraft(attrHandler);
+		rewrite();
+		perkWorker.revertBuildStatsDraft(attrHandler);
+		perkWorker.updatePoints(attrHandler);
+
+		let anyRows = rows.some(row => !REMOVED_PERK_TECHNIQUES.includes(row.name)) || gained.length > 0;
+		attrHandler.addUpdate(WuxDef.GetVariable("Action_PerkIsVisible"), anyRows ? "on" : "0");
+	});
+	attributeHandler.addFinishCallback(function () {
+		WuxWorkerActions.TriggerBuilderActionUpdate();
+	});
+	attributeHandler.run();
+};
+
+// The Mobility, Acrobatics and Stealth styles were split up: their techniques
+// joined the martial-arts styles. A character who learned one forgets it and
+// gets its point back (WuxWorkerStyles.MigrateRemovedStyles).
+var upgrade_to_2_0_17 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.17");
+	WuxWorkerStyles.MigrateRemovedStyles(attributeHandler);
+	attributeHandler.addFinishCallback(function () {
+		WuxWorkerActions.TriggerBuilderActionUpdate();
+	});
+	attributeHandler.run();
+};
+
+// The Perks page became one catalog. Job Points can no longer be bought with Perk
+// Points (they come from Training now) and the Stat Boost perks are gone: both
+// are set back to 0 with their bonuses, and their Perk Points refunded. Each magic
+// Awakening now grants its style for free, so a character with one learns it
+// (or stops paying for it), and the Job pool is recounted without the bought points.
+var REMOVED_STAT_BOOST_PERKS = [
+	{field: "increase_hp", stat: "HP"}, {field: "increase_will", stat: "WILL"},
+	{field: "increase_base_speed", stat: "Cmb_Mv"}, {field: "increase_dash_speed", stat: "Cmb_MvDash"},
+	{field: "increase_starting_en", stat: "StartEN"}, {field: "bonus_equipment_slots", stat: "EquipmentSlots"}
+];
+var upgrade_to_2_0_16 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.16");
+	let perkWorker = new WuxPerkWorkerBuild();
+	let jobManager = new WuxWorkerBuildManager(["Job"]);
+	jobManager.setupAttributeHandlerForPointUpdate(attributeHandler);
+	let styleRepeater = WuxWorkerPerks.AddBranchPerkMods(attributeHandler);
+	let removedVars = REMOVED_STAT_BOOST_PERKS.map(perk => `perk-${perk.field}`)
+		.concat([WuxDef.GetVariable("AdvancementJob")]);
+	attributeHandler.addMod([perkWorker.attrBuildFinal].concat(removedVars));
+	attributeHandler.addGetAttrCallback(function (attrHandler) {
+		removedVars.forEach(variable => attrHandler.addUpdate(variable, 0));
+		REMOVED_STAT_BOOST_PERKS.forEach(perk => {
+			let statDef = WuxDef.Get(perk.stat);
+			if (statDef != undefined) attrHandler.addUpdate(statDef.getVariable(WuxDef._perk), 0);
+		});
+		perkWorker.setBuildStatsFinal(attrHandler);
+		removedVars.forEach(variable => perkWorker.removeBuildStat(variable));
+		perkWorker.saveBuildStatsToFinal(attrHandler);
+		perkWorker.setBuildStatsDraft(attrHandler);
+		removedVars.forEach(variable => perkWorker.removeBuildStat(variable));
+		perkWorker.revertBuildStatsDraft(attrHandler);
+		// Re-applies every Branch perk the character has: its free style and its
+		// cost, and recounts Perk Points.
+		WuxWorkerPerks.ApplyBranchPerkChanges(attrHandler, new Map(), styleRepeater);
+		jobManager.setAttributeHandlerPoints(attrHandler);
+	});
+	attributeHandler.addFinishCallback(function () {
+		WuxWorkerActions.TriggerBuilderActionUpdate();
+	});
+	attributeHandler.run();
+};
+
+// The GM-only Character Perks (Bonus Vitality, Potency, Round EN) now need the new
+// Epic Character sheet type, and heroic characters no longer get a free rank of Bonus
+// Vitality. A non-player character that already has one becomes Epic so it keeps it;
+// a heroic character loses them. Generic sheets keep theirs untouched.
+var upgrade_to_2_0_15 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.15");
+	let isPlayerVar = WuxDef.GetVariable("Title_IsPlayer");
+	let perkVars = WuxWorkerPerks.GetEpicPerks().map(perk => new PerkData(perk).createDefinition(WuxDef.Get("Perk")).getVariable());
+	attributeHandler.addMod([isPlayerVar].concat(perkVars));
+	attributeHandler.addGetAttrCallback(function (attrHandler) {
+		let isPlayer = attrHandler.parseInt(isPlayerVar);
+		let hasEpicPerk = perkVars.some(v => attrHandler.parseInt(v) > 0);
+		if (isPlayer === 1) {
+			let clearHandler = new WorkerAttributeHandler();
+			WuxWorkerPerks.ClearEpicPerks(clearHandler);
+			attrHandler.addFinishCallback(function () { clearHandler.run(); });
+		} else if (isPlayer === 0 && hasEpicPerk) {
+			attrHandler.addUpdate(isPlayerVar, WuxWorkerPerks.EpicValue);
+		}
+	});
+	attributeHandler.run();
+};
 
 // Advancement Points are gone: Job, Style and Knowledge points draw Training Points
 // past their own max instead (WuxTrainingPool, WJS-Service.js). Recomputes the three's
@@ -422,6 +567,18 @@ var versioning = function () {
 		switch(v["version"]) {
 			case wuxCurrentVersion:
 				console.log(`Wuxing Sheet modified from 5th Edition OGL by Roll20 v${wuxCurrentVersion}`);
+				break;
+			case "2.0.17":
+				upgrade_to_2_0_18(v["version"]);
+				break;
+			case "2.0.16":
+				upgrade_to_2_0_17(v["version"]);
+				break;
+			case "2.0.15":
+				upgrade_to_2_0_16(v["version"]);
+				break;
+			case "2.0.14":
+				upgrade_to_2_0_15(v["version"]);
 				break;
 			case "2.0.13":
 				upgrade_to_2_0_14(v["version"]);

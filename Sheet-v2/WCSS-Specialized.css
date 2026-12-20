@@ -368,6 +368,16 @@ input[type=hidden].wuxIsPlayerSelection-flag:not([value="1"]) + .wuxIsPlayerSele
     display: block;
 }
 
+.wuxIsPlayerSelection-Epic
+{
+    display: none;
+}
+
+input[type=hidden].wuxIsPlayerSelection-flag[value="3"] + .wuxIsPlayerSelection-Epic
+{
+    display: block;
+}
+
 /*========================================
     Stat Summary Evaluation Coloring
 ========================================*/

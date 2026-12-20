@@ -250,7 +250,7 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
 
         // Perks: in both Character Creation and Advancement.
         printPerks = function () {
-            return WuxSheet.PageDisplay("Perks", `<div class="wuxStyledPage">${MainContentData.PrintPerks()}</div>`);
+            return WuxSheet.PageDisplay("Perks", `<div class="wuxStyledPage wuxStylesPage wuxPerksPage">${MainContentData.PrintPerks()}</div>`);
         },
 
         printJobs = function (sheetsDb) {
@@ -284,14 +284,46 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                                 WuxSheetMain.Table.FlexTableGroup(buildTrainingPointsOnly() + buildBonusTrainingInput()));
                         },
 
-                        // The Perks page (Character Creation and Advancement): Perks (perk
-                        // points) beside the perk groups, Perk Techniques across the page below.
+                        // The Perks page (Character Creation and Advancement), laid out like the
+                        // Styles page (wuxStylesPage, WCSS-Footer.css): one card with the Perk
+                        // Points and Learn Perks on top, then a titled section per kind of perk,
+                        // each a grid of tiles (wuxPerkTile, "Perks page").
                         buildPerksPage = function () {
-                            return DisplayCoreCharacterSheet.CardColumns([[
-                                buildPerks()
-                            ], [
-                                buildBasicPerkList()
-                            ]], [1]) + buildPerkTechniqueList();
+                            let perkDef = WuxDef.Get("Perk");
+                            let seeTechniquesDef = WuxDef.Get("Forme_SeeTechniques");
+                            let top = `<div class="wuxPerksTop">
+                                <div class="wuxStylesPoints">${WuxSheetMain.SlotDisplay("Perk Pts", perkDef.getAttribute(WuxDef._error), perkDef.getAttribute(), perkDef.getAttribute(WuxDef._max))}</div>
+                                ${WuxSheetMain.Button(seeTechniquesDef.getAttribute(), "Learn Perks", "wuxPerksLearnButton", "Perks")}
+                            </div>`;
+                            let contents = top
+                                + perkSection("Awakenings", buildTakenBranchPerks(), "No awakenings taken yet. Take one with Learn Perks.")
+                                + perkSection("Skill Points", [buildSkillPointsTile()])
+                                + buildPerkTechniqueList()
+                                + buildCharacterPerks();
+                            return WuxSheetMain.PageCard(WuxDef.Get("Page_Perks"), contents);
+                        },
+
+                        // A titled run of tiles; emptyNote shows while none of them is shown
+                        // (each shown tile's flag, wuxPerkTile-flag, isn't "0").
+                        perkSection = function (title, tiles, emptyNote) {
+                            return `<div class="wuxStylesSection wuxPerksSection">
+                                <div class="wuxStylesSectionTitle">${title}</div>
+                                <div class="wuxStylesGrid">${tiles.join("")}</div>
+                                ${emptyNote ? `<div class="wuxPerksEmpty">${emptyNote}</div>` : ""}
+                            </div>`;
+                        },
+
+                        // One tile: name and cost on top, its text, then any body and foot.
+                        perkTile = function (name, cost, blurb, body, foot) {
+                            return `<div class="wuxPerkTile">
+                                <div class="wuxPerkTileHead"><span class="wuxPerkTileName">${name}</span>${cost ? `<span class="wuxPerkTileCost">${cost}</span>` : ""}</div>
+                                ${blurb ? `<div class="wuxPerkTileBlurb">${blurb}</div>` : ""}
+                                ${body || ""}
+                                ${foot ? `<div class="wuxPerkTileFoot">${foot}</div>` : ""}
+                            </div>`;
+                        },
+                        perkCost = function (cost) {
+                            return `${cost} ${cost === 1 ? "pt" : "pts"}`;
                         },
 
                         buildBonusTrainingInput = function () {
@@ -302,89 +334,73 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                             return `<div class="wuxPoolPoints"><div class="wuxPoolChips">${WuxSheetMain.TrainingSlotDisplay()}</div></div>`;
                         },
 
-                        buildPerks = function () {
-                            let contents = "";
-                            let perkDef = WuxDef.Get("Perk");
-                            let perkPageDef = WuxDef.Get("Page_Perks");
-                            contents += WuxSheetMain.SlotDisplay("Perk Pts", perkDef.getAttribute(WuxDef._error), perkDef.getAttribute(), perkDef.getAttribute(WuxDef._max));
-                            let advJobDef = WuxDef.Get("AdvancementJob");
-                            contents += WuxDefinition.BuildNumberLabelInput(WuxDef.Get("AdvancementJob"), advJobDef.getAttribute(), `cost: 2 perk points`);
-                            contents += WuxSheetMain.MultiRow(`<div class="wuxDescription">${advJobDef.getDescription()}</div>`);
+                        // Skill Points, the one ranked perk: its ranks, 1 Perk Point each.
+                        buildSkillPointsTile = function () {
                             let advSkillDef = WuxDef.Get("AdvancementSkill");
-                            contents += WuxDefinition.BuildNumberLabelInput(WuxDef.Get("AdvancementSkill"), advSkillDef.getAttribute(), `cost: 1 perk point`);
-                            contents += WuxSheetMain.MultiRow(`<div class="wuxDescription">${advSkillDef.getDescription()}</div>`);
-                            return WuxSheetMain.PageCard(perkPageDef, contents);
+                            let body = `<div class="wuxPerkTileField">
+                                <span class="wuxPerkTileFieldLabel">Ranks</span>
+                                ${WuxSheetMain.Input("number", advSkillDef.getAttribute(), "", "0")}
+                            </div>`;
+                            return perkTile(advSkillDef.getTitle(), "1 pt each", advSkillDef.getDescription(), body);
                         },
 
-                        buildBasicPerkList = function () {
-                            let contents = "";
-                            let groups = {};
+                        // The Awakenings (Branch perks) the character has taken, a tile each
+                        // (shown once taken: the perk's attribute is "on"), with the style it
+                        // granted and Drop to give it up (unticking it, which
+                        // WuxWorkerPerks drops along with that style).
+                        buildTakenBranchPerks = function () {
+                            let tiles = [];
                             WuxPerks.Iterate(function (perk) {
-                                if (perk.group === "Perk Technique") return;
-                                if (!groups.hasOwnProperty(perk.group)) {
-                                    groups[perk.group] = [];
+                                if (perk.group !== "Branch Perks") return;
+                                let perkDef = new PerkData(perk).createDefinition(WuxDef.Get("Perk"));
+                                let body = printAwakeningStyle(perk);
+                                if (perk.name === "Second Affinity") {
+                                    body += `<div class="wuxPerkTileField">
+                                        <span class="wuxPerkTileFieldLabel">Affinity</span>
+                                        ${WuxSheetMain.Select(perkDef.getAttribute(WuxDef._affinity), WuxDef.Filter([new DatabaseFilterData("group", "AffinityType")]))}
+                                    </div>`;
                                 }
-                                groups[perk.group].push(perk);
+                                let foot = `<span class="wuxPerkTileTaken">&#10003; Taken</span>
+                                    ${WuxSheetMain.Button(perkDef.getAttribute(), "Drop", "wuxPerkDropButton")}`;
+                                tiles.push(`<input type="hidden" class="wuxPerkTile-flag" name="${perkDef.getAttribute()}" value="0">`
+                                    + perkTile(perk.name, perkCost(perk.cost), (perk.descriptions || []).join(" "), body, foot));
                             });
-                            let groupNames = Object.keys(groups).sort((a, b) => {
-                                if (a === "Character Perks") return 1;
-                                if (b === "Character Perks") return -1;
-                                return 0;
-                            });
-                            for (let groupName of groupNames) {
-                                let perks = groups[groupName];
-                                let fieldName = `attr_perk-group-${groupName.toLowerCase().replace(/\s+/g, "-")}`;
-                                let headerFn = groupName === "Character Perks"
-                                    ? WuxSheetMain.CollapsibleHeaderInverse
-                                    : WuxSheetMain.CollapsibleHeader;
-                                let groupHeader = WuxSheetMain.Header(headerFn(`<span>${groupName}</span>`, fieldName));
-                                let columns = ["", ""];
-                                for (let i = 0; i < perks.length; i++) {
-                                    if (perks[i] == undefined) {
-                                        continue;
-                                    }
-                                    columns[i % 2] += printBasicPerk(perks[i]);
-                                }
-                                let groupContents = WuxSheetMain.MultiRowGroup(
-                                    [WuxSheetMain.Table.FlexTableGroup(columns[0]),
-                                     WuxSheetMain.Table.FlexTableGroup(columns[1])],
-                                    WuxSheetMain.Table.FlexTable, 2);
-                                contents += DisplayCoreCharacterSheet.Card(groupHeader + (groupName === "Character Perks"
-                                    ? WuxSheetMain.HiddenField(fieldName, groupContents)
-                                    : WuxSheetMain.HiddenAuxField(fieldName, groupContents)));
-                            }
-                            return contents;
+                            return tiles;
                         },
 
-                        printBasicPerk = function (perk) {
-                            let desc = (perk.descriptions || []).join("\n");
-                            let perkInstance = new PerkData(perk);
-                            let perkDef = perkInstance.createDefinition(WuxDef.Get("Perk"));
-                            let inputRow = WuxSheetMain.Header2(perk.name);
-                            if (perk.group === "Branch Perks") {
-                                let label = WuxSheetMain.InputLabel(`Cost: ${perk.cost} perk point`);
-                                if (perk.name === "Second Affinity") {
-                                    let affinitySelect =
-                                        WuxSheetMain.Select(perkDef.getAttribute(WuxDef._affinity),
-                                            WuxDef.Filter([new DatabaseFilterData("group", "AffinityType")])) +
-                                        WuxSheetMain.DescField(perkDef.getAttribute(WuxDef._learn));
-                                    inputRow += `<div class="wuxInteractiveBlock">
-                                        ${WuxSheetMain.InteractionElement.CheckboxBlockIcon(perkDef.getAttribute(), label)}
-                                        ${WuxSheetMain.InteractionElement.ExpandableBlockContents(perkDef.getAttribute(), affinitySelect)}
-                                    </div>`;
-                                } else {
-                                    inputRow += WuxSheetMain.MultiRow(
-                                        WuxSheetMain.InteractionElement.BuildCheckboxInput(perkDef.getAttribute(), label)
-                                    );
-                                }
-                            } else {
-                                let label = `Cost: ${perk.cost}${perkInstance.maxRank.hasFormula() ? ` perk point, Max: ${WuxSheetMain.Span(perkDef.getAttribute(WuxDef._max))}` : ""}`;
-                                inputRow += WuxSheetMain.MultiRow(
-                                    WuxSheetMain.Input("number", perkDef.getAttribute(), "", "0") +
-                                    WuxSheetMain.InputLabel(label)
-                                );
+                        // The techniques an Awakening's style teaches, under the perk on the
+                        // Perks page (the style is part of the perk, not the Styles page).
+                        printAwakeningStyle = function (perk) {
+                            let styleKey = perk.style ? WuxStyleSets.GetKeyByTitle(perk.style) : undefined;
+                            if (styleKey == undefined) return "";
+                            let techniques = WuxStyleSets.Describe(styleKey).split("\n").slice(1)
+                                .map(line => `<div class="wuxPerkTileListItem">${line}</div>`).join("");
+                            return `<div class="wuxPerkTileList"><div class="wuxPerkTileListTitle">${perk.style} style</div>${techniques}</div>`;
+                        },
+
+                        // The GM-only Character Perks: ranks bought with Perk Points. They need
+                        // an Epic Character sheet (Title_IsPlayer 3); WuxWorkerPerks clears
+                        // them otherwise.
+                        buildCharacterPerks = function () {
+                            let tiles = [];
+                            WuxPerks.Iterate(function (perk) {
+                                if (perk.group !== "Character Perks") return;
+                                let perkInstance = new PerkData(perk);
+                                let perkDef = perkInstance.createDefinition(WuxDef.Get("Perk"));
+                                let max = perkInstance.maxRank.hasFormula()
+                                    ? `<span class="wuxPerkTileFieldNote">Max ${WuxSheetMain.Span(perkDef.getAttribute(WuxDef._max))}</span>` : "";
+                                let body = `<div class="wuxPerkTileField">
+                                    <span class="wuxPerkTileFieldLabel">Ranks</span>
+                                    ${WuxSheetMain.Input("number", perkDef.getAttribute(), "", "0")}
+                                    ${max}
+                                </div>`;
+                                tiles.push(perkTile(perk.name, perk.cost > 0 ? `${perkCost(perk.cost)} each` : "Free", (perk.descriptions || []).join(" "), body));
+                            });
+                            if (tiles.length === 0) {
+                                return "";
                             }
-                            return inputRow + (desc !== "" ? WuxSheetMain.MultiRow(`<div class="wuxDescription">${desc}</div>`) : "");
+                            return `<input type="hidden" class="wuxIsPlayerSelection-flag" name="${WuxDef.GetAttribute("Title_IsPlayer")}" value="0">
+                                <div class="wuxIsPlayerSelection-Epic">${perkSection("Character Perks", tiles)}</div>`;
                         },
 
                         // Opens the Manual straight to each definition's own description
@@ -393,35 +409,9 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                         // dispatches the click, same as WuxGS-Base.js's own
                         // buildStyleFilterCheckboxes (identical Forme_ShowFromNonElement/
                         // Forme_ShowLevelRestricted pair, just on this page).
+                        // The learned perk techniques, as full cards (RepeatingPerks).
                         buildPerkTechniqueList = function () {
                             let repeatingDef = WuxDef.Get("RepeatingPerks");
-
-                            let nonElementDef = WuxDef.Get("Forme_ShowFromNonElement");
-                            let levelRestrictedDef = WuxDef.Get("Forme_ShowLevelRestricted");
-                            let filterCheckboxItems = [
-                                WuxSheetMain.Table.FlexTableGroup(
-                                    WuxSheetMain.InteractionElement.BuildCheckboxInput(
-                                        nonElementDef.getAttribute(),
-                                        WuxSheetMain.Header(nonElementDef.getTitle())) +
-                                    WuxSheetMain.Button(nonElementDef.getAttribute(WuxDef._moreinfo),
-                                        `<span style="color:#71B9DE;">${WuxDef.Get("_moreinfo").getTitle()}</span>`, "wuxManualButton")),
-                                WuxSheetMain.Table.FlexTableGroup(
-                                    WuxSheetMain.InteractionElement.BuildCheckboxInput(
-                                        levelRestrictedDef.getAttribute(),
-                                        WuxSheetMain.Header(levelRestrictedDef.getTitle())) +
-                                    WuxSheetMain.Button(levelRestrictedDef.getAttribute(WuxDef._moreinfo),
-                                        `<span style="color:#71B9DE;">${WuxDef.Get("_moreinfo").getTitle()}</span>`, "wuxManualButton"))
-                            ];
-                            let filterCheckboxes = `${WuxSheetMain.Header2(WuxDef.GetTitle("Title_StyleFilterOption"))}
-                                ${WuxSheetMain.MultiRowGroup(filterCheckboxItems, WuxSheetMain.Table.FlexTable, 1)}`;
-                            let seeTechniquesDef = WuxDef.Get("Forme_SeeTechniques");
-                            let seePerksButton = WuxSheetMain.Table.FlexTableGroup(
-                                WuxSheetMain.Button(seeTechniquesDef.getAttribute(), seeTechniquesDef.getTitle(), "wuxWidth160", "Perks"));
-                            let filterPanel = WuxSheetMain.Table.FlexTableGroup(
-                                filterCheckboxes +
-                                WuxSheetMain.Header2(WuxDef.GetTitle("Title_PerkStyleFilter")) +
-                                seePerksButton,
-                                " wuxMinWidth350 wuxFlexTableItemGroup2");
 
                             // Full technique card per learned perk technique, mirroring
                             // the Learned Styles list (addStyleListRepeaterContents,
@@ -451,8 +441,7 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                                 WuxSheetMain.Button(showEffectsAttr, "&#9656; Hide Effects", "wuxShowEffectsButton"),
                                 WuxSheetMain.Button(showEffectsAttr, "&#9662; Show Effects", "wuxShowEffectsButton"));
 
-                            let deleteButton = WuxSheetMain.Button(deleteDef.getAttribute(),
-                                `<span style="color:#cc3333;">&#10008;</span> ${deleteDef.getTitle()}`, "wuxCatalogSelectButton");
+                            let deleteButton = WuxSheetMain.Button(deleteDef.getAttribute(), deleteDef.getTitle(), "wuxCatalogSelectButton");
 
                             let rowContents = `<div class="wuxFeature">
                                 ${techniqueDisplayBuilder.printAccentFlag()}
@@ -477,13 +466,11 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                                             ${rowContents}
                                         </fieldset>
                                     </div>`;
-                            let repeaterSection = WuxSheetMain.Table.FlexTableGroup(
-                                `${WuxSheetMain.Header(repeatingDef.getTitle())}
-                                ${WuxSheetMain.HiddenFieldToggle(perkIsVisibleAttr, `<div>${repeaterContent}${WuxSheetMain.Row("&nbsp;")}</div>`, WuxSheetMain.Row(WuxSheetMain.Desc("None")))}`);
-
-                            let sectionDef = WuxDef.Get("Title_PerkTechniques");
-                            let contents = WuxSheetMain.MultiRowGroup([repeaterSection, filterPanel], WuxSheetMain.Table.FlexTableReverse, 2);
-                            return WuxSheetMain.PageCard(sectionDef, contents);
+                            return `<div class="wuxStylesSection wuxPerksSection wuxPerkTechniques">
+                                <div class="wuxStylesSectionTitle">${WuxDef.GetTitle("Title_PerkTechniques")}</div>
+                                ${WuxSheetMain.HiddenFieldToggle(perkIsVisibleAttr, repeaterContent,
+                                    `<div class="wuxPerksEmpty wuxPerksEmptyShown">No perk techniques learned yet. Learn them with Learn Perks.</div>`)}
+                            </div>`;
                         }
                     ;
                     return {

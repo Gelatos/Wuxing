@@ -654,8 +654,9 @@ var WuxWorkerStyles = WuxWorkerStyles || (function () {
             attributeHandler.addGetAttrCallback(function (attrHandler) {
                 worker.setBuildStatsDraft(attrHandler);
                 Debug.Log(`[RepairStyleBuildStatsFromRows] rows found: ${repeater.ids.length}, draft keys before: ${JSON.stringify(worker.buildStats.keys)}`);
+                // An Awakening's style has no row: it stays (WuxWorkerPerks owns it).
                 worker.buildStats.keys.slice().forEach(function (key) {
-                    if (worker.buildStats.get(key).group == StyleWorkerBuildStats.StyleSetGroup) worker.removeBuildStat(key);
+                    if (worker.buildStats.get(key).group == StyleWorkerBuildStats.StyleSetGroup && !worker.isPerkStyle(key)) worker.removeBuildStat(key);
                 });
                 repeater.ids.forEach(function (id) {
                     let styleKey = attrHandler.parseString(repeater.getFieldName(id, formeNameVar));
@@ -685,7 +686,12 @@ var WuxWorkerStyles = WuxWorkerStyles || (function () {
                 worker.setBuildStatsDraft(attrHandler);
                 Debug.Log(`[DeleteAllLearnedStyles] rows found: ${repeater.ids.length}, draft keys before: ${JSON.stringify(worker.buildStats.keys)}`);
 
+                // An Awakening's style (and its techniques' ranks) belongs to its perk.
+                let perkTechniqueNames = new Set(worker.buildStats.keys.filter(key => worker.isPerkStyle(key))
+                    .flatMap(key => WuxStyleSets.GetAllTechniques(key).flatMap(technique =>
+                        [technique.name, technique.createDefinition(WuxDef.Get("Technique")).getVariable()])));
                 let keysToRemove = worker.buildStats.keys.filter(function (key) {
+                    if (worker.isPerkStyle(key) || perkTechniqueNames.has(key)) return false;
                     let technique = WuxTechs.Get(key);
                     return technique == undefined || technique.techSet != "Basic";
                 });
@@ -1056,7 +1062,48 @@ var WuxWorkerStyles = WuxWorkerStyles || (function () {
             "Muddy T. Bladecast": "Muddy Pinning Bladecast",
             "Muddy Run Bladecast": "Muddy Running Pin",
             "Frostbloom Pincushion": "Frostbloom Skewer",
-            "Ashfall Pincushion": "Ashfall Skewer"
+            "Ashfall Pincushion": "Ashfall Skewer",
+            // Unarmed fist variants rebuilt on the Breaking Fist and Grinding Fist bases.
+            "Flame Fist": "Flame Breaking Jab",
+            "Lightning Fist": "Lightning Breaking Jab",
+            "Blightburn Spellbreaker": "Blightburn Shattering Palm",
+            "Ironsand Spellbreaker": "Ironsand Shattering Palm",
+            "Frostbloom Knuckle": "Frostbloom Grinding Knuckle",
+            "Ashfall Knuckle": "Ashfall Grinding Knuckle",
+            "Frostbloom Hammerhead": "Frostbloom Hammerfist",
+            "Ashfall Hammerhead": "Ashfall Hammerfist",
+            // Grappler variants rebuilt on the Binding Grapple and Joint Locks bases.
+            "Frostbloom Grab": "Frostbloom Binding Grab",
+            "Cryoshock Grab": "Cryoshock Binding Grab",
+            "Frostbloom Suplex": "Frostbloom Toss",
+            "Cryoshock Suplex": "Cryoshock Toss",
+            "Ashfall Grab": "Ashfall Wrist Lock",
+            "Vining Hold": "Vining Breaking Lock",
+            "Sand Hold": "Sand Breaking Lock",
+            // Kick variants rebuilt on the Falling Star and Whirlwind Kicks bases.
+            "Flame Dive Kick": "Flame Stomp Kick",
+            "Cold Dive Kick": "Cold Stomp Kick",
+            "Flame Skyfall Kick": "Flame Meteor Heel",
+            "Cold Skyfall Kick": "Cold Meteor Heel",
+            "Flying Wind Kick": "Flying Wind Hook Kick",
+            "Lightning Clashing Strike": "Lightning Tornado Kick",
+            // Weapon variants rebuilt on the Coiling Lash, Relentless Greatblade,
+            // Sudden Blades, Drawing Hammer and Volley Archery bases.
+            "Cryoshock Whip Trip": "Cryoshock Coiling Trip",
+            "Flaming Barrage": "Flaming Relentless Barrage",
+            "Lighting Barrage": "Lightning Relentless Barrage",
+            "Rush. Frostbloom Point": "Frostbloom Sudden Point",
+            "Rush. Ashfall Point": "Ashfall Sudden Point",
+            "Vacuum Hammer": "Vacuum Draw",
+            "Blinding Arrow": "Blinding Flare",
+            // Unarmed variants rebuilt on the martial-arts style bases.
+            "Cold Fist": "Cold Beak Strike",
+            "Flying Flame Kick": "Flame Stumbling Kick",
+            "Vining Driver": "Vining Shoulder Check",
+            "Vining Cannon": "Vining Iron Ram",
+            "Frostbloom Throw": "Frostbloom Sweeping Throw",
+            "Cryoshock Throw": "Cryoshock Sweeping Throw",
+            "Cold Clashing Strike": "Cold Bounding Strike"
         },
 
         // Matches a name saved on an older sheet to a technique, allowing for
@@ -1175,9 +1222,64 @@ var WuxWorkerStyles = WuxWorkerStyles || (function () {
             WuxWorkerActions.UpdateAllActionsFromMenu(attributeHandler);
         }
 
+        ,
+
+        // Styles taken out of the data, whose techniques moved to other styles.
+        // Mobility, Acrobatics and Stealth were split across the martial-arts
+        // styles (Tiger Claw, Evasive Strikes, Shadow Steps and others), so no
+        // one style replaces them.
+        removedStyleKeys = ["Mobility", "Acrobatics", "Stealth"],
+
+        // One-time update (upgrade_to_2_0_17, WJS-Loader.js): forgets each
+        // removed style the character had learned and refunds its point (taken
+        // off both the draft and committed builds), so they can learn another.
+        migrateRemovedStyles = function (attributeHandler) {
+            let worker = new WuxStyleWorkerBuild();
+            let formeNameVar = WuxDef.GetVariable("Forme_Name");
+            attributeHandler.addRepeatingSection("RepeatingStyleSets");
+            let repeater = attributeHandler.getRepeatingSection("RepeatingStyleSets");
+            repeater.addFieldNames([formeNameVar]);
+            attributeHandler.addFormulaMods(worker.definition);
+            attributeHandler.addMod([worker.attrBuildDraft, worker.attrBuildFinal, worker.attrMax]);
+
+            attributeHandler.addGetAttrCallback(function (attrHandler) {
+                let removedIds = repeater.ids.filter(id => removedStyleKeys.includes(attrHandler.parseString(repeater.getFieldName(id, formeNameVar))));
+                let removedKeys = removedIds.map(id => attrHandler.parseString(repeater.getFieldName(id, formeNameVar)));
+                [worker.attrBuildDraft, worker.attrBuildFinal].forEach(function (buildVar) {
+                    let stats = new StyleWorkerBuildStats();
+                    stats.import(attrHandler.parseJSON(buildVar));
+                    removedStyleKeys.forEach(key => {
+                        if (stats.has(key)) {
+                            stats.remove(key);
+                            if (!removedKeys.includes(key)) removedKeys.push(key);
+                        }
+                    });
+                    attrHandler.addUpdate(buildVar, JSON.stringify(stats));
+                });
+                if (removedKeys.length === 0) {
+                    Debug.Log("[MigrateRemovedStyles] no removed styles learned");
+                    return;
+                }
+                Debug.Log(`[MigrateRemovedStyles] forgot and refunded: ${JSON.stringify(removedKeys)}`);
+                removedIds.forEach(id => repeater.removeId(id));
+                let remaining = repeater.ids.filter(id => !removedIds.includes(id));
+                attrHandler.addUpdate(WuxDef.GetVariable("Action_StyleIsVisible"), remaining.length > 0 ? "on" : "0");
+                let learnedKeys = learnedKeysOf(attrHandler, repeater);
+                removedKeys.forEach(key => learnedKeys.delete(key));
+                writeStyleFlags(attrHandler, learnedKeys);
+
+                worker.setBuildStatsDraft(attrHandler);
+                worker.setPointsMax(attrHandler);
+                worker.updatePoints(attrHandler);
+            });
+            WuxWorkerSkills.UpdateKeySkills(attributeHandler);
+            WuxWorkerActions.UpdateAllActionsFromMenu(attributeHandler);
+        }
+
     ;
 
     return {
+        MigrateRemovedStyles: migrateRemovedStyles,
         UpdateBuildPoints: updateBuildPoints,
         RefreshStats: refreshStats,
         UpdateStats: updateStats,

@@ -949,7 +949,8 @@ class StyleWorkerBuildStats extends WorkerBuildStats {
 	// A learned style (group StyleSetGroup, keyed by its AutoFilter definition
 	// name) costs 1 point and grants all of its techniques at rank 1. A technique
 	// entry in group "Style" is a rank: each rank above 1 costs a point. Variants
-	// (group: their base's name) and Basic techniques cost nothing.
+	// (group: their base's name) and Basic techniques cost nothing. A style an
+	// Awakening perk grants (value PerkValue) is free.
 	getPointsTotal() {
 		if (this.keys == undefined) {
 			return 0;
@@ -958,7 +959,7 @@ class StyleWorkerBuildStats extends WorkerBuildStats {
 		for (let i = 0; i < this.keys.length; i++) {
 			let val = this.values[this.keys[i]];
 			if (val.group == StyleWorkerBuildStats.StyleSetGroup) {
-				points++;
+				if (val.value != StyleWorkerBuildStats.PerkValue) points++;
 				continue;
 			}
 			if (val.group != "Style") {
@@ -971,6 +972,8 @@ class StyleWorkerBuildStats extends WorkerBuildStats {
 	}
 }
 StyleWorkerBuildStats.StyleSetGroup = "StyleSet";
+// The value of a learned style's entry when an Awakening perk granted it (free).
+StyleWorkerBuildStats.PerkValue = "perk";
 
 class WuxStyleWorkerBuild extends WuxWorkerBuild {
 	constructor() {
@@ -1047,8 +1050,14 @@ class WuxStyleWorkerBuild extends WuxWorkerBuild {
 		return this.learnedStyleKeys != undefined ? this.learnedStyleKeys : [];
 	}
 
-	addLearnedStyle(attributeHandler, styleKey) {
-		this.updateBuildStats(attributeHandler, styleKey, {value: 1, group: StyleWorkerBuildStats.StyleSetGroup});
+	// fromPerk: an Awakening perk grants the style, so it costs no style point.
+	addLearnedStyle(attributeHandler, styleKey, fromPerk) {
+		this.updateBuildStats(attributeHandler, styleKey, {value: fromPerk ? StyleWorkerBuildStats.PerkValue : 1, group: StyleWorkerBuildStats.StyleSetGroup});
+	}
+
+	isPerkStyle(styleKey) {
+		let entry = this.buildStats.values != undefined ? this.buildStats.values[styleKey] : undefined;
+		return entry != undefined && entry.group == StyleWorkerBuildStats.StyleSetGroup && entry.value == StyleWorkerBuildStats.PerkValue;
 	}
 
 	// Takes a style off the build: its own entry and the ranks of its techniques
@@ -1278,10 +1287,13 @@ class WuxPerkWorkerBuild extends WuxWorkerBuild {
 			if (perk == undefined) return;
 			if (perk.group !== "Perk Technique") return;
 			if (perkVariableData.value == "0" || perkVariableData.value == 0) return;
-			let technique = WuxTechs.Get(perk.name);
-			if (technique != undefined) {
-				techniques.push(technique);
-			}
+			// Its Techniques (";" between them), or the one named like it
+			// (WuxWorkerPerks.GetPerkTechniqueNames).
+			let names = (perk.techniques || "").split(";").map(name => name.trim()).filter(name => name !== "");
+			(names.length > 0 ? names : [perk.name]).forEach(name => {
+				let technique = WuxTechs.Get(name);
+				if (technique != undefined) techniques.push(technique);
+			});
 		});
 		return techniques;
 	}

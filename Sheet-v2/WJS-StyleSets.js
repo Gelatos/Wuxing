@@ -15,6 +15,7 @@ var WuxStyleSets = WuxStyleSets || (function () {
     let skillGroupCache = undefined;
     let styleSkillCache = undefined;
     let stylesBySkill = undefined;
+    let perkStyleKeys = undefined;
     // The skill groups whose skills hold styles, and the name General styles go under.
     const STYLE_SKILL_SECTIONS = ["ActiveSkills", "SocialSkills"];
     const GENERAL_STYLE_SKILL = "General";
@@ -22,14 +23,15 @@ var WuxStyleSets = WuxStyleSets || (function () {
     const LEARNED_STYLES_TAB = "Learned";
 
     const
-        // "key:value1, value2; key2:value3": "," ORs values of one rule, ";" and
-        // new lines AND rules together. Keys are WuxTechs filter properties.
+        // "key:value1, value2; key2:value3" on the first line: "," ORs values of
+        // one rule, ";" ANDs rules together. Keys are WuxTechs filter properties.
+        // Later lines are the style's description (getStyleDescription).
         parseRules = function (description) {
             let filters = [];
             if (description == undefined || description === "") {
                 return filters;
             }
-            let rules = description.split("\n").flatMap(line => line.split(";"));
+            let rules = description.split("\n")[0].split(";");
             for (let rule of rules) {
                 rule = rule.trim();
                 if (rule === "") continue;
@@ -41,6 +43,23 @@ var WuxStyleSets = WuxStyleSets || (function () {
                 filters.push(new DatabaseFilterData(key, values.length === 1 ? values[0] : values));
             }
             return filters;
+        },
+
+        // The weapon a style's techniques use (the first weapon ItemTrait among
+        // them), as its trait title, or "" for an unarmed or magic style.
+        getWeapon = function (key) {
+            let traits = ["LightBlade", "HeavyBlade", "Hammer", "Polearm", "Whip", "Bow", "Handgun", "Longshot", "ThrownBlade"].map(name => `Trait_${name}`);
+            for (let technique of getAllTechniques(key)) {
+                let found = (technique.itemTraits || "").split(";").map(part => part.trim()).find(part => traits.includes(part));
+                if (found != undefined) return WuxDef.GetTitle(found);
+            }
+            return "";
+        },
+
+        // A style's player-facing description: its Description after the rules line.
+        getStyleDescription = function (description) {
+            if (description == undefined) return "";
+            return description.split("\n").slice(1).join(" ").trim();
         },
 
         // A style's base techniques: every matched technique, with a matched
@@ -86,6 +105,7 @@ var WuxStyleSets = WuxStyleSets || (function () {
                     key: definition.name,
                     title: definition.getTitle(),
                     category: definition.subGroup,
+                    description: getStyleDescription(definition.getDescription()),
                     filters: filters,
                     baseNames: baseNames,
                     techniqueNames: allNames
@@ -105,6 +125,30 @@ var WuxStyleSets = WuxStyleSets || (function () {
         get = function (key) {
             loadStyles();
             return styleCache.get(key);
+        },
+
+        // Styles only an Awakening perk grants (a perk's Style): never listed on the
+        // Styles page or in the style catalog, and never bought with style points.
+        isPerkStyle = function (key) {
+            if (perkStyleKeys == undefined) {
+                loadStyles();
+                perkStyleKeys = new Set();
+                if (typeof WuxPerks !== "undefined") {
+                    WuxPerks.Iterate(function (perk) {
+                        if (perk.style == undefined || perk.style === "") return;
+                        let match = [...styleCache.values()].find(entry => entry.title === perk.style);
+                        if (match != undefined) perkStyleKeys.add(match.key);
+                    });
+                }
+            }
+            return perkStyleKeys.has(key);
+        },
+
+        // A style's key from its title (an Awakening perk's Style), or undefined.
+        getKeyByTitle = function (title) {
+            loadStyles();
+            let style = [...styleCache.values()].find(entry => entry.title === title);
+            return style != undefined ? style.key : undefined;
         },
 
         isStyleKey = function (name) {
@@ -207,6 +251,7 @@ var WuxStyleSets = WuxStyleSets || (function () {
                 });
                 let skills = skillTitles.filter(title => used.has(title));
                 styleSkillCache.set(key, skills);
+                if (isPerkStyle(key)) return;
                 (skills.length > 0 ? skills : [GENERAL_STYLE_SKILL]).forEach(title => stylesBySkill.get(title).push(key));
             });
         },
@@ -234,8 +279,11 @@ var WuxStyleSets = WuxStyleSets || (function () {
     return {
         ParseRules: parseRules,
         GetAll: getAll,
+        GetWeapon: getWeapon,
         Get: get,
         IsStyleKey: isStyleKey,
+        GetKeyByTitle: getKeyByTitle,
+        IsPerkStyle: isPerkStyle,
         GetKeyForTechnique: getKeyForTechnique,
         ResolveKey: resolveKey,
         GetBaseTechniques: getBaseTechniques,

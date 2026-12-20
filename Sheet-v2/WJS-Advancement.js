@@ -11,6 +11,8 @@ var WuxWorkerCharacterCreation = WuxWorkerCharacterCreation || (function () {
 			let attributeHandler = new WorkerAttributeHandler();
 			attributeHandler.addUpdate(WuxDef.GetVariable("Page"), "Origin");
 			attributeHandler.addUpdate(WuxDef.GetVariable("PageSet"), "Builder");
+			// Closes the warning that asked first (printCreationConfirmOverlay, WuxGS-Base.js).
+			attributeHandler.addUpdate(WuxDef.GetVariable("Title_CharacterCreation", "confirm"), "0");
 
 			WuxWorkerAttributes.RefreshStats(attributeHandler);
 			WuxWorkerPerks.RefreshStats(attributeHandler);
@@ -673,6 +675,10 @@ var WuxWorkerPerks = WuxWorkerPerks || (function () {
 				return;
 			}
 			Debug.Log(`Update Perk ${perk.name}`);
+			if (perk.group === "Branch Perks") {
+				updateBranchPerk(perk, eventinfo.newValue !== "" && eventinfo.newValue !== "0");
+				return;
+			}
 			let crAttributeHandler = new WorkerAttributeHandler();
 			crAttributeHandler.addMod(WuxDef.GetVariable("CR", WuxDef._max));
 
@@ -681,60 +687,18 @@ var WuxWorkerPerks = WuxWorkerPerks || (function () {
 				let attributeHandler = new WorkerAttributeHandler();
 				let worker = new WuxPerkWorkerBuild();
 
-				if (perk.group === "Branch Perks") {
-					let isChecked = eventinfo.newValue !== "" && eventinfo.newValue !== "0";
-					let cost = isChecked ? perk.cost : 0;
-					let advancedAffinityVar = WuxDef.GetVariable("AdvancedAffinity");
-					let allAffinityTitles = WuxDef.Filter([new DatabaseFilterData("group", "AffinityType")]).map(d => d.getTitle());
+				let rank = parseInt(eventinfo.newValue) || 0;
+				let max = perk.maxRank.getValue(crAttrHandler);
+				if (rank > max) {
+					rank = max;
+					attributeHandler.addUpdate(eventinfo.sourceAttribute, max);
+				}
+				worker.changeWorkerAttribute(attributeHandler, eventinfo.sourceAttribute, rank, perk.cost);
 
-					attributeHandler.addMod(worker.attrMax);
-					attributeHandler.addMod(worker.attrBuildDraft);
-					attributeHandler.addMod(advancedAffinityVar);
-
-					if (perk.name === "Second Affinity") {
-						let perkDef = new PerkData(perk).createDefinition(WuxDef.Get("Perk"));
-						attributeHandler.addMod(perkDef.getVariable(WuxDef._affinity));
-						attributeHandler.addGetAttrCallback(function (attrHandler) {
-							let current = (attrHandler.parseString(advancedAffinityVar) || "").split(";").map(s => s.trim()).filter(s => s !== "" && !allAffinityTitles.includes(s));
-							if (isChecked) {
-								let selectedAffinity = attrHandler.parseString(perkDef.getVariable(WuxDef._affinity));
-								if (selectedAffinity && selectedAffinity !== "") {
-									current.push(selectedAffinity);
-								}
-							}
-							attrHandler.addUpdate(advancedAffinityVar, current.join(";"));
-							worker.setBuildStatsDraft(attrHandler);
-							worker.updateBuildStats(attrHandler, eventinfo.sourceAttribute, cost);
-							worker.updatePoints(attrHandler);
-						});
-					} else {
-						attributeHandler.addGetAttrCallback(function (attrHandler) {
-							if (perk.statVariable && perk.statVariable !== "") {
-								let current = (attrHandler.parseString(advancedAffinityVar) || "").split(";").map(s => s.trim()).filter(s => s !== "" && s !== perk.statVariable);
-								if (isChecked) {
-									current.push(perk.statVariable);
-								}
-								attrHandler.addUpdate(advancedAffinityVar, current.join(";"));
-							}
-							worker.setBuildStatsDraft(attrHandler);
-							worker.updateBuildStats(attrHandler, eventinfo.sourceAttribute, cost);
-							worker.updatePoints(attrHandler);
-						});
-					}
-				} else {
-					let rank = parseInt(eventinfo.newValue) || 0;
-					let max = perk.maxRank.getValue(crAttrHandler);
-					if (rank > max) {
-						rank = max;
-						attributeHandler.addUpdate(eventinfo.sourceAttribute, max);
-					}
-					worker.changeWorkerAttribute(attributeHandler, eventinfo.sourceAttribute, rank, perk.cost);
-
-					if (perk.statVariable && perk.statVariable !== "") {
-						let increaseValue = rank * perk.increase;
-						let statDef = WuxDef.Get(perk.statVariable);
-						attributeHandler.addUpdate(statDef.getVariable(WuxDef._perk), increaseValue);
-					}
+				if (perk.statVariable && perk.statVariable !== "") {
+					let increaseValue = rank * perk.increase;
+					let statDef = WuxDef.Get(perk.statVariable);
+					attributeHandler.addUpdate(statDef.getVariable(WuxDef._perk), increaseValue);
 				}
 				if (perk.group === "Perk Technique") {
 					WuxWorkerActions.UpdateAllActionsFromMenu(attributeHandler);
@@ -751,6 +715,149 @@ var WuxWorkerPerks = WuxWorkerPerks || (function () {
 				attributeHandler.run();
 			});
 			crAttributeHandler.run();
+		},
+
+		// A Branch perk ticked or unticked on the Perks page.
+		updateBranchPerk = function (perk, isOn) {
+			let attributeHandler = new WorkerAttributeHandler();
+			let styleRepeater = addBranchPerkMods(attributeHandler);
+			attributeHandler.addGetAttrCallback(function (attrHandler) {
+				applyBranchPerkChanges(attrHandler, new Map([[perk.name, isOn]]), styleRepeater);
+			});
+			WuxWorkerSkills.UpdateKeySkills(attributeHandler);
+			WuxWorkerActions.UpdateAllActionsFromMenu(attributeHandler);
+			attributeHandler.run();
+		},
+
+		getPerkVariable = function (perk) {
+			return new PerkData(perk).createDefinition(WuxDef.Get("Perk")).getVariable();
+		},
+
+		// Branch perks: the Awakenings (an affinity and a free style, or a further
+		// free style that needs its base Awakening), Second Affinity and Spirit Conduit.
+		getBranchPerks = function () {
+			let perks = [];
+			WuxPerks.Iterate(function (perk) {
+				if (perk.group === "Branch Perks") perks.push(new PerkData(perk));
+			});
+			return perks;
+		},
+
+		// A Perk Technique's techniques (its Techniques, ";" between them), or the
+		// one named like it. Each is a RepeatingPerks row once the perk is taken.
+		getPerkTechniqueNames = function (perk) {
+			let names = (perk.techniques || "").split(";").map(name => name.trim()).filter(name => name !== "");
+			return names.length > 0 ? names : [perk.name];
+		},
+
+		// The Perk Technique a learned technique (a RepeatingPerks row) comes from.
+		getTechniquePerk = function (techniqueName) {
+			let found = undefined;
+			WuxPerks.Iterate(function (perk) {
+				if (found == undefined && perk.group === "Perk Technique" && getPerkTechniqueNames(perk).includes(techniqueName)) {
+					found = perk;
+				}
+			});
+			return found;
+		},
+
+		// What applyBranchPerkChanges reads. Returns the Learned Styles section.
+		addBranchPerkMods = function (attributeHandler) {
+			let perkWorker = new WuxPerkWorkerBuild();
+			let styleWorker = new WuxStyleWorkerBuild();
+			let secondAffinity = WuxPerks.Get("Second Affinity");
+			attributeHandler.addMod([perkWorker.attrMax, perkWorker.attrBuildDraft, styleWorker.attrMax, styleWorker.attrBuildDraft,
+				WuxDef.GetVariable("AdvancedAffinity")]);
+			if (secondAffinity != undefined) {
+				attributeHandler.addMod(new PerkData(secondAffinity).createDefinition(WuxDef.Get("Perk")).getVariable(WuxDef._affinity));
+			}
+			attributeHandler.addMod(getBranchPerks().map(getPerkVariable));
+			attributeHandler.addRepeatingSection("RepeatingStyleSets");
+			let styleRepeater = attributeHandler.getRepeatingSection("RepeatingStyleSets");
+			styleRepeater.addFieldNames([WuxDef.GetVariable("Forme_Name")]);
+			return styleRepeater;
+		},
+
+		// Takes or drops Branch perks (changes: Map of perk name to true/false), with
+		// everything they bring: their Perk Point cost, the affinity an Awakening (or
+		// Second Affinity) adds, and the style an Awakening grants for free. A perk
+		// whose required perk isn't kept is dropped too (or not taken). Inside a
+		// callback of a handler set up with addBranchPerkMods. Returns the names taken
+		// and dropped.
+		applyBranchPerkChanges = function (attrHandler, changes, styleRepeater) {
+			let perkWorker = new WuxPerkWorkerBuild();
+			let styleWorker = new WuxStyleWorkerBuild();
+			perkWorker.setBuildStatsDraft(attrHandler);
+			styleWorker.setBuildStatsDraft(attrHandler);
+			let perks = getBranchPerks();
+			let byName = new Map(perks.map(perk => [perk.name, perk]));
+			let isOn = perk => !["", "0"].includes(attrHandler.parseString(getPerkVariable(perk)));
+			let owned = new Set(perks.filter(isOn).map(perk => perk.name));
+
+			let kept = new Set(owned);
+			changes.forEach((on, name) => {
+				if (!byName.has(name)) return;
+				if (on) kept.add(name); else kept.delete(name);
+			});
+			let dropping = true;
+			while (dropping) {
+				dropping = false;
+				kept.forEach(name => {
+					let required = byName.get(name).requires;
+					if (required !== "" && !kept.has(required)) {
+						kept.delete(name);
+						dropping = true;
+					}
+				});
+			}
+
+			// Affinities: each Awakening's own, and Second Affinity's chosen element.
+			let affinityVar = WuxDef.GetVariable("AdvancedAffinity");
+			let elements = WuxDef.Filter([new DatabaseFilterData("group", "AffinityType")]).map(definition => definition.getTitle());
+			let branchAffinities = perks.map(perk => perk.statVariable).filter(value => value != undefined && value !== "");
+			let affinities = attrHandler.parseString(affinityVar).split(";").map(value => value.trim())
+				.filter(value => value !== "" && value !== "0" && !elements.includes(value) && !branchAffinities.includes(value));
+			perks.forEach(perk => {
+				if (!kept.has(perk.name)) return;
+				if (perk.name === "Second Affinity") {
+					let chosen = attrHandler.parseString(new PerkData(perk).createDefinition(WuxDef.Get("Perk")).getVariable(WuxDef._affinity));
+					if (chosen !== "" && chosen !== "0") affinities.push(chosen);
+				} else if (perk.statVariable != undefined && perk.statVariable !== "") {
+					affinities.push(perk.statVariable);
+				}
+			});
+			attrHandler.addUpdate(affinityVar, affinities.join(";"));
+
+			let formeNameVar = WuxDef.GetVariable("Forme_Name");
+			let learnedKeys = new Set(styleRepeater.ids.map(id => attrHandler.parseString(styleRepeater.getFieldName(id, formeNameVar))).filter(key => key !== ""));
+			perks.forEach(perk => {
+				let variable = getPerkVariable(perk);
+				let on = kept.has(perk.name);
+				attrHandler.addUpdate(variable, on ? "on" : "0");
+				perkWorker.updateBuildStats(attrHandler, variable, on ? perk.cost : 0);
+				let styleKey = perk.style !== "" ? WuxStyleSets.GetKeyByTitle(perk.style) : undefined;
+				if (styleKey == undefined) return;
+				// The style belongs to the perk: it shows on the Perks page, never as a
+				// Learned Styles row (one learned with style points before it became a
+				// perk style is taken off the Styles page, its point refunded).
+				styleRepeater.ids.filter(id => attrHandler.parseString(styleRepeater.getFieldName(id, formeNameVar)) === styleKey)
+					.forEach(id => styleRepeater.removeId(id));
+				learnedKeys.delete(styleKey);
+				if (on) {
+					styleWorker.addLearnedStyle(attrHandler, styleKey, true);
+				} else {
+					styleWorker.removeLearnedStyle(styleKey);
+				}
+			});
+			perkWorker.updatePoints(attrHandler);
+			styleWorker.updatePoints(attrHandler);
+			styleWorker.revertBuildStatsDraft(attrHandler);
+			attrHandler.addUpdate(WuxDef.GetVariable("Action_StyleIsVisible"), learnedKeys.size > 0 ? "on" : "0");
+			WuxWorkerStyles.WriteStyleFlags(attrHandler, learnedKeys);
+			return {
+				taken: [...kept].filter(name => !owned.has(name)),
+				dropped: [...owned].filter(name => !kept.has(name))
+			};
 		},
 
 		refreshStats = function (attributeHandler) {
@@ -783,7 +890,7 @@ var WuxWorkerPerks = WuxWorkerPerks || (function () {
 			attributeHandler.addMod(advancedAffinityVar);
 			attributeHandler.addMod(perkDef.getVariable());
 			attributeHandler.addGetAttrCallback(function (attrHandler) {
-				let isChecked = attrHandler.parseString(perkDef.getVariable()) !== "";
+				let isChecked = !["", "0"].includes(attrHandler.parseString(perkDef.getVariable()));
 				let current = (attrHandler.parseString(advancedAffinityVar) || "").split(";").map(s => s.trim()).filter(s => s !== "" && !allAffinityTitles.includes(s));
 				if (isChecked && eventinfo.newValue && eventinfo.newValue !== "") {
 					current.push(eventinfo.newValue);
@@ -798,10 +905,9 @@ var WuxWorkerPerks = WuxWorkerPerks || (function () {
 			let attributeHandler = new WorkerAttributeHandler();
 			let perkWorker = new WuxPerkWorkerBuild();
 			let rank = parseInt(eventinfo.newValue) || 0;
-			let cost = eventinfo.sourceAttribute === WuxDef.GetVariable("AdvancementJob") ? 2 : 1;
-			perkWorker.changeCostOnly(attributeHandler, eventinfo.sourceAttribute, rank * cost);
+			perkWorker.changeCostOnly(attributeHandler, eventinfo.sourceAttribute, rank);
 
-			let manager = new WuxWorkerBuildManager(["Skill", "Job"]);
+			let manager = new WuxWorkerBuildManager(["Skill"]);
 			manager.setupAttributeHandlerForPointUpdate(attributeHandler);
 			attributeHandler.addGetAttrCallback(function (attrHandler) {
 				manager.setAttributeHandlerPoints(attrHandler);
@@ -849,26 +955,35 @@ var WuxWorkerPerks = WuxWorkerPerks || (function () {
 			let attributeHandler = new WorkerAttributeHandler();
 			attributeHandler.addRepeatingSection("RepeatingPerks");
 			let repeater = attributeHandler.getRepeatingSection("RepeatingPerks");
+			let formeNameVar = WuxDef.GetVariable("Forme_Name");
+			repeater.addFieldNames([formeNameVar]);
 			let selectedId = repeater.getIdFromFieldName(eventinfo.sourceAttribute);
-			let nameFieldName = repeater.getFieldName(selectedId, WuxDef.GetVariable("Forme_Name"));
+			let nameFieldName = repeater.getFieldName(selectedId, formeNameVar);
 			attributeHandler.addMod([nameFieldName, worker.attrMax, worker.attrBuildDraft]);
 
+			// Deleting a technique drops its whole perk: every technique the perk
+			// grants, and the perk's cost back.
 			attributeHandler.addGetAttrCallback(function (attrHandler) {
-				let perkName = attrHandler.parseString(nameFieldName);
-				Debug.Log(`Deleting Perk Technique ${perkName}`);
+				let techniqueName = attrHandler.parseString(nameFieldName);
+				let perk = getTechniquePerk(techniqueName);
+				Debug.Log(`Deleting Perk Technique ${techniqueName}`);
 
-				let perk = WuxPerks.Get(perkName);
+				let removeIds = [selectedId];
 				if (perk != undefined) {
-					let perkAttr = perk.createDefinition(WuxDef.Get("Perk")).getVariable();
+					let perkAttr = new PerkData(perk).createDefinition(WuxDef.Get("Perk")).getVariable();
 					worker.setBuildStatsDraft(attrHandler);
 					worker.removeBuildStat(perkAttr);
 					worker.updatePoints(attrHandler);
 					worker.revertBuildStatsDraft(attrHandler);
+					let names = getPerkTechniqueNames(perk);
+					repeater.ids.forEach(id => {
+						if (id !== selectedId && names.includes(attrHandler.parseString(repeater.getFieldName(id, formeNameVar)))) removeIds.push(id);
+					});
 				}
-				repeater.removeId(selectedId);
+				removeIds.forEach(id => repeater.removeId(id));
 				let anyRemaining = false;
 				repeater.iterate(function (id) {
-					if (id !== selectedId) anyRemaining = true;
+					if (!removeIds.includes(id)) anyRemaining = true;
 				});
 				attrHandler.addUpdate(WuxDef.GetVariable("Action_PerkIsVisible"), anyRemaining ? "on" : "0");
 			});
@@ -899,20 +1014,55 @@ var WuxWorkerPerks = WuxWorkerPerks || (function () {
 				let attributeHandler = new WorkerAttributeHandler();
 				attributeHandler.addUpdate(WuxDef.GetVariable("FullName"), "GenericOverride");
 				attributeHandler.run();
-				return;
 			}
+			if (newValue !== EpicValue) {
+				let attributeHandler = new WorkerAttributeHandler();
+				clearEpicPerks(attributeHandler);
+				attributeHandler.run();
+			}
+		},
 
-			if (newValue !== 1) return;
-			let perk = WuxPerks.Get("Bonus Vitality");
-			Debug.Log("perk is: " + perk.name);
-			if (perk == undefined) return;
-			let perkVar = new PerkData(perk).createDefinition(WuxDef.Get("Perk")).getVariable();
-			let attributeHandler = new WorkerAttributeHandler();
-			attributeHandler.addUpdate(perkVar, 1);
-			attributeHandler.addFinishCallback(function () {
-				updateBuildPoints({ sourceAttribute: perkVar, newValue: "1" });
+		// Title_IsPlayer's value for an Epic Character, the one sheet type that can take
+		// the GM-only Character Perks.
+		EpicValue = 3,
+
+		getEpicPerks = function () {
+			let perks = [];
+			WuxPerks.Iterate(function (perk) {
+				if (perk.group === "Character Perks") perks.push(perk);
 			});
-			attributeHandler.run();
+			return perks;
+		},
+
+		// Sets every Character Perk (and the stat bonus it gives) back to 0, for a sheet
+		// that isn't Epic, then refreshes the technique boosters like a perk change does.
+		clearEpicPerks = function (attributeHandler) {
+			let worker = new WuxPerkWorkerBuild();
+			let perkVars = getEpicPerks().map(perk => ({
+				perk: perk,
+				variable: new PerkData(perk).createDefinition(WuxDef.Get("Perk")).getVariable()
+			}));
+			attributeHandler.addMod([worker.attrMax, worker.attrBuildDraft]);
+			attributeHandler.addMod(perkVars.map(p => p.variable));
+			attributeHandler.addGetAttrCallback(function (attrHandler) {
+				worker.setBuildStatsDraft(attrHandler);
+				perkVars.forEach(function (p) {
+					attrHandler.addUpdate(p.variable, 0);
+					worker.updateBuildStats(attrHandler, p.variable, 0);
+					if (p.perk.statVariable && p.perk.statVariable !== "") {
+						attrHandler.addUpdate(WuxDef.Get(p.perk.statVariable).getVariable(WuxDef._perk), 0);
+					}
+				});
+				worker.updatePoints(attrHandler);
+			});
+			attributeHandler.addFinishCallback(function () {
+				let statsHandler = new WorkerAttributeHandler();
+				statsHandler.addMod([WuxDef.GetVariable("BoostStyleTech"), WuxDef.GetVariable("BoostGearTech"), WuxDef.GetVariable("BoostPerkTech")]);
+				statsHandler.addGetAttrCallback(function (attrHandler) {
+					WuxWorkerActionsService.SetTechniqueBoosters(attrHandler);
+				});
+				statsHandler.run();
+			});
 		}
 
 	return {
@@ -923,7 +1073,15 @@ var WuxWorkerPerks = WuxWorkerPerks || (function () {
 		UpdateStats: updateStats,
 		RefreshPerkListDisplay: refreshPerkListDisplay,
 		DeleteListPerk: deleteListPerk,
-		SetIsPlayer: setIsPlayer
+		SetIsPlayer: setIsPlayer,
+		GetBranchPerks: getBranchPerks,
+		GetPerkTechniqueNames: getPerkTechniqueNames,
+		GetTechniquePerk: getTechniquePerk,
+		AddBranchPerkMods: addBranchPerkMods,
+		ApplyBranchPerkChanges: applyBranchPerkChanges,
+		EpicValue: EpicValue,
+		GetEpicPerks: getEpicPerks,
+		ClearEpicPerks: clearEpicPerks
 	};
 }());
 

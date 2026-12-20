@@ -40,7 +40,7 @@
       "Group": "Type",
       "Abbr": "Job",
       "Variable": "job",
-      "Formula": "1;AdvancementJob",
+      "Formula": "1",
       "LinkedGroups": "Job"
     },
     {

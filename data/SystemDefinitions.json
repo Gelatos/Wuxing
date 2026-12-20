@@ -697,7 +697,7 @@
     },
     {
       "Name": "PerkStyleFilter",
-      "Title": "Choose a Perk Technique Filter",
+      "Title": "Perks Catalog",
       "Group": "Title"
     },
     {
@@ -963,7 +963,7 @@
       "Name": "IsPlayer",
       "Title": "Type of Character Sheet",
       "Group": "Title",
-      "Description": "Is this character a player character. Setting this to Yes will automatically setup the sheet with default player character values."
+      "Description": "What kind of character this sheet is for. Heroic characters are player characters and gain Training and Perk Points. Non-player characters use common jobs. Epic characters are non-player characters who can also take the GM-only Character Perks. Generic sheets are shared by many tokens."
     },
     {
       "Name": "IsPlayer_No",
@@ -976,6 +976,12 @@
       "Title": "Heroic Character",
       "Group": "IsPlayer",
       "Variable": 1
+    },
+    {
+      "Name": "IsPlayer_Epic",
+      "Title": "Epic Character",
+      "Group": "IsPlayer",
+      "Variable": 3
     },
     {
       "Name": "IsPlayer_Generic",
@@ -1090,13 +1096,25 @@
       "Name": "StyleView",
       "Title": "Style",
       "Group": "Popup",
-      "Description": "The style the catalog popup is showing: its key, then its title (_max), its skills and technique count (_info), whether it can be selected (state) and the Select Style button (select)."
+      "Description": "The style the catalog popup is showing: its key, then its title (_max), its skills, description (desc) and technique count (_info), whether it can be selected (state) and the Select Style button (select)."
     },
     {
       "Name": "JobView",
       "Title": "Job",
       "Group": "Popup",
       "Description": "The job the catalog popup is showing: its name, then its title (_max), whether it is learned or selected (state), the Select Job and Unlearn Job buttons (select, forget), how many jobs are to learn (addcount) or learned (learned), and the Job Points left after the selection (pts, with error)."
+    },
+    {
+      "Name": "PerkView",
+      "Title": "Perk View",
+      "Group": "Popup",
+      "Description": "The perk the Perk catalog is showing: its name, then its title (_max), whether it is open, selected, taken or locked (state), the Select button (select), its cost, tab and technique count (cost, group, _info), its description (desc) and what it requires (lock). Each perk in the list has a button (item_<perk>), an open flag (lit_<perk>) and a taken flag (own_<perk>)."
+    },
+    {
+      "Name": "PerkTab",
+      "Title": "Perk Tab",
+      "Group": "Popup",
+      "Description": "The Perk catalog's tabs: each tab's button (awakening, ranked, then each Perk Technique category as a field name, e.g. senses_and_body) and whether its tab is open (the same with lit)."
     },
     {
       "Name": "SkillConfirm",

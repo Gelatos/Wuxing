@@ -156,14 +156,28 @@ var DisplayCoreCharacterSheet = DisplayCoreCharacterSheet || (function () {
                         // are buttons (spiritPicks): the Character page already has the radios
                         // on Affinity, and two radio groups on one attribute can only show one
                         // of them checked.
+                        // The sidebar's copy also sets the character's Level, in Character
+                        // Creation only (levelRow).
                         classData = function (inSidebar) {
                             return card(WuxSheetMain.Table.FlexTableGroup(`${WuxSheetMain.Header(WuxDef.GetTitle("Title_ClassData"))}<div class="wuxCharSwap">
+                                ${inSidebar ? levelRow() : ""}
                                 ${swapRow(WuxDef.GetTitle("Job"), `<div class="wuxCharSwapJobList"><span class="wuxCharSwapJobNone">No job equipped</span>${jobChips()}</div>`, "wuxCharSwapJobRow", inSidebar ? "dropjob" : undefined)}
                                 <input type="hidden" class="wuxCharSwapAspect-flag" name="${WuxDef.GetAttribute("AffinityAspect")}" value="0">
                                 ${swapRow(WuxDef.GetTitle("Title_Spirit"), `<div class="wuxCharSwapSpiritList">${inSidebar ? spiritPicks() : spiritChips()}</div>`, "wuxCharSwapSpiritRow", inSidebar ? "dropspirit" : undefined)}
                                 <input type="hidden" class="wuxCharSwapAspected-flag" name="${WuxDef.GetAttribute("AffinityAspect")}" value="0">
                                 ${swapRow(WuxDef.GetTitle("Affinity"), affinityChip(), "wuxCharSwapAffinityRow")}
                             </div>`));
+                        },
+
+                        // The character's Level, set by hand while in Character Creation (the
+                        // Builder page set) and nowhere else: editing it runs
+                        // WuxWorkerAdvancement.SetLevel (listenerSetLevel), which updates CR,
+                        // Training Points and the stats that follow them.
+                        levelRow = function () {
+                            let levelDef = WuxDef.Get("Level");
+                            return WuxSheet.PageSetDisplay("Builder", swapRow("Level",
+                                `<input type="number" class="wuxCharLevelInput" name="${levelDef.getAttribute()}" min="1" step="1" value="1">`,
+                                "wuxCharSwapLevelRow"));
                         },
 
                         // An aspected character's fixed affinity (shown in place of the
@@ -404,8 +418,9 @@ var DisplayCoreCharacterSheet = DisplayCoreCharacterSheet || (function () {
                         identity = function () {
                             let creationDef = WuxDef.Get("Title_CharacterCreation");
                             let contents = WuxSheetMain.Header(WuxDef.GetTitle("Title_Background"));
-                            // Back into character creation (WuxWorkerCharacterCreation.GoToPageSet).
-                            contents += WuxSheetMain.MultiRow(WuxSheetMain.Button(creationDef.getAttribute(),
+                            // Back into character creation: asks first (printCreationConfirmOverlay),
+                            // whose Continue runs WuxWorkerCharacterCreation.GoToPageSet.
+                            contents += WuxSheetMain.MultiRow(WuxSheetMain.Button(creationDef.getAttribute("confirm"),
                                 `Go to ${creationDef.title}`, "wuxPageButton wuxPagePrimaryButton wuxCharCreationButton"));
                             contents += fieldRow([textField("SheetName"), textField("FullName")]);
                             contents += fieldRow([textField("Title"), textField("HomeRegion")]);
@@ -2085,7 +2100,7 @@ var DisplayPopups = DisplayPopups || (function () {
             let output = "";
             output += printInspectionPopup(sheetsDb != undefined ? sheetsDb.job : undefined);
             output += printFilterPopup();
-            return printBasePopupSheet(output) + printManualPopupOverlay() + printSkillConfirmOverlay();
+            return printBasePopupSheet(output) + printManualPopupOverlay() + printSkillConfirmOverlay() + printCreationConfirmOverlay();
         },
 
         printBasePopupSheet = function (contents) {
@@ -2172,6 +2187,26 @@ var DisplayPopups = DisplayPopups || (function () {
             return WuxSheetMain.HiddenField(activeAttr, contents);
         },
 
+        // The warning before the Character page's Go to Character Creation (the
+        // Profile tab's identity card). Styled like the Untake Skill warning. Go back
+        // closes it (the same field as the flag); Continue is Title_CharacterCreation,
+        // which enters Character Creation and closes it (WuxWorkerCharacterCreation.GoToPageSet).
+        printCreationConfirmOverlay = function () {
+            let creationDef = WuxDef.Get("Title_CharacterCreation");
+            let activeAttr = creationDef.getAttribute("confirm");
+            let contents = `<div class="wuxPopupOverlay wuxSkillConfirmOverlay wuxCreationConfirmOverlay">
+                <div class="wuxSkillConfirm">
+                    <span class="wuxSkillConfirmTitle">Enter ${creationDef.getTitle()}?</span>
+                    <div class="wuxSkillConfirmText">Changes made in ${creationDef.getTitle()} may undo choices you have already made for this character, such as your skills, jobs, styles and perks.</div>
+                    <div class="wuxSkillConfirmButtons">
+                        ${WuxSheetMain.Button(activeAttr, "Go back", "wuxSkillConfirmKeep")}
+                        ${WuxSheetMain.Button(creationDef.getAttribute(), "Continue", "wuxSkillConfirmAccept")}
+                    </div>
+                </div>
+            </div>`;
+            return WuxSheetMain.HiddenField(activeAttr, contents);
+        },
+
         // popupClass (optional): an extra class on the popup, for a popup styled apart
         // from the rest (the catalog popup, wuxInspectPopup).
         buildBasePopup = function (attribute, popupContents, popupHeaderContents, popupClass) {
@@ -2219,9 +2254,14 @@ var DisplayPopups = DisplayPopups || (function () {
                     // learn and learned in the sidebar (suffix "JobView").
                     contents += `<input type="hidden" class="wuxJobViewList-flag" name="${WuxDef.GetAttribute("Popup_InspectSelectType", "JobView")}" value="0">`;
                     contents += printJobViewList(jobsDictionary);
+                    // The perk view (the Perk catalog): the open tab's perks down the
+                    // left, the open perk's header above the cards of what it grants.
+                    contents += `<input type="hidden" class="wuxPerkViewList-flag" name="${WuxDef.GetAttribute("Popup_InspectSelectType", "PerkView")}" value="0">`;
+                    contents += printPerkViewList();
                     contents += `<div class="wuxInspectionPopupContentData">
                         ${WuxSheetMain.HiddenField(WuxDef.GetAttribute("Popup_InspectSelectType", "StyleView"), printStyleViewHead())}
                         ${WuxSheetMain.HiddenField(WuxDef.GetAttribute("Popup_InspectSelectType", "JobView"), printJobViewHead(jobsDictionary))}
+                        ${WuxSheetMain.HiddenField(WuxDef.GetAttribute("Popup_InspectSelectType", "PerkView"), printPerkViewHead())}
                         ${WuxSheetMain.HiddenField(WuxDef.GetAttribute("Popup_InspectSelectType", WuxDef._max), DisplayActionSheet.RepeatingCatalogTechSection())}
                         ${WuxSheetMain.HiddenField(WuxDef.GetAttribute("Popup_InspectSelectType", "2"), DisplayActionSheet.RepeatingCatalogItemSection())}
                     </div>`;
@@ -2247,6 +2287,9 @@ var DisplayPopups = DisplayPopups || (function () {
                     return dots === "" ? "" : `<span class="wuxStyleDots">${dots}</span>`;
                 },
 
+                // The longest style title that fits on one line of the style list.
+                STYLE_TITLE_LIMIT = 22,
+
                 printStyleViewList = function () {
                     let cards = WuxStyleSets.GetStyleSkillDefinitions().concat([WuxDef.Get("Forme_GeneralStyles")]);
                     let skillTitles = WuxStyleSets.GetStyleSkillDefinitions().map(definition => definition.getTitle());
@@ -2259,10 +2302,17 @@ var DisplayPopups = DisplayPopups || (function () {
                             if (styleDefinition == undefined || style == undefined) {
                                 return "";
                             }
+                            // Titles past STYLE_TITLE_LIMIT wrap in the list's fixed-width column.
+                            if (styleDefinition.getTitle().length > STYLE_TITLE_LIMIT) {
+                                throw new Error(`Style title "${styleDefinition.getTitle()}" is ${styleDefinition.getTitle().length} characters; the limit is ${STYLE_TITLE_LIMIT}.`);
+                            }
                             let label = "";
-                            if (style.category !== lastCategory) {
-                                lastCategory = style.category;
-                                label = `<div class="wuxStyleViewGroup">${style.category.replace(/ Styles$/, "")}</div>`;
+                            // Grouped by weapon ("Light Blade"), or by category for a style without one.
+                            let weapon = WuxStyleSets.GetWeapon(key);
+                            let groupLabel = weapon !== "" ? weapon : style.category.replace(/ Styles$/, "");
+                            if (groupLabel !== lastCategory) {
+                                lastCategory = groupLabel;
+                                label = `<div class="wuxStyleViewGroup">${groupLabel}</div>`;
                             }
                             return `${label}<input type="hidden" class="wuxStyleViewItem-flag" name="${styleDefinition.getAttribute(WuxDef._max)}" value="0">
                                 <div class="wuxStyleViewItem">
@@ -2376,6 +2426,7 @@ var DisplayPopups = DisplayPopups || (function () {
                                 `<span class="wuxStyleViewForgetOff">Unlearn job</span><span class="wuxStyleViewForgetOn">Keep job</span>`, "wuxStyleViewForget")}
                         </div>
                         ${details}
+                        <div class="wuxStyleViewDesc" name="${viewDef.getAttribute("desc")}"></div>
                         <div class="wuxStyleViewNote">Learning this job grants its techniques below. Higher-level ones unlock as you level.</div>
                     </div>`;
                 },
@@ -2458,7 +2509,59 @@ var DisplayPopups = DisplayPopups || (function () {
                                 WuxSheetMain.HiddenField(definition.getAttribute("_styletakeshow"),
                                     WuxSheetMain.Button(definition.getAttribute("_styletake"), `Take ${definition.getTitle()}`, "wuxStyleViewTakeSkill"))).join("")}</div>
                         </div>
+                        <div class="wuxStyleViewDesc" name="${viewDef.getAttribute("desc")}"></div>
                         <div class="wuxStyleViewNote">Learning this style grants every technique below. Higher-level ones unlock as you level.</div>
+                    </div>`;
+                },
+
+                // The perk view's left column: the open tab's perks (its "<key>lit"
+                // slot shows them). A perk's button is Popup_PerkView's "item_<perk>"
+                // (WuxWorkerInspectPopup.ViewPerk); the open one is lit ("lit_<perk>")
+                // and taken ones ticked ("own_<perk>"). A perk that needs another
+                // (an Awakening's further style) is indented under it.
+                printPerkViewList = function () {
+                    let viewDef = WuxDef.Get("Popup_PerkView");
+                    let tabDef = WuxDef.Get("Popup_PerkTab");
+                    let blocks = getPerkCatalogTabs().map(tab => {
+                        let groups = tab.groups.map(group => `<div class="wuxStyleViewSkill">${group.title}</div>` + group.perks.map(perk => {
+                            let key = Format.ToFieldName(perk.name);
+                            return `<input type="hidden" class="wuxStyleViewItem-flag" name="${viewDef.getAttribute(`lit_${key}`)}" value="0">
+                                <div class="wuxStyleViewItem${perk.requires ? " wuxPerkViewSubItem" : ""}">
+                                    <input type="hidden" class="wuxStyleViewLearned-flag" name="${viewDef.getAttribute(`own_${key}`)}" value="0">
+                                    ${WuxSheetMain.Button(viewDef.getAttribute(`item_${key}`), perk.name, "wuxStyleViewItemButton")}
+                                    <span class="wuxStyleViewTick">&#10003;</span>
+                                </div>`;
+                        }).join("")).join("");
+                        return WuxSheetMain.HiddenField(tabDef.getAttribute(`${tab.key}lit`), groups);
+                    }).join("");
+                    return `<div class="wuxStyleViewList wuxPerkViewList">${printDropToggle("droplist")}<div class="wuxStyleViewListInner">${blocks}</div></div>`;
+                },
+
+                // The open perk (the perk view): its title and Select (or Taken, or what
+                // it requires), its cost, tab and technique count, its description, then
+                // a card for each technique it grants. Popup_PerkView's state slot
+                // ("open", "selected", "learned" for taken, "locked") drives the same CSS
+                // as the style view's.
+                printPerkViewHead = function () {
+                    let viewDef = WuxDef.Get("Popup_PerkView");
+                    return `<div class="wuxStyleViewHead wuxPerkViewHead">
+                        <input type="hidden" class="wuxPerkViewKind-flag" name="${viewDef.getAttribute("kind")}" value="0">
+                        <input type="hidden" class="wuxPerkViewDesc-flag" name="${viewDef.getAttribute("hasdesc")}" value="0">
+                        <input type="hidden" class="wuxStyleViewState-flag" name="${viewDef.getAttribute("state")}" value="open">
+                        <div class="wuxStyleViewTitleRow">
+                            <span class="wuxStyleViewTitle" name="${viewDef.getAttribute(WuxDef._max)}"></span>
+                            ${WuxSheetMain.Button(viewDef.getAttribute("select"),
+                                `<span class="wuxStyleViewSelectOff"><span class="wuxPerkViewSelectPerk">Select perk</span><span class="wuxPerkViewAddRank">Add a rank</span></span><span class="wuxStyleViewSelectOn">&#10003; Selected</span>`, "wuxStyleViewSelect")}
+                            <span class="wuxStyleViewLearnedTag">&#10003; Taken</span>
+                        </div>
+                        <div class="wuxViewFacts">
+                            ${printViewFact("Cost", `<span name="${viewDef.getAttribute("cost")}"></span>`)}
+                            ${printViewFact("Group", `<span name="${viewDef.getAttribute("group")}"></span>`)}
+                            <span class="wuxPerkViewCount">${printViewFact("Techniques", `<span name="${viewDef.getAttribute(WuxDef._info)}"></span>`)}</span>
+                        </div>
+                        <div class="wuxStyleViewLock"><span name="${viewDef.getAttribute("lock")}"></span></div>
+                        <div class="wuxViewDescription wuxPerkViewDesc"><span name="${viewDef.getAttribute("desc")}"></span></div>
+                        <div class="wuxStyleViewNote wuxPerkViewNote">Taking this perk grants every technique below.</div>
                     </div>`;
                 },
 
@@ -2568,6 +2671,7 @@ var DisplayPopups = DisplayPopups || (function () {
                     });
                     output += printStyleCatalogTabs();
                     output += printStyleSkillTabs();
+                    output += printPerkCatalogTabs();
                     return `<div class="wuxCatalogTabsWrap">${output}</div>`;
                 },
 
@@ -2580,7 +2684,12 @@ var DisplayPopups = DisplayPopups || (function () {
                     let tab = (def, title, extraClass) =>
                         `<input type="hidden" class="wuxCatalogTab-flag" name="${def.getAttribute(WuxDef._max)}" value="0">` +
                         WuxSheetMain.Button(def.getAttribute(), title, `wuxCatalogTab${extraClass ? ` ${extraClass}` : ""}`);
-                    let baseGroups = WuxDef.Filter([new DatabaseFilterData("group", "TechAutoFilter"), new DatabaseFilterData("subGroup", "BaseGroup")]);
+                    // An Awakening's styles come only with its perk (WuxStyleSets.IsPerkStyle):
+                    // no tab, and no group tab once none of its styles is left.
+                    let groupFilters = baseDef => WuxDef.Filter([new DatabaseFilterData("group", "TechAutoFilter"), new DatabaseFilterData("subGroup", baseDef.getTitle())])
+                        .filter(filterDef => !WuxStyleSets.IsPerkStyle(filterDef.name));
+                    let baseGroups = WuxDef.Filter([new DatabaseFilterData("group", "TechAutoFilter"), new DatabaseFilterData("subGroup", "BaseGroup")])
+                        .filter(baseDef => groupFilters(baseDef).length > 0);
                     let recommendedDef = WuxDef.Get("Forme_RecommendedStyles");
                     let customDef = WuxDef.Get("Forme_CustomStyleFilter");
 
@@ -2589,7 +2698,7 @@ var DisplayPopups = DisplayPopups || (function () {
                     groupTabs += WuxSheetMain.Button(customDef.getAttribute(), customDef.getTitle(), "wuxCatalogTab wuxCatalogTabExtra");
 
                     let filterRows = baseGroups.map(baseDef => {
-                        let filters = WuxDef.Filter([new DatabaseFilterData("group", "TechAutoFilter"), new DatabaseFilterData("subGroup", baseDef.getTitle())]);
+                        let filters = groupFilters(baseDef);
                         return WuxSheetMain.HiddenField(baseDef.getAttribute(WuxDef._max),
                             printCatalogDrop(`<div class="wuxCatalogTabs wuxCatalogTabsSub">${filters.map(filterDef => tab(filterDef, filterDef.getTitle())).join("")}</div>`, "dropfilters"));
                     }).join("");
@@ -2611,6 +2720,44 @@ var DisplayPopups = DisplayPopups || (function () {
                         WuxSheetMain.Button(definition.getAttribute("_stylebrowse"), definition.getTitle(), "wuxCatalogTab")).join("");
                     return WuxSheetMain.HiddenField(WuxDef.GetAttribute("Popup_InspectSelectType", "StyleView"),
                         printCatalogDrop(`<div class="wuxCatalogTabs">${tabs}</div>`, "dropskills"));
+                },
+
+                // The Perk catalog's three primary tabs: Awakenings, then each Perk
+                // Technique Tab (Survival, Expertise), each split into sub filters (a
+                // perk's Category; Skill Points leads Expertise). getPerkCatalogTabs,
+                // Worker-InspectPopup.js, builds the same list. Popup_PerkTab's key opens
+                // a tab, its "<key>lit" slot lights the open one (setCatalogTabs).
+                getPerkCatalogTabs = function () {
+                    let skillPoints = {name: "Skill Points", requires: ""};
+                    let tabs = [{key: "awakening", title: "Awakenings",
+                        groups: [{title: "Awakenings", perks: WuxPerks.Filter([new DatabaseFilterData("group", "Branch Perks")])}]}];
+                    let addToTab = function (tabTitle, groupTitle, perk) {
+                        let tab = tabs.find(entry => entry.title === tabTitle);
+                        if (tab == undefined) {
+                            tab = {key: Format.ToFieldName(tabTitle), title: tabTitle, groups: []};
+                            if (tabTitle === "Expertise") tab.groups.push({title: skillPoints.name, perks: []});
+                            tabs.push(tab);
+                        }
+                        let group = tab.groups.find(entry => entry.title === groupTitle);
+                        if (group == undefined) {
+                            group = {title: groupTitle, perks: []};
+                            tab.groups.push(group);
+                        }
+                        group.perks.push(perk);
+                    };
+                    WuxPerks.Filter([new DatabaseFilterData("group", "Perk Technique")]).forEach(perk => {
+                        if (perk.tab) addToTab(perk.tab, perk.category, perk);
+                    });
+                    addToTab("Expertise", skillPoints.name, skillPoints);
+                    return tabs;
+                },
+                printPerkCatalogTabs = function () {
+                    let tabDef = WuxDef.Get("Popup_PerkTab");
+                    let tabs = getPerkCatalogTabs().map(tab =>
+                        `<input type="hidden" class="wuxCatalogTab-flag" name="${tabDef.getAttribute(`${tab.key}lit`)}" value="0">` +
+                        WuxSheetMain.Button(tabDef.getAttribute(tab.key), tab.title, "wuxCatalogTab")).join("");
+                    return WuxSheetMain.HiddenField(WuxDef.GetAttribute("Popup_InspectSelectType", "TabPerk"),
+                        printCatalogDrop(`<div class="wuxCatalogTabs">${tabs}</div>`, "droptabs"));
                 },
 
                 // A row of tabs. In a narrow popup it's a dropdown showing the lit tab,

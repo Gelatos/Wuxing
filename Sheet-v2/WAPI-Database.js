@@ -1607,7 +1607,13 @@ class PerkData extends WuxDatabaseData {
         this.increase = json.increase;
         this.maxRank = new FormulaData(json.maxRank);
         this.statVariable = json.statVariable;
-        this.descriptions = [json.description];
+        // Compiled data (WJS-TechDef.js) holds the array; a hand-built entry may hold one.
+        this.descriptions = json.descriptions != undefined ? json.descriptions : [json.description];
+        this.style = json.style || "";
+        this.requires = json.requires || "";
+        this.category = json.category || "";
+        this.techniques = json.techniques || "";
+        this.tab = json.tab || "";
     }
 
     importSheets(dataArray) {
@@ -1628,6 +1634,23 @@ class PerkData extends WuxDatabaseData {
         i++;
         this.descriptions = ["" + dataArray[i]];
         i++;
+        // An Awakening's style (its title), learned for free with the perk, and the
+        // perk it requires first.
+        this.style = dataArray[i] != undefined ? "" + dataArray[i] : "";
+        i++;
+        this.requires = dataArray[i] != undefined ? "" + dataArray[i] : "";
+        i++;
+        // A Perk Technique's catalog tab (the Perk catalog, PERK_CATALOG_TABS).
+        this.category = dataArray[i] != undefined ? "" + dataArray[i] : "";
+        i++;
+        // A Perk Technique's techniques, ";" between them; blank: the one named
+        // like the perk (getPerkTechniqueNames, WJS-Advancement.js).
+        this.techniques = dataArray[i] != undefined ? "" + dataArray[i] : "";
+        i++;
+        // A Perk Technique's primary tab in the Perk catalog (its Category is the
+        // sub filter under it: getPerkCatalogTabs, Worker-InspectPopup.js).
+        this.tab = dataArray[i] != undefined ? "" + dataArray[i] : "";
+        i++;
     }
 
     createEmpty() {
@@ -1635,6 +1658,11 @@ class PerkData extends WuxDatabaseData {
         this.cost = 0;
         this.increase = 0;
         this.maxRank = new FormulaData();
+        this.style = "";
+        this.requires = "";
+        this.category = "";
+        this.techniques = "";
+        this.tab = "";
     }
 }
 
