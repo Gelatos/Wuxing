@@ -36,6 +36,12 @@
       "Description": "Human Only. Gain a second elemental affinity."
     },
     {
+      "Name": "Spirit Conduit",
+      "Group": "Branch Perks",
+      "Cost": "2",
+      "Description": "Unaspected Human Only. You can hold multiple spirits inside of your body. You are able to swap your active spirit as a swift action for the cost of 2 Qi."
+    },
+    {
       "Name": "Corrosion Magic",
       "Group": "Branch Perks",
       "Cost": "3",
@@ -132,12 +138,6 @@
       "Requires": "Time Magic"
     },
     {
-      "Name": "Spirit Conduit",
-      "Group": "Branch Perks",
-      "Cost": "2",
-      "Description": "Unaspected Human Only. You can hold multiple spirits inside of your body. You are able to swap your active spirit as a swift action for the cost of 2 EN."
-    },
-    {
       "Name": "Light Sleeper",
       "Group": "Perk Technique",
       "Cost": 1,
@@ -154,7 +154,7 @@
     {
       "Name": "Nimble Traveler",
       "Group": "Perk Technique",
-      "Cost": 3,
+      "Cost": 2,
       "Category": "Movement",
       "Techniques": "Sea Legs;Fast Climb;Fast Swim;Nimble Traveler",
       "Tab": "Survival"
@@ -182,9 +182,17 @@
       "Tab": "Expertise"
     },
     {
-      "Name": "Spirit Warden",
+      "Name": "Light Fingers",
       "Group": "Perk Technique",
       "Cost": 3,
+      "Category": "Thievery",
+      "Techniques": "Lockpick Expertise;Sleight Expertise;Light Fingers",
+      "Tab": "Expertise"
+    },
+    {
+      "Name": "Spirit Warden",
+      "Group": "Perk Technique",
+      "Cost": 2,
       "Category": "Ether and Spirit",
       "Techniques": "Spirit Sense;Expel Spirit;Spirit Warden",
       "Tab": "Expertise"
@@ -224,7 +232,7 @@
     {
       "Name": "Wildstride",
       "Group": "Perk Technique",
-      "Cost": 3,
+      "Cost": 2,
       "Category": "Movement",
       "Techniques": "Earthglide;Windwalker;Wildstride",
       "Tab": "Survival"
@@ -232,7 +240,7 @@
     {
       "Name": "Non Slip Footing",
       "Group": "Perk Technique",
-      "Cost": 3,
+      "Cost": 2,
       "Category": "Movement",
       "Techniques": "Stonegrip;Ice Skate;Non Slip Footing",
       "Tab": "Survival"
@@ -240,7 +248,7 @@
     {
       "Name": "Master Chef",
       "Group": "Perk Technique",
-      "Cost": 3,
+      "Cost": 2,
       "Category": "Crafting and Meals",
       "Techniques": "Cooking Expertise;Joyful Meal;Steadfast Meal",
       "Tab": "Expertise"

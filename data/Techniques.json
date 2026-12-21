@@ -1097,6 +1097,39 @@
       "Pts": "0 < 15 < 30\n0; 0"
     },
     {
+      "Action": "Lockpick Expertise",
+      "TechSet": "Perk",
+      "Version": "3.5",
+      "Tier": "3",
+      "Action#2": "Passive",
+      "Flavor": "Pins, tumblers and wards give way under your patient touch.",
+      "D_Effect": "You gain +1 Advantage on Tinker skill checks made to pick or bypass locks.",
+      "Assessment": "???",
+      "Pts": "0 < 15 < 30\n0; 0"
+    },
+    {
+      "Action": "Sleight Expertise",
+      "TechSet": "Perk",
+      "Version": "3.5",
+      "Tier": "3",
+      "Action#2": "Passive",
+      "Flavor": "Your hands move faster than the eye can follow.",
+      "D_Effect": "You gain +1 Advantage on Agility skill checks made to palm, conceal, or lift small items.",
+      "Assessment": "???",
+      "Pts": "0 < 15 < 30\n0; 0"
+    },
+    {
+      "Action": "Light Fingers",
+      "TechSet": "Perk",
+      "Version": "3.5",
+      "Tier": "2",
+      "Action#2": "Passive",
+      "Flavor": "Locks and pockets alike open for you in moments.",
+      "D_Effect": "Picking a lock takes you half the usual time. When you fail an Agility check to conceal or lift an item, you may choose to keep the item hidden in your hand rather than having it noticed, but you take -1 Advantage on your next such check this scene.",
+      "Assessment": "???",
+      "Pts": "0 < 15 < 30\n0; 0"
+    },
+    {
       "Action": "Culinarian"
     },
     {

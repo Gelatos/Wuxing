@@ -1705,6 +1705,15 @@ Bonus Training Points
             <input type="checkbox" name="attr_perk-second_affinity">
             <span>Drop</span>
             </div></div>
+                            </div><input type="hidden" class="wuxPerkTile-flag" name="attr_perk-spirit_conduit" value="0"><div class="wuxPerkTile">
+                                <div class="wuxPerkTileHead"><span class="wuxPerkTileName">Spirit Conduit</span><span class="wuxPerkTileCost">2 pts</span></div>
+                                <div class="wuxPerkTileBlurb">Unaspected Human Only. You can hold multiple spirits inside of your body. You are able to swap your active spirit as a swift action for the cost of 2 Qi.</div>
+                                
+                                <div class="wuxPerkTileFoot"><span class="wuxPerkTileTaken">&#10003; Taken</span>
+                                    <div class="wuxButton wuxPerkDropButton">
+            <input type="checkbox" name="attr_perk-spirit_conduit">
+            <span>Drop</span>
+            </div></div>
                             </div><input type="hidden" class="wuxPerkTile-flag" name="attr_perk-corrosion_magic" value="0"><div class="wuxPerkTile">
                                 <div class="wuxPerkTileHead"><span class="wuxPerkTileName">Corrosion Magic</span><span class="wuxPerkTileCost">3 pts</span></div>
                                 <div class="wuxPerkTileBlurb">Wood Affinity Only. Gain the Corrosion affinity and learn the Acids and Poisons style for free.</div>
@@ -1811,15 +1820,6 @@ Bonus Training Points
                                 <div class="wuxPerkTileFoot"><span class="wuxPerkTileTaken">&#10003; Taken</span>
                                     <div class="wuxButton wuxPerkDropButton">
             <input type="checkbox" name="attr_perk-time_dilation_awakening">
-            <span>Drop</span>
-            </div></div>
-                            </div><input type="hidden" class="wuxPerkTile-flag" name="attr_perk-spirit_conduit" value="0"><div class="wuxPerkTile">
-                                <div class="wuxPerkTileHead"><span class="wuxPerkTileName">Spirit Conduit</span><span class="wuxPerkTileCost">2 pts</span></div>
-                                <div class="wuxPerkTileBlurb">Unaspected Human Only. You can hold multiple spirits inside of your body. You are able to swap your active spirit as a swift action for the cost of 2 EN.</div>
-                                
-                                <div class="wuxPerkTileFoot"><span class="wuxPerkTileTaken">&#10003; Taken</span>
-                                    <div class="wuxButton wuxPerkDropButton">
-            <input type="checkbox" name="attr_perk-spirit_conduit">
             <span>Drop</span>
             </div></div>
                             </div></div>
@@ -19929,6 +19929,14 @@ Target gains Distracted Status [Rank 1]</span></div>
             <span>Second Affinity</span>
             </div>
                                     <span class="wuxStyleViewTick">&#10003;</span>
+                                </div><input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-perkviewlit_spirit_conduit" value="0">
+                                <div class="wuxStyleViewItem">
+                                    <input type="hidden" class="wuxStyleViewLearned-flag" name="attr_popup-perkviewown_spirit_conduit" value="0">
+                                    <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-perkviewitem_spirit_conduit">
+            <span>Spirit Conduit</span>
+            </div>
+                                    <span class="wuxStyleViewTick">&#10003;</span>
                                 </div><input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-perkviewlit_corrosion_magic" value="0">
                                 <div class="wuxStyleViewItem">
                                     <input type="hidden" class="wuxStyleViewLearned-flag" name="attr_popup-perkviewown_corrosion_magic" value="0">
@@ -20023,14 +20031,6 @@ Target gains Distracted Status [Rank 1]</span></div>
                                     <div class="wuxButton wuxStyleViewItemButton">
             <input type="checkbox" name="attr_popup-perkviewitem_time_dilation_awakening">
             <span>Time Dilation Awakening</span>
-            </div>
-                                    <span class="wuxStyleViewTick">&#10003;</span>
-                                </div><input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-perkviewlit_spirit_conduit" value="0">
-                                <div class="wuxStyleViewItem">
-                                    <input type="hidden" class="wuxStyleViewLearned-flag" name="attr_popup-perkviewown_spirit_conduit" value="0">
-                                    <div class="wuxButton wuxStyleViewItemButton">
-            <input type="checkbox" name="attr_popup-perkviewitem_spirit_conduit">
-            <span>Spirit Conduit</span>
             </div>
                                     <span class="wuxStyleViewTick">&#10003;</span>
                                 </div>
@@ -20151,6 +20151,14 @@ Target gains Distracted Status [Rank 1]</span></div>
                                     <div class="wuxButton wuxStyleViewItemButton">
             <input type="checkbox" name="attr_popup-perkviewitem_master_chef">
             <span>Master Chef</span>
+            </div>
+                                    <span class="wuxStyleViewTick">&#10003;</span>
+                                </div><div class="wuxStyleViewSkill">Thievery</div><input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-perkviewlit_light_fingers" value="0">
+                                <div class="wuxStyleViewItem">
+                                    <input type="hidden" class="wuxStyleViewLearned-flag" name="attr_popup-perkviewown_light_fingers" value="0">
+                                    <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-perkviewitem_light_fingers">
+            <span>Light Fingers</span>
             </div>
                                     <span class="wuxStyleViewTick">&#10003;</span>
                                 </div><div class="wuxStyleViewSkill">Ether and Spirit</div><input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-perkviewlit_spirit_warden" value="0">
@@ -27207,7 +27215,7 @@ on("change:adv-ap_skill", function (eventinfo) {
 WuxWorkerPerks.SetJobSkillPerkPoints(eventinfo);
 
 });
-on("change:perk-bonus_vitality change:perk-bonus_potency change:perk-bonus_round_en change:perk-second_affinity change:perk-corrosion_magic change:perk-miasma_awakening change:perk-light_magic change:perk-radiance_awakening change:perk-invisibility_awakening change:perk-shadow_magic change:perk-umbral_blasts_awakening change:perk-blood_magic change:perk-blood_surge_awakening change:perk-hemomancy_awakening change:perk-time_magic change:perk-time_dilation_awakening change:perk-spirit_conduit", function (eventinfo) {
+on("change:perk-bonus_vitality change:perk-bonus_potency change:perk-bonus_round_en change:perk-second_affinity change:perk-spirit_conduit change:perk-corrosion_magic change:perk-miasma_awakening change:perk-light_magic change:perk-radiance_awakening change:perk-invisibility_awakening change:perk-shadow_magic change:perk-umbral_blasts_awakening change:perk-blood_magic change:perk-blood_surge_awakening change:perk-hemomancy_awakening change:perk-time_magic change:perk-time_dilation_awakening", function (eventinfo) {
 WuxWorkerPerks.UpdateBuildPoints(eventinfo)
 });
 on("change:perk-second_affinity_affinity", function (eventinfo) {
@@ -27776,7 +27784,7 @@ WuxWorkerInspectPopup.SelectInspectionItemFromActiveGroup(eventinfo)
 on("change:repeating_techpopupvalues:act-techvariant3", function (eventinfo) {
 WuxWorkerInspectPopup.SwapCatalogTechniqueVariant(eventinfo)
 });
-on("change:popup-perkviewitem_second_affinity change:popup-perkviewitem_corrosion_magic change:popup-perkviewitem_miasma_awakening change:popup-perkviewitem_light_magic change:popup-perkviewitem_radiance_awakening change:popup-perkviewitem_invisibility_awakening change:popup-perkviewitem_shadow_magic change:popup-perkviewitem_umbral_blasts_awakening change:popup-perkviewitem_blood_magic change:popup-perkviewitem_blood_surge_awakening change:popup-perkviewitem_hemomancy_awakening change:popup-perkviewitem_time_magic change:popup-perkviewitem_time_dilation_awakening change:popup-perkviewitem_spirit_conduit change:popup-perkviewitem_light_sleeper change:popup-perkviewitem_iron_stomach change:popup-perkviewitem_nimble_traveler change:popup-perkviewitem_steel_nerves change:popup-perkviewitem_blind_sense change:popup-perkviewitem_master_builder change:popup-perkviewitem_spirit_warden change:popup-perkviewitem_weed_and_wash change:popup-perkviewitem_grounded change:popup-perkviewitem_douse_and_dry change:popup-perkviewitem_unshakable change:popup-perkviewitem_wildstride change:popup-perkviewitem_non_slip_footing change:popup-perkviewitem_master_chef change:popup-perkviewitem_ether_tracker change:popup-perkviewitem_skill_points", function (eventinfo) {
+on("change:popup-perkviewitem_second_affinity change:popup-perkviewitem_spirit_conduit change:popup-perkviewitem_corrosion_magic change:popup-perkviewitem_miasma_awakening change:popup-perkviewitem_light_magic change:popup-perkviewitem_radiance_awakening change:popup-perkviewitem_invisibility_awakening change:popup-perkviewitem_shadow_magic change:popup-perkviewitem_umbral_blasts_awakening change:popup-perkviewitem_blood_magic change:popup-perkviewitem_blood_surge_awakening change:popup-perkviewitem_hemomancy_awakening change:popup-perkviewitem_time_magic change:popup-perkviewitem_time_dilation_awakening change:popup-perkviewitem_light_sleeper change:popup-perkviewitem_iron_stomach change:popup-perkviewitem_nimble_traveler change:popup-perkviewitem_steel_nerves change:popup-perkviewitem_blind_sense change:popup-perkviewitem_master_builder change:popup-perkviewitem_light_fingers change:popup-perkviewitem_spirit_warden change:popup-perkviewitem_weed_and_wash change:popup-perkviewitem_grounded change:popup-perkviewitem_douse_and_dry change:popup-perkviewitem_unshakable change:popup-perkviewitem_wildstride change:popup-perkviewitem_non_slip_footing change:popup-perkviewitem_master_chef change:popup-perkviewitem_ether_tracker change:popup-perkviewitem_skill_points", function (eventinfo) {
 WuxWorkerInspectPopup.ViewPerk(eventinfo)
 });
 on("change:popup-perkviewselect", function (eventinfo) {
