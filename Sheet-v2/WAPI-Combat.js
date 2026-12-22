@@ -760,6 +760,7 @@ class TechniqueConsumptionResolver extends TechniqueResolverData {
     
     consumeResources(techniqueConsumptionResolver) {
         techniqueConsumptionResolver.addInitialMessage();
+        SpentBurst.Clear(this.tokenEffect.tokenTargetData.tokenId);
 
         let attributeHandler = new SandboxAttributeHandler(this.tokenEffect.tokenTargetData.charId);
         let crVar = WuxDef.GetVariable("CR");
@@ -891,6 +892,33 @@ class TechniqueTargetObjectCollection {
         }
     }
 }
+
+// An area technique is resolved once per target, but its Burst is spent on the first of them. This
+// remembers that Burst so the same technique's other targets take the same bonus damage. A target
+// only gets it once, and it is forgotten when the user pays for another technique or after a while.
+var SpentBurst = SpentBurst || (function () {
+    'use strict';
+    const lifetime = 5 * 60 * 1000;
+    let spent = {};
+
+    const spend = function (senderId, techniqueName, targetId, rank) {
+            spent[senderId] = { techniqueName: techniqueName, rank: rank, targets: [targetId], time: Date.now() };
+        },
+        reuse = function (senderId, techniqueName, targetId) {
+            let entry = spent[senderId];
+            if (entry == undefined || entry.techniqueName != techniqueName ||
+                entry.targets.includes(targetId) || Date.now() - entry.time > lifetime) {
+                return 0;
+            }
+            entry.targets.push(targetId);
+            return entry.rank;
+        },
+        clear = function (senderId) {
+            delete spent[senderId];
+        };
+
+    return { Spend: spend, Reuse: reuse, Clear: clear };
+}());
 
 // Resolves a technique's Target Effects (!utech / !utech2 / !sutech) in one straight pass, inside a
 // TokenNoteCache batch: load the user's attributes, load the target's, roll the check against
@@ -1504,7 +1532,17 @@ class TechniqueUseResolver extends TechniqueResolverData {
 
         switch (subTypeParts[0]) {
             case "Burst Damage":
-                let burstDamageRank = this.senderTokenEffect.tokenTargetData.hasStatus(attrSetters.sender, "Stat_Burst");
+                let senderData = this.senderTokenEffect.tokenTargetData;
+                let targetId = tokenEffect.tokenTargetData.tokenId;
+                let burstDamageRank = senderData.hasStatus(attrSetters.sender, "Stat_Burst");
+                let burstNote = "Removed Burst condition.";
+                if (burstDamageRank == false || burstDamageRank <= 0) {
+                    burstDamageRank = SpentBurst.Reuse(senderData.tokenId, this.technique.name, targetId);
+                    burstNote = "Burst already spent on this technique.";
+                }
+                else {
+                    SpentBurst.Spend(senderData.tokenId, this.technique.name, targetId, burstDamageRank);
+                }
                 if (burstDamageRank == false || burstDamageRank <= 0) {
                     tokenEffect.addDamageNote(`No Burst condition. No bonus damage.`);
                     return true;
@@ -1512,10 +1550,10 @@ class TechniqueUseResolver extends TechniqueResolverData {
                 let burstEffect = new TechniqueEffect(techniqueEffect);
                 burstEffect.dVal *= burstDamageRank;
                 burstEffect.formula.setMultipliers(burstDamageRank);
-                this.senderTokenEffect.tokenTargetData.removeStatus(attrSetters.sender, "Stat_Burst");
+                senderData.removeStatus(attrSetters.sender, "Stat_Burst");
                 let burstRoll = this.buildRoll(burstEffect, attrGetters,
                     this.getDamageType(attrGetters, techniqueEffect), techniqueEffect.traits);
-                burstRoll.addNote(`Bonus damage from Burst (Rank ${burstDamageRank}). Removed Burst condition.`);
+                burstRoll.addNote(`Bonus damage from Burst (Rank ${burstDamageRank}). ${burstNote}`);
                 tokenEffect.addDamageRoll(burstRoll);
                 return true;
 

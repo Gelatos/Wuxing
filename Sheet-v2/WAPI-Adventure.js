@@ -375,16 +375,33 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
         });
     };
 
+    // ─── Perks ──────────────────────────────────────────────────────────────────
+
+    // Whether a character has taken a perk, read from their perk build.
+    const hasPerk = function (charId, perkName) {
+        const perkBuildVar = WuxDef.GetVariable("Perk", WuxDef._build);
+        const perkVar = `${WuxDef.GetVariable("Perk")}-${Format.ToFieldName(perkName)}`;
+        const perks = new SandboxAttributeHandler(charId).parseJSON(perkBuildVar, undefined, false);
+        return !!(perks && perks.keys && perks.keys.includes(perkVar));
+    };
+
+    // Rolls a gathering, hunting or fishing check, with Forager's +1 Advantage (its
+    // Natural Gatherer technique) for a character who has the perk.
+    const rollGatheringCheck = function (tokenTargetData) {
+        const isForager = hasPerk(tokenTargetData.charId, "Forager");
+        const dieRoll = new DieRoll();
+        dieRoll.rollCheck(tokenTargetData.getAdvantage() + (isForager ? 1 : 0));
+        if (isForager) dieRoll.addNote("Forager: +1 Advantage");
+        return dieRoll;
+    };
+
     // ─── Notice Roll Runner ─────────────────────────────────────────────────────
 
     // Rolls Notice for each target, then calls onResult(result, noticeRoll, tokenTargetData).
     const runGatherCheck = function (targets, tables, onResult) {
         const noticeVar = WuxDef.GetVariable("Skill_Notice");
         _.each(targets, function (tokenTargetData) {
-            const advantage  = tokenTargetData.getAdvantage();
-            const dieRoll    = new DieRoll();
-            dieRoll.rollCheck(advantage);
-            const noticeRoll = new DieRoll(dieRoll);
+            const noticeRoll = rollGatheringCheck(tokenTargetData);
 
             const attributeHandler = new SandboxAttributeHandler(tokenTargetData.charId);
             attributeHandler.addMod(noticeVar);
@@ -498,7 +515,7 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                     addGatheredItems(tokenTargetData.charId, itemCounts);
                 }
 
-                const rollDisplay = Format.ShowTooltip(result.toString(), noticeRoll.message);
+                const rollDisplay = Format.ShowTooltip(result.toString(), noticeRoll.getTooltip());
                 const outputLines = [
                     `${tokenTargetData.displayName} — Gathering: ${locationData.locationDef.title}`,
                     `Notice Check: ${rollDisplay}`
@@ -560,7 +577,7 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                     addGatheredItems(tokenTargetData.charId, itemCounts);
                 }
 
-                const rollDisplay = Format.ShowTooltip(result.toString(), noticeRoll.message);
+                const rollDisplay = Format.ShowTooltip(result.toString(), noticeRoll.getTooltip());
                 const outputLines = [
                     `${tokenTargetData.displayName} — Gathering: ${itemDisplay}`,
                     `Notice Check: ${rollDisplay} (need ${threshold}+)`
@@ -853,33 +870,39 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
             });
         },
 
-        // Returns a character's Cook skill value.
-        getCookSkillValue = function (charId) {
+        // A character's Cook check: its Cook skill, the Advantage Master Chef gives, and a
+        // rating to compare cooks by. Keeping the best 2 of 3 dice instead of rolling 2
+        // averages about 1.5 more, so Master Chef outweighs 1 point of Cook skill, not 2.
+        masterChefRating = 1.5,
+
+        getCookCheck = function (charId) {
             const cookSkillVar = WuxDef.GetVariable("Skill_Cook");
             const attributeHandler = new SandboxAttributeHandler(charId);
             attributeHandler.addMod(cookSkillVar);
-            let cookMod = 0;
+            const check = { mod: 0, advantage: hasPerk(charId, "Master Chef") ? 1 : 0, rating: 0 };
             attributeHandler.addFinishCallback(function (attrHandler) {
-                cookMod = attrHandler.parseInt(cookSkillVar, 0, false);
+                check.mod = attrHandler.parseInt(cookSkillVar, 0, false);
             });
             attributeHandler.run();
-            return cookMod;
+            check.rating = check.mod + check.advantage * masterChefRating;
+            return check;
         },
 
-        // Writes each participant's Cook skill value to Gear_CookingScore, marking
-        // whoever has the highest score (ties included) with "(You have the highest Cook skill)".
+        // Writes each participant's Cook skill value to Gear_CookingScore, with Master
+        // Chef's Advantage, marking the best cook (ties included, see getCookCheck).
         updateCookingScores = function () {
             const participants = Object.values(state.WuxCookingEvent.tokens);
             if (participants.length === 0) return;
 
             const scores = participants.map(function (participant) {
-                return { participant: participant, score: getCookSkillValue(participant.charId) };
+                return { participant: participant, check: getCookCheck(participant.charId) };
             });
-            const bestScore = scores.reduce(function (max, s) { return Math.max(max, s.score); }, -Infinity);
+            const bestRating = scores.reduce(function (max, s) { return Math.max(max, s.check.rating); }, -Infinity);
 
             const cookingScoreVar = WuxDef.GetVariable("Gear_CookingScore");
             scores.forEach(function (s) {
-                const label = s.score === bestScore ? `${s.score} (You have the highest Cook skill)` : `${s.score}`;
+                const score = s.check.advantage > 0 ? `${s.check.mod}, +${s.check.advantage} Advantage` : `${s.check.mod}`;
+                const label = s.check.rating === bestRating ? `${score} (You are the best cook)` : score;
                 setCharacterAttribute(s.participant.charId, cookingScoreVar, label);
             });
         },
@@ -1012,12 +1035,8 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
             const athleticDefs = WuxDef.Filter([new DatabaseFilterData("subGroup", "Athletics")]);
 
             _.each(targets, function (tokenTargetData) {
-                const advantage = tokenTargetData.getAdvantage();
-
-                const noticeDie   = new DieRoll();
-                noticeDie.rollCheck(advantage);
-                const athleticDie = new DieRoll();
-                athleticDie.rollCheck(advantage);
+                const noticeDie   = rollGatheringCheck(tokenTargetData);
+                const athleticDie = rollGatheringCheck(tokenTargetData);
 
                 const attrHandler = new SandboxAttributeHandler(tokenTargetData.charId);
                 attrHandler.addMod(noticeVar);
@@ -1029,7 +1048,7 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                     const noticeMod   = handler.parseInt(noticeVar, 0, false);
                     noticeDie.addModToRoll(noticeMod);
                     const noticeTotal = noticeDie.total;
-                    const noticeDisp  = Format.ShowTooltip(noticeTotal.toString(), noticeDie.message);
+                    const noticeDisp  = Format.ShowTooltip(noticeTotal.toString(), noticeDie.getTooltip());
 
                     if (noticeTotal < 7) {
                         const out = new SystemInfoMessage([
@@ -1053,7 +1072,7 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                     athleticDie.addModToRoll(bestMod);
                     const athleticTotal = athleticDie.total;
                     const skillName     = bestDef ? bestDef.title : "Athletics";
-                    const athleticDisp  = Format.ShowTooltip(athleticTotal.toString(), athleticDie.message);
+                    const athleticDisp  = Format.ShowTooltip(athleticTotal.toString(), athleticDie.getTooltip());
 
                     if (athleticTotal < 10) {
                         const out = new SystemInfoMessage([
@@ -1175,9 +1194,7 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
             const minThreshold  = applyDensityThreshold(8, densityDomain);
 
             _.each(targets, function (tokenTargetData) {
-                const advantage   = tokenTargetData.getAdvantage();
-                const athleticDie = new DieRoll();
-                athleticDie.rollCheck(advantage);
+                const athleticDie = rollGatheringCheck(tokenTargetData);
 
                 const attrHandler = new SandboxAttributeHandler(tokenTargetData.charId);
                 athleticDefs.forEach(function (skillDef) {
@@ -1195,7 +1212,7 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                     athleticDie.addModToRoll(bestMod);
                     const athleticTotal = athleticDie.total;
                     const skillName     = bestDef ? bestDef.title : "Athletics";
-                    const athleticDisp  = Format.ShowTooltip(athleticTotal.toString(), athleticDie.message);
+                    const athleticDisp  = Format.ShowTooltip(athleticTotal.toString(), athleticDie.getTooltip());
 
                     if (athleticTotal < minThreshold) {
                         const out = new SystemInfoMessage([
@@ -1696,12 +1713,12 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                     const targets = TokenReference.GetTokenTargetDataArray(msg);
                     return targets.length > 0 ? targets[0] : null;
                 })();
-            const cookSkillVar = WuxDef.GetVariable("Skill_Cook");
             const cookCharId   = cookTarget ? cookTarget.charId : null;
 
-            const performCook = function (cookMod, cookName) {
+            const performCook = function (cookCheck, cookName) {
                 const roll = new DieRoll();
-                roll.rollSkillCheck(0, cookMod);
+                roll.rollSkillCheck(cookCheck.advantage, cookCheck.mod);
+                if (cookCheck.advantage > 0) roll.addNote(`Master Chef: +${cookCheck.advantage} Advantage`);
 
                 const isBland  = roll.total < 9;
                 const hasSavor = roll.total >= 12;
@@ -1730,7 +1747,7 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                 state.WuxCookingEvent.ingredients = {};
                 state.WuxCookingEvent.tokens = {};
 
-                const rollDisplay = Format.ShowTooltip(roll.total, roll.message);
+                const rollDisplay = Format.ShowTooltip(roll.total, roll.getTooltip());
                 const giveMealCmd = hasSavor
                     ? `[Give Meal](!givemeal ${cookedMealName}|||savoury)`
                     : `[Give Meal](!givemeal ${cookedMealName})`;
@@ -1747,15 +1764,9 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
             };
 
             if (cookCharId) {
-                const attributeHandler = new SandboxAttributeHandler(cookCharId);
-                attributeHandler.addMod(cookSkillVar);
-                attributeHandler.addFinishCallback(function (attrHandler) {
-                    const cookMod = attrHandler.parseInt(cookSkillVar, 0, false);
-                    performCook(cookMod, cookTarget.displayName);
-                });
-                attributeHandler.run();
+                performCook(getCookCheck(cookCharId), cookTarget.displayName);
             } else {
-                performCook(0, state.WuxCookingEvent.initiatorName);
+                performCook({ mod: 0, advantage: 0 }, state.WuxCookingEvent.initiatorName);
             }
         },
 

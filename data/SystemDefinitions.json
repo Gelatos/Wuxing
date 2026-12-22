@@ -1108,19 +1108,19 @@
       "Name": "PerkView",
       "Title": "Perk View",
       "Group": "Popup",
-      "Description": "The perk the Perk catalog is showing: its name, then its title (_max), whether it is open, selected, taken or locked (state), the Select button (select), its cost, tab and technique count (cost, group, _info), its description (desc) and what it requires (lock). Each perk in the list has a button (item_<perk>), an open flag (lit_<perk>) and a taken flag (own_<perk>)."
+      "Description": "The perk the Perk catalog is showing: its name, then its title (_max), whether it is open, selected, taken or locked (state), the Select button (select), its cost, tab and technique count (cost, group, _info), its description (desc), what it requires (lock), and the skill it needs (skill) with a button to take it (takeskill, shown by takeshow). Each perk in the list has a button (item_<perk>), an open flag (lit_<perk>) and a taken flag (own_<perk>)."
     },
     {
       "Name": "PerkTab",
       "Title": "Perk Tab",
       "Group": "Popup",
-      "Description": "The Perk catalog's tabs: each tab's button (awakening, ranked, then each Perk Technique category as a field name, e.g. senses_and_body) and whether its tab is open (the same with lit)."
+      "Description": "The Perk catalog's tabs: each tab's button (awakening, ascension, then each other perk Tab as a field name, e.g. instincts) and whether its tab is open (the same with lit)."
     },
     {
       "Name": "SkillConfirm",
       "Title": "Untake Skill",
       "Group": "Popup",
-      "Description": "Untaking this skill also removes every style you learned with it. Their style points are refunded."
+      "Description": "Untaking this skill also removes every style and awakening that needs it. Their points are refunded."
     },
     {
       "Name": "InspectPurchaseAffordable",

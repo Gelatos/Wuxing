@@ -929,13 +929,15 @@ var WuxWorkerStyles = WuxWorkerStyles || (function () {
             return {removed: removed, kept: kept};
         },
 
-        // WuxWorkerSkills.UpdateBuildPoints, when a skill holding learned styles is
+        // WuxWorkerSkills.UpdateBuildPoints, when a skill that learned styles or taken
+        // awakenings (GetTakenPerksNeedingSkill, WJS-Advancement.js) need is
         // untaken: puts the skill back and opens the warning (printSkillConfirmOverlay,
         // WuxGS-Base.js) listing what would go. Returns false, doing nothing, when no
-        // style would be removed, so the untake goes ahead as usual.
+        // style or awakening would be removed, so the untake goes ahead as usual.
         confirmUntakeSkill = function (attrHandler, skillDefinition, learnedKeys, takenSkills) {
             let lost = stylesLostWithSkill(skillDefinition.getTitle(), learnedKeys, takenSkills);
-            if (lost.removed.length === 0) {
+            let lostPerks = WuxWorkerPerks.GetTakenPerksNeedingSkill(attrHandler, skillDefinition.getTitle());
+            if (lost.removed.length === 0 && lostPerks.length === 0) {
                 return false;
             }
             let titleOf = key => (WuxStyleSets.Get(key) || {title: key}).title;
@@ -943,19 +945,21 @@ var WuxWorkerStyles = WuxWorkerStyles || (function () {
             attrHandler.addUpdate(WuxDef.GetVariable("Popup_SkillConfirm"), "on");
             attrHandler.addUpdate(WuxDef.GetVariable("Popup_SkillConfirm", WuxDef._max), `Untake ${skillDefinition.getTitle()}?`);
             attrHandler.addUpdate(WuxDef.GetVariable("Popup_SkillConfirm", WuxDef._info),
-                lost.removed.map(key => `${titleOf(key)} (+1 style pt)`).join(", "));
+                lost.removed.map(key => `${titleOf(key)} (+1 style pt)`)
+                    .concat(lostPerks.map(perk => `${perk.name} (+${perk.cost} perk pt${perk.cost === 1 ? "" : "s"})`)).join(", "));
             attrHandler.addUpdate(WuxDef.GetVariable("Popup_SkillConfirm", "kept"),
                 lost.kept.length > 0 ? lost.kept.map(titleOf).join(", ") : "0");
             attrHandler.addUpdate(WuxDef.GetVariable("Popup_SkillConfirm", "skill"), skillDefinition.name);
             return true;
         },
 
-        // The warning's "Untake and remove styles": untakes the skill (and its
-        // Expertise), forgets the styles that needed it, and closes the warning.
+        // The warning's "Untake and remove them": untakes the skill (and its Expertise),
+        // forgets the styles and drops the awakenings that needed it, and closes the warning.
         acceptUntakeSkill = function () {
             let skillVar = WuxDef.GetVariable("Popup_SkillConfirm", "skill");
             let attributeHandler = new WorkerAttributeHandler();
-            let repeater = addForgetMods(attributeHandler);
+            // Reads the Learned Styles rows and style points too, so addForgetMods isn't needed.
+            let repeater = WuxWorkerPerks.AddBranchPerkMods(attributeHandler);
             attributeHandler.addMod([skillVar]);
             attributeHandler.addMod(WuxStyleSets.GetStyleSkillDefinitions().map(definition => definition.getVariable(WuxDef._rank)));
             WuxWorkerSkills.AddUntakeMods(attributeHandler);
@@ -970,6 +974,11 @@ var WuxWorkerStyles = WuxWorkerStyles || (function () {
                     .map(definition => definition.getTitle()));
                 let lost = stylesLostWithSkill(skillDefinition.getTitle(), learnedKeysOf(attrHandler, repeater), takenSkills);
                 Debug.Log(`Untaking ${skillDefinition.getTitle()}, forgetting ${lost.removed.join(", ")}`);
+                // The awakenings first: both write the style points, and forgetStyles the page's flags last.
+                let lostPerks = WuxWorkerPerks.GetTakenPerksNeedingSkill(attrHandler, skillDefinition.getTitle());
+                if (lostPerks.length > 0) {
+                    WuxWorkerPerks.ApplyBranchPerkChanges(attrHandler, new Map(lostPerks.map(perk => [perk.name, false])), repeater);
+                }
                 forgetStyles(attrHandler, repeater, lost.removed);
                 attrHandler.addUpdate(skillDefinition.getVariable(WuxDef._rank), "0");
                 attrHandler.addUpdate(skillDefinition.getVariable(WuxDef._expertise), "0");
@@ -1230,10 +1239,21 @@ var WuxWorkerStyles = WuxWorkerStyles || (function () {
         // one style replaces them.
         removedStyleKeys = ["Mobility", "Acrobatics", "Stealth"],
 
-        // One-time update (upgrade_to_2_0_17, WJS-Loader.js): forgets each
-        // removed style the character had learned and refunds its point (taken
+        // Magic styles that became Awakenings (upgrade_to_2_0_20): Mana, Fire's Physio
+        // magic, Earth's gravity, Metal's force and Water's sound magic. Fire
+        // Empowerment, Fire Leaping and Kindled Healing were merged into others.
+        awakeningStyleKeys = ["Mana", "FireEmpowerment", "FireLeaping", "KindledHealing", "KindlingLife",
+            "GravityForce", "GravityFlux", "StasisForce", "Telekinesis", "SonicBlasts", "SoundSculpting"],
+        migrateAwakeningStyles = function (attributeHandler) {
+            migrateRemovedStyles(attributeHandler, removedStyleKeys.concat(awakeningStyleKeys));
+        },
+
+        // One-time update (upgrade_to_2_0_17 and 2_0_20, WJS-Loader.js): forgets each
+        // removed style (styleNames, the first list by default) the character had learned and refunds its point (taken
         // off both the draft and committed builds), so they can learn another.
-        migrateRemovedStyles = function (attributeHandler) {
+        migrateRemovedStyles = function (attributeHandler, styleNames) {
+            // A learned style is stored under its definition's name (AutoFilter_Mana).
+            let forgetKeys = (styleNames || removedStyleKeys).flatMap(name => [name, `AutoFilter_${name}`]);
             let worker = new WuxStyleWorkerBuild();
             let formeNameVar = WuxDef.GetVariable("Forme_Name");
             attributeHandler.addRepeatingSection("RepeatingStyleSets");
@@ -1243,12 +1263,12 @@ var WuxWorkerStyles = WuxWorkerStyles || (function () {
             attributeHandler.addMod([worker.attrBuildDraft, worker.attrBuildFinal, worker.attrMax]);
 
             attributeHandler.addGetAttrCallback(function (attrHandler) {
-                let removedIds = repeater.ids.filter(id => removedStyleKeys.includes(attrHandler.parseString(repeater.getFieldName(id, formeNameVar))));
+                let removedIds = repeater.ids.filter(id => forgetKeys.includes(attrHandler.parseString(repeater.getFieldName(id, formeNameVar))));
                 let removedKeys = removedIds.map(id => attrHandler.parseString(repeater.getFieldName(id, formeNameVar)));
                 [worker.attrBuildDraft, worker.attrBuildFinal].forEach(function (buildVar) {
                     let stats = new StyleWorkerBuildStats();
                     stats.import(attrHandler.parseJSON(buildVar));
-                    removedStyleKeys.forEach(key => {
+                    forgetKeys.forEach(key => {
                         if (stats.has(key)) {
                             stats.remove(key);
                             if (!removedKeys.includes(key)) removedKeys.push(key);
@@ -1280,6 +1300,7 @@ var WuxWorkerStyles = WuxWorkerStyles || (function () {
 
     return {
         MigrateRemovedStyles: migrateRemovedStyles,
+        MigrateAwakeningStyles: migrateAwakeningStyles,
         UpdateBuildPoints: updateBuildPoints,
         RefreshStats: refreshStats,
         UpdateStats: updateStats,

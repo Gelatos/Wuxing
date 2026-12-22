@@ -1276,10 +1276,6 @@ class TokenTargetEffectsData {
         let damageReductionTotal = 0;
         let damageReductionModifiers = "";
         if (!damageRoll.traits.includes("AP")) {
-            let ironPlates = this.tokenTargetData.getStatusRank(attrSetter, "Stat_Iron Plates");
-            if (ironPlates > 0) {
-                damageReductionTotal += ironPlates;
-            }
             if (this.tokenTargetData.hasStatus(attrSetter, "Stat_Armored")) {
                 damageReductionTotal += 2 * this.tokenTargetData.combatDetails.getCr();
             }
@@ -1460,22 +1456,10 @@ class TokenTargetEffectsData {
                         rank *= 2;
                     }
                     break;
-                case "Stat_Cold Aegis":
-                    if (this.tokenTargetData.hasStatus(attrHandler, "Stat_Iron Plates")) {
-                        this.effectMessages.push("Target has Iron Plates. Doubling Cold Aegis ranks.");
-                        rank *= 2;
-                    }
-                    break;
                 case "Stat_Static":
                     if (this.tokenTargetData.hasStatus(attrHandler, "Stat_Magnetized")) {
                         this.effectMessages.push("Target is Magnetized. Doubling Static ranks.");
                         this.addStatusResult("Stat_Magnetized", "remove", 1);
-                        rank *= 2;
-                    }
-                    break;
-                case "Stat_Iron Plates":
-                    if (this.tokenTargetData.hasStatus(attrHandler, "Stat_Sand Aegis")) {
-                        this.effectMessages.push("Target has Sand Aegis. Doubling Iron Plate ranks.");
                         rank *= 2;
                     }
                     break;

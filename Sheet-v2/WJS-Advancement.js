@@ -750,6 +750,13 @@ var WuxWorkerPerks = WuxWorkerPerks || (function () {
 			return names.length > 0 ? names : [perk.name];
 		},
 
+		// The taken Branch perks that need a skill (its title), e.g. when it's untaken.
+		// Needs their variables read (getBranchPerks, getPerkVariable).
+		getTakenPerksNeedingSkill = function (attrHandler, skillTitle) {
+			return getBranchPerks().filter(perk => perk.skill === skillTitle
+				&& !["", "0"].includes(attrHandler.parseString(getPerkVariable(perk))));
+		},
+
 		// The Perk Technique a learned technique (a RepeatingPerks row) comes from.
 		getTechniquePerk = function (techniqueName) {
 			let found = undefined;
@@ -1075,6 +1082,8 @@ var WuxWorkerPerks = WuxWorkerPerks || (function () {
 		DeleteListPerk: deleteListPerk,
 		SetIsPlayer: setIsPlayer,
 		GetBranchPerks: getBranchPerks,
+		GetPerkVariable: getPerkVariable,
+		GetTakenPerksNeedingSkill: getTakenPerksNeedingSkill,
 		GetPerkTechniqueNames: getPerkTechniqueNames,
 		GetTechniquePerk: getTechniquePerk,
 		AddBranchPerkMods: addBranchPerkMods,

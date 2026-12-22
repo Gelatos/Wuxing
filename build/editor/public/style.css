@@ -171,13 +171,34 @@ dialog menu { display: flex; justify-content: flex-end; gap: 8px; padding: 0; ma
 .field.computed label span:first-child::after { content: " · set by the assessment"; }
 
 /* Action Type cells: same gradients as the sheet's technique headers (Wux2Styles.css, wuxFeatureHeader-*). */
-#grid td.act { font-weight: bold; color: #000; }
-#grid td.act-Swift    { background: linear-gradient(to right, #ffdf29 80%, #cfaf0400); }
-#grid td.act-Quick    { background: linear-gradient(to right, #00ffd9 80%, #5cd39c00); }
-#grid td.act-Full     { background: linear-gradient(to right, #0adf00 80%, #2cb12800); }
-#grid td.act-Basic    { background: linear-gradient(to right, #fb93e7 80%, #ff80ee00); }
-#grid td.act-Reaction { background: linear-gradient(to right, #ffabab 80%, #ff808000); }
-#grid td.act-Passive  { background: linear-gradient(to right, #9f9f9f 80%, #9f9f9f00); }
-#grid td.act-Brief,
-#grid td.act-Short,
-#grid td.act-Long     { background: linear-gradient(to right, #5a7dba, #0E307033); }
+#grid tbody tr td.act { font-weight: bold; color: #000; }
+#grid tbody tr td.act-Swift    { background: linear-gradient(to right, #ffdf29 80%, #cfaf0400); }
+#grid tbody tr td.act-Quick    { background: linear-gradient(to right, #00ffd9 80%, #5cd39c00); }
+#grid tbody tr td.act-Full     { background: linear-gradient(to right, #0adf00 80%, #2cb12800); }
+#grid tbody tr td.act-Basic    { background: linear-gradient(to right, #fb93e7 80%, #ff80ee00); }
+#grid tbody tr td.act-Reaction { background: linear-gradient(to right, #ffabab 80%, #ff808000); }
+#grid tbody tr td.act-Passive  { background: linear-gradient(to right, #9f9f9f 80%, #9f9f9f00); }
+#grid tbody tr td.act-Brief,
+#grid tbody tr td.act-Short,
+#grid tbody tr td.act-Long     { background: linear-gradient(to right, #5a7dba, #0E307033); }
+
+/* Column filters */
+#grid th.filterable { padding: 0; }
+#grid th button { width: 100%; padding: 5px 10px; border: 0; border-radius: 0; background: none; font-weight: inherit; text-align: left; white-space: nowrap; }
+#grid th button:hover { background: #e4e1d8; }
+#grid th .arrow { margin-left: 6px; font-size: 9px; color: var(--muted); }
+#grid th.filtered, #grid th.filtered button:hover { background: var(--accent); color: #fff; }
+#grid th.filtered .arrow { color: #fff; }
+#grid td.none { padding: 20px; cursor: default; }
+#filterPop {
+    position: fixed; z-index: 10; width: 270px; padding: 10px; display: grid; gap: 8px;
+    background: var(--panel); border: 1px solid var(--line-strong); border-radius: 8px; box-shadow: 0 6px 24px #0003;
+}
+#filterPop .filterHead { display: flex; justify-content: space-between; align-items: center; }
+#filterPop .filterHead button { padding: 2px 8px; font-size: 12px; }
+#filterPop input[data-f] { width: 100%; min-width: 0; padding: 5px 8px; border: 1px solid var(--line-strong); border-radius: 5px; background: #fff; }
+#filterPop .range { display: flex; gap: 6px; align-items: center; }
+#filterPop .small { font-size: 12px; }
+#filterValues { max-height: 260px; overflow-y: auto; }
+#filterValues label { display: flex; gap: 6px; align-items: center; padding: 2px 0; cursor: pointer; }
+#filterValues .v { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

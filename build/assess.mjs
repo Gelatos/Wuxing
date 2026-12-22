@@ -83,6 +83,14 @@ export class Assessor {
         const changes = [];
         let version = null;
         let note = "";
+        // The assessment writes "Calculating..." first and never replaces it for an item without a
+        // technique. Such an item has nothing to rate, so its rating and points are blank.
+        const ptsCol = headers.indexOf("Pts") + 1;
+        for (const w of [...writes.values()]) {
+            if (w.col !== assessCol || w.value !== "Calculating...") continue;
+            w.value = "";
+            if (ptsCol) writes.set(`${w.row}:${ptsCol}`, { row: w.row, col: ptsCol, value: "" });
+        }
         for (const { row, col, value } of writes.values()) {
             const key = columns[col - 1];
             const at = offset + row - 2;
@@ -102,5 +110,27 @@ export class Assessor {
             if (where.endsWith(`:${assessCol}`)) note = text;
         }
         return { changes, note, version };
+    }
+
+    // Assesses many entries of a tab at once. rows: the whole tab; indexes: each entry's first row.
+    // Nothing was edited, so a version only moves when the entry's Generated Groups came out
+    // different (those go into the sheet; the rating and points don't).
+    // Returns [{ index, changes, version, error? }], leaving out entries that came out the same.
+    assessAll({ tab, headers, columns, rows, indexes }) {
+        const out = [];
+        for (const index of indexes) {
+            const offset = Math.max(0, index - WINDOW);
+            try {
+                let { changes, version } = this.assess({ tab, headers, columns, rows: rows.slice(offset, index + WINDOW + 1), offset, index });
+                if (!changes.some((c) => c.key === "Generated Groups")) {
+                    changes = changes.filter((c) => c.key !== "Version");
+                    version = null;
+                }
+                if (changes.length) out.push({ index, changes, version });
+            } catch (err) {
+                out.push({ index, changes: [], version: null, error: err.message });
+            }
+        }
+        return out;
     }
 }

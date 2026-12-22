@@ -114,7 +114,7 @@
       "Ability Score 2": "Attr_CNV",
       "Description": "You must have an elemental aspect to use this skill. ",
       "QuickDesc": "Fire, Lightning, Cold, and Sound Magic",
-      "StyleDesc": "Fire, lightning, cold, sound and light bolts, guards and fields, plus ki projection, illusion, darkness and time dilation."
+      "StyleDesc": "Fire, lightning and cold bolts, guards and fields, plus flight on jets of flame."
     },
     {
       "Name": "Energize",
@@ -160,7 +160,7 @@
       "Ability Score": "Attr_PRC",
       "Description": "You must have an elemental aspect to use this skill. ",
       "QuickDesc": "Wind, Gravity, and Stasis Magic",
-      "StyleDesc": "Wind blades and currents, gravity, telekinesis, tides, and flight on wind or magnetism."
+      "StyleDesc": "Wind blades and currents, tides, dust, and flight on wind or magnetism."
     },
     {
       "Name": "Flux",
@@ -312,7 +312,7 @@
       "Ability Score 2": "Attr_INT",
       "Description": "You must have an elemental aspect to use this skill. ",
       "QuickDesc": "Health and Empowerment Magic",
-      "StyleDesc": "Healing, empowerment and leaping magic for every element, plus blood mending and hemomancy."
+      "StyleDesc": "Healing and cleansing magic, plus earthen empowerment and leaping."
     },
     {
       "Name": "Physio",

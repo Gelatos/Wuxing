@@ -2159,12 +2159,12 @@ var DisplayPopups = DisplayPopups || (function () {
             return WuxSheetMain.HiddenField(manualActiveAttr, contents);
         },
 
-        // The warning before a skill with learned styles is untaken (WuxWorkerSkills.
+        // The warning before a skill that styles or awakenings need is untaken (WuxWorkerSkills.
         // UpdateBuildPoints puts the skill back and opens this). Its own overlay, above
         // the others like the Manual's. Keep Skill closes it (the same field as the
-        // flag); the other button untakes the skill and forgets the listed styles
+        // flag); the other button untakes the skill and removes what's listed
         // (WuxWorkerStyles.ConfirmUntakeSkill). The worker writes the title (_max), the
-        // styles to remove (_info) and the ones kept because another skill holds them
+        // styles and awakenings to remove (_info) and the ones kept because another skill holds them
         // ("kept", "0" hides that line).
         printSkillConfirmOverlay = function () {
             let confirmDef = WuxDef.Get("Popup_SkillConfirm");
@@ -2174,13 +2174,13 @@ var DisplayPopups = DisplayPopups || (function () {
                 <div class="wuxSkillConfirm">
                     <span class="wuxSkillConfirmTitle" name="${confirmDef.getAttribute(WuxDef._max)}"></span>
                     <div class="wuxSkillConfirmText">${confirmDef.getDescription()}</div>
-                    <div class="wuxSkillConfirmLabel">Styles removed</div>
+                    <div class="wuxSkillConfirmLabel">Removed</div>
                     <div class="wuxSkillConfirmList"><span name="${confirmDef.getAttribute(WuxDef._info)}"></span></div>
                     ${WuxSheetMain.HiddenField(keptAttr, `<div class="wuxSkillConfirmLabel">Kept, another skill you have holds them</div>
                         <div class="wuxSkillConfirmList wuxSkillConfirmKept"><span name="${keptAttr}"></span></div>`)}
                     <div class="wuxSkillConfirmButtons">
                         ${WuxSheetMain.Button(activeAttr, "Keep skill", "wuxSkillConfirmKeep")}
-                        ${WuxSheetMain.Button(confirmDef.getAttribute("accept"), "Untake and remove styles", "wuxSkillConfirmAccept")}
+                        ${WuxSheetMain.Button(confirmDef.getAttribute("accept"), "Untake and remove them", "wuxSkillConfirmAccept")}
                     </div>
                 </div>
             </div>`;
@@ -2344,10 +2344,6 @@ var DisplayPopups = DisplayPopups || (function () {
                     if (classDefinition.name === "JobClass_Common") {
                         return `<input type="hidden" class="wuxIsPlayerSelection-flag" name="${WuxDef.GetAttribute("Title_IsPlayer")}" value="0">
                             <div class="wuxIsPlayerSelection-NotPlayer">${contents}</div>`;
-                    }
-                    if (classDefinition.name === "JobClass_Spirit") {
-                        return `<input type="hidden" class="wuxAncestrySelection-flag" name="${WuxDef.GetAttribute("Ancestry")}" value="0">
-                            <div class="wuxAncestrySelection-Spirit">${contents}</div>`;
                     }
                     return contents;
                 },
@@ -2557,9 +2553,15 @@ var DisplayPopups = DisplayPopups || (function () {
                         <div class="wuxViewFacts">
                             ${printViewFact("Cost", `<span name="${viewDef.getAttribute("cost")}"></span>`)}
                             ${printViewFact("Group", `<span name="${viewDef.getAttribute("group")}"></span>`)}
+                            ${WuxSheetMain.HiddenField(viewDef.getAttribute("skill"), printViewFact("Skill", `<span name="${viewDef.getAttribute("skill")}"></span>`))}
                             <span class="wuxPerkViewCount">${printViewFact("Techniques", `<span name="${viewDef.getAttribute(WuxDef._info)}"></span>`)}</span>
                         </div>
-                        <div class="wuxStyleViewLock"><span name="${viewDef.getAttribute("lock")}"></span></div>
+                        <div class="wuxStyleViewLock"><span name="${viewDef.getAttribute("lock")}"></span>
+                            <div class="wuxStyleViewTakeSkills">${WuxSheetMain.HiddenField(viewDef.getAttribute("takeshow"),
+                                WuxSheetMain.SlotDisplay("Skill Points", WuxDef.Get("Skill").getAttribute(WuxDef._error),
+                                    WuxDef.Get("Skill").getAttribute(), WuxDef.Get("Skill").getAttribute(WuxDef._max)))}${WuxSheetMain.HiddenField(viewDef.getAttribute("takeshow"),
+                                WuxSheetMain.Button(viewDef.getAttribute("takeskill"), `Take <span name="${viewDef.getAttribute("skill")}"></span>`, "wuxStyleViewTakeSkill"))}</div>
+                        </div>
                         <div class="wuxViewDescription wuxPerkViewDesc"><span name="${viewDef.getAttribute("desc")}"></span></div>
                         <div class="wuxStyleViewNote wuxPerkViewNote">Taking this perk grants every technique below.</div>
                     </div>`;
@@ -2722,15 +2724,15 @@ var DisplayPopups = DisplayPopups || (function () {
                         printCatalogDrop(`<div class="wuxCatalogTabs">${tabs}</div>`, "dropskills"));
                 },
 
-                // The Perk catalog's three primary tabs: Awakenings, then each Perk
-                // Technique Tab (Survival, Expertise), each split into sub filters (a
-                // perk's Category; Skill Points leads Expertise). getPerkCatalogTabs,
+                // The Perk catalog's primary tabs: Awakenings, Ascensions, then the rest of
+                // Perks.json's Tabs (Instincts, Expertise), each split into sub filters
+                // (a perk's Category: an Awakening's element, Human or Spirit Ascensions;
+                // Skill Points leads Expertise). getPerkCatalogTabs,
                 // Worker-InspectPopup.js, builds the same list. Popup_PerkTab's key opens
                 // a tab, its "<key>lit" slot lights the open one (setCatalogTabs).
                 getPerkCatalogTabs = function () {
                     let skillPoints = {name: "Skill Points", requires: ""};
-                    let tabs = [{key: "awakening", title: "Awakenings",
-                        groups: [{title: "Awakenings", perks: WuxPerks.Filter([new DatabaseFilterData("group", "Branch Perks")])}]}];
+                    let tabs = [{key: "awakening", title: "Awakenings", groups: []}, {key: "ascension", title: "Ascensions", groups: []}];
                     let addToTab = function (tabTitle, groupTitle, perk) {
                         let tab = tabs.find(entry => entry.title === tabTitle);
                         if (tab == undefined) {
@@ -2745,7 +2747,8 @@ var DisplayPopups = DisplayPopups || (function () {
                         }
                         group.perks.push(perk);
                     };
-                    WuxPerks.Filter([new DatabaseFilterData("group", "Perk Technique")]).forEach(perk => {
+                    WuxPerks.Filter([new DatabaseFilterData("group", "Branch Perks")])
+                        .concat(WuxPerks.Filter([new DatabaseFilterData("group", "Perk Technique")])).forEach(perk => {
                         if (perk.tab) addToTab(perk.tab, perk.category, perk);
                     });
                     addToTab("Expertise", skillPoints.name, skillPoints);

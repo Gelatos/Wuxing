@@ -326,7 +326,7 @@ var AdvancementBackend = AdvancementBackend || (function () {
         listenerSeeAllPerkTechniques = function () {
             let groupVariableNames = [WuxDef.GetVariable("Forme_SeeTechniques")];
             // The Perk catalog's tabs (printPerkCatalogTabs, WuxGS-Base.js).
-            let tabVariables = ["awakening", "expertise"].concat(WuxPerks.Filter([new DatabaseFilterData("group", "Perk Technique")])
+            let tabVariables = ["awakening", "ascension", "expertise"].concat(WuxPerks.Filter([new DatabaseFilterData("group", "Perk Technique")])
                 .map(perk => perk.tab ? Format.ToFieldName(perk.tab) : "").filter((key, index, all) => key !== "" && all.indexOf(key) === index && key !== "expertise"))
                 .map(key => WuxDef.GetVariable("Popup_PerkTab", key));
             return WuxSheetBackend.OnChange(groupVariableNames, `WuxWorkerInspectPopup.OpenAllPerkTechniqueInspection(eventinfo)`, true)
@@ -1294,7 +1294,7 @@ var PopupBuilder = PopupBuilder || (function () {
         // buttons (listenerSwapTechniqueVariant above), scoped to the technique
         // catalog's own "TechPopupValues" repeater instead of "RepeatingFormeTech".
         // The perk view's list (printPerkViewList, WuxGS-Base.js): a button per perk,
-        // and the header's Select (printPerkViewHead).
+        // and the header's Select and Take skill (printPerkViewHead).
         listenerViewPerk = function () {
             let names = WuxPerks.Filter([new DatabaseFilterData("group", "Branch Perks")])
                 .concat(WuxPerks.Filter([new DatabaseFilterData("group", "Perk Technique")]).filter(perk => perk.tab))
@@ -1302,7 +1302,9 @@ var PopupBuilder = PopupBuilder || (function () {
             return WuxSheetBackend.OnChange(names.map(name => WuxDef.GetVariable("Popup_PerkView", `item_${Format.ToFieldName(name)}`)),
                 `WuxWorkerInspectPopup.ViewPerk(eventinfo)`, true)
                 + WuxSheetBackend.OnChange([WuxDef.GetVariable("Popup_PerkView", "select")],
-                `WuxWorkerInspectPopup.SelectViewedPerk(eventinfo)`, true);
+                `WuxWorkerInspectPopup.SelectViewedPerk(eventinfo)`, true)
+                + WuxSheetBackend.OnChange([WuxDef.GetVariable("Popup_PerkView", "takeskill")],
+                `WuxWorkerInspectPopup.TakeViewedPerkSkill()`, true);
         },
         listenerSwapCatalogTechniqueVariant = function () {
             let baseDef = WuxDef.Get("Action");

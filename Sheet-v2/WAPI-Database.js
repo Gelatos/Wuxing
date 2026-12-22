@@ -1614,6 +1614,8 @@ class PerkData extends WuxDatabaseData {
         this.category = json.category || "";
         this.techniques = json.techniques || "";
         this.tab = json.tab || "";
+        this.skill = json.skill || "";
+        this.element = json.element || "";
     }
 
     importSheets(dataArray) {
@@ -1651,6 +1653,12 @@ class PerkData extends WuxDatabaseData {
         // sub filter under it: getPerkCatalogTabs, Worker-InspectPopup.js).
         this.tab = dataArray[i] != undefined ? "" + dataArray[i] : "";
         i++;
+        // The skill (its title) that must be taken before the perk can be.
+        this.skill = dataArray[i] != undefined ? "" + dataArray[i] : "";
+        i++;
+        // The element a character needs an affinity for to take an Awakening.
+        this.element = dataArray[i] != undefined ? "" + dataArray[i] : "";
+        i++;
     }
 
     createEmpty() {
@@ -1663,6 +1671,8 @@ class PerkData extends WuxDatabaseData {
         this.category = "";
         this.techniques = "";
         this.tab = "";
+        this.skill = "";
+        this.element = "";
     }
 }
 
@@ -5408,6 +5418,8 @@ class StatusHandler {
         this.conditions = json.conditions != undefined ? json.conditions : {};
         this.emotions = json.emotions != undefined ? json.emotions : {};
         this.migrateRenamedStatuses();
+        // Iron Plates was deleted (its techniques grant Mantle); drop it from older token notes.
+        delete this.conditions["Stat_Iron Plates"];
     }
 
     // Token notes saved before a status was renamed still use its old name; move them to the

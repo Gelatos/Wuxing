@@ -38,16 +38,17 @@ class InspectionInventoryItemHandler {
 // grants). Skill Points is the one ranked perk: taken any number of times, 1 Perk
 // Point a rank (AdvancementSkill).
 const SKILL_POINTS_PERK = "Skill Points";
-// The Perk catalog's three primary tabs (printPerkCatalogTabs, WuxGS-Base.js, builds
-// the same list): Awakenings, then each Perk Technique Tab (Perks.json's Tab, in data
-// order: Survival, Expertise). A tab's groups are its sub filters (a Perk
-// Technique's Category; Skill Points leads the Expertise tab), each a heading over
-// its perks in the perk view's left column. key is Popup_PerkTab's suffix; title is
-// also the catalog's title while the tab is open; perks: every perk name in the tab.
+// The Perk catalog's primary tabs (printPerkCatalogTabs, WuxGS-Base.js, builds the
+// same list): Awakenings, Ascensions, then the rest of Perks.json's Tabs in data order
+// (Instincts, Expertise). A tab's groups are its sub filters (a perk's Category: an
+// Awakening's element, Human or Spirit Ascensions; Skill Points leads the Expertise
+// tab), each a heading over its perks in the perk view's left column. key is
+// Popup_PerkTab's suffix; title is also the catalog's title while the tab is open;
+// perks: every perk name in the tab.
 const SKILL_POINTS_TAB = "Expertise";
 const getPerkCatalogTabs = function () {
-    let awakenings = WuxWorkerPerks.GetBranchPerks().map(perk => perk.name);
-    let tabs = [{key: "awakening", title: "Awakenings", perks: awakenings, groups: [{title: "Awakenings", perks: awakenings}]}];
+    let tabs = [{key: "awakening", title: "Awakenings", perks: [], groups: []},
+        {key: "ascension", title: "Ascensions", perks: [], groups: []}];
     let addToTab = function (tabTitle, groupTitle, name) {
         let tab = tabs.find(entry => entry.title === tabTitle);
         if (tab == undefined) {
@@ -62,12 +63,12 @@ const getPerkCatalogTabs = function () {
         }
         group.perks.push(name);
     };
-    WuxPerks.Filter([new DatabaseFilterData("group", "Perk Technique")]).forEach(perk => {
+    WuxWorkerPerks.GetBranchPerks().concat(WuxPerks.Filter([new DatabaseFilterData("group", "Perk Technique")])).forEach(perk => {
         if (perk.tab === "" || perk.tab == undefined) return;
         addToTab(perk.tab, perk.category, perk.name);
     });
     addToTab(SKILL_POINTS_TAB, SKILL_POINTS_PERK, SKILL_POINTS_PERK);
-    tabs.forEach(tab => { if (tab.key !== "awakening") tab.perks = [].concat(...tab.groups.map(group => group.perks)); });
+    tabs.forEach(tab => { tab.perks = [].concat(...tab.groups.map(group => group.perks)); });
     return tabs;
 };
 // The sub filter (a tab's group title) a perk is listed under.
@@ -79,10 +80,11 @@ const getPerkCatalogGroup = function (tab, name) {
 const getPerkViewKey = function (name) {
     return Format.ToFieldName(name);
 };
-// Each Awakening's affinity and the element a character needs to take it.
-const AWAKENING_ELEMENTS = {Corrosion: "Wood", Light: "Fire", Shadow: "Earth", Blood: "Metal", Time: "Water"};
 // Branch perks only a Human can take; unaspected: one with no affinity of their own.
 const HUMAN_ONLY_PERKS = {"Second Affinity": {unaspected: false}, "Spirit Conduit": {unaspected: true}};
+// Perks only a Spirit can take: the spirit Awakenings (Branch perks) and the spirit Perk Techniques.
+const SPIRIT_ONLY_PERKS = ["Domain Awakening", "Shadow Awakening", "Hypnosis Awakening",
+    "Object Manifest", "Familiar Vessel", "Possession", "Binding Bargain"];
 const getPerkCost = function (name) {
     if (name === SKILL_POINTS_PERK) return 1;
     let perk = WuxPerks.Get(name);
@@ -138,10 +140,7 @@ const makePerkCartLines = function (selectedNames) {
         }
         let technique = WuxTechs.Get(name);
         let details = `${cost} Perk Point${cost === 1 ? "" : "s"}`;
-        let perk = WuxPerks.Get(name);
-        if (technique == undefined && perk != undefined && perk.style) {
-            details += ` · ${perk.style} style free`;
-        } else if (technique != undefined && technique.action) {
+        if (technique != undefined && technique.action) {
             details += ` · ${technique.action}`;
         }
         lines.push({name: name, amount: "0", details: details});
@@ -753,6 +752,10 @@ class InspectPopupAttributeHandler extends BasePopupAttributeHandler {
                 perkView.name === SKILL_POINTS_PERK ? "ranked" : perkView.count === 0 ? "none" : "0");
             this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_PerkView", "hasdesc"), perkView.desc.trim() !== "" ? "on" : "0");
             this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_PerkView", "lock"), perkView.lock);
+            // The skill it needs, and whether the lock note's Take button shows: only
+            // while that skill is all that's missing.
+            this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_PerkView", "skill"), perkView.skill);
+            this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_PerkView", "takeshow"), perkView.canTakeSkill ? "on" : "0");
         } else {
             this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_PerkView"), "0");
         }
@@ -2290,6 +2293,21 @@ class PerkTechniqueInspectionPopup extends InspectionPopup {
         });
     }
 
+    // A locked awakening's Take button: takes the skill it needs, then unlocks the
+    // view in place (the button only shows when nothing else is missing). The builder's
+    // action update waits for the popup to close (tookskill, as in the style popup).
+    takeSkill(skillDefinition) {
+        let stateVar = WuxDef.GetVariable("Popup_PerkView", "state");
+        this.attributeHandler.addMod(stateVar);
+        WuxWorkerSkills.TakeSkill(this.attributeHandler, skillDefinition);
+        this.attributeHandler.addGetAttrCallback(function (attrHandler) {
+            attrHandler.addUpdate(WuxDef.GetVariable("Popup_StyleView", "tookskill"), "on");
+            if (attrHandler.parseString(stateVar) === "locked") attrHandler.addUpdate(stateVar, "open");
+            attrHandler.addUpdate(WuxDef.GetVariable("Popup_PerkView", "lock"), " ");
+            attrHandler.addUpdate(WuxDef.GetVariable("Popup_PerkView", "takeshow"), "0");
+        });
+    }
+
     // Takes every perk in the selection: Skill Points ranks, Branch perks (with their
     // styles and affinities, WuxWorkerPerks.ApplyBranchPerkChanges, which also drops
     // one whose required perk isn't taken) and Perk Techniques (a RepeatingPerks row
@@ -2300,6 +2318,7 @@ class PerkTechniqueInspectionPopup extends InspectionPopup {
         skillManager.setupAttributeHandlerForPointUpdate(this.attributeHandler);
         let styleRepeater = WuxWorkerPerks.AddBranchPerkMods(this.attributeHandler);
         addOwnedPerkMods(this.attributeHandler);
+        addStyleSkillMods(this.attributeHandler);
         this.attributeHandler.addMod([
             WuxDef.GetVariable("Popup_InspectSelectedList"),
             // Needed so performAddItem can populate the new full-card display
@@ -2326,6 +2345,9 @@ class PerkTechniqueInspectionPopup extends InspectionPopup {
                 skillManager.setAttributeHandlerPoints(attrHandler);
             }
 
+            // The action update queued below also covers a skill taken in the popup.
+            attrHandler.addUpdate(WuxDef.GetVariable("Popup_StyleView", "tookskill"), "0");
+            let takenSkills = readTakenStyleSkills(attrHandler);
             let branchChanges = new Map();
             let ancestry = attrHandler.parseString(WuxDef.GetVariable("Ancestry"));
             let affinity = attrHandler.parseString(WuxDef.GetVariable("Affinity"));
@@ -2333,11 +2355,12 @@ class PerkTechniqueInspectionPopup extends InspectionPopup {
             new Set(selectedNames).forEach(name => {
                 let perk = WuxPerks.Get(name);
                 if (perk == undefined || perk.group !== "Branch Perks" || owned.has(name)) return;
-                let element = AWAKENING_ELEMENTS[perk.statVariable];
                 let humanRule = HUMAN_ONLY_PERKS[name];
-                if (element != undefined && !userElements.includes(element)) return;
+                if (perk.element && !userElements.includes(perk.element)) return;
+                if (perk.skill && !takenSkills.has(perk.skill)) return;
                 if (humanRule != undefined && (ancestry !== "Human"
                     || (humanRule.unaspected && !["", "0", "None", "Unaspected"].includes(affinity)))) return;
+                if (SPIRIT_ONLY_PERKS.includes(name) && ancestry !== "Spirit") return;
                 branchChanges.set(name, true);
             });
             if (branchChanges.size > 0) {
@@ -2358,6 +2381,7 @@ class PerkTechniqueInspectionPopup extends InspectionPopup {
                     Debug.Log(`Skipping ${itemName} - already learned`);
                     return;
                 }
+                if (SPIRIT_ONLY_PERKS.includes(itemName) && ancestry !== "Spirit") return;
                 inspectPopup.performAddItem(attrHandler, itemName, userAffinities);
                 owned.add(itemName);
             });
@@ -5115,6 +5139,23 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
         inspectPopup.attributeHandler.run();
     };
 
+    // A locked awakening's Take button (Popup_PerkView's takeskill): the open perk's skill.
+    const takeViewedPerkSkill = function () {
+        let attributeHandler = new WorkerAttributeHandler();
+        let viewVar = WuxDef.GetVariable("Popup_PerkView");
+        attributeHandler.addMod(viewVar);
+        attributeHandler.addGetAttrCallback(function (attrHandler) {
+            let perk = WuxPerks.Get(attrHandler.parseString(viewVar));
+            let skillDefinition = perk != undefined
+                ? WuxStyleSets.GetStyleSkillDefinitions().find(definition => definition.getTitle() === perk.skill) : undefined;
+            if (skillDefinition == undefined) return;
+            let inspectPopup = new PerkTechniqueInspectionPopup(new WorkerAttributeHandler());
+            inspectPopup.takeSkill(skillDefinition);
+            inspectPopup.attributeHandler.run();
+        });
+        attributeHandler.run();
+    };
+
     // The style view sidebar's x on a line (a style's _cartx): unselects a style
     // to learn, or marks a learned one to forget (or keep) on Add.
     // The job view on one job (a Jobs page job's See Techniques, or a job in the
@@ -5241,14 +5282,24 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
     };
 
     // The Perks catalog's Awakenings section (Branch perks): each perk with its
-    // cost and what it needs: an element for an Awakening, its base Awakening for a
-    // further one (both can be taken together), Human ancestry (and no affinity)
-    // for Second Affinity and Spirit Conduit. A perk already taken, or whose element
-    // or ancestry the character lacks, has no Select button.
+    // cost and what it needs: an element and a skill for an Awakening, its base
+    // Awakening and the skill for a further one (both can be taken together), Human ancestry (and no affinity)
+    // for Second Affinity and Spirit Conduit. A perk already taken, or whose element,
+    // skill or ancestry the character lacks, has no Select button.
     const makeBranchPerkItems = function (ownedPerks, userAffinities, character) {
         let isUnaspected = ["", "0", "None", "Unaspected"].includes(character.affinity);
         let perks = WuxWorkerPerks.GetBranchPerks();
         let items = [];
+        // Locks a perk whose skill isn't taken. missing: what else it lacks; with
+        // nothing else, the note offers the skill (canTakeSkill, the Take button).
+        let applySkill = function (perk, item, missing) {
+            if (!perk.skill || character.takenSkills.has(perk.skill)) return;
+            item.canTakeSkill = missing.length === 0;
+            item.lock = item.canTakeSkill ? `Take ${perk.skill} to learn this awakening.`
+                : makeRequirementLock(missing.concat([perk.skill]).join(" · "), false).lock;
+            item.lockStatus = "locked";
+            item.noSelect = true;
+        };
         perks.forEach(perk => {
             let item = new InspectionInventoryItem(perk.name, perk.name, false, "", 1, []);
             item.cost = `${perk.cost} Perk Point${perk.cost === 1 ? "" : "s"}`;
@@ -5258,15 +5309,21 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
                 item.noSelect = true;
             } else if (perk.requires !== "") {
                 applyRequirement(item, makeRequirementLock(perk.requires, ownedPerks.has(perk.requires)));
-            } else if (AWAKENING_ELEMENTS[perk.statVariable] != undefined) {
-                let element = AWAKENING_ELEMENTS[perk.statVariable];
+                applySkill(perk, item, []);
+            } else if (perk.element) {
+                let element = perk.element;
                 let met = userAffinities.includes(element);
                 applyRequirement(item, makeRequirementLock(`${element} affinity`, met));
                 item.noSelect = !met;
+                applySkill(perk, item, met ? [] : [`${element} affinity`]);
             } else if (HUMAN_ONLY_PERKS[perk.name] != undefined) {
                 let rule = HUMAN_ONLY_PERKS[perk.name];
                 let met = character.ancestry === "Human" && (!rule.unaspected || isUnaspected);
                 applyRequirement(item, makeRequirementLock(rule.unaspected ? "Human with no affinity" : "Human", met));
+                item.noSelect = !met;
+            } else if (SPIRIT_ONLY_PERKS.includes(perk.name)) {
+                let met = character.ancestry === "Spirit";
+                applyRequirement(item, makeRequirementLock("Spirit", met));
                 item.noSelect = !met;
             }
             items.push(item);
@@ -5286,25 +5343,32 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
         let grantedAffinities = userAffinities;
         let state = "open";
         let lock = " ";
+        let canTakeSkill = false;
         if (isRanked) {
             // Every Select adds a rank, so it stays open.
             state = "open";
         } else if (perk.group === "Branch Perks") {
             let styleKey = perk.style ? WuxStyleSets.GetKeyByTitle(perk.style) : undefined;
             if (styleKey != undefined) techniques = WuxStyleSets.GetAllTechniques(styleKey);
-            // The awakening grants its affinity (its Variable, e.g. Corrosion), so its
+            // An awakening may grant an affinity (its Variable, e.g. Corrosion), so its
             // techniques ask only for their level.
             if (perk.statVariable) grantedAffinities = userAffinities.concat([perk.statVariable]);
             let card = makeBranchPerkItems(ownedPerks, userAffinities, character).find(item => item.name === name);
             state = ownedPerks.has(name) ? "learned" : card != undefined && card.noSelect ? "locked"
                 : selectedNames.includes(name) ? "selected" : "open";
             if (state === "locked" && card.lock) lock = card.lock;
+            canTakeSkill = state === "locked" && card.canTakeSkill === true;
         } else {
             techniques = WuxWorkerPerks.GetPerkTechniqueNames(perk).map(techniqueName => WuxTechs.Get(techniqueName)).filter(technique => technique != undefined);
-            state = ownedPerks.has(name) ? "learned" : selectedNames.includes(name) ? "selected" : "open";
+            let spiritLocked = SPIRIT_ONLY_PERKS.includes(name) && character.ancestry !== "Spirit";
+            state = ownedPerks.has(name) ? "learned" : spiritLocked ? "locked" : selectedNames.includes(name) ? "selected" : "open";
+            if (state === "locked") lock = makeRequirementLock("Spirit", false).lock;
         }
         let sorted = techniques.map((technique, index) => ({technique: technique, index: index}));
-        sorted.sort((a, b) => (parseInt(a.technique.tier) || 0) - (parseInt(b.technique.tier) || 0)
+        // A perk's stat increase (its Boost technique) always leads the list.
+        let isBoost = entry => entry.technique.action === "Boost" ? 1 : 0;
+        sorted.sort((a, b) => isBoost(b) - isBoost(a)
+            || (parseInt(a.technique.tier) || 0) - (parseInt(b.technique.tier) || 0)
             || (a.technique.affinity || "").localeCompare(b.technique.affinity || "") || a.index - b.index);
         let items = sorted.map(entry => {
             let technique = entry.technique;
@@ -5318,7 +5382,7 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
             : (perk.descriptions || []).join(" ");
         let cost = isRanked ? "1 Perk Point a rank" : `${perk.cost} Perk Point${perk.cost === 1 ? "" : "s"}`;
         return {name: name, state: state, cost: cost, group: getPerkCatalogGroup(tab, name), count: items.length,
-            desc: desc || " ", lock: lock, items: items, tab: tab, owned: ownedPerks, ownedRanks: ownedRanks};
+            desc: desc || " ", lock: lock, skill: (perk != undefined && perk.skill) || "0", canTakeSkill: canTakeSkill, items: items, tab: tab, owned: ownedPerks, ownedRanks: ownedRanks};
     };
 
     // The perk catalog, always a perk view: tabKey's tab (getPerkCatalogTabs,
@@ -5339,9 +5403,11 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
             WuxDef.GetVariable("Popup_InspectSelectedList")
         ]);
         addOwnedPerkMods(attributeHandler);
+        addStyleSkillMods(attributeHandler);
 
         attributeHandler.addGetAttrCallback(function (attrHandler) {
             let character = {
+                takenSkills: readTakenStyleSkills(attrHandler),
                 ancestry: attrHandler.parseString(WuxDef.GetVariable("Ancestry")),
                 affinity: attrHandler.parseString(WuxDef.GetVariable("Affinity"))
             };
@@ -5570,6 +5636,7 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
         ToggleViewedJob: toggleViewedJob,
         ToggleCartJob: toggleCartJob,
         TakeViewedSkill: takeViewedSkill,
+        TakeViewedPerkSkill: takeViewedPerkSkill,
         OpenLearnedStyles: openLearnedStyles,
         SelectViewedStyle: selectViewedStyle,
         OpenAllPerkTechniqueInspection: openAllPerkTechniqueInspection,

@@ -1,4 +1,85 @@
-var wuxCurrentVersion = "2.0.18";
+var wuxCurrentVersion = "2.0.20";
+
+// Mana, Fire's Physio, gravity, force and sound magic became Awakenings, taken with
+// Perk Points. A character who learned one of those styles forgets it and gets its
+// point back (WuxWorkerStyles.MigrateAwakeningStyles).
+var upgrade_to_2_0_20 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.20");
+	WuxWorkerStyles.MigrateAwakeningStyles(attributeHandler);
+	attributeHandler.addFinishCallback(function () {
+		WuxWorkerActions.TriggerBuilderActionUpdate();
+	});
+	attributeHandler.run();
+};
+
+// Three perks became others, and a character with one gets the perk that replaced it,
+// its other techniques, and its cost instead of the old one:
+// - Master Builder became Master Engineer. Build Expertise is now Engineer Expertise,
+//   and Tinker Expertise became Disarming Expertise, in the new Master Tinker perk, so
+//   the character loses it.
+// - Light Sleeper is part of Night Watch, Iron Stomach of Hearty Eater, and Steel Nerves
+//   and Blind Sense of Sixth Sense.
+// Lockpick Expertise moved from Light Fingers to Master Tinker, so a character without
+// Master Tinker loses it.
+var REPLACED_PERKS = [
+	{old: "Master Builder", name: "Master Engineer", removed: ["Build Expertise", "Tinker Expertise"]},
+	{old: "Light Sleeper", name: "Night Watch", removed: []},
+	{old: "Iron Stomach", name: "Hearty Eater", removed: []},
+	{old: "Steel Nerves", name: "Sixth Sense", removed: []},
+	{old: "Blind Sense", name: "Sixth Sense", removed: []}
+];
+var upgrade_to_2_0_19 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.19");
+	let perkWorker = new WuxPerkWorkerBuild();
+	let formeNameVar = WuxDef.GetVariable("Forme_Name");
+	let getPerkVariable = name => `${WuxDef.GetVariable("Perk")}-${Format.ToFieldName(name)}`;
+	attributeHandler.addRepeatingSection("RepeatingPerks");
+	let repeater = attributeHandler.getRepeatingSection("RepeatingPerks");
+	repeater.addFieldNames([formeNameVar]);
+	attributeHandler.addMod([perkWorker.attrMax, perkWorker.attrBuildDraft, perkWorker.attrBuildFinal]);
+	attributeHandler.addGetAttrCallback(function (attrHandler) {
+		let hasPerk = (attr, name) => {
+			let stats = attrHandler.parseJSON(attr);
+			return stats != undefined && stats.keys != undefined && stats.keys.includes(getPerkVariable(name));
+		};
+		let rows = repeater.ids.map(id => ({id: id, name: attrHandler.parseString(repeater.getFieldName(id, formeNameVar))}));
+		if (![perkWorker.attrBuildFinal, perkWorker.attrBuildDraft].some(attr => hasPerk(attr, "Master Tinker"))) {
+			rows.filter(row => row.name === "Lockpick Expertise").forEach(row => repeater.removeId(row.id));
+		}
+
+		let finalPerks = REPLACED_PERKS.filter(entry => hasPerk(perkWorker.attrBuildFinal, entry.old));
+		let draftPerks = REPLACED_PERKS.filter(entry => hasPerk(perkWorker.attrBuildDraft, entry.old));
+		let replaced = REPLACED_PERKS.filter(entry => finalPerks.includes(entry) || draftPerks.includes(entry));
+		if (replaced.length === 0) return;
+
+		replaced.forEach(entry => {
+			rows.filter(row => entry.removed.includes(row.name)).forEach(row => repeater.removeId(row.id));
+			WuxWorkerPerks.GetPerkTechniqueNames(WuxPerks.Get(entry.name)).forEach(techniqueName => {
+				if (rows.some(row => row.name === techniqueName)) return;
+				let rowId = repeater.generateRowId();
+				rows.push({id: rowId, name: techniqueName});
+				attrHandler.addUpdate(repeater.getFieldName(rowId, formeNameVar), techniqueName);
+				WuxWorkerStyles.PopulateStyleTechniqueDisplay(attrHandler, repeater, rowId, techniqueName, undefined);
+			});
+		});
+
+		let rewrite = entry => {
+			perkWorker.removeBuildStat(getPerkVariable(entry.old));
+			perkWorker.addBuildStat(attrHandler, getPerkVariable(entry.name), WuxPerks.Get(entry.name).cost);
+		};
+		perkWorker.setBuildStatsFinal(attrHandler);
+		finalPerks.forEach(rewrite);
+		perkWorker.saveBuildStatsToFinal(attrHandler);
+		perkWorker.setBuildStatsDraft(attrHandler);
+		draftPerks.forEach(rewrite);
+		perkWorker.revertBuildStatsDraft(attrHandler);
+		perkWorker.updatePoints(attrHandler);
+	});
+	attributeHandler.addFinishCallback(function () {
+		WuxWorkerActions.TriggerBuilderActionUpdate();
+	});
+	attributeHandler.run();
+};
 
 // Perk Techniques were combined into fewer perks (Perks.json's Techniques), Duskstep
 // is gone, and Darkvision and Time Sensitivity moved into Awakening styles (Illusion
@@ -7,6 +88,8 @@ var wuxCurrentVersion = "2.0.18";
 // perks' costs; a removed perk is forgotten and refunded. Several combined perks
 // now also hold a Boost technique (Base Speed, Dash Speed, WILL or HP), which the
 // builder's action update applies.
+// Techniques renamed since: the perk now holding the new name takes the old one's place.
+var RENAMED_PERK_TECHNIQUES = {"Engineer Expertise": "Build Expertise", "Disarming Expertise": "Tinker Expertise"};
 var REMOVED_PERK_TECHNIQUES = ["Darkvision", "Time Sensitivity", "Duskstep"];
 var COMBINED_PERK_TECHNIQUES = ["Sea Legs", "Fast Climb", "Fast Swim", "Earthglide", "Windwalker", "Stonegrip", "Ice Skate",
 	"Cooking Expertise", "Joyful Meal", "Steadfast Meal", "Permanent Creations", "Tinker Expertise", "Expel Spirit", "Spirit Sense",
@@ -34,10 +117,12 @@ var upgrade_to_2_0_18 = function (currentVersion) {
 		let gained = [];
 		WuxPerks.Filter([new DatabaseFilterData("group", "Perk Technique")]).forEach(perk => {
 			let names = WuxWorkerPerks.GetPerkTechniqueNames(perk);
-			if (names.length > 1 && names.some(name => hadPerk(name))) gained.push(new PerkData(perk));
+			// Lockpick Expertise came with Light Fingers then, so it does not count for Master Tinker.
+			if (names.length > 1 && names.some(name => name !== "Lockpick Expertise" && hadPerk(name) || (RENAMED_PERK_TECHNIQUES[name] != undefined && hadPerk(RENAMED_PERK_TECHNIQUES[name])))) gained.push(new PerkData(perk));
 		});
 
-		rows.filter(row => REMOVED_PERK_TECHNIQUES.includes(row.name)).forEach(row => repeater.removeId(row.id));
+		// A renamed technique's old row goes; its perk adds the new one below.
+		rows.filter(row => REMOVED_PERK_TECHNIQUES.includes(row.name) || Object.values(RENAMED_PERK_TECHNIQUES).includes(row.name)).forEach(row => repeater.removeId(row.id));
 		gained.forEach(perk => {
 			WuxWorkerPerks.GetPerkTechniqueNames(perk).forEach(techniqueName => {
 				if (rows.some(row => row.name === techniqueName) || WuxTechs.Get(techniqueName) == undefined) return;
@@ -567,6 +652,12 @@ var versioning = function () {
 		switch(v["version"]) {
 			case wuxCurrentVersion:
 				console.log(`Wuxing Sheet modified from 5th Edition OGL by Roll20 v${wuxCurrentVersion}`);
+				break;
+			case "2.0.19":
+				upgrade_to_2_0_20(v["version"]);
+				break;
+			case "2.0.18":
+				upgrade_to_2_0_19(v["version"]);
 				break;
 			case "2.0.17":
 				upgrade_to_2_0_18(v["version"]);

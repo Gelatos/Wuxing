@@ -92,7 +92,7 @@
       "Name": "Mantle",
       "Type": "Status",
       "Description": "A mantle always has a value associated with it. When you take HP damage, the mantle absorbs half of the damage instead until destroyed. Once destroyed, any additional damage is taken to the character. ",
-      "Value": 0,
+      "Value": 1,
       "has ranks": true,
       "beneficial effect": true
     },
@@ -205,15 +205,6 @@
       "Type": "Condition",
       "Description": "You cannot make any voluntary movements, although involuntary movements are unaffected.",
       "Value": 12,
-      "canBeFiltered": true
-    },
-    {
-      "Name": "Iron Plates",
-      "Type": "Condition",
-      "Description": "You gain Armor equal to your Iron Plates rank. When gaining this status, if you have the Sand Aegis condition you gain double the ranks.",
-      "Value": 4,
-      "has ranks": true,
-      "beneficial effect": true,
       "canBeFiltered": true
     },
     {

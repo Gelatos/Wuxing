@@ -134,15 +134,6 @@
       "Description": "A ranged zone specialist that uses ranged weapons to establish overwatch areas, denying movement and punishing enemies that enter coverage."
     },
     {
-      "Name": "Yaksa",
-      "Group": "JobClass_Spirit",
-      "Role": "Operator",
-      "Sub Role": "Vanguard",
-      "Difficulty": 2,
-      "Skills": "Transmute",
-      "Description": "Spirit Only. Powerful nature spirits that use transmutation magic to shape and defend their domain, growing stronger within the land they inhabit."
-    },
-    {
       "Name": "Strategist",
       "Group": "JobClass_Common",
       "Role": "Strategist",
@@ -174,15 +165,6 @@
       "Difficulty": 3,
       "Skills": "Materialize; Transmute",
       "Description": "A conjuration mage that uses Materialize and Transmute to shape material into sustained constructs and reshape the terrain."
-    },
-    {
-      "Name": "Shade",
-      "Group": "JobClass_Spirit",
-      "Role": "Strategist",
-      "Sub Role": "Athlete",
-      "Difficulty": 2,
-      "Skills": "Resonance",
-      "Description": "Spirit Only. A shadowy spirit that manifests into objects and shadows to infiltrate and strike targets unseen."
     },
     {
       "Name": "Healer",
@@ -248,15 +230,6 @@
       "Difficulty": 2,
       "Skills": "Cunning:group; Persuade:group",
       "Description": "A high-stakes negotiator that applies Cunning pressure and Persuade tactics to crack willpower and force deals to close on their terms."
-    },
-    {
-      "Name": "Phantasm",
-      "Group": "JobClass_Spirit",
-      "Role": "Advocate",
-      "Sub Role": "Strategist",
-      "Difficulty": 2,
-      "Skills": "Charm",
-      "Description": "Spirit Only. Illusionist spirits that use Charm to weave hallucinations and manipulate emotion and thought."
     }
   ]
 }

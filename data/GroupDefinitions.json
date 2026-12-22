@@ -1046,11 +1046,6 @@
       "Variable": "jobdifficulty3"
     },
     {
-      "Name": "Spirit",
-      "Title": "Spirit Only Jobs",
-      "Group": "JobClass"
-    },
-    {
       "Name": "Common",
       "Title": "Commoner Jobs",
       "Group": "JobClass",
@@ -2628,13 +2623,6 @@
       "Description": "group:Style_Herbalism\nConjure herbs and aromas that soothe, cure and renew."
     },
     {
-      "Name": "Mana",
-      "Title": "Mana",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Wood Magic Styles",
-      "Description": "group:Style_Mana\nCharge, store and drain Ki to fuel your techniques."
-    },
-    {
       "Name": "Overgrowth",
       "Title": "Overgrowth",
       "Group": "TechAutoFilter",
@@ -2725,25 +2713,11 @@
       "Description": "group:Style_FireBolts\nHurl bolts, blades and balls of fire at foes near and far."
     },
     {
-      "Name": "FireEmpowerment",
-      "Title": "Fire Empowerment",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Fire Magic Styles",
-      "Description": "group:Style_FireEmpowerment\nFuel yourself and allies with fire to drive forward and act faster."
-    },
-    {
       "Name": "FireFields",
       "Title": "Fire Fields",
       "Group": "TechAutoFilter",
       "Sub Group": "Fire Magic Styles",
       "Description": "group:Style_FireFields\nSet fields, pools and walls of fire that burn anyone who passes."
-    },
-    {
-      "Name": "FireLeaping",
-      "Title": "Fire Leaping",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Fire Magic Styles",
-      "Description": "group:Style_FireLeaping\nEmpower your legs and back with fire to leap and carry heavy loads."
     },
     {
       "Name": "FlameGuard",
@@ -2772,20 +2746,6 @@
       "Group": "TechAutoFilter",
       "Sub Group": "Fire Magic Styles",
       "Description": "group:Style_JetFlight\nPropel yourself through the air on jets of flame."
-    },
-    {
-      "Name": "KindledHealing",
-      "Title": "Kindled Healing",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Fire Magic Styles",
-      "Description": "group:Style_KindledHealing\nChannel fire energy to mend wounds and restore vitality."
-    },
-    {
-      "Name": "KindlingLife",
-      "Title": "Kindling Life",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Fire Magic Styles",
-      "Description": "group:Style_KindlingLife\nRekindle the spark of life, even calling back a departing soul."
     },
     {
       "Name": "Smoke",
@@ -2820,20 +2780,6 @@
       "Group": "TechAutoFilter",
       "Sub Group": "Earth Magic Styles",
       "Description": "group:Style_EarthenLeaping\nEmpower your legs and back with earth to leap and carry heavy loads."
-    },
-    {
-      "Name": "GravityFlux",
-      "Title": "Gravity Flux",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Earth Magic Styles",
-      "Description": "group:Style_GravityFlux\nIncrease or lighten gravity to crush foes or let allies fall gently."
-    },
-    {
-      "Name": "GravityForce",
-      "Title": "Gravity Force",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Earth Magic Styles",
-      "Description": "group:Style_GravityForce\nUse gravity to restrain foes and press them to the ground."
     },
     {
       "Name": "HazardousGround",
@@ -2933,20 +2879,6 @@
       "Description": "group:Style_ShockGuard\nWrap yourself and allies in crackling protective energy."
     },
     {
-      "Name": "StasisForce",
-      "Title": "Stasis Force",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Metal Magic Styles",
-      "Description": "group:Style_StasisForce\nUse magnetic force to displace foes and hurl them away."
-    },
-    {
-      "Name": "Telekinesis",
-      "Title": "Telekinesis",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Metal Magic Styles",
-      "Description": "group:Style_Telekinesis\nGrab, send and swing objects and creatures with magnetic force."
-    },
-    {
       "Name": "WaterMagic",
       "Title": "Water Magic Styles",
       "Group": "TechAutoFilter",
@@ -3014,20 +2946,6 @@
       "Group": "TechAutoFilter",
       "Sub Group": "Water Magic Styles",
       "Description": "group:Style_Purification\nCleanse ailments, revitalize allies and purge harmful effects."
-    },
-    {
-      "Name": "SonicBlasts",
-      "Title": "Sonic Blasts",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Water Magic Styles",
-      "Description": "group:Style_SonicBlasts\nRelease thunderclaps and booming blasts of sound."
-    },
-    {
-      "Name": "SoundSculpting",
-      "Title": "Sound Sculpting",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Water Magic Styles",
-      "Description": "group:Style_SoundSculpting\nTransmit, amplify, shape and muffle sound."
     },
     {
       "Name": "Springs",
@@ -3161,6 +3079,27 @@
       "Description": "group:Style_Darkness\nFill an area with darkness and walk through the shadows."
     },
     {
+      "Name": "Enhancement",
+      "Title": "Enhancement",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Special Magic Styles",
+      "Description": "group:Style_Enhancement\nFuel yourself and allies with fire to drive forward, act faster, leap and carry heavy loads."
+    },
+    {
+      "Name": "GravityFlux",
+      "Title": "Gravity Flux",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Special Magic Styles",
+      "Description": "group:Style_GravityFlux\nIncrease or lighten gravity to crush foes or let allies fall gently."
+    },
+    {
+      "Name": "GravityForce",
+      "Title": "Gravity Force",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Special Magic Styles",
+      "Description": "group:Style_GravityForce\nUse gravity to restrain foes and press them to the ground."
+    },
+    {
       "Name": "Hemomancy",
       "Title": "Hemomancy",
       "Group": "TechAutoFilter",
@@ -3182,6 +3121,34 @@
       "Description": "group:Style_Invisibility\nBend light to make yourself, allies or a wall unseen."
     },
     {
+      "Name": "KindlingLife",
+      "Title": "Kindling Life",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Special Magic Styles",
+      "Description": "group:Style_KindlingLife\nMend wounds with fire energy and rekindle the spark of life, even calling back a departing soul."
+    },
+    {
+      "Name": "Mana",
+      "Title": "Mana",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Special Magic Styles",
+      "Description": "group:Style_Mana\nCharge, store and drain Ki to fuel your techniques."
+    },
+    {
+      "Name": "ManaOverflow",
+      "Title": "Mana Overflow",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Special Magic Styles",
+      "Description": "group:Style_ManaOverflow\nDraw in more Ki than your body can hold, then let it burst free."
+    },
+    {
+      "Name": "ManaSevering",
+      "Title": "Mana Severing",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Special Magic Styles",
+      "Description": "group:Style_ManaSevering\nChoke and sever the flow of Ki to unravel the magic of others."
+    },
+    {
       "Name": "Miasma",
       "Title": "Miasma",
       "Group": "TechAutoFilter",
@@ -3194,6 +3161,34 @@
       "Group": "TechAutoFilter",
       "Sub Group": "Special Magic Styles",
       "Description": "group:Style_Radiance\nRelease bursts of light that blind and sear."
+    },
+    {
+      "Name": "SonicBlasts",
+      "Title": "Sonic Blasts",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Special Magic Styles",
+      "Description": "group:Style_SonicBlasts\nRelease thunderclaps and booming blasts of sound."
+    },
+    {
+      "Name": "SoundSculpting",
+      "Title": "Sound Sculpting",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Special Magic Styles",
+      "Description": "group:Style_SoundSculpting\nTransmit, amplify, shape and muffle sound."
+    },
+    {
+      "Name": "StasisForce",
+      "Title": "Stasis Force",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Special Magic Styles",
+      "Description": "group:Style_StasisForce\nUse magnetic force to displace foes and hurl them away."
+    },
+    {
+      "Name": "Telekinesis",
+      "Title": "Telekinesis",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Special Magic Styles",
+      "Description": "group:Style_Telekinesis\nGrab, send and swing objects and creatures with magnetic force."
     },
     {
       "Name": "Teleportation",
@@ -3215,6 +3210,27 @@
       "Group": "TechAutoFilter",
       "Sub Group": "Special Magic Styles",
       "Description": "group:Style_UmbralBlasts\nLash foes with coils and blasts of chilling shadow."
+    },
+    {
+      "Name": "DomainShaping",
+      "Title": "Domain Shaping",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Special Magic Styles",
+      "Description": "group:Style_DomainShaping\nShape the land into a weapon and a shield, and speak with its animals and plants."
+    },
+    {
+      "Name": "ShadowForm",
+      "Title": "Shadow Form",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Special Magic Styles",
+      "Description": "group:Style_ShadowForm\nSlip into shadow inside a host, roam far from it and take shape as a shadowy illusion."
+    },
+    {
+      "Name": "Hypnosis",
+      "Title": "Hypnosis",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Special Magic Styles",
+      "Description": "group:Style_Hypnosis\nDistract minds with a hypnotic gaze and turn that distraction into leverage."
     },
     {
       "Title": "Technique Quick Filters"

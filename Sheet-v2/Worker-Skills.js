@@ -3,7 +3,7 @@ var WuxWorkerSkills = WuxWorkerSkills || (function () {
 
     var
         updateBuildPoints = function (eventinfo) {
-            // Untaking a skill that holds learned styles asks first
+            // Untaking a skill that learned styles or taken awakenings need asks first
             // (WuxWorkerStyles.ConfirmUntakeSkill); the rest goes straight through.
             let source = (eventinfo.sourceAttribute || "").toLowerCase();
             let skillDefinition = eventinfo.newValue != "on"
@@ -20,6 +20,7 @@ var WuxWorkerSkills = WuxWorkerSkills || (function () {
             repeater.addFieldNames([formeNameVar]);
             let styleSkills = WuxStyleSets.GetStyleSkillDefinitions();
             checkHandler.addMod(styleSkills.map(definition => definition.getVariable(WuxDef._rank)));
+            checkHandler.addMod(WuxWorkerPerks.GetBranchPerks().map(WuxWorkerPerks.GetPerkVariable));
             checkHandler.addGetAttrCallback(function (attrHandler) {
                 let learnedKeys = new Set(repeater.ids.map(id => attrHandler.parseString(repeater.getFieldName(id, formeNameVar))));
                 // The event's own skill was still taken before this change.

@@ -296,7 +296,8 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                                 ${WuxSheetMain.Button(seeTechniquesDef.getAttribute(), "Learn Perks", "wuxPerksLearnButton", "Perks")}
                             </div>`;
                             let contents = top
-                                + perkSection("Awakenings", buildTakenBranchPerks(), "No awakenings taken yet. Take one with Learn Perks.")
+                                + perkSection("Ascensions", buildTakenBranchPerks("Ascensions"), "No ascensions taken yet. Take one with Learn Perks.")
+                                + perkSection("Awakenings", buildTakenBranchPerks("Awakenings"), "No awakenings taken yet. Take one with Learn Perks.")
                                 + perkSection("Skill Points", [buildSkillPointsTile()])
                                 + buildPerkTechniqueList()
                                 + buildCharacterPerks();
@@ -344,14 +345,15 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                             return perkTile(advSkillDef.getTitle(), "1 pt each", advSkillDef.getDescription(), body);
                         },
 
-                        // The Awakenings (Branch perks) the character has taken, a tile each
+                        // The Branch perks of one Tab (Perks.json: Ascensions, or the elemental
+                        // Awakenings) the character has taken, a tile each
                         // (shown once taken: the perk's attribute is "on"), with the style it
                         // granted and Drop to give it up (unticking it, which
                         // WuxWorkerPerks drops along with that style).
-                        buildTakenBranchPerks = function () {
+                        buildTakenBranchPerks = function (tab) {
                             let tiles = [];
                             WuxPerks.Iterate(function (perk) {
-                                if (perk.group !== "Branch Perks") return;
+                                if (perk.group !== "Branch Perks" || perk.tab !== tab) return;
                                 let perkDef = new PerkData(perk).createDefinition(WuxDef.Get("Perk"));
                                 let body = printAwakeningStyle(perk);
                                 if (perk.name === "Second Affinity") {
@@ -544,9 +546,6 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                             if (jobClassGroup === "JobClass_Common") {
                                 return { flag: `<input type="hidden" class="wuxIsPlayerSelection-flag" name="${WuxDef.GetAttribute("Title_IsPlayer")}" value="0">`, className: " wuxIsPlayerSelection-NotPlayer" };
                             }
-                            if (jobClassGroup === "JobClass_Spirit") {
-                                return { flag: `<input type="hidden" class="wuxAncestrySelection-flag" name="${WuxDef.GetAttribute("Ancestry")}" value="0">`, className: " wuxAncestrySelection-Spirit" };
-                            }
                             return { flag: "", className: "" };
                         },
 
@@ -581,10 +580,6 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                             if (jobClassGroup === "JobClass_Common") {
                                 return `<input type="hidden" class="wuxIsPlayerSelection-flag" name="${WuxDef.GetAttribute("Title_IsPlayer")}" value="0">
                                     <div class="wuxIsPlayerSelection-NotPlayer">${output}</div>`;
-                            }
-                            if (jobClassGroup === "JobClass_Spirit") {
-                                return `<input type="hidden" class="wuxAncestrySelection-flag" name="${WuxDef.GetAttribute("Ancestry")}" value="0">
-                                    <div class="wuxAncestrySelection-Spirit">${output}</div>`;
                             }
                             return output;
                         },

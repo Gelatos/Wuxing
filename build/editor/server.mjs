@@ -15,6 +15,7 @@
 //   GET  /api/roll20/:name         one of them, as plain text (for the /roll20 copy page)
 //   POST /api/assess               body { tab, rows, offset, index } -> { changes, note, version }
 //                                  (live assessment; see build/assess.mjs)
+//   POST /api/assess-all           body { tab, rows, indexes } -> { results }
 import http from "node:http";
 import { readFileSync, writeFileSync, existsSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
@@ -153,6 +154,15 @@ const server = http.createServer(async (req, res) => {
             const headers = data.columns.map((k) => (data.headers && k in data.headers ? data.headers[k] : k));
             const rows = cleanRows(body.rows, data.columns);
             return send(res, 200, assessor.assess({ tab: body.tab, headers, columns: data.columns, rows, offset: body.offset, index: body.index }));
+        }
+
+        if (req.method === "POST" && p === "/api/assess-all") {
+            const body = await readBody(req);
+            if (!ASSESSED_TABS[body.tab]) return send(res, 400, { error: `${body.tab} has no assessment` });
+            const { data } = readTab(body.tab);
+            const headers = data.columns.map((k) => (data.headers && k in data.headers ? data.headers[k] : k));
+            const rows = cleanRows(body.rows, data.columns);
+            return send(res, 200, { results: assessor.assessAll({ tab: body.tab, headers, columns: data.columns, rows, indexes: body.indexes }) });
         }
 
         if (req.method === "POST" && p === "/api/build") {

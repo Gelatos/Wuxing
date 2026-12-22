@@ -21,6 +21,7 @@
             <div class="group">
                 <input id="search" type="search" placeholder="Search this tab…" autocomplete="off" spellcheck="false">
                 <span id="count" class="muted"></span>
+                <button id="clearFiltersBtn" type="button" title="Remove every column filter in this tab" hidden>Clear filters</button>
             </div>
             <div class="group">
                 <button id="addBtn" type="button" title="Insert an empty entry after the selected one">Add</button>
@@ -30,6 +31,7 @@
                 <button id="delBtn" type="button" class="danger" title="Delete the selected entry (with its effects)">Delete</button>
             </div>
             <div class="group">
+                <button id="recalcBtn" type="button" title="Work out the rating, points and generated groups again for every entry in this tab" hidden>Recalculate all</button>
                 <button id="colsBtn" type="button" title="Choose which columns the table shows">Columns</button>
                 <button id="revertBtn" type="button" title="Throw away unsaved changes in this tab">Revert</button>
                 <button id="saveBtn" type="button" class="primary">Save</button>
@@ -64,6 +66,8 @@
         </div>
     </main>
 </div>
+
+<div id="filterPop" role="dialog" aria-label="Column filter" hidden></div>
 
 <dialog id="dialog">
     <form method="dialog">
