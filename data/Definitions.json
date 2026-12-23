@@ -686,7 +686,7 @@
       "Title": "Jing",
       "Group": "General",
       "Sub Group": "EnStat",
-      "Description": "Jing is a representation of how much EN you can gain with your actions. You will often add your Jing to your Qi when you perform Basic actions.",
+      "Description": "Jing is a representation of how much EN you can gain with your actions. You will often add your Jing to your Qi when you perform Tempo actions.",
       "Abbr": "Jing",
       "Variable": "rounden",
       "Formula": "CR*0.5$1",

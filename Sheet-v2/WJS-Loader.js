@@ -1,4 +1,67 @@
-var wuxCurrentVersion = "2.0.20";
+var wuxCurrentVersion = "2.0.27";
+
+// Techniques for another ancestry never show on the Actions page.
+var upgrade_to_2_0_27 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.27");
+	WuxWorkerActions.UpdateVisibilityOfFormeActions(attributeHandler);
+	attributeHandler.run();
+};
+
+// Techniques above the character's max CR never show on the Actions page.
+var upgrade_to_2_0_26 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.26");
+	WuxWorkerActions.UpdateVisibilityOfFormeActions(attributeHandler);
+	attributeHandler.run();
+};
+
+// Technique cards show the symbol of the one element they are tied to, stored on each row.
+var upgrade_to_2_0_25 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.25");
+	WuxWorkerActions.UpdateAllFormeActions(attributeHandler);
+	attributeHandler.run();
+};
+
+// Upgrades and quick changes could update the technique rows at the same time and add every
+// technique twice. Updating the rows removes the duplicates.
+var upgrade_to_2_0_24 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.24");
+	WuxWorkerActions.UpdateAllFormeActions(attributeHandler);
+	attributeHandler.run();
+};
+
+// The Basic action type was renamed Tempo, so its techniques moved to a list of their own.
+// Clears the old list and fills the new one.
+var upgrade_to_2_0_23 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.23");
+	attributeHandler.addRepeatingSection("RepeatingTechBasic");
+	attributeHandler.addGetAttrCallback(function (attrHandler) {
+		attrHandler.getRepeatingSection("RepeatingTechBasic").removeAllIds();
+	});
+	WuxWorkerActions.UpdateAllFormeActions(attributeHandler);
+	attributeHandler.run();
+};
+
+// Techniques the character can't use show with the reason why, instead of being hidden.
+var upgrade_to_2_0_22 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.22");
+	WuxWorkerActions.UpdateVisibilityOfFormeActions(attributeHandler);
+	attributeHandler.run();
+};
+
+// The Actions page's techniques moved from one list into one per action type, the basic
+// actions are printed into the sheet, and the filters became a fixed set (All, Turn Start,
+// Combat...). Clears the old list and fills the new ones. A character's own custom filters
+// stay stored but are no longer used.
+var upgrade_to_2_0_21 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.21");
+	attributeHandler.addUpdate(WuxDef.GetVariable("Action_FormeTechniques", "FilterPreset"), "All");
+	attributeHandler.addRepeatingSection("RepeatingFormeTech");
+	attributeHandler.addGetAttrCallback(function (attrHandler) {
+		attrHandler.getRepeatingSection("RepeatingFormeTech").removeAllIds();
+	});
+	WuxWorkerActions.UpdateAllFormeActions(attributeHandler);
+	attributeHandler.run();
+};
 
 // Mana, Fire's Physio, gravity, force and sound magic became Awakenings, taken with
 // Perk Points. A character who learned one of those styles forgets it and gets its
@@ -310,24 +373,9 @@ var upgrade_to_2_0_8 = function (currentVersion) {
 	attributeHandler.run();
 };
 
-// Presets are a plain in-memory dictionary (FormeTechniqueFilterPresets,
-// Worker-Actions.js), rebuilt fresh by FormeTechniqueDatabase.updateFilterPresets
-// every time registerTechDictionary runs (job/style change, sheet load, new
-// WuxTechs content after a sheet update, etc.) - this just seeds it right away
-// on version upgrade instead of waiting for whatever the next natural trigger
-// happens to be. Same setupPostGetAttr-then-work shape updateAllActions itself
-// uses (Worker-Actions.js), minus registerTechDictionary since this only needs
-// to seed the presets, not rebuild the whole RepeatingFormeTech list.
+// Filled in the technique filter presets, which the Actions page no longer uses.
 var upgrade_to_2_0_7 = function (currentVersion) {
-	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.7");
-
-	let formeTechDatabase = new FormeTechniqueDatabase(attributeHandler);
-	attributeHandler.addGetAttrCallback(function (attrHandler) {
-		formeTechDatabase.setupPostGetAttr(attrHandler);
-		formeTechDatabase.updateFilterPresets(attrHandler);
-	});
-
-	attributeHandler.run();
+	loaderAttrubuteHandler(currentVersion, "2.0.7").run();
 };
 
 // Popup_ManualCategory is a brand-new attribute (Manual/Game Guide popup,
@@ -652,6 +700,28 @@ var versioning = function () {
 		switch(v["version"]) {
 			case wuxCurrentVersion:
 				console.log(`Wuxing Sheet modified from 5th Edition OGL by Roll20 v${wuxCurrentVersion}`);
+				WuxWorkerActions.RemoveDuplicateTechniques();
+				break;
+			case "2.0.26":
+				upgrade_to_2_0_27(v["version"]);
+				break;
+			case "2.0.25":
+				upgrade_to_2_0_26(v["version"]);
+				break;
+			case "2.0.24":
+				upgrade_to_2_0_25(v["version"]);
+				break;
+			case "2.0.23":
+				upgrade_to_2_0_24(v["version"]);
+				break;
+			case "2.0.22":
+				upgrade_to_2_0_23(v["version"]);
+				break;
+			case "2.0.21":
+				upgrade_to_2_0_22(v["version"]);
+				break;
+			case "2.0.20":
+				upgrade_to_2_0_21(v["version"]);
 				break;
 			case "2.0.19":
 				upgrade_to_2_0_20(v["version"]);

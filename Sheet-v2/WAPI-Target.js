@@ -2079,6 +2079,13 @@ var TargetReference = TargetReference || (function () {
             }
             output += tokenOptionRow("Token", tokenButtons);
 
+            if (conflictType == "Battle" || conflictType == "Social") {
+                output += tokenOptionRow("Turn", [
+                    tokenOptionButton("Start Turn", "startturn"),
+                    tokenOptionButton("End Turn", "endturn")
+                ]);
+            }
+
             let nameButtons = [tokenOptionButton("Show/Hide", "tshownames toggle")];
             if (isGM) {
                 nameButtons.push(tokenOptionButton("Generate", "tgenname"));
@@ -2126,7 +2133,7 @@ var TargetReference = TargetReference || (function () {
             let sender = msg.who;
             let conflict = state.WuxConflictManager;
             let inConflict = conflict.conflictType == "Battle" || conflict.conflictType == "Social";
-            let nextStep = !inConflict ? "" : (conflict.initiativeRolled ? "startround" : "rollinit");
+            let nextStep = !inConflict ? "" : (!conflict.initiativeRolled ? "rollinit" : (conflict.isRoundUpdate ? "endroundupdate" : "startround"));
 
             let output = tokenOptionHeader("Party Options", getConflictPhaseText());
             output += tokenOptionRow("Party", [
@@ -2139,6 +2146,7 @@ var TargetReference = TargetReference || (function () {
             ]);
             output += tokenOptionRow("Turns", [
                 tokenOptionButton("Roll Init", "rollinit", nextStep == "rollinit"),
+                tokenOptionButton("End Updates", "endroundupdate", nextStep == "endroundupdate"),
                 tokenOptionButton("Next Round", "startround", nextStep == "startround")
             ]);
             output += tokenOptionRow("Finish", [

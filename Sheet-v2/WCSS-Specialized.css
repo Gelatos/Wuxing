@@ -1154,17 +1154,6 @@ input[type=hidden].wuxCatalogCard-selected-flag:not([value="0"]) + .wuxFeature
     box-shadow: 0 0 8px 2px rgba(126, 200, 227, 0.7);
 }
 
-/* Filter Edit Mode's own "would this be visible if the filter being edited
-   were applied right now?" indicator (Generator/WuxGS-FeatureDisplayBuilder.js's
-   TechniqueRepeaterDisplayBuilderUsable.print(), Worker-Actions.js's
-   setFilterEditMode/setTechniqueInFilter) - same border+glow as the catalog
-   card's selected state above. */
-input[type=hidden].wuxFilterEditVisible-flag:not([value="0"]) + .wuxFeature
-{
-    border-color: #7ec8e3;
-    box-shadow: 0 0 8px 2px rgba(126, 200, 227, 0.7);
-}
-
 input[type=hidden].wuxFilterFeature-flag + .wuxFeature
 {
     display: block;
@@ -1179,21 +1168,6 @@ input[type=hidden].wuxFilterFeature-flag[value="1"] + .wuxFeature
 {
     display: inline-block;
     flex: 1;
-}
-
-.wuxRepeatingFlexSection .wuxFeatureSectionHeader
-{
-    display: block;
-    flex: 1 1 100%;
-    min-width: 100vw;
-    max-width: 100%;
-    box-sizing: border-box;
-    padding-top: 15px;
-}
-
-.wuxRepeatingFlexSection .wuxFeatureSectionHeader span
-{
-    font-size: 14px;
 }
 
 .wuxFeatureHeader,
@@ -1905,7 +1879,7 @@ button[type=roll].wuxFeatureHeaderNameButton::before
 .sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Swift,
 .sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Quick,
 .sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Full,
-.sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Basic,
+.sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Tempo,
 .sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Reaction,
 .sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Passive
 {
@@ -1924,7 +1898,7 @@ button[type=roll].wuxFeatureHeaderNameButton::before
 .sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Swift,
 .sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Quick,
 .sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Full,
-.sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Basic,
+.sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Tempo,
 .sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Reaction,
 .sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Passive
 {
@@ -2033,9 +2007,9 @@ input.wuxFeatureHeader-flag[value^="Full"] + .wuxFeatureHeaderDisplayInfoActionT
     #2cb12800);
 }
 
-input.wuxFeatureHeader-flag[value^="Basic"] + .wuxFeatureHeaderDisplayInfoActionType,
-.wuxFeatureHeader-Basic,
-.sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Basic
+input.wuxFeatureHeader-flag[value^="Tempo"] + .wuxFeatureHeaderDisplayInfoActionType,
+.wuxFeatureHeader-Tempo,
+.sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Tempo
 {
     background: linear-gradient(to right,
     #fb93e7 80%,

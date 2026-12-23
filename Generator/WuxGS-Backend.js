@@ -911,32 +911,26 @@ var ActionBuilder = ActionBuilder || (function () {
             output += listenerEnterActionsPage();
             output += listenerRankRepeatingStyles();
             output += listenerSwapTechniqueVariant();
+            output += listenerBasicTechniques();
+            output += listenerBasicTechniqueFoldButtons();
+            output += listenerNextTurnStep();
+            output += listenerHideUnusableTechniques();
+            output += listenerAncestryTechniques();
             output += listenerSetDataRepeatingStyles();
             output += listenerFormeButtonActions();
             output += listenerRefreshBasicActions();
             output += listenerTechniquesFilterPopup();
             output += listenerStyleAutoFilterButtons();
             output += listenerStylesPageButtons();
-            output += listenerFilterPresetButtons();
-            output += listenerSelectTechFilter();
-            output += listenerAddTechFilter();
-            output += listenerRenameTechFilter();
-            output += listenerEditTechFilter();
-            output += listenerDeleteTechFilter();
-            output += listenerFinishTechFilter();
-            output += listenerHideAllTechniques();
-            output += listenerShowAllTechniques();
             output += listenerShowAllTechniqueEffects();
             output += listenerHideAllTechniqueEffects();
-            output += listenerSetCustomFilter();
-            output += listenerFilterEditButtons();
             return output;
         },
         listenerEnterActionsPage = function () {
             return WuxSheetBackend.OnChange([WuxDef.GetVariable("Page")], `WuxWorkerActions.OnEnterActionsPage(eventinfo);\n`, true);
         },
         listenerRankRepeatingStyles = function () {
-            let repeaters = ["RepeatingFormeTech"];
+            let repeaters = WuxTechSections.GetRepeaterIds();
             let baseDef = WuxDef.Get("Action");
             let rankUpVar = baseDef.getVariable(`-${WuxDef.GetVariable("TechRankUp")}`);
             let rankDownVar = baseDef.getVariable(`-${WuxDef.GetVariable("TechRankDown")}`);
@@ -954,7 +948,7 @@ var ActionBuilder = ActionBuilder || (function () {
             return output;
         },
         listenerSwapTechniqueVariant = function () {
-            let repeaters = ["RepeatingFormeTech"];
+            let repeaters = WuxTechSections.GetRepeaterIds();
             let baseDef = WuxDef.Get("Action");
             let variantSelectVar = baseDef.getVariable(`-${WuxDef.GetVariable("TechVariant", "3")}`);
 
@@ -967,6 +961,17 @@ var ActionBuilder = ActionBuilder || (function () {
             }
 
             return output;
+        },
+        // The basic actions' printed cards (buildBasicTechnique, WuxGS-Base.js).
+        listenerBasicTechniques = function () {
+            let techniques = WuxTechSections.GetBasicTechniques();
+            let rankable = techniques.filter(WuxTechSections.IsRankable);
+            let getVariables = (list, suffix) => list.map(technique => WuxTechSections.GetBasicVariable(technique, suffix));
+            let moreInfoSuffixes = ["_moreinfo_action", "_moreinfo_range", "_moreinfo_traits", "_moreinfo_core", "_moreinfo_check", "_moreinfo_willbreak"];
+            return `${WuxSheetBackend.OnChange(getVariables(rankable, "_techrankup"), `WuxWorkerActions.RankUpBasicTechnique(eventinfo)`, true)}
+                ${WuxSheetBackend.OnChange(getVariables(rankable, "_techrankdown"), `WuxWorkerActions.RankDownBasicTechnique(eventinfo)`, true)}
+                ${WuxSheetBackend.OnChange(moreInfoSuffixes.flatMap(suffix => getVariables(techniques, suffix)),
+                `WuxWorkerActions.OpenBasicTechniqueMoreInfo(eventinfo)`, true)}`;
         },
         listenerSetDataRepeatingStyles = function () {
             return `${WuxSheetBackend.OnChange([`${WuxDef.GetVariable("RepeatingCustomTech")}:${WuxDef.GetVariable("Action_SetData")}`],
@@ -989,12 +994,8 @@ var ActionBuilder = ActionBuilder || (function () {
                 `WuxWorkerActions.RemoveAllOldStyleData()`, false)}`;
             return output;
         },
-        // Action_FormeTechniques' own _learn/_filter bindings (the old "Custom
-        // Filter" button that opened TechniqueFilterPopup, and the "Remove
-        // Filter" refresh that fired on clearing it) are gone along with that
-        // button (buildFilterPresetButtons replaced it) - Forme_CustomStyleFilter/
-        // Forme_RecommendedStyles are unrelated (Style browsing, not the
-        // Techniques section's own filter) and stay.
+        // Style browsing only: the Techniques section's own filters are applied by the
+        // stylesheet (WuxTechSections.FilterNames) and need no listener.
         listenerTechniquesFilterPopup = function () {
             return `${WuxSheetBackend.OnChange(
                 [WuxDef.GetVariable("Forme_CustomStyleFilter")],
@@ -1038,69 +1039,25 @@ var ActionBuilder = ActionBuilder || (function () {
             }
             return WuxSheetBackend.OnChange(groupVariableNames, `WuxWorkerInspectPopup.OpenStyleFilterTechniqueInspection(eventinfo)`, true);
         },
-        // The Techniques section's All/Basic Actions/Basic Social/Job + Style
-        // radio group (Generator/WuxGS-Base.js's buildFilterPresetButtons) -
-        // one shared attribute, so this fires once per click with eventinfo.newValue
-        // already holding the clicked preset's own name.
-        listenerFilterPresetButtons = function () {
-            let filterPresetField = WuxDef.GetVariable("Action_FormeTechniques", "FilterPreset");
-            return WuxSheetBackend.OnChange([filterPresetField], `WuxWorkerActions.ApplyTechniqueFilterPreset(eventinfo)`, true);
+        // Show Basic Actions/Hide Basic Actions (buildFilterButtons, WuxGS-Base.js).
+        listenerBasicTechniqueFoldButtons = function () {
+            return [true, false].map(isShowing => WuxSheetBackend.OnChange(
+                [WuxTechSections.GetBasicFoldButtonVariable(isShowing)],
+                `WuxWorkerActions.SetBasicTechniquesFolded(${!isShowing})`, false)).join("");
         },
-        // Each RepeatingTechFilters row's own "select this filter" checkbox
-        // (Forme_CustomFilterName's _learn suffix, buildFilterPresetButtons) -
-        // a plain unprefixed field name rescoped per row by Roll20's fieldset
-        // mechanism, same as every other per-row trigger this session (e.g.
-        // listenerOpenLoreMoreInfo above), so this one repeater-scoped
-        // binding covers every custom filter row at once.
-        listenerSelectTechFilter = function () {
-            let repeaterVar = WuxDef.GetVariable("RepeatingTechFilters");
-            let selectField = WuxDef.GetVariable("Forme_CustomFilterName", WuxDef._learn);
-            return WuxSheetBackend.OnChange([`${repeaterVar}:${selectField}`], `WuxWorkerActions.SelectTechFilter(eventinfo)`, true);
+        // The Next Step button at the bottom of the techniques (buildTurnButtons, WuxGS-Base.js).
+        listenerNextTurnStep = function () {
+            return WuxSheetBackend.OnChange([WuxDef.GetVariable("Action_NextStep")], `WuxWorkerActions.OpenTurnFilter()`, false);
         },
-        // Title_AddTechFilter (buildFilterPresetButtons) - creates and
-        // immediately selects a new custom filter.
-        listenerAddTechFilter = function () {
-            let addFilterDef = WuxDef.Get("Title_AddTechFilter");
-            return WuxSheetBackend.OnChange([addFilterDef.getVariable()], `WuxWorkerActions.AddTechFilter()`, false);
+        // The sidebar's Settings switch (buildSettingsSection, WuxGS-MainSheet.js).
+        listenerHideUnusableTechniques = function () {
+            return WuxSheetBackend.OnChange([WuxDef.GetVariable("Forme_HideUnusableTechniques")], `WuxWorkerActions.RefreshShownTechniques()`, false);
         },
-        // Custom Filter Details' name input (buildCustomFilterDetails) -
-        // writes back into whichever row is currently selected.
-        listenerRenameTechFilter = function () {
-            let nameDef = WuxDef.Get("Forme_CustomFilterName");
-            let selectedNameField = nameDef.getVariable("Selected");
-            return WuxSheetBackend.OnChange([selectedNameField], `WuxWorkerActions.RenameTechFilter(eventinfo)`, true);
+        // Techniques for another ancestry are hidden (FormeTechniqueDatabase.isShown).
+        listenerAncestryTechniques = function () {
+            return WuxSheetBackend.OnChange([WuxDef.GetVariable("Ancestry")], `WuxWorkerActions.RefreshShownTechniques()`, false);
         },
-        // Forme_EditFilter (buildCustomFilterDetails) - the button itself
-        // hides once checked (buildFilterEditModeSection takes its place),
-        // so this only ever needs to enter edit mode.
-        listenerEditTechFilter = function () {
-            let editDef = WuxDef.Get("Forme_EditFilter");
-            return WuxSheetBackend.OnChange([editDef.getVariable()], `WuxWorkerActions.EditTechFilter()`, false);
-        },
-        // Forme_DeleteFilter (buildCustomFilterDetails).
-        listenerDeleteTechFilter = function () {
-            let deleteDef = WuxDef.Get("Forme_DeleteFilter");
-            return WuxSheetBackend.OnChange([deleteDef.getVariable()], `WuxWorkerActions.DeleteTechFilter()`, false);
-        },
-        // Filter Edit Mode section (buildFilterEditModeSection) - Finish
-        // Editing/Hide All/Show All/Show By Filter. Its own help button is
-        // PopupBuilder's listenerOpenManualForFilterEditMode, since the
-        // generic listenerOpenManualForDefinitions dispatcher it reuses is
-        // private to that module.
-        listenerFinishTechFilter = function () {
-            let finishDef = WuxDef.Get("Forme_FinishFilter");
-            return WuxSheetBackend.OnChange([finishDef.getVariable()], `WuxWorkerActions.FinishTechFilter()`, false);
-        },
-        listenerHideAllTechniques = function () {
-            let hideAllDef = WuxDef.Get("Forme_HideAll");
-            return WuxSheetBackend.OnChange([hideAllDef.getVariable()], `WuxWorkerActions.HideAllTechniques()`, false);
-        },
-        listenerShowAllTechniques = function () {
-            let showAllDef = WuxDef.Get("Forme_ShowAll");
-            return WuxSheetBackend.OnChange([showAllDef.getVariable()], `WuxWorkerActions.ShowAllTechniques()`, false);
-        },
-        // Forme_ShowAllEffects/Forme_HideAllEffects (buildFilterPresetButtons) -
-        // not Forme_ShowAll/Forme_HideAll above (filter-edit membership) -
+        // Forme_ShowAllEffects/Forme_HideAllEffects (buildFilterButtons) -
         // bulk-toggles every technique card's own Show/Hide Effects state.
         listenerShowAllTechniqueEffects = function () {
             let showAllEffectsDef = WuxDef.Get("Forme_ShowAllEffects");
@@ -1109,24 +1066,6 @@ var ActionBuilder = ActionBuilder || (function () {
         listenerHideAllTechniqueEffects = function () {
             let hideAllEffectsDef = WuxDef.Get("Forme_HideAllEffects");
             return WuxSheetBackend.OnChange([hideAllEffectsDef.getVariable()], `WuxWorkerActions.HideAllTechniqueEffects()`, false);
-        },
-        listenerSetCustomFilter = function () {
-            let setCustomFilterDef = WuxDef.Get("Forme_SetCustomFilter");
-            return WuxSheetBackend.OnChange([setCustomFilterDef.getVariable()], `WuxWorkerFilterPopup.OpenSetCustomFilter()`, false);
-        },
-        // Every technique row's own Hide/Show buttons (edit mode only,
-        // TechniqueRepeaterDisplayBuilderUsable.printFilterEditButtons) -
-        // RepeatingFormeTech is the only repeater that ever has these, unlike
-        // listenerRankRepeatingStyles' own repeater list above (rank buttons
-        // exist there too, but this session's filter-edit feature only
-        // touches the live Actions-page list).
-        listenerFilterEditButtons = function () {
-            let repeaterVar = WuxDef.GetVariable("RepeatingFormeTech");
-            let baseDef = WuxDef.Get("Action");
-            let hideVar = baseDef.getVariable(`-${WuxDef.GetVariable("Forme_Hide")}`);
-            let showVar = baseDef.getVariable(`-${WuxDef.GetVariable("Forme_Show")}`);
-            return `${WuxSheetBackend.OnChange([`${repeaterVar}:${hideVar}`], `WuxWorkerActions.HideTechniqueInFilter(eventinfo)`, true)}
-                ${WuxSheetBackend.OnChange([`${repeaterVar}:${showVar}`], `WuxWorkerActions.ShowTechniqueInFilter(eventinfo)`, true)}`;
         }
     return {
         Print: print
@@ -1157,7 +1096,6 @@ var PopupBuilder = PopupBuilder || (function () {
             output += listenerOpenManual();
             output += listenerCloseManual();
             output += listenerOpenManualForStatus();
-            output += listenerOpenManualForFilterEditMode();
             output += listenerOpenManualForSkillExpertise();
             output += listenerOpenManualForBoons();
             output += listenerOpenManualForAttributesAndSkills();
@@ -1292,7 +1230,7 @@ var PopupBuilder = PopupBuilder || (function () {
         // TechniqueDataAttributeHandler.getVariantSelectFieldName, WJS-Service.js)
         // reuse the exact same field shape as the live Actions tab's own variant
         // buttons (listenerSwapTechniqueVariant above), scoped to the technique
-        // catalog's own "TechPopupValues" repeater instead of "RepeatingFormeTech".
+        // catalog's own "TechPopupValues" repeater instead of the Actions page's sections.
         // The perk view's list (printPerkViewList, WuxGS-Base.js): a button per perk,
         // and the header's Select and Take skill (printPerkViewHead).
         listenerViewPerk = function () {
@@ -1511,13 +1449,6 @@ var PopupBuilder = PopupBuilder || (function () {
                 .filter(def => def.presetStatus && !def.hasRanks);
             return listenerOpenManualForDefinitions(presetStatusDefs);
         },
-        // Filter Edit Mode section's own help button
-        // (Generator/WuxGS-Base.js's buildFilterEditModeSection, Actions
-        // page) - lives here rather than in ActionBuilder because
-        // listenerOpenManualForDefinitions above is private to this module.
-        listenerOpenManualForFilterEditMode = function () {
-            return listenerOpenManualForDefinitions([WuxDef.Get("Title_FilterEditMode")]);
-        },
         // The Styles page skill cards' Expertise info button (DisplayStylesPage's
         // buildExpertiseRow, WuxGS-Base.js).
         listenerOpenManualForSkillExpertise = function () {
@@ -1702,9 +1633,9 @@ var PopupBuilder = PopupBuilder || (function () {
         // Info listeners below, since a row rebuild in either direction needs
         // the exact same repeater list.
         techniqueTooltipRepeaters = [
-            "RepeatingFormeTech", "TechPopupValues", "RepeatingStyles", "RepeatingPerks",
+            "TechPopupValues", "RepeatingStyles", "RepeatingPerks",
             "RepeatingConsumables", "RepeatingGear", "RepeatingFoods", "RepeatingEquipment", "RepeatingSyncedEquipment", "ItemPopupValues"
-        ],
+        ].concat(WuxTechSections.GetRepeaterIds()),
         // One loop covers every repeater above with the same dispatch shape
         // used elsewhere in this file for multi-repeater technique buttons
         // (e.g. listenerSwapItemTechniqueVariant's repeaterId param).
@@ -1751,6 +1682,8 @@ var PopupBuilder = PopupBuilder || (function () {
                 let groupVariableNames = defs.map((def) => `${repeaterVar}:${def.getVariable(WuxDef._moreinfo)}`);
                 output += WuxSheetBackend.OnChange(groupVariableNames, `WuxWorkerActions.OpenTechniqueFixedMoreInfo(eventinfo)`, true);
             }
+            // The basic actions' printed cards, outside any repeating section.
+            output += WuxSheetBackend.OnChange(defs.map((def) => def.getVariable(WuxDef._moreinfo)), `WuxWorkerActions.OpenTechniqueFixedMoreInfo(eventinfo)`, true);
             return output;
         },
         // Same shape as listenerOpenTechniqueMoreInfo, but items don't share

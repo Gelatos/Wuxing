@@ -796,7 +796,7 @@
       "Name": "Techniques",
       "Title": "Techniques",
       "Group": "Title",
-      "Description": "Here are all of the techniques your character is capable of using. You can filter the displayed techniques by using the Quick Filters below or by setting Custom Filters with the Custom Filter Button. "
+      "Description": "Here are all of the techniques your character is capable of using. You can filter the displayed techniques by using the Technique Filters below. A technique your character can't use right now shows the reason why. "
     },
     {
       "Name": "Techniques",
@@ -938,11 +938,6 @@
     {
       "Name": "AddOutfit",
       "Title": "Add Outfit",
-      "Group": "Title"
-    },
-    {
-      "Name": "AddTechFilter",
-      "Title": "Add Custom Filter",
       "Group": "Title"
     },
     {
@@ -1781,69 +1776,8 @@
       "Group": "Forme"
     },
     {
-      "Name": "CustomFilterDetails",
-      "Title": "Custom Filter Details",
-      "Group": "Title"
-    },
-    {
-      "Name": "CustomFilterName",
-      "Title": "Filter Name",
-      "Group": "Forme"
-    },
-    {
-      "Name": "EditFilter",
-      "Title": "Edit Filter",
-      "Group": "Forme"
-    },
-    {
-      "Name": "DeleteFilter",
-      "Title": "Delete Filter",
-      "Group": "Forme"
-    },
-    {
-      "Name": "FilterData",
-      "Title": "Filter Data",
-      "Group": "Forme"
-    },
-    {
-      "Name": "Hide",
-      "Title": "Hide",
-      "Group": "Forme"
-    },
-    {
-      "Name": "Show",
-      "Title": "Show",
-      "Group": "Forme"
-    },
-    {
       "Name": "SwapPosition",
       "Title": "Swap Position",
-      "Group": "Forme"
-    },
-    {
-      "Name": "FilterEditMode",
-      "Title": "Filter Edit Mode",
-      "Group": "Title",
-      "Description": "In this mode you can select which techniques to show when you activate this filter. You can use the buttons below to hide/show multiple techniques at once. You can also choose each technique individually below. When you are done, click Finish Editing to leave Edit Mode."
-    },
-    {
-      "Name": "FinishFilter",
-      "Title": "Finish Editing",
-      "Group": "Forme"
-    },
-    {
-      "Name": "HideAll",
-      "Title": "Hide All",
-      "Group": "Forme"
-    },
-    {
-      "Name": "ShowAll",
-      "Title": "Show All",
-      "Group": "Forme"
-    },
-    {
-      "Name": "SetCustomFilter",
-      "Title": "Select By Filter",
       "Group": "Forme"
     },
     {
@@ -1855,6 +1789,18 @@
       "Name": "HideAllEffects",
       "Title": "Hide All Effects",
       "Group": "Forme"
+    },
+    {
+      "Name": "HideUnusableTechniques",
+      "Title": "Hide Unusable Techniques",
+      "Group": "Forme",
+      "Description": "If this is on, the Actions page leaves out techniques this character can't use right now, such as ones that need another affinity or different gear. If it is off, they are shown with the reason they can't be used. Techniques above your max CR or for another ancestry are always left out."
+    },
+    {
+      "Name": "KeepActionFilter",
+      "Title": "Keep My Action Filter",
+      "Group": "Forme",
+      "Description": "If this is on, the Actions page stays on the filter you chose. If it is off, the filter changes by itself during a conflict: Turn Start when a round or your turn begins, and Off Turn when the round's updates are over or your turn ends."
     },
     {
       "Title": "Actions"
@@ -1910,6 +1856,116 @@
       "Title": "Techniques",
       "Group": "Untyped",
       "Variable": "repeating_formetech"
+    },
+    {
+      "Name": "RepeatingTechTurnStart",
+      "Title": "Turn Start",
+      "Group": "Untyped",
+      "Variable": "repeating_techturnstart"
+    },
+    {
+      "Name": "RepeatingTechSwift",
+      "Title": "Swift",
+      "Group": "Untyped",
+      "Variable": "repeating_techswift"
+    },
+    {
+      "Name": "RepeatingTechAside",
+      "Title": "Aside",
+      "Group": "Untyped",
+      "Variable": "repeating_techaside"
+    },
+    {
+      "Name": "RepeatingTechTempo",
+      "Title": "Tempo",
+      "Group": "Untyped",
+      "Variable": "repeating_techtempo"
+    },
+    {
+      "Name": "RepeatingTechBasic",
+      "Title": "Basic (old Tempo list)",
+      "Group": "Untyped",
+      "Variable": "repeating_techbasic"
+    },
+    {
+      "Name": "RepeatingTechQuick",
+      "Title": "Quick",
+      "Group": "Untyped",
+      "Variable": "repeating_techquick"
+    },
+    {
+      "Name": "RepeatingTechFull",
+      "Title": "Full",
+      "Group": "Untyped",
+      "Variable": "repeating_techfull"
+    },
+    {
+      "Name": "RepeatingTechSocial",
+      "Title": "Social",
+      "Group": "Untyped",
+      "Variable": "repeating_techsocial"
+    },
+    {
+      "Name": "RepeatingTechReaction",
+      "Title": "Reaction",
+      "Group": "Untyped",
+      "Variable": "repeating_techreaction"
+    },
+    {
+      "Name": "RepeatingTechPassive",
+      "Title": "Passive",
+      "Group": "Untyped",
+      "Variable": "repeating_techpassive"
+    },
+    {
+      "Name": "RepeatingTechBoost",
+      "Title": "Boost",
+      "Group": "Untyped",
+      "Variable": "repeating_techboost"
+    },
+    {
+      "Name": "RepeatingTechBrief",
+      "Title": "Brief",
+      "Group": "Untyped",
+      "Variable": "repeating_techbrief"
+    },
+    {
+      "Name": "RepeatingTechShort",
+      "Title": "Short",
+      "Group": "Untyped",
+      "Variable": "repeating_techshort"
+    },
+    {
+      "Name": "RepeatingTechLong",
+      "Title": "Long",
+      "Group": "Untyped",
+      "Variable": "repeating_techlong"
+    },
+    {
+      "Name": "RepeatingTechOther",
+      "Title": "Other",
+      "Group": "Untyped",
+      "Variable": "repeating_techother"
+    },
+    {
+      "Name": "BasicTechniques",
+      "Title": "Basic Actions",
+      "Group": "Action"
+    },
+    {
+      "Name": "LearnedTechniques",
+      "Title": "Learned Techniques",
+      "Group": "Action"
+    },
+    {
+      "Name": "NextStep",
+      "Title": "Next Step",
+      "Group": "Action"
+    },
+    {
+      "Name": "EndTurn",
+      "Title": "End Turn",
+      "Group": "Action"
     },
     {
       "Name": "FormeLoadCount",
@@ -2976,7 +3032,7 @@
       "Name": "ChannelingQi",
       "Group": "System",
       "Sub Group": "SysEncounter",
-      "Description": "Many techniques will interact with Qi by spending it to fuel the technique. Some techniques like Basic actions will help you generate Qi. You will also generate Qi whenever you start a future round."
+      "Description": "Many techniques will interact with Qi by spending it to fuel the technique. Some techniques like Tempo actions will help you generate Qi. You will also generate Qi whenever you start a future round."
     },
     {
       "Name": "TheGrid",

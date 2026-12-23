@@ -457,7 +457,7 @@ var WuxWorkerAdvancement = WuxWorkerAdvancement || (function () {
 				WuxWorkerSkills.UpdateStats(attributeHandler);
 				WuxWorkerJobs.UpdateStats(attributeHandler);
 				WuxWorkerStyles.UpdateStats(attributeHandler);
-				WuxWorkerActions.UpdateAllFormeActions(attributeHandler, undefined, forceFormeActionsRebuild);
+				WuxWorkerActions.UpdateAllFormeActions(attributeHandler, forceFormeActionsRebuild);
 				updateStats(attributeHandler);
 
 				leavePageVariables(attributeHandler);

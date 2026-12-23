@@ -81,11 +81,48 @@ class BaseFeatureDisplayBuilder {
                     ${this.printLimit()}
                 </div>
             </div>
+            ${this.printUnusableWarning()}
             ${this.printControls()}
             ${this.headContents}
             ${intro != undefined ? intro : ""}
             ${contents}
         </div>`;
+    }
+
+    // The attribute saying why the character can't use this technique now ("0" when they
+    // can), on the cards that know: the Actions page's (FormeTechniqueDatabase
+    // .getUnusableReasons, Worker-Actions.js). undefined on every other card.
+    getUnusableAttribute() {
+        return undefined;
+    }
+    printUnusableWarning() {
+        let fieldName = this.getUnusableAttribute();
+        return fieldName == undefined ? "" : `<input type="hidden" class="wuxFeatUnusable-flag" name="${fieldName}" value="0">
+            <div class="wuxFeatWarning"><span class="wuxFeatWarningTitle">&#9888; Can't be used</span><span name="${fieldName}"></span></div>`;
+    }
+    // The name, as the button that uses the technique; plain text while it can't be used.
+    printUseButton(rollTemplate, name) {
+        let button = `${this.printElementFlag()}<button class="wuxFeatureHeaderNameButton wuxFeatNameHost" type="roll" value="${rollTemplate}">
+            ${name}${this.printElementSymbol()}
+        </button>`;
+        let fieldName = this.getUnusableAttribute();
+        return fieldName == undefined ? button : `<input type="hidden" class="wuxFeatUnusable-flag" name="${fieldName}" value="0">
+            ${button}
+            <div class="wuxFeatNameDisabled wuxFeatNameHost">${name}${this.printElementSymbol()}</div>`;
+    }
+    // A name that isn't a button.
+    printTechniqueName(name) {
+        return `${this.printElementFlag()}<span class="wuxFeatNameHost">${name}${this.printElementSymbol()}</span>`;
+    }
+    // The symbol of the one element a technique is tied to, after its name: the flag in
+    // front holds the element ("0" for none) and picks the symbol (WCSS-Footer.css,
+    // "Technique element"). Its value comes from TechniqueData.getSingleElement.
+    printElementFlag() {
+        return "";
+    }
+    printElementSymbol() {
+        // No-break spaces, so the symbol stays on the same line as the name's last word.
+        return `<span class="wuxFeatElement">&nbsp;<span class="wuxFeatElementIcon">&nbsp;</span></span>`;
     }
 
     printName() {}
@@ -117,8 +154,8 @@ class BaseFeatureDisplayBuilder {
     printVariants() {}
 
     // Increase/Decrease Rank - only TechniqueRepeaterDisplayBuilderUsable
-    // overrides this (RepeatingFormeTech is the only repeater with a rank to
-    // change). Explicit "" (not the bare no-return stub printVariants() uses
+    // overrides this (the Actions page's sections are the only repeaters with a rank
+    // to change). Explicit "" (not the bare no-return stub printVariants() uses
     // above, which prints literally as the string "undefined" unless every
     // other subclass remembers to override it back to "" - see
     // BaseTechniqueDisplayBuilder's own printVariants() comment) since every
@@ -206,8 +243,7 @@ class BaseTechniqueDisplayBuilder extends BaseFeatureDisplayBuilder {
             ${this.printCheckEffects()}
             ${this.printEndEffects()}
             ${this.printWillBreakEffects()}
-            ${this.printEnhancementEffects()}
-            ${this.printFilterEditButtons()}`);
+            ${this.printEnhancementEffects()}`);
     }
 
     // label: "Range" (a More Info button when there's a description), main: the
@@ -312,18 +348,6 @@ class BaseTechniqueDisplayBuilder extends BaseFeatureDisplayBuilder {
         return this.printSectionField(this.printSectionFlag("Enhance"), title, contents,
             `<span class="wuxFeatPerRank">per rank</span>`);
     }
-
-    // Custom-filter edit mode's per-technique Hide/Show pair - only
-    // TechniqueRepeaterDisplayBuilderUsable overrides this (RepeatingFormeTech
-    // is the only repeater that's ever in edit mode), same stub-then-override
-    // shape as every other printX() here. Explicit "" (not a bare no-return
-    // stub, which prints literally as the string "undefined" - see
-    // printVariants'/printRankButtons' own comments above) since every other
-    // caller (items, static/non-repeater technique displays, the Technique
-    // Inspection popup's catalog cards) has nothing to print for this.
-    printFilterEditButtons() {
-        return "";
-    }
 }
 
 class TechniqueDisplayBuilder extends BaseTechniqueDisplayBuilder {
@@ -336,7 +360,10 @@ class TechniqueDisplayBuilder extends BaseTechniqueDisplayBuilder {
     }
 
     printName() {
-        return this.printNameField(this.printSpan(this.displayData.name));
+        return this.printNameField(this.printTechniqueName(this.printSpan(this.displayData.name)));
+    }
+    printElementFlag() {
+        return `<input type="hidden" class="wuxFeatElement-flag" value="${this.displayData.technique.getSingleElement()}">`;
     }
     printAccentFlag() {
         return `<input type="hidden" class="wuxFeatAccent-flag" value="${this.displayData.actionType}">`;
@@ -469,10 +496,7 @@ class TechniqueDisplayBuilder extends BaseTechniqueDisplayBuilder {
 
 class TechniqueDisplayBuilderUsable extends TechniqueDisplayBuilder {
     printName() {
-        let contents = `<button class="wuxFeatureHeaderNameButton" type="roll" value="${this.displayData.getSheetRollTemplate(true)}">
-            ${this.printSpan(this.displayData.name)}
-        </button>`
-        return this.printNameField(contents);
+        return this.printNameField(this.printUseButton(this.displayData.getSheetRollTemplate(true), this.printSpan(this.displayData.name)));
     }
 }
 
@@ -489,10 +513,80 @@ class TechniqueDisplayBuilderUsableWithCount extends TechniqueDisplayBuilderUsab
             ? `<input type="hidden" class="wuxHiddenSingleCount-flag" name="${this.countAttribute}" value="0">
                <span class="wuxFeatureHeaderNameCount">&times;<span name="${this.countAttribute}">0</span></span>`
             : "";
-        let contents = `${countInput}<button class="wuxFeatureHeaderNameButton" type="roll" value="${this.displayData.getSheetRollTemplate(true)}">
-            ${this.printSpan(this.displayData.name)}
-        </button>`
+        let contents = `${countInput}${this.printUseButton(this.displayData.getSheetRollTemplate(true), this.printSpan(this.displayData.name))}`;
         return this.printNameField(contents);
+    }
+}
+
+// A basic action's card on the Actions page: printed into the sheet rather than stored in
+// a repeating row, but with the same controls as the rows (TechniqueRepeaterDisplayBuilderUsable
+// below) - Show/Hide Effects, and rank buttons on the ones that can be ranked. displayData is
+// built with stat references (buildBasicTechniqueCard, WuxGS-Base.js), which show on the card as
+// live values and stay references in its roll.
+class BasicTechniqueDisplayBuilder extends TechniqueDisplayBuilderUsable {
+    getBasicAttribute(suffix) {
+        return `attr_${WuxTechSections.GetBasicVariable(this.displayData.technique, suffix)}`;
+    }
+    getUnusableAttribute() {
+        return WuxTechSections.IsRestricted(this.displayData.technique) ? this.getBasicAttribute("_techunusable") : undefined;
+    }
+    // "[[@{potency}+2]]" as text the page can show: the attribute's own value in a span.
+    printReferences(contents) {
+        return `${contents}`.replace(/\[\[([^\]]*)]]/g, (match, expression) =>
+            expression.replace(/@\{([^}]+)}/g, `<span name="attr_$1"></span>`));
+    }
+    printSpan(contents) {
+        return super.printSpan(this.printReferences(contents));
+    }
+    printMoreInfoButton(name, moreInfoFieldName) {
+        return super.printMoreInfoButton(this.printReferences(name), moreInfoFieldName);
+    }
+    // The section's colour is picked by the defense in this text, so the stat is left out.
+    printSectionFlag(value) {
+        return super.printSectionFlag(`${value}`.replace(/\[\[[^\]]*]]/g, ""));
+    }
+    printAccentFlag() {
+        return `<input type="hidden" class="wuxFeatAccent-flag" value="${this.displayData.actionLabel}">`;
+    }
+    printActionType() {
+        return this.printActionTypeField(
+            `<input type="hidden" class="wuxFeatChip-flag" value="${this.displayData.actionLabel}">`,
+            this.printTooltip(this.displayData.actionLabel, "Action", this.displayData.actionsDesc, this.getBasicAttribute("_moreinfo_action")));
+    }
+    // As the rows print it: the button is the cell's header.
+    printTargetType() {
+        if (this.displayData.targetType == "") {
+            return "";
+        }
+        return this.printTargetTypeField(this.printSpan(this.displayData.targetType),
+            this.printTooltip("Target", "Range", this.displayData.targetDesc, this.getBasicAttribute("_moreinfo_range")));
+    }
+    printRankButtons() {
+        let technique = this.displayData.technique;
+        if (!WuxTechSections.IsRankable(technique)) {
+            return "";
+        }
+        let printButton = (suffix, icon, className) => WuxSheetMain.Button(this.getBasicAttribute(suffix),
+            `<span class='wuxFeatureButtonIcon wuxRankButtonIcon-${icon}'></span>`, className);
+        let rankDownButton = printButton("_techrankdown", "Down", technique.rank > 1 ? "wuxFeatureButton" : "wuxFeatureButtonDisabled");
+        let rankUpButton = WuxSheetMain.HiddenSpanFieldToggle(this.getBasicAttribute("_techcanrankup"),
+            printButton("_techrankup", "Up", "wuxFeatureButton"),
+            printButton("_techrankup", "Up", "wuxFeatureButtonDisabled"));
+        return `<div class="wuxTechRankButtons"><span class="wuxTechRankButtonsLabel">Rank</span>${rankDownButton}${rankUpButton}</div>`;
+    }
+    // "0" means the effects show - see TechniqueRepeaterDisplayBuilderUsable.printShowEffectsToggle.
+    printHeaderBlockField(contents, intro) {
+        let effectsAttr = this.getBasicAttribute("_techeffects");
+        return `${super.printHeaderBlockField(contents, intro)}
+            <div class="wuxCatalogSelectSection">
+                <input type="hidden" class="wuxTechEffects-flag" name="${effectsAttr}" value="0">
+                ${WuxSheetMain.HiddenFieldToggle(effectsAttr,
+                    WuxSheetMain.Button(effectsAttr, "&#9662; Show Effects", "wuxShowEffectsButton"),
+                    WuxSheetMain.Button(effectsAttr, "&#9656; Hide Effects", "wuxShowEffectsButton"))}
+            </div>`;
+    }
+    printInfoBlockField(contents) {
+        return super.printInfoBlockField(WuxSheetMain.HiddenAuxField(this.getBasicAttribute("_techeffects"), contents));
     }
 }
 
@@ -536,9 +630,12 @@ class TechniqueRepeaterDisplayBuilder extends BaseTechniqueDisplayBuilder {
         return `<input type="hidden" class="wuxFeatAccent-flag" name="${this.getActionTypeAttribute("TechDisplayType")}" value="0">`;
     }
     printName() {
-        let contents = this.printSpanActionTypeAttribute("TechName");
+        let contents = this.printTechniqueName(this.printSpanActionTypeAttribute("TechName"));
         return `<input type="hidden" name="${this.getActionTypeAttribute("TechTrueName")}">
         ${this.printNameField(contents)}`;
+    }
+    printElementFlag() {
+        return `<input type="hidden" class="wuxFeatElement-flag" name="${this.getActionTypeAttribute("TechAffinity")}" value="0">`;
     }
     printLimit() {
         let fieldName = this.getActionTypeAttribute("TechLimit");
@@ -713,44 +810,13 @@ class TechniqueRepeaterDisplayBuilder extends BaseTechniqueDisplayBuilder {
 }
 
 class TechniqueRepeaterDisplayBuilderUsable extends TechniqueRepeaterDisplayBuilder {
-    // Filter Edit Mode's own "would this be visible if the filter being
-    // edited were applied right now?" indicator - same border+glow the
-    // Technique Catalog's selected-card state already uses
-    // (wuxCatalogCard-selected-flag, WCSS-Specialized.css). Reads a single
-    // combined flag (Forme_Show's max slot, Worker-Actions.js's
-    // setFilterEditMode/setTechniqueInFilter) rather than chaining two
-    // separate ones in CSS, since it needs to be an immediate sibling of
-    // .wuxFeature for the selector to match - that has to happen here, in
-    // print() itself, rather than nested inside printInfoBlock like
-    // everything else on this class.
-    print() {
-        let isVisibleFlag = this.getActionTypeAttribute("Forme_Show", WuxDef._max);
-        return `<input type="hidden" class="wuxFilterEditVisible-flag" name="${isVisibleFlag}" value="0">
-            ${super.print()}`;
+    // TechniqueDataAttributeHandler.setUnusableReason (WJS-Service.js).
+    getUnusableAttribute() {
+        return this.getActionTypeAttribute("TechRequirement");
     }
     printName() {
-        let contents = `<button class="wuxFeatureHeaderNameButton" type="roll" value="@{${WuxDef.GetVariable("Action_Use")}}">
-            ${this.printSpanActionTypeAttribute("TechName")}
-        </button>`
-        return this.printNameField(contents);
+        return this.printNameField(this.printUseButton(`@{${WuxDef.GetVariable("Action_Use")}}`, this.printSpanActionTypeAttribute("TechName")));
     }
-    printEnhancementEffects() {
-        // Enhance effect text is piggybacked onto TechOnEnter's max slot.
-        let fieldName = this.getActionTypeAttribute("TechOnEnter", WuxDef._max);
-        let enhancementBlock = WuxSheetMain.HiddenField(fieldName, this.printEnhancementEffectsField(this.printSpan(fieldName)));
-
-        // Hidden outright while editing a custom filter - printFilterEditButtons
-        // (below) takes over as this technique's action row instead. Every
-        // technique gets that in edit mode, not just ones with an enhance
-        // effect, so it can't just nest inside this fieldName-gated block -
-        // this wraps the WHOLE thing in a second, outer toggle instead.
-        // HiddenAuxField shows its content when the flag is "0" (not editing,
-        // the default) and hides it otherwise - the mirror image of
-        // printFilterEditButtons' own HiddenField below.
-        let editModeRowFlag = this.getActionTypeAttribute("Forme_EditFilter", WuxDef._max);
-        return WuxSheetMain.HiddenAuxField(editModeRowFlag, enhancementBlock);
-    }
-
     printRankButtons() {
         let rankUpField = this.getActionTypeAttribute("TechRankUp");
         // wuxRankButtonIcon-Up/-Down are empty spans - the triangle itself is
@@ -772,10 +838,7 @@ class TechniqueRepeaterDisplayBuilderUsable extends TechniqueRepeaterDisplayBuil
         // enhancement effect, so HiddenField hides this row entirely for
         // those instead of showing a permanently-disabled pair of arrows).
         let fieldName = this.getActionTypeAttribute("TechOnEnter", WuxDef._max);
-        let rankButtonsBlock = WuxSheetMain.HiddenField(fieldName, contents);
-
-        let editModeRowFlag = this.getActionTypeAttribute("Forme_EditFilter", WuxDef._max);
-        return WuxSheetMain.HiddenAuxField(editModeRowFlag, rankButtonsBlock);
+        return WuxSheetMain.HiddenField(fieldName, contents);
     }
 
     // Show/Hide Effects toggle - same button/format the Gear tab's owned-item
@@ -800,9 +863,12 @@ class TechniqueRepeaterDisplayBuilderUsable extends TechniqueRepeaterDisplayBuil
     // sharing the one default they always agree on - avoids that entirely.
     printShowEffectsToggle() {
         let showEffectsAttr = this.getActionTypeAttribute("TechShowEffects");
-        return WuxSheetMain.HiddenFieldToggle(showEffectsAttr,
+        // The extra flag tells the Actions page whether any card's effects show, for its
+        // Show/Hide All Effects button (WCSS-Footer.css, wuxActionsToolHideEffects).
+        return `<input type="hidden" class="wuxTechEffects-flag" name="${showEffectsAttr}" value="0">
+            ${WuxSheetMain.HiddenFieldToggle(showEffectsAttr,
             WuxSheetMain.Button(showEffectsAttr, "&#9662; Show Effects", "wuxShowEffectsButton"),
-            WuxSheetMain.Button(showEffectsAttr, "&#9656; Hide Effects", "wuxShowEffectsButton"));
+            WuxSheetMain.Button(showEffectsAttr, "&#9656; Hide Effects", "wuxShowEffectsButton"))}`;
     }
 
     // Overrides BaseFeatureDisplayBuilder's own version only to add the
@@ -819,10 +885,7 @@ class TechniqueRepeaterDisplayBuilderUsable extends TechniqueRepeaterDisplayBuil
     }
 
     // Overrides BaseTechniqueDisplayBuilder's own version to gate everything
-    // it normally prints behind TechShowEffects too - except
-    // printFilterEditButtons, which stays unwrapped so Hide/Show (custom
-    // filter edit mode) still works on a collapsed technique instead of
-    // requiring it to be expanded first.
+    // it normally prints behind TechShowEffects too.
     printInfoBlock() {
         let showEffectsAttr = this.getActionTypeAttribute("TechShowEffects");
         let effectsContent = `${this.printTrigger()}
@@ -835,32 +898,7 @@ class TechniqueRepeaterDisplayBuilderUsable extends TechniqueRepeaterDisplayBuil
             ${this.printEnhancementEffects()}`;
         // HiddenAuxField (the "0"/default branch), not HiddenField - see
         // printShowEffectsToggle's own comment on why "0" means shown here.
-        return this.printInfoBlockField(
-            `${WuxSheetMain.HiddenAuxField(showEffectsAttr, effectsContent)}
-            ${this.printFilterEditButtons()}`);
-    }
-
-    // Custom-filter edit mode's per-technique Hide/Show pair - shown for
-    // every technique while editing (Worker-Actions.js's
-    // FormeTechniqueDatabaseBase.setFilterEditMode writes editModeRowFlag/
-    // inFilterFlag to every row in one pass on entering/exiting edit mode or
-    // toggling a technique), regardless of whether that technique also has
-    // an enhance effect - see printEnhancementEffects' own edit-mode gate
-    // above for why these can't share one block.
-    printFilterEditButtons() {
-        let editModeRowFlag = this.getActionTypeAttribute("Forme_EditFilter", WuxDef._max);
-        let hideField = this.getActionTypeAttribute("Forme_Hide");
-        let showField = this.getActionTypeAttribute("Forme_Show");
-        // Whether this technique is currently included in the filter being
-        // edited - piggybacked onto Forme_Hide's own max slot, same
-        // "enabled flag lives on the clickable field's own max slot"
-        // convention the rank buttons use above.
-        let inFilterFlag = this.getActionTypeAttribute("Forme_Hide", WuxDef._max);
-        let hideButton = WuxSheetMain.Button(hideField, "<span class='wuxFeatureButtonIcon'>&#8722;</span> Hide", "wuxFeatureButton");
-        let showButton = WuxSheetMain.Button(showField, "<span class='wuxFeatureButtonIcon'>&#43;</span> Show", "wuxFeatureButton");
-        let contents = `<div class="wuxFeatureHeaderInfoEffect-EnhanceButtons">${WuxSheetMain.HiddenSpanFieldToggle(inFilterFlag, hideButton, showButton)}</div>`;
-
-        return WuxSheetMain.HiddenField(editModeRowFlag, contents);
+        return this.printInfoBlockField(WuxSheetMain.HiddenAuxField(showEffectsAttr, effectsContent));
     }
 }
 

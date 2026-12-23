@@ -580,7 +580,7 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
                 writeEquipBuildState(attrHandler, equipBuild);
             });
 
-            WuxWorkerActions.UpdateChangedActionsFromMenu(attributeHandler);
+            WuxWorkerActions.UpdateAllActionsFromMenu(attributeHandler);
             // Unequipping may drop a trait (e.g. Bow) a learned technique needed to
             // count toward a key skill (Aim/Martial/etc.) - see checkTechniqueItemTraits,
             // Worker-Skills.js.
@@ -910,7 +910,7 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
                 // equipped — its techniques are already present in the menu otherwise.
                 if (!wasAlreadyEquipped) {
                     let actionsAttributeHandler = new WorkerAttributeHandler();
-                    WuxWorkerActions.UpdateChangedActionsFromMenu(actionsAttributeHandler);
+                    WuxWorkerActions.UpdateAllActionsFromMenu(actionsAttributeHandler);
                     actionsAttributeHandler.run();
                 }
             });
@@ -1034,7 +1034,7 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
                 // unit of this item — its techniques stay available while any unit remains.
                 if (wasLastUnit) {
                     let actionsAttributeHandler = new WorkerAttributeHandler();
-                    WuxWorkerActions.UpdateChangedActionsFromMenu(actionsAttributeHandler);
+                    WuxWorkerActions.UpdateAllActionsFromMenu(actionsAttributeHandler);
                     actionsAttributeHandler.run();
                 }
             });
@@ -1858,7 +1858,7 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
                 writeEquipBuildState(attrHandler, []);
             });
 
-            WuxWorkerActions.UpdateChangedActionsFromMenu(attributeHandler);
+            WuxWorkerActions.UpdateAllActionsFromMenu(attributeHandler);
             // Unequipping may drop a trait (e.g. Bow) a learned technique needed to
             // count toward a key skill (Aim/Martial/etc.) - see checkTechniqueItemTraits,
             // Worker-Skills.js.
@@ -1925,7 +1925,7 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
                 attrHandler.addUpdate(WuxDef.GetVariable("Gear_EquipmentIsVisible"), "on");
             });
 
-            WuxWorkerActions.UpdateChangedActionsFromMenu(attributeHandler);
+            WuxWorkerActions.UpdateAllActionsFromMenu(attributeHandler);
             attributeHandler.run();
         }
 

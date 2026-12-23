@@ -36,8 +36,14 @@ var WuxConflictManager = WuxConflictManager || (function () {
                 case "!startround":
                     commandStartRound();
                     break;
+                case "!endroundupdate":
+                    commandEndRoundUpdate();
+                    break;
+                case "!startturn":
+                    commandStartTurn(msg);
+                    break;
                 case "!endturn":
-                    commandEndTurn(msg);
+                    commandEndTurn(msg, content);
                     break;
                 case "!endcombat":
                     commandEndConflict();
@@ -62,8 +68,16 @@ var WuxConflictManager = WuxConflictManager || (function () {
         commandStartRound = function () {
             startRound();
         },
-        commandEndTurn = function (msg) {
-            endTurn(msg);
+        commandEndRoundUpdate = function () {
+            endRoundUpdate();
+        },
+        commandStartTurn = function (msg) {
+            startTurn(msg);
+        },
+        // content: the character's id when sent by the sheet's End Turn button, otherwise empty
+        // and the selected tokens end their turn.
+        commandEndTurn = function (msg, content) {
+            endTurn(msg, content);
         },
         commandEndConflict = function () {
             endConflict();
@@ -174,6 +188,7 @@ var WuxConflictManager = WuxConflictManager || (function () {
         endConflict = function () {
             TargetReference.IterateOverActiveTargetData(function (tokenTargetData) {
                 if (tokenTargetData != undefined) {
+                    setSheetTurn(tokenTargetData.charId, false);
                     TokenReference.ResetTokenDisplay(tokenTargetData);
                 }
             });
@@ -226,13 +241,54 @@ var WuxConflictManager = WuxConflictManager || (function () {
             TargetReference.ClearActiveTargetData();
             state.WuxConflictManager.round = 0;
             state.WuxConflictManager.initiativeRolled = false;
+            state.WuxConflictManager.isRoundUpdate = false;
             state.WuxConflictManager.conflictType = "";
             setDefaultTeams();
+        },
+
+        // sheet filters
+        // ---------------------------
+
+        // Sets a character's attribute, creating it if the sheet has never stored it
+        // (SandboxAttributeHandler.addUpdate skips attributes that don't exist yet).
+        setSheetAttribute = function (charId, attributeName, newValue) {
+            let attribute = findObjs({_characterid: charId, _type: "attribute", name: attributeName}, {caseInsensitive: true})[0];
+            if (attribute == undefined) {
+                createObj("attribute", {_characterid: charId, name: attributeName, current: newValue});
+            }
+            else if (attribute.get("current") !== newValue) {
+                attribute.set("current", newValue);
+            }
+        },
+        // Picks one of the Actions page's filters (WuxTechSections.FilterNames, WAPI-Filter.js)
+        // on the character's sheet, unless its Keep My Action Filter setting is on.
+        setSheetFilter = function (charId, filterName) {
+            if (getAttrByName(charId, WuxDef.GetVariable("Forme_KeepActionFilter")) === "on") {
+                return;
+            }
+            setSheetAttribute(charId, WuxDef.GetVariable("Action_FormeTechniques", "FilterPreset"), filterName);
+        },
+        // Whether it is the character's turn. The flag is the filter that the sheet's Next Step
+        // button opens, "Combat" or "Social", or "0" when it isn't their turn. The sheet shows
+        // its Next Step and End Turn buttons by it (buildTurnButtons, WuxGS-Base.js).
+        setSheetTurn = function (charId, isTurn) {
+            let turnFilter = state.WuxConflictManager.conflictType == "Social" ? "Social" : "Combat";
+            setSheetAttribute(charId, WuxDef.GetVariable("Action_EndTurn", "_turn"), isTurn ? turnFilter : "0");
+        },
+        isSheetTurn = function (charId) {
+            let turnFilter = getAttrByName(charId, WuxDef.GetVariable("Action_EndTurn", "_turn"));
+            return turnFilter === "Combat" || turnFilter === "Social";
+        },
+        sendTurnWarning = function (msg, text) {
+            let warningMessage = new SystemInfoMessage(text);
+            warningMessage.setSender("System");
+            WuxMessage.SendToSender(warningMessage, msg);
         },
 
         // round start
         startRound = function (startConflict) {
             state.WuxConflictManager.round++;
+            state.WuxConflictManager.isRoundUpdate = true;
             let messages = [];
             messages.push(`Round ${state.WuxConflictManager.round} Begins!`);
             messages = messages.concat(setStartRoundTokens(startConflict));
@@ -242,6 +298,9 @@ var WuxConflictManager = WuxConflictManager || (function () {
         setStartRoundTokens = function (startConflict) {
             let messages = [];
             TargetReference.IterateOverActiveTargetData(function (tokenTargetData) {
+                setSheetTurn(tokenTargetData.charId, false);
+                setSheetFilter(tokenTargetData.charId, "Turn Start");
+
                 let tokenEffect = new TokenTargetEffectsData(tokenTargetData);
                 let attributeHandler = new SandboxAttributeHandler(tokenTargetData.charId);
                 tokenTargetData.refreshCombatDetails(attributeHandler);
@@ -368,10 +427,82 @@ var WuxConflictManager = WuxConflictManager || (function () {
             WuxMessage.Send(systemMessage);
         },
 
+        // Everyone has made their round start updates. A character already taking their turn
+        // keeps their filter.
+        endRoundUpdate = function () {
+            state.WuxConflictManager.isRoundUpdate = false;
+            TargetReference.IterateOverActiveTargetData(function (tokenTargetData) {
+                if (!isSheetTurn(tokenTargetData.charId)) {
+                    setSheetFilter(tokenTargetData.charId, "Off Turn");
+                }
+            });
+            let systemMessage = new SystemInfoMessage([`Round ${state.WuxConflictManager.round} Updates Are Over`, getPhaseStartMessage()]);
+            systemMessage.setSender("System");
+            WuxMessage.Send(systemMessage);
+        },
+
+        // start turn
+        startTurn = function (msg) {
+            if (state.WuxConflictManager.conflictType == "") {
+                sendTurnWarning(msg, "Start a battle or social conflict before starting a turn.");
+                return;
+            }
+            let targets = TokenReference.GetTokenTargetDataArray(msg);
+            if (targets.length == 0) {
+                sendTurnWarning(msg, "Select a token to start its turn.");
+                return;
+            }
+            let messages = targets.map(function (tokenTargetData) {
+                setSheetTurn(tokenTargetData.charId, true);
+                setSheetFilter(tokenTargetData.charId, "Turn Start");
+                return `${tokenTargetData.displayName} Starts Turn`;
+            });
+            let systemMessage = new SystemInfoMessage(messages);
+            systemMessage.setSender("System");
+            WuxMessage.Send(systemMessage);
+        },
+
         // end turn
-        endTurn = function (msg) {
+        // The tokens whose turn ends: the selected ones, or with a character id (the sheet's
+        // End Turn button) that character's token, preferring a selected one.
+        getEndTurnTargets = function (msg, charId) {
+            let selected = TokenReference.GetTokenTargetDataArray(msg);
+            if (charId == undefined || charId == "") {
+                return selected;
+            }
+            let targets = selected.filter(tokenTargetData => tokenTargetData.charId == charId);
+            if (targets.length == 0) {
+                TargetReference.IterateOverActiveTargetData(function (tokenTargetData) {
+                    if (tokenTargetData.charId == charId) {
+                        targets.push(tokenTargetData);
+                    }
+                });
+            }
+            return targets.slice(0, 1);
+        },
+        endTurn = function (msg, charId) {
+            let isFromSheet = charId != undefined && charId != "";
+            if (isFromSheet && !isSheetTurn(charId)) {
+                // A second click before the button went away: the turn has already ended.
+                return;
+            }
+            let targets = getEndTurnTargets(msg, charId);
+            if (targets.length == 0) {
+                if (isFromSheet) {
+                    setSheetTurn(charId, false);
+                    setSheetFilter(charId, "Off Turn");
+                    sendTurnWarning(msg, "This character has no token in the conflict, so only their sheet was updated.");
+                }
+                else {
+                    sendTurnWarning(msg, "Select a token to end its turn.");
+                }
+                return;
+            }
             setNextActiveTeam();
-            TokenReference.IterateOverSelectedTokens(msg, function (tokenTargetData) {
+            targets.forEach(function (tokenTargetData) {
+                setSheetTurn(tokenTargetData.charId, false);
+                setSheetFilter(tokenTargetData.charId, "Off Turn");
+
                 let messages = [];
                 messages.push(`${tokenTargetData.displayName} Ends Turn`);
                 let attributeHandler = new SandboxAttributeHandler(tokenTargetData.charId);
@@ -1169,7 +1300,7 @@ class TechniqueUseResolver extends TechniqueResolverData {
     static advantageRules() {
         const isSocial = resolver => resolver.technique.forms.indexOf("Social") >= 0;
         return [
-            {status: "Stat_Injured", side: "sender", amount: -1, perRank: true, when: resolver => resolver.technique.action != "Basic"},
+            {status: "Stat_Injured", side: "sender", amount: -1, perRank: true, when: resolver => resolver.technique.action != "Tempo"},
             {status: "Stat_Impaired", side: "sender", amount: -1},
             {status: "Stat_Sickened", side: "sender", amount: -1},
             {status: "Stat_Soaked", side: "sender", amount: -1},
@@ -1449,6 +1580,7 @@ class TechniqueUseResolver extends TechniqueResolverData {
             case "Resistance":
             case "Advantage":
             case "Move":
+            case "BreakFocus":
                 this.addMessage(techDisplayData.formatEffect(techniqueEffect));
                 break;
         }

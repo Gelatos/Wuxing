@@ -1812,24 +1812,24 @@
       "Description": "An Aside action works like a Swift action: when it is your turn you may use any number of Aside actions unless otherwise specified."
     },
     {
-      "Name": "BasicAction",
-      "Title": "Basic Action",
+      "Name": "TempoAction",
+      "Title": "Tempo Action",
       "Group": "TechFilterType",
       "Sub Group": "Action Type",
-      "Description": "A Basic action is a fast technique that generates EN for the user.",
-      "Abbr": "Basic"
+      "Description": "A Tempo action is a fast technique that generates EN for the user.",
+      "Abbr": "Tempo"
     },
     {
-      "Name": "BasicAction",
+      "Name": "TempoAction",
       "Group": "TechFilterType",
       "Sub Group": "Action Type",
-      "Description": "In a conflict, a Basic action can be used in place of a Quick action. When it is your turn you may either use two Quick actions or one Full action unless otherwise specified."
+      "Description": "In a conflict, a Tempo action can be used in place of a Quick action. When it is your turn you may either use two Quick actions or one Full action unless otherwise specified."
     },
     {
-      "Name": "BasicAction",
+      "Name": "TempoAction",
       "Group": "TechFilterType",
       "Sub Group": "Action Type",
-      "Description": "Basic actions have the special quality of being able to be used on allies' turns when they grant an ally the ability to use a Basic action."
+      "Description": "Tempo actions have the special quality of being able to be used on allies' turns when they grant an ally the ability to use a Tempo action."
     },
     {
       "Name": "QuickAction",

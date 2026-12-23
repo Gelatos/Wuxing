@@ -1150,6 +1150,14 @@ class TechniqueData extends WuxDatabaseData {
         return parts.length > 0 ? parts : ["Neutral"];
     }
 
+    // The element a technique is tied to, when it is exactly one; "0" with none, several, or
+    // an affinity that isn't an element (Spirit, Time...). Its card shows the element's
+    // symbol after the name (printTechniqueName, WuxGS-FeatureDisplayBuilder.js).
+    getSingleElement() {
+        let parts = this.getAffinityParts();
+        return parts.length === 1 && ["Wood", "Fire", "Earth", "Metal", "Water"].includes(parts[0]) ? parts[0] : "0";
+    }
+
     // Neutral always passes; otherwise the character needs at least one of the
     // technique's required affinities (same rule FormeTechniqueDatabase.checkTechniqueIsActive
     // applies for the technique's own affinity, exposed here so a technique can check
@@ -2993,6 +3001,11 @@ class TechniqueDisplayData {
         skillData[0] = skillData[0].trim();
         if (skillData.length > 1) {
             if (skillData[1] == "group") {
+                if (characterAttributeHandler != undefined && characterAttributeHandler.getGroupCheckVariable != undefined) {
+                    // The basic actions' printed cards read the highest value from the
+                    // sheet (WuxTechSections.GetGroupCheckVariable).
+                    return printValue(characterAttributeHandler.getGroupCheckVariable(skillData[0]), `Any ${skillData[0]}`);
+                }
                 if (characterAttributeHandler != undefined) {
                     let skillFilters = WuxDef.GetGroupVariables(new DatabaseFilterData("subGroup", skillData[0]));
                     let highest = 0;
@@ -3702,7 +3715,7 @@ class BaseTechniqueEffectDisplayData {
     }
 
     formatCallAssistEffect() {
-        this.effectDescription += `The target may use a Basic action`;
+        this.effectDescription += `The target may use a Tempo action`;
     }
 
     formatResistanceEffect(effect) {
@@ -4260,6 +4273,9 @@ class TechniqueEffectDisplayUseData extends BaseTechniqueEffectDisplayData {
             case "Move":
                 this.formatMoveEffect(effect);
                 break;
+            case "BreakFocus":
+                this.formatBreakFocusEffect();
+                break;
             case "EN":
                 this.formatEnEffect(effect);
                 break;
@@ -4269,6 +4285,11 @@ class TechniqueEffectDisplayUseData extends BaseTechniqueEffectDisplayData {
         }
 
         return this.effectDescription;
+    }
+
+    // The user picks which technique ends, so the target's Focus isn't removed for them.
+    formatBreakFocusEffect() {
+        this.effectDescription += `${this.senderName} ends a technique of their choice that ${this.targetName} is focusing on`;
     }
 
     formatTargetTake(effect) {

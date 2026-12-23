@@ -6,7 +6,6 @@ class FilterPopupAttributeHandler extends BasePopupAttributeHandler {
         this.baseDefinition = WuxDef.Get("TechFilterPopup");
         this.filterDefinitions = filterDefinitions;
         this.equipmentFilterDefinitions = equipmentFilterDefinitions;
-        this.sectionDefinition = WuxDef.Get("Action_FormeTechniques");
     }
 
     show(popupTitleDefinitionName) {
@@ -50,9 +49,6 @@ class FilterPopupAttributeHandler extends BasePopupAttributeHandler {
             this.attrHandler.addUpdate(filterDefs.getCompoundVariable(WuxDef.Get(key)), 0);
         });
     };
-    setFilterActive() {
-        this.attrHandler.addUpdate(this.getFilterVariable(), JSON.stringify(this.getTechniqueFilters()));
-    }
     getTechniqueFilters() {
         let techniqueFilters = [];
         let keys = this.filterDefinitions.getKeys();
@@ -102,9 +98,6 @@ class FilterPopupAttributeHandler extends BasePopupAttributeHandler {
             return 0;
         }
         return techniqueFilters;
-    }
-    getFilterVariable() {
-        return this.sectionDefinition.getVariable(WuxDef._filter);
     }
     getItemFilters() {
         if (!this.equipmentFilterDefinitions) { return 0; }
@@ -170,88 +163,6 @@ class FilterPopup {
             let filterPopupAttrHandler = new FilterPopupAttributeHandler(attrHandler, filterPopup.filterDefinitions, filterPopup.equipmentFilterDefinitions);
             filterPopupAttrHandler.resetFilterVariables();
         });
-    }
-}
-
-class TechniqueFilterPopup extends FilterPopup {
-    open() {
-        super.open("Popup_FilterTechniquePopupName", "Forme", "Technique");
-    }
-
-    applyFilter() {
-        let loader = new LoadingScreenHandler();
-        loader.showLoadingScreen(() => {
-            let filterPopup = this;
-            this.attributeHandler.addMod(this.filterDefinitions.getAllVariables());
-            // A custom filter from the popup replaces whatever the quick filter checkboxes
-            // had set, so uncheck them - otherwise they'd still show as active while no
-            // longer reflecting what's actually being filtered.
-            WuxWorkerActions.ClearBaseFilterCheckboxes(this.attributeHandler);
-
-            this.attributeHandler.addGetAttrCallback(function (attrHandler) {
-                let filterPopupAttrHandler = new FilterPopupAttributeHandler(attrHandler, filterPopup.filterDefinitions, filterPopup.equipmentFilterDefinitions);
-                filterPopupAttrHandler.setFilterActive();
-                filterPopupAttrHandler.hide();
-            });
-            this.attributeHandler.addFinishCallback(function (attrHandler) {
-                let filterPopupAttrHandler = new FilterPopupAttributeHandler(attrHandler, filterPopup.filterDefinitions, filterPopup.equipmentFilterDefinitions);
-                let attributeHandler2 = new WorkerAttributeHandler();
-                let filters = attrHandler.parseJSON(filterPopupAttrHandler.getFilterVariable());
-                WuxWorkerActions.UpdateAllFormeActions(attributeHandler2, filters);
-                attributeHandler2.addFinishCallback(() => {
-                    loader.hideLoadingScreen();
-                });
-                attributeHandler2.run();
-            });
-            this.attributeHandler.run();
-        });
-    }
-}
-
-// The Techniques section's "Show By Filter" button (Forme_SetCustomFilter,
-// edit mode only) - reuses the same plain technique filter picker as
-// TechniqueFilterPopup, but instead of replacing the live Actions-page
-// filter (Action_FormeTechniques' own _filter), it resolves the pick into a
-// technique-name list and hands it to WuxWorkerActions'
-// ApplyFilterEditSelectionFromPopup, which writes it into whichever custom
-// filter is currently being edited (Action_FormeTechniques' CustomFilterId -
-// untouched by anything in this file, so it survives the whole open ->
-// pick -> Apply round trip). No LoadingScreenHandler/ClearBaseFilterCheckboxes
-// here - those are specific to the live-filter path.
-class SetCustomFilterPopup extends FilterPopup {
-    open() {
-        super.open("Popup_FilterTechniquePopupName", "SetCustomFilter", "Technique");
-    }
-
-    applyFilter() {
-        let filterPopup = this;
-        this.attributeHandler.addMod(this.filterDefinitions.getAllVariables());
-
-        // getTechniqueFilters() returns the bare number 0 when nothing was
-        // picked - ApplyFilterEditSelectionFromPopup treats undefined as
-        // "match every technique currently in the kit" (same as pressing
-        // Show All), not an empty result.
-        let capturedTechniqueFilters;
-
-        this.attributeHandler.addGetAttrCallback(function (attrHandler) {
-            let filterPopupAttrHandler = new FilterPopupAttributeHandler(attrHandler, filterPopup.filterDefinitions, filterPopup.equipmentFilterDefinitions);
-            let techniqueFilters = filterPopupAttrHandler.getTechniqueFilters();
-            filterPopupAttrHandler.hide();
-            capturedTechniqueFilters = Array.isArray(techniqueFilters) ? techniqueFilters : undefined;
-        });
-        // Deferred to the finish callback - same shape every other
-        // FilterPopup subclass uses (TechniqueFilterPopup/ItemTechFilterPopup)
-        // for their own downstream action. ApplyFilterEditSelectionFromPopup
-        // starts its own separate WorkerAttributeHandler chain; firing it
-        // from inside addGetAttrCallback would start that chain before this
-        // popup's own setAttrsAsync (the hide() resets above) had actually
-        // run, racing two independent setAttrs calls against each other -
-        // which is why Forme_FilterData wasn't reliably getting the picked
-        // selection.
-        this.attributeHandler.addFinishCallback(function () {
-            WuxWorkerActions.ApplyFilterEditSelectionFromPopup(capturedTechniqueFilters);
-        });
-        this.attributeHandler.run();
     }
 }
 
@@ -353,13 +264,7 @@ class ItemFilterPopup extends FilterPopup {
 var WuxWorkerFilterPopup = WuxWorkerFilterPopup || (function () {
     'use strict';
 
-    const openFormeTechnique = function () {
-            Debug.Log("Open Technique Filter Popup");
-            let attributeHandler = new WorkerAttributeHandler();
-            new TechniqueFilterPopup(attributeHandler).open();
-            attributeHandler.run();
-        },
-        openCustomStyleFilter = function () {
+    const openCustomStyleFilter = function () {
             Debug.Log("Open Custom Style Filter Popup");
             let attributeHandler = new WorkerAttributeHandler();
             new StyleFilterPopup(attributeHandler).open();
@@ -377,12 +282,6 @@ var WuxWorkerFilterPopup = WuxWorkerFilterPopup || (function () {
             new ItemTechFilterPopup(attributeHandler).open();
             attributeHandler.run();
         },
-        openSetCustomFilter = function () {
-            Debug.Log("Open Set Custom Filter Popup");
-            let attributeHandler = new WorkerAttributeHandler();
-            new SetCustomFilterPopup(attributeHandler).open();
-            attributeHandler.run();
-        },
         close = function () {
             let attributeHandler = new WorkerAttributeHandler();
             new FilterPopup(attributeHandler).close();
@@ -397,23 +296,16 @@ var WuxWorkerFilterPopup = WuxWorkerFilterPopup || (function () {
             attributeHandler.addGetAttrCallback(function (attrHandler) {
                 let popupType = attrHandler.parseString(popupTypeVar);
                 let attributeHandler2 = new WorkerAttributeHandler();
-                if (popupType === "Forme") {
-                    new TechniqueFilterPopup(attributeHandler2).applyFilter();
-                } else if (popupType === "CustomStyle") {
+                if (popupType === "CustomStyle") {
                     new StyleFilterPopup(attributeHandler2).applyFilter();
                 } else if (popupType === "ItemFilter") {
                     new ItemFilterPopup(attributeHandler2).applyFilter();
                 } else if (popupType === "ItemTechFilter") {
                     new ItemTechFilterPopup(attributeHandler2).applyFilter();
-                } else if (popupType === "SetCustomFilter") {
-                    new SetCustomFilterPopup(attributeHandler2).applyFilter();
                 }
             });
 
             attributeHandler.run();
-        },
-        removeFilter = function () {
-            WuxWorkerActions.RefreshAllFormeActions();
         },
         clearFilter = function () {
             let attributeHandler = new WorkerAttributeHandler();
@@ -436,14 +328,11 @@ var WuxWorkerFilterPopup = WuxWorkerFilterPopup || (function () {
         };
 
     return {
-        OpenFormeTechnique : openFormeTechnique,
         OpenCustomStyleFilter: openCustomStyleFilter,
         OpenItemFilter: openItemFilter,
         OpenItemTechFilter: openItemTechFilter,
-        OpenSetCustomFilter: openSetCustomFilter,
         Close: close,
         ApplyFilter: applyFilter,
-        RemoveFilter: removeFilter,
         ClearFilter: clearFilter,
         ToggleAllInFilterCategory: toggleAllInFilterCategory
     };

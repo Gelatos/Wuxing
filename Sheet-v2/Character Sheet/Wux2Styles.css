@@ -133,33 +133,6 @@ input[type=number]::-webkit-inner-spin-button {
     box-sizing: border-box !important;
 }
 
-/* Same fixed-width-per-row idea as wuxFormeTechRepeater above, just sized to
-   each button's own content (wuxWidth120, WuxGS-Base.js's buildFilterPresetButtons)
-   instead of a fixed 240px card - without this override, the generic
-   wuxRepeatingFlexSection rule above gives every row flex: 1, stretching
-   each custom filter button to share the row equally instead of sitting at
-   its own natural width like the fixed preset buttons beside it. */
-.wuxCustomFilterButtonRepeater .repcontainer > .repitem {
-    flex: 0 0 auto !important;
-    width: auto !important;
-    /* wuxFlexTableItemGroup's own 5px padding (WCSS-Content.css) is what
-       actually spaces the fixed preset buttons apart, not any margin on
-       wuxTechFilterPresetButton itself - .repitem has no equivalent of its
-       own, so without this the custom filter buttons sit flush against
-       each other and against the fixed row above. */
-    padding: 5px !important;
-}
-
-/* auto-width rows still get spread across the full row (Roll20's own
-   .repcontainer default justify-content, which wuxRepeatingFlexSection's
-   own rule above never overrides) unless justify-content is pinned back to
-   flex-start here - same left-packed look as the fixed preset buttons
-   above (a plain wuxFlexTable row, whose own flex-start default was never
-   overridden by anything). */
-.wuxCustomFilterButtonRepeater .repcontainer {
-    justify-content: flex-start;
-}
-
 .wuxFormeTechRepeater .wuxFeature {
     box-sizing: border-box;
 }
@@ -3558,7 +3531,7 @@ input[type=hidden].wuxSidebar-Flag[value="on"] ~ .wuxSheetBody .wuxFloatSidebar 
    actual selection/mutual-exclusivity, it's just invisible and stretched to
    cover the whole button as the real click target, with :checked driving the
    "selected" look on its sibling span instead of a native radio dot. No
-   wuxButton base class on the wrapping div (see buildFilterPresetButtons) -
+   wuxButton base class on the wrapping div (see buildFilterButtons) -
    wuxTabButton doesn't carry one either, so nothing here needs to override
    wuxButton's own height/background/border. */
 .wuxTechFilterPresetButton
@@ -3567,8 +3540,7 @@ input[type=hidden].wuxSidebar-Flag[value="on"] ~ .wuxSheetBody .wuxFloatSidebar 
 	min-height: 20px;
 }
 
-.wuxTechFilterPresetButton input[type=radio],
-.wuxTechFilterPresetButton input[type=checkbox]
+.wuxTechFilterPresetButton input[type=radio]
 {
 	position: absolute;
 	top: 0;
@@ -3597,62 +3569,17 @@ input[type=hidden].wuxSidebar-Flag[value="on"] ~ .wuxSheetBody .wuxFloatSidebar 
 	border-radius: 5px;
 }
 
-/* Custom filter rows use a checkbox, not a radio, since a dynamic repeating
-   row id can't be baked into a static radio value (see buildFilterPresetButtons) -
-   :checked doesn't reliably clear across sibling rows the way a native radio
-   group does, so Worker-Actions.js's selectTechFilterWithData drives the
-   "selected" look through this local hidden flag instead (same
-   flag[value="on"]-plus-sibling idiom RepeatingOutfits already uses), while
-   the checkbox itself stays only the invisible click target above. */
-.wuxTechFilterPresetButton input[type=radio]:checked + span,
-.wuxTechFilterPresetButton input[type=hidden].wuxTechFilterPresetSelect-flag[value="on"] + span
+.wuxTechFilterPresetButton input[type=radio]:checked + span
 {
 	color: #FFFFFF;
 	font-size: 14px;
 	background: #512800;
 }
 
-.wuxTechFilterPresetButton input[type=radio]:hover + span,
-.wuxTechFilterPresetButton input[type=checkbox]:hover + span
+.wuxTechFilterPresetButton input[type=radio]:hover + span
 {
 	color: #FFFFFF;
 	background: linear-gradient(to right, #86530f, #815822, #6e420a);
-}
-
-/* Hidden unless a custom filter (not a fixed preset) is selected -
-   Action_FormeTechniques' own CustomFilterId is "0" whenever none is
-   (Worker-Actions.js's selectTechFilterWithData/deleteTechFilter/
-   applyTechniqueFilterPreset), same colocated-flag idiom used everywhere
-   else this session - "0", not "", since Roll20 doesn't reliably report a
-   blank attribute as "" for CSS attribute-selector matching. */
-.wuxCustomFilterDetails
-{
-	display: none;
-}
-
-input[type=hidden].wuxCustomFilterDetails-flag:not([value="0"]) + .wuxCustomFilterDetails
-{
-	display: block;
-}
-
-/* Exactly one of the Edit button / Filter Edit Mode section shows at a time,
-   both gated off the same Forme_EditFilter value (buildCustomFilterDetails/
-   buildFilterEditModeSection, WuxGS-Base.js) - "0" (not checked) shows the
-   Edit button and hides the section; anything else (checked, "on") does the
-   opposite. */
-.wuxFilterEditModeSection
-{
-	display: none;
-}
-
-input[type=hidden].wuxFilterEditMode-flag:not([value="0"]) + .wuxFilterEditModeSection
-{
-	display: block;
-}
-
-input[type=hidden].wuxFilterEditMode-flag:not([value="0"]) + .wuxEditFilterButton
-{
-	display: none;
 }
 
 .wuxFlexTableItemGroup3
@@ -5325,17 +5252,6 @@ input[type=hidden].wuxCatalogCard-selected-flag:not([value="0"]) + .wuxFeature
     box-shadow: 0 0 8px 2px rgba(126, 200, 227, 0.7);
 }
 
-/* Filter Edit Mode's own "would this be visible if the filter being edited
-   were applied right now?" indicator (Generator/WuxGS-FeatureDisplayBuilder.js's
-   TechniqueRepeaterDisplayBuilderUsable.print(), Worker-Actions.js's
-   setFilterEditMode/setTechniqueInFilter) - same border+glow as the catalog
-   card's selected state above. */
-input[type=hidden].wuxFilterEditVisible-flag:not([value="0"]) + .wuxFeature
-{
-    border-color: #7ec8e3;
-    box-shadow: 0 0 8px 2px rgba(126, 200, 227, 0.7);
-}
-
 input[type=hidden].wuxFilterFeature-flag + .wuxFeature
 {
     display: block;
@@ -5350,21 +5266,6 @@ input[type=hidden].wuxFilterFeature-flag[value="1"] + .wuxFeature
 {
     display: inline-block;
     flex: 1;
-}
-
-.wuxRepeatingFlexSection .wuxFeatureSectionHeader
-{
-    display: block;
-    flex: 1 1 100%;
-    min-width: 100vw;
-    max-width: 100%;
-    box-sizing: border-box;
-    padding-top: 15px;
-}
-
-.wuxRepeatingFlexSection .wuxFeatureSectionHeader span
-{
-    font-size: 14px;
 }
 
 .wuxFeatureHeader,
@@ -6076,7 +5977,7 @@ button[type=roll].wuxFeatureHeaderNameButton::before
 .sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Swift,
 .sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Quick,
 .sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Full,
-.sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Basic,
+.sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Tempo,
 .sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Reaction,
 .sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Passive
 {
@@ -6095,7 +5996,7 @@ button[type=roll].wuxFeatureHeaderNameButton::before
 .sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Swift,
 .sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Quick,
 .sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Full,
-.sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Basic,
+.sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Tempo,
 .sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Reaction,
 .sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Passive
 {
@@ -6204,9 +6105,9 @@ input.wuxFeatureHeader-flag[value^="Full"] + .wuxFeatureHeaderDisplayInfoActionT
     #2cb12800);
 }
 
-input.wuxFeatureHeader-flag[value^="Basic"] + .wuxFeatureHeaderDisplayInfoActionType,
-.wuxFeatureHeader-Basic,
-.sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Basic
+input.wuxFeatureHeader-flag[value^="Tempo"] + .wuxFeatureHeaderDisplayInfoActionType,
+.wuxFeatureHeader-Tempo,
+.sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Tempo
 {
     background: linear-gradient(to right,
     #fb93e7 80%,
@@ -12897,6 +12798,103 @@ div.wuxButton.wuxManualButton:hover span {
     color: #f2d68a;
 }
 
+/* Technique element: the symbol after the name of a technique tied to exactly one element
+   (printElementFlag, WuxGS-FeatureDisplayBuilder.js). The icons are plain line art, coloured
+   by the filters .wuxAffinityIcon(Element) uses. */
+.wuxFeatCard .wuxFeatElement
+{
+    display: none;
+}
+
+.wuxFeatCard .wuxFeatElement-flag:not([value="0"]) ~ .wuxFeatNameHost .wuxFeatElement
+{
+    display: inline;
+}
+
+/* Part of the text, not an inline-block: the line could break in front of one of those.
+   The space in it and the padding make it 14px wide. */
+.wuxFeatCard .wuxFeatElement .wuxFeatElementIcon
+{
+    display: inline;
+    padding: 0 11px 0 0;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 14px 14px;
+}
+
+.wuxFeatCard .wuxFeatElement-flag[value="Wood"] ~ .wuxFeatNameHost .wuxFeatElementIcon
+{
+    background-image: url(https://i.imgur.com/pjMuXYy.png);
+    filter: brightness(0) saturate(100%) invert(55%) sepia(67%) saturate(700%) hue-rotate(100deg) brightness(100%);
+}
+
+.wuxFeatCard .wuxFeatElement-flag[value="Fire"] ~ .wuxFeatNameHost .wuxFeatElementIcon
+{
+    background-image: url(https://i.imgur.com/aD41Ap4.png);
+    filter: brightness(0) saturate(100%) invert(15%) sepia(100%) saturate(2000%) hue-rotate(350deg) brightness(92%);
+}
+
+.wuxFeatCard .wuxFeatElement-flag[value="Earth"] ~ .wuxFeatNameHost .wuxFeatElementIcon
+{
+    background-image: url(https://i.imgur.com/1efdxRx.png);
+    filter: brightness(0) saturate(100%) invert(52%) sepia(100%) saturate(700%) hue-rotate(10deg) brightness(100%);
+}
+
+.wuxFeatCard .wuxFeatElement-flag[value="Metal"] ~ .wuxFeatNameHost .wuxFeatElementIcon
+{
+    background-image: url(https://i.imgur.com/CFQ9LJx.png);
+    filter: brightness(0) saturate(100%) invert(28%) sepia(100%) saturate(1000%) hue-rotate(250deg) brightness(90%);
+}
+
+.wuxFeatCard .wuxFeatElement-flag[value="Water"] ~ .wuxFeatNameHost .wuxFeatElementIcon
+{
+    background-image: url(https://i.imgur.com/KAcJG5h.png);
+    filter: brightness(0) saturate(100%) invert(52%) sepia(97%) saturate(500%) hue-rotate(200deg) brightness(105%);
+}
+
+/* A technique the character can't use now (printUseButton/printUnusableWarning,
+   WuxGS-FeatureDisplayBuilder.js): the flag holds the reason, "0" when there is none.
+   The name stops being the Use button and the reason shows under it. */
+.wuxFeatCard .wuxFeatNameDisabled
+{
+    display: none;
+    flex: 1;
+    min-width: 0;
+    color: #8a9197;
+    font-family: Helvetica, Arial, sans-serif;
+}
+
+.wuxFeatCard .wuxFeatWarning
+{
+    display: none;
+    margin: 4px 0;
+    padding: 3px 6px;
+    background-color: #3d1f1b;
+    border: 1px solid #b64a3a;
+    border-radius: 3px;
+    color: #f2b4a8;
+    font-size: 11px;
+    line-height: 14px;
+}
+
+.wuxFeatCard .wuxFeatWarningTitle
+{
+    display: block;
+    color: #ff7a66;
+    font-weight: bold;
+}
+
+.wuxFeatCard .wuxFeatName .wuxFeatUnusable-flag:not([value="0"]) ~ .wuxFeatureHeaderNameButton
+{
+    display: none;
+}
+
+.wuxFeatCard .wuxFeatUnusable-flag:not([value="0"]) ~ .wuxFeatNameDisabled,
+.wuxFeatCard .wuxFeatUnusable-flag:not([value="0"]) + .wuxFeatWarning
+{
+    display: block;
+}
+
 .wuxFeatCard .wuxFeatureHeaderNameCount,
 .sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatureHeaderNameCount
 {
@@ -13815,22 +13813,22 @@ div.wuxButton.wuxManualButton:hover span {
     background-color: #b98cff;
 }
 
-.wuxFeatAccent-flag[value^="Basic"] + .wuxFeatCard
+.wuxFeatAccent-flag[value^="Tempo"] + .wuxFeatCard
 {
     border-left-color: #fb93e7;
 }
 
-.wuxFeatChip-flag[value^="Basic"] + .wuxFeatChip
+.wuxFeatChip-flag[value^="Tempo"] + .wuxFeatChip
 {
     background-color: #fb93e7;
 }
 
-.sheet-rolltemplate-technique .sheet-wuxFeatAccent-Basic
+.sheet-rolltemplate-technique .sheet-wuxFeatAccent-Tempo
 {
     border-left-color: #fb93e7;
 }
 
-.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatChip-Basic
+.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatChip-Tempo
 {
     background-color: #fb93e7;
 }
@@ -15699,16 +15697,14 @@ div.wuxButton.wuxManualButton:hover span {
     border-radius: 12px;
 }
 
-.wuxActionsPage .wuxTechFilterPresetButton input[type=radio]:hover + span,
-.wuxActionsPage .wuxTechFilterPresetButton input[type=checkbox]:hover + span
+.wuxActionsPage .wuxTechFilterPresetButton input[type=radio]:hover + span
 {
     color: #f4f6f8;
     background: #343a3e;
     border-color: #71B9DE;
 }
 
-.wuxActionsPage .wuxTechFilterPresetButton input[type=radio]:checked + span,
-.wuxActionsPage .wuxTechFilterPresetButton input[type=hidden].wuxTechFilterPresetSelect-flag[value="on"] + span
+.wuxActionsPage .wuxTechFilterPresetButton input[type=radio]:checked + span
 {
     color: #ffffff;
     font-size: 11px;
@@ -15729,6 +15725,393 @@ div.wuxButton.wuxManualButton:hover span {
     width: auto;
     margin: 0;
     padding: 0 10px;
+}
+
+/* One button of each Show/Hide pair: Hide while any of the character's cards shows its
+   effects ("0", or nothing stored yet), or any section's basic actions are unfolded; Show
+   once everything is hidden. Techniques that are hidden altogether don't count, but the
+   chosen filter makes no difference, as the buttons change every section. */
+.wuxActionsPage:has(.repitem .wuxTechRow-flag:not([value="0"]) ~ .wuxFeature .wuxTechEffects-flag:not([value="on"])) .wuxActionsTools .wuxButton.wuxActionsToolShowEffects,
+.wuxActionsPage:has(.wuxBasicTech-flag:not([value="0"]) + .wuxBasicTech .wuxTechEffects-flag:not([value="on"])) .wuxActionsTools .wuxButton.wuxActionsToolShowEffects,
+.wuxActionsPage:has(.wuxBasicTechFold-flag:not([value="on"])) .wuxActionsTools .wuxButton.wuxActionsToolShowBasics
+{
+    display: none;
+}
+
+.wuxActionsPage:not(:has(.repitem .wuxTechRow-flag:not([value="0"]) ~ .wuxFeature .wuxTechEffects-flag:not([value="on"]))):not(:has(.wuxBasicTech-flag:not([value="0"]) + .wuxBasicTech .wuxTechEffects-flag:not([value="on"]))) .wuxActionsTools .wuxButton.wuxActionsToolHideEffects,
+.wuxActionsPage:not(:has(.wuxBasicTechFold-flag:not([value="on"]))) .wuxActionsTools .wuxButton.wuxActionsToolHideBasics
+{
+    display: none;
+}
+
+/*========================================
+    Technique sections (Actions page, buildTechniqueSections in WuxGS-Base.js): one
+    per action type, with its basic actions (printed into the sheet) ahead of the
+    character's own techniques.
+    The filters (WuxTechSections.FilterNames, WAPI-Filter.js) are these rules alone:
+    .wuxTechFilter-flag holds the chosen one, in front of .wuxTechSections. Any other
+    value there shows everything, like "All".
+    .wuxTechGroup is hidden when the filter leaves the section out, .wuxTechSection
+    inside it when the section has nothing to show, so neither overrules the other.
+========================================*/
+/* A section shows when one of its rows or basic actions does. Their flag is "0" while
+   the technique is hidden; a row's otherwise says what grants it. */
+.wuxTechSection
+{
+    display: none;
+    margin-bottom: 22px;
+}
+
+.wuxTechSection:has(.wuxBasicTech-flag:not([value="0"])),
+.wuxTechSection:has(.repitem .wuxTechRow-flag:not([value="0"]))
+{
+    display: block;
+}
+
+.wuxTechSection .repcontainer > .repitem:has(.wuxTechRow-flag[value="0"])
+{
+    display: none;
+}
+
+/* Turn Start, Combat, Social, Off Turn and Limited: the sections of some action types. */
+.wuxTechFilter-flag[value="Turn Start"] ~ .wuxTechSections .wuxTechGroup:not(.wuxTechStageTurnStart),
+.wuxTechFilter-flag[value="Combat"] ~ .wuxTechSections .wuxTechGroup:not(.wuxTechStageCombat),
+.wuxTechFilter-flag[value="Social"] ~ .wuxTechSections .wuxTechGroup:not(.wuxTechStageSocial),
+.wuxTechFilter-flag[value="Off Turn"] ~ .wuxTechSections .wuxTechGroup:not(.wuxTechStageOffTurn),
+.wuxTechFilter-flag[value="Limited"] ~ .wuxTechSections .wuxTechGroup:not(.wuxTechStageLimited)
+{
+    display: none;
+}
+
+/* Job, Styles, Perks and Gear: only the rows one of them grants, and no basic actions. */
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechSections .wuxBasicTechs,
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechSections .wuxTechGroup,
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechSections .wuxBasicTechs,
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechSections .wuxTechGroup,
+.wuxTechFilter-flag[value="Perks"] ~ .wuxTechSections .wuxBasicTechs,
+.wuxTechFilter-flag[value="Perks"] ~ .wuxTechSections .wuxTechGroup,
+.wuxTechFilter-flag[value="Gear"] ~ .wuxTechSections .wuxBasicTechs,
+.wuxTechFilter-flag[value="Gear"] ~ .wuxTechSections .wuxTechGroup
+{
+    display: none;
+}
+
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechSections .wuxTechGroup:has(.repitem .wuxTechRow-flag[value*="Job"])
+{
+    display: block;
+}
+
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value*="Job"]))
+{
+    display: none;
+}
+
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechSections .wuxTechGroup:has(.repitem .wuxTechRow-flag[value*="Style"])
+{
+    display: block;
+}
+
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value*="Style"]))
+{
+    display: none;
+}
+
+.wuxTechFilter-flag[value="Perks"] ~ .wuxTechSections .wuxTechGroup:has(.repitem .wuxTechRow-flag[value*="Perk"])
+{
+    display: block;
+}
+
+.wuxTechFilter-flag[value="Perks"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value*="Perk"]))
+{
+    display: none;
+}
+
+.wuxTechFilter-flag[value="Gear"] ~ .wuxTechSections .wuxTechGroup:has(.repitem .wuxTechRow-flag[value*="Gear"])
+{
+    display: block;
+}
+
+.wuxTechFilter-flag[value="Gear"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value*="Gear"]))
+{
+    display: none;
+}
+
+/* The character's turn (buildTurnButtons, WuxGS-Base.js). .wuxTechTurn-flag is "0" when it
+   isn't their turn, otherwise "Combat" or "Social". */
+.wuxTechTurnBar,
+.wuxTechTurnBar .wuxTechTurnNext,
+.wuxTechTurnBar .wuxTechTurnStep
+{
+    display: none;
+}
+
+.wuxTechTurn-flag[value="Combat"] ~ .wuxTechTurnBar,
+.wuxTechTurn-flag[value="Social"] ~ .wuxTechTurnBar,
+.wuxTechFilter-flag[value="Turn Start"] ~ .wuxTechTurnBar .wuxTechTurnNext
+{
+    display: block;
+}
+
+.wuxTechFilter-flag[value="Turn Start"] ~ .wuxTechTurnBar .wuxTechTurnEnd
+{
+    display: none;
+}
+
+.wuxTechTurn-flag[value="Combat"] ~ .wuxTechTurnBar .wuxTechTurnStepCombat,
+.wuxTechTurn-flag[value="Social"] ~ .wuxTechTurnBar .wuxTechTurnStepSocial
+{
+    display: inline;
+}
+
+.wuxSheetBody .wuxStyledPage .wuxTechTurnBar .wuxButton.wuxPageButton.wuxTechTurnButton,
+.wuxSheetBody .wuxStyledPage .wuxTechTurnBar .wuxTechTurnEndButton
+{
+    display: block;
+    width: 100%;
+    height: 30px;
+    margin: 0 0 8px;
+    padding: 0;
+    box-sizing: border-box;
+    background: #2e7d32;
+    border: 1px solid #58a85c;
+    border-radius: 4px;
+    color: #ffffff;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 14px;
+    font-weight: bold;
+    line-height: 28px;
+    text-align: center;
+}
+
+.wuxSheetBody .wuxStyledPage .wuxTechTurnBar .wuxTechTurnEndButton
+{
+    background: #b8714a;
+    border-color: #d08a62;
+}
+
+.wuxSheetBody .wuxStyledPage .wuxTechTurnBar .wuxButton.wuxPageButton.wuxTechTurnButton span
+{
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.wuxSheetBody .wuxStyledPage .wuxTechTurnBar .wuxTechTurnEndButton:hover
+{
+    background: #d08a62;
+}
+
+/* The action type's name: a bar in the colour its cards have (Action type and item group
+   colours, above). "Other" keeps the plain one. */
+.wuxTechSection .wuxTechHeader
+{
+    margin: 0 0 8px 0;
+    padding: 0 12px;
+    background: linear-gradient(to right, #454b50 0%, #2b2f32 100%);
+    border-left: 6px solid #cfd4d8;
+    border-radius: 4px;
+    color: #cfd4d8;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 18px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    line-height: 34px;
+    text-transform: uppercase;
+}
+
+.wuxTechSection .wuxTechHeaderTurnStart
+{
+    border-left-color: #ffbf3a;
+    color: #ffbf3a;
+}
+
+.wuxTechSection .wuxTechHeaderSwift
+{
+    border-left-color: #ffdf29;
+    color: #ffdf29;
+}
+
+.wuxTechSection .wuxTechHeaderAside
+{
+    border-left-color: #d4b8ff;
+    color: #d4b8ff;
+}
+
+.wuxTechSection .wuxTechHeaderTempo
+{
+    border-left-color: #fb93e7;
+    color: #fb93e7;
+}
+
+.wuxTechSection .wuxTechHeaderQuick
+{
+    border-left-color: #22e3c6;
+    color: #22e3c6;
+}
+
+.wuxTechSection .wuxTechHeaderFull
+{
+    border-left-color: #3fd23a;
+    color: #3fd23a;
+}
+
+.wuxTechSection .wuxTechHeaderSocial
+{
+    border-left-color: #b98cff;
+    color: #b98cff;
+}
+
+.wuxTechSection .wuxTechHeaderReaction
+{
+    border-left-color: #ff8f8f;
+    color: #ff8f8f;
+}
+
+.wuxTechSection .wuxTechHeaderPassive
+{
+    border-left-color: #9f9f9f;
+    color: #9f9f9f;
+}
+
+.wuxTechSection .wuxTechHeaderBoost
+{
+    border-left-color: #b9b29a;
+    color: #b9b29a;
+}
+
+.wuxTechSection .wuxTechHeaderBrief,
+.wuxTechSection .wuxTechHeaderShort,
+.wuxTechSection .wuxTechHeaderLong
+{
+    border-left-color: #7d9ad0;
+    color: #7d9ad0;
+}
+
+/* A section's basic actions under their fold bar (buildBasicTechniqueFold), which goes
+   when none of them shows. The flag is "on" while they are folded away. */
+.wuxBasicTechs
+{
+    display: none;
+    margin-bottom: 8px;
+}
+
+.wuxBasicTechs:has(.wuxBasicTech-flag:not([value="0"]))
+{
+    display: block;
+}
+
+/* The bar over a section's own techniques, shown when one of them is. */
+.wuxTechSection .wuxLearnedTechBar
+{
+    display: none;
+}
+
+.wuxTechSection:has(.repitem .wuxTechRow-flag:not([value="0"])) .wuxLearnedTechBar
+{
+    display: flex;
+}
+
+.wuxBasicTechs .wuxBasicTechBar
+{
+    position: relative;
+    display: flex;
+}
+
+.wuxBasicTechs .wuxBasicTechBar,
+.wuxTechSection .wuxLearnedTechBar
+{
+    align-items: center;
+    gap: 6px;
+    height: 22px;
+    margin-bottom: 4px;
+    padding: 0 8px;
+    background: #1f2326;
+    border: 1px solid #4a5054;
+    border-radius: 4px;
+    color: #cfd4d8;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.wuxBasicTechs .wuxBasicTechBar:hover
+{
+    background: #343a3e;
+    border-color: #71B9DE;
+}
+
+/* Covers the whole bar; input[type=checkbox] outranks Roll20's own checkbox size. */
+.wuxTechSections .wuxBasicTechs .wuxBasicTechBar input[type=checkbox].wuxBasicTechBarToggle
+{
+    position: absolute;
+    display: block;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 2;
+}
+
+.wuxBasicTechs .wuxBasicTechCaret
+{
+    color: #4CAF50;
+}
+
+.wuxBasicTechs .wuxBasicTechCaretClosed
+{
+    display: none;
+}
+
+.wuxBasicTechFold-flag[value="on"] ~ .wuxBasicTechBar .wuxBasicTechCaretOpen,
+.wuxBasicTechFold-flag[value="on"] ~ .wuxBasicTechGrid
+{
+    display: none;
+}
+
+.wuxBasicTechFold-flag[value="on"] ~ .wuxBasicTechBar .wuxBasicTechCaretClosed
+{
+    display: inline;
+}
+
+.wuxBasicTechGrid
+{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+}
+
+.wuxBasicTech
+{
+    flex: 0 0 auto;
+    width: 240px;
+    box-sizing: border-box;
+}
+
+/* Hidden: not checked yet, or can't be used and the setting hides those. */
+.wuxBasicTech-flag[value="0"] + .wuxBasicTech
+{
+    display: none;
+}
+
+/* A rankable basic action has a card per rank. */
+.wuxBasicRank
+{
+    display: none;
+}
+
+.wuxBasicRank-flag[value="1"] ~ .wuxBasicRank1,
+.wuxBasicRank-flag[value="2"] ~ .wuxBasicRank2,
+.wuxBasicRank-flag[value="3"] ~ .wuxBasicRank3,
+.wuxBasicRank-flag[value="4"] ~ .wuxBasicRank4,
+.wuxBasicRank-flag[value="5"] ~ .wuxBasicRank5,
+.wuxBasicRank-flag[value="6"] ~ .wuxBasicRank6,
+.wuxBasicRank-flag[value="7"] ~ .wuxBasicRank7,
+.wuxBasicRank-flag[value="8"] ~ .wuxBasicRank8,
+.wuxBasicRank-flag[value="9"] ~ .wuxBasicRank9
+{
+    display: block;
 }
 
 /*========================================

@@ -410,9 +410,9 @@ class TechniqueAssessment {
             output.points += this.basePoints + 6;
             output.pointCalc.push(technique.action);
         }
-        else if (technique.action == "Basic") {
+        else if (technique.action == "Tempo") {
             output.points += 1;
-            output.pointCalc.push("Basic");
+            output.pointCalc.push("Tempo");
         }
         // An Aside action takes the place of a Swift action, so it is assessed as one.
         else if (technique.action == "Swift" || technique.action == "Aside" || technique.action == "TurnStart" || technique.action == "RoundStart") {

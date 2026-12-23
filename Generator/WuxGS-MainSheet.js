@@ -1421,13 +1421,22 @@ var WuxSheetSidebar = WuxSheetSidebar || (function () {
             // old Post To dropdown used.
             let notebookDef = WuxDef.Filter([new DatabaseFilterData("group", "EmotePostType")])[1];
             let notebookTitle = notebookDef ? notebookDef.title : "Post To Notebook";
+            // Techniques the character can't use are left out of the Actions page instead of
+            // showing with the reason why (FormeTechniqueDatabase.isShown, Worker-Actions.js).
+            let hideUnusableDef = WuxDef.Get("Forme_HideUnusableTechniques");
+            // The API leaves this sheet's Actions filter alone as rounds and turns go by
+            // (setSheetFilter, WAPI-Combat.js).
+            let keepFilterDef = WuxDef.Get("Forme_KeepActionFilter");
             let contents = `${sidebarSubLabel("Chat")}
                 ${sidebarSwitch(prefixDef.getAttribute(), prefixDef.getTitle(), prefixDef.descriptions.join(" "))}
                 ${sidebarSwitch(WuxDef.GetAttribute("Chat_PostTarget"), notebookTitle,
                     "Emote buttons add a page to the open notebook instead of posting to chat.", "1")}
                 ${sidebarSubLabel("Gear")}
                 ${sidebarSwitch(autoEquipDef.getAttribute(), autoEquipDef.getTitle(), autoEquipDef.descriptions.join(" "))}
-                ${sidebarSwitch(alwaysShowTechniquesDef.getAttribute(), alwaysShowTechniquesDef.getTitle(), alwaysShowTechniquesDef.descriptions.join(" "))}`;
+                ${sidebarSwitch(alwaysShowTechniquesDef.getAttribute(), alwaysShowTechniquesDef.getTitle(), alwaysShowTechniquesDef.descriptions.join(" "))}
+                ${sidebarSubLabel("Actions")}
+                ${sidebarSwitch(hideUnusableDef.getAttribute(), hideUnusableDef.getTitle(), hideUnusableDef.descriptions.join(" "))}
+                ${sidebarSwitch(keepFilterDef.getAttribute(), keepFilterDef.getTitle(), keepFilterDef.descriptions.join(" "))}`;
             let titleDefinition = WuxDef.Get("Title_Settings");
             return sidebarSection(titleDefinition.getTitle(), titleDefinition.getAttribute(), contents,
                 "wuxSidebarSettingsSection", true);

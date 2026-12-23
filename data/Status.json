@@ -52,7 +52,7 @@
     {
       "Name": "Frozen",
       "Type": "Status",
-      "Description": "You cannot use Basic actions and cannot move. Even if this condition ends, on your next turn you cannot use any full or quick actions. Techniques are made against you at +2 Advantage.",
+      "Description": "You cannot use Tempo actions and cannot move. Even if this condition ends, on your next turn you cannot use any full or quick actions. Techniques are made against you at +2 Advantage.",
       "Value": 15,
       "ends round": true
     },
@@ -75,7 +75,7 @@
     {
       "Name": "Injured",
       "Type": "Status",
-      "Description": "You are severely injured. You have +1 Disadvantage per rank on all skill checks from techniques with the exception of Basic actions. You cannot maintain focus on any techniques. You do not block foes from entering your space. Characters that end movement on your space force you to move into an adjacent space. If you gain this status while already having ranks in Injured you also receive the Dying condition.\nThis status ends after a brief rest.",
+      "Description": "You are severely injured. You have +1 Disadvantage per rank on all skill checks from techniques with the exception of Tempo actions. You cannot maintain focus on any techniques. You do not block foes from entering your space. Characters that end movement on your space force you to move into an adjacent space. If you gain this status while already having ranks in Injured you also receive the Dying condition.\nThis status ends after a brief rest.",
       "Value": 5,
       "has ranks": true
     },
@@ -99,7 +99,7 @@
     {
       "Name": "Paralyzed",
       "Type": "Status",
-      "Description": "You cannot use Basic actions and can speak only falteringly. Even if this condition ends, on your next turn you cannot use any full or quick actions. Techniques are made against you at +2 Advantage.",
+      "Description": "You cannot use Tempo actions and can speak only falteringly. Even if this condition ends, on your next turn you cannot use any full or quick actions. Techniques are made against you at +2 Advantage.",
       "Value": 15,
       "ends round": true
     },
@@ -233,7 +233,7 @@
     {
       "Name": "Quickened",
       "Type": "Condition",
-      "Description": "On your turn, you can perform one additional Quick action or Basic action. If you are jolted, the jolted condition immediately ends. If you are stunned, both this condition and the stunned condition ends. ",
+      "Description": "On your turn, you can perform one additional Quick action or Tempo action. If you are jolted, the jolted condition immediately ends. If you are stunned, both this condition and the stunned condition ends. ",
       "Value": 12,
       "ends trigger": true,
       "beneficial effect": true,

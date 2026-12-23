@@ -1165,222 +1165,185 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                     let sectionDef = WuxDef.Get("Title_Techniques");
                     let card = DisplayCoreCharacterSheet.Card;
                     return `${card(`${WuxSheetMain.Header(sectionDef.getTitle())}
-                            ${buildFilterPresetButtons()}
-                            ${repeatingFormeSection()}`)}
+                            ${buildFilterButtons()}
+                            ${buildTechniqueSections()}`)}
                         ${buildInstantConsumablesSection()}
                         ${repeatingCustomTechniquesSection()}`;
                 },
 
-                // Replaces the old checkbox-based TechBaseFilter UI with four
-                // mutually-exclusive preset buttons (a native radio group, all
-                // sharing filterPresetField - same "one shared attribute, one
-                // wins" mechanism as the Manual's own categoryButton). "All"
-                // shows everything (Worker-Actions.js's
-                // applyTechniqueFilterPreset clears the filter outright for
-                // it, leaving only the job/CR-based restrictions
-                // FormeTechniqueDatabase always applies). filterPresetsField
-                // is the hidden, worker-populated store of the precomputed
-                // presets themselves (FormeTechniqueFilterPresets,
-                // FormeTechniqueDatabase.updateFilterPresets) - needs a real
-                // element here or the attribute wouldn't persist at all.
-                buildFilterPresetButtons = function () {
+                // The filter buttons: a radio group whose value the stylesheet alone reads
+                // (WuxTechSections.FilterNames; WCSS-Footer.css, "Technique sections"), so
+                // picking one shows and hides cards without a sheet worker running.
+                // "All" shows everything the character can use.
+                buildFilterButtons = function () {
                     let titleDef = WuxDef.Get("TechBaseFilter");
-                    let sectionDefinition = WuxDef.Get("Action_FormeTechniques");
-                    let filterPresetField = sectionDefinition.getAttribute("FilterPreset");
-                    let filterPresetsField = sectionDefinition.getAttribute("FilterPresets");
-                    let presetNames = ["All", "Basic Actions", "Basic Social", "Job + Style"];
-                    // The names above are the stored radio values and the keys of the
-                    // FilterPresets JSON (staticFormeTechniqueFilterPresetRules), so
-                    // saved sheets keep them; only the button text differs. "Basic" is
-                    // also an action type, so the basic techniques show as "Common".
-                    let presetLabels = {"Basic Actions": "Common Actions", "Basic Social": "Common Social"};
+                    let filterField = WuxDef.GetAttribute("Action_FormeTechniques", "FilterPreset");
 
-                    let defaultFlag = WuxSheetMain.CustomInput("hidden", filterPresetField, "", ` value="All"`);
-                    let presetsDataField = WuxSheetMain.CustomInput("hidden", filterPresetsField, "");
-
-                    // No wuxTechBaseFilterButtonGroup wrapper (flex: 0 0 auto, shared
-                    // with the unrelated Style Auto Filter buttons below) and no
-                    // wuxButton base class - wuxWidth120 (WCSS-Footer.css, the same
-                    // fixed-width utility the old Clear All/Custom Filter buttons
-                    // used here) gives all four an equal, fixed 120px instead of
-                    // flex-sharing the row. wuxTechFilterPresetButton's own look
-                    // mirrors the Overview/Details/Post sub-tabs (wuxTabButton,
-                    // WCSS-Content.css).
-                    let buttons = presetNames.map(name => WuxSheetMain.Table.FlexTableGroup(
-                        `<div class="wuxTechFilterPresetButton wuxWidth120">
-                            ${WuxSheetMain.CustomInput("radio", filterPresetField, "", ` value="${name}"`)}<span>${presetLabels[name] || name}</span>
+                    let buttons = WuxTechSections.FilterNames.map(name => WuxSheetMain.Table.FlexTableGroup(
+                        `<div class="wuxTechFilterPresetButton">
+                            ${WuxSheetMain.CustomInput("radio", filterField, "", ` value="${name}"${name == "All" ? " checked" : ""}`)}<span>${name}</span>
                         </div>`));
 
-                    // One custom-filter button per RepeatingTechFilters row -
-                    // Roll20 stamps this template once per existing row (same
-                    // "write the row template once, let Roll20 repeat it"
-                    // idiom as RepeatingOutfits/repeatingEmoteButtons), so
-                    // this is one control, not a loop. Not part of the fixed
-                    // buttons' own radio group - Forme_CustomFilterName's own
-                    // _learn suffix is the row's "select this filter"
-                    // checkbox, rescoped per row by Roll20's fieldset
-                    // mechanism same as every other per-row trigger this
-                    // session, since a dynamic row id can't be baked into a
-                    // static radio value the way the four fixed names can.
-                    // wuxTechFilterPresetSelect-flag (WCSS-Content.css) is the
-                    // sibling hidden flag Worker-Actions.js's
-                    // selectTechFilterWithData actually drives the "selected"
-                    // look through - a checkbox's own :checked state doesn't
-                    // reliably clear across sibling rows the way a native
-                    // radio group would.
-                    let customFilterNameDef = WuxDef.Get("Forme_CustomFilterName");
-                    let customFilterSelectField = customFilterNameDef.getAttribute(WuxDef._learn);
-                    // Same wuxRepeatingFlexSection wrapper repeatingFormeSection's
-                    // own buildRepeater uses for RepeatingFormeTech's card grid -
-                    // FlexTable/FlexTableGroup (an earlier attempt here) only
-                    // ever works on markup WE build directly; Roll20 wraps each
-                    // repeated row of a repeating section in its own .repitem
-                    // div first, one level outside anything in our own template,
-                    // so a FlexTable inside the template can't reach across rows.
-                    // wuxRepeatingFlexSection's own CSS (WCSS-Base.css) targets
-                    // .repcontainer (Roll20's wrapper around every .repitem)
-                    // instead, which is the only way to actually flex-wrap them.
-                    // wuxCustomFilterButtonRepeater is the same idea as
-                    // wuxFormeTechRepeater's own fixed-240px override, just
-                    // sized to each button's own content (wuxWidth120) instead
-                    // of a fixed card width.
-                    let customFilterButtons = `<div class="wuxNoRepControl wuxRepeatingFlexSection wuxCustomFilterButtonRepeater"><fieldset class="${WuxDef.GetVariable("RepeatingTechFilters")}">
-                        <div class="wuxTechFilterPresetButton wuxWidth120">
-                                ${WuxSheetMain.CustomInput("checkbox", customFilterSelectField, "")}
-                                ${WuxSheetMain.CustomInput("hidden", customFilterSelectField, "wuxTechFilterPresetSelect-flag")}
-                                <span name="${customFilterNameDef.getAttribute()}"></span>
-                            </div>
-                    </fieldset></div>`;
-
-                    // A page button (wuxActionsTool, WCSS-Footer.css "Actions page"),
-                    // like the Gear page's Open Catalog, under the filter pills.
-                    let addFilterDef = WuxDef.Get("Title_AddTechFilter");
-                    let addFilterButton = WuxSheetMain.Button(addFilterDef.getAttribute(),
-                        `<span style="color:#4CAF50;">&#43;</span> ${addFilterDef.getTitle()}`, "wuxPageButton wuxActionsTool");
-
-                    // Bulk-sets every technique card's own Show/Hide Effects
-                    // toggle (TechShowEffects, printShowEffectsToggle -
-                    // WuxGS-FeatureDisplayBuilder.js) at once instead of
-                    // clicking through each one - page buttons like Add Custom
-                    // Filter above, with the same right/down-triangle glyphs each
-                    // card's own toggle uses.
+                    // Bulk-sets every technique card's own Show/Hide Effects toggle at once
+                    // instead of clicking through each one - page buttons, with the same
+                    // right/down-triangle glyphs each card's own toggle uses. Of this pair and
+                    // the basic actions' below, the stylesheet shows only one button: Hide while
+                    // anything it would hide is showing, otherwise Show.
                     let showAllEffectsDef = WuxDef.Get("Forme_ShowAllEffects");
                     let hideAllEffectsDef = WuxDef.Get("Forme_HideAllEffects");
                     let showHideAllEffectsButtons = `${WuxSheetMain.Button(showAllEffectsDef.getAttribute(),
-                        `<span style="color:#4CAF50;">&#9662;</span> ${showAllEffectsDef.getTitle()}`, "wuxPageButton wuxActionsTool")}
+                        `<span style="color:#4CAF50;">&#9662;</span> ${showAllEffectsDef.getTitle()}`, "wuxPageButton wuxActionsTool wuxActionsToolShowEffects")}
                         ${WuxSheetMain.Button(hideAllEffectsDef.getAttribute(),
-                        `<span style="color:#4CAF50;">&#9656;</span> ${hideAllEffectsDef.getTitle()}`, "wuxPageButton wuxActionsTool")}`;
+                        `<span style="color:#4CAF50;">&#9656;</span> ${hideAllEffectsDef.getTitle()}`, "wuxPageButton wuxActionsTool wuxActionsToolHideEffects")}`;
 
-                    let customFilterDetails = buildCustomFilterDetails();
-                    let filterEditModeSection = buildFilterEditModeSection();
+                    // Unfolds or folds the basic actions of every section at once.
+                    let basicsDef = WuxDef.Get("Action_BasicTechniques");
+                    let basicsButtons = [
+                        {isShowing: true, glyph: "&#9662;", label: "Show"},
+                        {isShowing: false, glyph: "&#9656;", label: "Hide"}
+                    ].map(data => WuxSheetMain.Button(`attr_${WuxTechSections.GetBasicFoldButtonVariable(data.isShowing)}`,
+                        `<span style="color:#4CAF50;">${data.glyph}</span> ${data.label} ${basicsDef.getTitle()}`, `wuxPageButton wuxActionsTool wuxActionsTool${data.label}Basics`)).join("\n");
 
-                    // Shows Action_FormeTechniques' own title ("Techniques")
-                    // rather than titleDef's own ("Technique Filters") -
-                    // repeatingFormeSection's separate "Techniques" header is
-                    // gone now, so this is the only header text left for the
-                    // whole Techniques section. Still uses titleDef's own
-                    // _expand flag/collapse state (unchanged) - only the
-                    // displayed text changed, not which attribute drives it.
-                    // buildLoadFormeButton rides along as this header's own
-                    // additionalButtons, having moved here from that removed
-                    // header.
                     let sectionExpandField = titleDef.getAttribute(WuxDef._expand);
-                    // In the Techniques card, under its title: the filters' own
-                    // collapsible header (TechBaseFilter's title), then the preset
-                    // and custom filter pills in one row, then the tools.
                     let sectionHeader = WuxSheetMain.Header(
                         WuxSheetMain.CollapsibleHeader(`<span>${titleDef.getTitle()}</span>`,
                             sectionExpandField, buildLoadFormeButton()));
                     let sectionContent = WuxSheetMain.HiddenAuxField(sectionExpandField,
-                        `${defaultFlag}${presetsDataField}
-                        <div class="wuxActionsFilterRow">${WuxSheetMain.Table.FlexTable(buttons.join(""))}${customFilterButtons}</div>
-                        <div class="wuxActionsTools">${addFilterButton}${showHideAllEffectsButtons}</div>
-                        ${customFilterDetails}${filterEditModeSection}`);
+                        `<div class="wuxActionsFilterRow">${WuxSheetMain.Table.FlexTable(buttons.join(""))}</div>
+                        <div class="wuxActionsTools">${showHideAllEffectsButtons}
+                        ${basicsButtons}</div>`);
 
                     return sectionHeader + sectionContent;
                 },
 
-                // Shown only while a custom filter (not a fixed preset) is
-                // selected - CustomFilterId (Action_FormeTechniques,
-                // Worker-Actions.js's selectTechFilterWithData/
-                // deleteTechFilter) is "0" whenever none is, so this gates on
-                // that same attribute rather than needing its own separate
-                // flag. Forme_CustomFilterName's plain (unsuffixed) attribute
-                // is already the repeating field itself (the button's own
-                // <span name>), so its "Selected" suffix mints a distinct,
-                // non-repeating attribute here instead - a live, editable
-                // copy of whichever row is currently selected, synced by the
-                // same worker functions that handle selection/rename. The
-                // Edit button itself is additionally gated off separately
-                // (wuxFilterEditMode-flag, Forme_EditFilter's own value) so
-                // it hides once edit mode starts - buildFilterEditModeSection
-                // takes its place then.
-                buildCustomFilterDetails = function () {
-                    let detailsTitleDef = WuxDef.Get("Title_CustomFilterDetails");
-                    let sectionDefinition = WuxDef.Get("Action_FormeTechniques");
-                    let customFilterIdField = sectionDefinition.getAttribute("CustomFilterId");
-                    let customFilterNameDef = WuxDef.Get("Forme_CustomFilterName");
-                    let selectedNameField = customFilterNameDef.getAttribute("Selected");
-                    let editDef = WuxDef.Get("Forme_EditFilter");
-                    let deleteDef = WuxDef.Get("Forme_DeleteFilter");
-
-                    // Explicit default value="0" (not "" - Roll20 doesn't
-                    // reliably report a blank attribute as "" for CSS
-                    // attribute-selector matching, only an explicitly
-                    // written value), matching every other colocated flag's
-                    // own convention (WuxSheetMain.HiddenField's default).
-                    let flag = WuxSheetMain.CustomInput("hidden", customFilterIdField, "wuxCustomFilterDetails-flag", ` value="0"`);
-                    let editModeFlag = WuxSheetMain.CustomInput("hidden", editDef.getAttribute(), "wuxFilterEditMode-flag", ` value="0"`);
-                    let editButton = `${editModeFlag}<div class="wuxEditFilterButton">
-                        ${WuxSheetMain.Button(editDef.getAttribute(), `<span style="color:#5bc0de;">&#9998;</span> ${editDef.getTitle()}`, "wuxRepeatingTechActionButton")}
-                    </div>`;
-
-                    // Same CollapsibleHeader/_expand shape every other
-                    // collapsible section on this page uses (e.g.
-                    // buildFilterPresetButtons' own header) - Worker-Actions.js's
-                    // addTechFilter resets this flag to "0" (shown) whenever
-                    // a new filter is created, so a player who's collapsed
-                    // this before still sees their brand new filter's
-                    // details right away.
-                    let sectionExpandField = detailsTitleDef.getAttribute(WuxDef._expand);
-                    let sectionHeader = WuxSheetMain.Header(
-                        WuxSheetMain.CollapsibleHeader(`<span>${detailsTitleDef.getTitle()}</span>`, sectionExpandField));
-                    let sectionContent = WuxSheetMain.HiddenAuxField(sectionExpandField,
-                        `${WuxSheetMain.CustomInput("text", selectedNameField, "wuxInput")}
-                        ${editButton}
-                        ${WuxSheetMain.Button(deleteDef.getAttribute(), `<span style="color:#cc3333;">&#10008;</span> ${deleteDef.getTitle()}`, "wuxRepeatingTechActionButton")}`);
-
-                    return `${flag}<div class="wuxCustomFilterDetails">${sectionHeader}${sectionContent}</div>`;
+                // One section per action type: its basic actions, then the character's own
+                // techniques. The flag in front holds the chosen filter for the stylesheet; it
+                // sits outside the filters' own collapsible part so that hiding the buttons
+                // keeps the choice.
+                buildTechniqueSections = function () {
+                    let filterField = WuxDef.GetAttribute("Action_FormeTechniques", "FilterPreset");
+                    let sections = WuxTechSections.Sections.map(section => {
+                        let repeaterId = WuxTechSections.GetRepeaterId(section.key);
+                        let basicCards = WuxTechSections.GetBasicTechniques()
+                            .filter(technique => WuxTechSections.GetRepeaterId(technique.action) === repeaterId)
+                            .map(buildBasicTechnique).join("\n");
+                        return {section: section, basicCards: basicCards};
+                    });
+                    return `${WuxSheetMain.CustomInput("hidden", filterField, "wuxTechFilter-flag", ` value="All"`)}
+                    ${WuxSheetMain.CustomInput("hidden", `attr_${WuxTechSections.GetTurnVariable()}`, "wuxTechTurn-flag", ` value="0"`)}
+                    ${buildBasicTechniqueFields(sections.map(data => data.basicCards).join(""))}
+                    <div class="wuxTechSections">
+                        ${sections.map(data => buildTechniqueSection(data.section, data.basicCards)).join("\n")}
+                    </div>
+                    ${buildTurnButtons()}`;
                 },
 
-                // Replaces the (now-hidden) Edit button while a custom
-                // filter is being edited - gated by the exact same
-                // wuxFilterEditMode-flag/Forme_EditFilter value
-                // buildCustomFilterDetails' own editButton wrapper uses, so
-                // exactly one of the two is ever visible. The help button
-                // mirrors printMoreInfoButton's own shape (a plain
-                // wuxManualButton bound to Title_FilterEditMode's own
-                // _moreinfo attribute) via the generic
-                // listenerOpenManualForDefinitions dispatcher
-                // (WuxGS-Backend.js), same mechanism every other "explain
-                // this definition" button this session already uses.
-                buildFilterEditModeSection = function () {
-                    let titleDef = WuxDef.Get("Title_FilterEditMode");
-                    let editDef = WuxDef.Get("Forme_EditFilter");
-                    let finishDef = WuxDef.Get("Forme_FinishFilter");
-                    let hideAllDef = WuxDef.Get("Forme_HideAll");
-                    let showAllDef = WuxDef.Get("Forme_ShowAll");
-                    let setCustomFilterDef = WuxDef.Get("Forme_SetCustomFilter");
+                // The buttons under the techniques during the character's turn, which the API
+                // starts (startTurn, WAPI-Combat.js). The stylesheet shows Next Step with the
+                // Turn Start filter, named for the kind of conflict, and End Turn with any other.
+                buildTurnButtons = function () {
+                    let nextStepDef = WuxDef.Get("Action_NextStep");
+                    let nextStepLabels = ["Combat", "Social"].map(name =>
+                        `<span class="wuxTechTurnStep wuxTechTurnStep${name}">${nextStepDef.getTitle()}: ${name} &#9656;</span>`).join("");
+                    return `<div class="wuxTechTurnBar">
+                        <div class="wuxTechTurnNext">${WuxSheetMain.Button(nextStepDef.getAttribute(), nextStepLabels, "wuxPageButton wuxTechTurnButton")}</div>
+                        <div class="wuxTechTurnEnd"><button class="wuxTechTurnEndButton" type="roll" value="!endturn @{character_id}"><span>${WuxDef.Get("Action_EndTurn").getTitle()}</span></button></div>
+                    </div>`;
+                },
 
-                    let flag = WuxSheetMain.CustomInput("hidden", editDef.getAttribute(), "wuxFilterEditMode-flag", ` value="0"`);
-                    let header = `${WuxSheetMain.Header(titleDef.getTitle())}
-                        ${WuxSheetMain.Button(titleDef.getAttribute(WuxDef._moreinfo), "?", "wuxManualButton")}`;
-                    let buttons = `${WuxSheetMain.Button(finishDef.getAttribute(), `<span style="color:#5bc0de;">&#10003;</span> ${finishDef.getTitle()}`, "wuxRepeatingTechActionButton")}
-                        ${WuxSheetMain.Button(hideAllDef.getAttribute(), `<span style="color:#cc3333;">&#8722;</span> ${hideAllDef.getTitle()}`, "wuxRepeatingTechActionButton")}
-                        ${WuxSheetMain.Button(showAllDef.getAttribute(), `<span style="color:#4caf50;">&#43;</span> ${showAllDef.getTitle()}`, "wuxRepeatingTechActionButton")}
-                        ${WuxSheetMain.Button(setCustomFilterDef.getAttribute(), `<span style="color:#c8a020;">&#9776;</span> ${setCustomFilterDef.getTitle()}`, "wuxRepeatingTechActionButton")}`;
+                // Defaults for the attributes the basic actions' cards show and roll with.
+                // Most stats are only ever displayed on the sheet, so without one here a stat
+                // that was never set would be blank on the card and an error in the roll. CR
+                // has its own field.
+                // basicCards: every printed card; their spans name the stats they use.
+                buildBasicTechniqueFields = function (basicCards) {
+                    let groupCheckVariables = WuxTechSections.GetBasicGroupChecks().map(WuxTechSections.GetGroupCheckVariable);
+                    let variables = new Set(groupCheckVariables);
+                    for (let match of basicCards.matchAll(/<span name="attr_([^"]+)"><\/span>/g)) {
+                        variables.add(match[1]);
+                    }
+                    variables.delete(WuxDef.GetVariable("CR"));
+                    let fields = [...variables].map(variable =>
+                        WuxSheetMain.CustomInput("hidden", `attr_${variable}`, "", ` value="0"`));
+                    fields.push(WuxSheetMain.CustomInput("hidden", `attr_${WuxTechSections.GetSheetNameVariable()}`, "",
+                        ` value="@{${WuxDef.GetVariable("SheetName")}}"`));
+                    return fields.join("\n");
+                },
+                // One basic action. Every character has them, so their cards are printed here
+                // instead of filling repeating rows. A rankable one is printed once per rank, with the stored
+                // rank choosing the card that shows; one that needs an affinity stays hidden
+                // until the worker has checked for it
+                // (FormeTechniqueDatabase.syncBasicTechniques, Worker-Actions.js).
+                buildBasicTechnique = function (technique) {
+                    let getAttribute = suffix => `attr_${WuxTechSections.GetBasicVariable(technique, suffix)}`;
+                    let contents = "";
+                    if (WuxTechSections.IsRankable(technique)) {
+                        let maxRank = technique.getMaxRank(9);
+                        contents += WuxSheetMain.CustomInput("hidden", getAttribute("_techrank"), "wuxBasicRank-flag", ` value="1"`);
+                        for (let rank = 1; rank <= maxRank; rank++) {
+                            contents += `<div class="wuxBasicRank wuxBasicRank${rank}">${buildBasicTechniqueCard(technique.name, rank)}</div>`;
+                        }
+                    } else {
+                        contents += buildBasicTechniqueCard(technique.name, 1);
+                    }
+                    // "0" while it's hidden, like a row's flag.
+                    let flag = WuxTechSections.IsRestricted(technique)
+                        ? WuxSheetMain.CustomInput("hidden", getAttribute("_techshown"), "wuxBasicTech-flag", ` value="0"`)
+                        : `<input type="hidden" class="wuxBasicTech-flag" value="1">`;
+                    return `${flag}<div class="wuxBasicTech">${contents}</div>`;
+                },
+                buildBasicTechniqueCard = function (techniqueName, rank) {
+                    // A fresh technique each time: displaying one changes its effects.
+                    let technique = WuxTechs.Get(techniqueName);
+                    technique.setRank(rank);
+                    let referenceHandler = {
+                        useAttributeReferences: true,
+                        getGroupCheckVariable: WuxTechSections.GetGroupCheckVariable,
+                        parseString: () => "0",
+                        parseInt: () => 0
+                    };
+                    let displayData = new TechniqueDisplayData(technique, undefined, referenceHandler);
+                    displayData.displayname = `@{${WuxDef.GetVariable("DisplayName")}}`;
+                    displayData.technique.displayname = displayData.displayname;
+                    displayData.sheetname = `@{${WuxTechSections.GetSheetNameVariable()}}`;
+                    let builder = new BasicTechniqueDisplayBuilder(displayData);
+                    builder.setFeatureBonusClasses("wuxActionFeature");
+                    return builder.print();
+                },
 
-                    return `${flag}<div class="wuxFilterEditModeSection">${header}${buttons}</div>`;
+                // A section's basic actions under a bar that folds them away. Each section keeps
+                // its own state: "on" = folded, so they start open. The bar's invisible checkbox
+                // is the control and the stylesheet does the rest.
+                buildBasicTechniqueFold = function (section, basicCards) {
+                    let basicsDef = WuxDef.Get("Action_BasicTechniques");
+                    let foldField = `attr_${WuxTechSections.GetBasicFoldVariable(section.key)}`;
+                    return `<div class="wuxBasicTechs">
+                        ${WuxSheetMain.CustomInput("hidden", foldField, "wuxBasicTechFold-flag", ` value="0"`)}
+                        <div class="wuxBasicTechBar">
+                            <input type="checkbox" class="wuxBasicTechBarToggle" name="${foldField}">
+                            <span class="wuxBasicTechCaret wuxBasicTechCaretOpen">&#9662;</span>
+                            <span class="wuxBasicTechCaret wuxBasicTechCaretClosed">&#9656;</span>
+                            <span class="wuxBasicTechBarTitle">${basicsDef.getTitle()}</span>
+                        </div>
+                        <div class="wuxBasicTechGrid">${basicCards}</div>
+                    </div>`;
+                },
+
+                // One action type: its basic actions, then the character's own techniques. A
+                // row's flag (TechActionType's max slot) is "0" while its technique is
+                // hidden, otherwise what grants it: "Job", "Style", "Perk", "Gear". The
+                // stylesheet hides the outer div when the filter leaves the section out, and
+                // the inner one when it has nothing to show.
+                buildTechniqueSection = function (section, basicCards) {
+                    let repeaterDefinition = WuxDef.Get(WuxTechSections.GetRepeaterId(section.key));
+                    let row = `${WuxSheetMain.CustomInput("hidden", getActionTypeAttribute("TechActionType", WuxDef._max), "wuxTechRow-flag", ` value="0"`)}
+                        ${printFormTechniqueFullActionDisplay()}`;
+                    return `<div class="wuxTechGroup ${WuxTechSections.GetStageClasses(section.key)}"><div class="wuxTechSection">
+                        <div class="wuxTechHeader wuxTechHeader${section.key}">${repeaterDefinition.getTitle()}</div>
+                        ${basicCards != "" ? buildBasicTechniqueFold(section, basicCards) : ""}
+                        <div class="wuxLearnedTechBar">${WuxDef.Get("Action_LearnedTechniques").getTitle()}</div>
+                        ${buildRepeater(repeaterDefinition.getVariable(), row, "wuxFormeTechRepeater")}
+                    </div></div>`;
                 },
 
                 buildItemTechniqueDisplay = function (item) {
@@ -1416,24 +1379,6 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                     return DisplayCoreCharacterSheet.Card(`${WuxSheetMain.Header(sectionDef.getTitle())}
                     <div class="wuxFlexTable">${output}</div>`);
                 },
-                // No header of its own anymore - buildFilterPresetButtons'
-                // own "Technique Filters" header now shows Action_FormeTechniques'
-                // title ("Techniques") instead, so this repeater's own
-                // separate "Techniques" header would just be a duplicate
-                // label. Its Load Forme button rode along into that header
-                // too (buildLoadFormeButton).
-                repeatingFormeSection = function () {
-                    let repeaterDefinition = WuxDef.Get("RepeatingFormeTech");
-                    let repeatingVariable = repeaterDefinition.getVariable();
-
-                    // IsVisible is piggybacked onto TechActionType's max slot.
-                    let actionDisplay = WuxSheetMain.HiddenField(getActionTypeAttribute("TechActionType", WuxDef._max),
-                        printFormTechniqueFullActionDisplay());
-                    let displayTechniquesContents = buildRepeater(repeatingVariable, actionDisplay, "wuxFormeTechRepeater");
-
-                    return `${displayTechniquesContents}
-                    ${WuxSheetMain.Row("&nbsp;")}`;
-                },
                 repeatingCustomTechniquesSection = function () {
                     let repeatingDef = WuxDef.Get("RepeatingCustomTech");
                     let setDataTechniqueAttr = WuxDef.GetAttribute("Action_SetData");
@@ -1455,12 +1400,8 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                     ${contents}`);
                 },
 
-                // Moved out of the old (now-removed) repeatingFormeSection
-                // header into buildFilterPresetButtons' own header as an
-                // additionalButtons argument (WuxSheetMain.CollapsibleHeader) -
-                // still page-gated the same way (only shown on the Actions
-                // page) and still hidden outright when there's nothing to
-                // load (Action_FormeLoadCount == 0).
+                // In the filters' header (buildFilterButtons). Only shown on the Actions page,
+                // and hidden when there's nothing to load (Action_FormeLoadCount == 0).
                 buildLoadFormeButton = function () {
                     let loadFormeField = WuxDef.GetAttribute("Action_FormeLoadCount");
                     let loadFormeDef = WuxDef.Get("Action_FormeLoad");
@@ -1472,19 +1413,13 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
 
                 printFormTechniqueFullActionDisplay = function () {
                     let techniqueDisplayBuilder = new TechniqueRepeaterDisplayBuilderUsable(WuxDef.Get("Action"));
-                    // Display-type header flag is piggybacked onto TechTrueName's max slot.
-                    let techDisplayTypeField = getActionTypeAttribute("TechTrueName", WuxDef._max);
-                    let headerContent = `<div class="wuxFeatureSectionHeader">
-                        ${WuxSheetMain.Header2(`<span name="${getActionTypeAttribute("TechName")}"></span>`)}
-                    </div>`;
-
                     return `<input type="hidden" name="${WuxDef.GetAttribute("Action_Use")}" value="" />
                     <input type="hidden" name="${getActionTypeAttribute("TechName", WuxDef._max)}" value="" />
-                    ${WuxSheetMain.HiddenFieldToggle(techDisplayTypeField, headerContent, techniqueDisplayBuilder.print())}`;
+                    ${techniqueDisplayBuilder.print()}`;
                 },
 
                 // Technique catalog for the Inspect Popup's "browse and add a style"
-                // flow. Mirrors repeatingFormeSection/printFormTechniqueFullActionDisplay
+                // flow. Mirrors buildTechniqueSection/printFormTechniqueFullActionDisplay
                 // above but: (1) uses its own dedicated "TechPopupValues" repeater
                 // (never fused with item data, unlike the item catalog below, which
                 // still shares "ItemPopupValues" with the popup's old select-list flow -

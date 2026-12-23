@@ -175,7 +175,7 @@ dialog menu { display: flex; justify-content: flex-end; gap: 8px; padding: 0; ma
 #grid tbody tr td.act-Swift    { background: linear-gradient(to right, #ffdf29 80%, #cfaf0400); }
 #grid tbody tr td.act-Quick    { background: linear-gradient(to right, #00ffd9 80%, #5cd39c00); }
 #grid tbody tr td.act-Full     { background: linear-gradient(to right, #0adf00 80%, #2cb12800); }
-#grid tbody tr td.act-Basic    { background: linear-gradient(to right, #fb93e7 80%, #ff80ee00); }
+#grid tbody tr td.act-Tempo    { background: linear-gradient(to right, #fb93e7 80%, #ff80ee00); }
 #grid tbody tr td.act-Reaction { background: linear-gradient(to right, #ffabab 80%, #ff808000); }
 #grid tbody tr td.act-Passive  { background: linear-gradient(to right, #9f9f9f 80%, #9f9f9f00); }
 #grid tbody tr td.act-Brief,

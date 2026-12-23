@@ -89,6 +89,34 @@ class LoadingScreenHandler {
 	}
 }
 
+// How long a handler waits for its turn (WorkerTurns) before going ahead anyway, in case
+// the one in front never finishes.
+const WORKER_TURN_TIMEOUT = 30000;
+
+// Lets handlers that must not overlap run one after the other, for each character
+// (WorkerAttributeHandler.turnName).
+var WorkerTurns = WorkerTurns || (function () {
+	'use strict';
+	const lastTurns = {};
+
+	return {
+		// Resolves when it's this caller's turn, with the function that ends the turn.
+		Wait: async function (turnName) {
+			let characterId = getActiveCharacterId();
+			let key = `${characterId}|${turnName}`;
+			let previousTurn = lastTurns[key];
+			let endTurn;
+			lastTurns[key] = new Promise(resolve => { endTurn = resolve; });
+			if (previousTurn != undefined) {
+				await Promise.race([previousTurn, new Promise(resolve => setTimeout(resolve, WORKER_TURN_TIMEOUT))]);
+				// Another character's work may have run in the meantime.
+				setActiveCharacterId(characterId);
+			}
+			return endTurn;
+		}
+	};
+}());
+
 class WorkerAttributeHandler extends AttributeHandler {
 
 	constructor(props) {
@@ -108,6 +136,17 @@ class WorkerAttributeHandler extends AttributeHandler {
 		// takes it down when the technique rows are done. If this handler fails before
 		// then, run() takes it down itself.
 		this.showLoadingScreenOnRun = false;
+		// When set, run() splits the repeating rows into writes of at most about this many
+		// attributes, one after the other, with the regular update in the last. Building a whole
+		// character's technique rows (thousands of attributes) in one call could crash
+		// the API. Set by FormeTechniqueDatabaseBase (Worker-Actions.js).
+		this.maxRowAttributesPerWrite = 0;
+		// When set, run() waits for every earlier handler with the same turnName to finish
+		// writing before it reads. Two updates of the technique rows at once would each
+		// find the rows missing and each add them. Set by FormeTechniqueDatabaseBase
+		// (Worker-Actions.js). A get callback of a handler with a turn must not wait for
+		// another one with the same turnName; finish callbacks may, the turn is over by then.
+		this.turnName = undefined;
 	}
 	
 	addRepeatingSection(definitionId, variableId) {
@@ -134,6 +173,7 @@ class WorkerAttributeHandler extends AttributeHandler {
 
 	async run() {
 		let loadingScreenAttr = this.showLoadingScreenOnRun ? WuxDef.GetVariable("Loading") : undefined;
+		let endTurn = undefined;
 		try {
 			let attributeHandler = this;
 			if (loadingScreenAttr != undefined) {
@@ -144,10 +184,16 @@ class WorkerAttributeHandler extends AttributeHandler {
 				attributeHandler.loadingScreenShown = true;
 				await new Promise(resolve => setTimeout(resolve, LOADING_SCREEN_PAINT_DELAY));
 			}
-			for (const key in attributeHandler.repeatingSections) {
-				attributeHandler.repeatingSections[key].ids = await getSectionIDsAsync(attributeHandler.repeatingSections[key].repeatingSection);
-				attributeHandler.repeatingSections[key].addAttributeMods(attributeHandler);
+			if (attributeHandler.turnName != undefined) {
+				endTurn = await WorkerTurns.Wait(attributeHandler.turnName);
 			}
+			// Asked for all at once: the technique lists alone are 14 sections.
+			let sections = Object.values(attributeHandler.repeatingSections);
+			let sectionIds = await Promise.all(sections.map(section => getSectionIDsAsync(section.repeatingSection)));
+			sections.forEach(function (section, index) {
+				section.ids = sectionIds[index];
+				section.addAttributeMods(attributeHandler);
+			});
 			// Any Job/Style/Knowledge point update also rewrites the shared Training Points
 			// display of all three (WuxTrainingPool), so every handler that reads anything
 			// reads the few values that needs. updatePoints is called from too many
@@ -183,11 +229,21 @@ class WorkerAttributeHandler extends AttributeHandler {
 				? attributeHandler.withoutUnchangedValues(attributeHandler.update)
 				: Object.assign({}, attributeHandler.update);
 			let repeatingUpdates = attributeHandler.getRepeaterUpdate();
+			let rowUpdate = {};
 			for (let i = 0; i < repeatingUpdates.length; i++) {
-				Object.assign(combinedUpdate, attributeHandler.withoutUnchangedValues(repeatingUpdates[i]));
+				Object.assign(rowUpdate, attributeHandler.withoutUnchangedValues(repeatingUpdates[i]));
 			}
+			let rowWrites = attributeHandler.maxRowAttributesPerWrite > 0 ? attributeHandler.splitRowUpdate(rowUpdate) : [rowUpdate];
+			for (let i = 0; i < rowWrites.length - 1; i++) {
+				await setAttrsAsync(rowWrites[i], {silent: true});
+			}
+			Object.assign(combinedUpdate, rowWrites[rowWrites.length - 1]);
 			if (Object.keys(combinedUpdate).length > 0) {
 				await setAttrsAsync(combinedUpdate, {silent: true});
+			}
+
+			if (endTurn != undefined) {
+				endTurn();
 			}
 
 			// Same as the get callbacks above: a finish callback that returns a promise
@@ -204,6 +260,9 @@ class WorkerAttributeHandler extends AttributeHandler {
 		} catch(e) {
 			// No active character in sandbox — skip silently
 			Debug.LogError(`[WorkerAttributeHandler][run] Caught error: ${e.message}\n${e.stack}`);
+			if (endTurn != undefined) {
+				endTurn();
+			}
 			// LoadingScreenHandler (hideWithLastWrite) hides the overlay itself on false.
 			if (loadingScreenAttr != undefined) {
 				try { await setAttrsAsync({[loadingScreenAttr]: "0"}, {silent: true}); } catch (e2) {}
@@ -226,6 +285,32 @@ class WorkerAttributeHandler extends AttributeHandler {
 			changedValues[key] = update[key];
 		}
 		return changedValues;
+	}
+
+	// Splits the rows' update into writes of about maxRowAttributesPerWrite
+	// attributes, never splitting a row between two of them.
+	splitRowUpdate(update) {
+		let rows = {};
+		for (const key in update) {
+			// "repeating_section_rowid_attribute"
+			let rowKey = key.split("_").slice(0, 3).join("_");
+			if (rows[rowKey] == undefined) {
+				rows[rowKey] = {};
+			}
+			rows[rowKey][key] = update[key];
+		}
+		let writes = [];
+		let size = 0;
+		Object.values(rows).forEach((row) => {
+			let rowSize = Object.keys(row).length;
+			if (writes.length == 0 || size + rowSize > this.maxRowAttributesPerWrite) {
+				writes.push({});
+				size = 0;
+			}
+			Object.assign(writes[writes.length - 1], row);
+			size += rowSize;
+		});
+		return writes;
 	}
 
 	getRepeaterUpdate() {
@@ -1488,7 +1573,12 @@ class TechniqueDataAttributeHandler extends DatabaseItemAttributeHandler {
 			if (characterAttributeHandler != undefined) {
 				let referenceAttributeHandler = Object.create(characterAttributeHandler);
 				referenceAttributeHandler.useAttributeReferences = true;
-				useDisplayData = new TechniqueDisplayData(technique, undefined, referenceAttributeHandler);
+				// A fresh copy of the technique: building displayData above replaced the
+				// enhanced effects' own dice and formula with the per-rank increase, so a
+				// second reading of the same copy would post that increase as the damage.
+				let useTechnique = WuxTechs.Get(technique.name);
+				useTechnique.setRank(technique.rank);
+				useDisplayData = new TechniqueDisplayData(useTechnique, undefined, referenceAttributeHandler);
 			}
 			this.setTechniqueUseRollTemplate(technique, useDisplayData);
 		}
@@ -1506,7 +1596,8 @@ class TechniqueDataAttributeHandler extends DatabaseItemAttributeHandler {
 		this.setTechniqueInfo(technique, false, variantOptions);
 		this.setTechniqueRequirement(canSelect);
 	}
-	// TechRequirement is a catalog-only field (not part of the shared
+	// In the catalog (the Actions page's rows use it for setUnusableReason),
+	// TechRequirement is a field of its own (not part of the shared
 	// clearTechniqueInfo reset, since that would touch the live Actions tab too) -
 	// always written fresh here, so no separate clear step is needed. Its base
 	// slot carries a row-scoped "can select" flag (not requirement text - that's
@@ -1659,6 +1750,8 @@ class TechniqueDataAttributeHandler extends DatabaseItemAttributeHandler {
 			this.getVariable("TechRank"), technique.rank);
 		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
 			this.getVariable("TechName"), displayData.name);
+		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
+			this.getVariable("TechAffinity"), technique.getSingleElement());
 		// Version is piggybacked onto TechName's max slot instead of its own attribute,
 		// to cut down the variable count per repeater row (same trick as TechEnCost/Will above).
 		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
@@ -1789,6 +1882,8 @@ class TechniqueDataAttributeHandler extends DatabaseItemAttributeHandler {
 			this.getVariable("TechRank"), 0);
 		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
 			this.getVariable("TechName"), 0);
+		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
+			this.getVariable("TechAffinity"), "0");
 		// Version is piggybacked onto TechName's max slot.
 		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
 			this.getVariable("TechName", WuxDef._max), "");
@@ -1910,10 +2005,13 @@ class TechniqueDataAttributeHandler extends DatabaseItemAttributeHandler {
 		this.setVisibilityAttribute(true);
 		return true;
 	}
-	setVisibilityAttribute (isVisible) {
+	// source (optional, the Actions page's rows): what grants the technique - "Job",
+	// "Style", "Perk", "Gear", or several separated by spaces - stored in place of "1"
+	// so the source filters can pick rows by it in the stylesheet alone.
+	setVisibilityAttribute (isVisible, source) {
 		// IsVisible is piggybacked onto TechActionType's max slot.
 		let fieldName = this.getVariable("TechActionType", WuxDef._max);
-		let visibilityValue = isVisible ? "1" : "0";
+		let visibilityValue = isVisible ? (source || "1") : "0";
 		if (this.repeater == undefined) {
 			this.attrHandler.addUpdate(fieldName, visibilityValue);
 		}
@@ -1921,6 +2019,13 @@ class TechniqueDataAttributeHandler extends DatabaseItemAttributeHandler {
 			this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
 				fieldName, visibilityValue);
 		}
+	}
+	// The Actions page's rows: why the character can't use the technique now, "" when they
+	// can. Shown as a warning on the card, which then has no Use button. In TechRequirement's
+	// base slot (the catalog's own rows keep their "can select" flag there instead).
+	setUnusableReason(reason) {
+		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
+			this.getVariable("TechRequirement"), reason || "0");
 	}
 	getTechniqueName() {
 		return this.attrHandler.parseString(this.getVariable("TechTrueName"));
