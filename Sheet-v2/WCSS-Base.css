@@ -153,23 +153,11 @@ input[type=number]::-webkit-inner-spin-button {
     gap: 5px;
 }
 
-/* Load More button (printCatalogLoadMoreButton, WuxGS-Base.js) - spans the
-   full width of its row instead of the default .wuxButton inline-block/auto
-   width, with room above it from the card grid. Compound selector (not just
-   .wuxCatalogLoadMoreButton) needed to beat .wuxButton's own display/width on
-   specificity, since .wuxButton's rule comes later in this file. */
-.wuxButton.wuxCatalogLoadMoreButton {
-    display: block;
-    width: 100%;
-    margin-top: 15px;
-}
-
 /* Generic "stretch to fill this row" modifier, applied throughout the sidebar (Roll Skill,
    Debug section buttons) - this class was already in use everywhere it was meant to matter
    but had no actual CSS rule backing it, so none of these buttons were stretching. Compound
    selector (not just .wuxSizePercent) needed to beat .wuxButton's own inline-block/auto width
-   on specificity, since .wuxButton's rule comes later in this file - same trick as
-   .wuxButton.wuxCatalogLoadMoreButton above. */
+   on specificity, since .wuxButton's rule comes later in this file. */
 .wuxButton.wuxSizePercent {
     display: block;
     width: 100%;
@@ -859,7 +847,7 @@ input[type=hidden].wuxCoreTab-Flag[value="Post"] ~ .wuxSheetBody .wuxFloatHeader
    it doubles as the "which page is active" indicator with no extra work. Compound selector
    (select.wuxNavDropdown, not just .wuxNavDropdown) needed to beat .wuxInput's own
    display:inline-block on specificity, since .wuxInput's rule comes later in this file - same
-   trick as .wuxButton.wuxCatalogLoadMoreButton/.wuxButton.wuxSizePercent above. */
+   trick as .wuxButton.wuxSizePercent above. */
 select.wuxNavDropdown {
     display: none;
 }
@@ -3426,26 +3414,30 @@ input[type=hidden].wuxSidebar-Flag[value="on"] ~ .wuxSheetBody .wuxFloatSidebar 
     margin-bottom: 4px;
 }
 
-/* An Add section's Open Catalog button: one page button, left-aligned. */
-.wuxGearCatalogOpen {
-    margin: 4px 0 6px;
+/* A Gear page card's title line: its name, with Open Catalog at the right. */
+.wuxGearCardTitle {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 12px;
 }
 
-.wuxSheetBody .wuxStyledPage .wuxGearCatalogOpen .wuxButton.wuxGearCatalogButton {
+.wuxSheetBody .wuxStyledPage .wuxGearCardTitle .wuxButton.wuxGearCatalogButton {
     width: auto;
-    min-width: 140px;
+    min-width: 120px;
     margin: 0;
 }
 
-/* Equipment and Consumables cards: Equipped, then Stored, each a section set off by a
-   faint rule. */
+/* Equipment and Consumables card, right half: the Belt, then Stored Consumables set off
+   by a faint rule. */
 .wuxGearSection + .wuxGearSection {
     margin-top: 6px;
     padding-top: 6px;
     border-top: 1px dashed #412d28;
 }
 
-.wuxCharCard .wuxGearSection .wuxHeader {
+.wuxCharCard .wuxGearCardHalf .wuxHeader {
     color: #e6c88a;
     font-size: 13px;
 }

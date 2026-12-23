@@ -180,7 +180,7 @@ var WuxWorkerManual = WuxWorkerManual || (function () {
 
         // Bound directly to Popup_ManualActive's own change (WuxGS-Backend.js's
         // listenerCloseManual), fired by both the Exit button and the backdrop-click
-        // (WuxGS-Base.js's printManualPopupOverlay) - unlike InspectPopup/FilterPopup,
+        // (WuxGS-Base.js's printManualPopupOverlay) - unlike InspectPopup,
         // there's no shared Popup_PopupActive dispatch involved. That listener only
         // fires this on the "0" transition, but eventinfo is checked here too since
         // hide() itself also writes "0" - harmless once already "0", just avoids ever

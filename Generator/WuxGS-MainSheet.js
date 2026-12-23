@@ -1410,9 +1410,6 @@ var WuxSheetSidebar = WuxSheetSidebar || (function () {
         // closed by default. Settings are grouped under small labels ("Chat", ...).
         buildSettingsSection = function () {
             let prefixDef = WuxDef.Get("Chat_PrefixMode");
-            // Item lists (the add/buy catalogs) show every technique on open instead of
-            // behind each card's Show Technique button (ItemInspectPopupAttributeHandler).
-            let alwaysShowTechniquesDef = WuxDef.Get("Gear_AlwaysShowTechniques");
             // Adding or buying equipment and consumables equips them when there's room
             // (canAutoEquipGear/canAutoEquipConsumable, Worker-Gear.js).
             let autoEquipDef = WuxDef.Get("Gear_AutoEquipItems");
@@ -1433,7 +1430,6 @@ var WuxSheetSidebar = WuxSheetSidebar || (function () {
                     "Emote buttons add a page to the open notebook instead of posting to chat.", "1")}
                 ${sidebarSubLabel("Gear")}
                 ${sidebarSwitch(autoEquipDef.getAttribute(), autoEquipDef.getTitle(), autoEquipDef.descriptions.join(" "))}
-                ${sidebarSwitch(alwaysShowTechniquesDef.getAttribute(), alwaysShowTechniquesDef.getTitle(), alwaysShowTechniquesDef.descriptions.join(" "))}
                 ${sidebarSubLabel("Actions")}
                 ${sidebarSwitch(hideUnusableDef.getAttribute(), hideUnusableDef.getTitle(), hideUnusableDef.descriptions.join(" "))}
                 ${sidebarSwitch(keepFilterDef.getAttribute(), keepFilterDef.getTitle(), keepFilterDef.descriptions.join(" "))}`;

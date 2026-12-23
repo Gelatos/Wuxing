@@ -663,10 +663,12 @@ var WuxGearCatalogs = WuxGearCatalogs || (function () {
     'use strict';
 
     const sections = [
-        { name: "Equipment", groups: ["EquipmentType"], extras: ["Popup_FindItemsByFilter", "Popup_FindItemsByTechnique"] },
-        { name: "Consumables", groups: ["ConsuType"], extras: [] },
-        { name: "Gear", groups: ["GearType", "GoodsType"], extras: [] },
-        { name: "Food", groups: ["FoodType", "IngType"], extras: [] }
+        // oneTab: a group whose categories share one tab (its flag is
+        // Popup_InspectSelectType "Tab<title>"): few enough items that the item view's
+        // list holds all of its categories together.
+        { name: "Equipment", groups: ["EquipmentType", "ConsuType"], oneTab: { group: "ConsuType", title: "Consumables" } },
+        { name: "Gear", groups: ["GearType", "GoodsType"] },
+        { name: "Food", groups: ["FoodType", "IngType"] }
     ];
 
     const getSection = function (name) {
@@ -701,51 +703,47 @@ var DisplayGearSheet = DisplayGearSheet || (function () {
             'use strict';
 
             var
-                // One column of cards: Equipment, Consumables, Gear, and Food and Reagents
-                // (with the Cooking Event under its Add searches while a recipe is being
-                // cooked, cookingEvents - at the right of the list on a wide sheet, under
-                // the list and the searches on a narrow one). In each card the list
-                // keeps a readable width and its Add searches sit to its right when the
-                // sheet is wide enough, or under it when it isn't (gearCardLayout). Jin is
-                // in the sidebar's Currency section (WuxSheetSidebar).
+                // One column of cards, each with its Open Catalog button in its header
+                // (cardHeader): Equipment and Consumables (the equipment list on the left,
+                // the belt and the stored consumables on the right, stacked when the sheet
+                // is too narrow for both), Gear, and Food and Reagents, with the Cooking
+                // Event beside its list while a recipe is being cooked (cookingEvents), or
+                // under it on a narrow sheet. Jin is in the sidebar's Currency section
+                // (WuxSheetSidebar).
                 print = function () {
                     let card = DisplayCoreCharacterSheet.Card;
                     let header = WuxSheetMain.Header;
-                    let equipment = card(`${header(WuxDef.GetTitle("Equipment"))}
-                        ${gearCardLayout(ownedEquipment(), addEquipmentFilterButtons())}`);
-                    let consumables = card(`${header(WuxDef.GetTitle("Title_InstantConsumables"))}
-                        ${gearCardLayout(`<div class="wuxGearSection">${consumableBelt()}</div>
-                            <div class="wuxGearSection">${ownedConsumables()}</div>`, addConsumableFilterButtons())}`);
-                    let gear = card(`${header(WuxDef.GetTitle("RepeatingGear"))}
-                        ${gearCardLayout(storedGear(), addGearFilterButtons())}`);
-                    let foods = card(`${header(WuxDef.GetTitle("RepeatingFoods"))}
-                        ${gearCardLayout(storedFoods(), addFoodsFilterButtons() + cookingEvents(), "wuxGearCardAddCooking")}`);
-                    return WuxSheetMain.Build(`<div class="wuxGearPage">${equipment}${consumables}${gear}${foods}</div>`);
+                    let equipment = card(`${cardHeader("Title_EquipmentAndConsumables", "Equipment")}
+                        <div class="wuxGearCardLayout">
+                            <div class="wuxGearCardHalf">${header(WuxDef.GetTitle("Equipment"))}${ownedEquipment()}</div>
+                            <div class="wuxGearCardHalf">
+                                <div class="wuxGearSection">${consumableBelt()}</div>
+                                <div class="wuxGearSection">${ownedConsumables()}</div>
+                            </div>
+                        </div>`);
+                    let gear = card(`${cardHeader("RepeatingGear", "Gear")}
+                        ${storedGear()}`);
+                    let foods = card(`${cardHeader("RepeatingFoods", "Food")}
+                        <div class="wuxGearCardLayout">
+                            <div class="wuxGearCardMain">${storedFoods()}</div>
+                            <input type="hidden" class="wuxCookColumn-flag" name="${WuxDef.GetAttribute("Gear_ActiveRecipe")}" value="0">
+                            <div class="wuxGearCardCooking">${cookingEvents()}</div>
+                        </div>`);
+                    return WuxSheetMain.Build(`<div class="wuxGearPage">${equipment}${gear}${foods}</div>`);
                 },
 
-                // A Gear card's body: the list (main) with its Add searches (add) beside it.
-                // addClass: an extra class for the add column (Food's, which also holds the
-                // Cooking Event, needs more room before it sits beside the list).
-                gearCardLayout = function (main, add, addClass) {
-                    return `<div class="wuxGearCardLayout">
-                        <div class="wuxGearCardMain">${main}</div>
-                        <div class="wuxGearCardAdd${addClass ? ` ${addClass}` : ""}">${add}</div>
-                    </div>`;
+                // A card's title, with the button that opens its catalog at the right. The
+                // catalog opens on the section's first category; the others are tabs in the
+                // popup (WuxGearCatalogs).
+                cardHeader = function (titleName, sectionName) {
+                    let firstType = WuxGearCatalogs.GetTypes(WuxGearCatalogs.GetSection(sectionName))[0];
+                    let button = WuxSheetMain.Button(firstType.getAttribute(), WuxDef.GetTitle("Title_OpenCatalog"), "wuxPageButton wuxGearCatalogButton");
+                    return WuxSheetMain.Header(`<span class="wuxGearCardTitle"><span class="wuxGearCardName">${WuxDef.GetTitle(titleName)}</span>${button}</span>`);
                 },
 
                 // An item list's empty state.
                 noneRow = function () {
                     return `<div class="wuxGearNone">None</div>`;
-                },
-
-                // An item list's Add section: its title and one Open Catalog button, which
-                // opens the section's first category. The other categories are tabs in
-                // the catalog popup (WuxGearCatalogs).
-                catalogAdd = function (titleName, sectionName) {
-                    let firstType = WuxGearCatalogs.GetTypes(WuxGearCatalogs.GetSection(sectionName))[0];
-                    let button = WuxSheetMain.Button(firstType.getAttribute(), WuxDef.GetTitle("Title_OpenCatalog"), "wuxPageButton wuxGearCatalogButton");
-                    return `${WuxSheetMain.Header2(WuxDef.GetTitle(titleName))}
-                        <div class="wuxGearCatalogOpen">${button}</div>`;
                 },
 
                 // Slot meter with Unequip All at its right (shown while anything is equipped).
@@ -762,25 +760,16 @@ var DisplayGearSheet = DisplayGearSheet || (function () {
                         <div class="wuxGearListWrap">${WuxSheetMain.HiddenFieldToggle(eqipmentIsVisibleAttr, repeaterContent, noneRow())}</div>`;
                 },
 
-                // Auto Equip Items is in the sidebar's Settings (buildSettingsSection,
-                // WuxGS-MainSheet.js), shared with Add Equipment.
-                addConsumableFilterButtons = function () {
-                    return catalogAdd("Title_AddConsumable", "Consumables");
-                },
-
-                // A stored consumable: Buy one and + Belt in the header (+ Belt moves one
-                // unit from storage into a free belt slot), Buy 10 and Delete in the card.
+                // A stored consumable: Buy (opens the buy popup, printBuyItemOverlay) and
+                // + Belt in the header (+ Belt moves one unit from storage into a free belt
+                // slot), Delete in the card.
                 addRepeaterContentsConsumables = function () {
-                    let buyDef = WuxDef.Get("Gear_Buy");
-                    let buyBulkDef = WuxDef.Get("Gear_BuyBulk");
                     let addToBeltDef = WuxDef.Get("Gear_AddToBelt");
-                    let headActions = `${WuxSheetMain.Button(buyDef.getAttribute(), `<span name="${buyDef.getAttribute(WuxDef._info)}"></span>`, "wuxRepeatingTechActionButton wuxGearHeadButton wuxGearHeadBuy")}
+                    let headActions = `${buyPopupButton("wuxGearHeadButton wuxGearHeadBuy")}
                         ${WuxSheetMain.Button(WuxDef.GetAttribute("Gear_Equip"), addToBeltDef.getTitle(), "wuxRepeatingTechActionButton wuxGearHeadButton wuxGearHeadBelt")}`;
-                    let bodyButtons = `${WuxSheetMain.Button(buyBulkDef.getAttribute(), `<span name="${buyBulkDef.getAttribute(WuxDef._info)}"></span>`, "wuxRepeatingTechActionButton wuxActBuy")}
-                        ${deleteButton()}`;
 
                     return WuxSheetMain.HiddenField(getGearAttribute("ItemIsVisible"),
-                        itemRow(headActions, bodyButtons, "belt"));
+                        itemRow(headActions, deleteButton(), "belt"));
                 },
 
                 // The belt: one tile per consumable slot, each holding one equipped unit
@@ -818,17 +807,13 @@ var DisplayGearSheet = DisplayGearSheet || (function () {
 
                 storedGear = function () {
                     let repeatingDef = WuxDef.Get("RepeatingGear");
-                    let rowContents = itemRow("", buyButtons() + deleteButton());
+                    let rowContents = itemRow(buyPopupButton("wuxGearHeadButton wuxGearHeadBuy"), deleteButton());
 
                     let repeaterContent = gearList("repeating_gear",
                         `<input type="hidden" name="${getGearAttribute("ItemMainGroup")}" value="0">` +
                         WuxSheetMain.HiddenField(getGearAttribute("ItemIsVisible"), rowContents));
 
                     return `<div class="wuxGearListWrap">${WuxSheetMain.HiddenFieldToggle(WuxDef.GetAttribute("Gear_GearIsVisible"), repeaterContent, noneRow())}</div>`;
-                },
-
-                addGearFilterButtons = function () {
-                    return catalogAdd("Title_AddGear", "Gear");
                 },
 
                 storedFoods = function () {
@@ -840,14 +825,10 @@ var DisplayGearSheet = DisplayGearSheet || (function () {
                     let itemCountVar = gearDef.getVariable(`-${WuxDef.GetVariable("ItemCount")}`);
                     let cookButtonValue = `!addingredient @{${itemNameVar}}|||@{${itemCountVar}}|||@{character_name}`;
                     let cookButton = `<button class="wuxRepeatingTechActionButton wuxActUse wuxGearHeadButton wuxGearHeadCook" type="roll" value="${cookButtonValue}"><span>${cookDef.getTitle("")}</span></button>`;
-                    // Buy the minimum lot: food and reagents are goods, sold 5 at a time for
-                    // their listed value (its label, "Buy 5 (3J)", is written with the row).
-                    let buyDef = WuxDef.Get("Gear_Buy");
-                    let buyButton = WuxSheetMain.Button(buyDef.getAttribute(), `<span name="${buyDef.getAttribute(WuxDef._info)}"></span>`, "wuxRepeatingTechActionButton wuxGearHeadButton wuxGearHeadBuy");
-                    let buyBulkDef = WuxDef.Get("Gear_BuyBulk");
-                    let buyBulkButton = WuxSheetMain.Button(buyBulkDef.getAttribute(), `<span name="${buyBulkDef.getAttribute(WuxDef._info)}"></span>`, "wuxRepeatingTechActionButton wuxActBuy");
-
-                    let rowContents = itemRow(cookButton + buyButton, buyBulkButton + deleteButton());
+                    // Buy opens the buy popup (printBuyItemOverlay). Cook takes its place in the
+                    // header during a cooking event, so the card has a Buy for then.
+                    let rowContents = itemRow(cookButton + buyPopupButton("wuxGearHeadButton wuxGearHeadBuy"),
+                        buyPopupButton("wuxActBuy wuxGearCardBuy") + deleteButton());
 
                     let repeaterContent = gearList(repeatingDef.getVariable(),
                         `<input type="hidden" name="${getGearAttribute("ItemMainGroup")}" value="0">` +
@@ -860,11 +841,7 @@ var DisplayGearSheet = DisplayGearSheet || (function () {
                     return `${cookingFlag}<div class="wuxGearListWrap">${WuxSheetMain.HiddenFieldToggle(WuxDef.GetAttribute("Gear_FoodIsVisible"), repeaterContent, noneRow())}</div>`;
                 },
 
-                addFoodsFilterButtons = function () {
-                    return catalogAdd("Title_AddFoodReageant", "Food");
-                },
-
-                // The Cooking Event, in the Food and Reagents card under its Add searches, shown only
+                // The Cooking Event, beside the Food and Reagents list, shown only
                 // while a recipe is being cooked (the API,
                 // WAPI-Adventure.js, writes every field here as text). The meal being made
                 // in a gold banner, then Cooking Score and Meal Count as two tiles, the
@@ -955,8 +932,7 @@ var DisplayGearSheet = DisplayGearSheet || (function () {
                 // Everything owned, in the order the player arranged it (Rearrange). An
                 // equipped item keeps its place and is marked by its row's style and its
                 // Equip pill (Gear_ItemIsEquipped, WuxWorkerGear.ToggleEquipRow). The
-                // slot meter sits above the list, Unequip All beside Rearrange, and the
-                // equipped items' traits under it. The empty repeating_syncequipment
+                // slot meter sits above the list, Unequip All beside Rearrange. The empty repeating_syncequipment
                 // fieldset is the old equipped list, kept only so the 2.0.9 upgrade can
                 // still read it (WuxWorkerGear.MergeEquippedIntoList).
                 ownedEquipment = function () {
@@ -969,21 +945,13 @@ var DisplayGearSheet = DisplayGearSheet || (function () {
                         WuxSheetMain.Button(unequipAllDef.getAttribute(), unequipAllDef.getTitle(), "wuxPageButton wuxGearListTool"));
                     let repeaterContent = gearList(repeatingDef.getVariable(), addRepeaterContentsEquipment(), unequipAll);
 
-                    let traitsDisplay = WuxDefinition.BuildText(
-                        WuxDef.Get("Gear_EquippedItemTraits"),
-                        `<span name="${WuxDef.GetAttribute("Gear_EquippedItemTraits")}"></span>`);
-
                     return `${slotRow(slotDisplay, "")}
                         <div class="wuxGearListWrap">${WuxSheetMain.HiddenFieldToggle(eqipmentIsVisibleAttr, repeaterContent, noneRow())}</div>
-                        ${traitsDisplay}
                         <div class="wuxGearLegacyList"><fieldset class="${WuxDef.GetVariable("RepeatingSyncedEquipment")}"><input type="hidden" name="${getGearAttribute("ItemName")}"></fieldset></div>`;
                 },
 
-                // Find by Filter and Find by Technique are tabs in the catalog popup too.
-                addEquipmentFilterButtons = function () {
-                    return catalogAdd("Title_AddEquipment", "Equipment");
-                },
-
+                // One catalog for equipment and consumables. Auto Equip Items is in the
+                // sidebar's Settings (buildSettingsSection, WuxGS-MainSheet.js).
                 addRepeaterContentsEquipment = function () {
                     return WuxSheetMain.HiddenField(getGearAttribute("ItemIsVisible"),
                         itemRow(equipPill(), deleteButton(), "equip"));
@@ -1037,7 +1005,7 @@ var DisplayGearSheet = DisplayGearSheet || (function () {
                                 </div>
                             </div>
                             <div class="wuxGearItemBody">
-                                ${buildOwnedItemCard(undefined, false, bodyButtons, true)}
+                                ${buildOwnedItemCard(undefined, false, bodyButtons)}
                             </div>
                         </div>
                     </div>`;
@@ -1065,11 +1033,11 @@ var DisplayGearSheet = DisplayGearSheet || (function () {
                     </div>`;
                 },
 
-                buyButtons = function () {
+                // A stored consumable's, gear item's or food's Buy: opens the buy popup for the row's item
+                // (WuxWorkerGear.OpenBuyItem).
+                buyPopupButton = function (className) {
                     let buyDef = WuxDef.Get("Gear_Buy");
-                    let buyBulkDef = WuxDef.Get("Gear_BuyBulk");
-                    return `${WuxSheetMain.Button(buyDef.getAttribute(), `<span name="${buyDef.getAttribute(WuxDef._info)}"></span>`, "wuxRepeatingTechActionButton wuxActBuy")}
-                        ${WuxSheetMain.Button(buyBulkDef.getAttribute(), `<span name="${buyBulkDef.getAttribute(WuxDef._info)}"></span>`, "wuxRepeatingTechActionButton wuxActBuy")}`;
+                    return WuxSheetMain.Button(buyDef.getAttribute(), buyDef.getTitle("").trim(), `wuxRepeatingTechActionButton ${className}`);
                 },
 
                 deleteButton = function () {
@@ -1092,7 +1060,7 @@ var DisplayGearSheet = DisplayGearSheet || (function () {
                 },
 
                 // Full item card (name/bulk/value/category+craft tooltip/traits/flavor,
-                // plus the lazy Show/Hide Effects technique reveal) for a row in any of
+                // plus its technique, filled in when the row is opened) for a row in any of
                 // the Gear tab's "owned item" repeaters - same display the Inspect
                 // Popup's item catalog uses (ItemRepeaterDisplayBuilder,
                 // WuxGS-FeatureDisplayBuilder.js), but baseDefinition "Gear" (these
@@ -1101,10 +1069,7 @@ var DisplayGearSheet = DisplayGearSheet || (function () {
                 // editableCount: puts the editable Quantity row (with Remove One / Add
                 // One) under the card's title (stored consumables; the Equipment, Gear
                 // and Food lists show theirs in the row header instead - itemRow).
-                // techniqueShown: the item's technique is always shown in the card, with no
-                // Show Technique toggle (the Equipment, Gear and Food rows - opening the
-                // row fills it in, listenerPopulateItemTechniqueOnOpen, WuxGS-Backend.js).
-                buildOwnedItemCard = function (countAttribute, editableCount, buttons, techniqueShown) {
+                buildOwnedItemCard = function (countAttribute, editableCount, buttons) {
                     let itemDisplayBuilder = new ItemRepeaterDisplayBuilder(WuxDef.Get("Gear"));
                     if (countAttribute) {
                         itemDisplayBuilder.setCountAttribute(countAttribute);
@@ -1115,7 +1080,7 @@ var DisplayGearSheet = DisplayGearSheet || (function () {
                     }
                     let buttonRow = buttons != undefined ? `<div class="wuxEquipableButtonRow">${buttons}</div>` : "";
                     return `<div class="wuxFeature">
-                        ${itemDisplayBuilder.printCard(`${DisplayActionSheet.PrintCatalogItemTechniqueSection("Gear", techniqueShown)}${buttonRow}`)}
+                        ${itemDisplayBuilder.printCard(`${DisplayActionSheet.PrintCatalogItemTechniqueSection("Gear")}${buttonRow}`)}
                     </div>`;
                 },
 
@@ -1441,7 +1406,6 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                     let displayTechniquesContents = buildRepeater(repeatingVariable, actionDisplay, "wuxFormeTechRepeater wuxCatalogRepeater");
 
                     return `${displayTechniquesContents}
-                    ${printCatalogLoadMoreButton()}
                     ${WuxSheetMain.Row("&nbsp;")}`;
                 },
                 printCatalogTechniqueFullDisplay = function () {
@@ -1523,28 +1487,6 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                     </div>`;
                 },
 
-                // Load More button (Popup_LoadMore) for a catalog repeater. Visibility
-                // is piggybacked onto its own max slot so it can be hidden once no
-                // items remain queued - suffix distinguishes the technique catalog's
-                // button (no suffix) from the item catalog's (suffix "1") since both
-                // reuse the same Popup_LoadMore definition. That same max slot (with
-                // the same suffix) also holds the queued-items JSON blob for whichever
-                // catalog it belongs to (writeRemainingQueue,
-                // ItemInspectPopupAttributeHandler/TechniqueInspectPopupAttributeHandler,
-                // Worker-InspectPopup.js). The button's entire label is one bound span
-                // (suffix + "2") that the worker overwrites with the full text each time
-                // it loads a batch - a span nested inside the title template
-                // (substituted at build time) rendered with a stray gap around the
-                // number, so the whole label is written live instead.
-                printCatalogLoadMoreButton = function (suffix) {
-                    let loadMoreField = WuxDef.GetAttribute("Popup_LoadMore", suffix);
-                    let loadMoreVisibleField = WuxDef.GetAttribute("Popup_LoadMore", `${suffix != undefined ? suffix : ""}${WuxDef._max}`);
-                    let countField = WuxDef.GetAttribute("Popup_LoadMore", `${suffix != undefined ? suffix : ""}2`);
-                    let buttonText = `<span name="${countField}">${WuxDef.Get("Popup_LoadMore").getTitle("10")}</span>`;
-                    return WuxSheetMain.HiddenField(loadMoreVisibleField,
-                        WuxSheetMain.Row(WuxSheetMain.Button(loadMoreField, buttonText, "wuxCatalogLoadMoreButton")));
-                },
-
                 // Item catalog for the Inspect Popup's "browse and add an item" flow.
                 // Mirrors repeatingCatalogTechSection above but: (1) uses the shared
                 // "ItemPopupValues" repeater (see ItemInspectPopupAttributeHandler,
@@ -1564,20 +1506,8 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                     // printCatalogItemFullDisplay below.
                     let displayItemsContents = buildRepeater(repeatingVariable, actionDisplay, "wuxItemPopupRepeater wuxCatalogRepeater");
 
-                    return `${printCatalogShowAllTechniquesButton()}
-                    ${displayItemsContents}
-                    ${printCatalogLoadMoreButton("1")}
+                    return `${displayItemsContents}
                     ${WuxSheetMain.Row("&nbsp;")}`;
-                },
-                // Shows every listed item's technique at once (showAllCatalogTechniques,
-                // Worker-InspectPopup.js). Shown while at least one listed item has a
-                // technique that is still behind its Show Technique button - the worker
-                // writes that flag to Popup_ShowAllTechniques' max slot, so the button is
-                // hidden with "Always Show Item Techniques" on and for goods-only lists.
-                printCatalogShowAllTechniquesButton = function () {
-                    let showAllDef = WuxDef.Get("Popup_ShowAllTechniques");
-                    return WuxSheetMain.HiddenField(showAllDef.getAttribute(WuxDef._max),
-                        WuxSheetMain.Row(WuxSheetMain.Button(showAllDef.getAttribute(), showAllDef.getTitle(), "wuxCatalogLoadMoreButton")));
                 },
                 printCatalogItemFullDisplay = function () {
                     let itemDisplayBuilder = new ItemRepeaterDisplayBuilder(WuxDef.Get("Action"));
@@ -1613,43 +1543,20 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                     // real item) and param3 when "0" (a divider row).
                     return WuxSheetMain.HiddenFieldToggle(itemSelectTypeField, cardContent, headerContent);
                 },
-                // Show/Hide Effects button - same button used for Learned Styles
-                // (addStyleListRepeaterContents). For the Gear tab's owned-item
-                // repeaters (showEager falsy/omitted - their existing behavior,
-                // unchanged), the underlying data isn't populated up front: the
-                // item's own population step only writes whether it HAS an
-                // associated technique at all (piggybacked onto ItemName's max slot
-                // under itemBaseDefName - see performAddSelectedInspectElementItem,
-                // Worker-InspectPopup.js) - the technique's own fields stay empty
-                // until this button is clicked, at which point
-                // listenerPopulateItemAssociatedTechnique (WuxGS-Backend.js) fetches
-                // and writes them for the first time. The item catalog uses the same
-                // button; with "Always Show Item Techniques" on, its population step
-                // (ItemInspectPopupAttributeHandler.setInventoryItemData,
-                // Worker-InspectPopup.js) writes the technique and turns the toggle on
-                // up front instead. showEager=true (no button, content always shown)
-                // is no longer used by any caller.
-                // Variant buttons (inside techniqueDisplayBuilder.printHeaderBlock)
-                // are wired to listenerSwapItemTechniqueVariant either way.
-                // itemBaseDefName defaults to "Action" (the item catalog's own item
-                // fields); the Gear tab's owned-item repeaters pass "Gear" instead,
-                // matching their own item fields' baseDefinition - the technique
-                // fields themselves always stay "Action"-prefixed regardless (the
-                // universal technique-display convention every other context in
-                // this codebase already uses).
-                printCatalogItemTechniqueSection = function (itemBaseDefName, showEager) {
+                // An item card's technique, always shown when the item has one: its
+                // has-a-technique flag is piggybacked onto ItemName's max slot under
+                // itemBaseDefName ("Action" for the item catalog, "Gear" for the Gear
+                // page's owned items). The technique's own fields are "Action"-prefixed
+                // in both. The item catalog writes them with the card
+                // (ItemInspectPopupAttributeHandler.setInventoryItemData), the Gear page
+                // when a row is opened (listenerPopulateItemTechniqueOnOpen,
+                // WuxGS-Backend.js). Variant buttons (printHeaderBlock) are wired to
+                // listenerSwapItemTechniqueVariant.
+                printCatalogItemTechniqueSection = function (itemBaseDefName) {
                     let techniqueDisplayBuilder = new TechniqueRepeaterDisplayBuilder(WuxDef.Get("Action"));
                     let hasTechniqueField = WuxDef.Get(itemBaseDefName ?? "Action").getAttribute(`-${WuxDef.GetVariable("ItemName", WuxDef._max)}`);
 
-                    // Divider between the item's own info and its associated technique -
-                    // part of techniqueContent (not a separate always-visible element)
-                    // so that in lazy/button mode (showEager falsy - every Gear tab
-                    // repeater: stored equipment/gear/consumables/food, plus equipped
-                    // items) it only appears once Show Effects is actually toggled on,
-                    // inside that same hidden div, rather than sitting above the button
-                    // regardless of whether the technique is shown. Eager mode (the item
-                    // catalog) shows it immediately either way, since hasTechniqueField
-                    // already gates techniqueContent as a whole there.
+                    // Divider between the item's own info and its associated technique.
                     let divider = `<div class="wuxItemTechniqueDivider">Technique</div>`;
 
                     // Framed panel inside the item card (WCSS-Footer.css, wuxFeatInner).
@@ -1665,22 +1572,7 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                         ${techniqueDisplayBuilder.printInfoBlock()}
                     </div>`;
 
-                    if (showEager) {
-                        return WuxSheetMain.HiddenField(hasTechniqueField, techniqueContent);
-                    }
-
-                    let showEffectsAttr = techniqueDisplayBuilder.getActionTypeAttribute("TechShowEffects");
-                    let toggleButton = WuxSheetMain.HiddenFieldToggle(showEffectsAttr,
-                        WuxSheetMain.Button(showEffectsAttr, "&#9656; Hide Technique", "wuxShowEffectsButton"),
-                        WuxSheetMain.Button(showEffectsAttr, "&#9662; Show Technique", "wuxShowEffectsButton"));
-
-                    // No Show/Hide button for a Passive technique (the item catalog
-                    // writes those up front, ItemInspectPopupAttributeHandler.
-                    // setInventoryItemData, Worker-InspectPopup.js).
-                    let toggleFlag = `<input type="hidden" class="wuxItemTechToggle-flag" name="${techniqueDisplayBuilder.getActionTypeAttribute("TechDisplayType")}" value="0">`;
-                    return WuxSheetMain.HiddenField(hasTechniqueField,
-                        `${toggleFlag}<div class="wuxCatalogSelectSection">${toggleButton}</div>
-                        ${WuxSheetMain.HiddenField(showEffectsAttr, techniqueContent)}`);
+                    return WuxSheetMain.HiddenField(hasTechniqueField, techniqueContent);
                 },
 
                 getActionTypeAttribute = function (attribute, suffix) {
@@ -2034,8 +1926,7 @@ var DisplayPopups = DisplayPopups || (function () {
         print = function (sheetsDb) {
             let output = "";
             output += printInspectionPopup(sheetsDb != undefined ? sheetsDb.job : undefined);
-            output += printFilterPopup();
-            return printBasePopupSheet(output) + printManualPopupOverlay() + printSkillConfirmOverlay() + printCreationConfirmOverlay();
+            return printBasePopupSheet(output) + printManualPopupOverlay() + printSkillConfirmOverlay() + printCreationConfirmOverlay() + printBuyItemOverlay();
         },
 
         printBasePopupSheet = function (contents) {
@@ -2061,13 +1952,9 @@ var DisplayPopups = DisplayPopups || (function () {
             return buildBasePopup(WuxDef.GetAttribute("Popup_InspectPopupActive"), InspectionPopup.Print(jobsDictionary), InspectionPopup.PrintHeader(), "wuxInspectPopup");
         },
 
-        printFilterPopup = function () {
-            return buildBasePopup(WuxDef.GetAttribute("Popup_FilterPopupActive"), FilterPopup.Print(), FilterPopup.PrintHeader());
-        },
-
         // The Manual is its own independent overlay, not nested inside the shared
-        // Popup_PopupActive wrapper printBasePopupSheet builds for the Inspect/Filter
-        // popups - its own colocated wuxPopupOverlay/backdrop-click, gated by its own
+        // Popup_PopupActive wrapper printBasePopupSheet builds for the Inspect
+        // popup - its own colocated wuxPopupOverlay/backdrop-click, gated by its own
         // Popup_ManualActive flag alone. Opening it (e.g. a technique's More Info
         // button while an Inspection Popup is open) never has to touch
         // Popup_PopupActive/Popup_InspectPopupActive, and closing it can't cascade
@@ -2142,6 +2029,51 @@ var DisplayPopups = DisplayPopups || (function () {
             return WuxSheetMain.HiddenField(activeAttr, contents);
         },
 
+        // The Gear page's Buy popup for a stored consumable, gear or food (WuxWorkerGear.
+        // OpenBuyItem). Its own overlay, like the Untake Skill warning's. Cancel closes it
+        // (the same field as the flag). The worker writes the item's name (_max), its price
+        // line ("price"), the amount ("qty", which the player can also type), the cost and
+        // whether the player's Jin covers it ("afford", "0" turns Confirm off). Confirm is
+        // WuxWorkerGear.ConfirmBuyItem.
+        printBuyItemOverlay = function () {
+            let buyDef = WuxDef.Get("Popup_BuyItem");
+            let activeAttr = buyDef.getAttribute();
+            let affordAttr = buyDef.getAttribute("afford");
+            let step = (slot, sign) => `<div class="wuxBuyStep"><input type="checkbox" name="${buyDef.getAttribute(slot)}"><span>${sign}</span></div>`;
+            let contents = `<div class="wuxPopupOverlay wuxBuyOverlay">
+                <div class="wuxBuyBox">
+                    <div class="wuxBuyHead">Buy <span name="${buyDef.getAttribute(WuxDef._max)}"></span></div>
+                    <div class="wuxBuyBody">
+                        <div class="wuxBuyPrice"><span name="${buyDef.getAttribute("price")}"></span></div>
+                        <div class="wuxBuyLine">
+                            <span class="wuxBuyLabel">Quantity</span>
+                            <div class="wuxBuyStepper">
+                                ${step("down", "&minus;")}
+                                <input type="number" class="wuxBuyAmount" name="${buyDef.getAttribute("qty")}" value="1" min="1">
+                                ${step("up", "+")}
+                            </div>
+                        </div>
+                        <div class="wuxBuyLine">
+                            <span class="wuxBuyLabel">Your Wealth</span>
+                            <span class="wuxBuyFigure"><span name="${WuxDef.GetAttribute("Jin")}"></span> J</span>
+                        </div>
+                        <input type="hidden" class="wuxBuyAfford-flag" name="${affordAttr}" value="on">
+                        <div class="wuxBuyLine wuxBuyCost">
+                            <span class="wuxBuyLabel">Cost</span>
+                            <span class="wuxBuyFigure"><span name="${buyDef.getAttribute("cost")}"></span> J</span>
+                        </div>
+                        <div class="wuxBuyButtons">
+                            ${WuxSheetMain.Button(activeAttr, "Cancel", "wuxBuyCancel")}
+                            ${WuxSheetMain.HiddenFieldToggle(affordAttr,
+                                WuxSheetMain.Button(buyDef.getAttribute("accept"), "Confirm", "wuxBuyConfirm"),
+                                `<div class="wuxButton wuxBuyConfirm wuxBuyConfirmOff"><span>Not enough Jin</span></div>`)}
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+            return WuxSheetMain.HiddenField(activeAttr, contents);
+        },
+
         // popupClass (optional): an extra class on the popup, for a popup styled apart
         // from the rest (the catalog popup, wuxInspectPopup).
         buildBasePopup = function (attribute, popupContents, popupHeaderContents, popupClass) {
@@ -2193,10 +2125,16 @@ var DisplayPopups = DisplayPopups || (function () {
                     // left, the open perk's header above the cards of what it grants.
                     contents += `<input type="hidden" class="wuxPerkViewList-flag" name="${WuxDef.GetAttribute("Popup_InspectSelectType", "PerkView")}" value="0">`;
                     contents += printPerkViewList();
+                    // The item view (a Gear page catalog opened on a category): the open
+                    // tab's sub categories down the left, the open one's header above
+                    // its item cards.
+                    contents += `<input type="hidden" class="wuxItemViewList-flag" name="${WuxDef.GetAttribute("Popup_InspectSelectType", "ItemView")}" value="0">`;
+                    contents += printItemViewList();
                     contents += `<div class="wuxInspectionPopupContentData">
                         ${WuxSheetMain.HiddenField(WuxDef.GetAttribute("Popup_InspectSelectType", "StyleView"), printStyleViewHead())}
                         ${WuxSheetMain.HiddenField(WuxDef.GetAttribute("Popup_InspectSelectType", "JobView"), printJobViewHead(jobsDictionary))}
                         ${WuxSheetMain.HiddenField(WuxDef.GetAttribute("Popup_InspectSelectType", "PerkView"), printPerkViewHead())}
+                        ${WuxSheetMain.HiddenField(WuxDef.GetAttribute("Popup_InspectSelectType", "ItemView"), printItemViewHead())}
                         ${WuxSheetMain.HiddenField(WuxDef.GetAttribute("Popup_InspectSelectType", WuxDef._max), DisplayActionSheet.RepeatingCatalogTechSection())}
                         ${WuxSheetMain.HiddenField(WuxDef.GetAttribute("Popup_InspectSelectType", "2"), DisplayActionSheet.RepeatingCatalogItemSection())}
                     </div>`;
@@ -2502,6 +2440,56 @@ var DisplayPopups = DisplayPopups || (function () {
                     </div>`;
                 },
 
+                // The item view's left column: the open tab's sub categories (WuxGearSets,
+                // WJS-GearSets.js), under its title and their headings. A group
+                // with one tab (Consumables) lists every category's together. A button is
+                // its category's sub category slot
+                // (WuxWorkerInspectPopup.OpenItemSubCategory); the open one is lit.
+                printItemViewList = function () {
+                    let printSubs = function (type) {
+                        let lastHeading = "";
+                        return WuxGearSets.GetSubCategories(type).map(sub => {
+                            let heading = "";
+                            if (sub.heading !== lastHeading) {
+                                lastHeading = sub.heading;
+                                heading = sub.heading !== "" ? `<div class="wuxStyleViewGroup">${sub.heading}</div>` : "";
+                            }
+                            return `${heading}<input type="hidden" class="wuxStyleViewItem-flag" name="${type.getAttribute(WuxGearSets.GetLitSlot(sub))}" value="0">
+                                <div class="wuxStyleViewItem">
+                                    ${WuxSheetMain.Button(type.getAttribute(WuxGearSets.GetButtonSlot(sub)), sub.title, "wuxStyleViewItemButton")}
+                                    <span class="wuxItemViewCount">${sub.itemNames.length}</span>
+                                </div>`;
+                        }).join("");
+                    };
+                    let blocks = WuxGearCatalogs.Sections.map(section => {
+                        let types = WuxGearCatalogs.GetTypes(section);
+                        let oneTab = section.oneTab;
+                        let oneTabTypes = types.filter(type => oneTab != undefined && type.group === oneTab.group);
+                        let list = types.filter(type => !oneTabTypes.includes(type)).map(type => WuxSheetMain.HiddenField(type.getAttribute(WuxDef._max),
+                            `<div class="wuxStyleViewSkill">${type.getTitle()}</div>${printSubs(type)}`)).join("");
+                        if (oneTabTypes.length > 0) {
+                            list += WuxSheetMain.HiddenField(WuxDef.GetAttribute("Popup_InspectSelectType", `Tab${oneTab.title}`),
+                                `<div class="wuxStyleViewSkill">${oneTab.title}</div>${oneTabTypes.map(printSubs).join("")}`);
+                        }
+                        return list;
+                    }).join("");
+                    return `<div class="wuxStyleViewList wuxItemViewList">${printDropToggle("droplist")}<div class="wuxStyleViewListInner">${blocks}</div></div>`;
+                },
+
+                // The open sub category: its title, category and item count.
+                printItemViewHead = function () {
+                    let field = suffix => `<span name="${WuxDef.GetAttribute("Popup_InspectSelectType", suffix)}"></span>`;
+                    return `<div class="wuxStyleViewHead wuxItemViewHead">
+                        <div class="wuxStyleViewTitleRow">
+                            <span class="wuxStyleViewTitle" name="${WuxDef.GetAttribute("Popup_InspectSelectType", "ItemViewTitle")}"></span>
+                        </div>
+                        <div class="wuxViewFacts">
+                            ${printViewFact("Category", field("ItemViewGroup"))}
+                            ${printViewFact("Items", field("ItemViewCount"))}
+                        </div>
+                    </div>`;
+                },
+
                 // The header holds the catalog's tabs, so they stay in view while the
                 // list scrolls. Jin, cost and Add/Purchase are in the Selected sidebar.
                 printHeader = function () {
@@ -2592,19 +2580,24 @@ var DisplayPopups = DisplayPopups || (function () {
                 // A Gear page catalog's categories as tabs above its list. Each section's
                 // row shows while one of its categories is open (Popup_InspectSelectType
                 // "Tab<section>"), and the open category's tab is lit (its type's _max
-                // flag) - both written by setCatalogTabs (Worker-InspectPopup.js).
+                // flag) - both written by setCatalogTabs (Worker-InspectPopup.js). A
+                // oneTab group's single tab opens its first category.
                 printCatalogTabs = function () {
                     let output = "";
+                    let printTab = (flagAttribute, type, title) =>
+                        `<input type="hidden" class="wuxCatalogTab-flag" name="${flagAttribute}" value="0">` +
+                        WuxSheetMain.Button(type.getAttribute(), title, "wuxCatalogTab");
                     WuxGearCatalogs.Sections.forEach(section => {
-                        let tabs = WuxGearCatalogs.GetTypes(section).map(type =>
-                            `<input type="hidden" class="wuxCatalogTab-flag" name="${type.getAttribute(WuxDef._max)}" value="0">` +
-                            WuxSheetMain.Button(type.getAttribute(), type.getTitle(), "wuxCatalogTab")).join("");
-                        let extras = section.extras.map(name => {
-                            let def = WuxDef.Get(name);
-                            return WuxSheetMain.Button(def.getAttribute(), def.getTitle(), "wuxCatalogTab wuxCatalogTabExtra");
-                        }).join("");
+                        let oneTab = section.oneTab;
+                        let types = WuxGearCatalogs.GetTypes(section);
+                        let oneTabType = oneTab != undefined ? types.find(type => type.group === oneTab.group) : undefined;
+                        let tabs = types.filter(type => oneTab == undefined || type.group !== oneTab.group)
+                            .map(type => printTab(type.getAttribute(WuxDef._max), type, type.getTitle())).join("");
+                        if (oneTabType != undefined) {
+                            tabs += printTab(WuxDef.GetAttribute("Popup_InspectSelectType", `Tab${oneTab.title}`), oneTabType, oneTab.title);
+                        }
                         output += WuxSheetMain.HiddenField(WuxDef.GetAttribute("Popup_InspectSelectType", `Tab${section.name}`),
-                            printCatalogDrop(`<div class="wuxCatalogTabs">${tabs}${extras}</div>`, "droptabs"));
+                            printCatalogDrop(`<div class="wuxCatalogTabs">${tabs}</div>`, "droptabs"));
                     });
                     output += printStyleCatalogTabs();
                     output += printStyleSkillTabs();
@@ -2613,7 +2606,7 @@ var DisplayPopups = DisplayPopups || (function () {
                 },
 
                 // The style catalog's tabs: a row of style groups (the Styles page's
-                // filter groups, plus Recommended and Custom Filter), then the open
+                // filter groups, plus Recommended), then the open
                 // group's filters. A group tab opens its first filter
                 // (openStyleFilterTechniqueInspection). setCatalogTabs
                 // (Worker-InspectPopup.js) lights the open group and filter.
@@ -2628,11 +2621,9 @@ var DisplayPopups = DisplayPopups || (function () {
                     let baseGroups = WuxDef.Filter([new DatabaseFilterData("group", "TechAutoFilter"), new DatabaseFilterData("subGroup", "BaseGroup")])
                         .filter(baseDef => groupFilters(baseDef).length > 0);
                     let recommendedDef = WuxDef.Get("Forme_RecommendedStyles");
-                    let customDef = WuxDef.Get("Forme_CustomStyleFilter");
 
                     let groupTabs = baseGroups.map(baseDef => tab(baseDef, baseDef.getTitle().replace(/ Technique Filters$/, ""))).join("");
                     groupTabs += tab(recommendedDef, recommendedDef.getTitle());
-                    groupTabs += WuxSheetMain.Button(customDef.getAttribute(), customDef.getTitle(), "wuxCatalogTab wuxCatalogTabExtra");
 
                     let filterRows = baseGroups.map(baseDef => {
                         let filters = groupFilters(baseDef);
@@ -2736,7 +2727,7 @@ var DisplayPopups = DisplayPopups || (function () {
 
                     // Only the style/technique catalog spends style points - the item
                     // catalog also opens with Popup_InspectShowAdd "on" (its own
-                    // Add Equipment/Add Consumable addType), so gating on that flag alone
+                    // Add Items addType), so gating on that flag alone
                     // isn't enough. Gated on Popup_InspectSelectType's own suffix "4"
                     // instead (set by setPopupType, Worker-InspectPopup.js) - the max
                     // slot now also covers the Perk Technique catalog (both render
@@ -2801,51 +2792,6 @@ var DisplayPopups = DisplayPopups || (function () {
                             WuxDef.GetAttribute("Popup_InspectAddType", "tpstate"))}</div>` +
                         `</div>`;
                     return wealthSection + buttons;
-                }
-
-            return {
-                Print: print,
-                PrintHeader: printHeader
-            }
-        }()),
-
-        FilterPopup = FilterPopup || (function () {
-            'use strict';
-
-            var
-                print = function () {
-                    let filterPopupDisplayTypeAttr = WuxDef.GetAttribute("Popup_FilterPopupDisplayType");
-                    let contents = `${printClearFilterButton()}
-                    ${WuxSheet.LocalDisplayInput(filterPopupDisplayTypeAttr)}
-                    ${WuxSheet.LocalDisplay("FilterTechnique", buildTechniqueFilters())}
-                    ${WuxSheet.LocalDisplay("FilterItem", buildItemFilters())}
-                    ${printApplyFilterButton()}`;
-                    return `<div class="wuxFilterPopupContents">${contents}</div>`;
-                },
-                printHeader = function () {
-                    return printApplyFilterButton();
-                },
-
-                buildTechniqueFilters = function () {
-                    let filterDefinitions = new TechniqueFilterDefinitions("TechFilterPopup");
-                    let filterDisplay = new FilterDisplayBuilder(filterDefinitions);
-                    return `${filterDisplay.print()}`;
-                },
-
-                buildItemFilters = function () {
-                    let filterDefinitions = new EquipmentFilterDefinitions("Popup_FindItemsByFilter");
-                    let filterDisplay = new FilterDisplayBuilder(filterDefinitions);
-                    return `${filterDisplay.print()}`;
-                },
-
-                printApplyFilterButton = function () {
-                    let applyFilterDef = WuxDef.Get("Popup_ApplyFilter");
-                    return WuxSheetMain.Button(applyFilterDef.getAttribute(), `<span">${applyFilterDef.getTitle()}</span>`, "wuxPopupActionButton");
-                },
-
-                printClearFilterButton = function () {
-                    let clearFilterDef = WuxDef.Get("Popup_ClearFilter");
-                    return WuxSheetMain.Button(clearFilterDef.getAttribute(), `<span">${clearFilterDef.getTitle()}</span>`, "wuxPopupActionButton");
                 }
 
             return {

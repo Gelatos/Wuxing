@@ -595,12 +595,6 @@
       "Variable": "perkfilter"
     },
     {
-      "Name": "TechFilterPopup",
-      "Group": "Type",
-      "Abbr": "TechFilterPopup",
-      "Variable": "techfilterpopup"
-    },
-    {
       "Name": "GuideCat",
       "Title": "Category",
       "Group": "Type",

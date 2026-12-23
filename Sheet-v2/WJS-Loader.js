@@ -1,4 +1,12 @@
-var wuxCurrentVersion = "2.0.27";
+var wuxCurrentVersion = "2.0.28";
+
+// The variants of gear's techniques became styles of their own. A gear technique's row that
+// was showing one of its variants goes back to the technique the gear grants.
+var upgrade_to_2_0_28 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.28");
+	WuxWorkerActions.UpdateAllFormeActions(attributeHandler);
+	attributeHandler.run();
+};
 
 // Techniques for another ancestry never show on the Actions page.
 var upgrade_to_2_0_27 = function (currentVersion) {
@@ -488,7 +496,6 @@ var upgrade_to_2_0_0 = function (currentVersion) {
 	attributeHandler.addUpdate(WuxDef.GetVariable("Gear_ConsumableIsVisible", WuxDef._gear), "0");
 	attributeHandler.addUpdate(WuxDef.GetVariable("Action_StyleIsVisible"), "0");
 	attributeHandler.addUpdate(WuxDef.GetVariable("Action_PerkIsVisible"), "0");
-	attributeHandler.addUpdate(WuxDef.GetVariable("Gear_EquippedItemTraits"), "None");
 	attributeHandler.addUpdate(WuxDef.GetVariable("Jin"), 1000);
 	attributeHandler.addUpdate(WuxDef.GetVariable("Loading"), "0");
 	attributeHandler.addUpdate(WuxDef.GetVariable("Page"), "Origin");
@@ -701,6 +708,9 @@ var versioning = function () {
 			case wuxCurrentVersion:
 				console.log(`Wuxing Sheet modified from 5th Edition OGL by Roll20 v${wuxCurrentVersion}`);
 				WuxWorkerActions.RemoveDuplicateTechniques();
+				break;
+			case "2.0.27":
+				upgrade_to_2_0_28(v["version"]);
 				break;
 			case "2.0.26":
 				upgrade_to_2_0_27(v["version"]);

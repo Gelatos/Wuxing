@@ -311,16 +311,14 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
     };
 
     // Everything that follows from the list of equipped names: the slot count and its
-    // meter state, and the Equipped Item Traits line. Needs EquipmentSlots fetched.
+    // meter state, and the equipped items' traits (what locks techniques that need one). Needs EquipmentSlots fetched.
     const writeEquipBuildState = function (attrHandler, equipBuild) {
         attrHandler.addUpdate(WuxDef.GetVariable("Equipment", WuxDef._build), JSON.stringify(equipBuild));
         attrHandler.addUpdate(WuxDef.GetVariable("Equipment"), equipBuild.length.toString());
         attrHandler.addUpdate(WuxDef.GetVariable("Gear_EquipmentIsVisible", WuxDef._gear), equipBuild.length > 0 ? "on" : "0");
         let slotsMax = attrHandler.parseInt(WuxDef.GetVariable("EquipmentSlots"));
         attrHandler.addUpdate(equipSlotStateAttr, getSlotState(equipBuild.length, slotsMax));
-        let equippedTraits = collectEquippedTraits(equipBuild);
-        attrHandler.addUpdate(WuxDef.GetVariable("Gear_EquippedItemTraits", WuxDef._max), JSON.stringify(equippedTraits.jsonArray));
-        attrHandler.addUpdate(WuxDef.GetVariable("Gear_EquippedItemTraits"), equippedTraits.display);
+        attrHandler.addUpdate(WuxDef.GetVariable("Gear_EquippedItemTraits", WuxDef._max), JSON.stringify(collectEquippedTraits(equipBuild)));
     };
 
     // The slot meters' colour (and the belt's open tiles) depend on the slot maximums,
@@ -443,10 +441,12 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
                 allTitles.add(def.getTitle());
             });
         });
-        let sorted = [...allTitles].sort();
-        return { jsonArray: sorted, display: sorted.length > 0 ? sorted.join(", ") : "None" };
+        return [...allTitles].sort();
     };
     'use strict';
+
+    // Whether a buy popup's Confirm is being handled (confirmBuyItem).
+    let confirmingBuy = false;
 
     const toggleEquipItem = function (eventinfo) {
             if (eventinfo.newValue == "on") {
@@ -537,7 +537,7 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
             attributeHandler.diffMainUpdate = true;
             attributeHandler.addMod([WuxDef.GetVariable("Equipment"),
                 WuxDef.GetVariable("Gear_EquipmentIsVisible", WuxDef._gear), equipSlotStateAttr,
-                WuxDef.GetVariable("Gear_EquippedItemTraits", WuxDef._max), WuxDef.GetVariable("Gear_EquippedItemTraits")]);
+                WuxDef.GetVariable("Gear_EquippedItemTraits", WuxDef._max)]);
 
             attributeHandler.addGetAttrCallback(function (attrHandler) {
                 // The pill's click only flips a request checkbox (Gear_ItemIsEquipped_info,
@@ -779,45 +779,116 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
             attributeHandler.run();
         },
 
-        buyConsumable = function (eventinfo) {
-            buyConsumableWithCount(eventinfo, 1);
+        // The buy popup (printBuyItemOverlay, WuxGS-Base.js) for a stored consumable,
+        // gear or food. Popup_BuyItem's "row" and "list" slots hold which row it buys for.
+        // Goods sell in fives, the listed price buying five; anything else is sold singly.
+        buyItemVar = function (slot) {
+            return WuxDef.GetVariable("Popup_BuyItem", slot);
+        },
+        getBuyItemData = function (itemName, mainGroup) {
+            let isGoods = mainGroup === "Goods";
+            let item = itemName === "" ? undefined : isGoods ? WuxGoods.Get(itemName) : WuxItems.Get(itemName);
+            if (item == undefined) return undefined;
+            return { name: itemName, price: parseInt(item.value) || 0, lot: isGoods ? 5 : 1 };
+        },
+        // An amount the item can be bought in: at least one lot, rounded up to a whole lot.
+        getBuyAmount = function (amount, lot) {
+            return Math.max(1, Math.ceil((parseInt(amount) || 0) / lot)) * lot;
+        },
+        writeBuyAmount = function (attrHandler, item, amount) {
+            let cost = amount / item.lot * item.price;
+            attrHandler.addUpdate(buyItemVar("qty"), amount);
+            attrHandler.addUpdate(buyItemVar("cost"), cost);
+            attrHandler.addUpdate(buyItemVar("afford"), attrHandler.parseInt(WuxDef.GetVariable("Jin")) >= cost ? "on" : "0");
         },
 
-        buyConsumableBulk = function (eventinfo) {
-            buyConsumableWithCount(eventinfo, 10);
-        },
-
-        buyConsumableWithCount = function (eventinfo, quantity) {
+        openBuyItem = function (eventinfo, repeaterName) {
+            confirmingBuy = false;
             let attributeHandler = new WorkerAttributeHandler();
-            attributeHandler.addRepeatingSection("RepeatingConsumables");
-
-            let consuRepeater = attributeHandler.getRepeatingSection("RepeatingConsumables");
-            let selectedId = consuRepeater.getIdFromFieldName(eventinfo.sourceAttribute);
+            attributeHandler.addRepeatingSection(repeaterName);
+            let repeater = attributeHandler.getRepeatingSection(repeaterName);
+            let selectedId = repeater.getIdFromFieldName(eventinfo.sourceAttribute);
             let itemNameVar = getGearVariable("ItemName");
-            let itemIsVisibleVar = getGearVariable("ItemIsVisible");
-            let itemCountVar = getGearVariable("ItemCount");
-            let jinVar = WuxDef.GetVariable("Jin");
-
-            consuRepeater.addFieldNames([itemNameVar, itemIsVisibleVar, itemCountVar]);
-            attributeHandler.addMod(jinVar);
-
+            let itemMainGroupVar = getGearVariable("ItemMainGroup");
+            repeater.addFieldNames([itemNameVar, itemMainGroupVar]);
+            attributeHandler.addMod(WuxDef.GetVariable("Jin"));
             attributeHandler.addGetAttrCallback(function (attrHandler) {
-                let itemName = attrHandler.parseString(consuRepeater.getFieldName(selectedId, itemNameVar));
-                let item = WuxItems.Get(itemName);
-
-                let cost = parseInt(item.value) || 0;
-                let totalCost = cost * quantity;
-                let jin = attrHandler.parseInt(jinVar);
-                jin -= totalCost;
-                attrHandler.addUpdate(jinVar, jin.toString());
-
-                let currentCount = attrHandler.parseInt(consuRepeater.getFieldName(selectedId, itemCountVar)) || 0;
-                let newCount = currentCount + quantity;
-                attrHandler.addUpdate(consuRepeater.getFieldName(selectedId, itemCountVar), newCount);
-                attrHandler.addUpdate(consuRepeater.getFieldName(selectedId, itemIsVisibleVar), "on");
+                let item = getBuyItemData(attrHandler.parseString(repeater.getFieldName(selectedId, itemNameVar)),
+                    attrHandler.parseString(repeater.getFieldName(selectedId, itemMainGroupVar)));
+                if (item == undefined) return;
+                attrHandler.addUpdate(buyItemVar("list"), repeaterName);
+                attrHandler.addUpdate(buyItemVar("row"), selectedId);
+                attrHandler.addUpdate(buyItemVar(WuxDef._max), item.name);
+                attrHandler.addUpdate(buyItemVar("price"), item.lot > 1
+                    ? `${item.price} J for ${item.lot}, sold in lots of ${item.lot}` : `${item.price} J each`);
+                writeBuyAmount(attrHandler, item, item.lot);
+                attrHandler.addUpdate(buyItemVar(), "on");
             });
-
             attributeHandler.run();
+        },
+
+        // Runs callback(attrHandler, item, repeater, rowId) for the item the buy popup is
+        // open on. A row that is gone, or holds another item by now, closes the popup.
+        withBuyItem = function (callback, finishCallback) {
+            let listVar = buyItemVar("list");
+            let listHandler = new WorkerAttributeHandler();
+            listHandler.addMod(listVar);
+            listHandler.addGetAttrCallback(function (listAttrHandler) {
+                let repeaterName = listAttrHandler.parseString(listVar);
+                if (!["RepeatingConsumables", "RepeatingGear", "RepeatingFoods"].includes(repeaterName)) return;
+                let attributeHandler = new WorkerAttributeHandler();
+                attributeHandler.addRepeatingSection(repeaterName);
+                let repeater = attributeHandler.getRepeatingSection(repeaterName);
+                let itemNameVar = getGearVariable("ItemName");
+                let itemMainGroupVar = getGearVariable("ItemMainGroup");
+                repeater.addFieldNames([itemNameVar, itemMainGroupVar, getGearVariable("ItemCount")]);
+                attributeHandler.addMod([buyItemVar(), buyItemVar("row"), buyItemVar(WuxDef._max), buyItemVar("qty"), WuxDef.GetVariable("Jin")]);
+                attributeHandler.addGetAttrCallback(function (attrHandler) {
+                    if (attrHandler.parseString(buyItemVar()) !== "on") return;
+                    let rowId = attrHandler.parseString(buyItemVar("row"));
+                    let itemName = attrHandler.parseString(repeater.getFieldName(rowId, itemNameVar));
+                    let item = getBuyItemData(itemName, attrHandler.parseString(repeater.getFieldName(rowId, itemMainGroupVar)));
+                    if (item == undefined || itemName !== attrHandler.parseString(buyItemVar(WuxDef._max))) {
+                        attrHandler.addUpdate(buyItemVar(), "0");
+                        return;
+                    }
+                    callback(attrHandler, item, repeater, rowId);
+                });
+                if (finishCallback != undefined) attributeHandler.addFinishCallback(finishCallback);
+                attributeHandler.run();
+            });
+            listHandler.run();
+        },
+
+        // The popup's - and + (change -1 or 1, a lot at a time), or a typed amount (0).
+        stepBuyItem = function (change) {
+            withBuyItem(function (attrHandler, item) {
+                let amount = getBuyAmount(attrHandler.parseString(buyItemVar("qty")), item.lot);
+                writeBuyAmount(attrHandler, item, Math.max(item.lot, amount + change * item.lot));
+            });
+        },
+
+        // Buys the amount shown and closes the popup. An amount that had to be rounded, or
+        // that costs more than the player has, is shown first instead of bought.
+        // confirmingBuy: a second click while the first is being handled is ignored.
+        confirmBuyItem = function () {
+            if (confirmingBuy) return;
+            confirmingBuy = true;
+            withBuyItem(function (attrHandler, item, repeater, rowId) {
+                let typed = attrHandler.parseString(buyItemVar("qty"));
+                let amount = getBuyAmount(typed, item.lot);
+                let cost = amount / item.lot * item.price;
+                let jinVar = WuxDef.GetVariable("Jin");
+                let jin = attrHandler.parseInt(jinVar);
+                if (`${amount}` !== `${typed}`.trim() || cost > jin) {
+                    writeBuyAmount(attrHandler, item, amount);
+                    return;
+                }
+                attrHandler.addUpdate(jinVar, `${jin - cost}`);
+                let countField = repeater.getFieldName(rowId, getGearVariable("ItemCount"));
+                attrHandler.addUpdate(countField, (attrHandler.parseInt(countField) || 0) + amount);
+                attrHandler.addUpdate(buyItemVar(), "0");
+            }, () => { confirmingBuy = false; });
         },
 
         equipConsumable = function (eventinfo) {
@@ -1203,15 +1274,6 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
         },
 
         openFindItems = function (eventinfo) {
-            if (eventinfo.sourceAttribute === WuxDef.GetVariable("Popup_FindItemsByFilter")) {
-                WuxWorkerFilterPopup.OpenItemFilter();
-                return;
-            }
-            if (eventinfo.sourceAttribute === WuxDef.GetVariable("Popup_FindItemsByTechnique")) {
-                WuxWorkerFilterPopup.OpenItemTechFilter();
-                return;
-            }
-
             let equipmentTypes = WuxDef.Filter([new DatabaseFilterData("group", "EquipmentType")]);
             let matchedDef;
             for (let i = 0; i < equipmentTypes.length; i++) {
@@ -1230,7 +1292,7 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
                 }
             }
 
-            WuxWorkerInspectPopup.OpenItemFilterInspection(filters, matchedDef.title, ["Add Equipment", "Purchase Equipment"]);
+            WuxWorkerInspectPopup.OpenItemFilterInspection(filters, matchedDef.title, ["Add Items", "Purchase Items"]);
         },
 
         openFindGear = function (eventinfo) {
@@ -1253,44 +1315,6 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
             }
 
             WuxWorkerInspectPopup.OpenGearFilterInspection(filters, matchedDef.title, ["Add Gear", "Purchase Gear"]);
-        },
-
-        buyGearItemWithCount = function (eventinfo, isBulk) {
-            let attributeHandler = new WorkerAttributeHandler();
-            attributeHandler.addRepeatingSection("RepeatingGear");
-            let repeater = attributeHandler.getRepeatingSection("RepeatingGear");
-            let selectedId = repeater.getIdFromFieldName(eventinfo.sourceAttribute);
-            let itemNameVar = getGearVariable("ItemName");
-            let itemIsVisibleVar = getGearVariable("ItemIsVisible");
-            let itemCountVar = getGearVariable("ItemCount");
-            let itemMainGroupVar = getGearVariable("ItemMainGroup");
-            let jinVar = WuxDef.GetVariable("Jin");
-            repeater.addFieldNames([itemNameVar, itemIsVisibleVar, itemCountVar, itemMainGroupVar]);
-            attributeHandler.addMod(jinVar);
-            attributeHandler.addGetAttrCallback(function (attrHandler) {
-                let itemName = attrHandler.parseString(repeater.getFieldName(selectedId, itemNameVar));
-                let mainGroup = attrHandler.parseString(repeater.getFieldName(selectedId, itemMainGroupVar));
-                let isGoods = mainGroup === "Goods";
-                let item = isGoods ? WuxGoods.Get(itemName) : WuxItems.Get(itemName);
-                if (item == undefined) return;
-                let cost = parseInt(item.value) || 0;
-                let quantity = isGoods ? (isBulk ? 50 : 5) : (isBulk ? 10 : 1);
-                let costMultiplier = isBulk ? 10 : 1;
-                attrHandler.addUpdate(jinVar, (attrHandler.parseInt(jinVar) - cost * costMultiplier).toString());
-                let currentCount = attrHandler.parseInt(repeater.getFieldName(selectedId, itemCountVar)) || 0;
-                attrHandler.addUpdate(repeater.getFieldName(selectedId, itemCountVar), currentCount + quantity);
-                attrHandler.addUpdate(repeater.getFieldName(selectedId, itemIsVisibleVar), "on");
-                attrHandler.addUpdate(WuxDef.GetVariable("Gear_GearIsVisible"), "on");
-            });
-            attributeHandler.run();
-        },
-
-        buyGearItem = function (eventinfo) {
-            buyGearItemWithCount(eventinfo, false);
-        },
-
-        buyGearItemBulk = function (eventinfo) {
-            buyGearItemWithCount(eventinfo, true);
         },
 
         buyGoodsItemWithCount = function (eventinfo, quantity, costMultiplier) {
@@ -1532,44 +1556,6 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
             }
 
             WuxWorkerInspectPopup.OpenIngsFilterInspection(filters, matchedDef.title, ["Add Ingredient", "Purchase Ingredient"]);
-        },
-
-        buyFoodsItemWithCount = function (eventinfo, isBulk) {
-            let attributeHandler = new WorkerAttributeHandler();
-            attributeHandler.addRepeatingSection("RepeatingFoods");
-            let repeater = attributeHandler.getRepeatingSection("RepeatingFoods");
-            let selectedId = repeater.getIdFromFieldName(eventinfo.sourceAttribute);
-            let itemNameVar = getGearVariable("ItemName");
-            let itemIsVisibleVar = getGearVariable("ItemIsVisible");
-            let itemCountVar = getGearVariable("ItemCount");
-            let itemMainGroupVar = getGearVariable("ItemMainGroup");
-            let jinVar = WuxDef.GetVariable("Jin");
-            repeater.addFieldNames([itemNameVar, itemIsVisibleVar, itemCountVar, itemMainGroupVar]);
-            attributeHandler.addMod(jinVar);
-            attributeHandler.addGetAttrCallback(function (attrHandler) {
-                let itemName = attrHandler.parseString(repeater.getFieldName(selectedId, itemNameVar));
-                let mainGroup = attrHandler.parseString(repeater.getFieldName(selectedId, itemMainGroupVar));
-                let isGoods = mainGroup === "Goods";
-                let item = isGoods ? WuxGoods.Get(itemName) : WuxItems.Get(itemName);
-                if (item == undefined) return;
-                let cost = parseInt(item.value) || 0;
-                let quantity = isGoods ? (isBulk ? 50 : 5) : (isBulk ? 10 : 1);
-                let costMultiplier = isBulk ? 10 : 1;
-                attrHandler.addUpdate(jinVar, (attrHandler.parseInt(jinVar) - cost * costMultiplier).toString());
-                let currentCount = attrHandler.parseInt(repeater.getFieldName(selectedId, itemCountVar)) || 0;
-                attrHandler.addUpdate(repeater.getFieldName(selectedId, itemCountVar), currentCount + quantity);
-                attrHandler.addUpdate(repeater.getFieldName(selectedId, itemIsVisibleVar), "on");
-                attrHandler.addUpdate(WuxDef.GetVariable("Gear_FoodIsVisible"), "on");
-            });
-            attributeHandler.run();
-        },
-
-        buyFoodsItem = function (eventinfo) {
-            buyFoodsItemWithCount(eventinfo, false);
-        },
-
-        buyFoodsItemBulk = function (eventinfo) {
-            buyFoodsItemWithCount(eventinfo, true);
         },
 
         inspectFoodsItem = function (eventinfo) {
@@ -1835,7 +1821,6 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
                 attrHandler.addUpdate(apparelSlotVar, JSON.stringify({}));
                 attrHandler.addUpdate(WuxDef.GetVariable("Gear_EquipmentIsVisible"), "0");
                 attrHandler.addUpdate(WuxDef.GetVariable("Gear_EquippedItemTraits", WuxDef._max), JSON.stringify([]));
-                attrHandler.addUpdate(WuxDef.GetVariable("Gear_EquippedItemTraits"), "None");
             });
 
             WuxWorkerActions.UpdateAllActionsFromMenu(attributeHandler);
@@ -1994,9 +1979,7 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
         attrHandler.addUpdate(WuxDef.GetVariable("Gear_EquipmentIsVisible", WuxDef._gear), "on");
         attrHandler.addUpdate(equipSlotStateAttr, getSlotState(equipBuild.length, slotsMax));
 
-        const equippedTraits = collectEquippedTraits(equipBuild);
-        attrHandler.addUpdate(WuxDef.GetVariable("Gear_EquippedItemTraits", WuxDef._max), JSON.stringify(equippedTraits.jsonArray));
-        attrHandler.addUpdate(WuxDef.GetVariable("Gear_EquippedItemTraits"), equippedTraits.display);
+        attrHandler.addUpdate(WuxDef.GetVariable("Gear_EquippedItemTraits", WuxDef._max), JSON.stringify(collectEquippedTraits(equipBuild)));
 
         // Update ItemSlotOpen on existing base inventory items
         const newSlotOpenState = equipBuild.length >= slotsMax ? "on" : "0";
@@ -2111,12 +2094,8 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
         OpenFindGoodsForGear: openFindGoodsForGear,
         OpenFindFoodsItem: openFindFoodsItem,
         OpenFindIngsItem: openFindIngsItem,
-        BuyGearItem: buyGearItem,
-        BuyGearItemBulk: buyGearItemBulk,
         BuyGoodsItem: buyGoodsItem,
         BuyGoodsItemBulk: buyGoodsItemBulk,
-        BuyFoodsItem: buyFoodsItem,
-        BuyFoodsItemBulk: buyFoodsItemBulk,
         InspectGearItem: inspectGearItem,
         InspectGoodsItem: inspectGoodsItem,
         InspectFoodsItem: inspectFoodsItem,
@@ -2125,8 +2104,9 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
         DeleteGoodsItem: deleteGoodsItem,
         DeleteFoodsItem: deleteFoodsItem,
         OpenFindConsumables: openFindConsumables,
-        BuyConsumable: buyConsumable,
-        BuyConsumableBulk: buyConsumableBulk,
+        OpenBuyItem: openBuyItem,
+        StepBuyItem: stepBuyItem,
+        ConfirmBuyItem: confirmBuyItem,
         BuySyncedConsumable: buySyncedConsumable,
         EquipConsumable: equipConsumable,
         UnequipConsumable: unequipConsumable,

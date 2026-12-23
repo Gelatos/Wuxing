@@ -733,10 +733,6 @@ var WuxWorkerGeneral = WuxWorkerGeneral || (function () {
                     case WuxDef.GetTitle("Popup_GoodsInspectionName"):
                         WuxWorkerInspectPopup.Close();
                         break;
-                    case WuxDef.GetTitle("Popup_FilterTechniquePopupName"):
-                    case WuxDef.GetTitle("Popup_CustomStylesFilterName"):
-                        WuxWorkerFilterPopup.Close();
-                        break;
                 }
             });
             attributeHandler.run();

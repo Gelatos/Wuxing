@@ -1523,7 +1523,7 @@ button[type=roll].wuxFeatureHeaderNameButton span,
 }
 
 /* Compound selector needed to beat .wuxButton's own display/width (it comes
-   later in the cascade) - same pattern as .wuxCatalogLoadMoreButton/
+   later in the cascade) - same pattern as
    .wuxShowEffectsButton (WCSS-Base.css). */
 .wuxButton.wuxQuantityStepButton {
     display: inline-block;
@@ -2808,15 +2808,6 @@ input.wuxFeatureTypeEquipSlot-flag[value="Legs Armor"] + .wuxFeatureTypeEquipSlo
 .wuxFeatureEditBlock
 {
     background-color: #110c0a;
-}
-
-/*========================================
-   Filters
-========================================*/
-
-.wuxFilterSection {
-    position: relative;
-    display: block;
 }
 
 /*========================================

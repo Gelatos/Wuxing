@@ -1166,11 +1166,10 @@ class TechniqueData extends WuxDatabaseData {
         return this.getAffinityParts().some(part => part == "Neutral" || userAffinities.includes(part));
     }
 
-    // A variant's techSet holds its base technique's name (common techniques can
-    // themselves be a base with variants, e.g. "Quick Aid" has "Dress Wound"/"Surge
-    // Healing" under techSet "Quick Aid"). A true base's own techSet is a general
-    // category ("Style"/"Gear"/etc), never a real technique name, so checking
-    // WuxTechs.Get against each techSet part reliably finds the real root.
+    // A variant's techSet holds its base technique's name ("Heal Wound" is under techSet
+    // "Heal"). A true base's own techSet is a general category ("Style"/"Gear"/etc), never
+    // a real technique name, so checking WuxTechs.Get against each techSet part reliably
+    // finds the real root. Only styles still have variants; gear's became styles.
     getRootName() {
         let techSetParts = this.techSet.split(";").map(part => part.trim()).filter(part => part != "");
         for (let i = 0; i < techSetParts.length; i++) {

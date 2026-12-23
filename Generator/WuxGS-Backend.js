@@ -668,16 +668,11 @@ var GearBuilder = GearBuilder || (function () {
             output += listenerFindGoodsButtons();
             output += listenerFindFoodButtons();
             output += listenerFindIngButtons();
-            output += listenerBuyGearItem();
-            output += listenerBuyGearItemBulk();
             output += listenerDeleteGearItem();
             output += listenerAdjustItemCount();
-            output += listenerBuyFoodsItem();
-            output += listenerBuyFoodsItemBulk();
+            output += listenerBuyItemPopup();
             output += listenerDeleteFoodsItem();
             output += listenerFindConsumablesButtons();
-            output += listenerBuyConsumable();
-            output += listenerBuyConsumableBulk();
             output += listenerEquipConsumable();
             output += listenerUnequipConsumable();
             output += listenerRemoveFromBelt();
@@ -698,8 +693,6 @@ var GearBuilder = GearBuilder || (function () {
         listenerFindItemsButtons = function () {
             let equipmentTypes = WuxDef.Filter([new DatabaseFilterData("group", "EquipmentType")]);
             let variables = equipmentTypes.map(def => def.getVariable());
-            variables.push(WuxDef.GetVariable("Popup_FindItemsByFilter"));
-            variables.push(WuxDef.GetVariable("Popup_FindItemsByTechnique"));
             return WuxSheetBackend.OnChange(variables, `WuxWorkerGear.OpenFindItems(eventinfo)`, true);
         },
         listenerFindGearButtons = function () {
@@ -722,16 +715,6 @@ var GearBuilder = GearBuilder || (function () {
             let variables = ingTypes.map(def => def.getVariable());
             return WuxSheetBackend.OnChange(variables, `WuxWorkerGear.OpenFindIngsItem(eventinfo)`, true);
         },
-        listenerBuyGearItem = function () {
-            return WuxSheetBackend.OnChange(
-                [`repeating_gear:${WuxDef.GetVariable("Gear_Buy")}`],
-                `WuxWorkerGear.BuyGearItem(eventinfo)`, true);
-        },
-        listenerBuyGearItemBulk = function () {
-            return WuxSheetBackend.OnChange(
-                [`repeating_gear:${WuxDef.GetVariable("Gear_BuyBulk")}`],
-                `WuxWorkerGear.BuyGearItemBulk(eventinfo)`, true);
-        },
         // Quantity row -/+ on the four stored-item lists (ItemRepeaterDisplayBuilder.
         // printQuantity, WuxGS-FeatureDisplayBuilder.js).
         listenerAdjustItemCount = function () {
@@ -750,15 +733,20 @@ var GearBuilder = GearBuilder || (function () {
                 [`repeating_gear:${WuxDef.GetVariable("Gear_Delete")}`],
                 `WuxWorkerGear.DeleteGearItem(eventinfo)`, true);
         },
-        listenerBuyFoodsItem = function () {
-            return WuxSheetBackend.OnChange(
-                [`${WuxDef.GetVariable("RepeatingFoods")}:${WuxDef.GetVariable("Gear_Buy")}`],
-                `WuxWorkerGear.BuyFoodsItem(eventinfo)`, true);
-        },
-        listenerBuyFoodsItemBulk = function () {
-            return WuxSheetBackend.OnChange(
-                [`${WuxDef.GetVariable("RepeatingFoods")}:${WuxDef.GetVariable("Gear_BuyBulk")}`],
-                `WuxWorkerGear.BuyFoodsItemBulk(eventinfo)`, true);
+        // The Buy buttons of stored consumables, gear and food, and the popup they open
+        // (printBuyItemOverlay, WuxGS-Base.js).
+        listenerBuyItemPopup = function () {
+            let buyDef = WuxDef.Get("Popup_BuyItem");
+            let output = "";
+            ["RepeatingConsumables", "RepeatingGear", "RepeatingFoods"].forEach((repeaterName) => {
+                output += WuxSheetBackend.OnChange([`${WuxDef.GetVariable(repeaterName)}:${WuxDef.GetVariable("Gear_Buy")}`],
+                    `WuxWorkerGear.OpenBuyItem(eventinfo, "${repeaterName}")`, true);
+            });
+            output += WuxSheetBackend.OnChange([buyDef.getVariable("up")], `WuxWorkerGear.StepBuyItem(1)`, true);
+            output += WuxSheetBackend.OnChange([buyDef.getVariable("down")], `WuxWorkerGear.StepBuyItem(-1)`, true);
+            output += WuxSheetBackend.OnChange([buyDef.getVariable("qty")], `WuxWorkerGear.StepBuyItem(0)`, true);
+            output += WuxSheetBackend.OnChange([buyDef.getVariable("accept")], `WuxWorkerGear.ConfirmBuyItem()`, true);
+            return output;
         },
         listenerDeleteFoodsItem = function () {
             return WuxSheetBackend.OnChange(
@@ -769,16 +757,6 @@ var GearBuilder = GearBuilder || (function () {
             let consuTypes = WuxDef.Filter([new DatabaseFilterData("group", "ConsuType")]);
             let variables = consuTypes.map(def => def.getVariable());
             return WuxSheetBackend.OnChange(variables, `WuxWorkerGear.OpenFindConsumables(eventinfo)`, true);
-        },
-        listenerBuyConsumable = function () {
-            return WuxSheetBackend.OnChange(
-                [`${WuxDef.GetVariable("RepeatingConsumables")}:${WuxDef.GetVariable("Gear_Buy")}`],
-                `WuxWorkerGear.BuyConsumable(eventinfo)`, true);
-        },
-        listenerBuyConsumableBulk = function () {
-            return WuxSheetBackend.OnChange(
-                [`${WuxDef.GetVariable("RepeatingConsumables")}:${WuxDef.GetVariable("Gear_BuyBulk")}`],
-                `WuxWorkerGear.BuyConsumableBulk(eventinfo)`, true);
         },
         listenerEquipConsumable = function () {
             return WuxSheetBackend.OnChange(
@@ -919,7 +897,7 @@ var ActionBuilder = ActionBuilder || (function () {
             output += listenerSetDataRepeatingStyles();
             output += listenerFormeButtonActions();
             output += listenerRefreshBasicActions();
-            output += listenerTechniquesFilterPopup();
+            output += listenerRecommendedStyles();
             output += listenerStyleAutoFilterButtons();
             output += listenerStylesPageButtons();
             output += listenerShowAllTechniqueEffects();
@@ -996,13 +974,9 @@ var ActionBuilder = ActionBuilder || (function () {
         },
         // Style browsing only: the Techniques section's own filters are applied by the
         // stylesheet (WuxTechSections.FilterNames) and need no listener.
-        listenerTechniquesFilterPopup = function () {
-            return `${WuxSheetBackend.OnChange(
-                [WuxDef.GetVariable("Forme_CustomStyleFilter")],
-                `WuxWorkerFilterPopup.OpenCustomStyleFilter()`, true)}
-                ${WuxSheetBackend.OnChange(
-                [WuxDef.GetVariable("Forme_RecommendedStyles")],
-                `WuxWorkerInspectPopup.OpenRecommendedStylesInspection()`, true)}`;
+        listenerRecommendedStyles = function () {
+            return WuxSheetBackend.OnChange([WuxDef.GetVariable("Forme_RecommendedStyles")],
+                `WuxWorkerInspectPopup.OpenRecommendedStylesInspection()`, true);
         },
         // The Styles page (DisplayStylesPage, WuxGS-Base.js) and the style popup's
         // style view: a skill card's Browse button (also the popup's skill tab), a
@@ -1085,14 +1059,10 @@ var PopupBuilder = PopupBuilder || (function () {
             output += listenerCatalogTechniqueSelectButton();
             output += listenerSwapCatalogTechniqueVariant();
             output += listenerViewPerk();
+            output += listenerOpenItemSubCategory();
             output += listenerItemTechniqueSections();
             output += listenerToggleItemSelected();
-            output += listenerLoadMoreCatalogTechniques();
-            output += listenerLoadMoreCatalogItems();
-            output += listenerShowAllCatalogTechniques();
             output += listenerInspectPopupButtons();
-            output += listenerFilterPopupButtons();
-            output += listenerFilterPopupCategoryAllToggles();
             output += listenerOpenManual();
             output += listenerCloseManual();
             output += listenerOpenManualForStatus();
@@ -1231,6 +1201,12 @@ var PopupBuilder = PopupBuilder || (function () {
         // reuse the exact same field shape as the live Actions tab's own variant
         // buttons (listenerSwapTechniqueVariant above), scoped to the technique
         // catalog's own "TechPopupValues" repeater instead of the Actions page's sections.
+        // The item view's list (printItemViewList, WuxGS-Base.js): a button per sub category.
+        listenerOpenItemSubCategory = function () {
+            let variables = WuxGearSets.GetTypes().flatMap(type =>
+                WuxGearSets.GetSubCategories(type).map(sub => type.getVariable(WuxGearSets.GetButtonSlot(sub))));
+            return WuxSheetBackend.OnChange(variables, `WuxWorkerInspectPopup.OpenItemSubCategory(eventinfo)`, true);
+        },
         // The perk view's list (printPerkViewList, WuxGS-Base.js): a button per perk,
         // and the header's Select and Take skill (printPerkViewHead).
         listenerViewPerk = function () {
@@ -1267,20 +1243,6 @@ var PopupBuilder = PopupBuilder || (function () {
             return WuxSheetBackend.OnChange([`${repeaterVar}:${variantSelectVar}`],
                 `WuxWorkerInspectPopup.SwapCatalogTechniqueVariant(eventinfo, "${repeaterId}")`, true);
         },
-        // Lazily populates an item card's associated technique the first time its
-        // Show/Hide Effects button reveals it (populateItemAssociatedTechnique,
-        // Worker-InspectPopup.js) - bound to TechShowEffects toggling within the
-        // given repeater, same field/toggle Learned Styles uses, but here the
-        // toggle ALSO drives a worker fetch instead of being purely CSS-driven.
-        listenerPopulateItemAssociatedTechnique = function (repeaterId) {
-            let baseDef = WuxDef.Get("Action");
-            let showEffectsVar = baseDef.getVariable(`-${WuxDef.GetVariable("TechShowEffects")}`);
-            let repeaterVar = WuxDef.GetVariable(repeaterId);
-            let repeaterIdArg = repeaterId != undefined ? `, "${repeaterId}"` : "";
-
-            return WuxSheetBackend.OnChange([`${repeaterVar}:${showEffectsVar}`],
-                `WuxWorkerInspectPopup.PopulateItemAssociatedTechnique(eventinfo${repeaterIdArg})`, true);
-        },
         // Item catalog card's Select button (printCatalogItemFullDisplay,
         // WuxGS-Base.js) on Popup_ItemSelectCount's "2" slot: puts the item in the
         // cart or takes it out (toggleItemSelected, Worker-InspectPopup.js).
@@ -1296,18 +1258,10 @@ var PopupBuilder = PopupBuilder || (function () {
         // buttons work the same way in all of them.
         itemTechniqueRepeaterIds = ["ItemPopupValues", "RepeatingEquipment", "RepeatingSyncedEquipment",
             "RepeatingGear", "RepeatingConsumables", "RepeatingFoods"],
-        // Repeaters whose item cards fill their technique in when Show Technique is
-        // clicked: the item catalog (unless "Always Show Item Techniques" is on - see
-        // ItemInspectPopupAttributeHandler, Worker-InspectPopup.js) and the Gear tab's.
-        lazyPopulateItemTechniqueRepeaterIds = ["ItemPopupValues", "RepeatingEquipment", "RepeatingSyncedEquipment",
-            "RepeatingGear", "RepeatingConsumables", "RepeatingFoods"],
         listenerItemTechniqueSections = function () {
             let output = "";
             for (let repeaterId of itemTechniqueRepeaterIds) {
                 output += listenerSwapItemTechniqueVariant(repeaterId);
-            }
-            for (let repeaterId of lazyPopulateItemTechniqueRepeaterIds) {
-                output += listenerPopulateItemAssociatedTechnique(repeaterId);
             }
             for (let repeaterId of ["RepeatingEquipment", "RepeatingGear", "RepeatingFoods", "RepeatingConsumables"]) {
                 output += listenerPopulateItemTechniqueOnOpen(repeaterId);
@@ -1320,64 +1274,6 @@ var PopupBuilder = PopupBuilder || (function () {
         listenerPopulateItemTechniqueOnOpen = function (repeaterId) {
             return WuxSheetBackend.OnChange([`${WuxDef.GetVariable(repeaterId)}:${WuxDef.GetVariable("Gear_ItemOpen")}`],
                 `WuxWorkerInspectPopup.PopulateItemAssociatedTechnique(eventinfo, "${repeaterId}")`, true);
-        },
-        // The technique catalog's Load More button (Popup_LoadMore, no suffix) -
-        // lives outside the repeater's own fieldset (see printCatalogLoadMoreButton/
-        // repeatingCatalogTechSection, WuxGS-Base.js), so this is a plain page-level
-        // click, not scoped to a repeating row.
-        listenerLoadMoreCatalogTechniques = function () {
-            let groupVariableNames = [`${WuxDef.GetVariable("Popup_LoadMore")}`];
-            let output = `WuxWorkerInspectPopup.LoadMoreCatalogTechniques()`;
-
-            return WuxSheetBackend.OnChange(groupVariableNames, output, false);
-        },
-        // The item catalog's own Load More button (Popup_LoadMore, suffix "1") -
-        // same page-level, non-repeater-scoped click as the technique catalog's.
-        listenerLoadMoreCatalogItems = function () {
-            let groupVariableNames = [`${WuxDef.GetVariable("Popup_LoadMore", "1")}`];
-            let output = `WuxWorkerInspectPopup.LoadMoreCatalogItems()`;
-
-            return WuxSheetBackend.OnChange(groupVariableNames, output, false);
-        },
-        // The item catalog's Show All Techniques button (printCatalogShowAllTechniquesButton,
-        // WuxGS-Base.js) - page-level, like Load More.
-        listenerShowAllCatalogTechniques = function () {
-            return WuxSheetBackend.OnChange([WuxDef.GetVariable("Popup_ShowAllTechniques")],
-                `WuxWorkerInspectPopup.ShowAllCatalogTechniques()`, false);
-        },
-        listenerFilterPopupButtons = function () {
-            return `${WuxSheetBackend.OnChange([`${WuxDef.GetVariable("Popup_ApplyFilter")}`],
-                `WuxWorkerFilterPopup.ApplyFilter()`, false)}
-                ${WuxSheetBackend.OnChange([`${WuxDef.GetVariable("Popup_ClearFilter")}`],
-                `WuxWorkerFilterPopup.ClearFilter()`, false)}`;
-        },
-        // Filter/Item popup's per-category "All" toggle (WuxGS-FilterDisplayBuilder.js's
-        // printAllOption, always the first option under each category) - one
-        // OnChange per category, since WuxWorkerFilterPopup.ToggleAllInFilterCategory
-        // needs that category's own explicit option list (eventinfo carries no
-        // way to derive it). Same TechniqueFilterDefinitions/EquipmentFilterDefinitions
-        // instances buildTechniqueFilters/buildItemFilters (WuxGS-Base.js) build
-        // the checkboxes from, so the trigger/option names here always match
-        // what's actually rendered.
-        listenerFilterPopupCategoryAllToggles = function () {
-            let output = "";
-            let filterDefsList = [
-                new TechniqueFilterDefinitions("TechFilterPopup"),
-                new EquipmentFilterDefinitions("Popup_FindItemsByFilter")
-            ];
-            for (let filterDefs of filterDefsList) {
-                for (let key of filterDefs.getKeys()) {
-                    let options = filterDefs.getDefinitions(key);
-                    if (options.length === 0) {
-                        continue;
-                    }
-                    let allTrigger = filterDefs.getCompoundVariable(WuxDef.Get(key));
-                    let optionVars = options.map(option => `"${filterDefs.getCompoundVariable(option)}"`).join(", ");
-                    output += WuxSheetBackend.OnChange([allTrigger],
-                        `WuxWorkerFilterPopup.ToggleAllInFilterCategory(eventinfo, [${optionVars}])`, true);
-                }
-            }
-            return output;
         },
         // The nav-row "?" button (WuxGS-Base.js's buildManualOpenButton) - same
         // single-attribute popup-open trigger as listenerSeeAllPerkTechniques

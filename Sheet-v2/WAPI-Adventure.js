@@ -200,8 +200,6 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
         const itemGroupField= getGearField("ItemGroup");
         const bulkField     = getGearField("ItemBulk");
         const subGroupField = getGearField("ItemSubGroup");
-        const buyInfoField  = WuxDef.GetVariable("Gear_Buy", WuxDef._info);
-        const buyBulkInfoField = WuxDef.GetVariable("Gear_BuyBulk", WuxDef._info);
         const prefix        = `${repeater.repeatingSection}_`;
         const nameSuffix    = `_${nameField}`;
 
@@ -219,9 +217,6 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
         Object.keys(itemCounts).forEach(function (itemName) {
             const count = itemCounts[itemName];
             const item  = WuxGoods.Get(itemName);
-            const itemValue = item != undefined ? (parseInt(item.value) || 0) : 0;
-            const buyLabel     = WuxDef.Get("Gear_Buy").getTitle(`5 (${itemValue}J)`);
-            const buyBulkLabel = WuxDef.Get("Gear_BuyBulk").getTitle(`50 (${itemValue * 10}J)`);
 
             if (existingRowIds[itemName] !== undefined) {
                 const rowId       = existingRowIds[itemName];
@@ -243,8 +238,6 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                 createObj("attribute", { _characterid: charId, name: `${prefix}${rowId}_${itemGroupField}`,   current: itemGroup });
                 createObj("attribute", { _characterid: charId, name: `${prefix}${rowId}_${bulkField}`,        current: itemBulk });
                 createObj("attribute", { _characterid: charId, name: `${prefix}${rowId}_${subGroupField}`,    current: itemCategory });
-                createObj("attribute", { _characterid: charId, name: `${prefix}${rowId}_${buyInfoField}`,     current: buyLabel });
-                createObj("attribute", { _characterid: charId, name: `${prefix}${rowId}_${buyBulkInfoField}`, current: buyBulkLabel });
             }
         });
 

@@ -2158,6 +2158,27 @@
       "Description": "group:Style_TwinBlades\nPaired light blades strike in quick double cuts that wear foes down and hinder their movement."
     },
     {
+      "Name": "CleavingGreatblade",
+      "Title": "Cleaving Greatblade",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Melee Weapon Styles",
+      "Description": "group:Style_CleavingGreatblade\nBroad cuts that carve through everyone in front of you, burning as they go."
+    },
+    {
+      "Name": "FellingGreatblade",
+      "Title": "Felling Greatblade",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Melee Weapon Styles",
+      "Description": "group:Style_FellingGreatblade\nCut a foe's legs from under them, then finish the job with a freezing edge before they can rise."
+    },
+    {
+      "Name": "PunishingGreatblade",
+      "Title": "Punishing Greatblade",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Melee Weapon Styles",
+      "Description": "group:Style_PunishingGreatblade\nWait for a foe to falter, hindered or numb with cold, then make them pay with one heavy cut."
+    },
+    {
       "Name": "RagingGreatblade",
       "Title": "Raging Greatblade",
       "Group": "TechAutoFilter",
@@ -2177,6 +2198,13 @@
       "Group": "TechAutoFilter",
       "Sub Group": "Melee Weapon Styles",
       "Description": "group:Style_RelentlessGreatblade\nKeep up the pressure with cut after cut, a barrage that never lets the foe recover."
+    },
+    {
+      "Name": "RootedGreatblade",
+      "Title": "Rooted Greatblade",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Melee Weapon Styles",
+      "Description": "group:Style_RootedGreatblade\nPlant your feet, let foes come to you, and turn them back with cuts that smother flame in ash."
     },
     {
       "Name": "SweepingGreatblade",
@@ -2200,11 +2228,25 @@
       "Description": "group:Style_BreakerHammer\nCrush armor and shields with focused smashes that strip a foe's defenses."
     },
     {
+      "Name": "CrushingHammer",
+      "Title": "Crushing Hammer",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Melee Weapon Styles",
+      "Description": "group:Style_CrushingHammer\nDrive foes into the dirt, then break them with blows that land hardest on the fallen and the burning."
+    },
+    {
       "Name": "DrawingHammer",
       "Title": "Drawing Hammer",
       "Group": "TechAutoFilter",
       "Sub Group": "Melee Weapon Styles",
       "Description": "group:Style_DrawingHammer\nHook and pull foes into your reach with heavy swings, keeping the fight on your terms."
+    },
+    {
+      "Name": "LaunchingHammer",
+      "Title": "Launching Hammer",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Melee Weapon Styles",
+      "Description": "group:Style_LaunchingHammer\nSwing through your target and let the wind carry them across the battlefield."
     },
     {
       "Name": "PinningHammer",
@@ -2233,6 +2275,20 @@
       "Group": "TechAutoFilter",
       "Sub Group": "Melee Weapon Styles",
       "Description": "group:Style_BulwarkPolearm\nBrace and sweep with a polearm, holding a line and punishing foes who press against it."
+    },
+    {
+      "Name": "ChargingPolearm",
+      "Title": "Charging Polearm",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Melee Weapon Styles",
+      "Description": "group:Style_ChargingPolearm\nLevel your weapon and run foes down, trailing a biting frost behind your charge."
+    },
+    {
+      "Name": "ImpalingPolearm",
+      "Title": "Impaling Polearm",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Melee Weapon Styles",
+      "Description": "group:Style_ImpalingPolearm\nDrive the point clean through one foe and into the next, leaving their wounds burning."
     },
     {
       "Name": "ReachingPolearm",
@@ -2274,6 +2330,13 @@
       "Title": "Ranged Weapon Styles",
       "Group": "TechAutoFilter",
       "Sub Group": "BaseGroup"
+    },
+    {
+      "Name": "FulldrawArchery",
+      "Title": "Fulldraw Archery",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Ranged Weapon Styles",
+      "Description": "group:Style_FulldrawArchery\nPull the string to its limit for single burning shots that hit hard and fly far."
     },
     {
       "Name": "PreciseArchery",
@@ -3043,6 +3106,13 @@
       "Group": "TechAutoFilter",
       "Sub Group": "Universal Magic Styles",
       "Description": "group:Style_SpiritWalking\nSet spirit beacons and walk through the spirit realm to reach them."
+    },
+    {
+      "Name": "FieldMedicine",
+      "Title": "Field Medicine",
+      "Group": "TechAutoFilter",
+      "Sub Group": "General Styles",
+      "Description": "group:Style_FieldMedicine\nPut a medkit to full use, from patching up a friend mid-fight to tending deep wounds while you rest."
     },
     {
       "Name": "SpecialMagic",

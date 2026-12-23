@@ -659,3 +659,112 @@
     border-radius: 0;
     text-decoration: none;
 }
+
+/* Technique cards in chat: match the sheet cards in WCSS-Lacquer.css. */
+.sheet-rolltemplate-technique .sheet-wuxFeatCard {
+    background-color: #16100e;
+    border-color: #7a5628;
+    border-radius: 0;
+}
+
+/* Titles in the serif face, gold on a lacquer-red head. */
+.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatHead {
+    background: linear-gradient(to bottom, #45130f, #1f0e0b);
+    border-bottom: 1px solid #7a5628;
+}
+
+.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatName {
+    font-family: "Noto Serif TC", "Source Serif Pro", Georgia, serif;
+    color: #f0cd7f;
+}
+
+/* Action type: a square seal in the same hue, toned down. */
+.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatChip {
+    border-radius: 0;
+    background-image: linear-gradient(to bottom, rgba(70, 30, 10, 0.12), rgba(70, 30, 10, 0.34));
+    font-family: "Noto Serif TC", "Source Serif Pro", Georgia, serif;
+}
+
+.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatLimit {
+    border-radius: 0;
+    border-color: #7a5628;
+    color: #f0dcb0;
+}
+
+.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatureHeaderNameCount {
+    border-radius: 0;
+    border-color: #7a5628;
+}
+
+/* Range, target and cost. */
+.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatStrip {
+    border-color: #5c4020;
+    border-radius: 0;
+    background-color: #5c4020;
+}
+
+.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatStrip > .sheet-wuxFeatCell,
+.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatStrip > .sheet-wuxHiddenField,
+.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatCell {
+    background-color: #0e0908;
+}
+
+.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatCellLabel,
+.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatTag,
+.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatPerRank {
+    font-family: "Noto Serif TC", "Source Serif Pro", Georgia, serif;
+    color: #b39a6c;
+}
+
+.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatCellLabelInfo {
+    color: #d9b25e;
+}
+
+/* Effect boxes. The left bar keeps its meaning colour. */
+.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatSection {
+    border-top-color: #3d2917;
+    border-right-color: #3d2917;
+    border-bottom-color: #3d2917;
+    border-radius: 0;
+    background-color: #120c0a;
+}
+
+.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatSectionTitle {
+    border-bottom-color: #3d2917;
+    background: linear-gradient(to right, #35120e, #120c0a);
+    color: #f3dfae;
+}
+
+.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatTrigger,
+.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatOnEnter {
+    border-radius: 0;
+}
+
+.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatTriggerLabel {
+    font-family: "Noto Serif TC", "Source Serif Pro", Georgia, serif;
+}
+
+.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatEnd {
+    border-left-color: #7a5628;
+}
+
+/* Traits. */
+.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatSection-Traits {
+    border-color: #5c4020;
+}
+
+.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatSection-Traits .sheet-wuxFeatSectionTitle {
+    background: none;
+    font-family: "Noto Serif TC", "Source Serif Pro", Georgia, serif;
+    color: #d9b25e;
+}
+
+.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatSection-Traits .sheet-wuxFeatSectionText {
+    color: #e3d3b4;
+}
+
+/* Footer. */
+.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatureUseBlock {
+    border-top-color: #5c4020;
+    background-color: #0e0908;
+}

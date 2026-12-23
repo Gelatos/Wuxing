@@ -131,7 +131,8 @@
 }
 
 .wuxCharacterSheet .wuxSheetBody .wuxFeature .wuxFeatHead {
-    background: linear-gradient(to bottom, #231714, #1a1210);
+    background: linear-gradient(to bottom, #45130f, #1f0e0b);
+    border-bottom-color: #7a5628;
 }
 
 .wuxCharacterSheet .wuxSheetBody .wuxTechSection .wuxTechHeader {
@@ -333,4 +334,477 @@
 
 .wuxSheetBody .wuxStyledPage .wuxNotebookPages .wuxSmallButton.wuxPageButton.wuxNotebookPagePost:hover {
     background: linear-gradient(to bottom, #3f7857, #2c5a41);
+}
+
+/* Technique cards (sheet, catalogs and gear). Same layout and sizes as before.
+   WCSS-LacquerChat.css has the matching rules for posted techniques. */
+/* Titles in the serif face, gold on a lacquer-red head. */
+.wuxFeatCard .wuxFeatName,
+.wuxFeatCard .wuxFeatName .wuxFeatureHeaderNameButton span {
+    font-family: "Noto Serif TC", "Source Serif Pro", Georgia, serif;
+    color: #f0cd7f;
+}
+
+.wuxFeatCard .wuxFeatName .wuxFeatureHeaderNameButton:hover span {
+    color: #fff3d0;
+}
+
+/* Action type: a square seal in the same hue, toned down. */
+.wuxFeatCard .wuxFeatChip {
+    border-radius: 0;
+    background-image: linear-gradient(to bottom, rgba(70, 30, 10, 0.12), rgba(70, 30, 10, 0.34));
+    font-family: "Noto Serif TC", "Source Serif Pro", Georgia, serif;
+}
+
+.wuxFeatCard .wuxFeatLimit {
+    border-radius: 0;
+    border-color: #7a5628;
+    color: #f0dcb0;
+}
+
+.wuxFeatCard .wuxFeatureHeaderNameCount {
+    border-radius: 0;
+    border-color: #7a5628;
+}
+
+/* Range, target and cost. */
+.wuxFeatCard .wuxFeatStrip {
+    border-color: #5c4020;
+    border-radius: 0;
+    background-color: #5c4020;
+}
+
+.wuxFeatCard .wuxFeatStrip > .wuxFeatCell,
+.wuxFeatCard .wuxFeatStrip > .wuxHiddenField,
+.wuxFeatCard .wuxFeatCell {
+    background-color: #0e0908;
+}
+
+.wuxFeatCard .wuxFeatCellLabel,
+.wuxFeatCard .wuxFeatTag,
+.wuxFeatCard .wuxFeatPerRank {
+    font-family: "Noto Serif TC", "Source Serif Pro", Georgia, serif;
+    color: #b39a6c;
+}
+
+.wuxFeatCard .wuxFeatCellLabel .wuxManualButton span,
+.wuxFeatCard .wuxFeatTag .wuxManualButton span,
+.wuxFeatCard .wuxFeatCellLabel .wuxButton.wuxManualButton:hover > span {
+    color: #d9b25e;
+}
+
+.wuxFeatCard .wuxFeatCellRange:hover,
+.wuxFeatCard .wuxFeatCellTarget:hover {
+    box-shadow: inset 0 0 0 1px #d9b25e;
+}
+
+/* Effect boxes. The left bar keeps its meaning colour. */
+.wuxFeatCard .wuxFeatSection {
+    border-top-color: #3d2917;
+    border-right-color: #3d2917;
+    border-bottom-color: #3d2917;
+    border-radius: 0;
+    background-color: #120c0a;
+}
+
+.wuxFeatCard .wuxFeatSection:hover {
+    border-top-color: #d9b25e;
+    border-right-color: #d9b25e;
+    border-bottom-color: #d9b25e;
+}
+
+.wuxFeatCard .wuxFeatSectionTitle {
+    border-bottom-color: #3d2917;
+    background: linear-gradient(to right, #35120e, #120c0a);
+    color: #f3dfae;
+}
+
+.wuxFeatCard .wuxFeatSectionTitle .wuxManualButton span {
+    color: #f3dfae;
+}
+
+.wuxFeatCard .wuxFeatTrigger,
+.wuxFeatCard .wuxFeatOnEnter {
+    border-radius: 0;
+}
+
+.wuxFeatCard .wuxFeatTriggerLabel {
+    font-family: "Noto Serif TC", "Source Serif Pro", Georgia, serif;
+}
+
+.wuxFeatCard .wuxFeatEnd {
+    border-left-color: #7a5628;
+}
+
+/* Traits. */
+/* Footer, inner boxes and buttons. */
+.wuxFeatCard .wuxButton.wuxShowEffectsButton {
+    border-top-color: #3d2917;
+    background: #0e0908;
+}
+
+.wuxFeatCard .wuxButton.wuxShowEffectsButton span,
+.wuxFeatCard .wuxItemTechniqueDivider,
+.wuxFeatCard .wuxTechRankButtonsLabel,
+.wuxFeatCard .wuxTechVariantButtonsLabel,
+.wuxFeatCard .wuxFeatQtyLabel,
+.wuxFeatCard .wuxQuantityLabel,
+.wuxFeatCard .wuxQuantityCostLabel {
+    font-family: "Noto Serif TC", "Source Serif Pro", Georgia, serif;
+}
+
+.wuxFeatCard .wuxFeatInner,
+.wuxFeatCard .wuxFeatQty,
+.wuxFeatCard .wuxFeatWarning,
+.wuxFeatCard .wuxFeatQtyStepper,
+.wuxFeatCard .wuxQuantityControls {
+    border-radius: 0;
+}
+
+.wuxFeatCard .wuxFeatInner {
+    border-color: #5c4020;
+    background-color: #120c0a;
+}
+
+.wuxFeatCard .wuxFeatInner .wuxFeatHead {
+    background: none;
+    border-bottom: none;
+}
+
+.wuxFeatCard .wuxEquipableButtonRow .wuxRepeatingTechActionButton {
+    border-radius: 0;
+}
+
+.wuxFeatCard .wuxEquipableButtonRow .wuxRepeatingTechActionButton:hover span {
+    color: #f7f3ee;
+}
+
+.wuxFeatCard .wuxEquipableButtonRow .wuxActUse,
+.wuxFeatCard .wuxEquipableButtonRow .wuxActUse:hover {
+    background: linear-gradient(to bottom, #35674a, #244a35);
+    border-color: #6fa982;
+}
+
+.wuxFeatCard .wuxEquipableButtonRow .wuxActUse span,
+.wuxFeatCard .wuxEquipableButtonRow .wuxRepeatingTechActionButton.wuxActUse:hover span {
+    color: #f7f3ee;
+}
+
+.wuxFeatCard .wuxEquipableButtonRow .wuxActUse:hover {
+    border-color: #f0cd7f;
+}
+
+.wuxFeatCard .wuxEquipableButtonRow .wuxActEquip,
+.wuxFeatCard .wuxEquipableButtonRow .wuxActEquip:hover {
+    background: linear-gradient(to bottom, #e3c06f, #c0923a);
+    border-color: #8a6a22;
+}
+
+.wuxFeatCard .wuxEquipableButtonRow .wuxActEquip span,
+.wuxFeatCard .wuxEquipableButtonRow .wuxRepeatingTechActionButton.wuxActEquip:hover span {
+    color: #2a120c;
+}
+
+.wuxFeatCard .wuxEquipableButtonRow .wuxActEquip:hover {
+    border-color: #6b4d10;
+}
+
+.wuxFeatCard .wuxEquipableButtonRow .wuxActRemove,
+.wuxFeatCard .wuxEquipableButtonRow .wuxActRemove:hover {
+    background: linear-gradient(to bottom, #e3c06f, #c0923a);
+    border-color: #8a6a22;
+}
+
+.wuxFeatCard .wuxEquipableButtonRow .wuxActRemove span,
+.wuxFeatCard .wuxEquipableButtonRow .wuxRepeatingTechActionButton.wuxActRemove:hover span {
+    color: #2a120c;
+}
+
+.wuxFeatCard .wuxEquipableButtonRow .wuxActRemove:hover {
+    border-color: #6b4d10;
+}
+
+.wuxFeatCard .wuxEquipableButtonRow .wuxActBuy,
+.wuxFeatCard .wuxEquipableButtonRow .wuxActBuy:hover {
+    background: linear-gradient(to bottom, #2f5568, #213e4e);
+    border-color: #5b8aa5;
+}
+
+.wuxFeatCard .wuxEquipableButtonRow .wuxActBuy span,
+.wuxFeatCard .wuxEquipableButtonRow .wuxRepeatingTechActionButton.wuxActBuy:hover span {
+    color: #f7f3ee;
+}
+
+.wuxFeatCard .wuxEquipableButtonRow .wuxActBuy:hover {
+    border-color: #f0cd7f;
+}
+
+.wuxFeatCard .wuxEquipableButtonRow .wuxActDelete,
+.wuxFeatCard .wuxEquipableButtonRow .wuxActDelete:hover {
+    background: linear-gradient(to bottom, #8a2f28, #6b211c);
+    border-color: #b8584d;
+}
+
+.wuxFeatCard .wuxEquipableButtonRow .wuxActDelete span,
+.wuxFeatCard .wuxEquipableButtonRow .wuxRepeatingTechActionButton.wuxActDelete:hover span {
+    color: #f7f3ee;
+}
+
+.wuxFeatCard .wuxEquipableButtonRow .wuxActDelete:hover {
+    border-color: #f0cd7f;
+}
+
+.wuxInspectPopup .wuxCatalogCost,
+.wuxInspectPopup .wuxFeatCard .wuxButton.wuxCatalogSelectButton {
+    border-radius: 0;
+}
+
+.wuxFeatSection-flag[value="Traits"] + .wuxFeatSection {
+    border-color: #5c4020;
+    background: none;
+}
+
+.wuxFeatSection-flag[value="Traits"] + .wuxFeatSection:hover {
+    border-color: #d9b25e;
+}
+
+.wuxFeatSection-flag[value="Traits"] + .wuxFeatSection .wuxFeatSectionTitle {
+    background: none;
+    font-family: "Noto Serif TC", "Source Serif Pro", Georgia, serif;
+    color: #d9b25e;
+}
+
+.wuxFeatSection-flag[value="Traits"] + .wuxFeatSection .wuxFeatSectionTitle .wuxManualButton > span {
+    color: #d9b25e;
+}
+
+.wuxFeatSection-flag[value="Traits"] + .wuxFeatSection .wuxFeatSectionText {
+    color: #e3d3b4;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxFeature .wuxFeatInner .wuxFeatHead {
+    background: none;
+}
+
+/* Gear page: item rows, belt and list buttons. Same layout and sizes as before. */
+.wuxGearItemFrame {
+    background: linear-gradient(to right, #2a120e, #16100e);
+    border-color: #5c4020;
+    border-left-color: #7a5628;
+    border-radius: 0;
+}
+
+.wuxGearOnBelt-flag[value="0"] + .wuxGearOpen-flag + .wuxGearItemFrame {
+    border-left-color: #7a5628;
+}
+
+.wuxGearEquipped-flag[value="on"] + .wuxGearOpen-flag + .wuxGearItemFrame {
+    background: linear-gradient(to right, #5a1712, #2a120e);
+    border-color: #a87c35;
+    border-left-color: #f0cd7f;
+}
+
+.wuxGearItemName {
+    font-family: "Noto Serif TC", "Source Serif Pro", Georgia, serif;
+    color: #f0cd7f;
+}
+
+.wuxGearItemChevron {
+    color: #d9b25e;
+}
+
+.wuxGearItemHead .wuxFeatChip {
+    border-radius: 0;
+    background-image: linear-gradient(to bottom, rgba(70, 30, 10, 0.12), rgba(70, 30, 10, 0.34));
+    font-family: "Noto Serif TC", "Source Serif Pro", Georgia, serif;
+}
+
+.wuxGearQtyStepper,
+.wuxGearEquipPill {
+    border-color: #a87c35;
+    border-radius: 0;
+}
+
+.wuxGearItemHead .wuxRepeatingTechActionButton.wuxGearHeadButton,
+.wuxGearItemHead .wuxRepeatingTechActionButton.wuxGearHeadButton:hover,
+.wuxBelt .wuxBeltUse,
+.wuxBelt .wuxBeltUse:hover {
+    border-color: #6fa982;
+    border-radius: 0;
+    background: linear-gradient(to bottom, #35674a, #244a35);
+}
+
+.wuxGearItemHead .wuxRepeatingTechActionButton.wuxGearHeadButton span,
+.wuxGearItemHead .wuxRepeatingTechActionButton.wuxGearHeadButton:hover span,
+.wuxBelt .wuxBeltUse {
+    color: #f7f3ee;
+}
+
+.wuxGearItemHead .wuxRepeatingTechActionButton.wuxGearHeadButton.wuxGearHeadBuy,
+.wuxGearItemHead .wuxRepeatingTechActionButton.wuxGearHeadButton.wuxGearHeadBuy:hover {
+    border-color: #5b8aa5;
+    background: linear-gradient(to bottom, #2f5568, #213e4e);
+}
+
+.wuxGearItemHead .wuxRepeatingTechActionButton.wuxGearHeadButton.wuxGearHeadBuy span,
+.wuxGearItemHead .wuxRepeatingTechActionButton.wuxGearHeadButton.wuxGearHeadBuy:hover span {
+    color: #f7f3ee;
+}
+
+.wuxGearItemHead .wuxRepeatingTechActionButton.wuxGearHeadButton.wuxGearHeadBelt,
+.wuxGearItemHead .wuxRepeatingTechActionButton.wuxGearHeadButton.wuxGearHeadBelt:hover {
+    border-color: #8a6a22;
+    background: linear-gradient(to bottom, #e3c06f, #c0923a);
+}
+
+.wuxGearItemHead .wuxRepeatingTechActionButton.wuxGearHeadButton.wuxGearHeadBelt span,
+.wuxGearItemHead .wuxRepeatingTechActionButton.wuxGearHeadButton.wuxGearHeadBelt:hover span {
+    color: #2a120c;
+}
+
+.wuxGearItemHead .wuxRepeatingTechActionButton.wuxGearHeadButton:hover,
+.wuxGearItemHead .wuxRepeatingTechActionButton.wuxGearHeadButton.wuxGearHeadBuy:hover,
+.wuxGearItemHead .wuxRepeatingTechActionButton.wuxGearHeadButton.wuxGearHeadBelt:hover,
+.wuxBelt .wuxBeltUse:hover {
+    border-color: #f0cd7f;
+}
+
+/* Gear page headers: Open Catalog, the page's main action, in solid gold. */
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxGearCardTitle .wuxButton.wuxPageButton.wuxGearCatalogButton {
+    min-width: 150px;
+    height: 32px;
+    padding: 0 18px;
+    box-sizing: border-box;
+    border: 1px solid #f6d88f;
+    background: linear-gradient(to bottom, #f0cd7f, #c0923a);
+    box-shadow: 0 0 0 1px #2a0b09, 0 0 0 2px #a87c35;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxGearCardTitle .wuxButton.wuxPageButton.wuxGearCatalogButton:hover {
+    border-color: #fff0d8;
+    background: linear-gradient(to bottom, #f6d88f, #d9b25e);
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxGearCardTitle .wuxButton.wuxPageButton.wuxGearCatalogButton span,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxGearCardTitle .wuxButton.wuxPageButton.wuxGearCatalogButton:hover span {
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 13px;
+    font-weight: bold;
+    height: 30px;
+    line-height: 30px;
+    letter-spacing: 0.03em;
+    color: #2a120c;
+}
+
+.wuxGearList .repcontrol .btn {
+    border-color: #5b8aa5;
+    border-radius: 0;
+    background: linear-gradient(to bottom, #2f5568, #213e4e);
+}
+
+.wuxGearList .repcontrol .btn:hover {
+    background: linear-gradient(to bottom, #38647a, #294b5e);
+}
+
+.wuxSheetBody .wuxStyledPage .wuxGearListTools .wuxButton.wuxPageButton.wuxGearListTool,
+.wuxBeltTile,
+.wuxBeltFull,
+.wuxBeltEmpty,
+.wuxBeltWarning {
+    border-radius: 0;
+}
+
+.wuxBeltTile-flag[value="full"] + .wuxBeltTile .wuxBeltFull {
+    background: linear-gradient(to bottom, #45130f, #1f0e0b);
+    border-color: #7a5628;
+    border-top-color: #d9b25e;
+}
+
+.wuxBeltTile-flag[value="open"] + .wuxBeltTile .wuxBeltEmpty {
+    border-color: #7a5628;
+    color: #b39a6c;
+}
+
+.wuxBeltName {
+    color: #f0cd7f;
+}
+
+/* Gear page: the Cooking Event box, matching the item rows. */
+.wuxCookRecipe {
+    border-color: #a87c35;
+    border-left-color: #f0cd7f;
+    border-radius: 0;
+    background: linear-gradient(to right, #5a1712, #2a120e);
+}
+
+.wuxCookRecipeName,
+.wuxCookCard .wuxHeader {
+    font-family: "Noto Serif TC", "Source Serif Pro", Georgia, serif;
+    color: #f0cd7f;
+}
+
+.wuxCookStat,
+.wuxCookPot {
+    border-color: #5c4020;
+    border-radius: 0;
+    background-color: #120c0a;
+}
+
+.wuxCookStat.wuxCookStatScore {
+    border-top-color: #6fa982;
+}
+
+.wuxCookIngredient {
+    border-color: #5c4020;
+    border-left-color: #6fa982;
+    border-radius: 0;
+    background: linear-gradient(to right, #2a120e, #16100e);
+}
+
+.wuxCookIngredient .wuxFeatChip {
+    border-radius: 0;
+    background-image: linear-gradient(to bottom, rgba(70, 30, 10, 0.12), rgba(70, 30, 10, 0.34));
+    font-family: "Noto Serif TC", "Source Serif Pro", Georgia, serif;
+}
+
+.wuxCookIngredientCount,
+.wuxCookCard .wuxCookSmallButton,
+.wuxCharacterSheet .wuxCookCard .wuxButton.wuxCookButton,
+.wuxCookCard .wuxCookMealButton {
+    border-radius: 0;
+}
+
+.wuxCookCard .wuxCookMealButton {
+    border-color: #6fa982;
+    background: linear-gradient(to bottom, #35674a, #244a35);
+    color: #f7f3ee;
+}
+
+.wuxCookCard .wuxCookMealButton.wuxCookLockButton {
+    border-color: #8a6a22;
+    background: linear-gradient(to bottom, #e3c06f, #c0923a);
+    color: #2a120c;
+}
+
+/* Item popup: selected cards, type seals, list buttons and the cart lines. */
+.wuxCharacterSheet .wuxSheetBody .wuxInspectPopup .wuxItemPopupRepeater .wuxCatalogCard-selected-flag:not([value="0"]) + .wuxFeature {
+    border-color: #d9b25e;
+    box-shadow: 0 0 0 1px #d9b25e, 0 0 8px 2px rgba(138, 106, 34, 0.55);
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxInspectPopup .wuxItemPopupRepeater .wuxCatalogCard-selected-flag:not([value="0"]) + .wuxFeature .wuxButton.wuxCatalogSelectButton {
+    border-color: #a3241d;
+    background: #a3241d;
+    box-shadow: inset 0 0 0 1px #a3241d, inset 0 0 0 2px #f0b9a0;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxInspectPopup .wuxItemPopupRepeater .wuxCatalogCard-selected-flag:not([value="0"]) + .wuxFeature .wuxButton.wuxCatalogSelectButton span {
+    color: #fff0d8;
+}
+
+.wuxCartSlot,
+.wuxCartEmpty,
+.wuxCartStepper,
+.wuxCartStepButton {
+    border-radius: 0;
 }

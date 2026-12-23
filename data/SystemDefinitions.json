@@ -836,6 +836,11 @@
       "Group": "Title"
     },
     {
+      "Name": "EquipmentAndConsumables",
+      "Title": "Equipment and Consumables",
+      "Group": "Title"
+    },
+    {
       "Name": "EquippedInstantConsumables",
       "Title": "Equipped Consumables",
       "Group": "Title"
@@ -1118,6 +1123,12 @@
       "Description": "Untaking this skill also removes every style and awakening that needs it. Their points are refunded."
     },
     {
+      "Name": "BuyItem",
+      "Title": "Buy Item",
+      "Group": "Popup",
+      "Description": "The Gear page's Buy popup for a stored consumable, gear or food: whether it is open, then its item, price, amount and cost."
+    },
+    {
       "Name": "InspectPurchaseAffordable",
       "Group": "Popup",
       "Description": "Whether the player's Jin covers the catalog popup's selected total; turns the Purchase button on."
@@ -1150,16 +1161,6 @@
       "Title": "Change Amount",
       "Group": "Popup",
       "Description": "Raises or lowers an item's amount in the catalog popup's Selected sidebar; lowering it to 0 removes the item."
-    },
-    {
-      "Name": "LoadMore",
-      "Title": "Load {0} More Items",
-      "Group": "Popup"
-    },
-    {
-      "Name": "ShowAllTechniques",
-      "Title": "Show All Techniques",
-      "Group": "Popup"
     },
     {
       "Name": "TechPopupValues",
@@ -1286,74 +1287,8 @@
       "Group": "Popup"
     },
     {
-      "Title": "Filter Popup"
-    },
-    {
-      "Name": "FilterPopupActive",
-      "Title": "FilterPopupActive",
-      "Group": "Popup"
-    },
-    {
-      "Name": "FilterPopupName",
-      "Title": "FilterPopupName",
-      "Group": "Popup"
-    },
-    {
-      "Name": "FilterTechniquePopupName",
-      "Title": "Technique Filter",
-      "Group": "Popup"
-    },
-    {
-      "Name": "CustomStylesFilterName",
-      "Title": "Custom Styles Filter",
-      "Group": "Popup"
-    },
-    {
-      "Name": "CustomItemsFilter",
-      "Title": "Items Filter",
-      "Group": "Popup"
-    },
-    {
-      "Name": "CustomItemTechFilter",
-      "Title": "Item Techniques Filter",
-      "Group": "Popup"
-    },
-    {
-      "Name": "ApplyFilter",
-      "Title": "Apply Filter",
-      "Group": "Popup"
-    },
-    {
-      "Name": "ClearFilter",
-      "Title": "Clear Selection",
-      "Group": "Popup"
-    },
-    {
-      "Name": "FilterPopupType",
-      "Group": "Popup"
-    },
-    {
-      "Name": "FilterPopupDisplayType",
-      "Group": "Popup"
-    },
-    {
-      "Name": "FindItemsByFilter",
-      "Title": "Custom Filter Items",
-      "Group": "Popup"
-    },
-    {
-      "Name": "FindItemsByTechnique",
-      "Title": "Custom Filter Items By Technique",
-      "Group": "Popup"
-    },
-    {
       "Name": "SearchButton",
       "Title": "Search {0}",
-      "Group": "Popup"
-    },
-    {
-      "Name": "FindGearByFilter",
-      "Title": "Custom Filter Items",
       "Group": "Popup"
     },
     {
@@ -1600,11 +1535,6 @@
       "Group": "Forme"
     },
     {
-      "Name": "CustomStyleFilter",
-      "Title": "Custom Style Filter",
-      "Group": "Forme"
-    },
-    {
       "Name": "RepeatingTechFilters",
       "Title": "Jobs",
       "Group": "Untyped",
@@ -1664,7 +1594,7 @@
       "Name": "GeneralStyles",
       "Title": "General",
       "Group": "Forme",
-      "Description": "Styles anyone can learn: messaging and sound sculpting, burst arts, gliding, jet control and teleportation."
+      "Description": "Styles anyone can learn: messaging and sound sculpting, burst arts, gliding, jet control, teleportation and field medicine."
     },
     {
       "Name": "LegacyTechniques",
@@ -2398,12 +2328,6 @@
       "Description": "If this is on, when purchasing or adding items in this section, the item will automatically be equipped. If you are out of equipment slots the item will instead be added to storage."
     },
     {
-      "Name": "AlwaysShowTechniques",
-      "Title": "Always Show Item Techniques",
-      "Group": "Gear",
-      "Description": "When you open a list of items to add or buy, every item's technique is shown right away instead of behind a Show Technique button. Lists open more slowly with this on."
-    },
-    {
       "Name": "Equip",
       "Title": "Equip {0}",
       "Group": "Gear"
@@ -2425,11 +2349,6 @@
     },
     {
       "Name": "Buy",
-      "Title": "Buy {0}",
-      "Group": "Gear"
-    },
-    {
-      "Name": "BuyBulk",
       "Title": "Buy {0}",
       "Group": "Gear"
     },
@@ -2576,26 +2495,6 @@
     {
       "Name": "CookingIsVisible",
       "Group": "Gear"
-    },
-    {
-      "Name": "AddEquipment",
-      "Title": "Add Equipment",
-      "Group": "Title"
-    },
-    {
-      "Name": "AddConsumable",
-      "Title": "Add Consumable",
-      "Group": "Title"
-    },
-    {
-      "Name": "AddGear",
-      "Title": "Add Gear",
-      "Group": "Title"
-    },
-    {
-      "Name": "AddFoodReageant",
-      "Title": "Add Food or Reageant",
-      "Group": "Title"
     },
     {
       "Name": "ClassData",

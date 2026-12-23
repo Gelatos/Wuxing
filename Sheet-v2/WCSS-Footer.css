@@ -629,8 +629,7 @@ input[type=hidden].wuxHiddenSingleCount-flag[value="1"] + .wuxFeatureHeaderNameC
     background: #0056b3;
 }
 
-.wuxInspectionPopupContents,
-.wuxFilterPopupContents
+.wuxInspectionPopupContents
 {
     display: flex;
     flex-wrap: wrap;
@@ -797,12 +796,6 @@ input[type=hidden].wuxHiddenSingleCount-flag[value="1"] + .wuxFeatureHeaderNameC
 .wuxCatalogTab-flag[value="on"] + .wuxButton.wuxCatalogTab:hover span
 {
     color: #2a120c;
-}
-
-.wuxCatalogTabs .wuxButton.wuxCatalogTab.wuxCatalogTabExtra
-{
-    background: none;
-    border-style: dashed;
 }
 
 /* Body: the list and the sidebar side by side, each scrolling on its own. */
@@ -1364,35 +1357,6 @@ input[type=hidden].wuxHiddenSingleCount-flag[value="1"] + .wuxFeatureHeaderNameC
     white-space: nowrap;
 }
 
-/* The list's Show All Techniques and Load More buttons, in the popup's ink and brass. */
-.wuxInspectPopup .wuxButton.wuxCatalogLoadMoreButton
-{
-    background: none;
-    border: 1px solid #b89d68;
-    border-radius: 14px;
-    box-shadow: none;
-}
-
-.wuxInspectPopup .wuxButton.wuxCatalogLoadMoreButton span
-{
-    font-family: Helvetica, Arial, sans-serif;
-    font-size: 11px;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    color: #5a4a2e;
-}
-
-.wuxInspectPopup .wuxButton.wuxCatalogLoadMoreButton:hover
-{
-    background: #6b1511;
-    border-color: #6b1511;
-}
-
-.wuxInspectPopup .wuxButton.wuxCatalogLoadMoreButton:hover span
-{
-    color: #e8c77a;
-}
-
 /* Checkout: Jin, cost and points, then Purchase and Add, full width. */
 .wuxCartCheckout
 {
@@ -1505,8 +1469,7 @@ input[type=hidden].wuxHiddenSingleCount-flag[value="1"] + .wuxFeatureHeaderNameC
     font-size: 12px;
 }
 
-.wuxInspectionPopupContentData,
-.wuxFilterPopupContentData
+.wuxInspectionPopupContentData
 {
     display: inline-block;
     flex: 1;
@@ -1550,13 +1513,7 @@ input[type=hidden].wuxHiddenSingleCount-flag[value="1"] + .wuxFeatureHeaderNameC
     }
 }
 
-.wuxFilterPopupContentRow
-{
-    flex: 0 0 100%;
-}
-
-.wuxInspectionPopupContentData .wuxHeader2,
-.wuxFilterPopupContentData .wuxHeader2
+.wuxInspectionPopupContentData .wuxHeader2
 {
     margin: 0 10px 10px 10px;
     width: calc(80% - 20px);
@@ -1571,8 +1528,7 @@ input[type=hidden].wuxHiddenSingleCount-flag[value="1"] + .wuxFeatureHeaderNameC
     color: #000000;
 }
 
-.wuxInspectionPopupContentData .wuxDescription,
-.wuxFilterPopupContentData .wuxDescription
+.wuxInspectionPopupContentData .wuxDescription
 {
     margin: 0 20px 10px 20px;
     width: calc(80% - 20px);
@@ -1580,8 +1536,7 @@ input[type=hidden].wuxHiddenSingleCount-flag[value="1"] + .wuxFeatureHeaderNameC
     color: #4d362f;
 }
 
-.wuxInspectionPopupSelectContainer,
-.wuxFilterPopupSelectContainer
+.wuxInspectionPopupSelectContainer
 {
     position: relative;
     display: block;
@@ -1616,21 +1571,18 @@ input[type=hidden].wuxHiddenSingleCount-flag[value="1"] + .wuxFeatureHeaderNameC
     background-size: 14px 14px;
 }
 
-input[type=hidden].wuxInspectionPopupSelectContainer-flag[value="on"] + .wuxInspectionPopupSelectContainer,
-input[type=hidden].wuxFilterPopupSelectContainer-flag[value="on"] + .wuxFilterPopupSelectContainer
+input[type=hidden].wuxInspectionPopupSelectContainer-flag[value="on"] + .wuxInspectionPopupSelectContainer
 {
     background: #d2bf9e;
     box-shadow: #110c0a 0 0 5px;
 }
 
-.wuxInspectionPopupSelectContainer:hover,
-.wuxFilterPopupSelectContainer:hover
+.wuxInspectionPopupSelectContainer:hover
 {
     background: #d2bf9e;
 }
 
-.wuxInspectionPopupSelectContainer input[type=checkbox],
-.wuxFilterPopupSelectContainer input[type=checkbox]
+.wuxInspectionPopupSelectContainer input[type=checkbox]
 {
     position: absolute;
     display: block;
@@ -1642,8 +1594,7 @@ input[type=hidden].wuxFilterPopupSelectContainer-flag[value="on"] + .wuxFilterPo
     z-index: 100;
 }
 
-.wuxInspectionPopupSelectContainer span,
-.wuxFilterPopupSelectContainer span
+.wuxInspectionPopupSelectContainer span
 {
     pointer-events: none;
     position: relative;
@@ -3815,12 +3766,6 @@ div.wuxButton.wuxManualButton:hover span {
     background: none;
 }
 
-.wuxItemTechToggle-flag[value="Passive"] + .wuxCatalogSelectSection,
-.wuxItemTechToggle-flag[value="Boost"] + .wuxCatalogSelectSection
-{
-    display: none;
-}
-
 .wuxItemTechPassive-flag[value="Passive"] + .wuxFeatInner .wuxItemTechniqueDivider,
 .wuxItemTechPassive-flag[value="Passive"] + .wuxFeatInner .wuxFeatHead,
 .wuxItemTechPassive-flag[value="Passive"] + .wuxFeatInner .wuxFeatTrigger,
@@ -4899,6 +4844,12 @@ div.wuxButton.wuxManualButton:hover span {
     display: none;
 }
 
+.wuxCookActive-flag[value="0"] + .wuxGearListWrap .wuxGearCardBuy,
+.wuxCookActive-flag[value=""] + .wuxGearListWrap .wuxGearCardBuy
+{
+    display: none;
+}
+
 .wuxGearItemHead .wuxRepeatingTechActionButton.wuxGearHeadButton.wuxGearHeadBelt
 {
     border-color: #8a7536;
@@ -4969,30 +4920,39 @@ div.wuxButton.wuxManualButton:hover span {
     gap: 10px 20px;
 }
 
-.wuxGearCardMain
+/* Equipment and Consumables: a half each, stacked when they can't be this wide. */
+.wuxGearCardHalf
 {
-    flex: 1 1 360px;
-    max-width: 760px;
+    flex: 1 1 380px;
     min-width: 0;
 }
 
-.wuxGearCardAdd
+.wuxGearCardMain
 {
-    flex: 1 1 260px;
+    flex: 1 1 360px;
+    min-width: 0;
+}
+
+/* The Cooking Event: beside the food list only when it can be this wide, otherwise under
+   it. No column while nothing is cooking. */
+.wuxGearCardCooking
+{
+    flex: 1 1 440px;
     max-width: 560px;
     min-width: 0;
 }
 
-/* Food's column also holds the Cooking Event: beside the list only when it can be this
-   wide, otherwise under the list. */
-.wuxGearCardAdd.wuxGearCardAddCooking
-{
-    flex-basis: 440px;
-}
-
-.wuxGearCardAdd .wuxHeader2:first-child
+.wuxCharacterSheet .wuxSheetBody .wuxGearCardCooking .wuxCookCard
 {
     margin-top: 0;
+    padding-top: 0;
+    border-top: none;
+}
+
+.wuxCookColumn-flag[value="0"] + .wuxGearCardCooking,
+.wuxCookColumn-flag[value=""] + .wuxGearCardCooking
+{
+    display: none;
 }
 
 /* Sidebar Currency: Jin as one editable figure. */
@@ -8244,6 +8204,225 @@ div.wuxButton.wuxManualButton:hover span {
     background: #82631f;
 }
 
+/*========================================
+    Buy popup (printBuyItemOverlay, WuxGS-Base.js): the catalog popup's look, small.
+========================================*/
+.wuxPopupOverlay.wuxBuyOverlay
+{
+    z-index: 100002;
+}
+
+.wuxBuyBox
+{
+    position: absolute;
+    top: 40%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 86%;
+    max-width: 320px;
+    box-sizing: border-box;
+    background: #f3ecdd;
+    border: 2px solid #d9b25e;
+    box-shadow: 0 0 0 4px #2a0b09, 0 0 0 5px #d9b25e, 0 10px 30px rgba(0, 0, 0, 0.8);
+}
+
+.wuxBuyHead
+{
+    padding: 10px 14px;
+    background: linear-gradient(to bottom, #8d1f19, #6b1511);
+    border-bottom: 2px solid #d9b25e;
+    font-family: "Noto Serif TC", "Source Serif Pro", Georgia, serif;
+    font-size: 16px;
+    font-weight: bold;
+    line-height: 20px;
+    color: #f6d88f;
+}
+
+.wuxBuyBody
+{
+    padding: 10px 14px 14px;
+}
+
+.wuxBuyPrice
+{
+    margin-bottom: 8px;
+    font-size: 12px;
+    line-height: 16px;
+    color: #4a3d28;
+}
+
+.wuxBuyLine
+{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 30px;
+    border-top: 1px solid #d8c8a6;
+}
+
+.wuxBuyLabel
+{
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #69552f;
+}
+
+.wuxBuyFigure
+{
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 14px;
+    font-weight: bold;
+    color: #291d19;
+}
+
+.wuxBuyCost .wuxBuyFigure
+{
+    font-size: 17px;
+}
+
+.wuxBuyAfford-flag[value="0"] + .wuxBuyCost .wuxBuyFigure
+{
+    color: #a3241d;
+}
+
+.wuxBuyStepper
+{
+    display: flex;
+    align-items: center;
+    margin: 6px 0;
+    border: 1px solid #a87c35;
+    background: #fbf6ea;
+}
+
+.wuxBuyStep
+{
+    position: relative;
+    width: 28px;
+    height: 26px;
+    background: #efe2c2;
+    text-align: center;
+}
+
+.wuxBuyStep input
+{
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 1;
+}
+
+.wuxBuyStep span
+{
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 16px;
+    font-weight: bold;
+    line-height: 26px;
+    color: #6b4f16;
+}
+
+.wuxBuyStep:hover
+{
+    background: #6b1511;
+}
+
+.wuxBuyStep:hover span
+{
+    color: #e8c77a;
+}
+
+.wuxCharacterSheet .wuxBuyBox .wuxBuyStepper .wuxBuyAmount
+{
+    width: 64px;
+    height: 26px;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 14px;
+    font-weight: bold;
+    text-align: center;
+    color: #291d19;
+}
+
+.wuxBuyButtons
+{
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.wuxCharacterSheet .wuxBuyBox .wuxButton.wuxBuyCancel,
+.wuxCharacterSheet .wuxBuyBox .wuxButton.wuxBuyConfirm
+{
+    width: auto;
+    min-width: 0;
+    height: 28px;
+    margin: 0;
+    padding: 0 16px;
+    box-sizing: border-box;
+    border: 1px solid #8a7550;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.wuxCharacterSheet .wuxBuyBox .wuxButton.wuxBuyConfirm
+{
+    border-color: #d9b25e;
+    background: #6b1511;
+}
+
+.wuxCharacterSheet .wuxBuyBox .wuxButton.wuxBuyCancel:hover
+{
+    background: #e5d6b4;
+}
+
+.wuxCharacterSheet .wuxBuyBox .wuxButton.wuxBuyConfirm:hover
+{
+    background: #8d1f19;
+}
+
+.wuxCharacterSheet .wuxBuyBox .wuxButton.wuxBuyConfirm.wuxBuyConfirmOff
+{
+    border-color: #cdbf9f;
+    background: #cdbf9f;
+    pointer-events: none;
+}
+
+.wuxBuyBox .wuxButton.wuxBuyCancel span,
+.wuxBuyBox .wuxButton.wuxBuyConfirm span
+{
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 12px;
+    font-weight: bold;
+    line-height: 26px;
+    color: #3b2f1c;
+    text-decoration: none;
+}
+
+.wuxBuyBox .wuxButton.wuxBuyConfirm span
+{
+    color: #f6d88f;
+}
+
+.wuxBuyBox .wuxButton.wuxBuyConfirm.wuxBuyConfirmOff span
+{
+    color: #5a4a2e;
+}
+
 /* Styles page: a skill card's closed Rules and Basic Techniques sections. Each
    opens with its own checkbox, which covers the section's head. */
 .wuxStylesPage .wuxStyleSkillInfo
@@ -8781,6 +8960,28 @@ div.wuxButton.wuxManualButton:hover span {
     display: block;
 }
 
+/* The item view (printItemViewList, printItemViewHead, WuxGS-Base.js): the open
+   category's sub categories down the left with their item counts, the open one's
+   header over its item cards. The sidebar stays the item cart. */
+.wuxItemViewList-flag[value="on"] + .wuxStyleViewList
+{
+    display: block;
+}
+
+.wuxItemViewCount
+{
+    flex: 0 0 auto;
+    padding-right: 6px;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 10.5px;
+    color: #69552f;
+}
+
+.wuxStyleViewItem-flag[value="on"] + .wuxStyleViewItem .wuxItemViewCount
+{
+    color: #e8c77a;
+}
+
 .wuxInspectPopup .wuxPerkViewList-flag[value="on"] ~ .wuxInspectionPopupContentData .wuxFeatCard .wuxButton.wuxCatalogSelectButton
 {
     display: none;
@@ -9037,7 +9238,8 @@ div.wuxButton.wuxManualButton:hover span {
     /* The style or job list */
     .wuxStyleViewList-flag[value="on"] + .wuxStyleViewList,
     .wuxJobViewList-flag[value="on"] + .wuxStyleViewList,
-    .wuxPerkViewList-flag[value="on"] + .wuxStyleViewList
+    .wuxPerkViewList-flag[value="on"] + .wuxStyleViewList,
+    .wuxItemViewList-flag[value="on"] + .wuxStyleViewList
     {
         position: relative;
         z-index: 20;
