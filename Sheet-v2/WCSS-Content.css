@@ -53,7 +53,7 @@
 
 .wuxTechBaseFilterButtonGroup .wuxInteractiveContent
 {
-	color: #d0d0d0;
+	color: #f0e9de;
 }
 
 /* Mirrors the Overview/Details/Post sub-tabs' own look (wuxTabButton,
@@ -99,7 +99,7 @@
 	font-weight: bold;
 	font-size: 12px;
 
-	background-color: #cacbcf;
+	background-color: #ede6da;
 	border: 1px solid black;
 	border-radius: 5px;
 }
@@ -172,7 +172,7 @@ input[type=hidden].wuxFlexTableItemGroup-flag[value="1"] + .wuxFlexTableItemGrou
 
 .wuxFlexTableItemHeader
 {
-    color: #d0d0d0;
+    color: #f0e9de;
     font-size: 13px;
     font-weight: bold;
 	text-align: center;
@@ -183,7 +183,7 @@ input[type=hidden].wuxFlexTableItemGroup-flag[value="1"] + .wuxFlexTableItemGrou
 span.wuxFlexTableItemData,
 .wuxFlexTableItemData span
 {
-    color: #f4f6f8;
+    color: #f7f3ee;
     font-size: 12px;
 	/* text-align: center; */
 }
@@ -197,8 +197,8 @@ input[type=number].wuxFlexTableItemData
 
 input.wuxFlexTableItemData
 {
-	color: #1d1e1f;
-    background: #efefef;
+	color: #251a17;
+    background: #f7f3ee;
 	
     -webkit-appearance: none;
     appearance: none;
@@ -233,7 +233,7 @@ input[type=hidden].wuxErrorField-flag[value="1"] + input.wuxFlexTableItemData
 
 .wuxFlexTableItemSubheader
 {
-    color: #d0d0d0;
+    color: #f0e9de;
     font-size: 8px;
 	text-align: center;
 }
@@ -394,10 +394,10 @@ input[type=hidden].wuxErrorField-flag[value="1"] + input.wuxFlexTableItemData
 {
     width: calc(75% - 10px);
 
-    color: #1d1e1f;
+    color: #251a17;
     font-style: normal;
 
-    background: #efefef;
+    background: #f7f3ee;
 }
 
 .wuxDistinctSection.wuxSizeInverse input.wuxDistinctData,
@@ -412,11 +412,11 @@ input[type=hidden].wuxErrorField-flag[value="1"] + input.wuxFlexTableItemData
     width: 30px;
     padding: 1.5px 3px;
 
-    color: #1d1e1f;
+    color: #251a17;
     font-style: normal;
     font-size: 12px;
 
-    background: #efefef;
+    background: #f7f3ee;
 }
 
 .wuxDistinctSection .wuxDistinctSubdata input
@@ -563,7 +563,7 @@ input[type=hidden].wuxInteractiveExpandIcon-flag[value="on"] + .wuxInteractiveEx
 .wuxInteractiveExpandAuxIcon
 {
     display: inline-block;
-    color: #DE9B72;
+    color: #dcb86a;
 }
 
 .wuxTabHeader input[type=hidden].wuxInteractiveExpandIcon-flag[value="on"] + .wuxInteractiveExpandIcon,
@@ -580,7 +580,7 @@ input[type=hidden].wuxInteractiveExpandIcon-flag[value="on"] + .wuxInteractiveEx
 
 input[type=hidden].wuxInteractiveIcon-flag[value="on"] + .wuxHeader
 {
-    color: #DE9B72;
+    color: #dcb86a;
 }
 
 .wuxInteractiveBlock .wuxInteractiveExpandingIcon
@@ -611,7 +611,7 @@ input[type="radio"].wuxInteractiveExpandingContent-flag
 
 .wuxInteractiveContent-flag:hover + .wuxInteractiveContent
 {
-    background: #1d1e1f;
+    background: #110c0a;
 }
 
 input[type=hidden].wuxInteractiveExpandingContent-flag[value="on"] + .wuxInteractiveExpandingContent

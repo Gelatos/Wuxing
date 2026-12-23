@@ -55,7 +55,7 @@ input[type=number]::-webkit-inner-spin-button {
     content: '(' !important;
     visibility: visible;
     font-family: pictos;
-    background-color: #d0d0d0;
+    background-color: #f0e9de;
     border: 1px solid black;
     border-radius: 2px;
     font-size: 12px;
@@ -73,7 +73,7 @@ input[type=number]::-webkit-inner-spin-button {
     content: '&' !important;
     visibility: visible;
     font-family: pictos;
-    background-color: #d0d0d0;
+    background-color: #f0e9de;
     border: 1px solid black;
     border-radius: 2px;
     font-size: 12px;
@@ -85,7 +85,7 @@ input[type=number]::-webkit-inner-spin-button {
 
 .repcontrol .repcontrol_edit:hover:after,
 .repcontrol .repcontrol_add:hover:before {
-    background-color: #9e9e9e;
+    background-color: #d0bc9a;
 }
 
 .itemcontrol {
@@ -240,7 +240,7 @@ button[type=roll].wuxButton.wuxSizePercent {
     padding-bottom: 30px;
     margin: 0px;
 
-    background: #3A3D3E;
+    background: #221815;
     border: 0px black solid;
     border-radius: 10px;
 }
@@ -303,9 +303,9 @@ button[type=roll].wuxButton.wuxSizePercent {
 
     padding: 5px 10px;
 
-    background: #1d1e1f;
+    background: #110c0a;
     border-top: 3px solid;
-    border-color: #DE9B72 transparent transparent transparent;
+    border-color: #dcb86a transparent transparent transparent;
 }
 
 .wuxMainFooter .wuxTabButton {
@@ -385,7 +385,7 @@ input[type=hidden].wuxFilterSegment-flag[value="1"] + .wuxSegment {
     left: 0;
     padding-bottom: 5px;
 
-    background: linear-gradient(to bottom, #3A3D3EFF 85%, #3A3D3E00 100%);
+    background: linear-gradient(to bottom, #221815FF 85%, #22181500 100%);
 }
 
 .wuxFloatHeader {
@@ -412,8 +412,8 @@ input[type=hidden].wuxFilterSegment-flag[value="1"] + .wuxSegment {
     margin-right: 3px;
     padding: 0px;
 
-    background: #1d1e1f;
-    background-image: linear-gradient(to bottom, #222425 0%, #3A3D3E 30%, #222425 100%);
+    background: #110c0a;
+    background-image: linear-gradient(to bottom, #140e0c 0%, #221815 30%, #140e0c 100%);
     border-radius: 0px 10px 0px 0px;
     /* border-style: solid; */
     /* border-width: 0px 3px 3px 0px;
@@ -517,7 +517,7 @@ input[type=hidden].wuxSidebar-Flag[value="on"] ~ .wuxSheetBody .wuxFloatSidebar 
 }
 
 input[type=hidden].wuxSidebar-Flag[value="on"] ~ .wuxSheetBody .wuxFloatSidebar .wuxFloatSidebarHeader {
-    background: linear-gradient(to right, #2a2927 0%, #161514 100%);
+    background: linear-gradient(to right, #17100e 0%, #0c0807 100%);
     border-bottom: 2px solid #d4ac4f;
 }
 
@@ -535,7 +535,7 @@ input[type=hidden].wuxSidebar-Flag[value="on"] ~ .wuxSheetBody .wuxFloatSidebar 
 }
 
 .wuxFloatSidebarHeaderLabel {
-    color: #8d9093;
+    color: #c7af87;
     font-size: 9px;
     font-weight: bold;
     letter-spacing: 1px;
@@ -558,7 +558,7 @@ input[type=hidden].wuxSidebar-Flag[value="on"] ~ .wuxSheetBody .wuxFloatSidebar 
 }
 
 .wuxFloatSidebarToggle:hover .wuxFloatSidebarHeaderLabel {
-    color: #f4f6f8;
+    color: #f7f3ee;
 }
 
 .wuxFloatSidebarToggle:hover .wuxFloatSidebarHeaderBadge {
@@ -681,14 +681,14 @@ input[type=hidden].wuxSidebar-Flag[value="on"] ~ .wuxSheetBody .wuxFloatSidebar 
     padding-left: 6px;
     z-index: 1;
 
-    color: #f4f6f8;
+    color: #f7f3ee;
     font-family: "Candal";
     font-size: 16px;
     line-height: 22px;
     vertical-align: bottom;
     text-transform: capitalize;
 
-    background: #1d1e1f;
+    background: #110c0a;
     border-bottom: 3px solid;
     border-color: transparent transparent #71B9DE transparent;
     border-radius: 10px 10px 0px 0px;
@@ -807,7 +807,7 @@ input[type=hidden].wuxPageSet-Flag[value="Core"] ~ .wuxSheetBody .wuxNavTabs-Cor
 }
 
 .wuxSidebarToggleButton input[type=checkbox]:checked + span {
-    color: #1d1e1f;
+    color: #251a17;
     background: #09bfff;
 }
 
@@ -898,7 +898,7 @@ select.wuxNavDropdown {
         position: relative;
         z-index: 2;
         max-width: 100%;
-        background: #1d1e1f;
+        background: #110c0a;
     }
 }
 
@@ -929,7 +929,7 @@ select.wuxNavDropdown {
     font-weight: bold;
     font-size: 12px;
 
-    background-color: #cacbcf;
+    background-color: #ede6da;
     border: 1px solid black;
     border-radius: 5px;
 }
@@ -957,7 +957,7 @@ select.wuxNavDropdown {
     font-weight: bold;
     font-size: 12px;
 
-    background-color: #cacbcf;
+    background-color: #ede6da;
     border: 1px solid black;
     border-radius: 5px;
 }
@@ -985,12 +985,12 @@ select.wuxNavDropdown {
     display: inline-block;
     width: 240px;
 
-    color: #f4f6f8;
+    color: #f7f3ee;
     font-family: "Candal";
     font-size: 14px;
     text-transform: capitalize;
 
-    background: linear-gradient(to bottom, #f4f6f8, #cacbcf, #535353);
+    background: linear-gradient(to bottom, #f7f3ee, #ede6da, #44302a);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -1015,7 +1015,7 @@ select.wuxNavDropdown {
     padding-left: 6px;
     z-index: 1;
 
-    color: #f4f6f8;
+    color: #f7f3ee;
     font-family: "Candal";
     font-size: 13px;
     line-height: 14px;
@@ -1038,8 +1038,8 @@ select.wuxNavDropdown {
 }
 
 input[type=checkbox].wuxSectionContent-flag:not(:checked) + .wuxSectionHeader {
-    color: #1d1e1f;
-    background: #f4f6f8;
+    color: #251a17;
+    background: #f7f3ee;
 }
 
 .wuxSectionContent-flag:hover + .wuxSectionHeader {
@@ -1054,7 +1054,7 @@ input[type=checkbox].wuxSectionContent-flag:not(:checked) + .wuxSectionHeader {
     height: 0px;
     margin-bottom: 3px;
 
-    border-bottom: 3px solid #a6a6a6;
+    border-bottom: 3px solid #d5c3a5;
 }
 
 .wuxSectionContent,
@@ -1067,8 +1067,8 @@ input[type=checkbox].wuxSectionContent-flag:not(:checked) + .wuxSectionHeader {
     width: calc(100% - 18px);
     padding: 5px;
 
-    background: #1d1e1f;
-    background-image: linear-gradient(to bottom, #3A3D3E 0%, #1d1e1f 30%, #3A3D3E 100%);
+    background: #110c0a;
+    background-image: linear-gradient(to bottom, #221815 0%, #110c0a 30%, #221815 100%);
     border-style: solid;
     border-width: 0px 3px 3px 0px;
     border-radius: 0px 0px 5px 0px;
@@ -1078,15 +1078,15 @@ input[type=checkbox].wuxSectionContent-flag:not(:checked) + .wuxSectionHeader {
 .wuxSectionContentCollapsed {
     top: -3px;
 
-    border-color: #a6a6a6 #a6a6a6 #a6a6a6 transparent;
-    border-image: linear-gradient(to right, #a6a6a600 0%, #a6a6a600 35%, #a6a6a6FF 40%) 1;
+    border-color: #d5c3a5 #d5c3a5 #d5c3a5 transparent;
+    border-image: linear-gradient(to right, #d5c3a500 0%, #d5c3a500 35%, #d5c3a5FF 40%) 1;
 }
 
 .wuxTabContent {
     top: -16px;
 
     border-color: #71B9DE #71B9DE #71B9DE transparent;
-    border-image: linear-gradient(to right, #a6a6a600 0%, #a6a6a600 20%, #71B9DE 25%) 1;
+    border-image: linear-gradient(to right, #d5c3a500 0%, #d5c3a500 20%, #71B9DE 25%) 1;
 }
 
 .wuxSectionContentCollapsed {
@@ -1096,11 +1096,11 @@ input[type=checkbox].wuxSectionContent-flag:not(:checked) + .wuxSectionHeader {
 
 .wuxLargeLayoutItem .wuxSectionContent,
 .wuxLargeLayoutItem .wuxSectionContentCollapsed {
-    border-image: linear-gradient(to right, #a6a6a600 0%, #a6a6a600 40%, #a6a6a6FF 45%) 1;
+    border-image: linear-gradient(to right, #d5c3a500 0%, #d5c3a500 40%, #d5c3a5FF 45%) 1;
 }
 
 .wuxLargeLayoutItem .wuxTabContent {
-    border-image: linear-gradient(to right, #a6a6a600 0%, #a6a6a600 40%, #71B9DE 45%) 1;
+    border-image: linear-gradient(to right, #d5c3a500 0%, #d5c3a500 40%, #71B9DE 45%) 1;
 }
 
 .wuxSectionContentSet {
@@ -1178,7 +1178,7 @@ input[type=checkbox].wuxSectionContent-flag:not(:checked) + .wuxSectionHeader {
 
     font-size: 12px;
 
-    border: 1px solid #666;
+    border: 1px solid #533b33;
     border-radius: 3px;
 }
 
@@ -1195,7 +1195,7 @@ input[type=checkbox].wuxSectionContent-flag:not(:checked) + .wuxSectionHeader {
     width: auto;
     margin: 3px 0px 0px 10px;
 
-    color: #f4f6f8;
+    color: #f7f3ee;
     font-size: 9px;
     line-height: 11px;
 
@@ -1232,14 +1232,14 @@ input[type=checkbox].wuxSectionContent-flag:not(:checked) + .wuxSectionHeader {
     width: 100%;
     padding-top: 5px;
 
-    color: #DE9B72;
+    color: #dcb86a;
     font-size: 14px;
     font-weight: bold;
 }
 
 .wuxSectionBlock .wuxHeader {
-    border-bottom: 2px solid #DE9B72;
-    border-image: linear-gradient(to right, #DE9B72ff 0%, #DE9B72ff 50%, #DE9B7200 100%) 1;
+    border-bottom: 2px solid #dcb86a;
+    border-image: linear-gradient(to right, #dcb86aff 0%, #dcb86aff 50%, #dcb86a00 100%) 1;
 }
 
 .wuxHeader2,
@@ -1247,7 +1247,7 @@ input[type=checkbox].wuxSectionContent-flag:not(:checked) + .wuxSectionHeader {
     position: relative;
     display: inline-block;
 
-    color: #d0d0d0;
+    color: #f0e9de;
     font-size: 12px;
     font-weight: bold;
 }
@@ -1262,8 +1262,8 @@ input[type=checkbox].wuxSectionContent-flag:not(:checked) + .wuxSectionHeader {
 }
 
 .wuxSectionBlock .wuxHeader2 {
-    border-bottom: 1px solid #d0d0d0;
-    border-image: linear-gradient(to right, #A0A0A0 0%, #A0A0A0 50%, #A0A0A0 100%) 1;
+    border-bottom: 1px solid #f0e9de;
+    border-image: linear-gradient(to right, #d1be9d 0%, #d1be9d 50%, #d1be9d 100%) 1;
 }
 
 .wuxSubheader {
@@ -1273,13 +1273,13 @@ input[type=checkbox].wuxSectionContent-flag:not(:checked) + .wuxSectionHeader {
 
     font-style: italic;
     font-size: 10px;
-    color: #A0A0A0;
+    color: #d1be9d;
 }
 
 .wuxDescription,
 .sheet-rolltemplate-technique .sheet-wuxDescription {
     position: relative;
-    color: #f4f6f8;
+    color: #f7f3ee;
     font-size: 12px;
     line-height: 16px;
     word-break: break-word;
@@ -1308,10 +1308,10 @@ div.wuxDescription .wuxTitle {
     padding: 3px 4px 3px 5px;
     vertical-align: bottom;
 
-    color: #1d1e1f;
+    color: #251a17;
     font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
 
-    background: #cacbcf;
+    background: #ede6da;
 }
 
 /* Chat's type (Speak/Think/etc) and post-target (Post To Chat/etc) selects, side by side
@@ -1341,10 +1341,10 @@ textarea.wuxInput {
     padding: 3px 4px 3px 5px;
     vertical-align: bottom;
 
-    color: #1d1e1f;
+    color: #251a17;
     font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
 
-    background: #9e9fa1;
+    background: #d1bd9c;
 }
 
 /*========================================
@@ -1370,8 +1370,8 @@ textarea.wuxInput {
 .wuxPostButton {
 
     background: linear-gradient(to bottom,
-    #f4f6f8 0%,
-    #e1e2e4 80%);
+    #f7f3ee 0%,
+    #f7f3ee 80%);
     text-shadow: none;
     box-shadow: none;
     border: 1px solid black;
@@ -1399,10 +1399,10 @@ div.wuxPostButton {
 button[type=roll].wuxButton:hover,
 button[type=roll].wuxSmallButton:hover {
     background: linear-gradient(to bottom,
-    #f4f6f8 0%,
-    #cacbcf 70%,
-    #a8aaac 100%);
-    box-shadow: #1d1e1f 0 0 5px;
+    #f7f3ee 0%,
+    #ede6da 70%,
+    #d7c7ab 100%);
+    box-shadow: #110c0a 0 0 5px;
 }
 
 .wuxButton input[type=checkbox],
@@ -1433,7 +1433,7 @@ div.wuxPostButton span {
     text-align: center;
     line-height: 11px;
 
-    color: #1d1e1f;
+    color: #251a17;
     font-size: 10px;
     font-weight: normal;
 }
@@ -1462,14 +1462,14 @@ button[type=roll].wuxPostButton span span,
 }
 
 .wuxButton.wuxButtonDisabled {
-    background: #cccccc;
+    background: #ede6d9;
     opacity: 0.6;
     cursor: not-allowed;
     pointer-events: none;
 }
 
 .wuxButton.wuxButtonDisabled span {
-    color: #666666;
+    color: #c1a77b;
 }
 
 div.wuxPostButton,
@@ -1503,7 +1503,7 @@ button.wuxPostButton[type=roll] span {
     width: 100%;
     padding: 0 6px;
 
-    color: #f4f6f8;
+    color: #f7f3ee;
     font-weight: normal;
     font-size: 10px;
 
@@ -1540,12 +1540,12 @@ button.wuxPostButton[type=roll]::before {
     height: 26px;
     padding: 0 8px 0 4px;
 
-    background: linear-gradient(to right, #3a3e41 0%, #26292b 100%);
+    background: linear-gradient(to right, #231916 0%, #17100e 100%);
     border-radius: 13px 4px 4px 13px;
 }
 
 .wuxFloatSidebar .wuxSidebarSectionHeader:hover {
-    background: linear-gradient(to right, #454a4d 0%, #2e3133 100%);
+    background: linear-gradient(to right, #3c2a25 0%, #1c1311 100%);
 }
 
 /* Covers the whole header bar. The selector names input[type=checkbox] and the header so it
@@ -1568,7 +1568,7 @@ button.wuxPostButton[type=roll]::before {
     flex: 1;
     pointer-events: none;
 
-    color: #f0e6de;
+    color: #f7f3ee;
     font-size: 11px;
     font-weight: bold;
     letter-spacing: 1px;
@@ -1584,12 +1584,12 @@ button.wuxPostButton[type=roll]::before {
     width: 18px;
     height: 18px;
 
-    color: #1d1e1f;
+    color: #251a17;
     font-size: 11px;
     line-height: 18px;
     text-align: center;
 
-    background: #DE9B72;
+    background: #dcb86a;
     border-radius: 50%;
 }
 
@@ -1597,11 +1597,11 @@ button.wuxPostButton[type=roll]::before {
 .wuxFloatSidebar .wuxSidebarSectionCaretClosedInverse {
     box-sizing: border-box;
 
-    color: #DE9B72;
+    color: #dcb86a;
     line-height: 14px;
 
     background: transparent;
-    border: 2px solid #DE9B72;
+    border: 2px solid #dcb86a;
 }
 
 /* Normal sections: "on" = closed. "Inverse" ones (sidebarSection's defaultClosed, e.g.
@@ -1627,7 +1627,7 @@ input[type=hidden].wuxSidebarSectionCaret-flag[value="on"] + .wuxSidebarSectionC
     margin-left: 12px;
     padding: 6px 0 4px 12px;
 
-    border-left: 2px solid #DE9B72;
+    border-left: 2px solid #dcb86a;
 }
 
 input[type=hidden].wuxSidebarSectionBody-flag[value="on"] + .wuxSidebarSectionBody {
@@ -1658,16 +1658,16 @@ input[type=hidden].wuxSidebarSectionBody-flag[value="on"] + .wuxSidebarSectionBo
 
 /* Debug sections read as tools, not play: grey instead of orange. */
 .wuxFloatSidebar .wuxSidebarDebugSection .wuxSidebarSectionBody {
-    border-left: 2px solid #6f7478;
+    border-left: 2px solid #5f423a;
 }
 
 .wuxFloatSidebar .wuxSidebarDebugSection .wuxSidebarSectionCaretOpen {
-    background: #8d9296;
+    background: #c8b189;
 }
 
 .wuxFloatSidebar .wuxSidebarDebugSection .wuxSidebarSectionCaretClosed {
-    color: #8d9296;
-    border-color: #8d9296;
+    color: #c8b189;
+    border-color: #c8b189;
 }
 
 /* Small divider label inside a section ("Boons", "Speaking"). */
@@ -1676,7 +1676,7 @@ input[type=hidden].wuxSidebarSectionBody-flag[value="on"] + .wuxSidebarSectionBo
     align-items: center;
     margin: 9px 0 5px 0;
 
-    color: #8d9093;
+    color: #c7af87;
     font-size: 9px;
     font-weight: bold;
     letter-spacing: 1px;
@@ -1689,7 +1689,7 @@ input[type=hidden].wuxSidebarSectionBody-flag[value="on"] + .wuxSidebarSectionBo
     height: 1px;
     margin-left: 6px;
 
-    background: #3c3f41;
+    background: #241916;
 }
 
 /* Roll Skill: the sidebar's primary action. */
@@ -1700,14 +1700,14 @@ input[type=hidden].wuxSidebarSectionBody-flag[value="on"] + .wuxSidebarSectionBo
     height: 30px;
     margin: 0;
 
-    background: linear-gradient(to bottom, #eab08b 0%, #c97f55 100%);
-    border: 1px solid #8a4f2e;
+    background: linear-gradient(to bottom, #e3c687 0%, #d3a543 100%);
+    border: 1px solid #916e22;
     border-radius: 4px;
 }
 
 .wuxFloatSidebar button[type=roll].wuxButton.wuxSidebarPrimaryButton:hover,
 .wuxStyledPage button[type=roll].wuxButton.wuxSidebarPrimaryButton:hover {
-    background: linear-gradient(to bottom, #f3c19f 0%, #d68e63 100%);
+    background: linear-gradient(to bottom, #e8d19e 0%, #d8af58 100%);
     box-shadow: 0 0 6px rgba(222, 155, 114, 0.6);
 }
 
@@ -1736,19 +1736,19 @@ input[type=hidden].wuxSidebarSectionBody-flag[value="on"] + .wuxSidebarSectionBo
     height: 24px;
     margin: 0;
 
-    background: #2b2e30;
-    border: 1px solid #45494c;
+    background: #1a1210;
+    border: 1px solid #3b2a24;
     border-radius: 4px;
 }
 
 .wuxFloatSidebar div.wuxButton.wuxSidebarButton:hover {
-    background: #34393c;
+    background: #201614;
     border-color: #71B9DE;
     box-shadow: none;
 }
 
 .wuxFloatSidebar div.wuxButton.wuxSidebarButton span {
-    color: #d6d8da;
+    color: #f5f0e9;
     font-size: 11px;
     line-height: 22px;
 }
@@ -1798,7 +1798,7 @@ input[type=hidden].wuxSidebarSectionBody-flag[value="on"] + .wuxSidebarSectionBo
     height: 24px;
     padding: 0 4px 0 8px;
 
-    color: #b0b3b5;
+    color: #ddcfb6;
     font-size: 11px;
 
     background: rgba(0, 0, 0, 0.25);
@@ -1812,7 +1812,7 @@ input[type=hidden].wuxSidebarSectionBody-flag[value="on"] + .wuxSidebarSectionBo
     height: 16px;
     margin-left: auto;
 
-    background: #45494c;
+    background: #3b2a24;
     border-radius: 8px;
 }
 
@@ -1825,7 +1825,7 @@ input[type=hidden].wuxSidebarSectionBody-flag[value="on"] + .wuxSidebarSectionBo
     width: 12px;
     height: 12px;
 
-    background: #c8cacc;
+    background: #ece4d6;
     border-radius: 50%;
 }
 
@@ -1871,11 +1871,11 @@ input[type=hidden].wuxSidebarSectionBody-flag[value="on"] + .wuxSidebarSectionBo
     height: 20px;
     padding: 0 9px;
 
-    color: #b0b3b5;
+    color: #ddcfb6;
     font-size: 10px;
     line-height: 20px;
 
-    border: 1px solid #4a4e51;
+    border: 1px solid #3f2d27;
     border-radius: 10px;
 }
 
@@ -1917,8 +1917,8 @@ input[type=hidden].wuxSidebarSectionBody-flag[value="on"] + .wuxSidebarSectionBo
     color: #2a1608;
     font-weight: bold;
 
-    background: #DE9B72;
-    border-color: #DE9B72;
+    background: #dcb86a;
+    border-color: #dcb86a;
 }
 
 .wuxFloatSidebar .wuxChatTypeChipCaret {
@@ -1932,8 +1932,8 @@ input[type=hidden].wuxSidebarSectionBody-flag[value="on"] + .wuxSidebarSectionBo
     gap: 2px;
     min-width: 110px;
 
-    background: #1b1d1e;
-    border-color: #45494c;
+    background: #100b0a;
+    border-color: #3b2a24;
 }
 
 .wuxFloatSidebar .wuxChatTypeChips:hover .wuxChatTypeChipFace {
@@ -1945,7 +1945,7 @@ input[type=hidden].wuxSidebarSectionBody-flag[value="on"] + .wuxSidebarSectionBo
 }
 
 .wuxFloatSidebar .wuxChatTypeChip:hover .wuxChatTypeChipFace {
-    border-color: #DE9B72;
+    border-color: #dcb86a;
 }
 
 .wuxFloatSidebar .wuxLanguageChip input[type=radio]:checked + .wuxLanguageChipFace {
@@ -1968,11 +1968,11 @@ input[type=hidden].wuxSidebarSectionBody-flag[value="on"] + .wuxSidebarSectionBo
 .wuxFloatSidebar .wuxSidebarChat textarea.wuxInput {
     box-sizing: border-box;
 
-    color: #e6e6e6;
+    color: #f7f3ee;
     font-size: 11px;
 
-    background: #1b1d1e;
-    border: 1px solid #45494c;
+    background: #100b0a;
+    border: 1px solid #3b2a24;
     border-radius: 3px;
 }
 
@@ -2008,14 +2008,14 @@ input[type=hidden].wuxSidebarSectionBody-flag[value="on"] + .wuxSidebarSectionBo
     margin: 0;
 
     background-image: linear-gradient(to bottom, #6a3a12 0%, #4b1e00 100%);
-    border: 1px solid #8a5426;
+    border: 1px solid #8a6920;
     border-radius: 10px;
 }
 
 .wuxFloatSidebar div.wuxPostButton:hover,
 .wuxFloatSidebar button[type=roll].wuxPostButton:hover {
-    background-image: linear-gradient(to bottom, #8a5426 0%, #6a3a12 100%);
-    border-color: #DE9B72;
+    background-image: linear-gradient(to bottom, #8a6920 0%, #6a3a12 100%);
+    border-color: #dcb86a;
 }
 
 .wuxFloatSidebar div.wuxPostButton span,
@@ -2074,7 +2074,7 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
     height: 24px;
     padding: 0 4px 0 8px;
 
-    color: #b0b3b5;
+    color: #ddcfb6;
     font-size: 11px;
 
     background: rgba(0, 0, 0, 0.25);
@@ -2088,7 +2088,7 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
     height: 16px;
     margin-left: auto;
 
-    background: #45494c;
+    background: #3b2a24;
     border-radius: 8px;
 }
 
@@ -2101,7 +2101,7 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
     width: 12px;
     height: 12px;
 
-    background: #c8cacc;
+    background: #ece4d6;
     border-radius: 50%;
 }
 
@@ -2112,7 +2112,7 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
 
 .wuxFloatSidebar .wuxSidebarSwitch input[type=checkbox]:checked + .wuxSidebarSwitchFace,
 .wuxStyledPage .wuxSidebarSwitch input[type=checkbox]:checked + .wuxSidebarSwitchFace {
-    color: #f4f6f8;
+    color: #f7f3ee;
 }
 
 .wuxFloatSidebar .wuxSidebarSwitch input[type=checkbox]:checked + .wuxSidebarSwitchFace::after,
@@ -2133,7 +2133,7 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
     gap: 4px;
     padding: 5px 2px 0 2px;
 
-    color: #8d9093;
+    color: #c7af87;
     font-size: 10px;
 }
 
@@ -2147,10 +2147,10 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
     margin-right: 3px;
     padding: 0 3px;
 
-    color: #d6d8da;
+    color: #f5f0e9;
 
-    background: #1b1d1e;
-    border: 1px solid #45494c;
+    background: #100b0a;
+    border: 1px solid #3b2a24;
     border-radius: 3px;
 }
 
@@ -2173,7 +2173,7 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
 .wuxFloatSidebar .wuxChatNotebookNoticeTitle {
     display: block;
 
-    color: #f4f6f8;
+    color: #f7f3ee;
     font-size: 10px;
     font-weight: bold;
     letter-spacing: 1px;
@@ -2208,8 +2208,8 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
     margin-bottom: 4px;
     padding: 3px;
 
-    background: #1b1d1e;
-    border: 1px solid #45494c;
+    background: #100b0a;
+    border: 1px solid #3b2a24;
     border-radius: 4px;
     z-index: 10;
 }
@@ -2234,15 +2234,15 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
     height: 24px;
     min-width: 50px;
 
-    background: linear-gradient(to bottom, #5a5f63 0%, #464a4d 100%);
-    border: 1px solid #6f7478;
+    background: linear-gradient(to bottom, #4d362f 0%, #3c2a25 100%);
+    border: 1px solid #5f423a;
     border-radius: 4px;
 }
 
 .wuxSheetBody .wuxStyledPage div.wuxButton.wuxPageButton:hover,
 .wuxSheetBody .wuxStyledPage div.wuxSmallButton.wuxPageButton:hover,
 .wuxSheetBody .wuxStyledPage button[type=roll].wuxSmallButton.wuxPageButton:hover {
-    background: linear-gradient(to bottom, #646a6e 0%, #4f5457 100%);
+    background: linear-gradient(to bottom, #563c35 0%, #44302a 100%);
     border-color: #71B9DE;
     box-shadow: none;
 }
@@ -2253,20 +2253,20 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
     top: 0;
     height: 22px;
 
-    color: #f4f6f8;
+    color: #f7f3ee;
     font-size: 11px;
     line-height: 22px;
 }
 
 /* Primary page button (Go to Advancement): the orange Roll Skill look. */
 .wuxSheetBody .wuxStyledPage div.wuxButton.wuxPageButton.wuxPagePrimaryButton {
-    background: linear-gradient(to bottom, #eab08b 0%, #c97f55 100%);
-    border: 1px solid #8a4f2e;
+    background: linear-gradient(to bottom, #e3c687 0%, #d3a543 100%);
+    border: 1px solid #916e22;
 }
 
 .wuxSheetBody .wuxStyledPage div.wuxButton.wuxPageButton.wuxPagePrimaryButton:hover {
-    background: linear-gradient(to bottom, #f3c19f 0%, #d68e63 100%);
-    border-color: #8a4f2e;
+    background: linear-gradient(to bottom, #e8d19e 0%, #d8af58 100%);
+    border-color: #916e22;
     box-shadow: 0 0 6px rgba(222, 155, 114, 0.6);
 }
 
@@ -2279,7 +2279,7 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
 .wuxStyledPage .wuxInputLabel {
     margin: 3px 5px 0 0;
 
-    color: #b0b3b5;
+    color: #ddcfb6;
     font-size: 10px;
 
     background: rgba(0, 0, 0, 0.25);
@@ -2318,10 +2318,10 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
 .wuxCharacterSheet .wuxSheetBody .wuxStyledPage select,
 .wuxCharacterSheet .wuxSheetBody .wuxStyledPage textarea {
     box-sizing: border-box;
-    color: #f4f6f8;
+    color: #f7f3ee;
 
-    background: #4a4f53;
-    border: 1px solid #6a6f73;
+    background: #402d27;
+    border: 1px solid #5a4037;
     border-radius: 3px;
 }
 
@@ -2329,7 +2329,7 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
 .wuxCharacterSheet .wuxSheetBody .wuxStyledPage input[type=number]:hover,
 .wuxCharacterSheet .wuxSheetBody .wuxStyledPage select:hover,
 .wuxCharacterSheet .wuxSheetBody .wuxStyledPage textarea:hover {
-    border-color: #8d9296;
+    border-color: #c8b189;
 }
 
 .wuxCharacterSheet .wuxSheetBody .wuxStyledPage input[type=text]:focus,
@@ -2351,13 +2351,13 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
     height: 26px;
     margin: 2px 8px 6px 0;
 
-    background: #4a4f53;
-    border: 1px solid #6a6f73;
+    background: #402d27;
+    border: 1px solid #5a4037;
     border-radius: 3px;
 }
 
 .wuxResourceField:hover {
-    border-color: #8d9296;
+    border-color: #c8b189;
 }
 
 /* Plain class selectors only: an earlier element-qualified form of these two rules stopped
@@ -2370,7 +2370,7 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
     margin: 0;
     padding: 0 8px;
 
-    color: #f4f6f8;
+    color: #f7f3ee;
     font-size: 13px;
     font-weight: bold;
 
@@ -2383,7 +2383,7 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
     flex: 1;
     padding: 0 8px;
 
-    color: #f4f6f8;
+    color: #f7f3ee;
     font-size: 13px;
     font-weight: bold;
     line-height: 24px;
@@ -2393,28 +2393,28 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
     height: 24px;
     padding: 0 9px;
 
-    color: #8d9296;
+    color: #c8b189;
     font-size: 11px;
     line-height: 24px;
     white-space: nowrap;
 
     background: rgba(0, 0, 0, 0.25);
-    border-left: 1px solid #6a6f73;
+    border-left: 1px solid #5a4037;
 }
 
 .wuxResourceMaxValue {
-    color: #DE9B72;
+    color: #dcb86a;
     font-weight: bold;
 }
 
 .wuxResourceCaption {
-    color: #8d9296;
+    color: #c8b189;
     font-size: 10px;
 }
 
 .wuxResourceField.wuxResourceReadOnly {
-    background: #2b2e30;
-    border-color: #45494c;
+    background: #1a1210;
+    border-color: #3b2a24;
 }
 
 /* Character page Resources: each field only as wide as its numbers need, as many to a
@@ -2450,7 +2450,7 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
 .wuxCharCard .wuxCharacterStatistics .wuxHeader2 {
     margin: 4px 0 0 4px;
 
-    color: #a9aeb2;
+    color: #dacaaf;
     font-size: 11px;
     font-weight: bold;
 }
@@ -2458,7 +2458,7 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
 /* Keeps the header colour: .wuxCharacterStatistics span (WCSS-Specialized.css) would turn
    the title white. */
 .wuxCharCard .wuxSkillGroupHeader .wuxSkillGroupTitle {
-    color: #DE9B72;
+    color: #dcb86a;
 }
 
 /* A small chip in Roll Skill's orange (.wuxSidebarPrimaryButton). wuxSmallButton is kept
@@ -2472,15 +2472,15 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
     margin: 0 4px 0 0;
     padding: 0 10px;
 
-    background: linear-gradient(to bottom, #eab08b 0%, #c97f55 100%);
-    border: 1px solid #8a4f2e;
+    background: linear-gradient(to bottom, #e3c687 0%, #d3a543 100%);
+    border: 1px solid #916e22;
     border-radius: 3px;
     box-shadow: none;
 }
 
 .wuxCharacterSheet .wuxCharCard .wuxSkillGroupHeader .wuxSkillGroupRoll:hover {
-    background: linear-gradient(to bottom, #f3c19f 0%, #d68e63 100%);
-    border-color: #8a4f2e;
+    background: linear-gradient(to bottom, #e8d19e 0%, #d8af58 100%);
+    border-color: #916e22;
     box-shadow: 0 0 6px rgba(222, 155, 114, 0.6);
 }
 
@@ -2520,9 +2520,9 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
     padding: 4px 10px 10px;
     break-inside: avoid;
 
-    background: #2a2e31;
-    border: 1px solid #4a5054;
-    border-top: 2px solid #b8714a;
+    background: #1a1210;
+    border: 1px solid #412d28;
+    border-top: 2px solid #cb9a30;
     border-radius: 6px;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
 }
@@ -2538,7 +2538,7 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
     padding-bottom: 5px;
 
     font-size: 15px;
-    border-bottom: 1px solid #4a5054;
+    border-bottom: 1px solid #412d28;
 }
 
 /* Sheet tab: three fixed columns (DisplayCoreCharacterSheet cardColumns) that wrap to two
@@ -2606,15 +2606,15 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
     margin: 0 6px 6px 0;
     padding: 4px 4px 5px;
 
-    color: #f4f6f8;
+    color: #f7f3ee;
     text-align: center;
-    background: #363a3e;
-    border: 1px solid #454a4e;
+    background: #211714;
+    border: 1px solid #3c2a25;
     border-radius: 4px;
 }
 
 .wuxCharacterSheet .wuxStyledPage .wuxCharCard .wuxStatTile:hover {
-    background: #3e4347;
+    background: #261b17;
     border-color: #71B9DE;
 }
 
@@ -2632,13 +2632,13 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
 }
 
 .wuxCharacterSheet .wuxStyledPage .wuxCharCard .wuxStatTile .wuxStatTileLabel {
-    color: #d3d6d9;
+    color: #f3efe6;
     font-size: 11px;
     line-height: 13px;
 }
 
 .wuxCharacterSheet .wuxStyledPage .wuxCharCard .wuxStatTile .wuxStatTileSub {
-    color: #8d9296;
+    color: #c8b189;
     font-size: 10px;
     line-height: 12px;
 }
@@ -2648,7 +2648,7 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
 .wuxStatTileGroupTitle {
     margin: 2px 0 3px 2px;
 
-    color: #a9aeb2;
+    color: #dacaaf;
     font-size: 11px;
     font-weight: bold;
 }
@@ -2674,18 +2674,18 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
     margin: 0 12px 0 0;
     padding: 0 4px;
 
-    border-bottom: 1px solid #3a3f42;
+    border-bottom: 1px solid #231916;
 }
 
 .wuxStyledPage .wuxCharCard .wuxCharacterStatistics .wuxFlexTableItemGroup:hover {
-    background: #363a3e;
+    background: #211714;
 }
 
 /* A lore row's value: its tier's name, muted, before the total. */
 .wuxCharCard .wuxCharacterStatistics .wuxLoreRankName {
     margin-right: 6px;
 
-    color: #a9aeb2;
+    color: #dacaaf;
     font-size: 11px;
     font-weight: normal;
 }
@@ -2801,8 +2801,8 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
 .wuxNotebookPage {
     margin: 0 0 8px;
     padding: 6px 8px 8px;
-    background: #363a3e;
-    border: 1px solid #4a5054;
+    background: #211714;
+    border: 1px solid #412d28;
     border-radius: 4px;
 }
 
@@ -2859,7 +2859,7 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
 
 .wuxOutfitEmoteNumber {
     flex: 0 0 42px;
-    color: #a9aeb2;
+    color: #dacaaf;
     font-size: 11px;
 }
 
@@ -2888,7 +2888,7 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
 }
 
 .wuxNotebookOpenMarker {
-    color: #DE9B72;
+    color: #dcb86a;
     font-size: 11px;
 }
 
@@ -2932,13 +2932,13 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
     padding: 0 10px;
     font-family: inherit;
     font-size: 0;
-    background: linear-gradient(to bottom, #5a5f63 0%, #464a4d 100%);
-    border: 1px solid #6f7478;
+    background: linear-gradient(to bottom, #4d362f 0%, #3c2a25 100%);
+    border: 1px solid #5f423a;
     border-radius: 4px;
 }
 
 .wuxNotebookPages .repcontrol .btn:hover {
-    background: linear-gradient(to bottom, #646a6e 0%, #4f5457 100%);
+    background: linear-gradient(to bottom, #563c35 0%, #44302a 100%);
 }
 
 .wuxNotebookPages .repcontrol .repcontrol_add:before,
@@ -2950,7 +2950,7 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
     font-family: inherit;
     font-size: 11px;
     line-height: 22px;
-    color: #f4f6f8;
+    color: #f7f3ee;
     background: none;
     border: 0;
 }
@@ -2987,13 +2987,13 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
     margin: 0 0 8px;
     padding: 6px 8px;
     background: #3a2a26;
-    border: 1px solid #8a4f2e;
+    border: 1px solid #916e22;
     border-radius: 4px;
 }
 
 .wuxNotebookClearWarning {
     flex: 1 1 160px;
-    color: #e8c3ad;
+    color: #e9d2a0;
     font-size: 11px;
 }
 
@@ -3004,12 +3004,12 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
 /* Pages toolbar colours, so they stand apart from the page blocks: Add Page orange (the
    primary button look), Rearrange blue, Clear Pages and its confirm red. */
 .wuxNotebookPages .repcontrol .repcontrol_add {
-    background: linear-gradient(to bottom, #eab08b 0%, #c97f55 100%);
-    border-color: #8a4f2e;
+    background: linear-gradient(to bottom, #e3c687 0%, #d3a543 100%);
+    border-color: #916e22;
 }
 
 .wuxNotebookPages .repcontrol .repcontrol_add:hover {
-    background: linear-gradient(to bottom, #f0bf9e 0%, #d58c62 100%);
+    background: linear-gradient(to bottom, #e7cf9b 0%, #d7af56 100%);
 }
 
 .wuxNotebookPages .repcontrol .repcontrol_add:before {
@@ -3053,7 +3053,7 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
 }
 
 .wuxSheetBody .wuxStyledPage .wuxNotebookPages .wuxSmallButton.wuxPageButton.wuxNotebookPagePost span {
-    color: #f2fbf2;
+    color: #f7f3ee;
 }
 
 /* Post's show/hide wrapper sits in the page header row like the buttons beside it (the
@@ -3079,12 +3079,12 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
    active tab lit gold (rule above). Scoped to the nav header (.wuxFloatHeader) and the creation footer, since
    .wuxTabButton is also used by the GM tools. */
 .wuxCharacterSheet .wuxFloatHeader {
-    background: #161514;
-    border-color: #0a0a0a #0a0a0a #d4ac4f #0a0a0a;
+    background: #0c0807;
+    border-color: #060403 #060403 #d4ac4f #060403;
 }
 
 .wuxCharacterSheet .wuxMainFooter {
-    background: #161514;
+    background: #0c0807;
     border-top-color: #d4ac4f;
 }
 
@@ -3108,8 +3108,8 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
     line-height: 22px;
     white-space: nowrap;
 
-    background: #2a2927;
-    border: 1px solid #45423d;
+    background: #17100e;
+    border: 1px solid #251a17;
     border-radius: 4px;
 }
 
@@ -3118,12 +3118,12 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
 .wuxCharacterSheet .wuxFloatHeader .wuxTabButton input:checked + span {
     color: #e4dbc6;
     font-size: 12px;
-    background: #2a2927;
+    background: #17100e;
 }
 
 .wuxCharacterSheet .wuxFloatHeader .wuxTabButton input:hover + span {
     color: #FFFFFF;
-    background: #35332f;
+    background: #1d1411;
     border-color: #d4ac4f;
 }
 
@@ -3132,8 +3132,8 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
     min-width: 70px;
 }
 
-/* Next Section (creation footer) moves you on: the lit gold of the active tab. Finish
-   (beside the title, and in the footer on the last page) commits the build: green. */
+/* Next Section (creation footer) moves you on: the lit gold of the active tab. So is Finish
+   (beside the title, and in the footer on the last page), which commits the build. */
 .wuxCharacterSheet .wuxMainFooter .wuxTabButton span {
     padding: 0 14px;
     color: #241a05;
@@ -3149,15 +3149,15 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
 .wuxCharacterSheet .wuxFloatHeader .wuxStickySideTab .wuxTabButtonValue-Finish span,
 .wuxCharacterSheet .wuxMainFooter .wuxTabButton.wuxTabButtonValue-Finish span {
     padding: 0 14px;
-    color: #f2fbf2;
-    background: linear-gradient(to bottom, #5f9e62 0%, #457a48 100%);
-    border-color: #7fc283;
+    color: #241a05;
+    background: linear-gradient(to bottom, #f2d68a 0%, #d4ac4f 100%);
+    border-color: #8a6a22;
 }
 
 .wuxCharacterSheet .wuxFloatHeader .wuxStickySideTab .wuxTabButtonValue-Finish input:hover + span,
 .wuxCharacterSheet .wuxMainFooter .wuxTabButton.wuxTabButtonValue-Finish input:hover + span {
-    color: #FFFFFF;
-    background: linear-gradient(to bottom, #6cad6f 0%, #4f8852 100%);
+    color: #241a05;
+    background: linear-gradient(to bottom, #f7e2a3 0%, #ddb862 100%);
 }
 
 /* Sidebar toggle and Manual: ink like the tabs, the same height and corners; the toggle
@@ -3175,8 +3175,8 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
     height: 24px;
     line-height: 22px;
     color: #e4dbc6;
-    background: #2a2927;
-    border: 1px solid #45423d;
+    background: #17100e;
+    border: 1px solid #251a17;
     border-radius: 4px;
 }
 
@@ -3189,16 +3189,16 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
 .wuxCharacterSheet .wuxFloatHeader .wuxSidebarToggleButton input:hover + span,
 .wuxCharacterSheet .wuxFloatHeader .wuxManualOpenButton input:hover + span {
     color: #FFFFFF;
-    background: #35332f;
+    background: #1d1411;
     border-color: #d4ac4f;
 }
 
 /* The phone dropdown matches the tabs: their height and ink look, gold edge for "current". */
 .wuxCharacterSheet .wuxFloatHeader .wuxNavRow .wuxNavDropdown {
     height: 24px;
-    color: #f4f6f8;
+    color: #f7f3ee;
     font-weight: bold;
-    background: #2a2927;
+    background: #17100e;
     border: 1px solid #d4ac4f;
     border-radius: 4px;
 }
@@ -3230,19 +3230,19 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
    as a tool panel rather than sheet data. Section markers and rails are gold; the
    sheet's orange stays for actions (Roll Skill, the picked chat type). */
 .wuxCharacterSheet .wuxFloatSidebar {
-    background: #161514;
-    background-image: linear-gradient(to bottom, #1b1a19 0%, #161514 40%, #121211 100%);
+    background: #0c0807;
+    background-image: linear-gradient(to bottom, #0f0a09 0%, #0c0807 40%, #0a0706 100%);
     /* The edge is an inset shadow, not a border: a border widens the collapsed 10px sliver,
        and the main content (sized to fit beside it) then drops below it. */
     box-shadow: inset -2px 0 0 #d4ac4f;
 }
 
 .wuxCharacterSheet .wuxFloatSidebar .wuxSidebarSectionHeader {
-    background: linear-gradient(to right, #302e2b 0%, #222120 100%);
+    background: linear-gradient(to right, #1a1210 0%, #130d0c 100%);
 }
 
 .wuxCharacterSheet .wuxFloatSidebar .wuxSidebarSectionHeader:hover {
-    background: linear-gradient(to right, #3a3834 0%, #2a2826 100%);
+    background: linear-gradient(to right, #1f1613 0%, #17100e 100%);
 }
 
 .wuxCharacterSheet .wuxFloatSidebar .wuxSidebarSectionTitle {
@@ -3281,16 +3281,16 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
 }
 
 .wuxCharacterSheet .wuxFloatSidebar .wuxSidebarDebugSection .wuxSidebarSectionBody {
-    border-left-color: #6f7478;
+    border-left-color: #5f423a;
 }
 
 .wuxCharacterSheet .wuxFloatSidebar .wuxSidebarDebugSection .wuxSidebarSectionCaretOpen {
-    background: #8d9296;
+    background: #c8b189;
 }
 
 .wuxCharacterSheet .wuxFloatSidebar .wuxSidebarDebugSection .wuxSidebarSectionCaretClosed {
-    color: #8d9296;
-    border-color: #8d9296;
+    color: #c8b189;
+    border-color: #c8b189;
 }
 
 .wuxCharacterSheet .wuxFloatSidebar .wuxSidebarSubLabel {
@@ -3298,32 +3298,32 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
 }
 
 .wuxCharacterSheet .wuxFloatSidebar .wuxSidebarSubLabel::after {
-    background: #33312d;
+    background: #1b1311;
 }
 
 .wuxCharacterSheet .wuxFloatSidebar .wuxButton.wuxSidebarButton {
-    background: #2a2927;
-    border-color: #45423d;
+    background: #17100e;
+    border-color: #251a17;
 }
 
 .wuxCharacterSheet .wuxFloatSidebar .wuxButton.wuxSidebarButton:hover {
-    background: #35332f;
+    background: #1d1411;
     border-color: #d4ac4f;
 }
 
 .wuxCharacterSheet .wuxFloatSidebar .wuxSidebarChat .wuxInput {
-    background: #0f0f0e;
-    border-color: #45423d;
+    background: #080605;
+    border-color: #251a17;
 }
 
 .wuxCharacterSheet .wuxFloatSidebar .wuxLanguageChipFace,
 .wuxCharacterSheet .wuxFloatSidebar .wuxChatTypeChipFace {
-    border-color: #45423d;
+    border-color: #251a17;
 }
 
 .wuxCharacterSheet .wuxFloatSidebar .wuxChatTypeChips:hover .wuxChatTypeMenu {
-    background: #0f0f0e;
-    border-color: #45423d;
+    background: #080605;
+    border-color: #251a17;
 }
 
 /*========================================
@@ -3411,7 +3411,7 @@ input[type=hidden].wuxSidebar-Flag[value="on"] ~ .wuxSheetBody .wuxFloatSidebar 
 .wuxGearNone {
     padding: 2px 2px 6px;
 
-    color: #8f969a;
+    color: #cab38d;
     font-size: 11px;
     font-style: italic;
 }
@@ -3442,7 +3442,7 @@ input[type=hidden].wuxSidebar-Flag[value="on"] ~ .wuxSheetBody .wuxFloatSidebar 
 .wuxGearSection + .wuxGearSection {
     margin-top: 6px;
     padding-top: 6px;
-    border-top: 1px dashed #4a5054;
+    border-top: 1px dashed #412d28;
 }
 
 .wuxCharCard .wuxGearSection .wuxHeader {
@@ -3454,12 +3454,12 @@ input[type=hidden].wuxSidebar-Flag[value="on"] ~ .wuxSheetBody .wuxFloatSidebar 
    height of a sub-page tab. */
 .wuxFloatHeader .wuxStickySideTab .wuxSlotSection {
     margin: 0 4px 0 0;
-    background: #2a2927;
-    border-color: #45423d;
+    background: #17100e;
+    border-color: #251a17;
 }
 
 .wuxFloatHeader .wuxStickySideTab .wuxSlotSection .wuxSlotLabel {
     color: #b0a283;
-    background: #1f1e1c;
-    border-right-color: #45423d;
+    background: #110c0a;
+    border-right-color: #251a17;
 }

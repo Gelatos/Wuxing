@@ -1,0 +1,336 @@
+
+
+/*========================================
+  Lacquer Hall
+========================================*/
+/* The sheet's look: black lacquer boards edged in gold, vermilion beams with a band of gold
+   fretwork, square token tabs. The colours themselves live with each rule in the other
+   stylesheets; this file, built last, only adds the frames, the fretwork and the title font.
+   Vermilion is for structure (headers, banners), since red also means locked and Drop;
+   main buttons and open tabs are gold.
+   Plain class selectors, no backslashes, and no imported font: titles use Georgia unless the
+   first two are on hand. */
+
+/* The page: black lacquer with a faint lattice. */
+.wuxCharacterSheet {
+    background-color: #0a0605;
+    background-image:
+        repeating-linear-gradient(45deg, transparent 0px, transparent 22px, #170d0b 22px, #170d0b 24px),
+        repeating-linear-gradient(-45deg, transparent 0px, transparent 22px, #170d0b 22px, #170d0b 24px);
+}
+
+/* The header beam. The fretwork sits in the space already under the title, so the header
+   keeps its height (the page below is positioned by it). */
+.wuxCharacterSheet .wuxSheetBody .wuxFloatHeader {
+    background-color: #6b1511;
+    background-image:
+        linear-gradient(to right, #d9b25e 0px, #d9b25e 14px, transparent 14px, transparent 16px),
+        linear-gradient(to right, #d9b25e 0px, #d9b25e 2px, transparent 2px, transparent 12px, #d9b25e 12px, #d9b25e 14px, transparent 14px, transparent 16px),
+        linear-gradient(to right, #d9b25e 0px, #d9b25e 2px, transparent 2px, transparent 4px, #d9b25e 4px, #d9b25e 10px, transparent 10px, transparent 12px, #d9b25e 12px, #d9b25e 14px, transparent 14px, transparent 16px),
+        linear-gradient(to right, #d9b25e 0px, #d9b25e 2px, transparent 2px, transparent 4px, #d9b25e 4px, #d9b25e 6px, transparent 6px, transparent 12px, #d9b25e 12px, #d9b25e 14px, transparent 14px, transparent 16px),
+        linear-gradient(to right, #d9b25e 0px, #d9b25e 2px, transparent 2px, transparent 4px, #d9b25e 4px, #d9b25e 14px, transparent 14px, transparent 16px),
+        linear-gradient(to right, #d9b25e 0px, #d9b25e 2px, transparent 2px, transparent 16px),
+        linear-gradient(to right, #d9b25e 0px, #d9b25e 16px),
+        linear-gradient(to bottom, #8d1f19, #6b1511);
+    background-position: left 0 bottom 12px, left 0 bottom 10px, left 0 bottom 8px, left 0 bottom 6px, left 0 bottom 4px, left 0 bottom 2px, left 0 bottom 0px, left 0 top 0;
+    background-size: 16px 2px, 16px 2px, 16px 2px, 16px 2px, 16px 2px, 16px 2px, 16px 2px, 100% 100%;
+    background-repeat: repeat-x, repeat-x, repeat-x, repeat-x, repeat-x, repeat-x, repeat-x, no-repeat;
+    border-color: #4a0d0a #4a0d0a #d9b25e #4a0d0a;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxFloatHeader .wuxHeader,
+.wuxCharacterSheet .wuxSheetBody .wuxFloatHeader .wuxHeader span,
+.wuxCharacterSheet .wuxSheetBody .wuxFloatHeader .wuxHeader input {
+    font-family: "Noto Serif TC", "Source Serif Pro", Georgia, serif;
+    font-weight: bold;
+    color: #f6d88f;
+    background: none;
+    -webkit-text-fill-color: #f6d88f;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxFloatHeader .wuxTabButton span,
+.wuxCharacterSheet .wuxSheetBody .wuxMainFooter .wuxTabButton span,
+.wuxCharacterSheet .wuxSheetBody .wuxFloatHeader .wuxSidebarToggleButton span,
+.wuxCharacterSheet .wuxSheetBody .wuxFloatHeader .wuxManualOpenButton span {
+    border-radius: 0;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxFloatHeader .wuxTabButton span,
+.wuxCharacterSheet .wuxSheetBody .wuxMainFooter .wuxTabButton span {
+    font-family: "Noto Serif TC", "Source Serif Pro", Georgia, serif;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxMainFooter {
+    background: linear-gradient(to bottom, #6b1511, #4f0f0c);
+    border-top-color: #d9b25e;
+}
+
+/* Boards: a double border and gold corner brackets. */
+.wuxCharacterSheet .wuxSheetBody .wuxCharCard {
+    padding: 14px 14px 16px;
+    background-color: #0e0908;
+    background-image:
+        linear-gradient(to right, #d9b25e, #d9b25e),
+        linear-gradient(to right, #d9b25e, #d9b25e),
+        linear-gradient(to right, #d9b25e, #d9b25e),
+        linear-gradient(to right, #d9b25e, #d9b25e),
+        linear-gradient(to right, #d9b25e, #d9b25e),
+        linear-gradient(to right, #d9b25e, #d9b25e),
+        linear-gradient(to right, #d9b25e, #d9b25e),
+        linear-gradient(to right, #d9b25e, #d9b25e);
+    background-position: left 6px top 6px, left 6px top 6px, left 6px bottom 6px, left 6px bottom 6px, right 6px top 6px, right 6px top 6px, right 6px bottom 6px, right 6px bottom 6px;
+    background-size: 16px 2px, 2px 16px, 16px 2px, 2px 16px, 16px 2px, 2px 16px, 16px 2px, 2px 16px;
+    background-repeat: no-repeat;
+    border: 1px solid #7a5628;
+    border-radius: 0;
+    box-shadow: inset 0 0 0 3px #0e0908, inset 0 0 0 4px #3d2917, 0 3px 10px rgba(0, 0, 0, 0.6);
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxSidebarStatSummary .wuxCharCard {
+    padding: 11px 10px 12px;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxHeader.wuxCharCardTitle {
+    font-family: "Noto Serif TC", "Source Serif Pro", Georgia, serif;
+    font-size: 17px;
+    font-weight: bold;
+    color: #f0cd7f;
+    border-bottom: 1px solid #7a5628;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStylesSectionTitle {
+    color: #d8b06a;
+    border-bottom-color: #5d4023;
+}
+
+/* Tiles and cards within a board. */
+.wuxCharacterSheet .wuxSheetBody .wuxPerkTile,
+.wuxCharacterSheet .wuxSheetBody .wuxStyleSkillCard .wuxStyleSkillInner {
+    background: #16100e;
+    border: 1px solid #7a5628;
+    border-top: 2px solid #d9b25e;
+    border-radius: 0;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxStatTile {
+    background: #1a1210;
+    border: 1px solid #6b4a26;
+    border-bottom: 2px solid #a67a37;
+    border-radius: 0;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxFeature {
+    border: 1px solid #7a5628;
+    border-radius: 0;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxFeature .wuxFeatCard,
+.wuxCharacterSheet .wuxSheetBody .wuxFeature .wuxFeatHead,
+.wuxCharacterSheet .wuxSheetBody .wuxFeature .wuxFeatStrip {
+    border-radius: 0;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxFeature .wuxFeatHead {
+    background: linear-gradient(to bottom, #231714, #1a1210);
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxTechSection .wuxTechHeader {
+    font-family: "Noto Serif TC", "Source Serif Pro", Georgia, serif;
+    background: linear-gradient(to right, #6b1511 0%, #2a0d0b 45%, transparent 100%);
+    border-bottom: 1px solid #a67a37;
+    border-radius: 0;
+    letter-spacing: 2px;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxTechSection .wuxBasicTechBar,
+.wuxCharacterSheet .wuxSheetBody .wuxTechSection .wuxLearnedTechBar {
+    background: #080504;
+    border-color: #5d4023;
+    border-radius: 0;
+}
+
+/* Square buttons. Dark lettering on the solid gold ones. */
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxButton.wuxPageButton,
+.wuxCharacterSheet .wuxSheetBody .wuxPerksPage .wuxButton.wuxPerksLearnButton,
+.wuxCharacterSheet .wuxSheetBody .wuxPerksPage .wuxButton.wuxPerkDropButton,
+.wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxSkillGroupHeader .wuxSkillGroupRoll,
+.wuxCharacterSheet .wuxSheetBody .wuxSlotSection,
+.wuxCharacterSheet .wuxSheetBody .wuxResourceField {
+    border-radius: 0;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxPerksPage .wuxButton.wuxPerksLearnButton span,
+.wuxCharacterSheet .wuxSheetBody .wuxActionsPage .wuxTechFilterPresetButton input:checked + span,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxTechTurnBar .wuxButton.wuxPageButton.wuxTechTurnEndButton span,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxCharSwap .wuxJobSelection-flag[value="on"] + .wuxButton.wuxCharSwapChip span,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritChip .wuxCharSwapSpiritRadio:checked + span,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxJobSelection .wuxJobSelection-flag[value="on"] + .wuxButton span,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxStyleFilterChips .wuxButton.wuxStyleFilterChip:hover span,
+.wuxCharacterSheet .wuxSheetBody .wuxStylesPage .wuxButton.wuxStyleBrowseButton:hover span,
+.wuxCharacterSheet .wuxSheetBody .wuxInspectPopup .wuxStyleViewTitleRow .wuxButton.wuxStyleViewSelect span,
+.wuxCharacterSheet .wuxSheetBody .wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="0"] ~ .wuxCharSwapSpiritPick-Unaspected .wuxButton.wuxCharSwapChip span,
+.wuxCharacterSheet .wuxSheetBody .wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Wood"] ~ .wuxCharSwapSpiritPick-Wood .wuxButton.wuxCharSwapChip span,
+.wuxCharacterSheet .wuxSheetBody .wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Fire"] ~ .wuxCharSwapSpiritPick-Fire .wuxButton.wuxCharSwapChip span,
+.wuxCharacterSheet .wuxSheetBody .wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Earth"] ~ .wuxCharSwapSpiritPick-Earth .wuxButton.wuxCharSwapChip span,
+.wuxCharacterSheet .wuxSheetBody .wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Metal"] ~ .wuxCharSwapSpiritPick-Metal .wuxButton.wuxCharSwapChip span,
+.wuxCharacterSheet .wuxSheetBody .wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Water"] ~ .wuxCharSwapSpiritPick-Water .wuxButton.wuxCharSwapChip span,
+.wuxCharacterSheet .wuxSheetBody .wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Unaspected"] ~ .wuxCharSwapSpiritPick-Unaspected .wuxButton.wuxCharSwapChip span {
+    color: #2a120c;
+}
+
+/* A picked style, job or perk: its Select button becomes the same red seal as Taken. */
+.wuxCharacterSheet .wuxSheetBody .wuxInspectPopup .wuxStyleViewTitleRow .wuxButton.wuxStyleViewSelect {
+    border-radius: 0;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxInspectPopup .wuxStyleViewState-flag[value="selected"] ~ .wuxStyleViewTitleRow .wuxButton.wuxStyleViewSelect {
+    box-shadow: inset 0 0 0 1px #a3241d, inset 0 0 0 2px #f0b9a0;
+    transform: rotate(-2deg);
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxInspectPopup .wuxStyleViewState-flag[value="selected"] ~ .wuxStyleViewTitleRow .wuxButton.wuxStyleViewSelect span {
+    color: #fff0d8;
+}
+
+/* A taken perk is stamped with a seal. */
+.wuxCharacterSheet .wuxSheetBody .wuxPerksPage .wuxPerkTileTaken {
+    padding: 1px 7px;
+    color: #fff0d8;
+    background: #a3241d;
+    border: 1px solid #f0b9a0;
+    transform: rotate(-3deg);
+}
+
+/* Popups: parchment laid in a lacquer frame. */
+.wuxCharacterSheet .wuxSheetBody .wuxPopup.wuxInspectPopup {
+    border: 2px solid #d9b25e;
+    border-radius: 0;
+    box-shadow: 0 0 0 6px #2a0b09, 0 0 0 7px #d9b25e, 0 14px 40px rgba(0, 0, 0, 0.9);
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxInspectPopup .wuxPopupHeader {
+    padding-bottom: 24px;
+    background-color: #6b1511;
+    background-image:
+        linear-gradient(to right, #d9b25e 0px, #d9b25e 14px, transparent 14px, transparent 16px),
+        linear-gradient(to right, #d9b25e 0px, #d9b25e 2px, transparent 2px, transparent 12px, #d9b25e 12px, #d9b25e 14px, transparent 14px, transparent 16px),
+        linear-gradient(to right, #d9b25e 0px, #d9b25e 2px, transparent 2px, transparent 4px, #d9b25e 4px, #d9b25e 10px, transparent 10px, transparent 12px, #d9b25e 12px, #d9b25e 14px, transparent 14px, transparent 16px),
+        linear-gradient(to right, #d9b25e 0px, #d9b25e 2px, transparent 2px, transparent 4px, #d9b25e 4px, #d9b25e 6px, transparent 6px, transparent 12px, #d9b25e 12px, #d9b25e 14px, transparent 14px, transparent 16px),
+        linear-gradient(to right, #d9b25e 0px, #d9b25e 2px, transparent 2px, transparent 4px, #d9b25e 4px, #d9b25e 14px, transparent 14px, transparent 16px),
+        linear-gradient(to right, #d9b25e 0px, #d9b25e 2px, transparent 2px, transparent 16px),
+        linear-gradient(to right, #d9b25e 0px, #d9b25e 16px),
+        linear-gradient(to bottom, #8d1f19, #6b1511);
+    background-position: left 0 bottom 12px, left 0 bottom 10px, left 0 bottom 8px, left 0 bottom 6px, left 0 bottom 4px, left 0 bottom 2px, left 0 bottom 0px, left 0 top 0;
+    background-size: 16px 2px, 16px 2px, 16px 2px, 16px 2px, 16px 2px, 16px 2px, 16px 2px, 100% 100%;
+    background-repeat: repeat-x, repeat-x, repeat-x, repeat-x, repeat-x, repeat-x, repeat-x, no-repeat;
+    border-bottom: 3px solid #d9b25e;
+    border-radius: 0;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxInspectPopup .wuxPopupHeader .wuxPopupInnerHeader {
+    font-family: "Noto Serif TC", "Source Serif Pro", Georgia, serif;
+    font-weight: bold;
+    color: #f6d88f;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxInspectPopup .wuxCatalogTabs .wuxButton.wuxCatalogTab {
+    border-radius: 0;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxInspectPopup .wuxCartSidebar .wuxCartCheckout .wuxButton.wuxPopupActionButton {
+    border: 1px solid #d9b25e;
+    border-radius: 0;
+}
+
+/* Titles inside the "?" help panels: gold, they were dark brown on near-black. */
+.wuxStyledPage .wuxCharCard .wuxInfoContent .wuxHeader2 {
+    margin: 0 0 4px;
+    font-family: "Noto Serif TC", "Source Serif Pro", Georgia, serif;
+    color: #f0cd7f;
+}
+
+/* Hint text in empty fields. */
+.wuxCharacterSheet .wuxStyledPage .wuxInput::placeholder {
+    color: #b7a184;
+    opacity: 1;
+}
+
+/* Outfit rows (Notes and Origin): framed like the other cards. The worn outfit's
+   name stays gold. */
+.wuxCharCard .wuxRepeatingFlexSection .wuxInteractiveBlock {
+    border: 1px solid #3d2917;
+    background: linear-gradient(to bottom, #231714, #1a1210);
+}
+
+.wuxCharCard .wuxRepeatingFlexSection .wuxSectionHeaderFooter {
+    height: 6px;
+    margin: 0;
+    border: 0;
+}
+
+.wuxCharCard .wuxRepeatingFlexSection .wuxEquipableButtonRow {
+    height: auto;
+    min-height: 34px;
+    align-items: center;
+}
+
+.wuxCharCard .wuxRepeatingFlexSection .wuxInteractiveContent .wuxHeader {
+    color: #dacaaf;
+}
+
+.wuxCharCard .wuxRepeatingFlexSection .wuxInteractiveIcon-flag[value="on"] + .wuxHeader {
+    color: #f0cd7f;
+}
+
+.wuxCharCard .wuxRepeatingFlexSection .wuxSectionContent {
+    border: 1px solid #3d2917;
+    border-top: 0;
+    border-image: none;
+    border-radius: 0;
+    background: #16100e;
+}
+
+.wuxCharCard .wuxRepeatingFlexSection .wuxRepeatingTechActionButton,
+.wuxCharCard .wuxRepeatingFlexSection + div .wuxRepeatingTechActionButton {
+    box-sizing: border-box;
+    width: auto;
+    height: 26px;
+    margin: 4px 0;
+    padding: 0 10px;
+    border: 1px solid #5f423a;
+    border-radius: 0;
+    background: linear-gradient(to bottom, #4d362f, #3c2a25);
+}
+
+.wuxCharCard .wuxRepeatingFlexSection .wuxRepeatingTechActionButton span,
+.wuxCharCard .wuxRepeatingFlexSection + div .wuxRepeatingTechActionButton span {
+    line-height: 24px;
+    color: #f7f3ee;
+}
+
+/* Notebook toolbar: same colour meanings, deeper tones and square corners. */
+.wuxNotebookPages .repcontrol .btn,
+.wuxNotebookPages .wuxNotebookPage,
+.wuxNotebookPages .wuxNotebookClearConfirm,
+.wuxSheetBody .wuxStyledPage .wuxNotebookPages .wuxSmallButton.wuxPageButton {
+    border-radius: 0;
+}
+
+.wuxNotebookPages .repcontrol .repcontrol_edit {
+    background: linear-gradient(to bottom, #2f5568, #213e4e);
+    border-color: #5b8aa5;
+}
+
+.wuxNotebookPages .repcontrol .repcontrol_edit:hover {
+    background: linear-gradient(to bottom, #38647a, #294b5e);
+}
+
+.wuxSheetBody .wuxStyledPage .wuxNotebookPages .wuxSmallButton.wuxPageButton.wuxNotebookPagePost {
+    background: linear-gradient(to bottom, #35674a, #244a35);
+    border-color: #6fa982;
+    border-radius: 0 !important;
+}
+
+.wuxSheetBody .wuxStyledPage .wuxNotebookPages .wuxSmallButton.wuxPageButton.wuxNotebookPagePost:hover {
+    background: linear-gradient(to bottom, #3f7857, #2c5a41);
+}

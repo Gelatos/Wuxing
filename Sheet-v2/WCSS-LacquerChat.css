@@ -1,0 +1,661 @@
+/* Lacquer Hall look for chat messages. Loads after WCSS-RollTemplates.css and
+   only overrides it, so taking this file out of build/manifest.mjs restores the
+   earlier chat look. After uploading, refresh Roll20 fully and check chat.
+   Portraits get no outline: emotes are cut-outs. */
+
+.sheet-rolltemplate-ctdesc .sheet-message,
+.sheet-rolltemplate-ctintro .sheet-message {
+    background: #0e0908;
+    border: 1px solid #a67a37;
+    border-image: none;
+    border-radius: 0;
+    background-image: none;
+    padding: 3px;
+}
+
+.sheet-rolltemplate-ctdesc .sheet-inner-border,
+.sheet-rolltemplate-ctintro .sheet-inner-border {
+    background-color: #0e0908;
+    background-image:
+        linear-gradient(to right, #d9b25e, #d9b25e),
+        linear-gradient(to right, #d9b25e, #d9b25e),
+        linear-gradient(to right, #d9b25e, #d9b25e),
+        linear-gradient(to right, #d9b25e, #d9b25e),
+        linear-gradient(to right, #d9b25e, #d9b25e),
+        linear-gradient(to right, #d9b25e, #d9b25e),
+        linear-gradient(to right, #d9b25e, #d9b25e),
+        linear-gradient(to right, #d9b25e, #d9b25e);
+    background-position: left 4px top 4px, left 4px top 4px, left 4px bottom 4px, left 4px bottom 4px, right 4px top 4px, right 4px top 4px, right 4px bottom 4px, right 4px bottom 4px;
+    background-size: 10px 2px, 2px 10px, 10px 2px, 2px 10px, 10px 2px, 2px 10px, 10px 2px, 2px 10px;
+    background-repeat: no-repeat;
+    border: 1px solid #4d3420;
+    border-image: none;
+    padding: 14px 15px;
+}
+
+.sheet-rolltemplate-ctdesc .sheet-inner-border::before,
+.sheet-rolltemplate-ctdesc .sheet-inner-border::after,
+.sheet-rolltemplate-ctintro .sheet-inner-border::before,
+.sheet-rolltemplate-ctintro .sheet-inner-border::after {
+    display: none;
+}
+
+.sheet-rolltemplate-ctdesc .sheet-message .sheet-inner-border span,
+.sheet-rolltemplate-ctintro .sheet-message .sheet-inner-border span {
+    color: #f3e6cc;
+    padding-left: 36px;
+}
+
+.sheet-rolltemplate-ctintro .sheet-chattitle {
+    background: linear-gradient(to bottom, #8d1f19, #6b1511);
+    border: 1px solid #d9b25e;
+    border-image: none;
+    margin-bottom: -1px;
+}
+
+.sheet-rolltemplate-ctintro .sheet-chattitle span {
+    font-family: "Noto Serif TC", "Source Serif Pro", Georgia, serif;
+    color: #f6d88f;
+    letter-spacing: 0;
+}
+
+.sheet-rolltemplate-infoBox .sheet-formattedTextbox,
+.sheet-rolltemplate-systemInfoBox .sheet-formattedTextbox,
+.sheet-rolltemplate-systemInfoAuxBox .sheet-formattedTextbox {
+    background: #0e0908;
+    border: 1px solid #a67a37;
+    border-image: none;
+    border-radius: 0;
+    padding: 3px;
+}
+
+.sheet-rolltemplate-infoBox .sheet-formattedTextbox::before,
+.sheet-rolltemplate-infoBox .sheet-formattedTextbox::after,
+.sheet-rolltemplate-systemInfoBox .sheet-formattedTextbox::before,
+.sheet-rolltemplate-systemInfoBox .sheet-formattedTextbox::after,
+.sheet-rolltemplate-systemInfoAuxBox .sheet-formattedTextbox::before,
+.sheet-rolltemplate-systemInfoAuxBox .sheet-formattedTextbox::after {
+    display: none;
+}
+
+.sheet-rolltemplate-infoBox .sheet-inner-border,
+.sheet-rolltemplate-systemInfoBox .sheet-inner-border,
+.sheet-rolltemplate-systemInfoAuxBox .sheet-inner-border {
+    background-color: #0e0908;
+    background-image:
+        linear-gradient(to right, #d9b25e, #d9b25e),
+        linear-gradient(to right, #d9b25e, #d9b25e),
+        linear-gradient(to right, #d9b25e, #d9b25e),
+        linear-gradient(to right, #d9b25e, #d9b25e),
+        linear-gradient(to right, #d9b25e, #d9b25e),
+        linear-gradient(to right, #d9b25e, #d9b25e),
+        linear-gradient(to right, #d9b25e, #d9b25e),
+        linear-gradient(to right, #d9b25e, #d9b25e);
+    background-position: left 4px top 4px, left 4px top 4px, left 4px bottom 4px, left 4px bottom 4px, right 4px top 4px, right 4px top 4px, right 4px bottom 4px, right 4px bottom 4px;
+    background-size: 10px 2px, 2px 10px, 10px 2px, 2px 10px, 10px 2px, 2px 10px, 10px 2px, 2px 10px;
+    background-repeat: no-repeat;
+    border: 1px solid #4d3420;
+    border-image: none;
+    padding: 14px 15px;
+}
+
+.sheet-rolltemplate-infoBox .sheet-inner-border::before,
+.sheet-rolltemplate-infoBox .sheet-inner-border::after,
+.sheet-rolltemplate-systemInfoBox .sheet-inner-border::before,
+.sheet-rolltemplate-systemInfoBox .sheet-inner-border::after,
+.sheet-rolltemplate-systemInfoAuxBox .sheet-inner-border::before,
+.sheet-rolltemplate-systemInfoAuxBox .sheet-inner-border::after {
+    display: none;
+}
+
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle,
+.sheet-rolltemplate-systemInfoAuxBox .sheet-wuxTitle {
+    background: transparent;
+    color: #f3e6cc;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 12.5px;
+    line-height: 17px;
+    letter-spacing: 0;
+}
+
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxOptTitle,
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle b {
+    font-family: "Noto Serif TC", "Source Serif Pro", Georgia, serif;
+    color: #f0cd7f;
+    font-size: 14px;
+}
+
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxOptHeader {
+    border-bottom: 1px solid #7a5628;
+}
+
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxOptRow {
+    border-top: 1px solid #3d2917;
+}
+
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxOptPhase,
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxOptLabel {
+    color: #c9ab78;
+}
+
+.sheet-rolltemplate-systemInfoBox .sheet-formattedTextbox a[href^="!"],
+.sheet-rolltemplate-systemInfoAuxBox .sheet-formattedTextbox a[href^="!"] {
+    background-color: #d9b25e;
+    color: #2a120c;
+    border: 1px solid #8a6a22;
+    border-radius: 0;
+    padding: 3px 9px;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 12px;
+    letter-spacing: 0;
+}
+
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxOptNext a[href^="!"] {
+    background-color: #8d1f19 !important;
+    border-color: #d9b25e !important;
+    color: #f6d88f !important;
+}
+
+.sheet-rolltemplate-infoBox h1 {
+    font-family: "Noto Serif TC", "Source Serif Pro", Georgia, serif;
+    color: #f6d88f;
+    font-size: 17px;
+    letter-spacing: 0;
+    border-bottom: 1px solid #7a5628;
+    padding-bottom: 5px;
+    width: auto;
+}
+
+.sheet-rolltemplate-infoBox .sheet-wuxHeader {
+    font-family: "Noto Serif TC", "Source Serif Pro", Georgia, serif;
+    color: #f0cd7f;
+    font-size: 13px;
+    letter-spacing: 0;
+    text-decoration: none;
+}
+
+.sheet-rolltemplate-infoBox .sheet-wuxDesc,
+.sheet-rolltemplate-infoBox .sheet-wuxTitle,
+.sheet-rolltemplate-infoBox .sheet-wuxSubheader {
+    color: #f3e6cc;
+}
+
+.sheet-rolltemplate-infoBox .sheet-formattedTextbox a[href^="!"] {
+    color: #f0cd7f;
+}
+
+.sheet-rolltemplate-locationBox .sheet-formattedTextbox {
+    background: #6b1511;
+    background-image:
+        linear-gradient(to right, #d9b25e 0px, #d9b25e 14px, transparent 14px, transparent 16px),
+        linear-gradient(to right, #d9b25e 0px, #d9b25e 2px, transparent 2px, transparent 12px, #d9b25e 12px, #d9b25e 14px, transparent 14px, transparent 16px),
+        linear-gradient(to right, #d9b25e 0px, #d9b25e 2px, transparent 2px, transparent 4px, #d9b25e 4px, #d9b25e 10px, transparent 10px, transparent 12px, #d9b25e 12px, #d9b25e 14px, transparent 14px, transparent 16px),
+        linear-gradient(to right, #d9b25e 0px, #d9b25e 2px, transparent 2px, transparent 4px, #d9b25e 4px, #d9b25e 6px, transparent 6px, transparent 12px, #d9b25e 12px, #d9b25e 14px, transparent 14px, transparent 16px),
+        linear-gradient(to right, #d9b25e 0px, #d9b25e 2px, transparent 2px, transparent 4px, #d9b25e 4px, #d9b25e 14px, transparent 14px, transparent 16px),
+        linear-gradient(to right, #d9b25e 0px, #d9b25e 2px, transparent 2px, transparent 16px),
+        linear-gradient(to right, #d9b25e 0px, #d9b25e 16px),
+        linear-gradient(to bottom, #8d1f19, #6b1511);
+    background-position: left 0 bottom 12px, left 0 bottom 10px, left 0 bottom 8px, left 0 bottom 6px, left 0 bottom 4px, left 0 bottom 2px, left 0 bottom 0px, left 0 top 0;
+    background-size: 16px 2px, 16px 2px, 16px 2px, 16px 2px, 16px 2px, 16px 2px, 16px 2px, 100% 100%;
+    background-repeat: repeat-x, repeat-x, repeat-x, repeat-x, repeat-x, repeat-x, repeat-x, no-repeat;
+    border: 2px solid #d9b25e;
+    border-image: none;
+    padding: 0 0 18px;
+    min-width: 200px;
+}
+
+.sheet-rolltemplate-locationBox .sheet-formattedTextbox::before,
+.sheet-rolltemplate-locationBox .sheet-formattedTextbox::after,
+.sheet-rolltemplate-locationBox .sheet-inner-border::before,
+.sheet-rolltemplate-locationBox .sheet-inner-border::after {
+    display: none;
+}
+
+.sheet-rolltemplate-locationBox .sheet-inner-border {
+    border: 0;
+    margin: 0;
+}
+
+.sheet-rolltemplate-locationBox .sheet-wuxTemplateHeader {
+    margin: 9px 0 6px;
+    padding: 0 14px;
+}
+
+.sheet-rolltemplate-locationBox .sheet-wuxTemplateHeader span {
+    font-family: "Noto Serif TC", "Source Serif Pro", Georgia, serif;
+    font-weight: bold;
+    font-size: 18px;
+    background: none;
+    color: #f6d88f;
+    -webkit-text-fill-color: #f6d88f;
+    padding: 0;
+}
+
+.sheet-rolltemplate-locationBox .sheet-wuxHeader {
+    width: auto;
+    padding: 1px 14px;
+    background: #0e0908;
+    border-color: #a67a37;
+}
+
+.sheet-rolltemplate-locationBox .sheet-wuxHeader span {
+    font-family: Helvetica, Arial, sans-serif;
+    font-weight: bold;
+    background: none;
+    color: #f0cd7f;
+    -webkit-text-fill-color: #f0cd7f;
+    padding: 0;
+}
+
+.sheet-rolltemplate-locationBox .sheet-wuxSubheader {
+    margin: 4px 0 2px;
+    padding: 0 14px;
+    color: #f3e6cc;
+}
+
+.sheet-rolltemplate-historyBox .sheet-formattedTextbox {
+    background: #efe3c8;
+    border: 0;
+    border-left: 9px solid #6b1511;
+    border-right: 9px solid #6b1511;
+    padding: 0;
+    width: 240px;
+    box-shadow: 0 0 0 1px #d9b25e;
+}
+
+.sheet-rolltemplate-historyBox .sheet-mid-border {
+    border: 1px solid #a67a37;
+    margin: 5px;
+    padding: 9px 10px;
+}
+
+.sheet-rolltemplate-historyBox div,
+.sheet-rolltemplate-historyBox div p {
+    color: #3a281a;
+}
+
+.sheet-rolltemplate-historyBox .sheet-vertical-decoration {
+    opacity: .35;
+    filter: invert(1);
+}
+
+.sheet-rolltemplate-attackBox .sheet-formattedTextbox {
+    background-color: #f3cfc0;
+    color: #4a1210;
+    border: 1px solid #8d1f19;
+    border-radius: 0;
+}
+
+.sheet-rolltemplate-attackBox .sheet-formattedTextbox::before {
+    display: none;
+}
+
+.sheet-rolltemplate-quest h1 {
+    font-family: "Noto Serif TC", "Source Serif Pro", Georgia, serif;
+    font-weight: bold;
+    letter-spacing: 0;
+}
+
+.sheet-rolltemplate-quest .sheet-normalQuest {
+    background: #efe3c8;
+    border: 1px solid #7a5628;
+    border-top: 8px solid #8d1f19;
+    border-radius: 0;
+    box-shadow: 0 0 0 1px #d9b25e, 3px 4px 0 #3d2917;
+}
+
+.sheet-rolltemplate-quest .sheet-normalQuest::before,
+.sheet-rolltemplate-quest .sheet-normalQuest::after {
+    display: none;
+}
+
+.sheet-rolltemplate-quest .sheet-normalQuest h1 {
+    color: #2a120c;
+    font-size: 21px;
+}
+
+.sheet-rolltemplate-quest .sheet-normalQuest .sheet-wuxHeader {
+    position: relative;
+    top: 7px;
+    color: #fff0d8;
+    background: #a3241d;
+    border: 1px solid #f0b9a0;
+    border-radius: 0;
+    display: inline-block;
+    transform: rotate(-3deg);
+    font-size: 13px;
+    font-family: "Noto Serif TC", "Source Serif Pro", Georgia, serif;
+}
+
+.sheet-rolltemplate-quest .sheet-normalQuest .sheet-subheader,
+.sheet-rolltemplate-quest .sheet-normalQuest .sheet-wuxFooter {
+    color: #5a4630;
+    font-family: "Noto Serif TC", "Source Serif Pro", Georgia, serif;
+    font-size: 13px;
+    font-style: italic;
+}
+
+.sheet-rolltemplate-quest .sheet-majorQuest,
+.sheet-rolltemplate-quest .sheet-epicQuest,
+.sheet-rolltemplate-quest .sheet-chapter {
+    background: #0e0908;
+    background-image: none;
+}
+
+.sheet-rolltemplate-quest .sheet-majorQuest {
+    background: linear-gradient(to bottom, #8d1f19, #5a110e);
+}
+
+.sheet-rolltemplate-quest .sheet-majorQuest .sheet-outer-border,
+.sheet-rolltemplate-quest .sheet-epicQuest .sheet-outer-border,
+.sheet-rolltemplate-quest .sheet-chapter .sheet-outer-border {
+    border: 2px solid #d9b25e;
+    border-image: none;
+    padding: 4px;
+}
+
+.sheet-rolltemplate-quest .sheet-majorQuest .sheet-mid-border,
+.sheet-rolltemplate-quest .sheet-epicQuest .sheet-mid-border,
+.sheet-rolltemplate-quest .sheet-chapter .sheet-mid-border {
+    background-image:
+        linear-gradient(to right, #d9b25e, #d9b25e),
+        linear-gradient(to right, #d9b25e, #d9b25e),
+        linear-gradient(to right, #d9b25e, #d9b25e),
+        linear-gradient(to right, #d9b25e, #d9b25e),
+        linear-gradient(to right, #d9b25e, #d9b25e),
+        linear-gradient(to right, #d9b25e, #d9b25e),
+        linear-gradient(to right, #d9b25e, #d9b25e),
+        linear-gradient(to right, #d9b25e, #d9b25e);
+    background-position: left 4px top 4px, left 4px top 4px, left 4px bottom 4px, left 4px bottom 4px, right 4px top 4px, right 4px top 4px, right 4px bottom 4px, right 4px bottom 4px;
+    background-size: 10px 2px, 2px 10px, 10px 2px, 2px 10px, 10px 2px, 2px 10px, 10px 2px, 2px 10px;
+    background-repeat: no-repeat;
+    border: 1px solid #a67a37;
+    border-image: none;
+    padding: 12px;
+}
+
+.sheet-rolltemplate-quest .sheet-chapter .sheet-inner-border {
+    border: 0;
+}
+
+.sheet-rolltemplate-quest .sheet-corner-decoration,
+.sheet-rolltemplate-quest .sheet-chapter .sheet-vertical-decoration {
+    display: none;
+}
+
+.sheet-rolltemplate-quest .sheet-majorQuest .sheet-wuxHeader,
+.sheet-rolltemplate-quest .sheet-epicQuest .sheet-wuxHeader {
+    top: -24px;
+    margin-bottom: -14px;
+    display: inline-block;
+    width: auto;
+    color: #f0cd7f;
+    background-color: #0e0908;
+    border: 1px solid #d9b25e;
+    border-image: none;
+    font-size: 13px;
+    padding: 2px 10px;
+    font-family: "Noto Serif TC", "Source Serif Pro", Georgia, serif;
+}
+
+.sheet-rolltemplate-quest .sheet-majorQuest h1,
+.sheet-rolltemplate-quest .sheet-epicQuest h1 {
+    color: #f6d88f;
+    font-size: 22px;
+    background: none;
+    -webkit-text-fill-color: #f6d88f;
+}
+
+.sheet-rolltemplate-quest .sheet-majorQuest .sheet-subheader,
+.sheet-rolltemplate-quest .sheet-majorQuest .sheet-wuxFooter,
+.sheet-rolltemplate-quest .sheet-epicQuest .sheet-subheader,
+.sheet-rolltemplate-quest .sheet-epicQuest .sheet-wuxFooter {
+    color: #f3e6cc;
+    font-size: 13px;
+    font-style: italic;
+    font-family: "Noto Serif TC", "Source Serif Pro", Georgia, serif;
+}
+
+.sheet-rolltemplate-quest .sheet-chapter h1 {
+    color: #f6d88f;
+    padding-top: 12px;
+    font-size: 18px;
+    line-height: 22px;
+}
+
+.sheet-rolltemplate-quest .sheet-chapter h1::first-letter {
+    color: #c23a30;
+    font-size: 52px;
+    line-height: 46px;
+    padding-right: 4px;
+}
+
+.sheet-rolltemplate-quest .sheet-chapter .sheet-subheader {
+    color: #c9ab78;
+    font-size: 13px;
+    padding-bottom: 12px;
+    font-family: "Noto Serif TC", "Source Serif Pro", Georgia, serif;
+}
+
+.sheet-rolltemplate-ctmsg .sheet-chatsub a[href^="!"],
+.sheet-rolltemplate-ctwsp .sheet-chatsub a[href^="!"],
+.sheet-rolltemplate-ctyell .sheet-chatsub a[href^="!"],
+.sheet-rolltemplate-ctcomms .sheet-chatsub a[href^="!"],
+.sheet-rolltemplate-ctthk .sheet-chatsub a[href^="!"],
+.sheet-rolltemplate-ctdesc .sheet-chatsub a[href^="!"],
+.sheet-rolltemplate-ctintro .sheet-chatsub a[href^="!"] {
+    background-color: #d9b25e;
+    color: #2a120c;
+    border: 1px solid #8a6a22;
+    border-radius: 0;
+    padding: 2px 7px;
+    margin-bottom: 3px;
+}
+
+/* Brush and paper: speech, whisper, yell, comms, thoughts and replies.
+   The name has no plate, so dark mode chat gets a lighter red. */
+
+.sheet-rolltemplate-ctmsg .sheet-chattitle,
+.sheet-rolltemplate-ctwsp .sheet-chattitle,
+.sheet-rolltemplate-ctyell .sheet-chattitle,
+.sheet-rolltemplate-ctcomms .sheet-chattitle {
+    font-family: "Noto Serif TC", "Source Serif Pro", Georgia, serif;
+    font-weight: bold;
+    font-size: 14px;
+    background-color: transparent;
+    color: #7d1b16;
+    border: 0;
+    border-bottom: 2px solid #7d1b16;
+    border-radius: 0;
+    padding: 0 2px 7px 2px;
+    /* Name on one row up to 165px, then it wraps. Starts 15px left of the
+       bubble (8px), cutting into the emote space. */
+    display: block;
+    box-sizing: border-box;
+    width: max-content;
+    max-width: 165px;
+    margin-right: 0;
+    margin-left: -7px;
+}
+
+.sheet-rolltemplate-ctmsg .sheet-chatlanguageHeader,
+.sheet-rolltemplate-ctwsp .sheet-chatlanguageHeader,
+.sheet-rolltemplate-ctyell .sheet-chatlanguageHeader,
+.sheet-rolltemplate-ctcomms .sheet-chatlanguageHeader {
+    background-color: #fbf5e6;
+    border: 1px solid #7a5628;
+    border-radius: 7px;
+}
+
+.sheet-rolltemplate-ctmsg .sheet-message {
+    background: #fbf5e6;
+    color: #1f1512;
+    border: solid #1f1512;
+    border-width: 2px 4px 3px 2px;
+    border-radius: 26px 14px 30px 12px/14px 28px 12px 26px;
+    box-shadow: none;
+    padding: 7px 13px;
+}
+
+.sheet-rolltemplate-ctwsp .sheet-message {
+    background: #fbf5e6;
+    color: #5a4630;
+    border: 1px dashed #6b5a4a;
+    border-radius: 26px 14px 30px 12px/14px 28px 12px 26px;
+    box-shadow: none;
+    padding: 6px 12px;
+}
+
+.sheet-rolltemplate-ctyell .sheet-message {
+    background: #fbf5e6;
+    color: #7d1410;
+    border: solid #8d1f19;
+    border-width: 3px 7px 5px 3px;
+    border-radius: 26px 14px 30px 12px/14px 28px 12px 26px;
+    box-shadow: none;
+    padding: 9px 14px;
+}
+
+.sheet-rolltemplate-ctcomms .sheet-message {
+    background: #e8ddc4;
+    color: #1f1512;
+    border: 3px double #1f1512;
+    border-radius: 8px;
+}
+
+.sheet-rolltemplate-ctthk .sheet-message,
+.sheet-rolltemplate-ctthk .sheet-thoughtBubble1,
+.sheet-rolltemplate-ctthk .sheet-thoughtBubble2 {
+    background-color: #fbf5e6;
+    border: 1px dashed #6b5a4a;
+    color: #4a382a;
+}
+
+.sheet-rolltemplate-responseBox .sheet-formattedTextbox {
+    background: #fbf5e6;
+    color: #1f1512;
+    border: solid #1f1512;
+    border-width: 2px 4px 3px 2px;
+    border-radius: 26px 14px 30px 12px/14px 28px 12px 26px;
+    box-shadow: none;
+    padding: 7px 13px;
+}
+
+.sheet-rolltemplate-responseYellBox .sheet-formattedTextbox {
+    background: #fbf5e6;
+    color: #7d1410;
+    border: solid #8d1f19;
+    border-width: 3px 7px 5px 3px;
+    border-radius: 26px 14px 30px 12px/14px 28px 12px 26px;
+    box-shadow: none;
+}
+
+.sheet-rolltemplate-ctmsg .sheet-coastalLanguage .sheet-message,
+.sheet-rolltemplate-ctmsg .sheet-coastalLanguage .sheet-chatlanguageHeader,
+.sheet-rolltemplate-ctwsp .sheet-coastalLanguage .sheet-message,
+.sheet-rolltemplate-ctwsp .sheet-coastalLanguage .sheet-chatlanguageHeader,
+.sheet-rolltemplate-ctyell .sheet-coastalLanguage .sheet-message,
+.sheet-rolltemplate-ctyell .sheet-coastalLanguage .sheet-chatlanguageHeader,
+.sheet-rolltemplate-ctcomms .sheet-coastalLanguage .sheet-message,
+.sheet-rolltemplate-ctcomms .sheet-coastalLanguage .sheet-chatlanguageHeader {
+    background-color: #dfe9ee;
+}
+
+.sheet-rolltemplate-ctmsg .sheet-mountainLanguage .sheet-message,
+.sheet-rolltemplate-ctmsg .sheet-mountainLanguage .sheet-chatlanguageHeader,
+.sheet-rolltemplate-ctwsp .sheet-mountainLanguage .sheet-message,
+.sheet-rolltemplate-ctwsp .sheet-mountainLanguage .sheet-chatlanguageHeader,
+.sheet-rolltemplate-ctyell .sheet-mountainLanguage .sheet-message,
+.sheet-rolltemplate-ctyell .sheet-mountainLanguage .sheet-chatlanguageHeader,
+.sheet-rolltemplate-ctcomms .sheet-mountainLanguage .sheet-message,
+.sheet-rolltemplate-ctcomms .sheet-mountainLanguage .sheet-chatlanguageHeader {
+    background-color: #f0bfb0;
+}
+
+.sheet-rolltemplate-ctmsg .sheet-desertLanguage .sheet-message,
+.sheet-rolltemplate-ctmsg .sheet-desertLanguage .sheet-chatlanguageHeader,
+.sheet-rolltemplate-ctwsp .sheet-desertLanguage .sheet-message,
+.sheet-rolltemplate-ctwsp .sheet-desertLanguage .sheet-chatlanguageHeader,
+.sheet-rolltemplate-ctyell .sheet-desertLanguage .sheet-message,
+.sheet-rolltemplate-ctyell .sheet-desertLanguage .sheet-chatlanguageHeader,
+.sheet-rolltemplate-ctcomms .sheet-desertLanguage .sheet-message,
+.sheet-rolltemplate-ctcomms .sheet-desertLanguage .sheet-chatlanguageHeader {
+    background-color: #f0d8e6;
+}
+
+.sheet-rolltemplate-ctmsg .sheet-plainsLanguage .sheet-message,
+.sheet-rolltemplate-ctmsg .sheet-plainsLanguage .sheet-chatlanguageHeader,
+.sheet-rolltemplate-ctwsp .sheet-plainsLanguage .sheet-message,
+.sheet-rolltemplate-ctwsp .sheet-plainsLanguage .sheet-chatlanguageHeader,
+.sheet-rolltemplate-ctyell .sheet-plainsLanguage .sheet-message,
+.sheet-rolltemplate-ctyell .sheet-plainsLanguage .sheet-chatlanguageHeader,
+.sheet-rolltemplate-ctcomms .sheet-plainsLanguage .sheet-message,
+.sheet-rolltemplate-ctcomms .sheet-plainsLanguage .sheet-chatlanguageHeader {
+    background-color: #f3e7ae;
+}
+
+.sheet-rolltemplate-ctmsg .sheet-rareLanguage .sheet-message,
+.sheet-rolltemplate-ctmsg .sheet-rareLanguage .sheet-chatlanguageHeader,
+.sheet-rolltemplate-ctwsp .sheet-rareLanguage .sheet-message,
+.sheet-rolltemplate-ctwsp .sheet-rareLanguage .sheet-chatlanguageHeader,
+.sheet-rolltemplate-ctyell .sheet-rareLanguage .sheet-message,
+.sheet-rolltemplate-ctyell .sheet-rareLanguage .sheet-chatlanguageHeader,
+.sheet-rolltemplate-ctcomms .sheet-rareLanguage .sheet-message,
+.sheet-rolltemplate-ctcomms .sheet-rareLanguage .sheet-chatlanguageHeader {
+    background-color: #d3ead9;
+}
+
+/* Bubbles shrink to their text and wrap at 165px. Roll20 stretches them to the
+   full column, so the width needs the override. */
+.sheet-rolltemplate-ctmsg .sheet-chattable .sheet-message,
+.sheet-rolltemplate-ctwsp .sheet-chattable .sheet-message,
+.sheet-rolltemplate-ctyell .sheet-chattable .sheet-message,
+.sheet-rolltemplate-ctcomms .sheet-chattable .sheet-message,
+.sheet-rolltemplate-ctthk .sheet-chattable .sheet-message {
+    box-sizing: border-box;
+    width: max-content !important;
+    max-width: 165px;
+    margin-right: 0;
+    margin-left: 8px;
+    overflow-wrap: break-word;
+}
+
+/* Thoughts keep a little more room for the trail of small bubbles. */
+.sheet-rolltemplate-ctthk .sheet-chattable .sheet-message {
+    margin-left: 17px;
+}
+
+.sheet-rolltemplate-ctthk .sheet-thoughtBubble1 {
+    margin-left: 3px;
+}
+
+.sheet-rolltemplate-ctthk .sheet-thoughtBubble2 {
+    margin-left: -5px;
+}
+
+.sheet-rolltemplate-darkmode.sheet-rolltemplate-ctmsg .sheet-chattitle,
+.sheet-rolltemplate-darkmode .sheet-rolltemplate-ctmsg .sheet-chattitle,
+.sheet-rolltemplate-darkmode.sheet-rolltemplate-ctwsp .sheet-chattitle,
+.sheet-rolltemplate-darkmode .sheet-rolltemplate-ctwsp .sheet-chattitle,
+.sheet-rolltemplate-darkmode.sheet-rolltemplate-ctyell .sheet-chattitle,
+.sheet-rolltemplate-darkmode .sheet-rolltemplate-ctyell .sheet-chattitle,
+.sheet-rolltemplate-darkmode.sheet-rolltemplate-ctcomms .sheet-chattitle,
+.sheet-rolltemplate-darkmode .sheet-rolltemplate-ctcomms .sheet-chattitle {
+    color: #f0a08e;
+    border-bottom-color: #f0a08e;
+}
+
+/* Technique card buttons: Use, Target Effects, Consume Resources, Set Token Stats. */
+.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatureUseBlock a[href^="!"] {
+    display: inline-block;
+    margin: 4px 4px 2px 0;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: bold;
+    line-height: 16px;
+    color: #2a120c !important;
+    background-color: #d9b25e !important;
+    border: 1px solid #8a6a22 !important;
+    border-radius: 0;
+    text-decoration: none;
+}

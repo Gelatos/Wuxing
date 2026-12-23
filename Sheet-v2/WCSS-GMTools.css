@@ -32,14 +32,14 @@
 
     text-shadow: none;
 
-    background: #cacbcf;
+    background: #ede6da;
     border-width: 0px;
     border-radius: 5px;
 }
 
 .wuxSectionContent button.wuxToolButton:active 
 {
-    background: #8a8b8e;
+    background: #735146;
 }
 
 .wuxSectionContent .wuxNotesTab button.wuxToolButton[type=roll],
@@ -96,7 +96,7 @@
 .wuxSectionContent .wuxBattleTabs button.wuxToolButton span,
 .wuxSectionContent button.wuxToolButton.wuxToolLock span
 {
-    color: #f4f6f8;
+    color: #f7f3ee;
 }
 
 .wuxSectionContent button.wuxToolButton[type=roll]::before,
@@ -157,7 +157,7 @@
     border: none;
     font-family: pictos;
     font-size: 16px;
-    color: #A0A0A0;
+    color: #d1be9d;
     display: none;
     z-index: 100;
 }
@@ -172,7 +172,7 @@
     height: 18px;
     font-size: 20px;
     font-family: pictos;
-    color: #d0d0d0;
+    color: #f0e9de;
     cursor: pointer;
     margin-top: 0px;
     display: none;
@@ -193,7 +193,7 @@
 .wuxSectionBlock .wuxNotesTab .wuxPmToolsHoverButton:hover + span,
 .wuxSectionBlock .wuxBattleTabs .wuxPmToolsHoverButton:hover
 {
-    color: #DE9B72;
+    color: #dcb86a;
 }
 
 .wuxSectionBlock .wuxToolsTab button.wuxPmToolsHoverButton:before,
@@ -382,14 +382,14 @@ input[type=hidden].wuxTabButton.wuxTabGroup[value="Scene-Character"] ~ div.wuxJb
     margin: 0px 0px 3px 20px;
     padding: 2px 5px;
 
-	background: #1d1e1f;
+	background: #110c0a;
 }
 
 .wuxBattleTabs span.wuxDetails,
 .wuxBattleTabs div.wuxDetails,
 .wuxBattleTabs .wuxDetails p
 {
-    color: #f4f6f8;
+    color: #f7f3ee;
     font-size: 10px;
     line-height: 13px;
     word-break: break-word;

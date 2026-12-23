@@ -49,6 +49,8 @@ export const outputs = {
         S("WCSS-GMTools.css"),
         S("WCSS-RollTemplates.css"),
         S("WCSS-Footer.css"),
+        S("WCSS-Lacquer.css"),
+        S("WCSS-LacquerChat.css"),
     ],
 };
 
