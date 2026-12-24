@@ -26,7 +26,6 @@ var WuxWorkerGeneral = WuxWorkerGeneral || (function () {
             let hpDef = WuxDef.Get("HP");
             let willDef = WuxDef.Get("WILL");
             let startEnDef = WuxDef.Get("StartEN");
-            let roundEnDef = WuxDef.Get("RoundEN");
             let cmbHvDef = WuxDef.Get("Cmb_HV");
             let cmbMvDef = WuxDef.Get("Cmb_Mv");
             let cmbMvDashDef = WuxDef.Get("Cmb_MvDash");
@@ -83,9 +82,6 @@ var WuxWorkerGeneral = WuxWorkerGeneral || (function () {
                 let startEnValue = attrHandler.parseInt(startEnDef.getVariable());
                 let startEnEvaluation = Format.EvaluateAgainstAverage(startEnValue, 5, true, 1, 2);
                 attrHandler.addUpdate(startEnDef.getVariable(WuxDef._evaluation), Format.EvaluationToAttrValue(startEnEvaluation));
-
-                // EN Charge (RoundEN) always reads as average.
-                attrHandler.addUpdate(roundEnDef.getVariable(WuxDef._evaluation), Format.EvaluationToAttrValue(0));
 
                 // Base Speed: average 4, above/below at a difference of 1, great at more than 3 (4).
                 let mvSpeedValue = attrHandler.parseInt(mvSpeedVar);

@@ -1,4 +1,31 @@
-var wuxCurrentVersion = "2.0.37";
+var wuxCurrentVersion = "2.0.38";
+
+// Jing is gone as a stat, and the Bonus Jing perk with it: its ranks and their entry in the
+// perk list are cleared. It was free, so no Perk Points come back. Techniques that gave Jing in
+// Qi now give 1, and the rows hold that text.
+var BONUS_JING_VARIABLE = "perk-bonus_jing";
+var upgrade_to_2_0_38 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.38");
+	let perkWorker = new WuxPerkWorkerBuild();
+	let builds = [perkWorker.attrBuildDraft, perkWorker.attrBuildFinal];
+	attributeHandler.addMod([BONUS_JING_VARIABLE, `${BONUS_JING_VARIABLE}${WuxDef._max}`].concat(builds));
+	attributeHandler.addGetAttrCallback(function (attrHandler) {
+		attrHandler.addUpdate(BONUS_JING_VARIABLE, 0);
+		attrHandler.addUpdate(`${BONUS_JING_VARIABLE}${WuxDef._max}`, 0);
+		builds.forEach(build => {
+			let stats = new WorkerBuildStats();
+			stats.import(attrHandler.parseJSON(build));
+			let stat = stats.get(BONUS_JING_VARIABLE);
+			if (stat != undefined) {
+				stat.value = 0;
+				stats.cleanValues();
+				attrHandler.addUpdate(build, JSON.stringify(stats));
+			}
+		});
+	});
+	WuxWorkerActions.UpdateAllFormeActions(attributeHandler);
+	attributeHandler.run();
+};
 
 // The Training pages are gone, and Character Creation's Attributes are on Origin: a character
 // saved on one of those pages moves to the Character page, or to Origin.
@@ -52,7 +79,8 @@ var OLD_BONUS_JING_VARIABLE = "perk-bonus_round_en";
 var upgrade_to_2_0_31 = function (currentVersion) {
 	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.31");
 	let perkWorker = new WuxPerkWorkerBuild();
-	let newVariable = new PerkData(WuxPerks.Get("Bonus Jing")).createDefinition(WuxDef.Get("Perk")).getVariable();
+	// The Bonus Jing perk is gone (2.0.38 clears it), so its variable is named here.
+	let newVariable = BONUS_JING_VARIABLE;
 	let builds = [perkWorker.attrBuildDraft, perkWorker.attrBuildFinal];
 	attributeHandler.addMod([OLD_BONUS_JING_VARIABLE, `${OLD_BONUS_JING_VARIABLE}${WuxDef._max}`].concat(builds));
 	attributeHandler.addGetAttrCallback(function (attrHandler) {
@@ -797,6 +825,9 @@ var versioning = function () {
 			case wuxCurrentVersion:
 				console.log(`Wuxing Sheet modified from 5th Edition OGL by Roll20 v${wuxCurrentVersion}`);
 				WuxWorkerActions.RemoveDuplicateTechniques().then(WuxWorkerActions.CheckPickFilters);
+				break;
+			case "2.0.37":
+				upgrade_to_2_0_38(v["version"]);
 				break;
 			case "2.0.36":
 				upgrade_to_2_0_37(v["version"]);

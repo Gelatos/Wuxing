@@ -230,7 +230,7 @@
       "Core Defense": "Insight",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Weak 2",
       "Pts": "6 <7 <8 <9.\n7; -2"
     },
@@ -2237,7 +2237,7 @@
       "Size": "1",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Strong 3",
       "Pts": "9. <10 <11\n11; -2"
     },
@@ -2294,7 +2294,7 @@
       "Core Defense": "Evasion",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Too Weak",
       "Pts": "6 <7 <8 <9.\n6; -2"
     },
@@ -2395,7 +2395,7 @@
       "Size": "1",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Too Weak",
       "Pts": "6 <7 <8 <9.\n4; -2"
     },
@@ -2426,7 +2426,7 @@
       "Size": "1",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Average 2",
       "Pts": "9. <10 <11\n9; -2",
       "C.Pts": "-3",
@@ -2459,7 +2459,7 @@
       "Core Defense": "Evasion",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Weak 3",
       "Pts": "6 <7 <8 <9.\n8; -2"
     },
@@ -2494,7 +2494,7 @@
       "Core Defense": "Logic",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Weak 3",
       "Pts": "6 <7 <8 <9.\n8; -2"
     },
@@ -2524,7 +2524,7 @@
       "Size": "1",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Weak 3",
       "Pts": "6 <7 <8 <9.\n8; -2"
     },
@@ -2555,7 +2555,7 @@
       "Core Defense": "Resolve",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Weak 3",
       "Pts": "6 <7 <8 <9.\n8; -2"
     },
@@ -2771,7 +2771,7 @@
       "Action#2": "Boost",
       "E_Type": "Boost",
       "Formula": "1",
-      "D_Effect": "RoundEN",
+      "D_Effect": "StartEN",
       "Assessment": "Weak 1",
       "Pts": "0 < 15 < 30\n2; 2"
     },
@@ -2853,7 +2853,7 @@
       "ItemTraits": "Trait_MeleeWeapon",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Weak 2",
       "Pts": "6 <7 <8 <9.\n7; -2"
     },
@@ -2992,7 +2992,7 @@
       "Core Defense": "Brace",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Weak 3",
       "Pts": "6 <7 <8 <9.\n8; -2"
     },
@@ -3069,7 +3069,7 @@
       "Target": "Self",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Average 2",
       "Pts": "8. <9 <10\n8; -2"
     },
@@ -3157,7 +3157,7 @@
       "Flavor": "You conserve your physical energy, holding back for when it's truly needed.",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Too Weak",
       "Pts": "5 <6 <7 <8.\n5; -2"
     },
@@ -3193,7 +3193,7 @@
       "Requirement": "You must have eaten some food this turn.",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Weak 1",
       "Pts": "5 <6 <7 <8.\n6; -2",
       "C.Pts": "3",
@@ -3295,7 +3295,7 @@
       "Core Defense": "Brace",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Weak 3",
       "Pts": "6 <7 <8 <9.\n8; -2"
     },
@@ -3392,7 +3392,7 @@
       "Size": "1",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Too Weak",
       "Pts": "5 <6 <7 <8.\n5; -2"
     },
@@ -3466,7 +3466,7 @@
       "Core Defense": "Warding",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Too Weak",
       "Pts": "6 <7 <8 <9.\n-2; -2"
     },
@@ -3550,7 +3550,7 @@
       "Flavor": "The mantle you created invigorates its bearer, restoring their fighting spirit.",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Too Weak",
       "Pts": "5 <6 <7 <8.\n2; -2"
     },
@@ -3672,7 +3672,7 @@
       "Core Defense": "Brace",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Average 2",
       "Pts": "9. <10 <11\n9; -2"
     },
@@ -3759,7 +3759,7 @@
       "Flavor": "You turn your awareness entirely inward, dramatically sharpening your ki.",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Too Weak",
       "Pts": "5 <6 <7 <8.\n4; -2"
     },
@@ -3867,7 +3867,7 @@
       "Core Defense": "Evasion",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "D_Effect": "Piercing",
       "Assessment": "Weak 2",
       "Pts": "6 <7 <8 <9.\n7; -2"
@@ -3919,7 +3919,7 @@
       "Flavor": "Your patience pays off: a shot from extreme range finds its mark.",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Average 2",
       "Pts": "8. <9 <10\n8; -2"
     },
@@ -4072,7 +4072,7 @@
       "Flavor": "You break away from combat cleanly, leaving no opening for a follow-up.",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Strong 3",
       "Pts": "8. <9 <10\n10; -2"
     },
@@ -4187,7 +4187,7 @@
       "Core Defense": "Brace",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Average 2",
       "Pts": "9. <10 <11\n9; -2"
     },
@@ -4272,7 +4272,7 @@
       "Flavor": "You track your wounded quarry relentlessly, striking again as they falter.",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Average 2",
       "Pts": "8. <9 <10\n8; -2"
     },
@@ -4368,7 +4368,7 @@
       "Core Defense": "Evasion",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Average 1",
       "Pts": "8 <9 <11 <12.\n11; -2"
     },
@@ -4420,7 +4420,7 @@
       "Flavor": "A burst of arcane energy erupts on impact, staggering the target.",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Weak 3",
       "Pts": "8 <9 <11 <12.\n10; -2"
     },
@@ -4509,7 +4509,7 @@
       "Core Defense": "Warding",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Too Weak",
       "Pts": "8 <9 <11 <12.\n4; -2"
     },
@@ -4568,7 +4568,7 @@
       "Flavor": "You reshape the terrain within your focus to slow and trap your enemies.",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Too Weak",
       "Pts": "8 <9 <11 <12.\n3; -2"
     },
@@ -4674,7 +4674,7 @@
       "Core Defense": "Warding",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Average 2",
       "Pts": "9. <10 <11\n9; -2"
     },
@@ -4728,7 +4728,7 @@
       "Flavor": "You launch yourself forward on a wave of kinetic energy.",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Too Strong",
       "Pts": "8. <9 <10\n12; -2"
     },
@@ -4864,7 +4864,7 @@
       "Flavor": "You support an ally by drawing and firing in a flash.",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Too Weak",
       "Pts": "6 <7 <8 <9.\n-2; -2"
     },
@@ -4916,7 +4916,7 @@
       "Core Defense": "Brace",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Too Weak",
       "Pts": "5 <6 <7 <8.\n4; -2"
     },
@@ -5091,7 +5091,7 @@
       "Flavor": "Your efficient technique lets you treat a wound without losing momentum.",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Weak 3",
       "Pts": "6 <7 <8 <9.\n8; -2"
     },
@@ -5157,7 +5157,7 @@
       "Flavor": "Your medical expertise lets you address more complex wounds on the fly.",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Too Weak",
       "Pts": "5 <6 <7 <8.\n5; -2"
     },
@@ -5202,7 +5202,7 @@
       "Core Defense": "Evasion",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Weak 1",
       "Pts": "7 <8 <9 <10.\n7; -2"
     },
@@ -5238,7 +5238,7 @@
       "Flavor": "You throw a consumable to an ally or onto a target from a distance.",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Too Weak",
       "Pts": "6 <7 <8 <9.\n-2; -2"
     },
@@ -5304,7 +5304,7 @@
       "Trigger": "You use a consumable on a target character.",
       "Flavor": "Using a consumable sends an energizing surge.",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Too Weak",
       "Pts": "5 <6 <7 <8.\n-2; -2"
     },
@@ -5488,7 +5488,7 @@
       "Flavor": "You intervene at a tense moment, de-escalating before things spiral.",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Average 2",
       "Pts": "8. <9 <10\n8; -2",
       "C.Pts": "-7",
@@ -5610,7 +5610,7 @@
       "Core Defense": "11",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Weak 2",
       "Pts": "6 <7 <8 <9.\n7; -2"
     },
@@ -5653,7 +5653,7 @@
       "Flavor": "You issue a fast call, letting an ally take a quick supporting action.",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Too Weak",
       "Pts": "5 <6 <7 <8.\n3; -2"
     },
@@ -5731,7 +5731,7 @@
       "Core Defense": "12",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Weak 3",
       "Pts": "6 <7 <8 <9.\n8; -2"
     },
@@ -5780,7 +5780,7 @@
       "Core Defense": 13,
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Weak 2",
       "Pts": "6 <7 <8 <9.\n7; -2"
     },
@@ -5865,7 +5865,7 @@
       "Action": "Bardic Boon",
       "Defense": "Core",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Pts": "4; (EN) + 6(Custom)"
     },
     {
@@ -5882,7 +5882,7 @@
       "Flavor": "Your rallying cry floods your allies with renewed energy.",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Weak 1",
       "Pts": "5 <6 <7 <8.\n6; -2"
     },
@@ -5985,7 +5985,7 @@
       "Core Defense": "Evasion",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Average 2",
       "Pts": "9. <10 <11\n9; -2"
     },
@@ -6046,7 +6046,7 @@
       "Flavor": "You sustain a transmutation that would otherwise lapse, keeping it active.",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Average 2",
       "Pts": "8. <9 <10\n8; -2"
     },
@@ -6241,7 +6241,7 @@
       "Core Defense": "Insight",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Too Weak",
       "Pts": "6 <7 <8 <9.\n5; -2"
     },
@@ -6374,7 +6374,7 @@
       "Core Defense": "Insight",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Too Weak",
       "Pts": "5 <6 <7 <8.\n5; -2"
     },
@@ -6404,7 +6404,7 @@
       "Core Defense": "Logic",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Average 2",
       "Pts": "9. <10 <11\n9; -2"
     },
@@ -6566,7 +6566,7 @@
       "Core Defense": "Logic",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Average 2",
       "Pts": "8. <9 <10\n8; -2"
     },
@@ -6595,7 +6595,7 @@
       "Core Defense": "Resolve",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Average 2",
       "Pts": "9. <10 <11\n9; -2"
     },
@@ -6696,7 +6696,7 @@
       "Requirement": "The target must be the triggering character.",
       "Trigger": "A character makes a request check.",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Too Weak",
       "Pts": "5 <6 <7 <8.\n2; -2"
     },
@@ -6779,7 +6779,7 @@
       "Core Defense": "Resolve",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Strong 1",
       "Pts": "8. <9 <10\n9; -2"
     },
@@ -16656,7 +16656,7 @@
       "Core Defense": "Evasion",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Too Weak",
       "Pts": "6 <7 <8 <9.\n6; -2"
     },
@@ -17187,7 +17187,7 @@
       "ItemTraits": "Trait_Longshot",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Too Weak",
       "Pts": "6 <7 <8 <9.\n3; -2"
     },
@@ -25202,7 +25202,7 @@
       "Core Defense": "Warding",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Average 1",
       "Pts": "8 <9 <11 <12.\n11; -2"
     },
@@ -25235,7 +25235,7 @@
       "Core Defense": "Evasion",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Weak 3",
       "Pts": "8 <9 <11 <12.\n10; -2"
     },
@@ -25277,7 +25277,7 @@
       "Core Defense": "Warding",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Strong 1",
       "Pts": "10. <11 <12 <13\n11; -2"
     },
@@ -26009,7 +26009,7 @@
       "Core Defense": "Evasion",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Weak 3",
       "Pts": "8 <9 <11 <12.\n10; -2"
     },
@@ -26131,7 +26131,7 @@
     {
       "Action": "Ki Charger",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Pts": "8; (EN) + 10(Custom)"
     },
     {
@@ -26153,7 +26153,7 @@
       "Size": "1",
       "Flavor": "You draw from a reserve of ki energy, releasing it in a quick burst into the target.",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Weak 3",
       "Pts": "17 <19 <20 <24 <25.\n22; 22",
       "C.Pts": "24",
@@ -32838,7 +32838,7 @@
       "Core Defense": "12",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Average 1",
       "Pts": "7 <8 <9 <10 <11.\n10; -2",
       "C.Pts": "-8",
@@ -32890,7 +32890,7 @@
       "Core Defense": "12",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Average 1",
       "Pts": "7 <8 <9 <10 <11.\n10; -2",
       "C.Pts": "-8",
@@ -33128,7 +33128,7 @@
       "Core Defense": "12",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Average 1",
       "Pts": "7 <8 <9 <10 <11.\n10; -2",
       "C.Pts": "-8",
@@ -37452,7 +37452,7 @@
       "Core Defense": "Evasion",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Strong 3",
       "Pts": "9. <10 <11\n11; -2"
     },
@@ -37491,7 +37491,7 @@
       "Core Defense": "Brace",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Average 2",
       "Pts": "9. <10 <11\n9; -2"
     },
@@ -37612,7 +37612,7 @@
       "Core Defense": "Evasion",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Weak 2",
       "Pts": "6 <7 <8 <9.\n7; -2"
     },
@@ -37710,7 +37710,7 @@
       "Core Defense": "Evasion",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Weak 2",
       "Pts": "6 <7 <8 <9.\n7; -2"
     },
@@ -37741,7 +37741,7 @@
       "Core Defense": "Brace",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Weak 3",
       "Pts": "6 <7 <8 <9.\n8; -2"
     },
@@ -37773,7 +37773,7 @@
       "Core Defense": "Brace",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Too Weak",
       "Pts": "6 <7 <8 <9.\n4; -2"
     },
@@ -37873,7 +37873,7 @@
       "Core Defense": "Brace",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Weak 3",
       "Pts": "6 <7 <8 <9.\n8; -2"
     },
@@ -38020,7 +38020,7 @@
       "Core Defense": "Brace",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Weak 3",
       "Pts": "6 <7 <8 <9.\n8; -2"
     },
@@ -38084,7 +38084,7 @@
       "Core Defense": "Evasion",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Weak 2",
       "Pts": "6 <7 <8 <9.\n7; -2"
     },
@@ -38181,7 +38181,7 @@
       "Core Defense": "Brace",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Weak 3",
       "Pts": "6 <7 <8 <9.\n8; -2"
     },
@@ -38240,7 +38240,7 @@
       "Target": "Self",
       "E_Target": "Self",
       "E_Type": "EN",
-      "Formula": "RoundEN",
+      "Formula": "1",
       "Assessment": "Too Weak",
       "Pts": "6 <7 <8 <9.\n4; -2"
     },

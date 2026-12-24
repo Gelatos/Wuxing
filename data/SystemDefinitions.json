@@ -3019,7 +3019,7 @@
       "Title": "Round",
       "Group": "System",
       "Sub Group": "SysEncounter",
-      "Description": "During an Encounter, time is divided into segments called rounds. When a round begins, many status effects can take effect. Also, every character in the encounter gains an amount of Qi equal to their Jing. "
+      "Description": "During an Encounter, time is divided into segments called rounds. When a round begins, many status effects can take effect. Also, every character in the encounter gains 1 Qi. "
     },
     {
       "Name": "Round",

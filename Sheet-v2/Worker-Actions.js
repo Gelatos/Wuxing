@@ -758,8 +758,8 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
     // the skill-check/DC/Accurate/WillBreak definitions - TechniqueDisplayData.
     // getCoreEffectTooltipDefinitions/getCheckEffectTooltipDefinitions/
     // getWillBreakEffectTooltipDefinitions, WAPI-Database.js) and any
-    // character stat the effect's own formula references (e.g. Jing,
-    // Potency). GuideMoreInfoValues (the Manual's "MoreInfo" page) already
+    // character stat the effect's own formula references (e.g. Potency,
+    // Resting Qi). GuideMoreInfoValues (the Manual's "MoreInfo" page) already
     // supports printing several entries at once, the same mechanism
     // openManualWithDefinitions uses for showing one status's writeup.
     // Action/Range/Traits don't have a structured (non-bracket-string)

@@ -568,7 +568,6 @@ class TechniqueAssessment {
                 output.value = (effect.subType == "Penalty" ? 0 : 1) + Math.ceil(Math.abs(output.value) + Math.max(Math.ceil(Math.abs(output.value) * 0.75 - 1.5), 0)) * (effect.subType == "Penalty" ? -1 : 1);
                 break;
             case "StartEN":
-            case "RoundEN":
                 output.value = Math.ceil(output.value * 2);
                 break;
             case "Cmb_Mv":

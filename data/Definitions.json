@@ -682,17 +682,6 @@
       "Modifiers": "_tech;_gear;_affinity;_perk"
     },
     {
-      "Name": "RoundEN",
-      "Title": "Jing",
-      "Group": "General",
-      "Sub Group": "EnStat",
-      "Description": "Jing is a representation of how much Qi you can gain with your actions. You will often add your Jing to your Qi when you perform Tempo actions.",
-      "Abbr": "Jing",
-      "Variable": "rounden",
-      "Formula": "CR*0.5$1",
-      "Modifiers": "_tech;_perk"
-    },
-    {
       "Name": "Recall",
       "Title": "Recall",
       "Group": "General",
