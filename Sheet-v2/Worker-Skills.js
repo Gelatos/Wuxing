@@ -10,7 +10,7 @@ var WuxWorkerSkills = WuxWorkerSkills || (function () {
                 ? WuxStyleSets.GetStyleSkillDefinitions().find(definition => definition.getVariable(WuxDef._rank) === source)
                 : undefined;
             if (skillDefinition == undefined) {
-                applyBuildPoints(eventinfo);
+                WuxSpendingLimit.Check(eventinfo, new WuxSkillWorkerBuild(), eventinfo.newValue, () => applyBuildPoints(eventinfo));
                 return;
             }
             let checkHandler = new WorkerAttributeHandler();

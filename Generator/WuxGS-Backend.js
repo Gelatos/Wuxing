@@ -187,7 +187,7 @@ var TrainingBackend = TrainingBackend || (function () {
                 "RepeaterGeography", "RepeaterHistory", "RepeaterCulture"
             ];
             let repeaterVarNames = loreRepeaterIds.map(id => WuxDef.GetVariable(id));
-            let output = `WuxWorkerKnowledges.UpdateBuildPoints(eventinfo)`;
+            let output = `WuxWorkerKnowledges.RefreshBuildPoints(eventinfo)`;
             return WuxSheetBackend.OnRemove(repeaterVarNames, output);
         },
 
@@ -894,6 +894,7 @@ var ActionBuilder = ActionBuilder || (function () {
             output += listenerNextTurnStep();
             output += listenerPickFilters();
             output += listenerHideUnusableTechniques();
+            output += listenerClearSpendingWarning();
             output += listenerAncestryTechniques();
             output += listenerSetDataRepeatingStyles();
             output += listenerFormeButtonActions();
@@ -907,6 +908,11 @@ var ActionBuilder = ActionBuilder || (function () {
         },
         listenerEnterActionsPage = function () {
             return WuxSheetBackend.OnChange([WuxDef.GetVariable("Page")], `WuxWorkerActions.OnEnterActionsPage(eventinfo);\n`, true);
+        },
+        // The notice of a refused choice goes away on another page, and once overspending is allowed.
+        listenerClearSpendingWarning = function () {
+            return WuxSheetBackend.OnChange([WuxDef.GetVariable("Page"), WuxDef.GetVariable("Forme_AllowOverspending")],
+                `WuxSpendingLimit.ClearWarning()`, true);
         },
         listenerRankRepeatingStyles = function () {
             let repeaters = WuxTechSections.GetRepeaterIds();

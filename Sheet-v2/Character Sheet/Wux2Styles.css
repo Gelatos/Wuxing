@@ -15279,6 +15279,63 @@ div.wuxButton.wuxManualButton:hover span {
     display: flex;
 }
 
+/* Allow Overspending on its own, below the points in Training. */
+.wuxSidebarSpending
+{
+    margin: 0 0 12px;
+}
+
+/* The notice of a refused choice (buildSpendingWarning, WuxGS-MainSheet.js), between the
+   page and its footer. */
+.wuxSpendingWarning
+{
+    display: none;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border-top: 2px solid #e0675a;
+    background-color: #3d2422;
+    color: #f4cfc9;
+    font-size: 13px;
+    line-height: 18px;
+}
+
+.wuxSpendingWarning-flag:not([value="0"]):not([value=""]) + .wuxSpendingWarning
+{
+    display: flex;
+}
+
+.wuxSpendingWarning .wuxSpendingWarningText
+{
+    flex: 1 1 auto;
+}
+
+.wuxSpendingWarning .wuxSpendingWarningClose
+{
+    position: relative;
+    flex: 0 0 auto;
+    width: 26px;
+    height: 26px;
+    color: #f4cfc9;
+    font-size: 20px;
+    line-height: 26px;
+    text-align: center;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxSpendingWarning .wuxSpendingWarningClose input
+{
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 100;
+}
+
 .wuxBeltWarningIcon
 {
     flex: 0 0 auto;
@@ -17728,7 +17785,7 @@ div.wuxButton.wuxManualButton:hover span {
     margin-top: 6px;
 }
 
-/* A switch with More Info beside it: a language (its name, then where it's
+/* A switch with an "i" badge beside it: a language (its name, then where it's
    spoken) or a Styles page filter option. */
 .wuxStyledPage .wuxSwitchRow
 {
@@ -17763,16 +17820,65 @@ div.wuxButton.wuxManualButton:hover span {
     color: #c8b189;
 }
 
+/* The "i" badge beside a language's switch: the header badge (wuxHeaderInfoIcon) with
+   room around it to click. */
 .wuxStyledPage .wuxSwitchRow .wuxButton.wuxManualButton.wuxSwitchRowInfo
 {
-    flex: 0 0 auto;
-    font-size: 11px;
-    white-space: nowrap;
+    display: flex;
+    flex: 0 0 24px;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    min-width: 24px;
+    height: 24px;
+    margin: 0;
+    padding: 0;
+}
+
+/* The click area: the whole button, whatever size the browser gives a checkbox. */
+.wuxCharacterSheet .wuxSheetBody .wuxSwitchRow .wuxButton.wuxSwitchRowInfo input
+{
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 100;
 }
 
 .wuxStyledPage .wuxSwitchRow .wuxButton.wuxManualButton.wuxSwitchRowInfo span
 {
-    color: #71B9DE;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    margin: 0;
+    padding: 0;
+    line-height: 24px;
+    text-decoration: none;
+}
+
+/* On its own rather than after a title, so larger than the header's. */
+.wuxStyledPage .wuxSwitchRow .wuxButton.wuxManualButton.wuxSwitchRowInfo .wuxHeaderInfoIcon
+{
+    display: block;
+    width: 14px;
+    min-width: 14px;
+    max-width: 14px;
+    height: 14px;
+    font-size: 10px;
+    line-height: 14px;
+    color: #1a1210;
+}
+
+.wuxStyledPage .wuxSwitchRow .wuxButton.wuxManualButton.wuxSwitchRowInfo:hover .wuxHeaderInfoIcon
+{
+    background-color: #f2d68a;
 }
 
 .wuxStyledPage .wuxLoreTile .wuxLoreGeneral .wuxDescription

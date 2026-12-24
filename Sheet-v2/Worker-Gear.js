@@ -321,6 +321,19 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
         attrHandler.addUpdate(WuxDef.GetVariable("Gear_EquippedItemTraits", WuxDef._max), JSON.stringify(collectEquippedTraits(equipBuild)));
     };
 
+    // The equipment slots an item adds while equipped (a pack's Boost).
+    const getSlotBonus = function (item) {
+        let bonus = 0;
+        if (item != undefined && item.technique != undefined && item.technique.effects != undefined) {
+            item.technique.effects.iterate(function (effect) {
+                if (effect.type == "Boost" && effect.effect == "EquipmentSlots") {
+                    bonus += parseInt(effect.formula.getValue()) || 0;
+                }
+            });
+        }
+        return bonus;
+    };
+
     // The slot meters' colour (and the belt's open tiles) depend on the slot maximums,
     // which item bonuses change - equipping the Outrider Pack raises EquipmentSlots.
     // Those maximums are only recalculated with the technique boosters
@@ -535,7 +548,7 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
             // Write only what changes: everything written here is read first (the fields
             // writeEquipBuildState sets, and the key-skill flags in UpdateKeySkills).
             attributeHandler.diffMainUpdate = true;
-            attributeHandler.addMod([WuxDef.GetVariable("Equipment"),
+            attributeHandler.addMod([WuxDef.GetVariable("Equipment"), WuxDef.GetVariable("Forme_SpendingWarning"),
                 WuxDef.GetVariable("Gear_EquipmentIsVisible", WuxDef._gear), equipSlotStateAttr,
                 WuxDef.GetVariable("Gear_EquippedItemTraits", WuxDef._max)]);
 
@@ -544,7 +557,6 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
                 // see equipPill in WuxGS-Base.js), so the row's own flag still holds the
                 // state before the click: this click equips it if it was not equipped.
                 let isEquipping = attrHandler.parseString(equipRepeater.getFieldName(selectedId, isEquippedVar)) !== "on";
-                attrHandler.addUpdate(equipRepeater.getFieldName(selectedId, isEquippedVar), isEquipping ? "on" : "0");
                 let itemName = attrHandler.parseString(equipRepeater.getFieldName(selectedId, itemNameVar));
                 let item = WuxItems.Get(itemName);
                 let apparelSlot = item != undefined && item.group === "Apparel" && item.category !== "" ? item.category : undefined;
@@ -555,6 +567,10 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
                 // and traits then showed the wrong total.
                 let equipBuild = [];
                 let slotJson = {};
+                let replacedIds = [];
+                let equippedBefore = 0;
+                let slotsMax = attrHandler.parseInt(WuxDef.GetVariable("EquipmentSlots"));
+                let slotsAfter = slotsMax + getSlotBonus(item);
                 equipRepeater.iterate(function (id) {
                     let rowItemName = attrHandler.parseString(equipRepeater.getFieldName(id, itemNameVar));
                     let isEquipped = id === selectedId
@@ -565,9 +581,13 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
                     }
                     let rowItem = WuxItems.Get(rowItemName);
                     let rowApparelSlot = rowItem != undefined && rowItem.group === "Apparel" && rowItem.category !== "" ? rowItem.category : undefined;
+                    if (id !== selectedId) {
+                        equippedBefore++;
+                    }
                     // One item per apparel slot: equipping new boots unequips the old pair.
                     if (id !== selectedId && isEquipping && apparelSlot != undefined && rowApparelSlot === apparelSlot) {
-                        attrHandler.addUpdate(equipRepeater.getFieldName(id, isEquippedVar), "0");
+                        replacedIds.push(id);
+                        slotsAfter -= getSlotBonus(rowItem);
                         return;
                     }
                     if (rowApparelSlot != undefined) {
@@ -576,6 +596,17 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
                     equipBuild.push(rowItemName);
                 });
 
+                // Another item than there are slots for (with the slots a pack brings) is refused
+                // unless Allow Overspending is on. Swapping one for another is always fine.
+                if (isEquipping && equipBuild.length > equippedBefore && equipBuild.length > slotsAfter
+                    && !WuxSpendingLimit.IsAllowed(attrHandler)) {
+                    WuxSpendingLimit.Warn(attrHandler,
+                        `Not enough equipment slots: ${equippedBefore} of ${slotsMax} are in use. Unequip something to make room for ${itemName}`);
+                    return;
+                }
+                attrHandler.addUpdate(equipRepeater.getFieldName(selectedId, isEquippedVar), isEquipping ? "on" : "0");
+                replacedIds.forEach(id => attrHandler.addUpdate(equipRepeater.getFieldName(id, isEquippedVar), "0"));
+                attrHandler.addUpdate(WuxDef.GetVariable("Forme_SpendingWarning"), "0");
                 attrHandler.addUpdate(apparelSlotVar, JSON.stringify(slotJson));
                 writeEquipBuildState(attrHandler, equipBuild);
             });

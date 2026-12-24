@@ -114,9 +114,18 @@ var WuxSheetMain = WuxSheetMain || (function () {
         <div class="wuxMainContentScroll">
         ${contents}
         </div>
+        ${buildSpendingWarning()}
         ${WuxSheet.PageSetDisplay("Builder", buildMainFooter())}
         ${WuxSheet.PageSetDisplay("Core", buildPhaseFooter())}
         </div>`;
+        },
+
+        // Why the choice just made was put back (WuxSpendingLimit, WJS-Service.js), above the
+        // footer so it shows however far the page is scrolled. Its x is a checkbox worth "0".
+        buildSpendingWarning = function () {
+            let attribute = WuxDef.GetAttribute("Forme_SpendingWarning");
+            return `${customInput("hidden", attribute, "wuxSpendingWarning-flag", ` value="0"`)}
+            <div class="wuxSpendingWarning"><span class="wuxBeltWarningIcon">!</span><span class="wuxSpendingWarningText" name="${attribute}"></span><div class="wuxSpendingWarningClose"><input type="checkbox" name="${attribute}" value="0"><span>&#215;</span></div></div>`;
         },
 
         // The footer bar in play: the button that ends the phase the character is in, on every
@@ -1446,7 +1455,9 @@ var WuxSheetSidebar = WuxSheetSidebar || (function () {
             // The API leaves this sheet's Actions filter alone as rounds and turns go by
             // (setSheetFilter, WAPI-Combat.js).
             let keepFilterDef = WuxDef.Get("Forme_KeepActionFilter");
-            let contents = `${sidebarSubLabel("Chat")}
+            let contents = `${sidebarSubLabel("Character")}
+                ${overspendingSwitch()}
+                ${sidebarSubLabel("Chat")}
                 ${sidebarSwitch(prefixDef.getAttribute(), prefixDef.getTitle(), prefixDef.descriptions.join(" "))}
                 ${sidebarSwitch(WuxDef.GetAttribute("Chat_PostTarget"), notebookTitle,
                     "Emote buttons add a page to the open notebook instead of posting to chat.", "1")}
@@ -1458,6 +1469,12 @@ var WuxSheetSidebar = WuxSheetSidebar || (function () {
             let titleDefinition = WuxDef.Get("Title_Settings");
             return sidebarSection(titleDefinition.getTitle(), titleDefinition.getAttribute(), contents,
                 "wuxSidebarSettingsSection", true);
+        },
+
+        // Points and equipment slots can go over their limit (WuxSpendingLimit, WJS-Service.js).
+        overspendingSwitch = function () {
+            let definition = WuxDef.Get("Forme_AllowOverspending");
+            return sidebarSwitch(definition.getAttribute(), definition.getTitle(), definition.descriptions.join(" "));
         },
 
         // A labelled on/off switch row bound to one checkbox attribute (drawn by CSS, same
@@ -1577,6 +1594,9 @@ var WuxSheetSidebar = WuxSheetSidebar || (function () {
             contents += WuxSheet.PageDisplay("Knowledge", pointsSection(`<div class="wuxPointsRow"><div class="wuxPointsItem">${WuxSheetMain.LanguageSlotDisplay()}</div>${buildPoolPointsSection("Knowledge", "Know. Pts")}</div>`));
             contents += WuxSheet.PageDisplay("Styles", pointsSection(`<div class="wuxPointsRow">${buildPoolPointsSection("Technique", "Style Pts")}</div>`));
 
+            // Training spends points too, but has no Settings section.
+            contents += `<div class="wuxPageSet-Training"><div class="wuxSidebarSpending">${overspendingSwitch()}</div></div>`;
+
             // Chat & Language: normal play only - shown exclusively when PageSet=="Core",
             // never while inside any build flow (Builder/Training/Advancement).
             // Character Creation's Gear page has its Jin here too, as the Core pages do.
@@ -1591,8 +1611,10 @@ var WuxSheetSidebar = WuxSheetSidebar || (function () {
 
             contents += WuxSheet.PageSetDisplay("Core", buildChatSection());
 
-            // Settings: normal play only, after the play sections, closed by default.
-            contents += WuxSheet.PageSetDisplay("Core", buildSettingsSection());
+            // Settings: normal play, Character Creation and Advancement, after their other
+            // sections, closed by default. One block for all three, so its fields aren't
+            // printed twice.
+            contents += `<div class="wuxPageSet-Core wuxPageSet-Builder wuxPageSet-Advancement">${buildSettingsSection()}</div>`;
 
             // Debug sections: always last, regardless of Page/PageSet, so they never crowd
             // out the play sections above them.

@@ -824,7 +824,7 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
 
                         // A language: a switch to learn it (the Character page's Status
                         // switch, .wuxSidebarSwitch) showing its name and where it's
-                        // spoken (place), then More Info, which opens the Manual to it
+                        // spoken (place), then the "i" badge, which opens the Manual to it
                         // (listenerOpenManualForLanguages, WuxGS-Backend.js).
                         buildLanguageRow = function (knowledge, place) {
                             let knowledgeDefinition = knowledge.createDefinition(WuxDef.Get("Language"));
@@ -835,7 +835,7 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                                         place ? `<span class="wuxLanguagePlace">${place}</span>` : ""}</span>
                                 </label>
                                 ${WuxSheetMain.Button(knowledgeDefinition.getAttribute(WuxDef._moreinfo),
-                                    `<span>${WuxDef.Get("_moreinfo").getTitle()}</span>`, "wuxManualButton wuxSwitchRowInfo")}
+                                    `<span class="wuxHeaderInfoIcon">i</span>`, "wuxManualButton wuxHeaderManualButton wuxSwitchRowInfo")}
                             </div>`;
                         }
 

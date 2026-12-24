@@ -310,7 +310,10 @@
 </div>
 </div></div></div></div>
             </div>
-</div><div class="wuxPageSet-Builder">
+</div><div class="wuxPageSet-Training"><div class="wuxSidebarSpending"><label class="wuxSidebarSwitch" title="If this is on, this character can spend more points than they have and equip more items than they have slots for. If it is off, the sheet stops them from taking another option they have no points or slots left for. Anything already over the limit stays.">
+                <input type="checkbox" name="attr_forme-allowoverspending">
+                <span class="wuxSidebarSwitchFace">Allow Overspending</span>
+            </label></div></div><div class="wuxPageSet-Builder">
 <div class="wuxPage-Gear">
 <div class="wuxSidebarSection wuxSidebarCurrencySection">
             <div class="wuxSidebarSectionHeader">
@@ -897,8 +900,7 @@
 </div>
 </div>
             </div>
-</div><div class="wuxPageSet-Core">
-<div class="wuxSidebarSection wuxSidebarSettingsSection">
+</div><div class="wuxPageSet-Core wuxPageSet-Builder wuxPageSet-Advancement"><div class="wuxSidebarSection wuxSidebarSettingsSection">
             <div class="wuxSidebarSectionHeader">
                 <input type="checkbox" class="wuxSidebarSectionToggle" name="attr_ttl-settings">
                 <input type="hidden" class="wuxSidebarSectionCaret-flag" name="attr_ttl-settings">
@@ -908,7 +910,12 @@
                 <span class="wuxSidebarSectionTitle">Settings</span>
             </div>
             <input type="hidden" class="wuxSidebarSectionBody-flag" name="attr_ttl-settings">
-            <div class="wuxSidebarSectionBodyInverse"><div class="wuxSidebarSubLabel"><span>Chat</span></div>
+            <div class="wuxSidebarSectionBodyInverse"><div class="wuxSidebarSubLabel"><span>Character</span></div>
+                <label class="wuxSidebarSwitch" title="If this is on, this character can spend more points than they have and equip more items than they have slots for. If it is off, the sheet stops them from taking another option they have no points or slots left for. Anything already over the limit stays.">
+                <input type="checkbox" name="attr_forme-allowoverspending">
+                <span class="wuxSidebarSwitchFace">Allow Overspending</span>
+            </label>
+                <div class="wuxSidebarSubLabel"><span>Chat</span></div>
                 <label class="wuxSidebarSwitch" title="Hides the chat type dropdown. Start a message with a prefix such as !t to think or !w to whisper; a message with no prefix is spoken.">
                 <input type="checkbox" name="attr_chat-prefixmode">
                 <span class="wuxSidebarSwitchFace">Type With Prefixes</span>
@@ -931,8 +938,7 @@
                 <input type="checkbox" name="attr_forme-keepactionfilter">
                 <span class="wuxSidebarSwitchFace">Keep My Action Filter</span>
             </label></div>
-            </div>
-</div><div class="wuxPage-Gear">
+            </div></div><div class="wuxPage-Gear">
 <div class="wuxSidebarSection wuxSidebarDebugSection">
             <div class="wuxSidebarSectionHeader">
                 <input type="checkbox" class="wuxSidebarSectionToggle" name="attr_ttl-debug">
@@ -1485,6 +1491,8 @@ Bonus Training Points
                 <span class="wuxDescription" name="attr_soc-motivation_db"></span>
 </div></div></div></div>
         </div>
+        <input type="hidden" class="wuxSpendingWarning-flag" name="attr_forme-spendingwarning" value="0" />
+            <div class="wuxSpendingWarning"><span class="wuxBeltWarningIcon">!</span><span class="wuxSpendingWarningText" name="attr_forme-spendingwarning"></span><div class="wuxSpendingWarningClose"><input type="checkbox" name="attr_forme-spendingwarning" value="0"><span>&#215;</span></div></div>
         <div class="wuxPageSet-Builder">
 <div class="wuxPage-Origin">
 <div class="wuxMainFooter">
@@ -1606,6 +1614,8 @@ Bonus Training Points
 <input type="number" class="wuxInput" name="attr_trn-bonustraining" />
 </div></div></div></div>
         </div>
+        <input type="hidden" class="wuxSpendingWarning-flag" name="attr_forme-spendingwarning" value="0" />
+            <div class="wuxSpendingWarning"><span class="wuxBeltWarningIcon">!</span><span class="wuxSpendingWarningText" name="attr_forme-spendingwarning"></span><div class="wuxSpendingWarningClose"><input type="checkbox" name="attr_forme-spendingwarning" value="0"><span>&#215;</span></div></div>
         <div class="wuxPageSet-Builder">
 <div class="wuxPage-Origin">
 <div class="wuxMainFooter">
@@ -2283,6 +2293,8 @@ Will Break Effects
                                 
                             </div></div></div>
         </div>
+        <input type="hidden" class="wuxSpendingWarning-flag" name="attr_forme-spendingwarning" value="0" />
+            <div class="wuxSpendingWarning"><span class="wuxBeltWarningIcon">!</span><span class="wuxSpendingWarningText" name="attr_forme-spendingwarning"></span><div class="wuxSpendingWarningClose"><input type="checkbox" name="attr_forme-spendingwarning" value="0"><span>&#215;</span></div></div>
         <div class="wuxPageSet-Builder">
 <div class="wuxPage-Origin">
 <div class="wuxMainFooter">
@@ -3928,6 +3940,8 @@ Will Break Effects
 </div>
 </div></div>
         </div>
+        <input type="hidden" class="wuxSpendingWarning-flag" name="attr_forme-spendingwarning" value="0" />
+            <div class="wuxSpendingWarning"><span class="wuxBeltWarningIcon">!</span><span class="wuxSpendingWarningText" name="attr_forme-spendingwarning"></span><div class="wuxSpendingWarningClose"><input type="checkbox" name="attr_forme-spendingwarning" value="0"><span>&#215;</span></div></div>
         <div class="wuxPageSet-Builder">
 <div class="wuxPage-Origin">
 <div class="wuxMainFooter">
@@ -6162,6 +6176,8 @@ Target gains Distracted Status [Rank 1]</span></div>
             </div></div>
             </div></div></div>
         </div>
+        <input type="hidden" class="wuxSpendingWarning-flag" name="attr_forme-spendingwarning" value="0" />
+            <div class="wuxSpendingWarning"><span class="wuxBeltWarningIcon">!</span><span class="wuxSpendingWarningText" name="attr_forme-spendingwarning"></span><div class="wuxSpendingWarningClose"><input type="checkbox" name="attr_forme-spendingwarning" value="0"><span>&#215;</span></div></div>
         <div class="wuxPageSet-Builder">
 <div class="wuxPage-Origin">
 <div class="wuxMainFooter">
@@ -6252,36 +6268,36 @@ Target gains Distracted Status [Rank 1]</span></div>
                                     <input type="checkbox" name="attr_lng-minere_rank">
                                     <span class="wuxSidebarSwitchFace"><span class="wuxLanguageName">Minere</span><span class="wuxLanguagePlace">Walthair</span></span>
                                 </label>
-                                <div class="wuxButton wuxManualButton wuxSwitchRowInfo">
+                                <div class="wuxButton wuxManualButton wuxHeaderManualButton wuxSwitchRowInfo">
             <input type="checkbox" name="attr_lng-minere_moreinfo">
-            <span><span>More Info...</span></span>
+            <span><span class="wuxHeaderInfoIcon">i</span></span>
             </div>
                             </div><div class="wuxLanguageRow wuxSwitchRow">
                                 <label class="wuxSidebarSwitch">
                                     <input type="checkbox" name="attr_lng-junal_rank">
                                     <span class="wuxSidebarSwitchFace"><span class="wuxLanguageName">Junal</span><span class="wuxLanguagePlace">Aridsha</span></span>
                                 </label>
-                                <div class="wuxButton wuxManualButton wuxSwitchRowInfo">
+                                <div class="wuxButton wuxManualButton wuxHeaderManualButton wuxSwitchRowInfo">
             <input type="checkbox" name="attr_lng-junal_moreinfo">
-            <span><span>More Info...</span></span>
+            <span><span class="wuxHeaderInfoIcon">i</span></span>
             </div>
                             </div><div class="wuxLanguageRow wuxSwitchRow">
                                 <label class="wuxSidebarSwitch">
                                     <input type="checkbox" name="attr_lng-apollen_rank">
                                     <span class="wuxSidebarSwitchFace"><span class="wuxLanguageName">Apollen</span><span class="wuxLanguagePlace">Khem</span></span>
                                 </label>
-                                <div class="wuxButton wuxManualButton wuxSwitchRowInfo">
+                                <div class="wuxButton wuxManualButton wuxHeaderManualButton wuxSwitchRowInfo">
             <input type="checkbox" name="attr_lng-apollen_moreinfo">
-            <span><span>More Info...</span></span>
+            <span><span class="wuxHeaderInfoIcon">i</span></span>
             </div>
                             </div><div class="wuxLanguageRow wuxSwitchRow">
                                 <label class="wuxSidebarSwitch">
                                     <input type="checkbox" name="attr_lng-emotion_rank">
                                     <span class="wuxSidebarSwitchFace"><span class="wuxLanguageName">Emotion</span><span class="wuxLanguagePlace">Animal/Spirit</span></span>
                                 </label>
-                                <div class="wuxButton wuxManualButton wuxSwitchRowInfo">
+                                <div class="wuxButton wuxManualButton wuxHeaderManualButton wuxSwitchRowInfo">
             <input type="checkbox" name="attr_lng-emotion_moreinfo">
-            <span><span>More Info...</span></span>
+            <span><span class="wuxHeaderInfoIcon">i</span></span>
             </div>
                             </div>
                                 </div>
@@ -6311,18 +6327,18 @@ Target gains Distracted Status [Rank 1]</span></div>
                                     <input type="checkbox" name="attr_lng-shorespeak_rank">
                                     <span class="wuxSidebarSwitchFace"><span class="wuxLanguageName">Shorespeak</span><span class="wuxLanguagePlace">East Sea</span></span>
                                 </label>
-                                <div class="wuxButton wuxManualButton wuxSwitchRowInfo">
+                                <div class="wuxButton wuxManualButton wuxHeaderManualButton wuxSwitchRowInfo">
             <input type="checkbox" name="attr_lng-shorespeak_moreinfo">
-            <span><span>More Info...</span></span>
+            <span><span class="wuxHeaderInfoIcon">i</span></span>
             </div>
                             </div><div class="wuxLanguageRow wuxSwitchRow">
                                 <label class="wuxSidebarSwitch">
                                     <input type="checkbox" name="attr_lng-verdeni_rank">
                                     <span class="wuxSidebarSwitchFace"><span class="wuxLanguageName">Verdeni</span><span class="wuxLanguagePlace">Verdant Key</span></span>
                                 </label>
-                                <div class="wuxButton wuxManualButton wuxSwitchRowInfo">
+                                <div class="wuxButton wuxManualButton wuxHeaderManualButton wuxSwitchRowInfo">
             <input type="checkbox" name="attr_lng-verdeni_moreinfo">
-            <span><span>More Info...</span></span>
+            <span><span class="wuxHeaderInfoIcon">i</span></span>
             </div>
                             </div>
 </div>
@@ -6351,27 +6367,27 @@ Target gains Distracted Status [Rank 1]</span></div>
                                     <input type="checkbox" name="attr_lng-dustell_rank">
                                     <span class="wuxSidebarSwitchFace"><span class="wuxLanguageName">Dustell</span><span class="wuxLanguagePlace">Aridsha</span></span>
                                 </label>
-                                <div class="wuxButton wuxManualButton wuxSwitchRowInfo">
+                                <div class="wuxButton wuxManualButton wuxHeaderManualButton wuxSwitchRowInfo">
             <input type="checkbox" name="attr_lng-dustell_moreinfo">
-            <span><span>More Info...</span></span>
+            <span><span class="wuxHeaderInfoIcon">i</span></span>
             </div>
                             </div><div class="wuxLanguageRow wuxSwitchRow">
                                 <label class="wuxSidebarSwitch">
                                     <input type="checkbox" name="attr_lng-muralic_rank">
                                     <span class="wuxSidebarSwitchFace"><span class="wuxLanguageName">Muralic</span><span class="wuxLanguagePlace">Aridsha</span></span>
                                 </label>
-                                <div class="wuxButton wuxManualButton wuxSwitchRowInfo">
+                                <div class="wuxButton wuxManualButton wuxHeaderManualButton wuxSwitchRowInfo">
             <input type="checkbox" name="attr_lng-muralic_moreinfo">
-            <span><span>More Info...</span></span>
+            <span><span class="wuxHeaderInfoIcon">i</span></span>
             </div>
                             </div><div class="wuxLanguageRow wuxSwitchRow">
                                 <label class="wuxSidebarSwitch">
                                     <input type="checkbox" name="attr_lng-shira_rank">
                                     <span class="wuxSidebarSwitchFace"><span class="wuxLanguageName">Shira</span><span class="wuxLanguagePlace">Ancient</span></span>
                                 </label>
-                                <div class="wuxButton wuxManualButton wuxSwitchRowInfo">
+                                <div class="wuxButton wuxManualButton wuxHeaderManualButton wuxSwitchRowInfo">
             <input type="checkbox" name="attr_lng-shira_moreinfo">
-            <span><span>More Info...</span></span>
+            <span><span class="wuxHeaderInfoIcon">i</span></span>
             </div>
                             </div>
 </div>
@@ -6400,9 +6416,9 @@ Target gains Distracted Status [Rank 1]</span></div>
                                     <input type="checkbox" name="attr_lng-kleikan_rank">
                                     <span class="wuxSidebarSwitchFace"><span class="wuxLanguageName">Kleikan</span><span class="wuxLanguagePlace">Klef</span></span>
                                 </label>
-                                <div class="wuxButton wuxManualButton wuxSwitchRowInfo">
+                                <div class="wuxButton wuxManualButton wuxHeaderManualButton wuxSwitchRowInfo">
             <input type="checkbox" name="attr_lng-kleikan_moreinfo">
-            <span><span>More Info...</span></span>
+            <span><span class="wuxHeaderInfoIcon">i</span></span>
             </div>
                             </div>
 </div>
@@ -6431,63 +6447,63 @@ Target gains Distracted Status [Rank 1]</span></div>
                                     <input type="checkbox" name="attr_lng-cert_rank">
                                     <span class="wuxSidebarSwitchFace"><span class="wuxLanguageName">Cert</span><span class="wuxLanguagePlace">Ceres</span></span>
                                 </label>
-                                <div class="wuxButton wuxManualButton wuxSwitchRowInfo">
+                                <div class="wuxButton wuxManualButton wuxHeaderManualButton wuxSwitchRowInfo">
             <input type="checkbox" name="attr_lng-cert_moreinfo">
-            <span><span>More Info...</span></span>
+            <span><span class="wuxHeaderInfoIcon">i</span></span>
             </div>
                             </div><div class="wuxLanguageRow wuxSwitchRow">
                                 <label class="wuxSidebarSwitch">
                                     <input type="checkbox" name="attr_lng-ciel_rank">
                                     <span class="wuxSidebarSwitchFace"><span class="wuxLanguageName">Ciel</span><span class="wuxLanguagePlace">Capitol</span></span>
                                 </label>
-                                <div class="wuxButton wuxManualButton wuxSwitchRowInfo">
+                                <div class="wuxButton wuxManualButton wuxHeaderManualButton wuxSwitchRowInfo">
             <input type="checkbox" name="attr_lng-ciel_moreinfo">
-            <span><span>More Info...</span></span>
+            <span><span class="wuxHeaderInfoIcon">i</span></span>
             </div>
                             </div><div class="wuxLanguageRow wuxSwitchRow">
                                 <label class="wuxSidebarSwitch">
                                     <input type="checkbox" name="attr_lng-citeq_rank">
                                     <span class="wuxSidebarSwitchFace"><span class="wuxLanguageName">Citeq</span><span class="wuxLanguagePlace">South West Ceres</span></span>
                                 </label>
-                                <div class="wuxButton wuxManualButton wuxSwitchRowInfo">
+                                <div class="wuxButton wuxManualButton wuxHeaderManualButton wuxSwitchRowInfo">
             <input type="checkbox" name="attr_lng-citeq_moreinfo">
-            <span><span>More Info...</span></span>
+            <span><span class="wuxHeaderInfoIcon">i</span></span>
             </div>
                             </div><div class="wuxLanguageRow wuxSwitchRow">
                                 <label class="wuxSidebarSwitch">
                                     <input type="checkbox" name="attr_lng-manstan_rank">
                                     <span class="wuxSidebarSwitchFace"><span class="wuxLanguageName">Manstan</span><span class="wuxLanguagePlace">Southern Ceres</span></span>
                                 </label>
-                                <div class="wuxButton wuxManualButton wuxSwitchRowInfo">
+                                <div class="wuxButton wuxManualButton wuxHeaderManualButton wuxSwitchRowInfo">
             <input type="checkbox" name="attr_lng-manstan_moreinfo">
-            <span><span>More Info...</span></span>
+            <span><span class="wuxHeaderInfoIcon">i</span></span>
             </div>
                             </div><div class="wuxLanguageRow wuxSwitchRow">
                                 <label class="wuxSidebarSwitch">
                                     <input type="checkbox" name="attr_lng-salkan_rank">
                                     <span class="wuxSidebarSwitchFace"><span class="wuxLanguageName">Salkan</span><span class="wuxLanguagePlace">North West Ceres</span></span>
                                 </label>
-                                <div class="wuxButton wuxManualButton wuxSwitchRowInfo">
+                                <div class="wuxButton wuxManualButton wuxHeaderManualButton wuxSwitchRowInfo">
             <input type="checkbox" name="attr_lng-salkan_moreinfo">
-            <span><span>More Info...</span></span>
+            <span><span class="wuxHeaderInfoIcon">i</span></span>
             </div>
                             </div><div class="wuxLanguageRow wuxSwitchRow">
                                 <label class="wuxSidebarSwitch">
                                     <input type="checkbox" name="attr_lng-sansic_rank">
                                     <span class="wuxSidebarSwitchFace"><span class="wuxLanguageName">Sansic</span><span class="wuxLanguagePlace">Eastern Ceres</span></span>
                                 </label>
-                                <div class="wuxButton wuxManualButton wuxSwitchRowInfo">
+                                <div class="wuxButton wuxManualButton wuxHeaderManualButton wuxSwitchRowInfo">
             <input type="checkbox" name="attr_lng-sansic_moreinfo">
-            <span><span>More Info...</span></span>
+            <span><span class="wuxHeaderInfoIcon">i</span></span>
             </div>
                             </div><div class="wuxLanguageRow wuxSwitchRow">
                                 <label class="wuxSidebarSwitch">
                                     <input type="checkbox" name="attr_lng-silq_rank">
                                     <span class="wuxSidebarSwitchFace"><span class="wuxLanguageName">Silq</span><span class="wuxLanguagePlace">Western Ceres</span></span>
                                 </label>
-                                <div class="wuxButton wuxManualButton wuxSwitchRowInfo">
+                                <div class="wuxButton wuxManualButton wuxHeaderManualButton wuxSwitchRowInfo">
             <input type="checkbox" name="attr_lng-silq_moreinfo">
-            <span><span>More Info...</span></span>
+            <span><span class="wuxHeaderInfoIcon">i</span></span>
             </div>
                             </div>
 </div>
@@ -6516,9 +6532,9 @@ Target gains Distracted Status [Rank 1]</span></div>
                                     <input type="checkbox" name="attr_lng-lib_rank">
                                     <span class="wuxSidebarSwitchFace"><span class="wuxLanguageName">Lib</span><span class="wuxLanguagePlace">Liber</span></span>
                                 </label>
-                                <div class="wuxButton wuxManualButton wuxSwitchRowInfo">
+                                <div class="wuxButton wuxManualButton wuxHeaderManualButton wuxSwitchRowInfo">
             <input type="checkbox" name="attr_lng-lib_moreinfo">
-            <span><span>More Info...</span></span>
+            <span><span class="wuxHeaderInfoIcon">i</span></span>
             </div>
                             </div>
 </div>
@@ -6547,27 +6563,27 @@ Target gains Distracted Status [Rank 1]</span></div>
                                     <input type="checkbox" name="attr_lng-empathy_rank">
                                     <span class="wuxSidebarSwitchFace"><span class="wuxLanguageName">Empathy</span><span class="wuxLanguagePlace">Ancient Spirit</span></span>
                                 </label>
-                                <div class="wuxButton wuxManualButton wuxSwitchRowInfo">
+                                <div class="wuxButton wuxManualButton wuxHeaderManualButton wuxSwitchRowInfo">
             <input type="checkbox" name="attr_lng-empathy_moreinfo">
-            <span><span>More Info...</span></span>
+            <span><span class="wuxHeaderInfoIcon">i</span></span>
             </div>
                             </div><div class="wuxLanguageRow wuxSwitchRow">
                                 <label class="wuxSidebarSwitch">
                                     <input type="checkbox" name="attr_lng-jovean_rank">
                                     <span class="wuxSidebarSwitchFace"><span class="wuxLanguageName">Jovean</span><span class="wuxLanguagePlace">Ancient</span></span>
                                 </label>
-                                <div class="wuxButton wuxManualButton wuxSwitchRowInfo">
+                                <div class="wuxButton wuxManualButton wuxHeaderManualButton wuxSwitchRowInfo">
             <input type="checkbox" name="attr_lng-jovean_moreinfo">
-            <span><span>More Info...</span></span>
+            <span><span class="wuxHeaderInfoIcon">i</span></span>
             </div>
                             </div><div class="wuxLanguageRow wuxSwitchRow">
                                 <label class="wuxSidebarSwitch">
                                     <input type="checkbox" name="attr_lng-mytikan_rank">
                                     <span class="wuxSidebarSwitchFace"><span class="wuxLanguageName">Mytikan</span><span class="wuxLanguagePlace">Ancient</span></span>
                                 </label>
-                                <div class="wuxButton wuxManualButton wuxSwitchRowInfo">
+                                <div class="wuxButton wuxManualButton wuxHeaderManualButton wuxSwitchRowInfo">
             <input type="checkbox" name="attr_lng-mytikan_moreinfo">
-            <span><span>More Info...</span></span>
+            <span><span class="wuxHeaderInfoIcon">i</span></span>
             </div>
                             </div>
 </div>
@@ -6859,6 +6875,8 @@ Target gains Distracted Status [Rank 1]</span></div>
 							</div>
 </div></div>
         </div>
+        <input type="hidden" class="wuxSpendingWarning-flag" name="attr_forme-spendingwarning" value="0" />
+            <div class="wuxSpendingWarning"><span class="wuxBeltWarningIcon">!</span><span class="wuxSpendingWarningText" name="attr_forme-spendingwarning"></span><div class="wuxSpendingWarningClose"><input type="checkbox" name="attr_forme-spendingwarning" value="0"><span>&#215;</span></div></div>
         <div class="wuxPageSet-Builder">
 <div class="wuxPage-Origin">
 <div class="wuxMainFooter">
@@ -8007,6 +8025,8 @@ Surge
                 </div>
             </div></div></div></div></div>
         </div>
+        <input type="hidden" class="wuxSpendingWarning-flag" name="attr_forme-spendingwarning" value="0" />
+            <div class="wuxSpendingWarning"><span class="wuxBeltWarningIcon">!</span><span class="wuxSpendingWarningText" name="attr_forme-spendingwarning"></span><div class="wuxSpendingWarningClose"><input type="checkbox" name="attr_forme-spendingwarning" value="0"><span>&#215;</span></div></div>
         <div class="wuxPageSet-Builder">
 <div class="wuxPage-Origin">
 <div class="wuxMainFooter">
@@ -8210,6 +8230,8 @@ Surge
 <div class="wuxHeader wuxCharCardTitle">Backstory</div><textarea class="wuxInput wuxCharTextarea wuxCharBackstory" name="attr_backstory" placeholder=""></textarea>
 </div></div></div></div>
         </div>
+        <input type="hidden" class="wuxSpendingWarning-flag" name="attr_forme-spendingwarning" value="0" />
+            <div class="wuxSpendingWarning"><span class="wuxBeltWarningIcon">!</span><span class="wuxSpendingWarningText" name="attr_forme-spendingwarning"></span><div class="wuxSpendingWarningClose"><input type="checkbox" name="attr_forme-spendingwarning" value="0"><span>&#215;</span></div></div>
         <div class="wuxPageSet-Builder">
 <div class="wuxPage-Origin">
 <div class="wuxMainFooter">
@@ -8814,6 +8836,8 @@ Surge
 
 </div></div></div></div>
         </div>
+        <input type="hidden" class="wuxSpendingWarning-flag" name="attr_forme-spendingwarning" value="0" />
+            <div class="wuxSpendingWarning"><span class="wuxBeltWarningIcon">!</span><span class="wuxSpendingWarningText" name="attr_forme-spendingwarning"></span><div class="wuxSpendingWarningClose"><input type="checkbox" name="attr_forme-spendingwarning" value="0"><span>&#215;</span></div></div>
         <div class="wuxPageSet-Builder">
 <div class="wuxPage-Origin">
 <div class="wuxMainFooter">
@@ -10606,6 +10630,8 @@ Will Break Effects
 </div></div>
                         </div></div></div>
         </div>
+        <input type="hidden" class="wuxSpendingWarning-flag" name="attr_forme-spendingwarning" value="0" />
+            <div class="wuxSpendingWarning"><span class="wuxBeltWarningIcon">!</span><span class="wuxSpendingWarningText" name="attr_forme-spendingwarning"></span><div class="wuxSpendingWarningClose"><input type="checkbox" name="attr_forme-spendingwarning" value="0"><span>&#215;</span></div></div>
         <div class="wuxPageSet-Builder">
 <div class="wuxPage-Origin">
 <div class="wuxMainFooter">
@@ -23533,6 +23559,8 @@ Will Break Effects
                             </fieldset>
                         </div></div>
         </div>
+        <input type="hidden" class="wuxSpendingWarning-flag" name="attr_forme-spendingwarning" value="0" />
+            <div class="wuxSpendingWarning"><span class="wuxBeltWarningIcon">!</span><span class="wuxSpendingWarningText" name="attr_forme-spendingwarning"></span><div class="wuxSpendingWarningClose"><input type="checkbox" name="attr_forme-spendingwarning" value="0"><span>&#215;</span></div></div>
         <div class="wuxPageSet-Builder">
 <div class="wuxPage-Origin">
 <div class="wuxMainFooter">
@@ -26906,6 +26934,8 @@ Target gains Distracted Status [Rank 1]</span></div>
                 <input type="hidden" class="wuxInput" name="attr_act-styleisvisible" value="0" />
             </div></div>
         </div>
+        <input type="hidden" class="wuxSpendingWarning-flag" name="attr_forme-spendingwarning" value="0" />
+            <div class="wuxSpendingWarning"><span class="wuxBeltWarningIcon">!</span><span class="wuxSpendingWarningText" name="attr_forme-spendingwarning"></span><div class="wuxSpendingWarningClose"><input type="checkbox" name="attr_forme-spendingwarning" value="0"><span>&#215;</span></div></div>
         <div class="wuxPageSet-Builder">
 <div class="wuxPage-Origin">
 <div class="wuxMainFooter">
@@ -35866,7 +35896,7 @@ on("change:lng-minere_rank change:lng-junal_rank change:lng-apollen_rank change:
 WuxWorkerKnowledges.UpdateBuildPoints(eventinfo)
 });
 on("remove:repeating_academicknowledge remove:repeating_professionknowledge remove:repeating_craftmanshipknowledge remove:repeating_geographyknowledge remove:repeating_historyknowledge remove:repeating_cultureknowledge", function (eventinfo) {
-WuxWorkerKnowledges.UpdateBuildPoints(eventinfo)
+WuxWorkerKnowledges.RefreshBuildPoints(eventinfo)
 });
 on("change:repeating_academicknowledge:lor-subtype change:repeating_professionknowledge:lor-subtype change:repeating_craftmanshipknowledge:lor-subtype change:repeating_geographyknowledge:lor-subtype change:repeating_historyknowledge:lor-subtype change:repeating_cultureknowledge:lor-subtype", function (eventinfo) {
 WuxWorkerKnowledges.SetLoreDescription(eventinfo)
@@ -36564,6 +36594,9 @@ WuxWorkerActions.CheckPickFilters()
 });
 on("change:forme-hideunusabletechniques", function (eventinfo) {
 WuxWorkerActions.RefreshShownTechniques()
+});
+on("change:pag change:forme-allowoverspending", function (eventinfo) {
+WuxSpendingLimit.ClearWarning()
 });
 on("change:ancestry", function (eventinfo) {
 WuxWorkerActions.RefreshShownTechniques()

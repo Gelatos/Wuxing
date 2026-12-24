@@ -34,6 +34,10 @@ var WuxWorkerJobs = WuxWorkerJobs || (function () {
         },
 
         updateBuildPoints = function (eventinfo) {
+            WuxSpendingLimit.Check(eventinfo, new WuxJobWorkerBuild(), eventinfo.newValue, () => applyBuildPoints(eventinfo));
+        },
+
+        applyBuildPoints = function (eventinfo) {
             let attributeHandler = new WorkerAttributeHandler();
             let worker = new WuxJobWorkerBuild();
             worker.changeWorkerAttribute(attributeHandler, eventinfo.sourceAttribute, eventinfo.newValue);

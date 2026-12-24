@@ -51,6 +51,14 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
             else {
                 newRank = Math.max(newRank, 1);
             }
+            if (rankChange > 0) {
+                let shortfall = WuxSpendingLimit.GetFieldShortfall(attrHandler, new WuxStyleWorkerBuild(), updatingAttr,
+                    {value: newRank, group: rootTechnique.techSet});
+                if (shortfall != undefined) {
+                    WuxSpendingLimit.WarnShortfall(attrHandler, shortfall);
+                    return;
+                }
+            }
             Debug.Log(`${techniqueName} (shared with ${rootTechnique.name}) set to rank ${newRank}`);
             styleWorker.updateBuildStats(attrHandler, updatingAttr, {value: newRank, group: rootTechnique.techSet});
             styleWorker.updatePoints(attrHandler);

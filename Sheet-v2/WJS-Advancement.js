@@ -676,45 +676,50 @@ var WuxWorkerPerks = WuxWorkerPerks || (function () {
 			}
 			Debug.Log(`Update Perk ${perk.name}`);
 			if (perk.group === "Branch Perks") {
-				updateBranchPerk(perk, eventinfo.newValue !== "" && eventinfo.newValue !== "0");
+				let isOn = eventinfo.newValue !== "" && eventinfo.newValue !== "0";
+				WuxSpendingLimit.Check(eventinfo, new WuxPerkWorkerBuild(), isOn ? perk.cost : 0, () => updateBranchPerk(perk, isOn));
 				return;
 			}
 			let crAttributeHandler = new WorkerAttributeHandler();
 			crAttributeHandler.addMod(WuxDef.GetVariable("CR", WuxDef._max));
 
 			crAttributeHandler.addGetAttrCallback((crAttrHandler) => {
-
-				let attributeHandler = new WorkerAttributeHandler();
-				let worker = new WuxPerkWorkerBuild();
-
 				let rank = parseInt(eventinfo.newValue) || 0;
 				let max = perk.maxRank.getValue(crAttrHandler);
-				if (rank > max) {
-					rank = max;
-					attributeHandler.addUpdate(eventinfo.sourceAttribute, max);
-				}
-				worker.changeWorkerAttribute(attributeHandler, eventinfo.sourceAttribute, rank, perk.cost);
-
-				if (perk.statVariable && perk.statVariable !== "") {
-					let increaseValue = rank * perk.increase;
-					let statDef = WuxDef.Get(perk.statVariable);
-					attributeHandler.addUpdate(statDef.getVariable(WuxDef._perk), increaseValue);
-				}
-				if (perk.group === "Perk Technique") {
-					WuxWorkerActions.UpdateAllActionsFromMenu(attributeHandler);
-				} else {
-					attributeHandler.addFinishCallback(function () {
-						let statsHandler = new WorkerAttributeHandler();
-						statsHandler.addMod([WuxDef.GetVariable("BoostStyleTech"), WuxDef.GetVariable("BoostGearTech"), WuxDef.GetVariable("BoostPerkTech")]);
-						statsHandler.addGetAttrCallback(function (attrHandler) {
-							WuxWorkerActionsService.SetTechniqueBoosters(attrHandler);
-						});
-						statsHandler.run();
-					});
-				}
-				attributeHandler.run();
+				WuxSpendingLimit.Check(eventinfo, new WuxPerkWorkerBuild(), Math.min(rank, max) * perk.cost,
+					() => applyPerkRank(eventinfo, perk, rank, max));
 			});
 			crAttributeHandler.run();
+		},
+
+		// A ranked perk's new rank, at most its max.
+		applyPerkRank = function (eventinfo, perk, rank, max) {
+			let attributeHandler = new WorkerAttributeHandler();
+			let worker = new WuxPerkWorkerBuild();
+			if (rank > max) {
+				rank = max;
+				attributeHandler.addUpdate(eventinfo.sourceAttribute, max);
+			}
+			worker.changeWorkerAttribute(attributeHandler, eventinfo.sourceAttribute, rank, perk.cost);
+
+			if (perk.statVariable && perk.statVariable !== "") {
+				let increaseValue = rank * perk.increase;
+				let statDef = WuxDef.Get(perk.statVariable);
+				attributeHandler.addUpdate(statDef.getVariable(WuxDef._perk), increaseValue);
+			}
+			if (perk.group === "Perk Technique") {
+				WuxWorkerActions.UpdateAllActionsFromMenu(attributeHandler);
+			} else {
+				attributeHandler.addFinishCallback(function () {
+					let statsHandler = new WorkerAttributeHandler();
+					statsHandler.addMod([WuxDef.GetVariable("BoostStyleTech"), WuxDef.GetVariable("BoostGearTech"), WuxDef.GetVariable("BoostPerkTech")]);
+					statsHandler.addGetAttrCallback(function (attrHandler) {
+						WuxWorkerActionsService.SetTechniqueBoosters(attrHandler);
+					});
+					statsHandler.run();
+				});
+			}
+			attributeHandler.run();
 		},
 
 		// A Branch perk ticked or unticked on the Perks page.
@@ -909,6 +914,11 @@ var WuxWorkerPerks = WuxWorkerPerks || (function () {
 			attributeHandler.run();
 		},
 		setJobSkillPerkPoints = function (eventinfo) {
+			WuxSpendingLimit.Check(eventinfo, new WuxPerkWorkerBuild(), parseInt(eventinfo.newValue) || 0,
+				() => applyJobSkillPerkPoints(eventinfo));
+		},
+
+		applyJobSkillPerkPoints = function (eventinfo) {
 			let attributeHandler = new WorkerAttributeHandler();
 			let perkWorker = new WuxPerkWorkerBuild();
 			let rank = parseInt(eventinfo.newValue) || 0;
@@ -1098,7 +1108,11 @@ var WuxWorkerAttributes = WuxWorkerAttributes || (function () {
 	'use strict';
 
 	var
-		updateBuildPoints = async function (eventinfo) {
+		updateBuildPoints = function (eventinfo) {
+			WuxSpendingLimit.Check(eventinfo, new WuxAttributeWorkerBuild(), eventinfo.newValue, () => applyBuildPoints(eventinfo));
+		},
+
+		applyBuildPoints = async function (eventinfo) {
 			Debug.Log("Update Attributes");
 			let attributeHandler = new WorkerAttributeHandler();
 			let worker = new WuxAttributeWorkerBuild();
@@ -1211,6 +1225,11 @@ var WuxWorkerKnowledges = WuxWorkerKnowledges || (function () {
 		},
 
 		updateBuildPoints = function (eventinfo) {
+			WuxSpendingLimit.Check(eventinfo, new WuxKnowledgeWorkerBuild(), eventinfo.newValue, () => applyBuildPoints(eventinfo));
+		},
+
+		// Also run when a lore row is removed, which only gives points back.
+		applyBuildPoints = function (eventinfo) {
 			Debug.Log("Update Knowledge");
 			let attributeHandler = new WorkerAttributeHandler();
 			updateStats(attributeHandler);
@@ -1435,7 +1454,7 @@ var WuxWorkerKnowledges = WuxWorkerKnowledges || (function () {
 			// removeId() calls Roll20's native row removal directly (not through an
 			// attributeHandler run cycle), so explicitly recompute build points here
 			// rather than relying solely on the separate "remove" event listener.
-			updateBuildPoints(eventinfo);
+			applyBuildPoints(eventinfo);
 		},
 
 		setLoreDescription = function (eventinfo) {
@@ -1465,6 +1484,7 @@ var WuxWorkerKnowledges = WuxWorkerKnowledges || (function () {
 		RefreshStats: refreshStats,
 		UpdateStats: updateStats,
 		SetLoreDescription: setLoreDescription,
+		RefreshBuildPoints: applyBuildPoints,
 		AddLoreSpecialization: addLoreSpecialization,
 		DeleteLoreSpecialization: deleteLoreSpecialization
 	};

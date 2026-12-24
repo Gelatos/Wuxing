@@ -1194,7 +1194,9 @@ class TechniqueInspectPopupAttributeHandler extends InspectPopupAttributeHandler
             .filter(entry => WuxStyleSets.IsStyleKey(entry.replace(/^-/, "")));
         let forgetEntry = `-${styleKey}`;
         if (learnedStyleKeys.has(styleKey)) {
+            let previousEntries = entries;
             entries = entries.includes(forgetEntry) ? entries.filter(entry => entry !== forgetEntry) : entries.concat([forgetEntry]);
+            if (this.refuseStyleSelection(previousEntries, entries, learnedStyleKeys)) return;
             this.writeStyleSelection(entries, learnedStyleKeys);
             return;
         }
@@ -1211,6 +1213,7 @@ class TechniqueInspectPopupAttributeHandler extends InspectPopupAttributeHandler
                 return;
             }
             selectedKeys.push(styleKey);
+            if (this.refuseStyleSelection(entries, selectedKeys.concat(forgetEntries), learnedStyleKeys)) return;
         }
 
         let isOn = selectedKeys.includes(styleKey) ? "on" : "0";
@@ -1220,6 +1223,32 @@ class TechniqueInspectPopupAttributeHandler extends InspectPopupAttributeHandler
             }
         });
         this.writeStyleSelection(selectedKeys.concat(forgetEntries), learnedStyleKeys);
+    }
+
+    // The build with a selection's styles learned and forgotten, on top of the snapshot
+    // taken when the popup opened. Nothing is written.
+    makeSelectionBuild(entries, learnedStyleKeys) {
+        let worker = new WuxStyleWorkerBuild();
+        worker.setBuildStats(WuxDef.GetVariable("Popup_InspectDraftSnapshot"), this.attrHandler);
+        if (worker.buildStats.keys == undefined) {
+            // An empty snapshot ("{}") imports without its lists.
+            worker.buildStats = new StyleWorkerBuildStats();
+        }
+        entries.filter(entry => entry.startsWith("-")).map(entry => entry.slice(1)).filter(key => learnedStyleKeys.has(key))
+            .forEach(key => worker.removeLearnedStyle(key));
+        entries.filter(entry => !entry.startsWith("-") && !learnedStyleKeys.has(entry))
+            .forEach(key => worker.addBuildStat(this.attrHandler, key, {value: 1, group: StyleWorkerBuildStats.StyleSetGroup}));
+        return worker;
+    }
+
+    // Whether going from one selection to the next costs more Style Points than the
+    // character has (WuxSpendingLimit).
+    refuseStyleSelection(previousEntries, entries, learnedStyleKeys) {
+        let getRemaining = list => {
+            let worker = this.makeSelectionBuild(list, learnedStyleKeys);
+            return this.attrHandler.parseInt(worker.attrMax) - worker.buildStats.getPointsTotal();
+        };
+        return WuxSpendingLimit.RefusePopupSpend(this.attrHandler, "Technique", getRemaining(previousEntries), getRemaining(entries));
     }
 
     // Writes the selection (styles to learn, "-" styles to forget) everywhere it
@@ -1245,10 +1274,7 @@ class TechniqueInspectPopupAttributeHandler extends InspectPopupAttributeHandler
         this.writeStyleCart(addKeys, forgetKeys, learnedStyleKeys);
         this.writeStyleViewState(entries);
 
-        let worker = new WuxStyleWorkerBuild();
-        worker.setBuildStats(WuxDef.GetVariable("Popup_InspectDraftSnapshot"), this.attrHandler);
-        forgetKeys.forEach(key => worker.removeLearnedStyle(key));
-        addKeys.forEach(key => worker.addLearnedStyle(this.attrHandler, key));
+        let worker = this.makeSelectionBuild(entries, learnedStyleKeys);
         worker.revertBuildStatsDraft(this.attrHandler);
         worker.updatePoints(this.attrHandler);
 
@@ -1977,12 +2003,46 @@ class PerkTechniqueInspectPopupAttributeHandler extends InspectPopupAttributeHan
         } else {
             selectedNames.push(itemName);
         }
+        if (this.refusePerkSelection(selectedNames, ownedPerkNames, ownedSkillRanks)) return;
         // selectedItemId is undefined when the sidebar removes a perk whose row
         // isn't listed under the current filter.
         if (selectedItemId != undefined) {
             this.attrHandler.addUpdate(this.repeater.getFieldName(selectedItemId, WuxDef.GetVariable("Popup_ItemSelectIsOn")), alreadySelected ? "0" : "on");
         }
         this.writePerkSelection(selectedNames, ownedPerkNames, ownedSkillRanks);
+    }
+
+    // The build with a selection's perks taken, on top of the snapshot taken when the
+    // popup opened. Nothing is written.
+    makeSelectionBuild(selectedNames, ownedPerkNames, ownedSkillRanks) {
+        let worker = new WuxPerkWorkerBuild();
+        worker.setBuildStats(WuxDef.GetVariable("Popup_InspectDraftSnapshot"), this.attrHandler);
+        if (worker.buildStats.keys == undefined) {
+            // An empty snapshot ("{}") imports without its lists.
+            worker.buildStats = new WorkerBuildStats();
+        }
+        let skillRanks = selectedNames.filter(name => name === SKILL_POINTS_PERK).length;
+        if (skillRanks > 0) {
+            worker.addBuildStat(this.attrHandler, WuxDef.GetVariable("AdvancementSkill"), (ownedSkillRanks || 0) + skillRanks);
+        }
+        new Set(selectedNames).forEach(name => {
+            if (name === SKILL_POINTS_PERK || ownedPerkNames.has(name)) return;
+            let perk = WuxPerks.Get(name);
+            if (perk == undefined) return;
+            worker.addBuildStat(this.attrHandler, perk.createDefinition(WuxDef.Get("Perk")).getVariable(), perk.cost);
+        });
+        return worker;
+    }
+
+    // Whether a new selection costs more Perk Points than the character has
+    // (WuxSpendingLimit). The current one is Popup_InspectSelectedList.
+    refusePerkSelection(selectedNames, ownedPerkNames, ownedSkillRanks) {
+        let getRemaining = names => {
+            let worker = this.makeSelectionBuild(names, ownedPerkNames, ownedSkillRanks);
+            return this.attrHandler.parseInt(worker.attrMax) - worker.getPointsTotal();
+        };
+        let previousNames = InspectCart.parseSelectedNames(this.attrHandler.parseString(WuxDef.GetVariable("Popup_InspectSelectedList")));
+        return WuxSpendingLimit.RefusePopupSpend(this.attrHandler, "Perk", getRemaining(previousNames), getRemaining(selectedNames));
     }
 
     // The selection everywhere it shows: Popup_InspectSelectedList, the Selected
@@ -2004,23 +2064,10 @@ class PerkTechniqueInspectPopupAttributeHandler extends InspectPopupAttributeHan
         let count = new Set(selectedNames).size;
         this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectAddType"), count > 1 ? "Add Perks" : "Add Perk");
 
-        let worker = new WuxPerkWorkerBuild();
-        worker.setBuildStats(WuxDef.GetVariable("Popup_InspectDraftSnapshot"), this.attrHandler);
-        if (worker.buildStats.keys == undefined) {
-            // An empty snapshot ("{}") imports without its lists.
-            worker.buildStats = new WorkerBuildStats();
-        }
-        let skillRanks = selectedNames.filter(name => name === SKILL_POINTS_PERK).length;
-        if (skillRanks > 0) {
-            worker.updateBuildStats(this.attrHandler, WuxDef.GetVariable("AdvancementSkill"), (ownedSkillRanks || 0) + skillRanks);
-        }
-        new Set(selectedNames).forEach(name => {
-            if (name === SKILL_POINTS_PERK || ownedPerkNames.has(name)) return;
-            let perk = WuxPerks.Get(name);
-            if (perk == undefined) return;
-            worker.updateBuildStats(this.attrHandler, perk.createDefinition(WuxDef.Get("Perk")).getVariable(), perk.cost);
-        });
+        let worker = this.makeSelectionBuild(selectedNames, ownedPerkNames, ownedSkillRanks);
+        worker.revertBuildStatsDraft(this.attrHandler);
         worker.updatePoints(this.attrHandler);
+        clearSelectionTrainingCost(this.attrHandler);
     }
 
     // Full technique card per row, mirroring TechniqueInspectPopupAttributeHandler's
@@ -2126,6 +2173,7 @@ class PerkTechniqueInspectionPopup extends InspectionPopup {
         this.changeSelection((handler, attrHandler, owned, skillRanks, selectedRaw) => {
             let names = InspectCart.parseSelectedNames(selectedRaw).filter(name => name !== SKILL_POINTS_PERK);
             for (let i = 0; i < count; i++) names.push(SKILL_POINTS_PERK);
+            if (handler.refusePerkSelection(names, owned, skillRanks)) return;
             handler.writePerkSelection(names, owned, skillRanks);
         });
     }
@@ -4761,9 +4809,11 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
             Debug.Log(`No skill for ${eventinfo.sourceAttribute}`);
             return;
         }
-        let inspectPopup = new TechniqueInspectionPopup(new WorkerAttributeHandler());
-        inspectPopup.takeSkill(skillDefinition);
-        inspectPopup.attributeHandler.run();
+        WuxSpendingLimit.CheckFromPopup(new WuxSkillWorkerBuild(), skillDefinition.getVariable(WuxDef._rank), "on", () => {
+            let inspectPopup = new TechniqueInspectionPopup(new WorkerAttributeHandler());
+            inspectPopup.takeSkill(skillDefinition);
+            inspectPopup.attributeHandler.run();
+        });
     };
 
     // A locked awakening's Take button (Popup_PerkView's takeskill): the open perk's skill.
@@ -4776,9 +4826,11 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
             let skillDefinition = perk != undefined
                 ? WuxStyleSets.GetStyleSkillDefinitions().find(definition => definition.getTitle() === perk.skill) : undefined;
             if (skillDefinition == undefined) return;
-            let inspectPopup = new PerkTechniqueInspectionPopup(new WorkerAttributeHandler());
-            inspectPopup.takeSkill(skillDefinition);
-            inspectPopup.attributeHandler.run();
+            WuxSpendingLimit.CheckFromPopup(new WuxSkillWorkerBuild(), skillDefinition.getVariable(WuxDef._rank), "on", () => {
+                let inspectPopup = new PerkTechniqueInspectionPopup(new WorkerAttributeHandler());
+                inspectPopup.takeSkill(skillDefinition);
+                inspectPopup.attributeHandler.run();
+            });
         });
         attributeHandler.run();
     };
@@ -4827,7 +4879,14 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
             handler.jobView = makeJobView(attrHandler, viewedJob);
             let entry = handler.jobView.learnedNames.has(name) ? `-${name}` : name;
             let entries = InspectCart.parseSelectedNames(attrHandler.parseString(WuxDef.GetVariable("Popup_InspectSelectedList")));
-            handler.writeJobSelection(entries.includes(entry) ? entries.filter(other => other !== entry) : entries.concat([entry]));
+            let newEntries = entries.includes(entry) ? entries.filter(other => other !== entry) : entries.concat([entry]);
+            // Job Points left with a selection: a job to learn costs one, one to unlearn gives one back.
+            let getRemaining = list => handler.jobView.points
+                - list.reduce((total, name) => total + (name.startsWith("-") ? -1 : 1), 0);
+            if (WuxSpendingLimit.RefusePopupSpend(attrHandler, "Job", getRemaining(entries), getRemaining(newEntries))) {
+                return;
+            }
+            handler.writeJobSelection(newEntries);
         });
         attributeHandler.run();
     };

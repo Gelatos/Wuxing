@@ -1727,6 +1727,17 @@
       "Description": "If this is on, the Actions page leaves out techniques this character can't use right now, such as ones that need another affinity or different gear. If it is off, they are shown with the reason they can't be used. Techniques above your max CR or for another ancestry are always left out."
     },
     {
+      "Name": "AllowOverspending",
+      "Title": "Allow Overspending",
+      "Group": "Forme",
+      "Description": "If this is on, this character can spend more points than they have and equip more items than they have slots for. If it is off, the sheet stops them from taking another option they have no points or slots left for. Anything already over the limit stays."
+    },
+    {
+      "Name": "SpendingWarning",
+      "Title": "Spending Warning",
+      "Group": "Forme"
+    },
+    {
       "Name": "KeepActionFilter",
       "Title": "Keep My Action Filter",
       "Group": "Forme",

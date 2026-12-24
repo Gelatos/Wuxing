@@ -174,6 +174,16 @@ class WorkerAttributeHandler extends AttributeHandler {
 	async run() {
 		let loadingScreenAttr = this.showLoadingScreenOnRun ? WuxDef.GetVariable("Loading") : undefined;
 		let endTurn = undefined;
+		// Roll20 forgets the active character when its callback returns, which is at this
+		// function's first await (e.g. run called from a getSectionIDs callback, as the
+		// Manual's is), and then refuses every read and write. So the character is kept
+		// here and set again after each await.
+		let characterId = getActiveCharacterId();
+		let keepCharacter = () => {
+			if (characterId) {
+				setActiveCharacterId(characterId);
+			}
+		};
 		try {
 			let attributeHandler = this;
 			if (loadingScreenAttr != undefined) {
@@ -183,13 +193,16 @@ class WorkerAttributeHandler extends AttributeHandler {
 				await setAttrsAsync({[loadingScreenAttr]: "1"}, {silent: true});
 				attributeHandler.loadingScreenShown = true;
 				await new Promise(resolve => setTimeout(resolve, LOADING_SCREEN_PAINT_DELAY));
+				keepCharacter();
 			}
 			if (attributeHandler.turnName != undefined) {
 				endTurn = await WorkerTurns.Wait(attributeHandler.turnName);
+				keepCharacter();
 			}
 			// Asked for all at once: the technique lists alone are 14 sections.
 			let sections = Object.values(attributeHandler.repeatingSections);
 			let sectionIds = await Promise.all(sections.map(section => getSectionIDsAsync(section.repeatingSection)));
+			keepCharacter();
 			sections.forEach(function (section, index) {
 				section.ids = sectionIds[index];
 				section.addAttributeMods(attributeHandler);
@@ -200,6 +213,7 @@ class WorkerAttributeHandler extends AttributeHandler {
 			// places to add them at each one.
 			if (attributeHandler.mods.length > 0) {
 				attributeHandler.addMod(WuxTrainingPool.GetMods());
+				attributeHandler.addMod(WuxSpendingLimit.GetMods());
 			}
 			// getAttrsAsync/setAttrsAsync are independent, self-contained wrappers
 			// (each does its own active-character-id save/restore around the
@@ -209,6 +223,7 @@ class WorkerAttributeHandler extends AttributeHandler {
 			attributeHandler.current = attributeHandler.mods.length > 0
 				? await getAttrsAsync(attributeHandler.mods)
 				: {};
+			keepCharacter();
 
 			// A callback may return a promise (e.g. the technique row builder waiting
 			// on SetTechniqueBoosters' own write, see Worker-Actions.js updateAllActions)
@@ -220,6 +235,7 @@ class WorkerAttributeHandler extends AttributeHandler {
 				let result = attributeHandler.getCallbacks[i](attributeHandler);
 				if (result != undefined && typeof result.then === "function") {
 					await result;
+					keepCharacter();
 				}
 			}
 			// One setAttrs for the regular update and every repeating section's row
@@ -236,10 +252,12 @@ class WorkerAttributeHandler extends AttributeHandler {
 			let rowWrites = attributeHandler.maxRowAttributesPerWrite > 0 ? attributeHandler.splitRowUpdate(rowUpdate) : [rowUpdate];
 			for (let i = 0; i < rowWrites.length - 1; i++) {
 				await setAttrsAsync(rowWrites[i], {silent: true});
+				keepCharacter();
 			}
 			Object.assign(combinedUpdate, rowWrites[rowWrites.length - 1]);
 			if (Object.keys(combinedUpdate).length > 0) {
 				await setAttrsAsync(combinedUpdate, {silent: true});
+				keepCharacter();
 			}
 
 			if (endTurn != undefined) {
@@ -254,6 +272,7 @@ class WorkerAttributeHandler extends AttributeHandler {
 				let result = attributeHandler.finishCallbacks[i](attributeHandler);
 				if (result != undefined && typeof result.then === "function") {
 					await result;
+					keepCharacter();
 				}
 			}
 			return true;
@@ -265,6 +284,7 @@ class WorkerAttributeHandler extends AttributeHandler {
 			}
 			// LoadingScreenHandler (hideWithLastWrite) hides the overlay itself on false.
 			if (loadingScreenAttr != undefined) {
+				keepCharacter();
 				try { await setAttrsAsync({[loadingScreenAttr]: "0"}, {silent: true}); } catch (e2) {}
 			}
 			return false;
@@ -482,6 +502,153 @@ var WuxTrainingPool = WuxTrainingPool || (function () {
 		GetPoolState: getPoolState,
 		GetSelectionCost: getSelectionCost,
 		Refresh: refresh
+	};
+}());
+
+// The Allow Overspending setting (Forme_AllowOverspending, off by default). While it is
+// off, a choice that costs more points than the character has left is refused, and so is
+// equipping past the equipment slots (toggleEquipRow, Worker-Gear.js). A choice that
+// gives points back always goes through, even while the character is still over.
+//   Check - a field on a page: puts it back and says why above the footer
+//           (Forme_SpendingWarning, buildSpendingWarning in WuxGS-MainSheet.js)
+//   RefusePopupSpend - a selection in a catalog popup: says why by its Add button
+var WuxSpendingLimit = WuxSpendingLimit || (function () {
+	'use strict';
+
+	const settingVar = WuxDef.GetVariable("Forme_AllowOverspending");
+	const warningVar = WuxDef.GetVariable("Forme_SpendingWarning");
+	const pointNames = {
+		Skill: "Skill Points", Job: "Job Points", Technique: "Style Points",
+		Attribute: "Attribute Points", Perk: "Perk Points", Knowledge: "Knowledge Points"
+	};
+	const howToFix = "or turn on Allow Overspending in the sidebar.";
+
+	var
+		// Read by every handler (WorkerAttributeHandler.run), like Training's.
+		getMods = function () {
+			return [settingVar];
+		},
+
+		isAllowed = function (attrHandler) {
+			return attrHandler.parseString(settingVar) === "on";
+		},
+
+		// Why a choice can't be taken: undefined when it can, else its cost and the points
+		// left for it, Training Points included. remainingBefore/After: the pool's own
+		// points left without and with the choice (negative once it draws Training).
+		getShortfall = function (attrHandler, poolId, remainingBefore, remainingAfter) {
+			if (remainingAfter >= remainingBefore || isAllowed(attrHandler)) {
+				return undefined;
+			}
+			let training = WuxTrainingPool.IsPool(poolId)
+				? Math.max(0, WuxTrainingPool.GetMax(attrHandler) - WuxTrainingPool.GetUsedByOthers(attrHandler, poolId)) : 0;
+			if (remainingAfter + training >= 0) {
+				return undefined;
+			}
+			return {name: pointNames[poolId], cost: remainingBefore - remainingAfter, left: Math.max(0, remainingBefore + training)};
+		},
+
+		// The points a build has left of its own max.
+		getRemaining = function (attrHandler, worker) {
+			if (worker.removeUnrankedExpertises != undefined) {
+				worker.removeUnrankedExpertises();
+			}
+			return attrHandler.parseInt(worker.attrMax) - worker.getSpentPoints();
+		},
+
+		// getShortfall for setting one field of a build (its draft and max are read).
+		getFieldShortfall = function (attrHandler, worker, fieldName, value) {
+			worker.setBuildStatsDraft(attrHandler);
+			if (worker.buildStats.keys == undefined) {
+				// An empty draft ("{}") imports without its lists.
+				worker.buildStats.keys = [];
+				worker.buildStats.values = {};
+			}
+			let before = getRemaining(attrHandler, worker);
+			// An event names a row's field in lower case, whatever case its id has.
+			let storedName = worker.buildStats.keys.find(key => key.toLowerCase() === fieldName.toLowerCase());
+			worker.addBuildStat(attrHandler, storedName != undefined ? storedName : fieldName, value);
+			return getShortfall(attrHandler, worker.definition.name, before, getRemaining(attrHandler, worker));
+		},
+
+		warn = function (attrHandler, message) {
+			attrHandler.addUpdate(warningVar, `${message}, ${howToFix}`);
+		},
+		warnShortfall = function (attrHandler, shortfall) {
+			warn(attrHandler, `Not enough ${shortfall.name}: this costs ${shortfall.cost} and you have ${shortfall.left} left. Free some up first`);
+		},
+		clearWarningIn = function (attrHandler) {
+			if (!["", "0"].includes(attrHandler.parseString(warningVar))) {
+				attrHandler.addUpdate(warningVar, "0");
+			}
+		},
+		clearWarning = function () {
+			let attributeHandler = new WorkerAttributeHandler();
+			attributeHandler.addMod(warningVar);
+			attributeHandler.addGetAttrCallback(clearWarningIn);
+			attributeHandler.run();
+		},
+
+		// The player changed a field that spends worker's points: calls onAllowed, or puts
+		// the field back to what it was. value: what the build stores for it.
+		check = function (eventinfo, worker, value, onAllowed) {
+			let attributeHandler = new WorkerAttributeHandler();
+			attributeHandler.addMod([worker.attrMax, worker.attrBuildDraft, warningVar]);
+			attributeHandler.addGetAttrCallback(function (attrHandler) {
+				let shortfall = getFieldShortfall(attrHandler, worker, eventinfo.sourceAttribute, value);
+				if (shortfall == undefined) {
+					clearWarningIn(attrHandler);
+					attributeHandler.addFinishCallback(() => { onAllowed(); });
+					return;
+				}
+				Debug.Log(`Refused ${eventinfo.sourceAttribute}: ${JSON.stringify(shortfall)}`);
+				let previous = eventinfo.previousValue;
+				attrHandler.addUpdate(eventinfo.sourceAttribute, previous == undefined || previous === "" ? "0" : previous);
+				warnShortfall(attrHandler, shortfall);
+			});
+			attributeHandler.run();
+		},
+
+		writePopupShortfall = function (attrHandler, shortfall) {
+			attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectAddType", "tpnote"),
+				`Not enough ${shortfall.name} (costs ${shortfall.cost}, ${shortfall.left} left)`);
+			attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectAddType", "tpstate"), "-1");
+		},
+		// Whether a popup's new selection costs too much. The caller then leaves the
+		// selection as it was.
+		refusePopupSpend = function (attrHandler, poolId, remainingBefore, remainingAfter) {
+			let shortfall = getShortfall(attrHandler, poolId, remainingBefore, remainingAfter);
+			if (shortfall == undefined) {
+				return false;
+			}
+			writePopupShortfall(attrHandler, shortfall);
+			return true;
+		},
+		// Check for a field a popup sets by itself (its Take button on a skill).
+		checkFromPopup = function (worker, fieldName, value, onAllowed) {
+			let attributeHandler = new WorkerAttributeHandler();
+			attributeHandler.addMod([worker.attrMax, worker.attrBuildDraft]);
+			attributeHandler.addGetAttrCallback(function (attrHandler) {
+				let shortfall = getFieldShortfall(attrHandler, worker, fieldName, value);
+				if (shortfall == undefined) {
+					attributeHandler.addFinishCallback(() => { onAllowed(); });
+					return;
+				}
+				writePopupShortfall(attrHandler, shortfall);
+			});
+			attributeHandler.run();
+		};
+
+	return {
+		GetMods: getMods,
+		IsAllowed: isAllowed,
+		GetFieldShortfall: getFieldShortfall,
+		Warn: warn,
+		WarnShortfall: warnShortfall,
+		ClearWarning: clearWarning,
+		Check: check,
+		RefusePopupSpend: refusePopupSpend,
+		CheckFromPopup: checkFromPopup
 	};
 }());
 
@@ -1230,6 +1397,10 @@ class WuxAttributeWorkerBuild extends WuxWorkerBuild {
 		super("Attribute");
 	}
 
+	getSpentPoints() {
+		return this.getPointsTotal();
+	}
+
 	updatePoints(attributeHandler, perkCost) {
 		let buildPoints = this.getPointsTotal();
 		let buildPointsMax = attributeHandler.parseInt(this.attrMax);
@@ -1274,6 +1445,10 @@ class WuxPerkWorkerBuild extends WuxWorkerBuild {
 		attributeHandler.addUpdate(updatingAttr, rank);
 		// Track rank × cost in build stats so perk point totals stay accurate
 		super.changeWorkerAttribute(attributeHandler, updatingAttr, rank * perkCost);
+	}
+
+	getSpentPoints() {
+		return this.getPointsTotal();
 	}
 
 	changeCostOnly(attributeHandler, updatingAttr, cost) {
