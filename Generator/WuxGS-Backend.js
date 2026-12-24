@@ -373,6 +373,8 @@ var OverviewBuilder = OverviewBuilder || (function () {
             output += listenerLockGeneratorFieldOnEdit();
             output += listenerUpdatePersonalityDescription();
             output += listenerUpdateMotivationDescription();
+            output += listenerPickInfluence("Soc_Personality", "PersonalityType");
+            output += listenerPickInfluence("Soc_Motivation", "MotivationType");
             return output;
         },
         listenerUpdateDisplayName = function () {
@@ -511,6 +513,14 @@ var OverviewBuilder = OverviewBuilder || (function () {
             let output = `WuxWorkerGeneral.UpdatePersonalityDescription(eventinfo)`;
 
             return WuxSheetBackend.OnChange(groupVariableNames, output, true);
+        },
+        // The options in an influence's popup (printInfluencePopupOverlay, WuxGS-MainSheet.js).
+        listenerPickInfluence = function (selectName, groupName) {
+            let selectDef = WuxDef.Get(selectName);
+            let pickNames = WuxDef.Filter([new DatabaseFilterData("group", groupName)])
+                .map(option => selectDef.getVariable(`_pick${option.title.toLowerCase()}`))
+                .concat(selectDef.getVariable("_picknone"));
+            return WuxSheetBackend.OnChange(pickNames, `WuxWorkerGeneral.PickInfluence(eventinfo, "${selectName}", "${groupName}")`, true);
         },
         listenerUpdateMotivationDescription = function () {
             let groupVariableNames = [WuxDef.GetVariable("Soc_Motivation")];

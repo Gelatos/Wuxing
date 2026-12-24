@@ -17827,7 +17827,7 @@ div.wuxButton.wuxManualButton:hover span {
 }
 
 /* Attribute tiles (printAttribute, WuxGS-Advancement.js), always three to a row: the title
-   (the Manual button, with the "i" badge), then the bonus over a gold bar with the rank's
+   (the Manual button, with the "i" badge), then the bonus over a brown bar with the rank's
    name. A see-through dropdown covers both, so a click anywhere below the title opens it. */
 .wuxStyledPage .wuxAttributeTiles
 {
@@ -17951,9 +17951,9 @@ div.wuxButton.wuxManualButton:hover span {
     box-sizing: border-box;
     height: 28px;
     padding-right: 14px;
-    border-top: 1px solid #f6d88f;
-    background-color: #d9b25e;
-    background-image: linear-gradient(45deg, transparent 50%, #2a120c 50%), linear-gradient(135deg, #2a120c 50%, transparent 50%), linear-gradient(to bottom, #f0cd7f, #c0923a);
+    border-top: 1px solid #7a5628;
+    background-color: #3f2b20;
+    background-image: linear-gradient(45deg, transparent 50%, #f0cd7f 50%), linear-gradient(135deg, #f0cd7f 50%, transparent 50%), linear-gradient(to bottom, #4d3628, #35241a);
     background-position: right 12px center, right 8px center, left top;
     background-size: 4px 4px, 4px 4px, 100% 100%;
     background-repeat: no-repeat;
@@ -17961,7 +17961,7 @@ div.wuxButton.wuxManualButton:hover span {
     font-size: 12px;
     font-weight: bold;
     line-height: 27px;
-    color: #2a120c;
+    color: #f0cd7f;
 }
 
 .wuxStyledPage .wuxAttributeTile .wuxAttributePick:hover
@@ -17971,7 +17971,7 @@ div.wuxButton.wuxManualButton:hover span {
 
 .wuxStyledPage .wuxAttributeTile .wuxAttributePick:hover .wuxAttributeBar
 {
-    background-image: linear-gradient(45deg, transparent 50%, #2a120c 50%), linear-gradient(135deg, #2a120c 50%, transparent 50%), linear-gradient(to bottom, #fbe6b0, #d9b25e);
+    background-image: linear-gradient(45deg, transparent 50%, #f6d88f 50%), linear-gradient(135deg, #f6d88f 50%, transparent 50%), linear-gradient(to bottom, #6b4c36, #4d3628);
 }
 
 /* In the sidebar: two to a row and smaller, the physical attributes down the left and the
@@ -21343,6 +21343,550 @@ div.wuxButton.wuxManualButton:hover span {
     font-size: 13px;
     font-weight: bold;
     color: #3b2f1c;
+}
+
+/*========================================
+    Influences: the picked personality and motivation (buildInfluencePick,
+    WuxGS-MainSheet.js) and the popup that lists them all (printInfluencePopupOverlay).
+========================================*/
+.wuxInfluencePick
+{
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    margin: 4px 0 10px;
+    border: 1px solid #7a5628;
+    background: linear-gradient(to bottom, #1d1411, #120c0a);
+}
+
+.wuxInfluencePick .wuxInfluenceFace
+{
+    display: none;
+}
+
+.wuxInfluencePick .wuxInfluenceFaceNone
+{
+    display: block;
+}
+
+.wuxInfluencePick .wuxInfluence-flag[value="Personality_Cultivator"] + .wuxInfluenceFaces .wuxInfluenceFaceNone,
+.wuxInfluencePick .wuxInfluence-flag[value="Personality_Pioneer"] + .wuxInfluenceFaces .wuxInfluenceFaceNone,
+.wuxInfluencePick .wuxInfluence-flag[value="Personality_Visionary"] + .wuxInfluenceFaces .wuxInfluenceFaceNone,
+.wuxInfluencePick .wuxInfluence-flag[value="Personality_Idealist"] + .wuxInfluenceFaces .wuxInfluenceFaceNone,
+.wuxInfluencePick .wuxInfluence-flag[value="Personality_Zealot"] + .wuxInfluenceFaces .wuxInfluenceFaceNone,
+.wuxInfluencePick .wuxInfluence-flag[value="Personality_Charmer"] + .wuxInfluenceFaces .wuxInfluenceFaceNone,
+.wuxInfluencePick .wuxInfluence-flag[value="Personality_Catalyst"] + .wuxInfluenceFaces .wuxInfluenceFaceNone,
+.wuxInfluencePick .wuxInfluence-flag[value="Personality_Leader"] + .wuxInfluenceFaces .wuxInfluenceFaceNone,
+.wuxInfluencePick .wuxInfluence-flag[value="Personality_Bastion"] + .wuxInfluenceFaces .wuxInfluenceFaceNone,
+.wuxInfluencePick .wuxInfluence-flag[value="Personality_Realist"] + .wuxInfluenceFaces .wuxInfluenceFaceNone,
+.wuxInfluencePick .wuxInfluence-flag[value="Personality_Traditionalist"] + .wuxInfluenceFaces .wuxInfluenceFaceNone,
+.wuxInfluencePick .wuxInfluence-flag[value="Personality_Provider"] + .wuxInfluenceFaces .wuxInfluenceFaceNone,
+.wuxInfluencePick .wuxInfluence-flag[value="Personality_Stoic"] + .wuxInfluenceFaces .wuxInfluenceFaceNone,
+.wuxInfluencePick .wuxInfluence-flag[value="Personality_Purist"] + .wuxInfluenceFaces .wuxInfluenceFaceNone,
+.wuxInfluencePick .wuxInfluence-flag[value="Personality_Arbiter"] + .wuxInfluenceFaces .wuxInfluenceFaceNone,
+.wuxInfluencePick .wuxInfluence-flag[value="Personality_Blade"] + .wuxInfluenceFaces .wuxInfluenceFaceNone,
+.wuxInfluencePick .wuxInfluence-flag[value="Personality_Sage"] + .wuxInfluenceFaces .wuxInfluenceFaceNone,
+.wuxInfluencePick .wuxInfluence-flag[value="Personality_Mystic"] + .wuxInfluenceFaces .wuxInfluenceFaceNone,
+.wuxInfluencePick .wuxInfluence-flag[value="Personality_Schemer"] + .wuxInfluenceFaces .wuxInfluenceFaceNone,
+.wuxInfluencePick .wuxInfluence-flag[value="Personality_Adapter"] + .wuxInfluenceFaces .wuxInfluenceFaceNone,
+.wuxInfluencePick .wuxInfluence-flag[value="Motivation_Change"] + .wuxInfluenceFaces .wuxInfluenceFaceNone,
+.wuxInfluencePick .wuxInfluence-flag[value="Motivation_Discovery"] + .wuxInfluenceFaces .wuxInfluenceFaceNone,
+.wuxInfluencePick .wuxInfluence-flag[value="Motivation_Growth"] + .wuxInfluenceFaces .wuxInfluenceFaceNone,
+.wuxInfluencePick .wuxInfluence-flag[value="Motivation_Legacy"] + .wuxInfluenceFaces .wuxInfluenceFaceNone,
+.wuxInfluencePick .wuxInfluence-flag[value="Motivation_Devotion"] + .wuxInfluenceFaces .wuxInfluenceFaceNone,
+.wuxInfluencePick .wuxInfluence-flag[value="Motivation_Glory"] + .wuxInfluenceFaces .wuxInfluenceFaceNone,
+.wuxInfluencePick .wuxInfluence-flag[value="Motivation_Momentum"] + .wuxInfluenceFaces .wuxInfluenceFaceNone,
+.wuxInfluencePick .wuxInfluence-flag[value="Motivation_Warmth"] + .wuxInfluenceFaces .wuxInfluenceFaceNone,
+.wuxInfluencePick .wuxInfluence-flag[value="Motivation_Preservation"] + .wuxInfluenceFaces .wuxInfluenceFaceNone,
+.wuxInfluencePick .wuxInfluence-flag[value="Motivation_Protection"] + .wuxInfluenceFaces .wuxInfluenceFaceNone,
+.wuxInfluencePick .wuxInfluence-flag[value="Motivation_Stability"] + .wuxInfluenceFaces .wuxInfluenceFaceNone,
+.wuxInfluencePick .wuxInfluence-flag[value="Motivation_Sustenance"] + .wuxInfluenceFaces .wuxInfluenceFaceNone,
+.wuxInfluencePick .wuxInfluence-flag[value="Motivation_Excellence"] + .wuxInfluenceFaces .wuxInfluenceFaceNone,
+.wuxInfluencePick .wuxInfluence-flag[value="Motivation_Mastery"] + .wuxInfluenceFaces .wuxInfluenceFaceNone,
+.wuxInfluencePick .wuxInfluence-flag[value="Motivation_Order"] + .wuxInfluenceFaces .wuxInfluenceFaceNone,
+.wuxInfluencePick .wuxInfluence-flag[value="Motivation_Truth"] + .wuxInfluenceFaces .wuxInfluenceFaceNone,
+.wuxInfluencePick .wuxInfluence-flag[value="Motivation_Absolution"] + .wuxInfluenceFaces .wuxInfluenceFaceNone,
+.wuxInfluencePick .wuxInfluence-flag[value="Motivation_Enlightenment"] + .wuxInfluenceFaces .wuxInfluenceFaceNone,
+.wuxInfluencePick .wuxInfluence-flag[value="Motivation_Knowledge"] + .wuxInfluenceFaces .wuxInfluenceFaceNone,
+.wuxInfluencePick .wuxInfluence-flag[value="Motivation_Mystery"] + .wuxInfluenceFaces .wuxInfluenceFaceNone
+{
+    display: none;
+}
+
+.wuxInfluencePick .wuxInfluence-flag[value="Personality_Cultivator"] + .wuxInfluenceFaces .wuxInfluenceFace-Personality_Cultivator,
+.wuxInfluencePick .wuxInfluence-flag[value="Personality_Pioneer"] + .wuxInfluenceFaces .wuxInfluenceFace-Personality_Pioneer,
+.wuxInfluencePick .wuxInfluence-flag[value="Personality_Visionary"] + .wuxInfluenceFaces .wuxInfluenceFace-Personality_Visionary,
+.wuxInfluencePick .wuxInfluence-flag[value="Personality_Idealist"] + .wuxInfluenceFaces .wuxInfluenceFace-Personality_Idealist,
+.wuxInfluencePick .wuxInfluence-flag[value="Personality_Zealot"] + .wuxInfluenceFaces .wuxInfluenceFace-Personality_Zealot,
+.wuxInfluencePick .wuxInfluence-flag[value="Personality_Charmer"] + .wuxInfluenceFaces .wuxInfluenceFace-Personality_Charmer,
+.wuxInfluencePick .wuxInfluence-flag[value="Personality_Catalyst"] + .wuxInfluenceFaces .wuxInfluenceFace-Personality_Catalyst,
+.wuxInfluencePick .wuxInfluence-flag[value="Personality_Leader"] + .wuxInfluenceFaces .wuxInfluenceFace-Personality_Leader,
+.wuxInfluencePick .wuxInfluence-flag[value="Personality_Bastion"] + .wuxInfluenceFaces .wuxInfluenceFace-Personality_Bastion,
+.wuxInfluencePick .wuxInfluence-flag[value="Personality_Realist"] + .wuxInfluenceFaces .wuxInfluenceFace-Personality_Realist,
+.wuxInfluencePick .wuxInfluence-flag[value="Personality_Traditionalist"] + .wuxInfluenceFaces .wuxInfluenceFace-Personality_Traditionalist,
+.wuxInfluencePick .wuxInfluence-flag[value="Personality_Provider"] + .wuxInfluenceFaces .wuxInfluenceFace-Personality_Provider,
+.wuxInfluencePick .wuxInfluence-flag[value="Personality_Stoic"] + .wuxInfluenceFaces .wuxInfluenceFace-Personality_Stoic,
+.wuxInfluencePick .wuxInfluence-flag[value="Personality_Purist"] + .wuxInfluenceFaces .wuxInfluenceFace-Personality_Purist,
+.wuxInfluencePick .wuxInfluence-flag[value="Personality_Arbiter"] + .wuxInfluenceFaces .wuxInfluenceFace-Personality_Arbiter,
+.wuxInfluencePick .wuxInfluence-flag[value="Personality_Blade"] + .wuxInfluenceFaces .wuxInfluenceFace-Personality_Blade,
+.wuxInfluencePick .wuxInfluence-flag[value="Personality_Sage"] + .wuxInfluenceFaces .wuxInfluenceFace-Personality_Sage,
+.wuxInfluencePick .wuxInfluence-flag[value="Personality_Mystic"] + .wuxInfluenceFaces .wuxInfluenceFace-Personality_Mystic,
+.wuxInfluencePick .wuxInfluence-flag[value="Personality_Schemer"] + .wuxInfluenceFaces .wuxInfluenceFace-Personality_Schemer,
+.wuxInfluencePick .wuxInfluence-flag[value="Personality_Adapter"] + .wuxInfluenceFaces .wuxInfluenceFace-Personality_Adapter,
+.wuxInfluencePick .wuxInfluence-flag[value="Motivation_Change"] + .wuxInfluenceFaces .wuxInfluenceFace-Motivation_Change,
+.wuxInfluencePick .wuxInfluence-flag[value="Motivation_Discovery"] + .wuxInfluenceFaces .wuxInfluenceFace-Motivation_Discovery,
+.wuxInfluencePick .wuxInfluence-flag[value="Motivation_Growth"] + .wuxInfluenceFaces .wuxInfluenceFace-Motivation_Growth,
+.wuxInfluencePick .wuxInfluence-flag[value="Motivation_Legacy"] + .wuxInfluenceFaces .wuxInfluenceFace-Motivation_Legacy,
+.wuxInfluencePick .wuxInfluence-flag[value="Motivation_Devotion"] + .wuxInfluenceFaces .wuxInfluenceFace-Motivation_Devotion,
+.wuxInfluencePick .wuxInfluence-flag[value="Motivation_Glory"] + .wuxInfluenceFaces .wuxInfluenceFace-Motivation_Glory,
+.wuxInfluencePick .wuxInfluence-flag[value="Motivation_Momentum"] + .wuxInfluenceFaces .wuxInfluenceFace-Motivation_Momentum,
+.wuxInfluencePick .wuxInfluence-flag[value="Motivation_Warmth"] + .wuxInfluenceFaces .wuxInfluenceFace-Motivation_Warmth,
+.wuxInfluencePick .wuxInfluence-flag[value="Motivation_Preservation"] + .wuxInfluenceFaces .wuxInfluenceFace-Motivation_Preservation,
+.wuxInfluencePick .wuxInfluence-flag[value="Motivation_Protection"] + .wuxInfluenceFaces .wuxInfluenceFace-Motivation_Protection,
+.wuxInfluencePick .wuxInfluence-flag[value="Motivation_Stability"] + .wuxInfluenceFaces .wuxInfluenceFace-Motivation_Stability,
+.wuxInfluencePick .wuxInfluence-flag[value="Motivation_Sustenance"] + .wuxInfluenceFaces .wuxInfluenceFace-Motivation_Sustenance,
+.wuxInfluencePick .wuxInfluence-flag[value="Motivation_Excellence"] + .wuxInfluenceFaces .wuxInfluenceFace-Motivation_Excellence,
+.wuxInfluencePick .wuxInfluence-flag[value="Motivation_Mastery"] + .wuxInfluenceFaces .wuxInfluenceFace-Motivation_Mastery,
+.wuxInfluencePick .wuxInfluence-flag[value="Motivation_Order"] + .wuxInfluenceFaces .wuxInfluenceFace-Motivation_Order,
+.wuxInfluencePick .wuxInfluence-flag[value="Motivation_Truth"] + .wuxInfluenceFaces .wuxInfluenceFace-Motivation_Truth,
+.wuxInfluencePick .wuxInfluence-flag[value="Motivation_Absolution"] + .wuxInfluenceFaces .wuxInfluenceFace-Motivation_Absolution,
+.wuxInfluencePick .wuxInfluence-flag[value="Motivation_Enlightenment"] + .wuxInfluenceFaces .wuxInfluenceFace-Motivation_Enlightenment,
+.wuxInfluencePick .wuxInfluence-flag[value="Motivation_Knowledge"] + .wuxInfluenceFaces .wuxInfluenceFace-Motivation_Knowledge,
+.wuxInfluencePick .wuxInfluence-flag[value="Motivation_Mystery"] + .wuxInfluenceFaces .wuxInfluenceFace-Motivation_Mystery
+{
+    display: block;
+}
+
+.wuxInfluenceName
+{
+    display: flex;
+    align-items: center;
+    padding: 7px 10px 0;
+}
+
+.wuxInfluenceDot
+{
+    display: inline-block;
+    flex: 0 0 9px;
+    width: 9px;
+    height: 9px;
+    margin-right: 7px;
+    border-radius: 50%;
+    background: #d1bd9c;
+}
+
+.wuxInfluenceDot-Wood
+{
+    background: #4fae5a;
+}
+
+.wuxInfluenceDot-Fire
+{
+    background: #e0533a;
+}
+
+.wuxInfluenceDot-Earth
+{
+    background: #c9973a;
+}
+
+.wuxInfluenceDot-Metal
+{
+    background: #f7f3ee;
+}
+
+.wuxInfluenceDot-Water
+{
+    background: #4a90d9;
+}
+
+/* White on the popup's tan needs an edge. */
+.wuxInfluenceRowTitle .wuxInfluenceDot-Metal
+{
+    box-shadow: 0 0 0 1px #8f7f60;
+}
+
+.wuxInfluenceTitle
+{
+    flex: 1 1 auto;
+    font-family: "Noto Serif TC", "Source Serif Pro", Georgia, serif;
+    font-size: 15px;
+    font-weight: bold;
+    line-height: 20px;
+    color: #f0cd7f;
+}
+
+.wuxInfluenceElement
+{
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #a8987a;
+}
+
+.wuxInfluenceText
+{
+    padding: 2px 10px 8px 26px;
+    font-size: 12px;
+    line-height: 16px;
+    color: #e4dbc6;
+}
+
+.wuxInfluenceFaceNone .wuxInfluenceText
+{
+    padding: 8px 10px;
+    font-style: italic;
+    color: #a8987a;
+}
+
+.wuxInfluenceBar
+{
+    border-top: 1px solid #7a5628;
+    background: linear-gradient(to bottom, #4d3628, #35241a);
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 12px;
+    font-weight: bold;
+    line-height: 24px;
+    text-align: center;
+    color: #f0cd7f;
+}
+
+.wuxInfluencePick:hover .wuxInfluenceBar
+{
+    background: linear-gradient(to bottom, #6b4c36, #4d3628);
+}
+
+/* See-through, over the whole face. */
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePick .wuxButton.wuxInfluenceOpen
+{
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePick .wuxInfluenceOpen input,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluenceOption input,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluenceClear input
+{
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    -webkit-appearance: none;
+    appearance: none;
+    border-radius: 0;
+    cursor: pointer;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxPopup.wuxInfluencePopup
+{
+    width: 92%;
+    max-width: 900px;
+    height: auto;
+    max-height: 88%;
+}
+
+.wuxInfluenceBody
+{
+    flex: 1 1 auto;
+    box-sizing: border-box;
+    min-height: 0;
+    padding: 14px 14px 10px;
+    overflow-y: auto;
+}
+
+.wuxInfluenceRow
+{
+    display: grid;
+    grid-template-columns: 118px repeat(4, minmax(0, 1fr));
+    gap: 7px;
+    margin-bottom: 8px;
+}
+
+.wuxInfluenceRowHead
+{
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    box-sizing: border-box;
+    padding: 4px 10px;
+    border: 1px solid #cdb88f;
+    background: #e7dbc1;
+}
+
+.wuxInfluenceRowTitle
+{
+    display: flex;
+    align-items: center;
+    font-family: "Noto Serif TC", "Source Serif Pro", Georgia, serif;
+    font-size: 15px;
+    font-weight: bold;
+    line-height: 20px;
+    color: #6b1511;
+}
+
+.wuxInfluenceRowTraits
+{
+    font-size: 12px;
+    font-style: italic;
+    line-height: 15px;
+    color: #69552f;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxButton.wuxInfluenceOption
+{
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    align-content: flex-start;
+    justify-content: flex-start;
+    box-sizing: border-box;
+    width: auto;
+    min-width: 0;
+    height: auto;
+    margin: 0;
+    padding: 7px 10px 8px;
+    border: 1px solid #cdb88f;
+    border-radius: 0;
+    background: #fbf6ea;
+    box-shadow: none;
+    text-align: left;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluenceOption > span
+{
+    position: static;
+    display: block;
+    width: auto;
+    margin: 0;
+    padding: 0;
+    transform: none;
+    line-height: 15px;
+    text-align: left;
+    white-space: normal;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluenceOption .wuxInfluenceOptionTitle
+{
+    display: block;
+    width: auto;
+    padding: 0;
+    text-align: left;
+    margin-bottom: 2px;
+    font-family: "Noto Serif TC", "Source Serif Pro", Georgia, serif;
+    font-size: 14px;
+    font-weight: bold;
+    line-height: 18px;
+    color: #6b1511;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluenceOption .wuxInfluenceOptionText
+{
+    display: block;
+    width: auto;
+    padding: 0;
+    text-align: left;
+    font-family: "Times New Roman", Times, serif;
+    font-size: 12px;
+    font-weight: normal;
+    line-height: 15px;
+    color: #33261a;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxButton.wuxInfluenceOption:hover
+{
+    border-color: #a87a2c;
+    background: #f0dfb4;
+}
+
+/* The one picked now. */
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Personality_Cultivator"] + .wuxInfluenceRows .wuxButton.wuxInfluenceOption-Personality_Cultivator,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Personality_Pioneer"] + .wuxInfluenceRows .wuxButton.wuxInfluenceOption-Personality_Pioneer,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Personality_Visionary"] + .wuxInfluenceRows .wuxButton.wuxInfluenceOption-Personality_Visionary,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Personality_Idealist"] + .wuxInfluenceRows .wuxButton.wuxInfluenceOption-Personality_Idealist,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Personality_Zealot"] + .wuxInfluenceRows .wuxButton.wuxInfluenceOption-Personality_Zealot,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Personality_Charmer"] + .wuxInfluenceRows .wuxButton.wuxInfluenceOption-Personality_Charmer,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Personality_Catalyst"] + .wuxInfluenceRows .wuxButton.wuxInfluenceOption-Personality_Catalyst,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Personality_Leader"] + .wuxInfluenceRows .wuxButton.wuxInfluenceOption-Personality_Leader,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Personality_Bastion"] + .wuxInfluenceRows .wuxButton.wuxInfluenceOption-Personality_Bastion,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Personality_Realist"] + .wuxInfluenceRows .wuxButton.wuxInfluenceOption-Personality_Realist,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Personality_Traditionalist"] + .wuxInfluenceRows .wuxButton.wuxInfluenceOption-Personality_Traditionalist,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Personality_Provider"] + .wuxInfluenceRows .wuxButton.wuxInfluenceOption-Personality_Provider,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Personality_Stoic"] + .wuxInfluenceRows .wuxButton.wuxInfluenceOption-Personality_Stoic,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Personality_Purist"] + .wuxInfluenceRows .wuxButton.wuxInfluenceOption-Personality_Purist,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Personality_Arbiter"] + .wuxInfluenceRows .wuxButton.wuxInfluenceOption-Personality_Arbiter,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Personality_Blade"] + .wuxInfluenceRows .wuxButton.wuxInfluenceOption-Personality_Blade,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Personality_Sage"] + .wuxInfluenceRows .wuxButton.wuxInfluenceOption-Personality_Sage,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Personality_Mystic"] + .wuxInfluenceRows .wuxButton.wuxInfluenceOption-Personality_Mystic,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Personality_Schemer"] + .wuxInfluenceRows .wuxButton.wuxInfluenceOption-Personality_Schemer,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Personality_Adapter"] + .wuxInfluenceRows .wuxButton.wuxInfluenceOption-Personality_Adapter,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Motivation_Change"] + .wuxInfluenceRows .wuxButton.wuxInfluenceOption-Motivation_Change,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Motivation_Discovery"] + .wuxInfluenceRows .wuxButton.wuxInfluenceOption-Motivation_Discovery,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Motivation_Growth"] + .wuxInfluenceRows .wuxButton.wuxInfluenceOption-Motivation_Growth,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Motivation_Legacy"] + .wuxInfluenceRows .wuxButton.wuxInfluenceOption-Motivation_Legacy,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Motivation_Devotion"] + .wuxInfluenceRows .wuxButton.wuxInfluenceOption-Motivation_Devotion,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Motivation_Glory"] + .wuxInfluenceRows .wuxButton.wuxInfluenceOption-Motivation_Glory,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Motivation_Momentum"] + .wuxInfluenceRows .wuxButton.wuxInfluenceOption-Motivation_Momentum,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Motivation_Warmth"] + .wuxInfluenceRows .wuxButton.wuxInfluenceOption-Motivation_Warmth,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Motivation_Preservation"] + .wuxInfluenceRows .wuxButton.wuxInfluenceOption-Motivation_Preservation,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Motivation_Protection"] + .wuxInfluenceRows .wuxButton.wuxInfluenceOption-Motivation_Protection,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Motivation_Stability"] + .wuxInfluenceRows .wuxButton.wuxInfluenceOption-Motivation_Stability,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Motivation_Sustenance"] + .wuxInfluenceRows .wuxButton.wuxInfluenceOption-Motivation_Sustenance,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Motivation_Excellence"] + .wuxInfluenceRows .wuxButton.wuxInfluenceOption-Motivation_Excellence,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Motivation_Mastery"] + .wuxInfluenceRows .wuxButton.wuxInfluenceOption-Motivation_Mastery,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Motivation_Order"] + .wuxInfluenceRows .wuxButton.wuxInfluenceOption-Motivation_Order,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Motivation_Truth"] + .wuxInfluenceRows .wuxButton.wuxInfluenceOption-Motivation_Truth,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Motivation_Absolution"] + .wuxInfluenceRows .wuxButton.wuxInfluenceOption-Motivation_Absolution,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Motivation_Enlightenment"] + .wuxInfluenceRows .wuxButton.wuxInfluenceOption-Motivation_Enlightenment,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Motivation_Knowledge"] + .wuxInfluenceRows .wuxButton.wuxInfluenceOption-Motivation_Knowledge,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Motivation_Mystery"] + .wuxInfluenceRows .wuxButton.wuxInfluenceOption-Motivation_Mystery
+{
+    border-color: #d9b25e;
+    background: #6b1511;
+    box-shadow: 0 0 0 1px #d9b25e;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Personality_Cultivator"] + .wuxInfluenceRows .wuxInfluenceOption-Personality_Cultivator .wuxInfluenceOptionTitle,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Personality_Pioneer"] + .wuxInfluenceRows .wuxInfluenceOption-Personality_Pioneer .wuxInfluenceOptionTitle,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Personality_Visionary"] + .wuxInfluenceRows .wuxInfluenceOption-Personality_Visionary .wuxInfluenceOptionTitle,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Personality_Idealist"] + .wuxInfluenceRows .wuxInfluenceOption-Personality_Idealist .wuxInfluenceOptionTitle,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Personality_Zealot"] + .wuxInfluenceRows .wuxInfluenceOption-Personality_Zealot .wuxInfluenceOptionTitle,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Personality_Charmer"] + .wuxInfluenceRows .wuxInfluenceOption-Personality_Charmer .wuxInfluenceOptionTitle,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Personality_Catalyst"] + .wuxInfluenceRows .wuxInfluenceOption-Personality_Catalyst .wuxInfluenceOptionTitle,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Personality_Leader"] + .wuxInfluenceRows .wuxInfluenceOption-Personality_Leader .wuxInfluenceOptionTitle,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Personality_Bastion"] + .wuxInfluenceRows .wuxInfluenceOption-Personality_Bastion .wuxInfluenceOptionTitle,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Personality_Realist"] + .wuxInfluenceRows .wuxInfluenceOption-Personality_Realist .wuxInfluenceOptionTitle,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Personality_Traditionalist"] + .wuxInfluenceRows .wuxInfluenceOption-Personality_Traditionalist .wuxInfluenceOptionTitle,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Personality_Provider"] + .wuxInfluenceRows .wuxInfluenceOption-Personality_Provider .wuxInfluenceOptionTitle,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Personality_Stoic"] + .wuxInfluenceRows .wuxInfluenceOption-Personality_Stoic .wuxInfluenceOptionTitle,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Personality_Purist"] + .wuxInfluenceRows .wuxInfluenceOption-Personality_Purist .wuxInfluenceOptionTitle,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Personality_Arbiter"] + .wuxInfluenceRows .wuxInfluenceOption-Personality_Arbiter .wuxInfluenceOptionTitle,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Personality_Blade"] + .wuxInfluenceRows .wuxInfluenceOption-Personality_Blade .wuxInfluenceOptionTitle,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Personality_Sage"] + .wuxInfluenceRows .wuxInfluenceOption-Personality_Sage .wuxInfluenceOptionTitle,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Personality_Mystic"] + .wuxInfluenceRows .wuxInfluenceOption-Personality_Mystic .wuxInfluenceOptionTitle,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Personality_Schemer"] + .wuxInfluenceRows .wuxInfluenceOption-Personality_Schemer .wuxInfluenceOptionTitle,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Personality_Adapter"] + .wuxInfluenceRows .wuxInfluenceOption-Personality_Adapter .wuxInfluenceOptionTitle,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Motivation_Change"] + .wuxInfluenceRows .wuxInfluenceOption-Motivation_Change .wuxInfluenceOptionTitle,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Motivation_Discovery"] + .wuxInfluenceRows .wuxInfluenceOption-Motivation_Discovery .wuxInfluenceOptionTitle,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Motivation_Growth"] + .wuxInfluenceRows .wuxInfluenceOption-Motivation_Growth .wuxInfluenceOptionTitle,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Motivation_Legacy"] + .wuxInfluenceRows .wuxInfluenceOption-Motivation_Legacy .wuxInfluenceOptionTitle,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Motivation_Devotion"] + .wuxInfluenceRows .wuxInfluenceOption-Motivation_Devotion .wuxInfluenceOptionTitle,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Motivation_Glory"] + .wuxInfluenceRows .wuxInfluenceOption-Motivation_Glory .wuxInfluenceOptionTitle,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Motivation_Momentum"] + .wuxInfluenceRows .wuxInfluenceOption-Motivation_Momentum .wuxInfluenceOptionTitle,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Motivation_Warmth"] + .wuxInfluenceRows .wuxInfluenceOption-Motivation_Warmth .wuxInfluenceOptionTitle,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Motivation_Preservation"] + .wuxInfluenceRows .wuxInfluenceOption-Motivation_Preservation .wuxInfluenceOptionTitle,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Motivation_Protection"] + .wuxInfluenceRows .wuxInfluenceOption-Motivation_Protection .wuxInfluenceOptionTitle,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Motivation_Stability"] + .wuxInfluenceRows .wuxInfluenceOption-Motivation_Stability .wuxInfluenceOptionTitle,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Motivation_Sustenance"] + .wuxInfluenceRows .wuxInfluenceOption-Motivation_Sustenance .wuxInfluenceOptionTitle,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Motivation_Excellence"] + .wuxInfluenceRows .wuxInfluenceOption-Motivation_Excellence .wuxInfluenceOptionTitle,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Motivation_Mastery"] + .wuxInfluenceRows .wuxInfluenceOption-Motivation_Mastery .wuxInfluenceOptionTitle,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Motivation_Order"] + .wuxInfluenceRows .wuxInfluenceOption-Motivation_Order .wuxInfluenceOptionTitle,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Motivation_Truth"] + .wuxInfluenceRows .wuxInfluenceOption-Motivation_Truth .wuxInfluenceOptionTitle,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Motivation_Absolution"] + .wuxInfluenceRows .wuxInfluenceOption-Motivation_Absolution .wuxInfluenceOptionTitle,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Motivation_Enlightenment"] + .wuxInfluenceRows .wuxInfluenceOption-Motivation_Enlightenment .wuxInfluenceOptionTitle,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Motivation_Knowledge"] + .wuxInfluenceRows .wuxInfluenceOption-Motivation_Knowledge .wuxInfluenceOptionTitle,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Motivation_Mystery"] + .wuxInfluenceRows .wuxInfluenceOption-Motivation_Mystery .wuxInfluenceOptionTitle
+{
+    color: #f6d88f;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Personality_Cultivator"] + .wuxInfluenceRows .wuxInfluenceOption-Personality_Cultivator .wuxInfluenceOptionText,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Personality_Pioneer"] + .wuxInfluenceRows .wuxInfluenceOption-Personality_Pioneer .wuxInfluenceOptionText,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Personality_Visionary"] + .wuxInfluenceRows .wuxInfluenceOption-Personality_Visionary .wuxInfluenceOptionText,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Personality_Idealist"] + .wuxInfluenceRows .wuxInfluenceOption-Personality_Idealist .wuxInfluenceOptionText,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Personality_Zealot"] + .wuxInfluenceRows .wuxInfluenceOption-Personality_Zealot .wuxInfluenceOptionText,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Personality_Charmer"] + .wuxInfluenceRows .wuxInfluenceOption-Personality_Charmer .wuxInfluenceOptionText,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Personality_Catalyst"] + .wuxInfluenceRows .wuxInfluenceOption-Personality_Catalyst .wuxInfluenceOptionText,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Personality_Leader"] + .wuxInfluenceRows .wuxInfluenceOption-Personality_Leader .wuxInfluenceOptionText,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Personality_Bastion"] + .wuxInfluenceRows .wuxInfluenceOption-Personality_Bastion .wuxInfluenceOptionText,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Personality_Realist"] + .wuxInfluenceRows .wuxInfluenceOption-Personality_Realist .wuxInfluenceOptionText,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Personality_Traditionalist"] + .wuxInfluenceRows .wuxInfluenceOption-Personality_Traditionalist .wuxInfluenceOptionText,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Personality_Provider"] + .wuxInfluenceRows .wuxInfluenceOption-Personality_Provider .wuxInfluenceOptionText,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Personality_Stoic"] + .wuxInfluenceRows .wuxInfluenceOption-Personality_Stoic .wuxInfluenceOptionText,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Personality_Purist"] + .wuxInfluenceRows .wuxInfluenceOption-Personality_Purist .wuxInfluenceOptionText,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Personality_Arbiter"] + .wuxInfluenceRows .wuxInfluenceOption-Personality_Arbiter .wuxInfluenceOptionText,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Personality_Blade"] + .wuxInfluenceRows .wuxInfluenceOption-Personality_Blade .wuxInfluenceOptionText,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Personality_Sage"] + .wuxInfluenceRows .wuxInfluenceOption-Personality_Sage .wuxInfluenceOptionText,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Personality_Mystic"] + .wuxInfluenceRows .wuxInfluenceOption-Personality_Mystic .wuxInfluenceOptionText,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Personality_Schemer"] + .wuxInfluenceRows .wuxInfluenceOption-Personality_Schemer .wuxInfluenceOptionText,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Personality_Adapter"] + .wuxInfluenceRows .wuxInfluenceOption-Personality_Adapter .wuxInfluenceOptionText,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Motivation_Change"] + .wuxInfluenceRows .wuxInfluenceOption-Motivation_Change .wuxInfluenceOptionText,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Motivation_Discovery"] + .wuxInfluenceRows .wuxInfluenceOption-Motivation_Discovery .wuxInfluenceOptionText,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Motivation_Growth"] + .wuxInfluenceRows .wuxInfluenceOption-Motivation_Growth .wuxInfluenceOptionText,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Motivation_Legacy"] + .wuxInfluenceRows .wuxInfluenceOption-Motivation_Legacy .wuxInfluenceOptionText,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Motivation_Devotion"] + .wuxInfluenceRows .wuxInfluenceOption-Motivation_Devotion .wuxInfluenceOptionText,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Motivation_Glory"] + .wuxInfluenceRows .wuxInfluenceOption-Motivation_Glory .wuxInfluenceOptionText,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Motivation_Momentum"] + .wuxInfluenceRows .wuxInfluenceOption-Motivation_Momentum .wuxInfluenceOptionText,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Motivation_Warmth"] + .wuxInfluenceRows .wuxInfluenceOption-Motivation_Warmth .wuxInfluenceOptionText,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Motivation_Preservation"] + .wuxInfluenceRows .wuxInfluenceOption-Motivation_Preservation .wuxInfluenceOptionText,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Motivation_Protection"] + .wuxInfluenceRows .wuxInfluenceOption-Motivation_Protection .wuxInfluenceOptionText,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Motivation_Stability"] + .wuxInfluenceRows .wuxInfluenceOption-Motivation_Stability .wuxInfluenceOptionText,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Motivation_Sustenance"] + .wuxInfluenceRows .wuxInfluenceOption-Motivation_Sustenance .wuxInfluenceOptionText,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Motivation_Excellence"] + .wuxInfluenceRows .wuxInfluenceOption-Motivation_Excellence .wuxInfluenceOptionText,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Motivation_Mastery"] + .wuxInfluenceRows .wuxInfluenceOption-Motivation_Mastery .wuxInfluenceOptionText,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Motivation_Order"] + .wuxInfluenceRows .wuxInfluenceOption-Motivation_Order .wuxInfluenceOptionText,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Motivation_Truth"] + .wuxInfluenceRows .wuxInfluenceOption-Motivation_Truth .wuxInfluenceOptionText,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Motivation_Absolution"] + .wuxInfluenceRows .wuxInfluenceOption-Motivation_Absolution .wuxInfluenceOptionText,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Motivation_Enlightenment"] + .wuxInfluenceRows .wuxInfluenceOption-Motivation_Enlightenment .wuxInfluenceOptionText,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Motivation_Knowledge"] + .wuxInfluenceRows .wuxInfluenceOption-Motivation_Knowledge .wuxInfluenceOptionText,
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluence-flag[value="Motivation_Mystery"] + .wuxInfluenceRows .wuxInfluenceOption-Motivation_Mystery .wuxInfluenceOptionText
+{
+    color: #f3ecdd;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxButton.wuxInfluenceClear
+{
+    position: relative;
+    display: block;
+    box-sizing: border-box;
+    width: 110px;
+    min-width: 0;
+    height: 24px;
+    margin: 2px 0 0 auto;
+    padding: 0;
+    border: 1px solid #cdb88f;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    text-align: center;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxInfluenceClear > span
+{
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 11px;
+    line-height: 22px;
+    color: #69552f;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxInfluencePopup .wuxButton.wuxInfluenceClear:hover
+{
+    background: #e7dbc1;
+}
+
+@media (max-width: 760px)
+{
+    .wuxInfluenceRow
+    {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .wuxInfluenceRowHead
+    {
+        grid-column: 1 / 3;
+    }
 }
 
 

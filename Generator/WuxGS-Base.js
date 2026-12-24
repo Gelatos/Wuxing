@@ -2050,7 +2050,9 @@ var DisplayPopups = DisplayPopups || (function () {
         print = function (sheetsDb) {
             let output = "";
             output += printInspectionPopup(sheetsDb != undefined ? sheetsDb.job : undefined);
-            return printBasePopupSheet(output) + printManualPopupOverlay() + printSkillConfirmOverlay() + printCreationConfirmOverlay() + printBuyItemOverlay();
+            return printBasePopupSheet(output) + printManualPopupOverlay() + printSkillConfirmOverlay() + printCreationConfirmOverlay() + printBuyItemOverlay()
+                + WuxCharacterSheetBuilders.PrintInfluencePopupOverlay(WuxDef.Get("Soc_Personality"), "PersonalityType")
+                + WuxCharacterSheetBuilders.PrintInfluencePopupOverlay(WuxDef.Get("Soc_Motivation"), "MotivationType");
         },
 
         printBasePopupSheet = function (contents) {

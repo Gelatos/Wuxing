@@ -1864,12 +1864,76 @@ var WuxCharacterSheetBuilders = WuxCharacterSheetBuilders || (function () {
             contents += `${WuxSheetMain.Header(`${WuxSheetMain.Info.Button(influenceDef.getAttribute(WuxDef._info))}${influenceDef.title}`)}
                 ${influenceInfo}`;
 
-            contents += buildInfluenceTypeSelect(WuxDef.Get("Soc_Personality"), "PersonalityType");
-            contents += buildInfluenceTypeSelect(WuxDef.Get("Soc_Motivation"), "MotivationType");
+            contents += buildInfluencePick(WuxDef.Get("Soc_Personality"), "PersonalityType");
+            contents += buildInfluencePick(WuxDef.Get("Soc_Motivation"), "MotivationType");
 
             return WuxSheetMain.Table.FlexTableGroup(contents, " wuxMinWidth300");
         },
 
+        // The picked personality or motivation: its element, name and description over a
+        // brown bar. The whole face opens the popup that lists them all
+        // (printInfluencePopupOverlay). The flag picks the face to show, by the option's
+        // definition name (WCSS-Footer.css lists them: a new option needs adding there).
+        buildInfluencePick = function (selectDef, groupName) {
+            let faces = WuxDef.Filter([new DatabaseFilterData("group", groupName)]).map(option =>
+                `<div class="wuxInfluenceFace wuxInfluenceFace-${option.name}">
+                    <div class="wuxInfluenceName"><span class="wuxInfluenceDot wuxInfluenceDot-${option.subGroup}"></span><span class="wuxInfluenceTitle">${option.title}</span><span class="wuxInfluenceElement">${option.subGroup}</span></div>
+                    <div class="wuxInfluenceText">${option.getDescription()}</div>
+                    <div class="wuxInfluenceBar">Change</div>
+                </div>`).join("");
+            return `${WuxDefinition.BuildHeader(selectDef, true)}
+                <div class="wuxInfluencePick">
+                    <input type="hidden" class="wuxInfluence-flag" name="${selectDef.getAttribute()}" value="0">
+                    <div class="wuxInfluenceFaces">
+                        <div class="wuxInfluenceFace wuxInfluenceFaceNone">
+                            <div class="wuxInfluenceText">Nothing chosen yet.</div>
+                            <div class="wuxInfluenceBar">Choose</div>
+                        </div>
+                        ${faces}
+                    </div>
+                    ${WuxSheetMain.Button(selectDef.getAttribute("_choose"), "", "wuxInfluenceOpen")}
+                </div>`;
+        },
+
+        // The popup buildInfluencePick opens: every option with its description, a row for
+        // each element. Its own overlay like the Manual's: Cancel and the backdrop close it
+        // (the same field as the flag). A click on an option is WuxWorkerGeneral.PickInfluence,
+        // which sets it and closes the popup, also when it is the one already picked.
+        printInfluencePopupOverlay = function (selectDef, groupName) {
+            let activeAttr = selectDef.getAttribute("_choose");
+            let options = WuxDef.Filter([new DatabaseFilterData("group", groupName)]);
+            let elements = [...new Set(options.map(option => option.subGroup))];
+            // What each element stands for, from the definition's text: "Wood (growth, vision)".
+            let traits = element => (selectDef.getDescription().match(new RegExp(`${element} [(]([^)]+)[)]`)) || ["", ""])[1];
+            let rows = elements.map(element => `<div class="wuxInfluenceRow">
+                    <div class="wuxInfluenceRowHead">
+                        <div class="wuxInfluenceRowTitle"><span class="wuxInfluenceDot wuxInfluenceDot-${element}"></span>${element}</div>
+                        <div class="wuxInfluenceRowTraits">${traits(element)}</div>
+                    </div>
+                    ${options.filter(option => option.subGroup === element).map(option =>
+                        WuxSheetMain.Button(selectDef.getAttribute(`_pick${option.title.toLowerCase()}`),
+                            `<span class="wuxInfluenceOptionTitle">${option.title}</span><span class="wuxInfluenceOptionText">${option.getDescription()}</span>`,
+                            `wuxInfluenceOption wuxInfluenceOption-${option.name}`)).join("")}
+                </div>`).join("");
+            let contents = `<div class="wuxPopupOverlay wuxManualPopupOverlay">
+                <input type="checkbox" class="wuxInput wuxPopupOverlayClose" name="${activeAttr}" value="0" />
+                <div class="wuxPopup wuxManualPopup wuxInfluencePopup">
+                    <div class="wuxPopupHeader">
+                        <span class="wuxPopupInnerHeader">Choose a ${selectDef.title}</span>
+                        ${WuxSheetMain.Button(activeAttr, "Cancel", "wuxPopupClose")}
+                    </div>
+                    <div class="wuxInfluenceBody">
+                        <input type="hidden" class="wuxInfluence-flag" name="${selectDef.getAttribute()}" value="0">
+                        <div class="wuxInfluenceRows">${rows}</div>
+                        ${WuxSheetMain.HiddenField(selectDef.getAttribute(),
+                            WuxSheetMain.Button(selectDef.getAttribute("_picknone"), "Clear choice", "wuxInfluenceClear"))}
+                    </div>
+                </div>
+            </div>`;
+            return WuxSheetMain.HiddenField(activeAttr, contents);
+        },
+
+        // The Background Generator's Personality and Motivation.
         // extraContent (optional) - see WuxDefinition.BuildTextInput's own comment for
         // the shape/purpose; sits beside the select specifically (not the DescField
         // below it).
@@ -1951,6 +2015,7 @@ var WuxCharacterSheetBuilders = WuxCharacterSheetBuilders || (function () {
     return {
         BuildInfluences: buildInfluences,
         BuildInfluenceTypeSelect: buildInfluenceTypeSelect,
+        PrintInfluencePopupOverlay: printInfluencePopupOverlay,
         BuildBackgroundBasics: buildBackgroundBasics,
         BuildBackgroundBackstory: buildBackgroundBackstory,
         BuildBackgroundGenerator: buildBackgroundGenerator,

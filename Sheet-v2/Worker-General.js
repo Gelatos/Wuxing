@@ -183,6 +183,20 @@ var WuxWorkerGeneral = WuxWorkerGeneral || (function () {
             });
             attributeHandler.run();
         },
+        // An option in an influence's popup (printInfluencePopupOverlay, WuxGS-MainSheet.js):
+        // sets the personality or motivation with its description ("_picknone" clears it)
+        // and closes the popup.
+        pickInfluence = function (eventinfo, selectName, groupName) {
+            let source = (eventinfo.sourceAttribute || "").toLowerCase();
+            let selectDef = WuxDef.Get(selectName);
+            let picked = WuxDef.Filter([new DatabaseFilterData("group", groupName)])
+                .find(option => selectDef.getVariable(`_pick${option.title.toLowerCase()}`) === source);
+            let attributeHandler = new WorkerAttributeHandler();
+            attributeHandler.addUpdate(selectDef.getVariable(), picked == undefined ? "0" : picked.name);
+            attributeHandler.addUpdate(selectDef.getVariable(WuxDef._db), picked == undefined ? "" : picked.descriptions[0]);
+            attributeHandler.addUpdate(selectDef.getVariable("_choose"), "0");
+            attributeHandler.run();
+        },
         // Class Data's spirit buttons (Affinity's _pick<name>, spiritPicks in
         // WuxGS-Base.js): sets Affinity, then does what a change to it does (worker
         // writes are silent, so its listener won't run).
@@ -922,6 +936,7 @@ var WuxWorkerGeneral = WuxWorkerGeneral || (function () {
         UpdateMotivationDescription: updateMotivationDescription,
         UpdatePrimaryAffinity: updatePrimaryAffinity,
         PickSpirit: pickSpirit,
+        PickInfluence: pickInfluence,
         GenerateCharacter: generateCharacter,
         UseGeneration: useGeneration,
         UnlockAllFields: unlockAllFields,
