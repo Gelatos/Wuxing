@@ -630,7 +630,7 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                             return output;
                         },
                         // The title opens the Manual to this attribute (its _moreinfo,
-                        // listenerOpenManualForAttributesAndSkills, WuxGS-Backend.js), with
+                        // listenerOpenManualForStatSummary, WuxGS-Backend.js), with
                         // the headers' "i" badge. Below it the bonus, large, over a gold bar with
                         // the rank's name. Both are one dropdown: a see-through select covers
                         // them, and the attribute's flag shows the picked rank's number and name.

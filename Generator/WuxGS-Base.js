@@ -2093,6 +2093,7 @@ var DisplayPopups = DisplayPopups || (function () {
             let manualActiveAttr = WuxDef.GetAttribute("Popup_ManualActive");
             let contents = `<div class="wuxPopupOverlay wuxManualPopupOverlay">
                 <input type="checkbox" class="wuxInput wuxPopupOverlayClose" name="${manualActiveAttr}" value="0" />
+                ${ManualPopup.PrintDefaultFlag()}
                 <div class="wuxPopup wuxManualPopup">
                     <div class="wuxPopupHeader">
                         <span class="wuxPopupInnerHeader">${WuxDef.GetTitle("Popup_ManualName")}</span>
@@ -3084,6 +3085,17 @@ var DisplayPopups = DisplayPopups || (function () {
                     let buttonRow = categories.map(category => categoryButton(categoryAttr, category)).join("") + moreInfoCategoryButton(categoryAttr);
                     let options = categories.map(category => `<option value="${category.value}">${category.title}</option>`).join("") + moreInfoCategoryOption();
 
+                    return `${printDefaultFlag()}
+                    <div class="wuxManualNav">
+                        ${WuxSheetMain.CustomInput("hidden", categoryAttr, "wuxManualCategory-Flag", ` value="0"`)}<div class="wuxManualSidebarToggle">
+                            <input type="checkbox" name="${sidebarToggleAttr}"><span>&#9776;</span>
+                        </div>
+                        <div class="wuxManualNavButtonRow">${buttonRow}</div>
+                        <select class="wuxInput wuxManualNavDropdown" name="${categoryAttr}">${options}</select>
+                    </div>`;
+                },
+
+                printDefaultFlag = function () {
                     // The one true default for a brand-new character with this
                     // attribute never set - has to be the FIRST element anywhere in
                     // the popup carrying this name, same role .wuxPage-Flag
@@ -3092,17 +3104,11 @@ var DisplayPopups = DisplayPopups || (function () {
                     // radios, the dropdown, each colocated content/sidebar flag)
                     // just needs to stay in sync with whatever the real value ends
                     // up being, not carry a default of its own.
-                    let defaultFlag = WuxSheetMain.CustomInput("hidden", categoryAttr, "wuxManualCategory-Flag",
+                    // Printed twice: right before the popup, whose size depends on it (the
+                    // More Info page is only as tall as its text), and in the header.
+                    let categories = getCategories();
+                    return WuxSheetMain.CustomInput("hidden", WuxDef.GetAttribute("Popup_ManualCategory"), "wuxManualCategory-Flag",
                         ` value="${categories.length > 0 ? categories[0].value : ""}"`);
-
-                    return `${defaultFlag}
-                    <div class="wuxManualSidebarToggle">
-                        <input type="checkbox" name="${sidebarToggleAttr}"><span>&#9776;</span>
-                    </div>
-                    <div class="wuxManualNav">
-                        <div class="wuxManualNavButtonRow">${buttonRow}</div>
-                        <select class="wuxInput wuxManualNavDropdown" name="${categoryAttr}">${options}</select>
-                    </div>`;
                 },
 
                 // No "wuxInput" class on this radio (unlike a plain form field) -
@@ -3173,8 +3179,8 @@ var DisplayPopups = DisplayPopups || (function () {
                     if (topic.techniques !== undefined) {
                         return techniqueGroupEntry(category, topic);
                     }
-                    let descriptions = topic.descriptions.map(description => `<div class="wuxDescription">${description}</div>`).join("");
-                    return `<div class="wuxHeader2" id="${anchorId(category, topic)}">${topic.title}</div>${descriptions}`;
+                    let descriptions = topic.descriptions.map(description => `<div class="wuxManualEntryText">${description}</div>`).join("");
+                    return `<div class="wuxManualEntry"><div class="wuxManualEntryTitle" id="${anchorId(category, topic)}">${topic.title}</div>${descriptions}</div>`;
                 },
 
                 // A static, non-character-bound technique card - same TechniqueDisplayData/
@@ -3200,7 +3206,7 @@ var DisplayPopups = DisplayPopups || (function () {
                 techniqueGroupEntry = function (category, topic) {
                     let cards = topic.techniques.map(technique =>
                         WuxSheetMain.Table.FlexTableGroup(buildTechniqueCard(technique)));
-                    return WuxSheetMain.MultiRowGroup(cards, WuxSheetMain.Table.FlexTable, 2);
+                    return `<div class="wuxManualTechniques">${WuxSheetMain.MultiRowGroup(cards, WuxSheetMain.Table.FlexTable, 2)}</div>`;
                 },
 
                 // The "More Info" page (moreInfoCategoryValue above) - a reserved
@@ -3238,22 +3244,36 @@ var DisplayPopups = DisplayPopups || (function () {
                 // description the worker joined with "\n\n" (getDescriptions/StatusData
                 // rider sentences included, same source entry() uses for the normal
                 // topic view) rendered as one bound span rather than entry()'s separate
-                // wuxDescription divs per description - span.wuxDescription already has
-                // white-space:pre-line (WCSS-Base.css), so the "\n\n" breaks still read
+                // divs per description - the span has white-space:pre-line
+                // (wuxManualEntryText, WCSS-Footer.css), so the "\n\n" breaks still read
                 // as separate paragraphs without needing a fixed number of bound slots
                 // for a per-definition description count that's only known at runtime.
                 moreInfoEntry = function () {
                     let titleAttr = WuxDef.GetAttribute("Popup_GuideInfoTitle");
                     let subGroupAttr = WuxDef.GetAttribute("Popup_GuideInfoSubGroup");
                     let descAttr = WuxDef.GetAttribute("Popup_GuideInfoDesc");
-                    return `<div class="wuxHeader2"><span name="${titleAttr}"></span></div>
-                    <div class="wuxSubheader"><span name="${subGroupAttr}"></span></div>
-                    <span class="wuxDescription" name="${descAttr}"></span>`;
+                    // The kind of thing it is and the text are "0" when there are none
+                    // (writeEntry, Worker-Manual.js), which hides them.
+                    let flag = attribute => WuxSheetMain.CustomInput("hidden", attribute, "wuxManualEntry-flag", ` value="0"`);
+                    // A calculation takes several rows (writeCalculation, Worker-Manual.js):
+                    // its heading, a line per part, and the total. The row's type says
+                    // which one it is; an ordinary entry's is "0".
+                    let typeAttr = WuxDef.GetAttribute("Popup_GuideInfoTitle", WuxDef._info);
+                    let calculationLine = `<div class="wuxManualCalc">
+                        <div class="wuxManualCalcName"><span name="${titleAttr}"></span>${flag(descAttr)}<span class="wuxManualCalcNote" name="${descAttr}"></span></div>
+                        <div class="wuxManualCalcAmount"><span name="${WuxDef.GetAttribute("Popup_GuideInfoTitle", WuxDef._max)}"></span></div>
+                    </div>`;
+                    return `${WuxSheetMain.CustomInput("hidden", typeAttr, "wuxManualRow-flag", ` value="0"`)}${calculationLine}<div class="wuxManualEntry">
+                        ${flag(subGroupAttr)}<div class="wuxManualEntryKind"><span name="${subGroupAttr}"></span></div>
+                        <div class="wuxManualEntryTitle"><span name="${titleAttr}"></span></div>
+                        ${flag(descAttr)}<div class="wuxManualEntryText"><span name="${descAttr}"></span></div>
+                    </div>`;
                 }
 
             return {
                 Print: print,
-                PrintHeader: printHeader
+                PrintHeader: printHeader,
+                PrintDefaultFlag: printDefaultFlag
             }
         }());
 

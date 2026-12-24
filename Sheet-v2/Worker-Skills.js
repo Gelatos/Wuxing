@@ -115,10 +115,7 @@ var WuxWorkerSkills = WuxWorkerSkills || (function () {
                 let averageSkillValue = 1 + crValue;
 
                 skillDefinitions.forEach(skillDefinition => {
-                    let skillInfo = [];
                     let skillPointValueNoCr = skillDefinition.formula.getValue(attrHandler);
-                    skillInfo = skillInfo.concat(["-- Base Calculation --",
-                        `${skillDefinition.formula.getString()} = ${skillPointValueNoCr}`, ""]);
 
                     let skillPointValue = skillPointValueNoCr;
                     let skillRank = attrHandler.parseString(skillDefinition.getVariable(WuxDef._rank));
@@ -127,10 +124,8 @@ var WuxWorkerSkills = WuxWorkerSkills || (function () {
                         if (skillExpertise == "on") {
                             skillExpertise = skillExpertiseDef.formula.getValue();
                             skillPointValue = skillExpertise;
-                            skillInfo = [`-- ${skillExpertiseDef.getTitle()} --`, skillExpertise, ""];
                         }
                         skillPointValue += trainingBonus;
-                        skillInfo = skillInfo.concat(["-- Training Bonus --", `2 + [CR] = ${trainingBonus}`, ""]);
 
                         let autoFilterCategory = skillAutoFilterCategories[skillDefinition.title]
                             || (socialSkillSubGroups.includes(skillDefinition.subGroup) ? "AutoFilter_Social" : undefined);
@@ -140,7 +135,6 @@ var WuxWorkerSkills = WuxWorkerSkills || (function () {
                     }
                     attrHandler.addUpdate(skillDefinition.getVariable(WuxDef._max), skillPointValueNoCr);
                     attrHandler.addUpdate(skillDefinition.getVariable(), skillPointValue);
-                    attrHandler.addUpdate(skillDefinition.getVariable(WuxDef._info), skillInfo.join(`\n`));
                     // Skills never read as below average - anything under average still shows as average.
                     let skillEvaluation = Format.EvaluateAgainstAverage(skillPointValue, averageSkillValue, false);
                     let skillEvaluationVar = skillDefinition.getVariable(WuxDef._evaluation);

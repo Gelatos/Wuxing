@@ -509,16 +509,24 @@ input[type=hidden].wuxHiddenSingleCount-flag[value="1"] + .wuxFeatureHeaderNameC
     z-index: 100001;
 }
 
-/* Slightly smaller than the shared .wuxPopup size (Inspect/Filter) - both
-   dimensions scaled down a bit so it visibly reads as a distinct, smaller
+/* Smaller than the catalog popup (wuxInspectPopup) so it visibly reads as a distinct, smaller
    window rather than matching them exactly. Qualified as
    ".wuxPopup.wuxManualPopup" (2 classes), not the bare ".wuxManualPopup" (1
    class) - same specificity as plain ".wuxPopup" would only win by accident
    of file order, matching or beating it wins outright regardless. */
 .wuxPopup.wuxManualPopup {
-    width: 80%;
-    max-width: 700px;
-    height: 72%;
+    width: 88%;
+    max-width: 780px;
+    height: 76%;
+    overflow: hidden;
+    background: #f3ecdd;
+}
+
+/* The More Info page is only as tall as its text. */
+input[type=hidden].wuxManualCategory-Flag[value="MoreInfo"] + .wuxPopup.wuxManualPopup {
+    max-width: 580px;
+    height: auto;
+    max-height: 76%;
 }
 
 .wuxPopup .wuxInteractiveContent-flag:hover + .wuxInteractiveContent
@@ -666,6 +674,7 @@ input[type=hidden].wuxHiddenSingleCount-flag[value="1"] + .wuxFeatureHeaderNameC
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
 }
 
+.wuxManualPopup .wuxPopupHeader,
 .wuxInspectPopup .wuxPopupHeader
 {
     position: relative;
@@ -678,6 +687,7 @@ input[type=hidden].wuxHiddenSingleCount-flag[value="1"] + .wuxFeatureHeaderNameC
     border-radius: 9px 9px 0 0;
 }
 
+.wuxManualPopup .wuxPopupHeader .wuxPopupInnerHeader,
 .wuxInspectPopup .wuxPopupHeader .wuxPopupInnerHeader
 {
     order: 1;
@@ -686,6 +696,7 @@ input[type=hidden].wuxHiddenSingleCount-flag[value="1"] + .wuxFeatureHeaderNameC
     letter-spacing: 0.02em;
 }
 
+.wuxManualPopup .wuxPopupHeader .wuxButton.wuxPopupClose,
 .wuxInspectPopup .wuxPopupHeader .wuxButton.wuxPopupClose
 {
     order: 2;
@@ -700,6 +711,21 @@ input[type=hidden].wuxHiddenSingleCount-flag[value="1"] + .wuxFeatureHeaderNameC
     box-shadow: none;
 }
 
+/* The whole button takes the click, corners too (a radio is round by default). */
+.wuxCharacterSheet .wuxSheetBody .wuxManualNav .wuxManualCategoryButton input,
+.wuxCharacterSheet .wuxSheetBody .wuxManualPopup .wuxPopupHeader .wuxPopupClose input,
+.wuxCharacterSheet .wuxSheetBody .wuxInspectPopup .wuxPopupHeader .wuxPopupClose input
+{
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    -webkit-appearance: none;
+    appearance: none;
+    border-radius: 0;
+    cursor: pointer;
+}
+
+.wuxManualPopup .wuxPopupHeader .wuxButton.wuxPopupClose span,
 .wuxInspectPopup .wuxPopupHeader .wuxButton.wuxPopupClose span
 {
     font-family: Helvetica, Arial, sans-serif;
@@ -709,11 +735,13 @@ input[type=hidden].wuxHiddenSingleCount-flag[value="1"] + .wuxFeatureHeaderNameC
     color: #e8c77a;
 }
 
+.wuxManualPopup .wuxPopupHeader .wuxButton.wuxPopupClose:hover,
 .wuxInspectPopup .wuxPopupHeader .wuxButton.wuxPopupClose:hover
 {
     background: #c9a24a;
 }
 
+.wuxManualPopup .wuxPopupHeader .wuxButton.wuxPopupClose:hover span,
 .wuxInspectPopup .wuxPopupHeader .wuxButton.wuxPopupClose:hover span
 {
     color: #2a120c;
@@ -1655,97 +1683,110 @@ input[type=hidden].wuxInspectionPopupSelectContainer-flag[value="on"] + .wuxInsp
     background: #1a6db5;
 }
 
+/* The header's second line: the categories as tabs, like the catalog's (wuxCatalogTab). */
+.wuxManualNav {
+    display: flex;
+    order: 3;
+    flex: 1 0 100%;
+    min-width: 0;
+    align-items: center;
+}
+
 .wuxManualSidebarToggle {
     display: none;
     position: relative;
     flex: 0 0 auto;
     width: 30px;
-    min-height: 20px;
-    margin-right: 10px;
+    height: 24px;
+    margin-right: 8px;
 }
 
 .wuxManualSidebarToggle input[type=checkbox] {
     position: absolute;
     top: 0;
     left: 0;
-    right: 0;
-    bottom: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
     opacity: 0;
+    cursor: pointer;
     z-index: 2;
 }
 
 .wuxManualSidebarToggle span {
     display: block;
+    box-sizing: border-box;
     width: 100%;
     height: 100%;
-
+    border: 1px solid #c9a24a;
     text-align: center;
-    color: #251a17;
+    font-size: 14px;
     font-weight: bold;
-    font-size: 16px;
-    line-height: 20px;
-
-    background-color: #aae1ff;
-    border-radius: 5px;
+    line-height: 22px;
+    color: #e8c77a;
 }
 
-.wuxManualNav {
-    display: flex;
-    flex: 1 1 auto;
-    min-width: 0;
-    align-items: stretch;
+.wuxManualSidebarToggle input[type=checkbox]:hover + span {
+    background: #c9a24a;
+    color: #2a120c;
 }
 
 .wuxManualNavButtonRow {
     display: flex;
-    flex-wrap: nowrap;
-    align-items: center;
-    gap: 10px;
-
-    overflow-x: auto;
-    overflow-y: hidden;
-    scrollbar-width: thin;
+    flex-wrap: wrap;
+    gap: 4px;
 }
 
-.wuxManualNavButtonRow::-webkit-scrollbar {
-    display: none;
-}
-
-.wuxManualCategoryButton {
+.wuxManualNav .wuxButton.wuxManualCategoryButton {
+    position: relative;
     flex: 0 0 auto;
+    width: auto;
     min-width: 0;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    background: none;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
 }
 
 .wuxManualCategoryButton input[type=radio] {
     position: absolute;
     display: block;
-    opacity: 0;
-    left: 0;
-    right: 0;
     top: 0;
-    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
     z-index: 100;
 }
 
-.wuxManualCategoryButton span {
-    display: flex;
-    align-items: center;
-    width: 100%;
-    height: 100%;
-    box-sizing: border-box;
-    padding: 6px 10px;
-
-    text-align: left;
-    cursor: pointer;
+.wuxManualNav .wuxButton.wuxManualCategoryButton span {
+    display: block;
+    padding: 3px 12px;
+    background: rgba(243, 236, 221, 0.07);
+    border: 1px solid rgba(243, 236, 221, 0.22);
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 11px;
+    font-weight: bold;
+    line-height: 14px;
     white-space: nowrap;
-
-    background: #ebf7ff;
-    border-radius: 5px;
+    color: #e2d8c3;
 }
 
-.wuxManualCategoryButton input[type=radio]:checked + span {
-    color: #FFFFFF;
-    background: #71B9DE;
+.wuxManualNav .wuxButton.wuxManualCategoryButton input[type=radio]:hover + span {
+    background: rgba(201, 162, 74, 0.16);
+    border-color: #c9a24a;
+    color: #f3ecdd;
+}
+
+.wuxManualNav .wuxButton.wuxManualCategoryButton input[type=radio]:checked + span {
+    background: #c9a24a;
+    border-color: #c9a24a;
+    color: #2a120c;
 }
 
 select.wuxManualNavDropdown {
@@ -1757,11 +1798,22 @@ select.wuxManualNavDropdown {
         display: none;
     }
 
-    select.wuxManualNavDropdown {
+    .wuxManualNav select.wuxInput.wuxManualNavDropdown {
         display: block;
+        box-sizing: border-box;
         flex: 1 1 auto;
         min-width: 0;
         width: auto;
+        height: 26px;
+        margin: 0;
+        padding: 0 8px;
+        background: #4f0f0c;
+        border: 1px solid #c9a24a;
+        border-radius: 0;
+        font-family: Helvetica, Arial, sans-serif;
+        font-size: 12px;
+        font-weight: bold;
+        color: #f6d88f;
     }
 }
 
@@ -1771,59 +1823,212 @@ select.wuxManualNavDropdown {
     flex: 1 1 auto;
     min-height: 0;
     overflow: hidden;
-    width: calc(100% - 30px);
-    margin: 0 15px 15px 15px;
-    gap: 15px;
 }
 
+/* The page's contents down the left, like the style popup's list (wuxStyleViewList). */
 .wuxManualSidebar {
     flex: 0 0 180px;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    box-sizing: border-box;
+    padding: 8px 4px 10px;
     overflow-y: auto;
+    background: #e7dbc1;
+    border-right: 1px solid #cdb88f;
 }
 
 .wuxManualSidebar > div {
     display: none;
     flex-direction: column;
-    gap: 6px;
 }
 
-.wuxManualSidebarLink {
+.wuxManualSidebar .wuxManualSidebarLink {
     display: block;
-    padding: 6px 10px;
-
-    color: #251a17;
+    padding: 4px 8px;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 11.5px;
+    line-height: 15px;
     text-align: left;
     text-decoration: none;
+    color: #3b2f1c;
     cursor: pointer;
-
-    background: #ebf7ff;
-    border-radius: 5px;
 }
 
-.wuxManualSidebarLink:hover {
-    color: #FFFFFF;
-    background: #71B9DE;
+.wuxManualSidebar .wuxManualSidebarLink:hover {
+    background: #3b2f1c;
+    color: #f3ecdd;
 }
 
 .wuxManualContent {
     flex: 1 1 auto;
+    box-sizing: border-box;
     min-width: 0;
+    padding: 14px 16px 16px;
     overflow-y: auto;
 }
 
-.wuxManualContent .wuxHeader2 {
-    color: #000000;
+/* One rule, status or game element (entry and moreInfoEntry, WuxGS-Base.js): a slip of
+   lighter paper with what kind of thing it is, its name and its text. */
+.wuxManualEntry {
+    margin: 0 0 10px;
+    padding: 10px 14px 11px;
+    background: #fbf6ea;
+    border: 1px solid #cdb88f;
+    border-left: 4px solid #8d1f19;
 }
 
-.wuxManualContent .wuxSubheader {
-    color: #c1a77b;
+.wuxManualTechniques {
+    margin: 0 0 12px;
 }
 
-.wuxManualContent .wuxDescription {
-    color: #4d362f;
+.wuxManualEntryKind {
+    margin: 0 0 1px;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 0.08em;
+    line-height: 14px;
+    text-transform: uppercase;
+    color: #7a5a1e;
+}
+
+.wuxManualEntryTitle {
+    font-family: "Noto Serif TC", "Source Serif Pro", Georgia, serif;
+    font-size: 16px;
+    font-weight: bold;
+    line-height: 21px;
+    white-space: pre-line;
+    word-break: break-word;
+    color: #6b1511;
+}
+
+.wuxManualEntryText {
+    margin: 6px 0 0;
+    font-size: 13px;
+    line-height: 18px;
+    white-space: pre-line;
+    word-break: break-word;
+    color: #33261a;
+}
+
+.wuxManualEntryTitle + .wuxManualEntryText,
+.wuxManualEntryTitle + .wuxManualEntry-flag + .wuxManualEntryText {
+    padding-top: 7px;
+    border-top: 1px solid #d9b25e;
+}
+
+.wuxManualEntry-flag[value="0"] + .wuxManualEntryKind,
+.wuxManualEntry-flag[value="0"] + .wuxManualEntryText {
+    display: none;
+}
+
+/* A calculation (writeCalculation, Worker-Manual.js): a card made of rows, each a line of
+   the sum with its amount at the right, and the total in a band at the foot. */
+.wuxManualCalc {
+    display: none;
+    align-items: baseline;
+    gap: 12px;
+    padding: 0 14px;
+    background: #fbf6ea;
+    border: 0 solid #cdb88f;
+    border-right-width: 1px;
+    border-left: 4px solid #8d1f19;
+    color: #33261a;
+}
+
+.wuxManualRow-flag:not([value="0"]) + .wuxManualCalc {
+    display: flex;
+    /* Overlapping the row above, so no seam shows between them. */
+    margin-top: -1px;
+}
+
+.wuxManualRow-flag:not([value="0"]) ~ .wuxManualEntry {
+    display: none;
+}
+
+.wuxManualCalcName {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 5px 0;
+    font-size: 13px;
+    line-height: 17px;
+}
+
+.wuxManualCalcNote {
+    margin-left: 8px;
+    font-size: 12px;
+    font-style: italic;
+    color: #7a6040;
+}
+
+.wuxManualEntry-flag[value="0"] + .wuxManualCalcNote {
+    display: none;
+}
+
+.wuxManualCalcAmount {
+    flex: 0 0 auto;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 13px;
+    font-weight: bold;
+    line-height: 17px;
+}
+
+.wuxManualRow-flag[value="head"] + .wuxManualCalc {
+    margin-top: 0;
+    padding-top: 6px;
+    border-top-width: 1px;
+}
+
+/* Room for the rule under a heading, which the next row would overlap. */
+.wuxManualRow-flag[value="head"] + .wuxManualCalc,
+.wuxManualRow-flag[value="section"] + .wuxManualCalc {
+    padding-bottom: 2px;
+}
+
+.wuxManualRow-flag[value="head"] + .wuxManualCalc .wuxManualCalcName {
+    border-bottom: 1px solid #d9b25e;
+    font-family: "Noto Serif TC", "Source Serif Pro", Georgia, serif;
+    font-size: 16px;
+    font-weight: bold;
+    line-height: 21px;
+    color: #6b1511;
+}
+
+.wuxManualRow-flag[value="section"] + .wuxManualCalc .wuxManualCalcName {
+    padding: 8px 0 2px;
+    border-bottom: 1px solid #e0d1ae;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 0.08em;
+    line-height: 14px;
+    text-transform: uppercase;
+    color: #7a5a1e;
+}
+
+.wuxManualRow-flag[value="head"] + .wuxManualCalc .wuxManualCalcAmount,
+.wuxManualRow-flag[value="section"] + .wuxManualCalc .wuxManualCalcAmount {
+    display: none;
+}
+
+.wuxManualRow-flag[value="total"] + .wuxManualCalc {
+    margin: -1px 0 10px;
+    padding: 2px 14px;
+    background: #e7dbc1;
+    border-top: 1px solid #d9b25e;
+    border-bottom-width: 1px;
+}
+
+.wuxManualRow-flag[value="total"] + .wuxManualCalc .wuxManualCalcName {
+    font-family: "Noto Serif TC", "Source Serif Pro", Georgia, serif;
+    font-size: 14px;
+    font-weight: bold;
+    color: #6b1511;
+}
+
+.wuxManualRow-flag[value="total"] + .wuxManualCalc .wuxManualCalcAmount {
+    font-size: 17px;
+    color: #6b1511;
 }
 
 /* wuxActionFeature is shared with every other Action Feature card (job/style
@@ -1870,7 +2075,7 @@ input[type=hidden].wuxManualCategory-Flag[value="GuideCat_StatusEffects"] + .wux
 }
 
 input[type=hidden].wuxManualCategory-Flag[value="MoreInfo"] + .wuxManualSidebarToggle {
-    visibility: hidden;
+    display: none;
 }
 
 input[type=hidden].wuxManualCategory-Flag[value="MoreInfo"] + .wuxManualSidebar {
@@ -1884,17 +2089,10 @@ input[type=hidden].wuxManualCategory-Flag[value="MoreInfo"] + .wuxManualSidebar 
 .wuxManualMoreInfoRepeater .repcontainer > .repitem {
     flex: 0 0 auto;
     width: 100%;
-    margin-bottom: 12px;
+    margin: 0;
+    padding: 0;
     border: none;
     background: none;
-}
-
-.wuxManualMoreInfoRepeater .wuxSubheader {
-    display: block;
-}
-
-.wuxManualMoreInfoRepeater .wuxSubheader:has(span:empty) {
-    display: none;
 }
 
 @media (max-width: 699px) {
@@ -1908,13 +2106,10 @@ input[type=hidden].wuxManualCategory-Flag[value="MoreInfo"] + .wuxManualSidebar 
         top: 0;
         left: 0;
         z-index: 10;
-        width: 180px;
-        max-height: calc(100% - 20px);
-        padding: 10px;
-
-        background: white;
-        border-radius: 8px;
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        width: 200px;
+        max-height: 100%;
+        border-bottom: 1px solid #cdb88f;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
     }
 
     input[type=hidden].wuxManualSidebarToggle-flag[value="on"] ~ .wuxManualBody .wuxManualSidebar {

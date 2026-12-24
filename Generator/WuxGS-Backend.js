@@ -1066,7 +1066,6 @@ var PopupBuilder = PopupBuilder || (function () {
             output += listenerOpenManualForStatus();
             output += listenerOpenManualForSkillExpertise();
             output += listenerOpenManualForBoons();
-            output += listenerOpenManualForAttributesAndSkills();
             output += listenerOpenManualForJobRoles();
             output += listenerOpenManualForLanguages();
             output += listenerOpenManualForStyleFilterOptions();
@@ -1359,16 +1358,6 @@ var PopupBuilder = PopupBuilder || (function () {
             let boonDefs = WuxDef.Filter([new DatabaseFilterData("group", "Boon")]);
             return listenerOpenManualForDefinitions(boonDefs);
         },
-        // Advancement page's Attributes/Skills sections (WuxGS-Advancement.js's
-        // printAttribute/printSkill) - same "drop the old MoreInfo/LessInfo
-        // inline toggle for a Manual button" conversion as Boons above. Every
-        // group Attribute def and every group Skill def gets one, matching
-        // buildAttributes'/printSkill's own unfiltered lists.
-        listenerOpenManualForAttributesAndSkills = function () {
-            let attributeDefs = WuxDef.Filter([new DatabaseFilterData("group", "Attribute")]);
-            let skillDefs = WuxDef.Filter([new DatabaseFilterData("group", "Skill")]);
-            return listenerOpenManualForDefinitions(attributeDefs.concat(skillDefs));
-        },
         // Jobs page's role/sub-role buttons (WuxGS-Advancement.js's
         // buildJobDescription) - same conversion, dropping the old hover
         // tooltip (WuxSheetMain.Tooltip.Inline). Every group JobGroup def
@@ -1431,6 +1420,8 @@ var PopupBuilder = PopupBuilder || (function () {
             let output = `switch (eventinfo.sourceAttribute) { case "${trigger}": WuxWorkerManual.OpenManualWithDefinitions([${manualNames}]); break; }`;
             return WuxSheetBackend.OnChange([trigger], output, true);
         },
+        // Also the Attributes' titles on the build pages (printAttribute,
+        // WuxGS-Advancement.js): the same fields, so one listener covers both.
         // Character Details page's Stat Summary tab (CharacterStatisticsBuilder/
         // ExtendedCharacterStatisticsBuilder, same file) - Attributes
         // (printSetStat) and Lore category headers (printKnowledges) have only

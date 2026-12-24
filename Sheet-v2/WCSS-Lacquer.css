@@ -198,12 +198,14 @@
 }
 
 /* Popups: parchment laid in a lacquer frame. */
+.wuxCharacterSheet .wuxSheetBody .wuxPopup.wuxManualPopup,
 .wuxCharacterSheet .wuxSheetBody .wuxPopup.wuxInspectPopup {
     border: 2px solid #d9b25e;
     border-radius: 0;
     box-shadow: 0 0 0 6px #2a0b09, 0 0 0 7px #d9b25e, 0 14px 40px rgba(0, 0, 0, 0.9);
 }
 
+.wuxCharacterSheet .wuxSheetBody .wuxManualPopup .wuxPopupHeader,
 .wuxCharacterSheet .wuxSheetBody .wuxInspectPopup .wuxPopupHeader {
     padding-bottom: 24px;
     background-color: #6b1511;
@@ -223,6 +225,7 @@
     border-radius: 0;
 }
 
+.wuxCharacterSheet .wuxSheetBody .wuxManualPopup .wuxPopupHeader .wuxPopupInnerHeader,
 .wuxCharacterSheet .wuxSheetBody .wuxInspectPopup .wuxPopupHeader .wuxPopupInnerHeader {
     font-family: "Noto Serif TC", "Source Serif Pro", Georgia, serif;
     font-weight: bold;

@@ -737,39 +737,153 @@ var WuxWorkerGeneral = WuxWorkerGeneral || (function () {
             });
             attributeHandler.run();
         },
-        // Character Details page's Stat Summary tooltips (printStat,
-        // Generator/WuxGS-CharacterDetailsBuilder.js) - both the label and
-        // the value-side breakdown button now open the same combined view
-        // (the definition's own description, then its live calculation
-        // breakdown) instead of two separate ones. eventinfo carries no info
-        // about which stat or which of the two triggers fired beyond
-        // definitionName, passed explicitly by the listener's switch
-        // (WuxGS-Backend.js's listenerOpenStatMoreInfo). The live calculation
-        // breakdown text itself is written elsewhere (Worker-Actions.js/
-        // Worker-Skills.js) into the definition's own _info attribute - this
-        // just reads it at click time, same shape as Worker-Gear.js's
-        // openItemMoreInfo. The description entry mirrors
-        // openManualWithDefinitions' own join convention (Worker-Manual.js)
-        // since OpenManualWithContent takes a plain string, not the raw
-        // descriptions array.
+        // Every bonus a stat can have on top of its formula's own parts, by the suffix of
+        // the attribute that holds it, and the heading its lines go under. Techniques and
+        // gear also store what gave each bonus, in "<suffix>_info" (addBoostTechniqueModifiers,
+        // Worker-Actions.js).
+        getStatBonusTypes = function () {
+            return [
+                {suffix: WuxDef._techset, section: "Set by Techniques", label: "Techniques", hasSources: true},
+                {suffix: WuxDef._affinity, section: "Affinity", label: "Affinity"},
+                {suffix: WuxDef._expertise, section: "Expertise", label: "Expertise"},
+                {suffix: WuxDef._perk, section: "Perks", label: "Perks"},
+                {suffix: WuxDef._tech, section: "Techniques", label: "Techniques", hasSources: true},
+                {suffix: WuxDef._gear, section: "Gear", label: "Gear", hasSources: true}
+            ];
+        },
+
+        signed = function (value) {
+            return value > 0 ? `+${value}` : `${value}`;
+        },
+
+        // One part of a stat's formula as a calculation line: "CR", "1 x 10", 10.
+        // The same arithmetic as FormulaData.getValue (WAPI-Database.js).
+        getFormulaLine = function (worker, attrHandler) {
+            let label = "Base";
+            let value = worker.value;
+            let notes = [];
+            if (worker.definitionName.length > 0) {
+                let titles = worker.definitionName.map(name => WuxDef.GetTitle(name).trim());
+                let values = worker.variableName.map(variable => attrHandler.parseInt(variable));
+                label = titles[0];
+                value = values[0];
+                if (values.length > 1) {
+                    label = `Highest of ${titles.join(" or ")}`;
+                    value = Math.max(0, ...values);
+                    notes.push(titles.map((title, i) => `${title} ${signed(values[i])}`).join(", "));
+                }
+            }
+            let amount = value * worker.multiplier;
+            if (worker.multiplier != 1) {
+                let fractions = {0.5: "half", 0.33: "a third", 0.25: "a quarter", 0.2: "a fifth"};
+                notes.push(fractions[worker.multiplier] != undefined
+                    ? `${fractions[worker.multiplier]} of ${value}` : `${value} x ${worker.multiplier}`);
+            }
+            if (worker.max > 0) {
+                amount = Math.max(amount, worker.max);
+                notes.push(`at least ${worker.max}`);
+            }
+            return {label: label, note: notes.join(", "), value: Math.ceil(amount)};
+        },
+
+        // What gave a bonus, from its stored [name, "formula = value", "", ...] list.
+        getBonusSourceLines = function (sources) {
+            let lines = [];
+            for (let i = 0; i + 1 < sources.length; i += 3) {
+                let parts = `${sources[i + 1]}`.split("=");
+                let formula = parts.length > 1 ? parts[0].replace(/[\[\]]/g, "").replace(/\s+/g, " ").trim() : "";
+                let isSet = / Override$/.test(sources[i]);
+                lines.push({
+                    label: `${sources[i]}`.replace(/ Override$/, ""),
+                    note: isSet && formula != "" ? `sets it to ${formula}` : formula,
+                    value: parseInt(parts[parts.length - 1])
+                });
+            }
+            return lines;
+        },
+
+        // How a stat's value comes about, worked out from the character's current values,
+        // for the Manual (writeCalculation, Worker-Manual.js).
+        getStatCalculation = function (definition, attrHandler) {
+            let lines = [];
+            let total = 0;
+            let addLine = function (line) {
+                total += line.value;
+                // The first line is where the sum starts; the rest add to it.
+                lines.push({label: line.label, note: line.note, amount: lines.length == 0 ? line.value : signed(line.value)});
+            };
+            // The formula's named parts and its fixed number; its bonuses come after.
+            let addFormulaLines = function () {
+                definition.formula.workers
+                    .filter(worker => worker.definitionName.length > 0 || (worker.variableName.length == 0 && worker.value != 0))
+                    .forEach(worker => addLine(getFormulaLine(worker, attrHandler)));
+            };
+            let isOn = suffix => attrHandler.parseString(definition.getVariable(suffix)) == "on";
+
+            if (definition.group == "Skill") {
+                let isTrained = isOn(WuxDef._rank);
+                let expertiseDef = WuxDef.Get("SkillExpertise");
+                if (isTrained && isOn(WuxDef._expertise)) {
+                    addLine({label: expertiseDef.getTitle(), note: "replaces the attribute", value: expertiseDef.formula.getValue()});
+                }
+                else {
+                    addFormulaLines();
+                }
+                // The same bonus as WuxWorkerSkills.UpdateStats.
+                if (isTrained) {
+                    lines.push({section: "Trained"});
+                    addLine({label: "Training", value: 2});
+                    addLine({label: WuxDef.GetTitle("CR"), value: attrHandler.parseInt(WuxDef.GetVariable("CR"))});
+                }
+                return {lines: lines, total: total};
+            }
+
+            addFormulaLines();
+            getStatBonusTypes().forEach(function (bonus) {
+                let variable = definition.getVariable(bonus.suffix);
+                let value = attrHandler.parseInt(variable);
+                if (value == 0 || !definition.formula.hasWorker(variable)) {
+                    return;
+                }
+                let sources = bonus.hasSources ? attrHandler.parseJSON(definition.getVariable(bonus.suffix, WuxDef._info)) : [];
+                let sourceLines = Array.isArray(sources) ? getBonusSourceLines(sources) : [];
+                // Only when they add up to the bonus itself.
+                if (sourceLines.reduce((sum, line) => sum + line.value, 0) != value) {
+                    sourceLines = [];
+                }
+                if (sourceLines.length == 0) {
+                    lines.push({section: "Bonuses"});
+                    addLine({label: bonus.label, value: value});
+                    return;
+                }
+                lines.push({section: bonus.section});
+                sourceLines.forEach(addLine);
+            });
+            // "Bonuses" once, over all the bonuses with nothing more to say.
+            lines = lines.filter((line, i) => line.section != "Bonuses" || lines.findIndex(other => other.section == "Bonuses") == i);
+            return {lines: lines, total: total};
+        },
+
+        // A stat's name or value (printStat, WuxGS-CharacterDetailsBuilder.js; the stat
+        // tiles, WuxGS-Base.js) opens the Manual to its description and its calculation.
+        // Which stat isn't in eventinfo, so the listener's switch passes its name
+        // (listenerOpenStatMoreInfo, WuxGS-Backend.js).
         openStatMoreInfo = function (eventinfo, definitionName) {
             if (eventinfo.newValue !== "on") { return; }
             let definition = WuxDef.Get(definitionName);
-            let infoVar = definition.getVariable(WuxDef._info);
             let attributeHandler = new WorkerAttributeHandler();
-            attributeHandler.addMod([infoVar]);
+            attributeHandler.addFormulaMods(definition);
+            attributeHandler.addMod(WuxDef.GetVariable("CR"));
+            attributeHandler.addMod([definition.getVariable(WuxDef._rank), definition.getVariable(WuxDef._expertise)]);
+            attributeHandler.addMod(getStatBonusTypes().filter(bonus => bonus.hasSources)
+                .map(bonus => definition.getVariable(bonus.suffix, WuxDef._info)));
             attributeHandler.addUpdate(eventinfo.sourceAttribute, "0");
             attributeHandler.addFinishCallback(function (attrHandler) {
-                let liveValue = attrHandler.parseString(infoVar);
-                let descriptionEntry = {
+                WuxWorkerManual.OpenManualWithContent([{
                     title: definition.getTitle(),
-                    subGroup: definition.subGroup,
+                    subGroup: WuxWorkerManual.GetKind(definition),
                     description: definition.descriptions.filter(d => d !== "").join("\n\n")
-                };
-                let calculationEntry = liveValue !== ""
-                    ? { title: definition.getTitle(), subGroup: "Calculation", description: liveValue }
-                    : undefined;
-                WuxWorkerManual.OpenManualWithContent([descriptionEntry, calculationEntry]);
+                }, getStatCalculation(definition, attrHandler)]);
             });
             attributeHandler.run();
         },

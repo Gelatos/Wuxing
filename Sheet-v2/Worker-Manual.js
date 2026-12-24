@@ -108,6 +108,62 @@ var WuxWorkerManual = WuxWorkerManual || (function () {
             });
         },
 
+        // One entry of the More Info page. The kind and the description are "0" when
+        // there are none: Roll20 can keep showing a field's old text when it is set to "".
+        writeEntry = function (attributeHandler, repeater, title, kind, description, rowType, amount) {
+            let rowId = repeater.getNextId();
+            let orNone = text => `${text == undefined ? "" : text}`.trim() === "" ? "0" : text;
+            attributeHandler.addUpdate(repeater.getFieldName(rowId, WuxDef.GetVariable("Popup_GuideInfoTitle")), title);
+            attributeHandler.addUpdate(repeater.getFieldName(rowId, WuxDef.GetVariable("Popup_GuideInfoSubGroup")), orNone(kind));
+            attributeHandler.addUpdate(repeater.getFieldName(rowId, WuxDef.GetVariable("Popup_GuideInfoDesc")), orNone(description));
+            attributeHandler.addUpdate(repeater.getFieldName(rowId, WuxDef.GetVariable("Popup_GuideInfoTitle", WuxDef._info)), rowType || "0");
+            attributeHandler.addUpdate(repeater.getFieldName(rowId, WuxDef.GetVariable("Popup_GuideInfoTitle", WuxDef._max)), amount == undefined ? "0" : amount);
+        },
+
+        // A calculation, drawn as one card: a row for its heading, one per line and one
+        // for the total (moreInfoEntry, WuxGS-Base.js). Each line is {label, note, amount},
+        // or {section} for a heading between them.
+        writeCalculation = function (attributeHandler, repeater, calculation) {
+            writeEntry(attributeHandler, repeater, "Calculation", "", "", "head");
+            calculation.lines.forEach(function (line) {
+                if (line.section != undefined) {
+                    writeEntry(attributeHandler, repeater, line.section, "", "", "section");
+                    return;
+                }
+                writeEntry(attributeHandler, repeater, line.label, "", line.note, "line", line.amount);
+            });
+            writeEntry(attributeHandler, repeater, "Total", "", "", "total", calculation.total);
+        },
+
+        // What a definition is, above its title: "Athletics Skill", "Walthair Language",
+        // "Condition". Groups and subgroups named only for the code get a reader's word
+        // for them; a definition with nothing worth saying gets "".
+        getKind = function (definition) {
+            switch (definition.group) {
+                case "Skill":
+                case "Language":
+                    return `${definition.subGroup} ${definition.group}`;
+                case "Attribute":
+                case "Boon":
+                case "Defense":
+                case "Trait":
+                    return definition.group;
+                case "Sense": return "Defense";
+                case "JobGroup": return "Job Role";
+                case "AffinityType": return "Affinity";
+                case "LoreCategory": return "Lore";
+            }
+            switch (definition.subGroup) {
+                case "CoreResource": return "Resource";
+                case "EnStat": return "Qi";
+                case "MoveStat": return "Movement";
+                case "CombatStat": return "Stat";
+                case "Skill": return "Stat";
+                case "Generator": return "Background";
+            }
+            return definition.subGroup;
+        },
+
         // Opens the Manual straight to the reserved "More Info" page, showing
         // exactly the given definitions and nothing else - used by the Character
         // Overview status effect buttons (WuxGS-Backend.js's
@@ -122,9 +178,6 @@ var WuxWorkerManual = WuxWorkerManual || (function () {
             let repeater = new WorkerRepeatingSectionHandler("GuideMoreInfoValues");
             repeater.getIds(function (repeater) {
                 let attributeHandler = new WorkerAttributeHandler();
-                let titleVar = WuxDef.GetVariable("Popup_GuideInfoTitle");
-                let subGroupVar = WuxDef.GetVariable("Popup_GuideInfoSubGroup");
-                let descVar = WuxDef.GetVariable("Popup_GuideInfoDesc");
                 definitionNames.forEach(function (name) {
                     let definition = WuxDef.Get(name);
                     if (definition == undefined) {
@@ -133,10 +186,8 @@ var WuxWorkerManual = WuxWorkerManual || (function () {
                     let descriptions = definition.group === "Status"
                         ? new StatusData(definition).getDescriptions()
                         : definition.descriptions;
-                    let rowId = repeater.getNextId();
-                    attributeHandler.addUpdate(repeater.getFieldName(rowId, titleVar), definition.title);
-                    attributeHandler.addUpdate(repeater.getFieldName(rowId, subGroupVar), definition.subGroup);
-                    attributeHandler.addUpdate(repeater.getFieldName(rowId, descVar), descriptions.filter(d => d !== "").join("\n\n"));
+                    writeEntry(attributeHandler, repeater, definition.title, getKind(definition),
+                        descriptions.filter(d => d !== "").join("\n\n"));
                 });
                 repeater.removeAllIdsAfterIteratorIndex();
 
@@ -153,22 +204,21 @@ var WuxWorkerManual = WuxWorkerManual || (function () {
         // written into their own repeater/static attributes elsewhere, so the
         // caller hands over the already-built {title, subGroup, description}
         // entries directly instead of a definitionName for this function to
-        // resolve itself.
+        // resolve itself. An entry can also be a calculation: {lines, total}
+        // (writeCalculation).
         openManualWithContent = function (entries) {
             let repeater = new WorkerRepeatingSectionHandler("GuideMoreInfoValues");
             repeater.getIds(function (repeater) {
                 let attributeHandler = new WorkerAttributeHandler();
-                let titleVar = WuxDef.GetVariable("Popup_GuideInfoTitle");
-                let subGroupVar = WuxDef.GetVariable("Popup_GuideInfoSubGroup");
-                let descVar = WuxDef.GetVariable("Popup_GuideInfoDesc");
                 entries.forEach(function (entry) {
                     if (entry == undefined) {
                         return;
                     }
-                    let rowId = repeater.getNextId();
-                    attributeHandler.addUpdate(repeater.getFieldName(rowId, titleVar), entry.title);
-                    attributeHandler.addUpdate(repeater.getFieldName(rowId, subGroupVar), entry.subGroup);
-                    attributeHandler.addUpdate(repeater.getFieldName(rowId, descVar), entry.description);
+                    if (entry.lines != undefined) {
+                        writeCalculation(attributeHandler, repeater, entry);
+                        return;
+                    }
+                    writeEntry(attributeHandler, repeater, entry.title, entry.subGroup, entry.description);
                 });
                 repeater.removeAllIdsAfterIteratorIndex();
 
@@ -199,6 +249,7 @@ var WuxWorkerManual = WuxWorkerManual || (function () {
         OpenManualToCategory: openManualToCategory,
         OpenManualWithDefinitions: openManualWithDefinitions,
         OpenManualWithContent: openManualWithContent,
+        GetKind: getKind,
         Close: close
     };
 }());

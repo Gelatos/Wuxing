@@ -1064,7 +1064,7 @@ var WuxWorkerActionsService = WuxWorkerActionsService || (function () {
             gearModifierDefs.forEach(def => writtenVariables.push(def.getVariable(WuxDef._gear), def.getVariable(WuxDef._gear, WuxDef._info)));
             techniqueSetModifierDefs.forEach(def => writtenVariables.push(def.getVariable(WuxDef._techset), def.getVariable(WuxDef._techset, WuxDef._info)));
             allModifierDefs.forEach(def => writtenVariables.push(
-                def.isResource ? def.getVariable(WuxDef._max) : def.getVariable(), def.getVariable(WuxDef._info)));
+                def.isResource ? def.getVariable(WuxDef._max) : def.getVariable()));
             attributeHandler.addMod(writtenVariables);
 
             attributeHandler.addGetAttrCallback(function (attrHandler) {
@@ -1083,19 +1083,6 @@ var WuxWorkerActionsService = WuxWorkerActionsService || (function () {
                     attrHandler.addUpdate(techniqueSetModifierDefs[i].getVariable(WuxDef._techset, WuxDef._info), JSON.stringify([]));
                 }
                 
-                // set the breakdown
-                let attributeBreakdown = {};
-                for (let definition of allModifierDefs) {
-                    let formula = definition.formula.getBaseString();
-                    let totalValue = definition.formula.getValue(attrHandler);
-                    let baseValue = totalValue
-                        - attrHandler.parseInt(definition.getVariable(WuxDef._perk))
-                        - attrHandler.parseInt(definition.getVariable(WuxDef._tech))
-                        - attrHandler.parseInt(definition.getVariable(WuxDef._gear))
-                        - attrHandler.parseInt(definition.getVariable(WuxDef._techset));
-                    attributeBreakdown[definition.name] = ["-- Base Calculation --", formula == baseValue ? formula : `${formula} = ${baseValue}`, ""];
-                }
-
                 addBoostStyleTechModifiers(attrHandler, techBoosters);
                 addBoostGearTechModifiers(attrHandler, gearBoosters);
                 addBoostStyleTechModifiers(attrHandler, perkBoosters);
@@ -1108,26 +1095,6 @@ var WuxWorkerActionsService = WuxWorkerActionsService || (function () {
                     } else {
                         attrHandler.addUpdate(definition.getVariable(), value);
                     }
-                    let variableInfo = attrHandler.parseJSON(definition.getVariable(WuxDef._techset, WuxDef._info));
-                    if (Array.isArray(variableInfo) && variableInfo.length > 0) {
-                        attributeBreakdown[definition.name] = attributeBreakdown[definition.name].concat(variableInfo);
-                    }
-                    variableInfo = attrHandler.parseJSON(definition.getVariable(WuxDef._perk));
-                    if (variableInfo != 0) {
-                        attributeBreakdown[definition.name].push("-- Perk Bonuses --");
-                        attributeBreakdown[definition.name] = attributeBreakdown[definition.name].concat([`${variableInfo}`, ""]);
-                    }
-                    variableInfo = attrHandler.parseJSON(definition.getVariable(WuxDef._tech, WuxDef._info));
-                    if (Array.isArray(variableInfo) && variableInfo.length > 0) {
-                        attributeBreakdown[definition.name].push("-- Technique Bonuses --");
-                        attributeBreakdown[definition.name] = attributeBreakdown[definition.name].concat(variableInfo);
-                    }
-                    variableInfo = attrHandler.parseJSON(definition.getVariable(WuxDef._gear, WuxDef._info));
-                    if (Array.isArray(variableInfo) && variableInfo.length > 0) {
-                        attributeBreakdown[definition.name].push("-- Gear Bonuses --");
-                        attributeBreakdown[definition.name] = attributeBreakdown[definition.name].concat(variableInfo);
-                    }
-                    attrHandler.addUpdate(definition.getVariable(WuxDef._info), attributeBreakdown[definition.name].join("\n"));
                 }
                 
                 // update combat details
