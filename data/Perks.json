@@ -21,13 +21,13 @@
       "Description": "Gain +1 Potency per rank. Epic characters only."
     },
     {
-      "Name": "Bonus Round EN",
+      "Name": "Bonus Jing",
       "Group": "Character Perks",
       "Cost": "0",
       "Increase": "1",
       "Max": "6",
       "Variable": "RoundEN",
-      "Description": "Gain +1 Round EN per rank. Epic characters only."
+      "Description": "Gain +1 Jing per rank. Epic characters only."
     },
     {
       "Name": "Second Affinity",

@@ -220,7 +220,7 @@
       "Name": "AdvancementJob",
       "Title": "Job Points",
       "Group": "Advancement",
-      "Description": "Job Points lets you pick additional jobs. You can only ever have one job equipped. You can swap jobs as a swift action that costs 3 EN.",
+      "Description": "Job Points lets you pick additional jobs. You can only ever have one job equipped. You can swap jobs as a swift action that costs 3 Qi.",
       "Variable": "ap_job"
     },
     {
@@ -686,7 +686,7 @@
       "Title": "Jing",
       "Group": "General",
       "Sub Group": "EnStat",
-      "Description": "Jing is a representation of how much EN you can gain with your actions. You will often add your Jing to your Qi when you perform Tempo actions.",
+      "Description": "Jing is a representation of how much Qi you can gain with your actions. You will often add your Jing to your Qi when you perform Tempo actions.",
       "Abbr": "Jing",
       "Variable": "rounden",
       "Formula": "CR*0.5$1",
@@ -1054,10 +1054,10 @@
     },
     {
       "Name": "EN",
-      "Title": "EN Generation",
+      "Title": "Qi Generation",
       "Group": "Trait",
       "Sub Group": "Support Keyword",
-      "Description": "This technique generates EN for the user."
+      "Description": "This technique generates Qi for the user."
     },
     {
       "Name": "Heal",
@@ -1284,12 +1284,12 @@
       "Name": "Focus",
       "Title": "Focus",
       "Group": "Trait",
-      "Description": "Some techniques require you to maintain focus on a technique. "
+      "Description": "Some techniques require you to maintain focus on a technique. Once you pay for one, it joins your Focus Effects, where you may use it again or end it at any time."
     },
     {
       "Name": "Focus",
       "Group": "Trait",
-      "Description": "At the start of each round you must choose one technique to maintain your focus on if you have any active techniques. You then must spend 1 EN to maintain the effect. You may not maintain focus on more than one technique. Any technique that lacks focus immediately ends."
+      "Description": "At the start of each round you must choose one technique to maintain your focus on if you have any active techniques. You then lose 1 Qi. You may not maintain focus on more than one technique. Any technique that lacks focus immediately ends."
     },
     {
       "Name": "Focus",

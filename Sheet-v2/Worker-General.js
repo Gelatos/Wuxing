@@ -183,11 +183,11 @@ var WuxWorkerGeneral = WuxWorkerGeneral || (function () {
             });
             attributeHandler.run();
         },
-        // The sidebar's spirit buttons (Affinity's _pick<name>, spiritPicks in
-        // WuxGS-Base.js): sets Affinity, then does what changing it on the Character
-        // page does (worker writes are silent, so its listener won't run).
+        // Class Data's spirit buttons (Affinity's _pick<name>, spiritPicks in
+        // WuxGS-Base.js): sets Affinity, then does what a change to it does (worker
+        // writes are silent, so its listener won't run).
         pickSpirit = function (eventinfo) {
-            // Closes the sidebar's spirit dropdown (swapRow, WuxGS-Base.js).
+            // Closes the spirit dropdown (swapRow, WuxGS-Base.js).
             setAttrs({ [WuxDef.GetVariable("Title_ClassData", "dropspirit")]: "0" }, { silent: true });
             let source = (eventinfo.sourceAttribute || "").toLowerCase();
             let affinityDef = WuxDef.Get("Affinity");

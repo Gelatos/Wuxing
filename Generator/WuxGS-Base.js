@@ -148,22 +148,20 @@ var DisplayCoreCharacterSheet = DisplayCoreCharacterSheet || (function () {
                             return WuxSheetMain.Table.FlexTableGroup(`<div class="wuxCharBasics">${contents}</div>`);
                         },
 
-                        // Class Data card: the job chips, and the spirit chips while the
+                        // Class Data card: the job dropdown, and the spirit dropdown while the
                         // character is unaspected (their Spirit Affinity, AffinityAspect, is
                         // "0"; wuxCharSwapAspect-flag, WCSS-Footer.css), or their fixed
-                        // Elemental Affinity once they have one. The current one of each is lit.
-                        // inSidebar: the sidebar's copy (buildStatSummaryStack), whose spirits
-                        // are buttons (spiritPicks): the Character page already has the radios
-                        // on Affinity, and two radio groups on one attribute can only show one
-                        // of them checked.
-                        // The sidebar's copy also sets the character's Level, in Character
-                        // Creation only (levelRow).
-                        classData = function (inSidebar) {
+                        // Elemental Affinity once they have one. The same on the Character
+                        // page and in the sidebar (buildStatSummaryStack); the two are never
+                        // on screen together, so they share the dropdowns' open/closed fields.
+                        // showLevel: the sidebar's copy also sets the character's Level, in
+                        // Character Creation only (levelRow).
+                        classData = function (showLevel) {
                             return card(WuxSheetMain.Table.FlexTableGroup(`${WuxSheetMain.Header(WuxDef.GetTitle("Title_ClassData"))}<div class="wuxCharSwap">
-                                ${inSidebar ? levelRow() : ""}
-                                ${swapRow(WuxDef.GetTitle("Job"), `<div class="wuxCharSwapJobList"><span class="wuxCharSwapJobNone">No job equipped</span>${jobChips()}</div>`, "wuxCharSwapJobRow", inSidebar ? "dropjob" : undefined)}
+                                ${showLevel ? levelRow() : ""}
+                                ${swapRow(WuxDef.GetTitle("Job"), `<div class="wuxCharSwapJobList"><span class="wuxCharSwapJobNone">No job equipped</span>${jobChips()}</div>`, "wuxCharSwapJobRow", "dropjob")}
                                 <input type="hidden" class="wuxCharSwapAspect-flag" name="${WuxDef.GetAttribute("AffinityAspect")}" value="0">
-                                ${swapRow(WuxDef.GetTitle("Title_Spirit"), `<div class="wuxCharSwapSpiritList">${inSidebar ? spiritPicks() : spiritChips()}</div>`, "wuxCharSwapSpiritRow", inSidebar ? "dropspirit" : undefined)}
+                                ${swapRow(WuxDef.GetTitle("Title_Spirit"), `<div class="wuxCharSwapSpiritList">${spiritPicks()}</div>`, "wuxCharSwapSpiritRow", "dropspirit")}
                                 <input type="hidden" class="wuxCharSwapAspected-flag" name="${WuxDef.GetAttribute("AffinityAspect")}" value="0">
                                 ${swapRow(WuxDef.GetTitle("Affinity"), affinityChip(), "wuxCharSwapAffinityRow")}
                             </div>`));
@@ -190,9 +188,8 @@ var DisplayCoreCharacterSheet = DisplayCoreCharacterSheet || (function () {
                         },
 
                         // One swap row: its label, its chips below.
-                        // rowClass (optional): the jobs row's wuxCharSwapJobRow, which the
-                        // sidebar's Stat Summary turns into a hover dropdown (WCSS-Footer.css).
-                        // toggleSuffix: the sidebar's dropdowns, opened by a click on their
+                        // rowClass (optional): names the row for its styles (WCSS-Footer.css).
+                        // toggleSuffix (optional): makes it a dropdown, opened by a click on its
                         // face (a checkbox laid over it, Title_ClassData's dropjob or
                         // dropspirit; the worker clears it once something is picked).
                         swapRow = function (label, chips, rowClass, toggleSuffix) {
@@ -216,7 +213,7 @@ var DisplayCoreCharacterSheet = DisplayCoreCharacterSheet || (function () {
                             }).join("");
                         },
 
-                        // The sidebar's spirits: one button per affinity (Affinity's _pick<name>,
+                        // The spirits: one button per affinity (Affinity's _pick<name>,
                         // WuxWorkerGeneral.PickSpirit), the current one picked out by the Affinity
                         // value (wuxCharSwapSpirit-flag, WCSS-Footer.css).
                         spiritPicks = function () {
@@ -228,21 +225,6 @@ var DisplayCoreCharacterSheet = DisplayCoreCharacterSheet || (function () {
                                     return `<span class="wuxCharSwapSpiritPick wuxCharSwapSpiritPick-${name}">${WuxSheetMain.Button(affinityDef.getAttribute(`_pick${name.toLowerCase()}`),
                                         `<span class="wuxCharSwapDot wuxCharSwapDot-${name}"></span>${name}`, "wuxCharSwapChip")}</span>`;
                                 }).join("");
-                        },
-
-                        // The affinities, as a radio group on Affinity (its values are the
-                        // Spirit Affinity select's: "0" for Unaspected), each with its
-                        // element's dot.
-                        spiritChips = function () {
-                            let affinities = [WuxDef.Get("Unaspected")].concat(WuxDef.Filter([new DatabaseFilterData("group", "AffinityType")]));
-                            let affinityAttr = WuxDef.GetAttribute("Affinity");
-                            return affinities.map(def => {
-                                let name = def.getTitle().replace(/ Affinity$/, "");
-                                return `<label class="wuxCharSwapChip wuxCharSwapSpiritChip">
-                                    <input type="radio" class="wuxCharSwapSpiritRadio" name="${affinityAttr}" value="${def.variable}"${def.variable == "0" ? " checked" : ""}>
-                                    <span><span class="wuxCharSwapDot wuxCharSwapDot-${name}"></span>${name}</span>
-                                </label>`;
-                            }).join("");
                         },
 
                         advancement = function () {
@@ -1129,11 +1111,48 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                 buildFormeActions = function () {
                     let sectionDef = WuxDef.Get("Title_Techniques");
                     let card = DisplayCoreCharacterSheet.Card;
-                    return `${card(`${WuxSheetMain.Header(sectionDef.getTitle())}
+                    return `${buildFocusEffects(false)}
+                        ${card(`${WuxSheetMain.Header(sectionDef.getTitle())}
                             ${buildFilterButtons()}
                             ${buildTechniqueSections()}`)}
                         ${buildInstantConsumablesSection()}
                         ${repeatingCustomTechniquesSection()}`;
+                },
+
+                // The techniques the character is focusing on, above the others and only while
+                // there are any. The API adds one when its Consume button is used, and removes
+                // it for the End button. Which are up doesn't depend on the filter.
+                // It is printed twice and the stylesheet shows one: in its own card, or with the
+                // Round Start filter below that filter's rules (inRoundStart).
+                buildFocusEffects = function (inRoundStart) {
+                    let getAttribute = suffix => `attr_${WuxTechSections.GetFocusVariable(suffix)}`;
+                    let hidden = (name, className, value) => WuxSheetMain.CustomInput("hidden", name, className, ` value="${value}"`);
+                    let definition = WuxDef.Get("Action_FocusEffects");
+                    let upkeepDef = WuxDef.Get("Action_FocusEffectsUpkeep");
+                    let effects = "";
+                    for (let i = 1; i <= WuxTechSections.FocusEffectCount; i++) {
+                        effects += `${hidden(getAttribute(`_use${i}`), "", "")}
+                            ${hidden(getAttribute(`_name${i}`), "wuxFocusName-flag", "0")}
+                            <div class="wuxFocusEffect">
+                                <button class="wuxFocusUse" type="roll" value="@{${WuxTechSections.GetFocusVariable(`_use${i}`)}}"><span class="wuxFocusTitle" name="${getAttribute(`_name${i}`)}"></span><span class="wuxFocusType" name="${getAttribute(`_type${i}`)}"></span>${hidden(getAttribute(`_note${i}`), "wuxFocusNote-flag", "0")}<span class="wuxFocusNote">Free: <span name="${getAttribute(`_note${i}`)}"></span></span></button>
+                                <button class="wuxFocusEnd" type="roll" value="!endfocus @{character_id}$$@{${WuxTechSections.GetFocusVariable(`_name${i}`)}}"><span>${WuxDef.GetTitle("Action_EndFocus")}</span></button>
+                                ${hidden(getAttribute(`_can${i}`), "wuxFocusCan-flag", "0")}
+                                <button class="wuxFocusFree" type="roll" value="!freefocus @{character_id}$$@{${WuxTechSections.GetFocusVariable(`_name${i}`)}}"><span>${WuxDef.GetTitle("Action_MaintainFree")}</span> <span class="wuxFocusFreeSource">(<span name="${getAttribute(`_can${i}`)}"></span>)</span></button>
+                            </div>`;
+                    }
+                    let contents = `${WuxSheetMain.Header(definition.getTitle())}
+                            <div class="wuxFocusText">${definition.getDescription(" ")}</div>
+                            ${hidden(getAttribute("_limit"), "", "1")}
+                            ${hidden(getAttribute("_cost"), "", "1")}
+                            <div class="wuxFocusLimit">${WuxDef.GetTitle("Action_FocusLimit")}: <span name="${getAttribute()}"></span> of <span name="${getAttribute("_limit")}"></span></div>
+                            ${hidden(`attr_${WuxTechSections.GetUpkeepVariable()}`, "wuxFocusUpkeep-flag", "0")}
+                            <div class="wuxFocusUpkeep"><span class="wuxFocusUpkeepTitle">${upkeepDef.getTitle()}.</span> ${formatGuideText(upkeepDef.getDescription(" "))}<div class="wuxFocusCost">${WuxDef.GetTitle("Action_FocusCost")}: <span name="${getAttribute("_cost")}"></span> ${WuxDef.GetTitle("EN")}</div></div>
+                            <div class="wuxFocusEffects">${effects}</div>`;
+                    let area = `${hidden(getAttribute(), "wuxFocus-flag", "0")}
+                        <div class="wuxFocusArea">${inRoundStart ? contents : DisplayCoreCharacterSheet.Card(contents)}</div>`;
+                    return inRoundStart ? `<div class="wuxFocusRoundStart">${area}</div>`
+                        : `${hidden(WuxDef.GetAttribute("Action_FormeTechniques", "FilterPreset"), "wuxFocusFilter-flag", "All")}
+                        <div class="wuxFocusTop">${area}</div>`;
                 },
 
                 // The filter buttons: a radio group whose value the stylesheet alone reads
@@ -1196,23 +1215,127 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                     });
                     return `${WuxSheetMain.CustomInput("hidden", filterField, "wuxTechFilter-flag", ` value="All"`)}
                     ${WuxSheetMain.CustomInput("hidden", `attr_${WuxTechSections.GetTurnVariable()}`, "wuxTechTurn-flag", ` value="0"`)}
-                    ${buildBasicTechniqueFields(sections.map(data => data.basicCards).join(""))}
+                    ${WuxTechSections.PickFilters.map(pickFilter => WuxSheetMain.CustomInput("hidden",
+                        `attr_${WuxTechSections.GetPickVariable(pickFilter)}`, pickFilter.flagClass, ` value="0"`)).join("\n")}
+                    ${WuxSheetMain.CustomInput("hidden", `attr_${WuxTechSections.GetUpkeepVariable()}`, "wuxTechUpkeep-flag", ` value="0"`)}
+                    ${WuxSheetMain.CustomInput("hidden", `attr_${WuxTechSections.GetInjuredVariable()}`, "wuxTechInjured-flag", ` value="0"`)}
+                    ${WuxSheetMain.CustomInput("hidden", `attr_${WuxTechSections.GetFocusVariable()}`, "wuxTechFocus-flag", ` value="0"`)}
+                    ${buildBasicTechniqueFields(sections.map(data => data.basicCards).join("") + buildFreeMove())}
+                    ${WuxTechSections.PickFilters.map(buildPickFilter).join("\n")}
                     <div class="wuxTechSections">
+                        ${["RoundStart", "TurnStart", "Combat", "Social", "OffTurn"].map(buildGuide).join("\n")}
+                        ${buildFreeMove()}
+                        ${buildCallAssist()}
+                        ${buildUpkeepButton()}
+                        ${buildTurnButtons()}
+                        ${buildFocusEffects(true)}
+                        ${["NoRoundStart", "NoLimited", "NoJob", "NoStyles", "NoPerks", "NoGear", "NoPickedJob", "NoPickedStyle"].map(name =>
+                            `<div class="wuxTechNone wuxTech${name}">&#9888; ${WuxDef.Get(`Action_${name}`).getTitle()}</div>`).join("\n")}
                         ${sections.map(data => buildTechniqueSection(data.section, data.basicCards)).join("\n")}
-                    </div>
-                    ${buildTurnButtons()}`;
+                    </div>`;
                 },
 
-                // The buttons under the techniques during the character's turn, which the API
-                // starts (startTurn, WAPI-Combat.js). The stylesheet shows Next Step with the
-                // Turn Start filter, named for the kind of conflict, and End Turn with any other.
+                // With the Styles or Job filter, a dropdown of the character's learned styles or
+                // jobs, All first. Roll20 can't fill a select's options, so it is a list of buttons
+                // under a face that says what is chosen; an invisible checkbox over the face opens it.
+                buildPickFilter = function (pickFilter) {
+                    let getAttribute = suffix => `attr_${WuxTechSections.GetPickVariable(pickFilter, suffix)}`;
+                    let options = [WuxSheetMain.Button(getAttribute("_pick0"), WuxTechSections.PickFilterAll, "wuxTechPickOption")];
+                    for (let i = 1; i <= WuxTechSections.PickFilterCount; i++) {
+                        options.push(WuxSheetMain.HiddenField(getAttribute(`_name${i}`),
+                            WuxSheetMain.Button(getAttribute(`_pick${i}`), `<span name="${getAttribute(`_name${i}`)}"></span>`, "wuxTechPickOption")));
+                    }
+                    return `<div class="wuxTechPick wuxTechPick-${pickFilter.filterName}">
+                        <div class="wuxTechPickLabel">${WuxDef.GetTitle(pickFilter.definitionName)}</div>
+                        <div class="wuxTechPickDrop">
+                            ${WuxSheetMain.CustomInput("hidden", getAttribute("_title"), "", ` value="${WuxTechSections.PickFilterAll}"`)}
+                            <div class="wuxTechPickFace"><span name="${getAttribute("_title")}"></span><span class="wuxTechPickCaret">&#9662;</span></div>
+                            <input type="checkbox" class="wuxTechPickToggle" name="${getAttribute("_open")}" value="on">
+                            <div class="wuxTechPickList">${options.join("\n")}</div>
+                        </div>
+                    </div>`;
+                },
+
+                // The instructions' wording is in their definitions' descriptions, where a name in
+                // braces stands for:
+                // {Quick}: an action type's title in its colour; {Quick+}: with its action points.
+                // {EndTurn}, {NextStep}, {FinishUpkeep}, {FocusEffects}: a button's or area's title.
+                // {AssistRange}, {BaseSpeed}: Call Assist's range, the character's Base Speed.
+                formatGuideText = function (text) {
+                    return text.replace(/\{(\w+)(\+?)\}/g, (match, name, points) => {
+                        switch (name) {
+                            case "AssistRange":
+                                return WuxTechs.Get("Call Assist").range;
+                            case "BaseSpeed":
+                                return `<span name="${WuxDef.GetAttribute("Cmb_Mv")}"></span>`;
+                            case "EndTurn":
+                            case "NextStep":
+                            case "FinishUpkeep":
+                            case "FocusEffects":
+                                return `<span class="wuxTechGuideTerm">${WuxDef.GetTitle(`Action_${name}`)}</span>`;
+                        }
+                        let section = WuxTechSections.Sections.find(section => section.key === name);
+                        if (section == undefined) {
+                            throw new Error(`Unknown name in the Actions page's instructions: ${match}`);
+                        }
+                        let pointsDisplay = points != "" ? TechniqueDisplayBuilder.PrintActionPoints(` wuxActionPoints${section.actionPoints}`) : "";
+                        return `<span class="wuxTechGuideTerm wuxTechGuideTerm${name}">${WuxDef.GetTitle(WuxTechSections.GetRepeaterId(name))}${pointsDisplay}</span>`;
+                    });
+                },
+                // What to do with one of the filters open, a step per line. The last step is about
+                // the button that ends the phase, so it only shows along with that button; Off Turn
+                // has no such button.
+                buildGuide = function (stage) {
+                    let definition = WuxDef.Get(`Action_Guide${stage}`);
+                    let steps = definition.getDescription().split("\n");
+                    let buttonStep = stage === "OffTurn" ? -1 : steps.length - 1;
+                    return `<div class="wuxTechGuide wuxTechGuide${stage}">
+                        <div class="wuxTechGuideTitle">${definition.getTitle()}</div>
+                        ${steps.map((step, i) => `<div class="wuxTechGuideStep${i === buttonStep ? " wuxTechGuideButtonStep" : ""}"><span class="wuxTechGuideNumber">${i + 1}</span><div class="wuxTechGuideText">${formatGuideText(step)}</div></div>`).join("\n")}
+                    </div>`;
+                },
+                // Free Move, with the Turn Start filter: the Base Speed it uses, or why there is none.
+                buildFreeMove = function () {
+                    let buildTile = (name, className, number) => {
+                        let definition = WuxDef.Get(name);
+                        return `<div class="wuxTechRule wuxTechFreeMove ${className}">
+                            <div class="wuxTechRuleFigure"><div class="wuxTechRuleNumber">${number}</div>${WuxDef.GetTitle("Cmb_Mv")}</div>
+                            <div class="wuxTechRuleText"><div class="wuxTechRuleTitle">${definition.getTitle()}</div>${formatGuideText(definition.getDescription(" "))}</div>
+                        </div>`;
+                    };
+                    return buildTile("Action_FreeMove", "wuxTechFreeMoveReady", formatGuideText("{BaseSpeed}"))
+                        + buildTile("Action_FreeMoveInjured", "wuxTechFreeMoveInjured", "0");
+                },
+                // Call Assist, with the Combat and Social filters.
+                buildCallAssist = function () {
+                    let definition = WuxDef.Get("Action_CallAssist");
+                    return `<div class="wuxTechRule wuxTechCallAssist">
+                        <div class="wuxTechRuleFigure"><div class="wuxTechRuleNumber">${formatGuideText("{AssistRange}")}</div>spaces away</div>
+                        <div class="wuxTechRuleText"><div class="wuxTechRuleTitle">${definition.getTitle()}</div>${formatGuideText(definition.getDescription(" "))}</div>
+                    </div>`;
+                },
+                buildCallAssistReminder = function () {
+                    let definition = WuxDef.Get("Action_CallAssistReminder");
+                    return `<div class="wuxTechAssistReminder"><span class="wuxTechGuideTerm wuxTechGuideTermTempo">${definition.getTitle()}</span> ${formatGuideText(definition.getDescription(" "))}</div>`;
+                },
+
+                // The button below the Round Start filter's rules, while the API waits for the
+                // character's round upkeep (finishUpkeep, WAPI-Combat.js). The footer bar has one
+                // too, as it has the turn's buttons (buildPhaseFooter, WuxGS-MainSheet.js).
+                buildUpkeepButton = function () {
+                    return `<div class="wuxTechUpkeepBar"><button class="wuxTechTurnEndButton" type="roll" value="!finishupkeep @{character_id}"><span>${WuxDef.Get("Action_FinishUpkeep").getTitle()}</span></button></div>`;
+                },
+
+                // The buttons below the rules during the character's turn, which the API starts
+                // (startTurn, WAPI-Combat.js). The stylesheet shows Next Step with the Turn Start
+                // filter, named for the kind of conflict, and End Turn with Combat and Social.
                 buildTurnButtons = function () {
                     let nextStepDef = WuxDef.Get("Action_NextStep");
                     let nextStepLabels = ["Combat", "Social"].map(name =>
                         `<span class="wuxTechTurnStep wuxTechTurnStep${name}">${nextStepDef.getTitle()}: ${name} &#9656;</span>`).join("");
                     return `<div class="wuxTechTurnBar">
                         <div class="wuxTechTurnNext">${WuxSheetMain.Button(nextStepDef.getAttribute(), nextStepLabels, "wuxPageButton wuxTechTurnButton")}</div>
-                        <div class="wuxTechTurnEnd"><button class="wuxTechTurnEndButton" type="roll" value="!endturn @{character_id}"><span>${WuxDef.Get("Action_EndTurn").getTitle()}</span></button></div>
+                        <div class="wuxTechTurnEnd">${buildCallAssistReminder()}<button class="wuxTechTurnEndButton" type="roll" value="!endturn @{character_id}"><span>${WuxDef.Get("Action_EndTurn").getTitle()}</span></button></div>
                     </div>`;
                 },
 
@@ -1303,8 +1426,12 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                     let repeaterDefinition = WuxDef.Get(WuxTechSections.GetRepeaterId(section.key));
                     let row = `${WuxSheetMain.CustomInput("hidden", getActionTypeAttribute("TechActionType", WuxDef._max), "wuxTechRow-flag", ` value="0"`)}
                         ${printFormTechniqueFullActionDisplay()}`;
-                    return `<div class="wuxTechGroup ${WuxTechSections.GetStageClasses(section.key)}"><div class="wuxTechSection">
-                        <div class="wuxTechHeader wuxTechHeader${section.key}">${repeaterDefinition.getTitle()}</div>
+                    let hasActionPoints = section.actionPoints != undefined;
+                    let pointsTitle = hasActionPoints ? ` title="Costs ${section.actionPoints === 0 ? "no" : section.actionPoints} action point${section.actionPoints === 1 ? "" : "s"}"` : "";
+                    return `<div class="wuxTechGroup wuxTechGroup${section.key} ${WuxTechSections.GetStageClasses(section.key)}"><div class="wuxTechSection">
+                        <div class="wuxTechHeader wuxTechHeader${section.key}"${pointsTitle}>${repeaterDefinition.getTitle()}${hasActionPoints
+                            ? TechniqueDisplayBuilder.PrintActionPoints(` wuxActionPoints${section.actionPoints}`) : ""}</div>
+                        ${repeaterDefinition.getDescription() != "" ? `<div class="wuxTechAbout">${repeaterDefinition.getDescription(" ")}</div>` : ""}
                         ${basicCards != "" ? buildBasicTechniqueFold(section, basicCards) : ""}
                         <div class="wuxLearnedTechBar">${WuxDef.Get("Action_LearnedTechniques").getTitle()}</div>
                         ${buildRepeater(repeaterDefinition.getVariable(), row, "wuxFormeTechRepeater")}

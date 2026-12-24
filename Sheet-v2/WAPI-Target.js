@@ -998,6 +998,9 @@ class TokenTargetData extends TargetData {
 
     removeStatus(attributeHandler, statusDefinitionName) {
         this.modifyStatus(attributeHandler, statusDefinitionName, "remove");
+        if (statusDefinitionName == "Stat_Focus") {
+            FocusEffects.Clear(this.charId);
+        }
     }
     
     removeStatusImmediate(statusDefinitionName) {
@@ -1008,6 +1011,7 @@ class TokenTargetData extends TargetData {
 
     removeAllStatus(attributeHandler) {
         let tokenTargetData = this;
+        FocusEffects.Clear(this.charId);
         tokenTargetData.refreshCombatDetails(attributeHandler);
 
         attributeHandler.addGetAttrCallback(function (attrHandler) {
@@ -2146,7 +2150,7 @@ var TargetReference = TargetReference || (function () {
             ]);
             output += tokenOptionRow("Turns", [
                 tokenOptionButton("Roll Init", "rollinit", nextStep == "rollinit"),
-                tokenOptionButton("End Updates", "endroundupdate", nextStep == "endroundupdate"),
+                tokenOptionButton("End Upkeep", "endroundupdate", nextStep == "endroundupdate"),
                 tokenOptionButton("Next Round", "startround", nextStep == "startround")
             ]);
             output += tokenOptionRow("Finish", [
@@ -2309,7 +2313,7 @@ var TargetReference = TargetReference || (function () {
                 attributeHandler.run();
             });
 
-            sendTokenUpdateMessage(msg, targets, `: ${content} EN`);
+            sendTokenUpdateMessage(msg, targets, `: ${content} ${WuxDef.GetTitle("EN")}`);
         },
 
         commandAddTrainingPoints = function (msg, targets, content) {

@@ -115,7 +115,29 @@ var WuxSheetMain = WuxSheetMain || (function () {
         ${contents}
         </div>
         ${WuxSheet.PageSetDisplay("Builder", buildMainFooter())}
+        ${WuxSheet.PageSetDisplay("Core", buildPhaseFooter())}
         </div>`;
+        },
+
+        // The footer bar in play: the button that ends the phase the character is in, on every
+        // page, however far it is scrolled. The bar is only there while the API waits for the
+        // character's round upkeep or it is their turn. The Actions page has the same buttons
+        // below its rules (buildUpkeepButton and buildTurnButtons, WuxGS-Base.js).
+        buildPhaseFooter = function () {
+            let flag = (fieldName, className, value) => customInput("hidden", fieldName, className, ` value="${value}"`);
+            let rollButton = (command, name) =>
+                `<button class="wuxPhaseButton wuxPhase${name}" type="roll" value="${command} @{character_id}"><span>${WuxDef.GetTitle(`Action_${name}`)}</span></button>`;
+            let nextStepDef = WuxDef.Get("Action_NextStep");
+            let nextStepLabels = ["Combat", "Social"].map(name =>
+                `<span class="wuxPhaseStep wuxPhaseStep${name}">${nextStepDef.getTitle()}: ${name} &#9656;</span>`).join("");
+            return `${flag(WuxDef.GetAttribute("Action_FormeTechniques", "FilterPreset"), "wuxPhaseFilter-flag", "All")}
+            ${flag(`attr_${WuxTechSections.GetTurnVariable()}`, "wuxPhaseTurn-flag", "0")}
+            ${flag(`attr_${WuxTechSections.GetUpkeepVariable()}`, "wuxPhaseUpkeep-flag", "0")}
+            <div class="wuxMainFooter wuxPhaseFooter">
+            ${rollButton("!finishupkeep", "FinishUpkeep")}
+            <div class="wuxPhaseButton wuxPhaseNextStep"><input type="checkbox" name="${nextStepDef.getAttribute()}">${nextStepLabels}</div>
+            ${rollButton("!endturn", "EndTurn")}
+            </div>`;
         },
 
         buildMainFooter = function () {

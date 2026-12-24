@@ -1,38 +1,55 @@
 // The Actions page's technique lists: one repeating section per action type, in the order
 // they show. The basic actions are printed into the sheet, ahead of their section's rows. Used by the
-// generator (WuxGS-Base.js, WuxGS-Backend.js) and the sheet workers (Worker-Actions.js).
+// generator (WuxGS-Base.js, WuxGS-Backend.js), the sheet workers (Worker-Actions.js) and the
+// API (WAPI-Combat.js).
 var WuxTechSections = WuxTechSections || (function () {
     'use strict';
 
     // key: the section's action type; its repeating section is the definition
     //      "RepeatingTech" + key.
-    // stages: the stage filters (Turn Start, Combat, Social, Off Turn, Limited) that show it.
+    // stages: the stage filters (Round Start, Turn Start, Combat, Social, Off Turn, Limited) that show it.
+    // actionPoints: what the action costs of the 2 action points in a turn; left out for
+    //      action types that don't use them.
     const sections = [
-        {key: "TurnStart", stages: ["TurnStart"]},
-        {key: "Swift", stages: ["Combat"]},
-        {key: "Aside", stages: ["Social"]},
-        {key: "Tempo", stages: ["Combat", "Social", "OffTurn"]},
-        {key: "Quick", stages: ["Combat"]},
-        {key: "Full", stages: ["Combat"]},
-        {key: "Social", stages: ["Social"]},
+        {key: "RoundStart", stages: ["RoundStart"]},
         {key: "Reaction", stages: ["OffTurn"]},
-        {key: "Passive", stages: ["TurnStart", "Combat", "Social", "OffTurn"]},
+        {key: "TurnStart", stages: ["TurnStart"]},
+        {key: "Swift", stages: ["Combat"], actionPoints: 0},
+        {key: "Aside", stages: ["Social"], actionPoints: 0},
+        {key: "Tempo", stages: ["Combat", "Social", "OffTurn"], actionPoints: 1},
+        {key: "Quick", stages: ["Combat"], actionPoints: 1},
+        {key: "Full", stages: ["Combat"], actionPoints: 2},
+        {key: "Social", stages: ["Social"], actionPoints: 2},
+        {key: "Passive", stages: ["RoundStart", "TurnStart", "Combat", "Social", "OffTurn"]},
         {key: "Boost", stages: []},
         {key: "Brief", stages: ["Limited"]},
         {key: "Short", stages: ["Limited"]},
         {key: "Long", stages: ["Limited"]},
         {key: "Other", stages: []}
     ];
-    const actionAliases = {RoundStart: "TurnStart"};
 
     // The filter buttons, which are also the values stored for the chosen filter. They
     // are applied entirely by the stylesheet (WCSS-Footer.css, "Technique sections"),
     // so a new or renamed filter needs its rule there too.
-    const filterNames = ["All", "Turn Start", "Combat", "Social", "Off Turn", "Limited", "Job", "Styles", "Perks", "Gear"];
+    const filterNames = ["All", "Round Start", "Turn Start", "Combat", "Social", "Off Turn", "Limited", "Job", "Styles", "Perks", "Gear"];
+
+    // Basic techniques that the Actions page explains as rules of the turn instead of showing a
+    // card (buildCallAssist and buildFreeMove, WuxGS-Base.js).
+    const ruleTechniques = ["Call Assist", "Free Move"];
+
+    // The filters with a dropdown of what the character has learned (buildPickFilter,
+    // WuxGS-Base.js; syncPickFilter, Worker-Actions.js). Everything learned has a slot, the
+    // filter's letter and a number up to pickFilterCount, for as long as it is learned, and the
+    // flags of its techniques' rows name it. The stylesheet has a rule for each slot
+    // (WCSS-Footer.css, "The chosen style or job").
+    const pickFilters = [
+        {filterName: "Styles", definitionName: "Action_StyleFilter", slot: "s", flagClass: "wuxTechStyle-flag"},
+        {filterName: "Job", definitionName: "Action_JobFilter", slot: "j", flagClass: "wuxTechJob-flag"}
+    ];
+    const pickFilterCount = 40;
 
     const getKey = function (action) {
-            let key = actionAliases[action] || action;
-            return sections.some(section => section.key === key) ? key : "Other";
+            return sections.some(section => section.key === action) ? action : "Other";
         },
         getSection = function (action) {
             let key = getKey(action);
@@ -49,10 +66,10 @@ var WuxTechSections = WuxTechSections || (function () {
             return getSection(action).stages.map(stage => `wuxTechStage${stage}`).join(" ");
         },
 
-        // The basic actions in the order they show: by action type, then name.
+        // The basic actions with cards, in the order they show: by action type, then name.
         getBasicTechniques = function () {
             let keys = sections.map(section => section.key);
-            return WuxTechs.Filter(new DatabaseFilterData("style", "Basic")).sort((a, b) =>
+            return WuxTechs.Filter(new DatabaseFilterData("style", "Basic")).filter(technique => !ruleTechniques.includes(technique.name)).sort((a, b) =>
                 keys.indexOf(getKey(a.action)) - keys.indexOf(getKey(b.action)) || a.name.localeCompare(b.name));
         },
         // A basic action's own attribute: "_techrank", "_techrankup", "_techrankdown",
@@ -95,6 +112,34 @@ var WuxTechSections = WuxTechSections || (function () {
         getTurnVariable = function () {
             return WuxDef.GetVariable("Action_EndTurn", "_turn");
         },
+        // Whether the character still has round upkeep, set by the API (setSheetUpkeep,
+        // WAPI-Combat.js): "1" or "0".
+        getUpkeepVariable = function () {
+            return WuxDef.GetVariable("Action_FinishUpkeep", "_pending");
+        },
+        // Whether the character's turn started with them Injured, set by the API
+        // (setSheetInjured, WAPI-Combat.js): "1" or "0".
+        getInjuredVariable = function () {
+            return WuxDef.GetVariable("Action_FreeMove", "_injured");
+        },
+        // One of the pickFilters' attributes. suffix: left out, the chosen one's slot, or "0"
+        // for All; "_title", what the closed dropdown says; "_open"; "_slots", the slot of each
+        // learned style or job; "_name<n>", the title of the nth one listed, or "0"; "_pick<n>",
+        // its button, 0 being All.
+        getPickVariable = function (pickFilter, suffix) {
+            return WuxDef.GetVariable(pickFilter.definitionName, suffix);
+        },
+        // The Focus Effects area (buildFocusEffects, WuxGS-Base.js), which the API alone fills
+        // (FocusEffects, WAPI-Combat.js). suffix: left out, how many there are; "_name<n>", the
+        // nth technique, or "0"; "_use<n>", its Use roll; "_type<n>", its action type's title;
+        // "_note<n>", the technique that makes the nth free this round, or "0"; "_limit", how many
+        // may be in focus; "_cost", the Qi to keep them all up; "_can<n>", the technique
+        // that would let the nth be maintained for free, or "0"; "_offers", what this round's Geo
+        // Focus and the like allow, as "Transmute:Geo Focus,..."; "_free", the one chosen, as
+        // "Mire:Geo Focus".
+        getFocusVariable = function (suffix) {
+            return WuxDef.GetVariable("Action_FocusEffects", suffix);
+        },
         // Whose sheet a basic action's roll names (setTechniqueUseRollTemplate's sheetname).
         getSheetNameVariable = function () {
             return WuxDef.GetVariable("Action_BasicTechniques", "_sheetname");
@@ -116,6 +161,14 @@ var WuxTechSections = WuxTechSections || (function () {
         GetBasicFoldVariables: getBasicFoldVariables,
         GetBasicFoldButtonVariable: getBasicFoldButtonVariable,
         GetTurnVariable: getTurnVariable,
+        GetUpkeepVariable: getUpkeepVariable,
+        GetInjuredVariable: getInjuredVariable,
+        GetPickVariable: getPickVariable,
+        GetFocusVariable: getFocusVariable,
+        FocusEffectCount: 8,
+        PickFilters: pickFilters,
+        PickFilterCount: pickFilterCount,
+        PickFilterAll: "All",
         GetSheetNameVariable: getSheetNameVariable
     };
 }());

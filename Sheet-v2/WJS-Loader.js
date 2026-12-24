@@ -1,4 +1,70 @@
-var wuxCurrentVersion = "2.0.28";
+var wuxCurrentVersion = "2.0.36";
+
+// The Focus rules' text, which the rows hold. 2.0.34 and 2.0.35 did the same for earlier wordings,
+// so they come here too.
+var upgrade_to_2_0_36 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.36");
+	WuxWorkerActions.UpdateAllFormeActions(attributeHandler, {value: true});
+	attributeHandler.run();
+};
+
+// The Job filter's dropdown: lists the learned jobs, and marks which ones each technique's row
+// is from.
+var upgrade_to_2_0_33 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.33");
+	WuxWorkerActions.UpdateVisibilityOfFormeActions(attributeHandler);
+	attributeHandler.run();
+};
+
+// The Styles filter's dropdown: lists the learned styles, and marks which one each technique's
+// row is from.
+var upgrade_to_2_0_32 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.32");
+	WuxWorkerActions.UpdateVisibilityOfFormeActions(attributeHandler);
+	attributeHandler.run();
+};
+
+// The Bonus Round EN perk is now Bonus Jing. Its ranks and its entries in the perk lists move to
+// the new name; the Jing it gives is stored with that stat, so it stays as it is.
+var OLD_BONUS_JING_VARIABLE = "perk-bonus_round_en";
+var upgrade_to_2_0_31 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.31");
+	let perkWorker = new WuxPerkWorkerBuild();
+	let newVariable = new PerkData(WuxPerks.Get("Bonus Jing")).createDefinition(WuxDef.Get("Perk")).getVariable();
+	let builds = [perkWorker.attrBuildDraft, perkWorker.attrBuildFinal];
+	attributeHandler.addMod([OLD_BONUS_JING_VARIABLE, `${OLD_BONUS_JING_VARIABLE}${WuxDef._max}`].concat(builds));
+	attributeHandler.addGetAttrCallback(function (attrHandler) {
+		["", WuxDef._max].forEach(suffix => {
+			let value = attrHandler.parseInt(`${OLD_BONUS_JING_VARIABLE}${suffix}`);
+			if (value > 0) {
+				attrHandler.addUpdate(`${newVariable}${suffix}`, value);
+				attrHandler.addUpdate(`${OLD_BONUS_JING_VARIABLE}${suffix}`, 0);
+			}
+		});
+		builds.forEach(build => {
+			let stats = attrHandler.parseString(build);
+			if (stats.includes(`"${OLD_BONUS_JING_VARIABLE}"`)) {
+				attrHandler.addUpdate(build, stats.split(`"${OLD_BONUS_JING_VARIABLE}"`).join(`"${newVariable}"`));
+			}
+		});
+	});
+	attributeHandler.run();
+};
+
+// EN is called Qi in the last technique texts that still said EN; the rows hold that text.
+var upgrade_to_2_0_30 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.30");
+	WuxWorkerActions.UpdateAllFormeActions(attributeHandler);
+	attributeHandler.run();
+};
+
+// Geo Focus, Material Focus and Material Focus II became Round Start techniques, which have
+// their own section on the Actions page; their rows move there from Reaction.
+var upgrade_to_2_0_29 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.29");
+	WuxWorkerActions.UpdateAllFormeActions(attributeHandler);
+	attributeHandler.run();
+};
 
 // The variants of gear's techniques became styles of their own. A gear technique's row that
 // was showing one of its variants goes back to the technique the gear grants.
@@ -278,14 +344,15 @@ var upgrade_to_2_0_16 = function (currentVersion) {
 	attributeHandler.run();
 };
 
-// The GM-only Character Perks (Bonus Vitality, Potency, Round EN) now need the new
+// The GM-only Character Perks (Bonus Vitality, Potency, Jing) now need the new
 // Epic Character sheet type, and heroic characters no longer get a free rank of Bonus
 // Vitality. A non-player character that already has one becomes Epic so it keeps it;
 // a heroic character loses them. Generic sheets keep theirs untouched.
 var upgrade_to_2_0_15 = function (currentVersion) {
 	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.15");
 	let isPlayerVar = WuxDef.GetVariable("Title_IsPlayer");
-	let perkVars = WuxWorkerPerks.GetEpicPerks().map(perk => new PerkData(perk).createDefinition(WuxDef.Get("Perk")).getVariable());
+	let perkVars = WuxWorkerPerks.GetEpicPerks().map(perk => new PerkData(perk).createDefinition(WuxDef.Get("Perk")).getVariable())
+		.concat(OLD_BONUS_JING_VARIABLE);
 	attributeHandler.addMod([isPlayerVar].concat(perkVars));
 	attributeHandler.addGetAttrCallback(function (attrHandler) {
 		let isPlayer = attrHandler.parseInt(isPlayerVar);
@@ -293,6 +360,7 @@ var upgrade_to_2_0_15 = function (currentVersion) {
 		if (isPlayer === 1) {
 			let clearHandler = new WorkerAttributeHandler();
 			WuxWorkerPerks.ClearEpicPerks(clearHandler);
+			clearHandler.addUpdate(OLD_BONUS_JING_VARIABLE, 0);
 			attrHandler.addFinishCallback(function () { clearHandler.run(); });
 		} else if (isPlayer === 0 && hasEpicPerk) {
 			attrHandler.addUpdate(isPlayerVar, WuxWorkerPerks.EpicValue);
@@ -707,7 +775,27 @@ var versioning = function () {
 		switch(v["version"]) {
 			case wuxCurrentVersion:
 				console.log(`Wuxing Sheet modified from 5th Edition OGL by Roll20 v${wuxCurrentVersion}`);
-				WuxWorkerActions.RemoveDuplicateTechniques();
+				WuxWorkerActions.RemoveDuplicateTechniques().then(WuxWorkerActions.CheckPickFilters);
+				break;
+			case "2.0.35":
+			case "2.0.34":
+			case "2.0.33":
+				upgrade_to_2_0_36(v["version"]);
+				break;
+			case "2.0.32":
+				upgrade_to_2_0_33(v["version"]);
+				break;
+			case "2.0.31":
+				upgrade_to_2_0_32(v["version"]);
+				break;
+			case "2.0.30":
+				upgrade_to_2_0_31(v["version"]);
+				break;
+			case "2.0.29":
+				upgrade_to_2_0_30(v["version"]);
+				break;
+			case "2.0.28":
+				upgrade_to_2_0_29(v["version"]);
 				break;
 			case "2.0.27":
 				upgrade_to_2_0_28(v["version"]);

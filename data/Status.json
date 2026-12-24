@@ -46,7 +46,7 @@
     {
       "Name": "Focus",
       "Type": "Status",
-      "Description": "You are focusing on a technique. You consume 1 EN at the start of the round while you maintain focus on the technique.",
+      "Description": "You are focusing on a technique. You lose 1 Qi at the start of the round while you maintain focus on the technique.",
       "Value": 0
     },
     {

@@ -192,6 +192,17 @@ class BaseFeatureDisplayBuilder {
 }
 
 class BaseTechniqueDisplayBuilder extends BaseFeatureDisplayBuilder {
+    // What an action type costs in action points: two diamonds, one filled for each point.
+    // className: " wuxActionPoints0" to " wuxActionPoints2". A card's label leaves it out: the
+    // stylesheet reads the action type from the flag in front ("Action points",
+    // WCSS-Footer.css), and shows none for a type that doesn't use action points.
+    static PrintActionPoints(className) {
+        return `<span class="wuxActionPoints${className || ""}"><span class="wuxActionPoint wuxActionPointFirst"></span><span class="wuxActionPoint wuxActionPointSecond"></span></span>`;
+    }
+    printActionTypeField(input, contents) {
+        return super.printActionTypeField(input, `${contents}${BaseTechniqueDisplayBuilder.PrintActionPoints()}`);
+    }
+
     constructor() {
         super();
     }

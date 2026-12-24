@@ -417,7 +417,7 @@ var OverviewBuilder = OverviewBuilder || (function () {
             let groupVariableNames = [WuxDef.GetVariable("Affinity")];
             let output = `WuxWorkerGeneral.UpdatePrimaryAffinity(eventinfo);\n`;
 
-            // The sidebar Stat Summary's spirit buttons (spiritPicks, WuxGS-Base.js).
+            // Class Data's spirit buttons (spiritPicks, WuxGS-Base.js).
             let affinityDef = WuxDef.Get("Affinity");
             let pickNames = [WuxDef.Get("Unaspected")].concat(WuxDef.Filter([new DatabaseFilterData("group", "AffinityType")]))
                 .map(def => affinityDef.getVariable(`_pick${def.getTitle().replace(/ Affinity$/, "").toLowerCase()}`));
@@ -892,6 +892,7 @@ var ActionBuilder = ActionBuilder || (function () {
             output += listenerBasicTechniques();
             output += listenerBasicTechniqueFoldButtons();
             output += listenerNextTurnStep();
+            output += listenerPickFilters();
             output += listenerHideUnusableTechniques();
             output += listenerAncestryTechniques();
             output += listenerSetDataRepeatingStyles();
@@ -1022,6 +1023,17 @@ var ActionBuilder = ActionBuilder || (function () {
         // The Next Step button at the bottom of the techniques (buildTurnButtons, WuxGS-Base.js).
         listenerNextTurnStep = function () {
             return WuxSheetBackend.OnChange([WuxDef.GetVariable("Action_NextStep")], `WuxWorkerActions.OpenTurnFilter()`, false);
+        },
+        // The Styles and Job filters' dropdowns (buildPickFilter, WuxGS-Base.js).
+        listenerPickFilters = function () {
+            return WuxTechSections.PickFilters.map((pickFilter) => {
+                let variables = [];
+                for (let i = 0; i <= WuxTechSections.PickFilterCount; i++) {
+                    variables.push(WuxTechSections.GetPickVariable(pickFilter, `_pick${i}`));
+                }
+                return WuxSheetBackend.OnChange(variables, `WuxWorkerActions.PickFilterOption(eventinfo, "${pickFilter.filterName}")`, true)
+                    + WuxSheetBackend.OnChange([WuxTechSections.GetPickVariable(pickFilter, "_open")], `WuxWorkerActions.CheckPickFilters()`, false);
+            }).join("");
         },
         // The sidebar's Settings switch (buildSettingsSection, WuxGS-MainSheet.js).
         listenerHideUnusableTechniques = function () {

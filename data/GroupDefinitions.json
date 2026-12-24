@@ -200,7 +200,7 @@
     {
       "Name": "FireF",
       "Group": "AffinityTypeDesc",
-      "Description": "A Fire affinity grants the following:\nStarting EN bonus equal to 2.\nMove Speed bonus equal to 1.\nDash Speed bonus equal to 2.\nBurn Resistance bonus equal to your Potency."
+      "Description": "A Fire affinity grants the following:\nStarting Qi bonus equal to 2.\nMove Speed bonus equal to 1.\nDash Speed bonus equal to 2.\nBurn Resistance bonus equal to your Potency."
     },
     {
       "Name": "Earth",
@@ -234,7 +234,7 @@
     {
       "Name": "MetalF",
       "Group": "AffinityTypeDesc",
-      "Description": "A Metal affinity grants the following:\nStarting EN bonus equal to 1.\nArmor bonus equal to your Character Rank x 2.\nPiercing Resistance bonus equal to your Potency."
+      "Description": "A Metal affinity grants the following:\nStarting Qi bonus equal to 1.\nArmor bonus equal to your Character Rank x 2.\nPiercing Resistance bonus equal to your Potency."
     },
     {
       "Name": "Water",
@@ -1816,7 +1816,7 @@
       "Title": "Tempo Action",
       "Group": "TechFilterType",
       "Sub Group": "Action Type",
-      "Description": "A Tempo action is a fast technique that generates EN for the user.",
+      "Description": "A Tempo action is a fast technique that generates Qi for the user.",
       "Abbr": "Tempo"
     },
     {

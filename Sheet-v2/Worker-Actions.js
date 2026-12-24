@@ -149,6 +149,7 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
                         baseTech.techDictionary.add(technique.name, baseTech.createTechDictionaryTechnique(technique, 1));
                     });
                     baseTech.readCharacterLimits(attrHandler2);
+                    baseTech.readPickSlots(attrHandler2);
                     // The saved list can be older than the rows.
                     baseTech.markTechniquesWithRows(attrHandler2);
                     let characterAttrHandler = new WorkerAttributeHandler();
@@ -480,6 +481,57 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
             });
             attributeHandler.run();
         },
+        // An option of the Styles or Job filter's dropdown: shows that style's or job's
+        // techniques alone, or all of them with All.
+        pickFilterOption = function (eventinfo, filterName) {
+            let pickFilter = WuxTechSections.PickFilters.find(entry => entry.filterName === filterName);
+            let getVariable = suffix => WuxTechSections.GetPickVariable(pickFilter, suffix);
+            let index = parseInt((eventinfo.sourceAttribute || "").toLowerCase().replace(getVariable("_pick"), ""));
+            if (isNaN(index)) {
+                return;
+            }
+            let nameVariable = getVariable(`_name${index}`);
+            let attributeHandler = new WorkerAttributeHandler();
+            attributeHandler.addMod([getVariable("_slots"), nameVariable]);
+            attributeHandler.addGetAttrCallback(function (attrHandler) {
+                let title = index === 0 ? "" : attrHandler.parseString(nameVariable);
+                let key = filterName === "Styles" ? WuxStyleSets.GetKeyByTitle(title) : title;
+                let slot = (attrHandler.parseJSON(getVariable("_slots")) || {})[key];
+                attrHandler.addUpdate(getVariable(), slot || "0");
+                attrHandler.addUpdate(getVariable("_title"), slot != undefined ? title : WuxTechSections.PickFilterAll);
+                attrHandler.addUpdate(getVariable("_open"), "0");
+            });
+            attributeHandler.run();
+        },
+        // When the sheet is opened and when one of the dropdowns is: if they don't list exactly
+        // what the character has learned, lists it and marks the technique rows again. An update
+        // cut short (the sheet closed during an upgrade) leaves them empty, and its version
+        // current. The slots are written after the rows, so when they are right the rows are.
+        checkPickFilters = function () {
+            let attributeHandler = new WorkerAttributeHandler();
+            let styleWorker = new WuxStyleWorkerBuild();
+            let jobWorker = new WuxJobWorkerBuild();
+            let slotVariables = WuxTechSections.PickFilters.map(pickFilter => WuxTechSections.GetPickVariable(pickFilter, "_slots"));
+            attributeHandler.addMod([styleWorker.attrBuildDraft, jobWorker.attrBuildDraft].concat(slotVariables));
+            attributeHandler.addFinishCallback(function (attrHandler) {
+                styleWorker.setBuildStatsDraft(attrHandler);
+                jobWorker.setBuildStatsDraft(attrHandler);
+                let isCurrent = WuxTechSections.PickFilters.every((pickFilter, index) => {
+                    let learned = getLearnedPicks(pickFilter, styleWorker, jobWorker);
+                    let slots = attrHandler.parseJSON(slotVariables[index]) || {};
+                    return Object.keys(slots).length === Math.min(learned.length, WuxTechSections.PickFilterCount)
+                        && Object.keys(slots).every(key => learned.some(entry => entry.key === key));
+                });
+                if (isCurrent) {
+                    return;
+                }
+                Debug.Log("The style and job dropdowns are out of date");
+                let attributeHandler2 = new WorkerAttributeHandler();
+                updateVisibilityOfFormeActions(attributeHandler2);
+                return attributeHandler2.run();
+            });
+            return attributeHandler.run();
+        },
         showAllTechniqueEffects = function () {
             Debug.Log("Showing All Technique Effects");
             setAllTechniqueEffectsVisibility(true);
@@ -803,6 +855,8 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
         RankUpBasicTechnique: rankUpBasicTechnique,
         RankDownBasicTechnique: rankDownBasicTechnique,
         SetBasicTechniquesFolded: setBasicTechniquesFolded,
+        PickFilterOption: pickFilterOption,
+        CheckPickFilters: checkPickFilters,
         OpenTurnFilter: openTurnFilter,
         ShowAllTechniqueEffects: showAllTechniqueEffects,
         HideAllTechniqueEffects: hideAllTechniqueEffects,
@@ -1107,6 +1161,21 @@ var WuxWorkerActionsService = WuxWorkerActionsService || (function () {
 // first part of each row's stat signature (see getCharacterStatSignature).
 const FormeTechniqueRowDisplayVersion = "10";
 
+// The techniques of a learned style (its key) or job (its name), for the Styles and Job
+// filters' dropdowns (WuxTechSections.PickFilters).
+const getPickTechniques = function (pickFilter, key) {
+    return pickFilter.filterName === "Styles" ? WuxStyleSets.GetAllTechniques(key)
+        : WuxTechs.Filter(new DatabaseFilterData("style", key));
+};
+// What a filter's dropdown lists: {key, title} of each learned style or job.
+const getLearnedPicks = function (pickFilter, styleWorker, jobWorker) {
+    if (pickFilter.filterName === "Styles") {
+        return [...new Set(styleWorker.getLearnedStyleKeys())].map(key => WuxStyleSets.Get(key))
+            .filter(style => style != undefined).map(style => ({key: style.key, title: style.title}));
+    }
+    return [...new Set(jobWorker.getStyles().map(job => job.style.name))].map(name => ({key: name, title: name}));
+};
+
 // The Actions page's technique lists: one repeating section per action type
 // (WuxTechSections, WAPI-Filter.js). techDictionary holds every technique the character
 // has, one entry per base technique (its variants share its row):
@@ -1126,6 +1195,10 @@ class FormeTechniqueDatabaseBase {
         // The highest CR the character has reached (readCharacterLimits); undefined until it
         // is read.
         this.maxCr = undefined;
+        // By filter name, the slots of the learned styles or jobs that teach each technique
+        // (setPickSlots).
+        this.pickSlots = {Styles: {}, Job: {}};
+        attributeHandler.addMod(WuxTechSections.PickFilters.map(pickFilter => WuxTechSections.GetPickVariable(pickFilter, "_slots")));
         this.ancestryNames = WuxDef.Filter(new DatabaseFilterData("group", "AncestryType")).map(def => def.getTitle());
         attributeHandler.addMod([WuxDef.GetVariable("CR"), WuxDef.GetVariable("CR", WuxDef._max),
             WuxDef.GetVariable("Affinity"), WuxDef.GetVariable("AdvancedAffinity"), WuxDef.GetVariable("Ancestry")]);
@@ -1205,10 +1278,29 @@ class FormeTechniqueDatabaseBase {
         techniqueAttributeHandler.setUnusableReason(techniqueData.unusableReasons.join(" "));
     }
     getSources(techniqueData) {
-        if (techniqueData.sources.length > 0) {
-            return techniqueData.sources.join(" ");
-        }
-        return ["Style", "Perk", "Gear"].includes(techniqueData.technique.techSet) ? techniqueData.technique.techSet : "Job";
+        let sources = techniqueData.sources.length > 0 ? techniqueData.sources
+            : [["Style", "Perk", "Gear"].includes(techniqueData.technique.techSet) ? techniqueData.technique.techSet : "Job"];
+        // The slots of the styles and jobs too, for those filters' dropdowns.
+        let getSlots = (source, filterName) => sources.includes(source)
+            ? this.pickSlots[filterName][techniqueData.technique.name] || [] : [];
+        return sources.concat(getSlots("Style", "Styles"), getSlots("Job", "Job")).join(" ");
+    }
+    // Which slots each technique is in. slots: the slot of each learned style or job, by key.
+    setPickSlots(pickFilter, slots) {
+        let techniqueSlots = {};
+        Object.keys(slots).forEach(key => getPickTechniques(pickFilter, key).forEach(technique => {
+            let rootName = technique.getRootName();
+            let names = techniqueSlots[rootName] || (techniqueSlots[rootName] = []);
+            if (!names.includes(slots[key])) {
+                names.push(slots[key]);
+            }
+        }));
+        this.pickSlots[pickFilter.filterName] = techniqueSlots;
+    }
+    // The slots as last stored, for rows added without going through syncPickFilters.
+    readPickSlots(attrHandler) {
+        WuxTechSections.PickFilters.forEach(pickFilter =>
+            this.setPickSlots(pickFilter, attrHandler.parseJSON(WuxTechSections.GetPickVariable(pickFilter, "_slots")) || {}));
     }
     getSortOrderAttribute(repeaterId) {
         return `_reporder_${WuxDef.GetVariable(repeaterId)}`;
@@ -1504,6 +1596,12 @@ class FormeTechniqueDatabase extends FormeTechniqueDatabaseBase {
         attributeHandler.addMod(this.hideUnusableVar);
 
         attributeHandler.addMod(this.getBasicSyncVariables());
+        WuxTechSections.PickFilters.forEach((pickFilter) => {
+            attributeHandler.addMod(["", "_title", "_slots"].map(suffix => WuxTechSections.GetPickVariable(pickFilter, suffix)));
+            for (let i = 1; i <= WuxTechSections.PickFilterCount; i++) {
+                attributeHandler.addMod(WuxTechSections.GetPickVariable(pickFilter, `_name${i}`));
+            }
+        });
     }
     setFormeSlotsDefinitionData() {
         this.formeDefinitions = [
@@ -1571,6 +1669,7 @@ class FormeTechniqueDatabase extends FormeTechniqueDatabaseBase {
     registerTechDictionary(attrHandler) {
         attrHandler.addUpdate(this.boosterFieldName, "[]");
         this.syncBasicTechniques(attrHandler);
+        this.syncPickFilters(attrHandler);
         this.learnedJobStyleNames = new Set(this.jobWorker.getStyles().map(s => s.style.name));
         this.iterateAllTechniquesFromLearnedStyles((technique, techniqueRank, source) => {
             let newEntry = this.tryAddTechniqueToTechDictionary(technique, techniqueRank, source);
@@ -1580,6 +1679,53 @@ class FormeTechniqueDatabase extends FormeTechniqueDatabaseBase {
         });
         this.addGearItemTechniques(attrHandler);
         this.boostersApplied = WuxWorkerActionsService.SetTechniqueBoosters(attrHandler);
+    }
+
+    syncPickFilters(attrHandler) {
+        WuxTechSections.PickFilters.forEach((pickFilter) => {
+            this.syncPickFilter(attrHandler, pickFilter, getLearnedPicks(pickFilter, this.styleWorker, this.jobWorker));
+        });
+    }
+    // Lists the learned styles or jobs in their filter's dropdown, by title. Each keeps its
+    // slot while it stays learned, so learning or forgetting another leaves its rows alone.
+    // learned: see getLearnedPicks.
+    syncPickFilter(attrHandler, pickFilter, learned) {
+        let getVariable = suffix => WuxTechSections.GetPickVariable(pickFilter, suffix);
+        let write = (suffix, value, unset) => {
+            if (attrHandler.parseString(getVariable(suffix), unset) !== value) {
+                attrHandler.addUpdate(getVariable(suffix), value);
+            }
+        };
+        let storedSlots = attrHandler.parseJSON(getVariable("_slots")) || {};
+        let slots = {};
+        learned.forEach(({key}) => {
+            if (storedSlots[key] != undefined) {
+                slots[key] = storedSlots[key];
+            }
+        });
+        for (let {key} of learned.filter(entry => slots[entry.key] == undefined)) {
+            let usedSlots = Object.values(slots);
+            for (let i = 1; i <= WuxTechSections.PickFilterCount && slots[key] == undefined; i++) {
+                if (!usedSlots.includes(`${pickFilter.slot}${i}`)) {
+                    slots[key] = `${pickFilter.slot}${i}`;
+                }
+            }
+        }
+
+        this.setPickSlots(pickFilter, slots);
+        let listed = learned.filter(({key}) => slots[key] != undefined).sort((a, b) => a.title.localeCompare(b.title));
+
+        write("_slots", JSON.stringify(slots), "{}");
+        for (let i = 1; i <= WuxTechSections.PickFilterCount; i++) {
+            write(`_name${i}`, listed[i - 1] != undefined ? listed[i - 1].title : "0", "0");
+        }
+        // The chosen one was forgotten.
+        let chosen = attrHandler.parseString(getVariable(), "0");
+        let chosenTitle = attrHandler.parseString(getVariable("_title"));
+        if (!listed.some(({key, title}) => slots[key] === chosen && title === chosenTitle)) {
+            write(undefined, "0", "0");
+            write("_title", WuxTechSections.PickFilterAll);
+        }
     }
 
     // The basic actions' cards are printed into the sheet (buildBasicTechnique,

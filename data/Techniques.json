@@ -564,7 +564,7 @@
       "Target": "Target",
       "Size": "1",
       "Flavor": "You release stored ether into a target.",
-      "D_Effect": "The target gains EN equal to your Burst Status rank.",
+      "D_Effect": "The target gains Qi equal to your Burst Status rank.",
       "Assessment": "Too Weak",
       "Pts": "8 <9 <11 <12.\n4; 0"
     },
@@ -4439,7 +4439,7 @@
       "TechSet": "Geomancer",
       "Version": "3.1",
       "Tier": "1",
-      "Action#2": "Reaction",
+      "Action#2": "RoundStart",
       "Generated Groups": "TechFilterType_Utility",
       "Limits": "1/Round",
       "Trigger": "At round start you have an active [Focus] and [Transmute] technique.",
@@ -5902,7 +5902,7 @@
       "TechSet": "Spellwright",
       "Version": "2.1",
       "Tier": "1",
-      "Action#2": "Reaction",
+      "Action#2": "RoundStart",
       "Generated Groups": "TechFilterType_Utility",
       "Limits": "1/Round",
       "Trigger": "At round start you have an active [Focus] and [Materialize] technique.",
@@ -6040,7 +6040,7 @@
       "TechSet": "Spellwright",
       "Version": "3.1",
       "Tier": "4",
-      "Action#2": "Reaction",
+      "Action#2": "RoundStart",
       "Generated Groups": "TechFilterType_Utility; Trait_EN",
       "Trigger": "At round start you have an active [Focus] and [Transmute] technique.",
       "Flavor": "You sustain a transmutation that would otherwise lapse, keeping it active.",
@@ -26410,7 +26410,7 @@
     {
       "Action": "Choke Flow",
       "Defense": "Core",
-      "D_Effect": "Until the end of the target's next turn, its techniques that cost EN cost 1 more EN.",
+      "D_Effect": "Until the end of the target's next turn, its techniques that cost Qi cost 1 more Qi.",
       "Pts": "0; "
     },
     {
@@ -26440,7 +26440,7 @@
       "Target": "Target",
       "Size": "1",
       "Requirement": "The target must be the triggering character.",
-      "Trigger": "A character within range uses a magic technique that costs EN.",
+      "Trigger": "A character within range uses a magic technique that costs Qi.",
       "Flavor": "You twist a caster's own ki against them as it leaves their body.",
       "Core Defense": "Warding",
       "Defense": "Core",
@@ -26455,7 +26455,7 @@
     {
       "Action": "Backlash",
       "Defense": "Core",
-      "D_Effect": "The target takes 3 additional Energy damage for each EN the triggering technique cost.",
+      "D_Effect": "The target takes 3 additional Energy damage for each Qi the triggering technique cost.",
       "Pts": "12; (Custom)"
     },
     {

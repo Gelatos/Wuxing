@@ -7,6 +7,320 @@ class TeamData {
     }
 }
 
+// The techniques each character is focusing on, kept in their sheet's Focus Effects area
+// (buildFocusEffects, WuxGS-Base.js). The Focus status is on their token while there are any.
+var FocusEffects = FocusEffects || (function () {
+    'use strict';
+
+    var
+        getVariable = suffix => WuxTechSections.GetFocusVariable(suffix),
+        getValue = function (charId, variable) {
+            let value = getAttrByName(charId, variable);
+            return value == undefined || value === "" || value === "0" ? "" : `${value}`;
+        },
+        // Creates the attribute if the sheet has never stored it.
+        setValue = function (charId, variable, value) {
+            let attribute = findObjs({_characterid: charId, _type: "attribute", name: variable}, {caseInsensitive: true})[0];
+            if (attribute == undefined) {
+                createObj("attribute", {_characterid: charId, name: variable, current: value});
+            }
+            else if (attribute.get("current") !== value) {
+                attribute.set("current", value);
+            }
+        },
+
+        // {name, use, type} of each effect, in the order they began.
+        getEffects = function (charId) {
+            let effects = [];
+            for (let i = 1; i <= WuxTechSections.FocusEffectCount; i++) {
+                let name = getValue(charId, getVariable(`_name${i}`));
+                if (name != "") {
+                    effects.push({name: name, use: getValue(charId, getVariable(`_use${i}`)), type: getValue(charId, getVariable(`_type${i}`))});
+                }
+            }
+            return effects;
+        },
+        setEffects = function (charId, effects) {
+            for (let i = 1; i <= WuxTechSections.FocusEffectCount; i++) {
+                let effect = effects[i - 1] || {name: "0", use: "0", type: "0"};
+                setValue(charId, getVariable(`_use${i}`), effect.use);
+                setValue(charId, getVariable(`_type${i}`), effect.type);
+                setValue(charId, getVariable(`_name${i}`), effect.name);
+            }
+            refreshLimit(charId);
+        },
+        hasEffects = function (charId) {
+            return getEffects(charId).length > 0;
+        },
+
+        // The technique's Use roll as its card on the sheet has it, or else one that looks the
+        // character's stats up as it is rolled. Without the Consume button: it is paid for.
+        getUseRoll = function (charId, techniqueName) {
+            let nameField = `_${WuxDef.GetUntypedVariable("Action", "TechTrueName")}`;
+            let row = findObjs({_characterid: charId, _type: "attribute"}).find(attribute =>
+                attribute.get("current") === techniqueName && attribute.get("name").startsWith("repeating_") && attribute.get("name").endsWith(nameField));
+            let use = row == undefined ? ""
+                : getValue(charId, `${row.get("name").slice(0, -nameField.length)}_${WuxDef.GetVariable("Action_Use")}`);
+            if (use == "") {
+                let technique = WuxTechs.Get(techniqueName);
+                if (technique == undefined || technique.name == "") {
+                    return "0";
+                }
+                let displayData = new TechniqueDisplayData(technique, undefined, {
+                    useAttributeReferences: true,
+                    getGroupCheckVariable: WuxTechSections.GetGroupCheckVariable,
+                    parseString: () => "0",
+                    parseInt: () => 0
+                });
+                displayData.displayname = `@{${WuxDef.GetVariable("DisplayName")}}`;
+                displayData.technique.displayname = displayData.displayname;
+                displayData.sheetname = `@{${WuxDef.GetVariable("SheetName")}}`;
+                use = displayData.getRollTemplate(true);
+            }
+            return use.replace(/\{\{consumeData=.*?\$\$@\{[^}]*\}\}\}/, "");
+        },
+
+        // Returns the line for the chat.
+        add = function (tokenTargetData, attributeHandler, techniqueName) {
+            let charId = tokenTargetData.charId;
+            let effects = getEffects(charId);
+            if (effects.some(effect => effect.name == techniqueName)) {
+                return `${tokenTargetData.displayName} is already focusing on ${techniqueName}`;
+            }
+            if (effects.length >= WuxTechSections.FocusEffectCount) {
+                return `${tokenTargetData.displayName} already has ${effects.length} Focus Effects. End one before adding ${techniqueName}`;
+            }
+            let technique = WuxTechs.Get(techniqueName);
+            effects.push({
+                name: techniqueName,
+                use: getUseRoll(charId, techniqueName),
+                type: technique != undefined && technique.action ? WuxDef.GetTitle(WuxTechSections.GetRepeaterId(technique.action)) : "0"
+            });
+            setEffects(charId, effects);
+            if (!tokenTargetData.hasStatus(attributeHandler, "Stat_Focus")) {
+                tokenTargetData.addStatus(attributeHandler, "Stat_Focus", 1);
+            }
+            return `${tokenTargetData.displayName} focuses on ${techniqueName}`;
+        },
+        // Whether it was there to remove.
+        remove = function (charId, techniqueName) {
+            let effects = getEffects(charId);
+            let kept = effects.filter(effect => effect.name != techniqueName);
+            if (kept.length == effects.length) {
+                return false;
+            }
+            if (getFree(charId).name == techniqueName) {
+                setValue(charId, getVariable("_free"), "0");
+            }
+            setEffects(charId, kept);
+            if (kept.length == 0) {
+                clearStatus(charId);
+            }
+            return true;
+        },
+        // Ends every effect and returns their names.
+        clear = function (charId) {
+            let names = getEffects(charId).map(effect => effect.name);
+            if (names.length > 0) {
+                setEffects(charId, []);
+                clearStatus(charId);
+            }
+            return names;
+        },
+        clearStatus = function (charId) {
+            let tokens = getTokens(charId);
+            if (tokens.length == 0) {
+                let tokenTargetData = TargetReference.GetTokenTargetDataByName(getValue(charId, WuxDef.GetVariable("SheetName")));
+                if (tokenTargetData != undefined && tokenTargetData.charId == charId) {
+                    tokens.push(tokenTargetData);
+                }
+            }
+            tokens.forEach(function (tokenTargetData) {
+                let attributeHandler = new SandboxAttributeHandler(charId);
+                if (tokenTargetData.hasStatus(attributeHandler, "Stat_Focus")) {
+                    tokenTargetData.removeStatus(attributeHandler, "Stat_Focus");
+                    attributeHandler.run();
+                }
+            });
+        },
+        getTokens = function (charId) {
+            let tokens = [];
+            TargetReference.IterateOverActiveTargetData(function (tokenTargetData) {
+                if (tokenTargetData.charId == charId) {
+                    tokens.push(tokenTargetData);
+                }
+            });
+            return tokens;
+        },
+
+        // What techniques like Geo Focus allow this round: {kind, source} each. Any effect of the
+        // kind, "Transmute" say (the effect's skill), may be the one that is maintained for free.
+        getOffers = function (charId) {
+            return getValue(charId, getVariable("_offers")).split(",").filter(entry => entry != "").map(function (entry) {
+                let [kind, source] = entry.split(":");
+                return {kind: kind, source: source};
+            });
+        },
+        addOffer = function (charId, kind, source) {
+            let offers = getOffers(charId);
+            if (offers.some(entry => entry.source == source)) {
+                return;
+            }
+            offers.push({kind: kind, source: source});
+            setValue(charId, getVariable("_offers"), offers.map(entry => `${entry.kind}:${entry.source}`).join(","));
+            refreshLimit(charId);
+        },
+        // The choice is over. The effect that was chosen stays free.
+        clearOffers = function (charId) {
+            if (getOffers(charId).length > 0) {
+                setValue(charId, getVariable("_offers"), "0");
+                refreshLimit(charId);
+            }
+        },
+        // The technique that lets this effect be maintained for free, or "".
+        getOfferSource = function (charId, techniqueName) {
+            let technique = WuxTechs.Get(techniqueName);
+            let offer = getOffers(charId).find(entry => technique != undefined && technique.skill == entry.kind);
+            return offer == undefined ? "" : offer.source;
+        },
+        // The kinds of effect a technique lets be maintained for free.
+        getFreeKinds = function (techniqueName) {
+            let technique = WuxTechs.Get(techniqueName);
+            return technique == undefined || technique.effects == undefined ? []
+                : Object.values(technique.effects.values).filter(effect => effect.type == "FreeFocus").map(effect => effect.subType);
+        },
+        // Whether that is all a technique does (Geo Focus). The area's buttons do it, so there
+        // is no need to use the technique; Material Focus II also gives Qi, which needs its use.
+        isOnlyFreeFocus = function (techniqueName) {
+            let kinds = getFreeKinds(techniqueName);
+            return kinds.length > 0 && kinds.length == Object.values(WuxTechs.Get(techniqueName).effects.values).length;
+        },
+        // As a round starts: finds which effects may be maintained for free, given the Round Start
+        // techniques the character can use. With only one there is nothing to choose, so it is
+        // set. Returns the lines for the chat.
+        startOffers = function (tokenTargetData, techniqueNames) {
+            let charId = tokenTargetData.charId;
+            techniqueNames.forEach(techniqueName => getFreeKinds(techniqueName).forEach(kind => addOffer(charId, kind, techniqueName)));
+            let names = getEffects(charId).map(effect => effect.name).filter(name => getOfferSource(charId, name) != "");
+            if (names.length == 0) {
+                return [];
+            }
+            if (names.length == 1) {
+                setFree(charId, names[0]);
+                return [`${tokenTargetData.displayName} maintains ${names[0]} for free (${getFree(charId).source})`];
+            }
+            return [`${tokenTargetData.displayName} may maintain one of these for free: ${names.map(name => `${name} (${getOfferSource(charId, name)})`).join(", ")}`];
+        },
+
+        // The one effect maintained for free: "technique:source". A character only ever has one,
+        // so choosing another moves it. It costs nothing to keep up and doesn't count toward the
+        // limit until the next round starts.
+        getFree = function (charId) {
+            let [name, source] = getValue(charId, getVariable("_free")).split(":");
+            return {name: name, source: source};
+        },
+        // Whether the effect may be, and wasn't already.
+        setFree = function (charId, techniqueName) {
+            let source = getOfferSource(charId, techniqueName);
+            if (source == "" || getFree(charId).name == techniqueName || !getEffects(charId).some(effect => effect.name == techniqueName)) {
+                return false;
+            }
+            setValue(charId, getVariable("_free"), `${techniqueName}:${source}`);
+            refreshLimit(charId);
+            return true;
+        },
+        clearFree = function (charId) {
+            clearOffers(charId);
+            if (getValue(charId, getVariable("_free")) != "") {
+                setValue(charId, getVariable("_free"), "0");
+                refreshLimit(charId);
+            }
+        },
+        // The effects, each with the technique that makes it free this round, or "".
+        getCoveredEffects = function (charId) {
+            let free = getFree(charId);
+            return getEffects(charId).map(function (effect) {
+                effect.freeFrom = effect.name == free.name ? free.source || "" : "";
+                return effect;
+            });
+        },
+        // The numbers the area shows: how many are up, how many may be, and what they cost.
+        refreshLimit = function (charId) {
+            let effects = getCoveredEffects(charId);
+            let covered = effects.filter(effect => effect.freeFrom != "").length;
+            for (let i = 1; i <= WuxTechSections.FocusEffectCount; i++) {
+                let effect = effects[i - 1];
+                setValue(charId, getVariable(`_note${i}`), effect != undefined && effect.freeFrom != "" ? effect.freeFrom : "0");
+                setValue(charId, getVariable(`_can${i}`), effect != undefined && effect.freeFrom == "" && getOfferSource(charId, effect.name) || "0");
+            }
+            setValue(charId, getVariable("_limit"), `${1 + covered}`);
+            setValue(charId, getVariable("_cost"), effects.length > covered ? "1" : "0");
+            setValue(charId, getVariable(), `${effects.length}`);
+        },
+
+        // Injured characters can't focus. Returns the lines for the chat.
+        endForInjured = function (tokenTargetData) {
+            let attributeHandler = new SandboxAttributeHandler(tokenTargetData.charId);
+            if (!hasEffects(tokenTargetData.charId) || !tokenTargetData.hasStatus(attributeHandler, "Stat_Injured")) {
+                return [];
+            }
+            return [`${tokenTargetData.displayName} is Injured and loses Focus: ${clear(tokenTargetData.charId).join(", ")}`];
+        },
+        // The round's price once the player has chosen: 1 Qi. The rules let a character focus on
+        // one technique at a time, but that is left to the players: extra ones are kept, for the
+        // same 1 Qi. Without the Qi, all that cost it end. Returns the lines for the chat.
+        payUpkeep = function (charId) {
+            let tokenTargetData = getTokens(charId)[0];
+            clearOffers(charId);
+            if (tokenTargetData == undefined || !hasEffects(charId)) {
+                return [];
+            }
+            let injuredMessages = endForInjured(tokenTargetData);
+            if (injuredMessages.length > 0) {
+                return injuredMessages;
+            }
+            let effects = getCoveredEffects(charId);
+            let paid = effects.filter(effect => effect.freeFrom == "");
+            let names = paid.map(effect => effect.name).join(", ");
+            let qi = WuxDef.GetTitle("EN");
+            let messages = effects.filter(effect => effect.freeFrom != "").map(effect =>
+                `${tokenTargetData.displayName} keeps up ${effect.name} at no cost (${effect.freeFrom})`);
+            if (paid.length == 0) {
+                return messages;
+            }
+            let canPay = true;
+            let attributeHandler = new SandboxAttributeHandler(charId);
+            tokenTargetData.refreshCombatDetails(attributeHandler);
+            tokenTargetData.addEnergy(attributeHandler, -1, function (results, attrHandler, attributeVar, tokenData) {
+                canPay = results.newValue >= 0 && results.remainder >= 0;
+                if (canPay) {
+                    tokenData.applyResultsToEnergy(results, attrHandler, attributeVar, tokenData);
+                }
+            });
+            attributeHandler.run();
+            if (!canPay) {
+                paid.forEach(effect => remove(charId, effect.name));
+                return messages.concat([`${tokenTargetData.displayName} has no ${qi} to keep up ${names}, which ${paid.length == 1 ? "ends" : "end"}`]);
+            }
+            return messages.concat([`${tokenTargetData.displayName} loses 1 ${qi} to keep up ${names}`]);
+        };
+
+    return {
+        Add: add,
+        Remove: remove,
+        Clear: clear,
+        HasEffects: hasEffects,
+        AddOffer: addOffer,
+        StartOffers: startOffers,
+        IsOnlyFreeFocus: isOnlyFreeFocus,
+        SetFree: setFree,
+        GetFree: getFree,
+        ClearFree: clearFree,
+        EndForInjured: endForInjured,
+        PayUpkeep: payUpkeep
+    };
+}());
+
 var WuxConflictManager = WuxConflictManager || (function () {
     'use strict';
 
@@ -39,6 +353,15 @@ var WuxConflictManager = WuxConflictManager || (function () {
                 case "!endroundupdate":
                     commandEndRoundUpdate();
                     break;
+                case "!finishupkeep":
+                    commandFinishUpkeep(content);
+                    break;
+                case "!freefocus":
+                    commandFreeFocus(content);
+                    break;
+                case "!endfocus":
+                    commandEndFocus(content);
+                    break;
                 case "!startturn":
                     commandStartTurn(msg);
                     break;
@@ -70,6 +393,19 @@ var WuxConflictManager = WuxConflictManager || (function () {
         },
         commandEndRoundUpdate = function () {
             endRoundUpdate();
+        },
+        // content: the character's id, sent by the sheet's Finish Round Upkeep button.
+        commandFinishUpkeep = function (content) {
+            finishUpkeep(content);
+        },
+        // content: the character's id and the technique, sent by the sheet's Focus Effects area.
+        commandFreeFocus = function (content) {
+            let [charId, techniqueName] = content.split("$$").map(part => part.trim());
+            maintainForFree(charId, techniqueName);
+        },
+        commandEndFocus = function (content) {
+            let [charId, techniqueName] = content.split("$$").map(part => part.trim());
+            endFocus(charId, techniqueName);
         },
         commandStartTurn = function (msg) {
             startTurn(msg);
@@ -189,6 +525,10 @@ var WuxConflictManager = WuxConflictManager || (function () {
             TargetReference.IterateOverActiveTargetData(function (tokenTargetData) {
                 if (tokenTargetData != undefined) {
                     setSheetTurn(tokenTargetData.charId, false);
+                    setSheetInjured(tokenTargetData.charId, false);
+                    setSheetUpkeep(tokenTargetData.charId, false);
+                    FocusEffects.ClearFree(tokenTargetData.charId);
+                    setSheetFilter(tokenTargetData.charId, "All");
                     TokenReference.ResetTokenDisplay(tokenTargetData);
                 }
             });
@@ -279,6 +619,149 @@ var WuxConflictManager = WuxConflictManager || (function () {
             let turnFilter = getAttrByName(charId, WuxDef.GetVariable("Action_EndTurn", "_turn"));
             return turnFilter === "Combat" || turnFilter === "Social";
         },
+
+        // Whether the character started their turn Injured, which takes away their Free Move
+        // (buildFreeMove, WuxGS-Base.js). Set as each turn starts, cleared with the conflict.
+        setSheetInjured = function (charId, isInjured) {
+            setSheetAttribute(charId, WuxDef.GetVariable("Action_FreeMove", "_injured"), isInjured ? "1" : "0");
+        },
+
+        // round upkeep
+        // Whether the character still has round upkeep: "1" from the round's start, if they have
+        // Round Start techniques to use, until they finish; otherwise "0". The sheet shows its
+        // Finish Round Upkeep button by it (buildUpkeepButton, WuxGS-Base.js).
+        setSheetUpkeep = function (charId, hasUpkeep) {
+            setSheetAttribute(charId, WuxDef.GetVariable("Action_FinishUpkeep", "_pending"), hasUpkeep ? "1" : "0");
+        },
+        isSheetUpkeep = function (charId) {
+            return getAttrByName(charId, WuxDef.GetVariable("Action_FinishUpkeep", "_pending")) === "1";
+        },
+        // Whether the character has a Round Start technique that their Actions page shows and
+        // lets them use. Its own conditions ("you have an active Focus") aren't checked. Those
+        // that only free a Focus Effect aren't used: the Focus Effects area has buttons for it.
+        hasRoundStartAction = function (charId) {
+            let isSet = value => value != undefined && value !== "" && value !== "0";
+            let isBasicUsable = WuxTechs.Filter(new DatabaseFilterData("style", "Basic")).some(function (technique) {
+                let getValue = suffix => getAttrByName(charId, technique.createDefinition(WuxDef.Get("Technique")).getVariable(suffix));
+                return technique.action === "RoundStart" && getValue("_techshown") !== "0" && !isSet(getValue("_techunusable"));
+            });
+            if (isBasicUsable) {
+                return true;
+            }
+
+            return getRoundStartRows(charId).some(techniqueName => !FocusEffects.IsOnlyFreeFocus(techniqueName));
+        },
+        // The names of the learned ones, "" for a row that has none.
+        getRoundStartRows = function (charId) {
+            let isSet = value => value != undefined && value !== "" && value !== "0";
+            // The sheet's Round Start rows (setRowAvailability, Worker-Actions.js): the max slot
+            // of TechActionType is "0" while a row is hidden, and TechRequirement holds why the
+            // technique can't be used, "0" when it can.
+            let rowPrefix = `${WuxDef.GetVariable("RepeatingTechRoundStart")}_`;
+            let shownField = `_${WuxDef.GetUntypedVariable("Action", "TechActionType")}`;
+            let reasonField = `_${WuxDef.GetUntypedVariable("Action", "TechRequirement")}`;
+            let nameField = `_${WuxDef.GetUntypedVariable("Action", "TechTrueName")}`;
+            let names = {};
+            let shownRows = [];
+            let unusableRows = [];
+            findObjs({_characterid: charId, _type: "attribute"}).forEach(function (attribute) {
+                let name = attribute.get("name");
+                if (!name.startsWith(rowPrefix)) {
+                    return;
+                }
+                if (name.endsWith(shownField) && isSet(attribute.get("max"))) {
+                    shownRows.push(name.slice(0, -shownField.length));
+                }
+                else if (name.endsWith(reasonField) && isSet(attribute.get("current"))) {
+                    unusableRows.push(name.slice(0, -reasonField.length));
+                }
+                else if (name.endsWith(nameField)) {
+                    names[name.slice(0, -nameField.length)] = attribute.get("current");
+                }
+            });
+            return shownRows.filter(row => !unusableRows.includes(row)).map(row => names[row] || "");
+        },
+        // Round Start techniques to use, or Focus Effects to choose between.
+        hasRoundUpkeep = function (charId) {
+            return FocusEffects.HasEffects(charId) || hasRoundStartAction(charId);
+        },
+        // Marks who in the conflict has round upkeep, clearing everyone else. Returns their names.
+        startUpkeep = function () {
+            let checked = {};
+            TargetReference.IterateOverActiveTargetData(function (tokenTargetData) {
+                let charId = tokenTargetData.charId;
+                if (!checked[charId]) {
+                    checked[charId] = true;
+                    setSheetUpkeep(charId, hasRoundUpkeep(charId));
+                }
+            });
+            return getUpkeepNames();
+        },
+        // The names of those who haven't finished. Tokens that share a sheet count once.
+        // hasReason (optional): only those it returns true for, by the character's id.
+        getUpkeepNames = function (hasReason) {
+            let names = {};
+            TargetReference.IterateOverActiveTargetData(function (tokenTargetData) {
+                if (names[tokenTargetData.charId] == undefined && isSheetUpkeep(tokenTargetData.charId)
+                    && (hasReason == undefined || hasReason(tokenTargetData.charId))) {
+                    names[tokenTargetData.charId] = tokenTargetData.displayName;
+                }
+            });
+            return Object.values(names);
+        },
+        // A character finishes their round upkeep; once nobody has any left, the round goes on.
+        finishUpkeep = function (charId) {
+            if (charId == undefined || charId == "" || !isSheetUpkeep(charId)) {
+                // Also a second click before the button went away.
+                return;
+            }
+            setSheetUpkeep(charId, false);
+            if (!isSheetTurn(charId)) {
+                setSheetFilter(charId, "Off Turn");
+            }
+            if (!state.WuxConflictManager.isRoundUpdate) {
+                return;
+            }
+            let messages = [`${getAttrByName(charId, WuxDef.GetVariable("DisplayName")) || "A character"} Finishes Round Upkeep`];
+            TargetReference.IterateOverActiveTargetData(function (tokenTargetData) {
+                if (tokenTargetData.charId == charId) {
+                    messages[0] = `${tokenTargetData.displayName} Finishes Round Upkeep`;
+                }
+            });
+            messages = messages.concat(FocusEffects.PayUpkeep(charId));
+            let remainingNames = getUpkeepNames();
+            if (remainingNames.length == 0) {
+                endRoundUpdate(messages);
+                return;
+            }
+            messages.push(`Waiting on: ${remainingNames.join(", ")}`);
+            let systemMessage = new SystemInfoMessage(messages);
+            systemMessage.setSender("System");
+            WuxMessage.Send(systemMessage);
+        },
+        // The character chooses the one Focus Effect they maintain for free this round.
+        maintainForFree = function (charId, techniqueName) {
+            if (charId == undefined || charId == "" || !FocusEffects.SetFree(charId, techniqueName)) {
+                return;
+            }
+            let systemMessage = new SystemInfoMessage(`${getAttrByName(charId, WuxDef.GetVariable("DisplayName")) || "A character"} maintains ${techniqueName} for free (${FocusEffects.GetFree(charId).source})`);
+            systemMessage.setSender("System");
+            WuxMessage.Send(systemMessage);
+        },
+        // The character stops focusing on a technique, whenever they like.
+        endFocus = function (charId, techniqueName) {
+            if (charId == undefined || charId == "" || !FocusEffects.Remove(charId, techniqueName)) {
+                // Also a second click before the effect went away.
+                return;
+            }
+            let systemMessage = new SystemInfoMessage(`${getAttrByName(charId, WuxDef.GetVariable("DisplayName")) || "A character"} drops ${techniqueName}. Its effect ends`);
+            systemMessage.setSender("System");
+            WuxMessage.Send(systemMessage);
+            // With nothing left to choose or use, their round upkeep is done.
+            if (state.WuxConflictManager.isRoundUpdate && isSheetUpkeep(charId) && !hasRoundUpkeep(charId)) {
+                finishUpkeep(charId);
+            }
+        },
         sendTurnWarning = function (msg, text) {
             let warningMessage = new SystemInfoMessage(text);
             warningMessage.setSender("System");
@@ -287,19 +770,46 @@ var WuxConflictManager = WuxConflictManager || (function () {
 
         // round start
         startRound = function (startConflict) {
+            // A round started over unfinished upkeep: those still choosing keep what they have.
+            let messages = state.WuxConflictManager.isRoundUpdate ? payRemainingFocus() : [];
             state.WuxConflictManager.round++;
-            state.WuxConflictManager.isRoundUpdate = true;
-            let messages = [];
             messages.push(`Round ${state.WuxConflictManager.round} Begins!`);
-            messages = messages.concat(setStartRoundTokens(startConflict));
+            let checked = {};
+            TargetReference.IterateOverActiveTargetData(function (tokenTargetData) {
+                let charId = tokenTargetData.charId;
+                if (checked[charId]) {
+                    return;
+                }
+                checked[charId] = true;
+                FocusEffects.ClearFree(charId);
+                messages = messages.concat(FocusEffects.EndForInjured(tokenTargetData));
+                if (FocusEffects.HasEffects(charId)) {
+                    messages = messages.concat(FocusEffects.StartOffers(tokenTargetData, getRoundStartRows(charId)));
+                }
+            });
+            // With no round upkeep to wait for, the round goes straight to its next step.
+            let upkeepNames = startUpkeep();
+            state.WuxConflictManager.isRoundUpdate = upkeepNames.length > 0;
+            messages = messages.concat(setStartRoundTokens(startConflict, upkeepNames.length > 0 ? "Round Start" : "Off Turn"));
+            let actionNames = getUpkeepNames(hasRoundStartAction);
+            let focusNames = getUpkeepNames(FocusEffects.HasEffects);
+            if (actionNames.length > 0) {
+                messages.push(`Round Upkeep: ${actionNames.join(", ")} may have Round Start actions`);
+            }
+            if (focusNames.length > 0) {
+                messages.push(`Round Upkeep: ${focusNames.join(", ")} must choose which Focus Effect to keep up`);
+            }
+            if (upkeepNames.length == 0) {
+                messages.push("No one has Round Start actions");
+            }
             sendStartRoundMessage(messages);
         },
         
-        setStartRoundTokens = function (startConflict) {
+        setStartRoundTokens = function (startConflict, filterName) {
             let messages = [];
             TargetReference.IterateOverActiveTargetData(function (tokenTargetData) {
                 setSheetTurn(tokenTargetData.charId, false);
-                setSheetFilter(tokenTargetData.charId, "Turn Start");
+                setSheetFilter(tokenTargetData.charId, filterName);
 
                 let tokenEffect = new TokenTargetEffectsData(tokenTargetData);
                 let attributeHandler = new SandboxAttributeHandler(tokenTargetData.charId);
@@ -407,8 +917,10 @@ var WuxConflictManager = WuxConflictManager || (function () {
                 messages.push(`${tokenTargetData.displayName} no longer has static and Shock Aegis ends`);
             }
         },
+        // A Focus status given by hand, with no technique in the sheet's Focus Effects. Those
+        // are paid for as the round upkeep ends (FocusEffects.PayUpkeep).
         applyFocusEffect = function (tokenTargetData, attrHandler, messages) {
-            if (!tokenTargetData.hasStatus(attrHandler, "Stat_Focus")) {
+            if (!tokenTargetData.hasStatus(attrHandler, "Stat_Focus") || FocusEffects.HasEffects(tokenTargetData.charId)) {
                 return;
             }
             if (tokenTargetData.hasStatus(attrHandler, "Stat_Injured")) {
@@ -416,27 +928,44 @@ var WuxConflictManager = WuxConflictManager || (function () {
                 messages.push(`${tokenTargetData.displayName} is Injured and loses Focus.`);
             } else {
                 tokenTargetData.addEnergy(attrHandler, -1);
-                messages.push(`${tokenTargetData.displayName} spends 1 EN to maintain Focus.`);
+                messages.push(`${tokenTargetData.displayName} spends 1 ${WuxDef.GetTitle("EN")} to maintain Focus.`);
             }
         },
         sendStartRoundMessage = function (messages) {
             state.WuxConflictManager.activeTeamIndex = state.WuxConflictManager.startRoundTeamIndex;
-            messages.push(getPhaseStartMessage());
+            // With round upkeep to wait for, endRoundUpdate announces the phase.
+            if (!state.WuxConflictManager.isRoundUpdate) {
+                messages.push(getPhaseStartMessage());
+            }
             let systemMessage = new SystemInfoMessage(messages);
             systemMessage.setSender("System");
             WuxMessage.Send(systemMessage);
         },
 
-        // Everyone has made their round start updates. A character already taking their turn
-        // keeps their filter.
-        endRoundUpdate = function () {
+        // Whoever hasn't finished their round upkeep keeps up every Focus Effect they still have.
+        payRemainingFocus = function () {
+            let messages = [];
+            TargetReference.IterateOverActiveTargetData(function (tokenTargetData) {
+                if (isSheetUpkeep(tokenTargetData.charId)) {
+                    setSheetUpkeep(tokenTargetData.charId, false);
+                    messages = messages.concat(FocusEffects.PayUpkeep(tokenTargetData.charId));
+                }
+            });
+            return messages;
+        },
+        // Everyone has finished their round upkeep, or Party Options' End Upkeep ends it for
+        // them. A character already taking their turn keeps their filter.
+        // messages (optional): lines to put first.
+        endRoundUpdate = function (messages) {
+            messages = (messages || []).concat(payRemainingFocus());
             state.WuxConflictManager.isRoundUpdate = false;
             TargetReference.IterateOverActiveTargetData(function (tokenTargetData) {
+                setSheetUpkeep(tokenTargetData.charId, false);
                 if (!isSheetTurn(tokenTargetData.charId)) {
                     setSheetFilter(tokenTargetData.charId, "Off Turn");
                 }
             });
-            let systemMessage = new SystemInfoMessage([`Round ${state.WuxConflictManager.round} Updates Are Over`, getPhaseStartMessage()]);
+            let systemMessage = new SystemInfoMessage(messages.concat([`Round ${state.WuxConflictManager.round} Upkeep Is Over`, getPhaseStartMessage()]));
             systemMessage.setSender("System");
             WuxMessage.Send(systemMessage);
         },
@@ -454,6 +983,7 @@ var WuxConflictManager = WuxConflictManager || (function () {
             }
             let messages = targets.map(function (tokenTargetData) {
                 setSheetTurn(tokenTargetData.charId, true);
+                setSheetInjured(tokenTargetData.charId, tokenTargetData.hasStatus(undefined, "Stat_Injured"));
                 setSheetFilter(tokenTargetData.charId, "Turn Start");
                 return `${tokenTargetData.displayName} Starts Turn`;
             });
@@ -905,8 +1435,8 @@ class TechniqueConsumptionResolver extends TechniqueResolverData {
         });
 
         if (techniqueConsumptionResolver.focus) {
-            techniqueConsumptionResolver.tokenEffect.tokenTargetData.addStatus(attributeHandler, "Stat_Focus", 1);
-            techniqueConsumptionResolver.tokenEffect.addMessage(`${techniqueConsumptionResolver.tokenEffect.tokenTargetData.displayName} gains Focus.`);
+            techniqueConsumptionResolver.tokenEffect.addMessage(FocusEffects.Add(
+                techniqueConsumptionResolver.tokenEffect.tokenTargetData, attributeHandler, techniqueConsumptionResolver.techniqueName));
         }
 
         techniqueConsumptionResolver.consumeItem(attributeHandler);
@@ -1582,6 +2112,10 @@ class TechniqueUseResolver extends TechniqueResolverData {
             case "Move":
             case "BreakFocus":
                 this.addMessage(techDisplayData.formatEffect(techniqueEffect));
+                break;
+            case "FreeFocus":
+                FocusEffects.AddOffer(this.senderTokenTargetData.charId, techniqueEffect.subType, this.technique.name);
+                this.addMessage(`Choose one [${techniqueEffect.subType}] technique in your ${WuxDef.GetTitle("Action_FocusEffects")} to maintain for free`);
                 break;
         }
     }

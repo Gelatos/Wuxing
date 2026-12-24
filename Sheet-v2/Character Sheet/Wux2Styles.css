@@ -12732,6 +12732,76 @@ div.wuxButton.wuxManualButton:hover span {
     color: #f2d68a;
 }
 
+/* Action points: what an action type costs, as two small diamonds after its name with one
+   filled for each point (PrintActionPoints, WuxGS-FeatureDisplayBuilder.js). Swift and Aside
+   cost none, so both stay hollow. The headers carry the cost as a class (WuxTechSections,
+   WAPI-Filter.js); the cards' labels go by the action type in the flag. */
+.wuxActionPoints
+{
+    display: none;
+    white-space: nowrap;
+}
+
+.wuxActionPoint
+{
+    display: inline-block;
+    box-sizing: border-box;
+    width: 7px;
+    height: 7px;
+    margin: 0 2px;
+    border: 1px solid #e8c56a;
+    background-color: transparent;
+    transform: rotate(45deg);
+    vertical-align: middle;
+}
+
+.wuxTechHeader .wuxActionPoints
+{
+    display: inline-block;
+    position: relative;
+    top: -2px;
+    margin-left: 8px;
+    line-height: 1;
+    vertical-align: middle;
+}
+
+.wuxActionPoints1 .wuxActionPointFirst,
+.wuxActionPoints2 .wuxActionPoint
+{
+    background-color: #e8c56a;
+}
+
+.wuxFeatChip .wuxActionPoint
+{
+    width: 5px;
+    height: 5px;
+    margin: 0 1px;
+    border-color: #161514;
+}
+
+.wuxFeatChip-flag[value^="Swift"] + .wuxFeatChip .wuxActionPoints,
+.wuxFeatChip-flag[value^="Aside"] + .wuxFeatChip .wuxActionPoints,
+.wuxFeatChip-flag[value^="Tempo"] + .wuxFeatChip .wuxActionPoints,
+.wuxFeatChip-flag[value^="Quick"] + .wuxFeatChip .wuxActionPoints,
+.wuxFeatChip-flag[value^="Full"] + .wuxFeatChip .wuxActionPoints,
+.wuxFeatChip-flag[value^="Social"] + .wuxFeatChip .wuxActionPoints
+{
+    display: inline-block;
+    position: relative;
+    top: -1px;
+    margin-left: 4px;
+    line-height: 1;
+    vertical-align: middle;
+}
+
+.wuxFeatChip-flag[value^="Tempo"] + .wuxFeatChip .wuxActionPointFirst,
+.wuxFeatChip-flag[value^="Quick"] + .wuxFeatChip .wuxActionPointFirst,
+.wuxFeatChip-flag[value^="Full"] + .wuxFeatChip .wuxActionPoint,
+.wuxFeatChip-flag[value^="Social"] + .wuxFeatChip .wuxActionPoint
+{
+    background-color: #161514;
+}
+
 /* Technique element: the symbol after the name of a technique tied to exactly one element
    (printElementFlag, WuxGS-FeatureDisplayBuilder.js). The icons are plain line art, coloured
    by the filters .wuxAffinityIcon(Element) uses. */
@@ -12743,6 +12813,20 @@ div.wuxButton.wuxManualButton:hover span {
 .wuxFeatCard .wuxFeatElement-flag:not([value="0"]) ~ .wuxFeatNameHost .wuxFeatElement
 {
     display: inline;
+}
+
+/* A long name wraps beside the action type's label. Roll20 keeps a roll button's text on one
+   line, which ran the name and its symbol under the label. */
+.wuxFeatCard .wuxFeatName .wuxFeatNameHost,
+.wuxFeatCard .wuxFeatName .wuxFeatNameHost span
+{
+    white-space: normal !important;
+}
+
+.wuxFeatCard .wuxFeatName .wuxFeatNameHost
+{
+    height: auto;
+    line-height: 16px;
 }
 
 /* Part of the text, not an inline-block: the line could break in front of one of those.
@@ -12913,9 +12997,9 @@ div.wuxButton.wuxManualButton:hover span {
 /* Slimmer pills, so a stacked pair takes little more height than the name. */
 .wuxFeatCard .wuxFeatPills .wuxFeatChip
 {
-    padding: 0 6px;
+    padding: 0 5px;
     line-height: 13px;
-    font-size: 8.5px;
+    font-size: 7.5px;
 }
 
 .wuxFeatCard .wuxFeatPills .wuxFeatLimit
@@ -15716,7 +15800,9 @@ div.wuxButton.wuxManualButton:hover span {
     display: none;
 }
 
-/* Turn Start, Combat, Social, Off Turn and Limited: the sections of some action types. */
+/* Round Start, Turn Start, Combat, Social, Off Turn and Limited: the sections of some action
+   types. */
+.wuxTechFilter-flag[value="Round Start"] ~ .wuxTechSections .wuxTechGroup:not(.wuxTechStageRoundStart),
 .wuxTechFilter-flag[value="Turn Start"] ~ .wuxTechSections .wuxTechGroup:not(.wuxTechStageTurnStart),
 .wuxTechFilter-flag[value="Combat"] ~ .wuxTechSections .wuxTechGroup:not(.wuxTechStageCombat),
 .wuxTechFilter-flag[value="Social"] ~ .wuxTechSections .wuxTechGroup:not(.wuxTechStageSocial),
@@ -15724,6 +15810,364 @@ div.wuxButton.wuxManualButton:hover span {
 .wuxTechFilter-flag[value="Limited"] ~ .wuxTechSections .wuxTechGroup:not(.wuxTechStageLimited)
 {
     display: none;
+}
+
+/* What the action type is, under its name. */
+.wuxTechSection .wuxTechAbout
+{
+    margin: -2px 0 8px;
+    padding: 0 12px 0 18px;
+    color: #cfc3b2;
+    font-size: 13px;
+    font-style: italic;
+    line-height: 17px;
+}
+
+/* The instructions for the open filter (buildGuide, WuxGS-Base.js), and the rules shown under
+   them: Free Move and Call Assist. */
+.wuxTechGuide,
+.wuxTechRule
+{
+    display: none;
+    margin: 0 0 12px;
+    box-sizing: border-box;
+    color: #f2ece3;
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.wuxTechGuide
+{
+    padding: 8px 14px;
+    background: #211812;
+    border: 1px solid #5a4630;
+    border-left: 6px solid #cb9a30;
+}
+
+.wuxTechFilter-flag[value="Round Start"] ~ .wuxTechSections .wuxTechGuideRoundStart,
+.wuxTechFilter-flag[value="Turn Start"] ~ .wuxTechSections .wuxTechGuideTurnStart,
+.wuxTechFilter-flag[value="Combat"] ~ .wuxTechSections .wuxTechGuideCombat,
+.wuxTechFilter-flag[value="Social"] ~ .wuxTechSections .wuxTechGuideSocial,
+.wuxTechFilter-flag[value="Off Turn"] ~ .wuxTechSections .wuxTechGuideOffTurn
+{
+    display: block;
+}
+
+.wuxTechGuide .wuxTechGuideTitle,
+.wuxTechRule .wuxTechRuleTitle
+{
+    margin-bottom: 2px;
+    color: #e8c46a;
+    font-size: 16px;
+    font-weight: bold;
+    line-height: 22px;
+}
+
+.wuxTechGuide .wuxTechGuideStep
+{
+    display: flex;
+    margin: 3px 0;
+}
+
+.wuxTechGuide .wuxTechGuideNumber
+{
+    flex: 0 0 20px;
+    color: #e8c46a;
+    font-weight: bold;
+}
+
+/* The step about the phase's button goes with the button. */
+.wuxTechGuide .wuxTechGuideButtonStep
+{
+    display: none;
+}
+
+.wuxTechUpkeep-flag[value="1"] ~ .wuxTechSections .wuxTechGuideRoundStart .wuxTechGuideButtonStep,
+.wuxTechTurn-flag[value="Combat"] ~ .wuxTechSections .wuxTechGuide:not(.wuxTechGuideRoundStart) .wuxTechGuideButtonStep,
+.wuxTechTurn-flag[value="Social"] ~ .wuxTechSections .wuxTechGuide:not(.wuxTechGuideRoundStart) .wuxTechGuideButtonStep
+{
+    display: flex;
+}
+
+.wuxTechSections .wuxTechGuideTerm
+{
+    color: #e8c46a;
+    font-weight: bold;
+}
+
+.wuxTechGuideTerm .wuxActionPoints
+{
+    display: inline-block;
+    margin-left: 4px;
+    line-height: 1;
+}
+
+.wuxTechSections .wuxTechGuideTermRoundStart
+{
+    color: #ff9f43;
+}
+
+.wuxTechSections .wuxTechGuideTermTurnStart
+{
+    color: #ffbf3a;
+}
+
+.wuxTechSections .wuxTechGuideTermSwift
+{
+    color: #ffdf29;
+}
+
+.wuxTechSections .wuxTechGuideTermAside
+{
+    color: #d4b8ff;
+}
+
+.wuxTechSections .wuxTechGuideTermTempo
+{
+    color: #fb93e7;
+}
+
+.wuxTechSections .wuxTechGuideTermQuick
+{
+    color: #22e3c6;
+}
+
+.wuxTechSections .wuxTechGuideTermFull
+{
+    color: #3fd23a;
+}
+
+.wuxTechSections .wuxTechGuideTermSocial
+{
+    color: #b98cff;
+}
+
+.wuxTechSections .wuxTechGuideTermReaction
+{
+    color: #ff8f8f;
+}
+
+.wuxTechRule
+{
+    align-items: center;
+    padding: 10px 14px;
+    background: #26141f;
+    border: 2px solid #fb93e7;
+}
+
+.wuxTechFilter-flag[value="Combat"] ~ .wuxTechSections .wuxTechCallAssist,
+.wuxTechFilter-flag[value="Social"] ~ .wuxTechSections .wuxTechCallAssist,
+.wuxTechFilter-flag[value="Turn Start"] ~ .wuxTechSections .wuxTechFreeMoveReady
+{
+    display: flex;
+}
+
+/* .wuxTechInjured-flag is "1" when the turn started with the character Injured. */
+.wuxTechInjured-flag[value="1"] ~ .wuxTechSections .wuxTechRule.wuxTechFreeMove.wuxTechFreeMoveReady
+{
+    display: none;
+}
+
+.wuxTechInjured-flag[value="1"] ~ .wuxTechSections .wuxTechFreeMoveInjured
+{
+    display: flex;
+}
+
+.wuxTechFilter-flag:not([value="Turn Start"]) ~ .wuxTechSections .wuxTechFreeMove.wuxTechFreeMoveInjured
+{
+    display: none;
+}
+
+.wuxTechRule .wuxTechRuleFigure
+{
+    flex: 0 0 84px;
+    margin-right: 14px;
+    padding-right: 14px;
+    border-right: 1px solid #6b3a5c;
+    color: #cfc3b2;
+    font-size: 12px;
+    line-height: 16px;
+    text-align: center;
+}
+
+.wuxTechRule .wuxTechRuleNumber
+{
+    color: #fb93e7;
+    font-size: 26px;
+    font-weight: bold;
+    line-height: 32px;
+}
+
+.wuxTechCallAssist .wuxTechRuleTitle
+{
+    color: #fb93e7;
+}
+
+.wuxTechRule.wuxTechFreeMove
+{
+    background: #2a1f0c;
+    border-color: #ffbf3a;
+}
+
+.wuxTechFreeMove .wuxTechRuleFigure
+{
+    border-right-color: #7a5c1e;
+}
+
+.wuxTechFreeMove .wuxTechRuleNumber,
+.wuxTechFreeMove .wuxTechRuleTitle
+{
+    color: #ffbf3a;
+}
+
+.wuxTechRule.wuxTechFreeMoveInjured
+{
+    background: #1c1714;
+    border-color: #6b5f55;
+    color: #ff8f8f;
+}
+
+.wuxTechFreeMoveInjured .wuxTechRuleNumber,
+.wuxTechFreeMoveInjured .wuxTechRuleTitle
+{
+    color: #a89c8e;
+}
+
+/* Above End Turn. */
+.wuxTechTurnBar .wuxTechAssistReminder
+{
+    margin-bottom: 8px;
+    padding: 6px 12px;
+    border: 1px dashed #fb93e7;
+    color: #f2ece3;
+    font-size: 13px;
+    line-height: 18px;
+    text-align: center;
+}
+
+/* The filters' warnings, while the character has no such technique showing. Passives still
+   show under the Round Start one. */
+.wuxTechSections .wuxTechNone
+{
+    display: none;
+    margin: 0 0 12px;
+    padding: 8px 12px;
+    background: #2a1c0c;
+    border: 1px solid #cb9a30;
+    border-left-width: 6px;
+    color: #f2d68a;
+    font-size: 14px;
+    font-weight: bold;
+    line-height: 18px;
+}
+
+.wuxTechFilter-flag[value="Round Start"] ~ .wuxTechSections .wuxTechNoRoundStart,
+.wuxTechFilter-flag[value="Limited"] ~ .wuxTechSections .wuxTechNoLimited
+{
+    display: block;
+}
+
+.wuxTechFilter-flag[value="Round Start"] ~ .wuxTechSections:has(.wuxTechGroupRoundStart .repitem .wuxTechRow-flag:not([value="0"])) .wuxTechNoRoundStart,
+.wuxTechFilter-flag[value="Round Start"] ~ .wuxTechSections:has(.wuxTechGroupRoundStart .wuxBasicTech-flag:not([value="0"])) .wuxTechNoRoundStart,
+.wuxTechFilter-flag[value="Limited"] ~ .wuxTechSections:has(.wuxTechStageLimited .repitem .wuxTechRow-flag:not([value="0"])) .wuxTechNoLimited,
+.wuxTechFilter-flag[value="Limited"] ~ .wuxTechSections:has(.wuxTechStageLimited .wuxBasicTech-flag:not([value="0"])) .wuxTechNoLimited
+{
+    display: none;
+}
+
+/* Job, Styles, Perks and Gear have no basic actions to count. */
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechSections:not(:has(.repitem .wuxTechRow-flag[value*="Job"])) .wuxTechNoJob,
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechSections:not(:has(.repitem .wuxTechRow-flag[value*="Style"])) .wuxTechNoStyles,
+.wuxTechFilter-flag[value="Perks"] ~ .wuxTechSections:not(:has(.repitem .wuxTechRow-flag[value*="Perk"])) .wuxTechNoPerks,
+.wuxTechFilter-flag[value="Gear"] ~ .wuxTechSections:not(:has(.repitem .wuxTechRow-flag[value*="Gear"])) .wuxTechNoGear
+{
+    display: block;
+}
+
+/* A style or job picked in the dropdown (wuxTechPick) that has nothing to show, while
+   another one does. */
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s1"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Style"]):not(:has(.repitem .wuxTechRow-flag[value~="s1"])) .wuxTechNoPickedStyle,
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s2"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Style"]):not(:has(.repitem .wuxTechRow-flag[value~="s2"])) .wuxTechNoPickedStyle,
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s3"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Style"]):not(:has(.repitem .wuxTechRow-flag[value~="s3"])) .wuxTechNoPickedStyle,
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s4"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Style"]):not(:has(.repitem .wuxTechRow-flag[value~="s4"])) .wuxTechNoPickedStyle,
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s5"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Style"]):not(:has(.repitem .wuxTechRow-flag[value~="s5"])) .wuxTechNoPickedStyle,
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s6"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Style"]):not(:has(.repitem .wuxTechRow-flag[value~="s6"])) .wuxTechNoPickedStyle,
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s7"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Style"]):not(:has(.repitem .wuxTechRow-flag[value~="s7"])) .wuxTechNoPickedStyle,
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s8"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Style"]):not(:has(.repitem .wuxTechRow-flag[value~="s8"])) .wuxTechNoPickedStyle,
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s9"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Style"]):not(:has(.repitem .wuxTechRow-flag[value~="s9"])) .wuxTechNoPickedStyle,
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s10"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Style"]):not(:has(.repitem .wuxTechRow-flag[value~="s10"])) .wuxTechNoPickedStyle,
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s11"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Style"]):not(:has(.repitem .wuxTechRow-flag[value~="s11"])) .wuxTechNoPickedStyle,
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s12"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Style"]):not(:has(.repitem .wuxTechRow-flag[value~="s12"])) .wuxTechNoPickedStyle,
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s13"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Style"]):not(:has(.repitem .wuxTechRow-flag[value~="s13"])) .wuxTechNoPickedStyle,
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s14"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Style"]):not(:has(.repitem .wuxTechRow-flag[value~="s14"])) .wuxTechNoPickedStyle,
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s15"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Style"]):not(:has(.repitem .wuxTechRow-flag[value~="s15"])) .wuxTechNoPickedStyle,
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s16"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Style"]):not(:has(.repitem .wuxTechRow-flag[value~="s16"])) .wuxTechNoPickedStyle,
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s17"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Style"]):not(:has(.repitem .wuxTechRow-flag[value~="s17"])) .wuxTechNoPickedStyle,
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s18"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Style"]):not(:has(.repitem .wuxTechRow-flag[value~="s18"])) .wuxTechNoPickedStyle,
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s19"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Style"]):not(:has(.repitem .wuxTechRow-flag[value~="s19"])) .wuxTechNoPickedStyle,
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s20"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Style"]):not(:has(.repitem .wuxTechRow-flag[value~="s20"])) .wuxTechNoPickedStyle,
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s21"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Style"]):not(:has(.repitem .wuxTechRow-flag[value~="s21"])) .wuxTechNoPickedStyle,
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s22"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Style"]):not(:has(.repitem .wuxTechRow-flag[value~="s22"])) .wuxTechNoPickedStyle,
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s23"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Style"]):not(:has(.repitem .wuxTechRow-flag[value~="s23"])) .wuxTechNoPickedStyle,
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s24"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Style"]):not(:has(.repitem .wuxTechRow-flag[value~="s24"])) .wuxTechNoPickedStyle,
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s25"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Style"]):not(:has(.repitem .wuxTechRow-flag[value~="s25"])) .wuxTechNoPickedStyle,
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s26"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Style"]):not(:has(.repitem .wuxTechRow-flag[value~="s26"])) .wuxTechNoPickedStyle,
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s27"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Style"]):not(:has(.repitem .wuxTechRow-flag[value~="s27"])) .wuxTechNoPickedStyle,
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s28"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Style"]):not(:has(.repitem .wuxTechRow-flag[value~="s28"])) .wuxTechNoPickedStyle,
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s29"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Style"]):not(:has(.repitem .wuxTechRow-flag[value~="s29"])) .wuxTechNoPickedStyle,
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s30"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Style"]):not(:has(.repitem .wuxTechRow-flag[value~="s30"])) .wuxTechNoPickedStyle,
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s31"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Style"]):not(:has(.repitem .wuxTechRow-flag[value~="s31"])) .wuxTechNoPickedStyle,
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s32"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Style"]):not(:has(.repitem .wuxTechRow-flag[value~="s32"])) .wuxTechNoPickedStyle,
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s33"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Style"]):not(:has(.repitem .wuxTechRow-flag[value~="s33"])) .wuxTechNoPickedStyle,
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s34"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Style"]):not(:has(.repitem .wuxTechRow-flag[value~="s34"])) .wuxTechNoPickedStyle,
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s35"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Style"]):not(:has(.repitem .wuxTechRow-flag[value~="s35"])) .wuxTechNoPickedStyle,
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s36"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Style"]):not(:has(.repitem .wuxTechRow-flag[value~="s36"])) .wuxTechNoPickedStyle,
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s37"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Style"]):not(:has(.repitem .wuxTechRow-flag[value~="s37"])) .wuxTechNoPickedStyle,
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s38"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Style"]):not(:has(.repitem .wuxTechRow-flag[value~="s38"])) .wuxTechNoPickedStyle,
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s39"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Style"]):not(:has(.repitem .wuxTechRow-flag[value~="s39"])) .wuxTechNoPickedStyle,
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s40"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Style"]):not(:has(.repitem .wuxTechRow-flag[value~="s40"])) .wuxTechNoPickedStyle,
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j1"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Job"]):not(:has(.repitem .wuxTechRow-flag[value~="j1"])) .wuxTechNoPickedJob,
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j2"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Job"]):not(:has(.repitem .wuxTechRow-flag[value~="j2"])) .wuxTechNoPickedJob,
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j3"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Job"]):not(:has(.repitem .wuxTechRow-flag[value~="j3"])) .wuxTechNoPickedJob,
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j4"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Job"]):not(:has(.repitem .wuxTechRow-flag[value~="j4"])) .wuxTechNoPickedJob,
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j5"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Job"]):not(:has(.repitem .wuxTechRow-flag[value~="j5"])) .wuxTechNoPickedJob,
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j6"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Job"]):not(:has(.repitem .wuxTechRow-flag[value~="j6"])) .wuxTechNoPickedJob,
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j7"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Job"]):not(:has(.repitem .wuxTechRow-flag[value~="j7"])) .wuxTechNoPickedJob,
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j8"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Job"]):not(:has(.repitem .wuxTechRow-flag[value~="j8"])) .wuxTechNoPickedJob,
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j9"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Job"]):not(:has(.repitem .wuxTechRow-flag[value~="j9"])) .wuxTechNoPickedJob,
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j10"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Job"]):not(:has(.repitem .wuxTechRow-flag[value~="j10"])) .wuxTechNoPickedJob,
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j11"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Job"]):not(:has(.repitem .wuxTechRow-flag[value~="j11"])) .wuxTechNoPickedJob,
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j12"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Job"]):not(:has(.repitem .wuxTechRow-flag[value~="j12"])) .wuxTechNoPickedJob,
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j13"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Job"]):not(:has(.repitem .wuxTechRow-flag[value~="j13"])) .wuxTechNoPickedJob,
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j14"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Job"]):not(:has(.repitem .wuxTechRow-flag[value~="j14"])) .wuxTechNoPickedJob,
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j15"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Job"]):not(:has(.repitem .wuxTechRow-flag[value~="j15"])) .wuxTechNoPickedJob,
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j16"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Job"]):not(:has(.repitem .wuxTechRow-flag[value~="j16"])) .wuxTechNoPickedJob,
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j17"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Job"]):not(:has(.repitem .wuxTechRow-flag[value~="j17"])) .wuxTechNoPickedJob,
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j18"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Job"]):not(:has(.repitem .wuxTechRow-flag[value~="j18"])) .wuxTechNoPickedJob,
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j19"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Job"]):not(:has(.repitem .wuxTechRow-flag[value~="j19"])) .wuxTechNoPickedJob,
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j20"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Job"]):not(:has(.repitem .wuxTechRow-flag[value~="j20"])) .wuxTechNoPickedJob,
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j21"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Job"]):not(:has(.repitem .wuxTechRow-flag[value~="j21"])) .wuxTechNoPickedJob,
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j22"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Job"]):not(:has(.repitem .wuxTechRow-flag[value~="j22"])) .wuxTechNoPickedJob,
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j23"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Job"]):not(:has(.repitem .wuxTechRow-flag[value~="j23"])) .wuxTechNoPickedJob,
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j24"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Job"]):not(:has(.repitem .wuxTechRow-flag[value~="j24"])) .wuxTechNoPickedJob,
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j25"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Job"]):not(:has(.repitem .wuxTechRow-flag[value~="j25"])) .wuxTechNoPickedJob,
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j26"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Job"]):not(:has(.repitem .wuxTechRow-flag[value~="j26"])) .wuxTechNoPickedJob,
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j27"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Job"]):not(:has(.repitem .wuxTechRow-flag[value~="j27"])) .wuxTechNoPickedJob,
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j28"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Job"]):not(:has(.repitem .wuxTechRow-flag[value~="j28"])) .wuxTechNoPickedJob,
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j29"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Job"]):not(:has(.repitem .wuxTechRow-flag[value~="j29"])) .wuxTechNoPickedJob,
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j30"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Job"]):not(:has(.repitem .wuxTechRow-flag[value~="j30"])) .wuxTechNoPickedJob,
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j31"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Job"]):not(:has(.repitem .wuxTechRow-flag[value~="j31"])) .wuxTechNoPickedJob,
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j32"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Job"]):not(:has(.repitem .wuxTechRow-flag[value~="j32"])) .wuxTechNoPickedJob,
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j33"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Job"]):not(:has(.repitem .wuxTechRow-flag[value~="j33"])) .wuxTechNoPickedJob,
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j34"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Job"]):not(:has(.repitem .wuxTechRow-flag[value~="j34"])) .wuxTechNoPickedJob,
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j35"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Job"]):not(:has(.repitem .wuxTechRow-flag[value~="j35"])) .wuxTechNoPickedJob,
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j36"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Job"]):not(:has(.repitem .wuxTechRow-flag[value~="j36"])) .wuxTechNoPickedJob,
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j37"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Job"]):not(:has(.repitem .wuxTechRow-flag[value~="j37"])) .wuxTechNoPickedJob,
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j38"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Job"]):not(:has(.repitem .wuxTechRow-flag[value~="j38"])) .wuxTechNoPickedJob,
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j39"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Job"]):not(:has(.repitem .wuxTechRow-flag[value~="j39"])) .wuxTechNoPickedJob,
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j40"] ~ .wuxTechSections:has(.repitem .wuxTechRow-flag[value*="Job"]):not(:has(.repitem .wuxTechRow-flag[value~="j40"])) .wuxTechNoPickedJob
+{
+    display: block;
 }
 
 /* Job, Styles, Perks and Gear: only the rows one of them grants, and no basic actions. */
@@ -15759,6 +16203,544 @@ div.wuxButton.wuxManualButton:hover span {
     display: none;
 }
 
+/* The Focus Effects area (buildFocusEffects, WuxGS-Base.js), only while there are any. */
+.wuxFocusArea,
+.wuxFocusArea .wuxFocusEffect,
+.wuxFocusArea .wuxFocusUpkeep
+{
+    display: none;
+}
+
+.wuxFocus-flag:not([value="0"]) + .wuxFocusArea
+{
+    display: block;
+}
+
+/* Its place: a card above the Techniques, or below the rules with the Round Start filter. */
+.wuxFocusRoundStart,
+.wuxFocusFilter-flag[value="Round Start"] + .wuxFocusTop
+{
+    display: none;
+}
+
+.wuxTechFilter-flag[value="Round Start"] ~ .wuxTechSections .wuxFocusRoundStart
+{
+    display: block;
+}
+
+.wuxFocusRoundStart .wuxFocusArea
+{
+    margin: 0 0 12px;
+    padding: 4px 14px 14px;
+    box-sizing: border-box;
+    background: #1b1310;
+    border: 1px solid #5a4630;
+    border-left: 6px solid #cb9a30;
+}
+
+/* The size of the rules' own title. */
+.wuxSheetBody .wuxStyledPage .wuxFocusRoundStart .wuxFocusArea .wuxHeader
+{
+    color: #e8c46a;
+    font-size: 16px;
+    line-height: 22px;
+}
+
+.wuxFocusArea .wuxFocusText
+{
+    margin: 0 0 8px;
+    color: #d1bd9c;
+    font-size: 14px;
+    line-height: 20px;
+}
+
+/* While the API waits for the character's round upkeep. */
+.wuxFocusArea .wuxFocusUpkeep
+{
+    margin: 0 0 10px;
+    padding: 8px 12px;
+    background: #2a1c0c;
+    border: 1px solid #cb9a30;
+    border-left-width: 6px;
+    color: #f2ece3;
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.wuxFocusArea .wuxFocusUpkeep-flag[value="1"] + .wuxFocusUpkeep
+{
+    display: block;
+}
+
+.wuxFocusArea .wuxFocusUpkeepTitle,
+.wuxFocusArea .wuxTechGuideTerm
+{
+    color: #f2d68a;
+    font-weight: bold;
+}
+
+.wuxFocusArea .wuxFocusLimit
+{
+    margin: 0 0 8px;
+    color: #f2ece3;
+    font-size: 15px;
+    font-weight: bold;
+    line-height: 20px;
+}
+
+.wuxFocusArea .wuxFocusCost
+{
+    margin-top: 4px;
+    color: #f2d68a;
+    font-weight: bold;
+}
+
+/* What makes this one free to keep up this round. */
+.wuxSheetBody .wuxStyledPage .wuxFocusArea .wuxFocusNote
+{
+    display: none;
+    color: #7fdc8a;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 12px;
+    font-weight: bold;
+    line-height: 16px;
+}
+
+.wuxSheetBody .wuxStyledPage .wuxFocusArea .wuxFocusNote-flag:not([value="0"]) + .wuxFocusNote
+{
+    display: block;
+}
+
+.wuxFocusArea .wuxFocusEffects
+{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.wuxFocusArea .wuxFocusName-flag:not([value="0"]) + .wuxFocusEffect
+{
+    display: flex;
+    flex-wrap: wrap;
+    flex: 0 1 280px;
+    box-sizing: border-box;
+    min-width: 0;
+    border: 1px solid #cb9a30;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.wuxSheetBody .wuxStyledPage .wuxFocusArea .wuxFocusUse,
+.wuxSheetBody .wuxStyledPage .wuxFocusArea .wuxFocusFree,
+.wuxSheetBody .wuxStyledPage .wuxFocusArea .wuxFocusEnd
+{
+    margin: 0;
+    box-sizing: border-box;
+    height: auto;
+    min-height: 44px;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    text-shadow: none;
+    white-space: normal;
+}
+
+.wuxSheetBody .wuxStyledPage .wuxFocusArea .wuxFocusUse
+{
+    flex: 0 0 calc(100% - 56px);
+    min-width: 0;
+    padding: 4px 12px;
+    background: #211812;
+    text-align: left;
+}
+
+/* Below the other two, on each effect that could be the round's free one. */
+.wuxSheetBody .wuxStyledPage .wuxFocusArea .wuxFocusFree
+{
+    display: none;
+    flex: 0 0 100%;
+    min-height: 30px;
+    padding: 4px 12px;
+    background: #163a24;
+    border-top: 1px solid #cb9a30;
+    color: #a6efb0;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 13px;
+    font-weight: bold;
+    text-align: center;
+}
+
+.wuxSheetBody .wuxStyledPage .wuxFocusArea .wuxFocusCan-flag:not([value="0"]) + .wuxFocusFree
+{
+    display: block;
+}
+
+.wuxSheetBody .wuxStyledPage .wuxFocusArea .wuxFocusFree:hover
+{
+    background: #215a37;
+}
+
+.wuxFocusArea .wuxFocusFreeSource
+{
+    font-weight: normal;
+}
+
+.wuxSheetBody .wuxStyledPage .wuxFocusArea .wuxFocusEnd
+{
+    flex: 0 0 56px;
+    padding: 0;
+    background: #3d1512;
+    border-left: 1px solid #cb9a30;
+    color: #ffb3a6;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 13px;
+    font-weight: bold;
+    text-align: center;
+}
+
+.wuxSheetBody .wuxStyledPage .wuxFocusArea .wuxFocusUse:hover
+{
+    background: #3d2b25;
+}
+
+.wuxSheetBody .wuxStyledPage .wuxFocusArea .wuxFocusEnd:hover
+{
+    background: #6b221c;
+}
+
+.wuxSheetBody .wuxStyledPage .wuxFocusArea .wuxFocusTitle
+{
+    display: block;
+    color: #e8c46a;
+    font-size: 16px;
+    font-weight: bold;
+    line-height: 20px;
+}
+
+.wuxSheetBody .wuxStyledPage .wuxFocusArea .wuxFocusType
+{
+    display: block;
+    color: #d1bd9c;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 12px;
+    font-weight: normal;
+    line-height: 16px;
+}
+
+/* Choosing what to keep up is a Round Start option. */
+.wuxTechFilter-flag[value="Round Start"] ~ .wuxTechFocus-flag:not([value="0"]) ~ .wuxTechSections .wuxTechNoRoundStart
+{
+    display: none;
+}
+
+/* The Styles and Job filters' dropdowns (buildPickFilter, WuxGS-Base.js). */
+.wuxTechPick
+{
+    display: none;
+    align-items: center;
+    margin: 0 0 12px;
+}
+
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechPick-Styles,
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechPick-Job
+{
+    display: flex;
+}
+
+.wuxTechPick .wuxTechPickLabel
+{
+    margin-right: 10px;
+    color: #e8c46a;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+/* Its own layer, above the technique cards' names and buttons. */
+.wuxTechPick .wuxTechPickDrop
+{
+    position: relative;
+    z-index: 110;
+    width: 260px;
+    max-width: 100%;
+}
+
+.wuxTechPick .wuxTechPickFace
+{
+    display: flex;
+    justify-content: space-between;
+    box-sizing: border-box;
+    height: 28px;
+    padding: 0 12px;
+    background: #140e0c;
+    border: 1px solid #cb9a30;
+    border-radius: 4px;
+    color: #f2ece3;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 13px;
+    line-height: 26px;
+}
+
+.wuxTechPick .wuxTechPickCaret
+{
+    color: #cb9a30;
+}
+
+/* Covers the whole face. Four classes, so that it outranks Roll20's own checkbox size, which
+   left only a small box at its start to click. */
+.wuxStyledPage .wuxTechPick .wuxTechPickDrop .wuxTechPickToggle
+{
+    position: absolute;
+    display: block;
+    top: 0;
+    left: 0;
+    z-index: 31;
+    width: 100%;
+    height: 28px;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.wuxTechPick .wuxTechPickList
+{
+    display: none;
+    position: absolute;
+    top: 30px;
+    left: 0;
+    right: 0;
+    z-index: 30;
+    max-height: 320px;
+    overflow-y: auto;
+    padding: 4px;
+    background: #0d0908;
+    border: 1px solid #412d28;
+    border-radius: 4px;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.5);
+}
+
+.wuxTechPick .wuxTechPickToggle:checked + .wuxTechPickList
+{
+    display: block;
+}
+
+.wuxStyledPage .wuxTechPick .wuxButton.wuxTechPickOption
+{
+    position: relative;
+    display: block;
+    width: 100%;
+    min-width: 0;
+    height: 26px;
+    margin: 0;
+    padding: 0 8px;
+    box-sizing: border-box;
+    background: transparent;
+    border: none;
+    border-radius: 3px;
+    box-shadow: none;
+}
+
+/* The whole option is its button, for the same reason as the toggle above. */
+.wuxStyledPage .wuxTechPick .wuxTechPickList .wuxTechPickOption input
+{
+    position: absolute;
+    display: block;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.wuxStyledPage .wuxTechPick .wuxButton.wuxTechPickOption:hover
+{
+    background: #3d2b25;
+}
+
+.wuxStyledPage .wuxTechPick .wuxButton.wuxTechPickOption span
+{
+    color: #f2ece3;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 13px;
+    font-weight: normal;
+    line-height: 26px;
+    text-align: left;
+}
+
+/* A style's name is a span in the button's own span. */
+.wuxStyledPage .wuxTechPick .wuxButton.wuxTechPickOption span span
+{
+    margin: 0;
+    padding: 0;
+}
+
+/* The chosen style or job: only its rows, and only the sections that have one. A row's flag
+   names the slots of the styles and jobs it is from (WuxTechSections.PickFilterCount slots). */
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s1"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="s1"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s1"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="s1"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s2"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="s2"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s2"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="s2"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s3"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="s3"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s3"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="s3"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s4"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="s4"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s4"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="s4"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s5"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="s5"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s5"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="s5"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s6"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="s6"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s6"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="s6"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s7"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="s7"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s7"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="s7"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s8"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="s8"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s8"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="s8"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s9"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="s9"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s9"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="s9"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s10"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="s10"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s10"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="s10"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s11"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="s11"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s11"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="s11"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s12"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="s12"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s12"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="s12"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s13"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="s13"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s13"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="s13"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s14"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="s14"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s14"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="s14"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s15"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="s15"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s15"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="s15"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s16"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="s16"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s16"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="s16"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s17"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="s17"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s17"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="s17"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s18"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="s18"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s18"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="s18"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s19"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="s19"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s19"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="s19"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s20"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="s20"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s20"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="s20"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s21"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="s21"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s21"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="s21"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s22"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="s22"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s22"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="s22"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s23"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="s23"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s23"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="s23"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s24"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="s24"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s24"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="s24"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s25"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="s25"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s25"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="s25"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s26"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="s26"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s26"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="s26"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s27"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="s27"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s27"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="s27"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s28"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="s28"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s28"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="s28"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s29"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="s29"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s29"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="s29"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s30"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="s30"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s30"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="s30"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s31"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="s31"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s31"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="s31"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s32"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="s32"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s32"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="s32"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s33"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="s33"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s33"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="s33"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s34"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="s34"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s34"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="s34"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s35"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="s35"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s35"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="s35"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s36"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="s36"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s36"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="s36"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s37"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="s37"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s37"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="s37"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s38"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="s38"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s38"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="s38"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s39"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="s39"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s39"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="s39"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s40"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="s40"])),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechStyle-flag[value="s40"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="s40"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j1"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="j1"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j1"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="j1"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j2"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="j2"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j2"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="j2"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j3"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="j3"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j3"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="j3"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j4"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="j4"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j4"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="j4"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j5"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="j5"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j5"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="j5"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j6"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="j6"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j6"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="j6"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j7"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="j7"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j7"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="j7"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j8"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="j8"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j8"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="j8"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j9"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="j9"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j9"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="j9"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j10"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="j10"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j10"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="j10"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j11"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="j11"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j11"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="j11"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j12"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="j12"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j12"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="j12"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j13"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="j13"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j13"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="j13"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j14"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="j14"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j14"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="j14"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j15"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="j15"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j15"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="j15"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j16"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="j16"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j16"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="j16"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j17"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="j17"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j17"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="j17"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j18"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="j18"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j18"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="j18"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j19"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="j19"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j19"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="j19"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j20"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="j20"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j20"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="j20"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j21"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="j21"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j21"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="j21"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j22"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="j22"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j22"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="j22"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j23"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="j23"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j23"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="j23"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j24"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="j24"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j24"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="j24"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j25"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="j25"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j25"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="j25"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j26"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="j26"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j26"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="j26"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j27"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="j27"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j27"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="j27"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j28"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="j28"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j28"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="j28"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j29"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="j29"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j29"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="j29"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j30"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="j30"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j30"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="j30"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j31"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="j31"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j31"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="j31"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j32"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="j32"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j32"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="j32"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j33"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="j33"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j33"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="j33"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j34"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="j34"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j34"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="j34"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j35"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="j35"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j35"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="j35"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j36"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="j36"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j36"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="j36"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j37"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="j37"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j37"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="j37"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j38"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="j38"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j38"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="j38"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j39"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="j39"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j39"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="j39"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j40"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxTechRow-flag[value~="j40"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechJob-flag[value="j40"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value~="j40"]))
+{
+    display: none;
+}
+
 .wuxTechFilter-flag[value="Perks"] ~ .wuxTechSections .wuxTechGroup:has(.repitem .wuxTechRow-flag[value*="Perk"])
 {
     display: block;
@@ -15788,26 +16770,45 @@ div.wuxButton.wuxManualButton:hover span {
     display: none;
 }
 
-.wuxTechTurn-flag[value="Combat"] ~ .wuxTechTurnBar,
-.wuxTechTurn-flag[value="Social"] ~ .wuxTechTurnBar,
-.wuxTechFilter-flag[value="Turn Start"] ~ .wuxTechTurnBar .wuxTechTurnNext
+.wuxTechFilter-flag[value="Turn Start"] ~ .wuxTechTurn-flag:not([value="0"]) ~ .wuxTechSections .wuxTechTurnBar,
+.wuxTechFilter-flag[value="Combat"] ~ .wuxTechTurn-flag:not([value="0"]) ~ .wuxTechSections .wuxTechTurnBar,
+.wuxTechFilter-flag[value="Social"] ~ .wuxTechTurn-flag:not([value="0"]) ~ .wuxTechSections .wuxTechTurnBar,
+.wuxTechFilter-flag[value="Turn Start"] ~ .wuxTechSections .wuxTechTurnBar .wuxTechTurnNext
 {
     display: block;
 }
 
-.wuxTechFilter-flag[value="Turn Start"] ~ .wuxTechTurnBar .wuxTechTurnEnd
+.wuxTechFilter-flag[value="Turn Start"] ~ .wuxTechSections .wuxTechTurnBar .wuxTechTurnEnd
 {
     display: none;
 }
 
-.wuxTechTurn-flag[value="Combat"] ~ .wuxTechTurnBar .wuxTechTurnStepCombat,
-.wuxTechTurn-flag[value="Social"] ~ .wuxTechTurnBar .wuxTechTurnStepSocial
+.wuxTechTurn-flag[value="Combat"] ~ .wuxTechSections .wuxTechTurnBar .wuxTechTurnStepCombat,
+.wuxTechTurn-flag[value="Social"] ~ .wuxTechSections .wuxTechTurnBar .wuxTechTurnStepSocial
 {
     display: inline;
 }
 
+/* Finish Round Upkeep (buildUpkeepButton, WuxGS-Base.js): with the Round Start filter while
+   .wuxTechUpkeep-flag is "1". */
+.wuxTechUpkeepBar
+{
+    display: none;
+}
+
+.wuxTechUpkeep-flag[value="1"] ~ .wuxTechSections .wuxTechUpkeepBar
+{
+    display: block;
+}
+
+.wuxTechFilter-flag:not([value="Round Start"]) ~ .wuxTechSections .wuxTechUpkeepBar
+{
+    display: none;
+}
+
 .wuxSheetBody .wuxStyledPage .wuxTechTurnBar .wuxButton.wuxPageButton.wuxTechTurnButton,
-.wuxSheetBody .wuxStyledPage .wuxTechTurnBar .wuxTechTurnEndButton
+.wuxSheetBody .wuxStyledPage .wuxTechTurnBar .wuxTechTurnEndButton,
+.wuxSheetBody .wuxStyledPage .wuxTechUpkeepBar .wuxTechTurnEndButton
 {
     display: block;
     width: 100%;
@@ -15826,7 +16827,8 @@ div.wuxButton.wuxManualButton:hover span {
     text-align: center;
 }
 
-.wuxSheetBody .wuxStyledPage .wuxTechTurnBar .wuxTechTurnEndButton
+.wuxSheetBody .wuxStyledPage .wuxTechTurnBar .wuxTechTurnEndButton,
+.wuxSheetBody .wuxStyledPage .wuxTechUpkeepBar .wuxTechTurnEndButton
 {
     background: #cb9a30;
     border-color: #d6ad52;
@@ -15838,9 +16840,87 @@ div.wuxButton.wuxManualButton:hover span {
     font-weight: bold;
 }
 
-.wuxSheetBody .wuxStyledPage .wuxTechTurnBar .wuxTechTurnEndButton:hover
+.wuxSheetBody .wuxStyledPage .wuxTechTurnBar .wuxTechTurnEndButton:hover,
+.wuxSheetBody .wuxStyledPage .wuxTechUpkeepBar .wuxTechTurnEndButton:hover
 {
     background: #d6ad52;
+}
+
+/* The same buttons in the footer bar (buildPhaseFooter, WuxGS-MainSheet.js), whatever the page
+   and filter: Finish Round Upkeep, Next Step while the Turn Start filter is open, or End Turn. */
+.wuxCharacterSheet .wuxSheetBody .wuxMainFooter.wuxPhaseFooter,
+.wuxCharacterSheet .wuxSheetBody .wuxPhaseFooter .wuxPhaseButton,
+.wuxPhaseFooter .wuxPhaseStep
+{
+    display: none;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxPhaseTurn-flag:not([value="0"]) ~ .wuxMainFooter.wuxPhaseFooter,
+.wuxCharacterSheet .wuxSheetBody .wuxPhaseUpkeep-flag[value="1"] ~ .wuxMainFooter.wuxPhaseFooter
+{
+    display: flex;
+    gap: 8px;
+    /* Clear of the Roll20 mobile app's own button in the corner, like the creation footer. */
+    padding: 5px 85px 5px 10px;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxPhaseUpkeep-flag[value="1"] ~ .wuxPhaseFooter .wuxPhaseFinishUpkeep,
+.wuxCharacterSheet .wuxSheetBody .wuxPhaseTurn-flag:not([value="0"]) ~ .wuxPhaseFooter .wuxPhaseEndTurn,
+.wuxCharacterSheet .wuxSheetBody .wuxPhaseFilter-flag[value="Turn Start"] ~ .wuxPhaseTurn-flag:not([value="0"]) ~ .wuxPhaseFooter .wuxPhaseNextStep
+{
+    display: block;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxPhaseFilter-flag[value="Turn Start"] ~ .wuxPhaseTurn-flag ~ .wuxPhaseUpkeep-flag ~ .wuxPhaseFooter .wuxPhaseEndTurn
+{
+    display: none;
+}
+
+.wuxPhaseTurn-flag[value="Combat"] ~ .wuxPhaseFooter .wuxPhaseStepCombat,
+.wuxPhaseTurn-flag[value="Social"] ~ .wuxPhaseFooter .wuxPhaseStepSocial
+{
+    display: inline;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxPhaseFooter .wuxPhaseButton
+{
+    position: relative;
+    flex: 1 1 0;
+    height: 30px;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    /* The creation footer's Next Section. */
+    background: linear-gradient(to bottom, #f2d68a 0%, #d4ac4f 100%);
+    border: 1px solid #8a6a22;
+    border-radius: 0;
+    box-shadow: none;
+    text-shadow: none;
+    color: #241a05;
+    font-family: "Noto Serif TC", "Source Serif Pro", Georgia, serif;
+    font-size: 14px;
+    font-weight: bold;
+    line-height: 28px;
+    text-align: center;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxPhaseFooter .wuxPhaseButton:hover
+{
+    background: linear-gradient(to bottom, #f7e2a3 0%, #ddb862 100%);
+}
+
+/* Invisible, over the whole button. */
+.wuxCharacterSheet .wuxSheetBody .wuxPhaseFooter .wuxPhaseNextStep input
+{
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 100;
 }
 
 /* The action type's name: a bar in the colour its cards have (Action type and item group
@@ -15859,6 +16939,12 @@ div.wuxButton.wuxManualButton:hover span {
     letter-spacing: 1px;
     line-height: 34px;
     text-transform: uppercase;
+}
+
+.wuxTechSection .wuxTechHeaderRoundStart
+{
+    border-left-color: #ff9f43;
+    color: #ff9f43;
 }
 
 .wuxTechSection .wuxTechHeaderTurnStart
@@ -16059,7 +17145,8 @@ div.wuxButton.wuxManualButton:hover span {
 
 /*========================================
     Class Data card (Character page, DisplayCoreCharacterSheet classData in
-    WuxGS-Base.js): the job and spirit swaps as rows of chips under their labels.
+    WuxGS-Base.js): the job and spirit swaps as dropdowns under their labels. Also the first card of
+    the sidebar's Stat Summary.
 ========================================*/
 .wuxStyledPage .wuxCharSwap .wuxCharSwapRow
 {
@@ -16144,8 +17231,7 @@ div.wuxButton.wuxManualButton:hover span {
     gap: 6px;
 }
 
-/* Job chips (WuxSheetMain.Button) and spirit chips (a radio in a label) share a
-   pill; the equipped job and active spirit are lit orange. */
+/* Job and spirit entries (WuxSheetMain.Button) share a pill; the equipped job and active spirit are lit orange. */
 .wuxStyledPage .wuxCharSwap .wuxButton.wuxCharSwapChip
 {
     width: auto;
@@ -16159,8 +17245,7 @@ div.wuxButton.wuxManualButton:hover span {
     box-shadow: none;
 }
 
-.wuxStyledPage .wuxCharSwap .wuxButton.wuxCharSwapChip span,
-.wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritChip span
+.wuxStyledPage .wuxCharSwap .wuxButton.wuxCharSwapChip span
 {
     font-family: Helvetica, Arial, sans-serif;
     font-size: 12px;
@@ -16188,14 +17273,7 @@ div.wuxButton.wuxManualButton:hover span {
     font-weight: bold;
 }
 
-/* The jobs list's own wrapper and empty note: no box of their own on the Character
-   page, where every job shows as a chip. */
-.wuxStyledPage .wuxCharSwap .wuxCharSwapJobList,
-.wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritList
-{
-    display: contents;
-}
-
+/* The empty note, shown only when no job is equipped (below). */
 .wuxStyledPage .wuxCharSwap .wuxCharSwapJobNone
 {
     display: none;
@@ -16204,7 +17282,7 @@ div.wuxButton.wuxManualButton:hover span {
 /* The click toggle: an invisible checkbox over the closed face, above the list (its
    z-index 30 holds the chips' own buttons). Open, it still covers the top entry (the
    current one), so clicking that closes the list. */
-.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapToggle
+.wuxStyledPage .wuxCharSwap .wuxCharSwapToggle
 {
     position: absolute;
     top: 0;
@@ -16218,13 +17296,13 @@ div.wuxButton.wuxManualButton:hover span {
     cursor: pointer;
 }
 
-/* The sidebar's Stat Summary: the jobs as a click dropdown. Closed, it shows only the
+/* The jobs as a click dropdown. Closed, it shows only the
    equipped job (or "No job equipped") with a caret; clicking it (its wuxCharSwapToggle
    checkbox, laid over the face) opens every job the character has over the cards
    below, the equipped one first, and clicking the face again or picking one closes it. The list is always
    placed over the same spot, so opening it never moves what's under the pointer. */
-.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapChips,
-.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapJobRow .wuxCharSwapChips
+.wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapChips,
+.wuxStyledPage .wuxCharSwap .wuxCharSwapJobRow .wuxCharSwapChips
 {
     position: relative;
     display: block;
@@ -16233,18 +17311,18 @@ div.wuxButton.wuxManualButton:hover span {
 
 /* Each row's dropdown in its own layer, the jobs' above the spirits', so the open job
    list covers the Spirit bar below it (both lists are z-index 30 inside). */
-.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapJobRow .wuxCharSwapChips
+.wuxStyledPage .wuxCharSwap .wuxCharSwapJobRow .wuxCharSwapChips
 {
     z-index: 2;
 }
 
-.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapChips
+.wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapChips
 {
     z-index: 1;
 }
 
-.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpiritList,
-.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapJobRow .wuxCharSwapJobList
+.wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpiritList,
+.wuxStyledPage .wuxCharSwap .wuxCharSwapJobRow .wuxCharSwapJobList
 {
     position: absolute;
     top: 0;
@@ -16258,8 +17336,8 @@ div.wuxButton.wuxManualButton:hover span {
     border-radius: 13px;
 }
 
-.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapToggle:checked + .wuxCharSwapSpiritList,
-.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapJobRow .wuxCharSwapToggle:checked + .wuxCharSwapJobList
+.wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapToggle:checked + .wuxCharSwapSpiritList,
+.wuxStyledPage .wuxCharSwap .wuxCharSwapJobRow .wuxCharSwapToggle:checked + .wuxCharSwapJobList
 {
     padding: 4px;
     margin: -4px;
@@ -16270,45 +17348,50 @@ div.wuxButton.wuxManualButton:hover span {
 }
 
 /* Closed: every job but the equipped one hidden. */
-.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapJobRow .wuxCharSwapJobList .wuxHiddenField-flag:not([value="0"]) + .wuxHiddenInlineField
+.wuxStyledPage .wuxCharSwap .wuxCharSwapJobRow .wuxCharSwapJobList .wuxHiddenField-flag:not([value="0"]) + .wuxHiddenInlineField
 {
     display: none;
 }
 
-.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapJobRow .wuxCharSwapJobList .wuxHiddenField-flag:not([value="0"]) + .wuxHiddenInlineField:has(.wuxJobSelection-flag[value="on"]),
-.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapJobRow .wuxCharSwapToggle:checked + .wuxCharSwapJobList .wuxHiddenField-flag:not([value="0"]) + .wuxHiddenInlineField
+.wuxStyledPage .wuxCharSwap .wuxCharSwapJobRow .wuxCharSwapJobList .wuxHiddenField-flag:not([value="0"]) + .wuxHiddenInlineField:has(.wuxJobSelection-flag[value="on"]),
+.wuxStyledPage .wuxCharSwap .wuxCharSwapJobRow .wuxCharSwapToggle:checked + .wuxCharSwapJobList .wuxHiddenField-flag:not([value="0"]) + .wuxHiddenInlineField
 {
     display: block;
 }
 
-.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapJobRow .wuxCharSwapJobList .wuxHiddenInlineField:has(.wuxJobSelection-flag[value="on"])
+.wuxStyledPage .wuxCharSwap .wuxCharSwapJobRow .wuxCharSwapJobList .wuxHiddenInlineField:has(.wuxJobSelection-flag[value="on"])
 {
     order: -1;
 }
 
-.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapJobRow .wuxButton.wuxCharSwapChip
+.wuxStyledPage .wuxCharSwap .wuxCharSwapJobRow .wuxButton.wuxCharSwapChip
 {
     display: block;
     width: 100%;
     box-sizing: border-box;
+}
+
+/* On the span: every button's own span is centered (WCSS-Base.css). */
+.wuxStyledPage .wuxCharSwap .wuxCharSwapJobRow .wuxButton.wuxCharSwapChip span
+{
     text-align: left;
 }
 
 /* The caret on the closed face (the equipped job, or the empty note). */
-.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapJobRow .wuxCharSwapToggle:not(:checked) + .wuxCharSwapJobList .wuxJobSelection-flag[value="on"] + .wuxButton.wuxCharSwapChip span::after,
-.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapJobRow .wuxCharSwapJobNone::after
+.wuxStyledPage .wuxCharSwap .wuxCharSwapJobRow .wuxCharSwapToggle:not(:checked) + .wuxCharSwapJobList .wuxJobSelection-flag[value="on"] + .wuxButton.wuxCharSwapChip span::after,
+.wuxStyledPage .wuxCharSwap .wuxCharSwapJobRow .wuxCharSwapJobNone::after
 {
     content: "▾";
     float: right;
     margin-left: 8px;
 }
 
-.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapJobRow .wuxCharSwapJobList:not(:has(.wuxJobSelection-flag[value="on"])) .wuxCharSwapJobNone
+.wuxStyledPage .wuxCharSwap .wuxCharSwapJobRow .wuxCharSwapJobList:not(:has(.wuxJobSelection-flag[value="on"])) .wuxCharSwapJobNone
 {
     display: block;
     order: -2;
     box-sizing: border-box;
-    padding: 0 12px;
+    padding: 0 22px;
     border: 1px dashed #412d28;
     border-radius: 12px;
     font-family: Helvetica, Arial, sans-serif;
@@ -16317,28 +17400,27 @@ div.wuxButton.wuxManualButton:hover span {
     color: #d1bd9c;
 }
 
-/* The sidebar's spirit dropdown (spiritPicks, WuxGS-Base.js): buttons rather than
-   radios, picked out by the Affinity value. Closed, only the current spirit shows
+/* The spirit dropdown (spiritPicks, WuxGS-Base.js): buttons picked out by the Affinity value. Closed, only the current spirit shows
    (with a caret); clicking lists them all, the current one first. Same box as the
    jobs above. */
-.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpiritPick
+.wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpiritPick
 {
     display: none;
 }
 
-.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapToggle:checked + .wuxCharSwapSpiritList .wuxCharSwapSpiritPick
+.wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapToggle:checked + .wuxCharSwapSpiritList .wuxCharSwapSpiritPick
 {
     display: block;
 }
 
-.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpiritPick .wuxButton.wuxCharSwapChip
+.wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpiritPick .wuxButton.wuxCharSwapChip
 {
     display: block;
     width: 100%;
     box-sizing: border-box;
 }
 
-.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpiritPick .wuxButton.wuxCharSwapChip > span
+.wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpiritPick .wuxButton.wuxCharSwapChip > span
 {
     display: flex;
     align-items: center;
@@ -16346,7 +17428,7 @@ div.wuxButton.wuxManualButton:hover span {
 }
 
 /* The dot keeps its size: the button's span rules reach it too. */
-.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpiritPick .wuxButton.wuxCharSwapChip .wuxCharSwapDot
+.wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpiritPick .wuxButton.wuxCharSwapChip .wuxCharSwapDot
 {
     display: inline-block;
     flex: 0 0 9px;
@@ -16359,97 +17441,48 @@ div.wuxButton.wuxManualButton:hover span {
     border-radius: 50%;
 }
 
-.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="0"] ~ .wuxCharSwapSpiritPick-Unaspected,
-.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Wood"] ~ .wuxCharSwapSpiritPick-Wood,
-.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Fire"] ~ .wuxCharSwapSpiritPick-Fire,
-.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Earth"] ~ .wuxCharSwapSpiritPick-Earth,
-.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Metal"] ~ .wuxCharSwapSpiritPick-Metal,
-.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Water"] ~ .wuxCharSwapSpiritPick-Water
+.wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="0"] ~ .wuxCharSwapSpiritPick-Unaspected,
+.wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Wood"] ~ .wuxCharSwapSpiritPick-Wood,
+.wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Fire"] ~ .wuxCharSwapSpiritPick-Fire,
+.wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Earth"] ~ .wuxCharSwapSpiritPick-Earth,
+.wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Metal"] ~ .wuxCharSwapSpiritPick-Metal,
+.wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Water"] ~ .wuxCharSwapSpiritPick-Water
 {
     display: block;
     order: -1;
 }
 
-.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="0"] ~ .wuxCharSwapSpiritPick-Unaspected .wuxButton.wuxCharSwapChip,
-.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Wood"] ~ .wuxCharSwapSpiritPick-Wood .wuxButton.wuxCharSwapChip,
-.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Fire"] ~ .wuxCharSwapSpiritPick-Fire .wuxButton.wuxCharSwapChip,
-.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Earth"] ~ .wuxCharSwapSpiritPick-Earth .wuxButton.wuxCharSwapChip,
-.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Metal"] ~ .wuxCharSwapSpiritPick-Metal .wuxButton.wuxCharSwapChip,
-.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Water"] ~ .wuxCharSwapSpiritPick-Water .wuxButton.wuxCharSwapChip
+.wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="0"] ~ .wuxCharSwapSpiritPick-Unaspected .wuxButton.wuxCharSwapChip,
+.wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Wood"] ~ .wuxCharSwapSpiritPick-Wood .wuxButton.wuxCharSwapChip,
+.wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Fire"] ~ .wuxCharSwapSpiritPick-Fire .wuxButton.wuxCharSwapChip,
+.wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Earth"] ~ .wuxCharSwapSpiritPick-Earth .wuxButton.wuxCharSwapChip,
+.wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Metal"] ~ .wuxCharSwapSpiritPick-Metal .wuxButton.wuxCharSwapChip,
+.wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Water"] ~ .wuxCharSwapSpiritPick-Water .wuxButton.wuxCharSwapChip
 {
     background: #cb9a30;
     border-color: #d6ad52;
 }
 
-.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="0"] ~ .wuxCharSwapSpiritPick-Unaspected .wuxButton.wuxCharSwapChip > span,
-.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Wood"] ~ .wuxCharSwapSpiritPick-Wood .wuxButton.wuxCharSwapChip > span,
-.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Fire"] ~ .wuxCharSwapSpiritPick-Fire .wuxButton.wuxCharSwapChip > span,
-.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Earth"] ~ .wuxCharSwapSpiritPick-Earth .wuxButton.wuxCharSwapChip > span,
-.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Metal"] ~ .wuxCharSwapSpiritPick-Metal .wuxButton.wuxCharSwapChip > span,
-.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Water"] ~ .wuxCharSwapSpiritPick-Water .wuxButton.wuxCharSwapChip > span
+.wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="0"] ~ .wuxCharSwapSpiritPick-Unaspected .wuxButton.wuxCharSwapChip > span,
+.wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Wood"] ~ .wuxCharSwapSpiritPick-Wood .wuxButton.wuxCharSwapChip > span,
+.wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Fire"] ~ .wuxCharSwapSpiritPick-Fire .wuxButton.wuxCharSwapChip > span,
+.wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Earth"] ~ .wuxCharSwapSpiritPick-Earth .wuxButton.wuxCharSwapChip > span,
+.wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Metal"] ~ .wuxCharSwapSpiritPick-Metal .wuxButton.wuxCharSwapChip > span,
+.wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Water"] ~ .wuxCharSwapSpiritPick-Water .wuxButton.wuxCharSwapChip > span
 {
     color: #ffffff;
     font-weight: bold;
 }
 
-.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapToggle:not(:checked) + .wuxCharSwapSpiritList .wuxCharSwapSpirit-flag[value="0"] ~ .wuxCharSwapSpiritPick-Unaspected .wuxButton.wuxCharSwapChip > span::after,
-.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapToggle:not(:checked) + .wuxCharSwapSpiritList .wuxCharSwapSpirit-flag[value="Wood"] ~ .wuxCharSwapSpiritPick-Wood .wuxButton.wuxCharSwapChip > span::after,
-.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapToggle:not(:checked) + .wuxCharSwapSpiritList .wuxCharSwapSpirit-flag[value="Fire"] ~ .wuxCharSwapSpiritPick-Fire .wuxButton.wuxCharSwapChip > span::after,
-.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapToggle:not(:checked) + .wuxCharSwapSpiritList .wuxCharSwapSpirit-flag[value="Earth"] ~ .wuxCharSwapSpiritPick-Earth .wuxButton.wuxCharSwapChip > span::after,
-.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapToggle:not(:checked) + .wuxCharSwapSpiritList .wuxCharSwapSpirit-flag[value="Metal"] ~ .wuxCharSwapSpiritPick-Metal .wuxButton.wuxCharSwapChip > span::after,
-.wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapToggle:not(:checked) + .wuxCharSwapSpiritList .wuxCharSwapSpirit-flag[value="Water"] ~ .wuxCharSwapSpiritPick-Water .wuxButton.wuxCharSwapChip > span::after
+.wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapToggle:not(:checked) + .wuxCharSwapSpiritList .wuxCharSwapSpirit-flag[value="0"] ~ .wuxCharSwapSpiritPick-Unaspected .wuxButton.wuxCharSwapChip > span::after,
+.wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapToggle:not(:checked) + .wuxCharSwapSpiritList .wuxCharSwapSpirit-flag[value="Wood"] ~ .wuxCharSwapSpiritPick-Wood .wuxButton.wuxCharSwapChip > span::after,
+.wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapToggle:not(:checked) + .wuxCharSwapSpiritList .wuxCharSwapSpirit-flag[value="Fire"] ~ .wuxCharSwapSpiritPick-Fire .wuxButton.wuxCharSwapChip > span::after,
+.wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapToggle:not(:checked) + .wuxCharSwapSpiritList .wuxCharSwapSpirit-flag[value="Earth"] ~ .wuxCharSwapSpiritPick-Earth .wuxButton.wuxCharSwapChip > span::after,
+.wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapToggle:not(:checked) + .wuxCharSwapSpiritList .wuxCharSwapSpirit-flag[value="Metal"] ~ .wuxCharSwapSpiritPick-Metal .wuxButton.wuxCharSwapChip > span::after,
+.wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapToggle:not(:checked) + .wuxCharSwapSpiritList .wuxCharSwapSpirit-flag[value="Water"] ~ .wuxCharSwapSpiritPick-Water .wuxButton.wuxCharSwapChip > span::after
 {
     content: "▾";
     margin-left: auto;
-}
-
-.wuxStyledPage .wuxCharSwap .wuxCharSwapChips .wuxCharSwapSpiritChip
-{
-    position: relative;
-    flex: 0 0 auto;
-    display: inline-block;
-    width: auto;
-    margin: 0;
-    padding: 0;
-    cursor: pointer;
-}
-
-.wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritChip .wuxCharSwapSpiritRadio
-{
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    opacity: 0;
-    cursor: pointer;
-    z-index: 1;
-}
-
-.wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritChip .wuxCharSwapSpiritRadio + span
-{
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 0 12px;
-    background: #140e0c;
-    border: 1px solid #412d28;
-    border-radius: 12px;
-}
-
-.wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritChip:hover .wuxCharSwapSpiritRadio + span
-{
-    background: #211714;
-    border-color: #71B9DE;
-}
-
-.wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritChip .wuxCharSwapSpiritRadio:checked + span
-{
-    background: #cb9a30;
-    border-color: #d6ad52;
-    color: #ffffff;
-    font-weight: bold;
 }
 
 .wuxStyledPage .wuxCharSwap .wuxCharSwapDot
@@ -20038,18 +21071,17 @@ div.wuxButton.wuxManualButton:hover span {
 .wuxCharacterSheet .wuxSheetBody .wuxActionsPage .wuxTechFilterPresetButton input:checked + span,
 .wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxTechTurnBar .wuxButton.wuxPageButton.wuxTechTurnEndButton span,
 .wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxCharSwap .wuxJobSelection-flag[value="on"] + .wuxButton.wuxCharSwapChip span,
-.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritChip .wuxCharSwapSpiritRadio:checked + span,
 .wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxJobSelection .wuxJobSelection-flag[value="on"] + .wuxButton span,
 .wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxStyleFilterChips .wuxButton.wuxStyleFilterChip:hover span,
 .wuxCharacterSheet .wuxSheetBody .wuxStylesPage .wuxButton.wuxStyleBrowseButton:hover span,
 .wuxCharacterSheet .wuxSheetBody .wuxInspectPopup .wuxStyleViewTitleRow .wuxButton.wuxStyleViewSelect span,
-.wuxCharacterSheet .wuxSheetBody .wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="0"] ~ .wuxCharSwapSpiritPick-Unaspected .wuxButton.wuxCharSwapChip span,
-.wuxCharacterSheet .wuxSheetBody .wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Wood"] ~ .wuxCharSwapSpiritPick-Wood .wuxButton.wuxCharSwapChip span,
-.wuxCharacterSheet .wuxSheetBody .wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Fire"] ~ .wuxCharSwapSpiritPick-Fire .wuxButton.wuxCharSwapChip span,
-.wuxCharacterSheet .wuxSheetBody .wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Earth"] ~ .wuxCharSwapSpiritPick-Earth .wuxButton.wuxCharSwapChip span,
-.wuxCharacterSheet .wuxSheetBody .wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Metal"] ~ .wuxCharSwapSpiritPick-Metal .wuxButton.wuxCharSwapChip span,
-.wuxCharacterSheet .wuxSheetBody .wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Water"] ~ .wuxCharSwapSpiritPick-Water .wuxButton.wuxCharSwapChip span,
-.wuxCharacterSheet .wuxSheetBody .wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Unaspected"] ~ .wuxCharSwapSpiritPick-Unaspected .wuxButton.wuxCharSwapChip span {
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="0"] ~ .wuxCharSwapSpiritPick-Unaspected .wuxButton.wuxCharSwapChip span,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Wood"] ~ .wuxCharSwapSpiritPick-Wood .wuxButton.wuxCharSwapChip span,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Fire"] ~ .wuxCharSwapSpiritPick-Fire .wuxButton.wuxCharSwapChip span,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Earth"] ~ .wuxCharSwapSpiritPick-Earth .wuxButton.wuxCharSwapChip span,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Metal"] ~ .wuxCharSwapSpiritPick-Metal .wuxButton.wuxCharSwapChip span,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Water"] ~ .wuxCharSwapSpiritPick-Water .wuxButton.wuxCharSwapChip span,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Unaspected"] ~ .wuxCharSwapSpiritPick-Unaspected .wuxButton.wuxCharSwapChip span {
     color: #2a120c;
 }
 

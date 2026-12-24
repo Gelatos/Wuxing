@@ -34,6 +34,7 @@ export const outputs = {
     ],
     "Wux2API.js": [
         S("WAPI-Service.js"),
+        S("WAPI-Filter.js"),
         S("WAPI-Combat.js"),
         S("WAPI-Messages.js"),
         S("WAPI-Target.js"),

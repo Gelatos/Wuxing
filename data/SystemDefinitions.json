@@ -1730,7 +1730,7 @@
       "Name": "KeepActionFilter",
       "Title": "Keep My Action Filter",
       "Group": "Forme",
-      "Description": "If this is on, the Actions page stays on the filter you chose. If it is off, the filter changes by itself during a conflict: Turn Start when a round or your turn begins, and Off Turn when the round's updates are over or your turn ends."
+      "Description": "If this is on, the Actions page stays on the filter you chose. If it is off, the filter changes by itself during a conflict: Round Start when a round begins, Turn Start when your turn begins, Off Turn when your round upkeep is finished or your turn ends, and All when the conflict ends."
     },
     {
       "Title": "Actions"
@@ -1788,27 +1788,38 @@
       "Variable": "repeating_formetech"
     },
     {
+      "Name": "RepeatingTechRoundStart",
+      "Title": "Round Start",
+      "Group": "Untyped",
+      "Description": "Used only at the start of a round.",
+      "Variable": "repeating_techroundstart"
+    },
+    {
       "Name": "RepeatingTechTurnStart",
       "Title": "Turn Start",
       "Group": "Untyped",
+      "Description": "Used only at the start of your turn.",
       "Variable": "repeating_techturnstart"
     },
     {
       "Name": "RepeatingTechSwift",
       "Title": "Swift",
       "Group": "Untyped",
+      "Description": "Free. Use any number on your turn.",
       "Variable": "repeating_techswift"
     },
     {
       "Name": "RepeatingTechAside",
       "Title": "Aside",
       "Group": "Untyped",
+      "Description": "Free. Use any number on your turn in social combat.",
       "Variable": "repeating_techaside"
     },
     {
       "Name": "RepeatingTechTempo",
       "Title": "Tempo",
       "Group": "Untyped",
+      "Description": "Fast techniques that generate Qi. Use one in place of a Quick action, or on an ally's turn when they call your assist.",
       "Variable": "repeating_techtempo"
     },
     {
@@ -1821,54 +1832,63 @@
       "Name": "RepeatingTechQuick",
       "Title": "Quick",
       "Group": "Untyped",
+      "Description": "Use up to two on your turn.",
       "Variable": "repeating_techquick"
     },
     {
       "Name": "RepeatingTechFull",
       "Title": "Full",
       "Group": "Untyped",
+      "Description": "Uses your whole turn's action points.",
       "Variable": "repeating_techfull"
     },
     {
       "Name": "RepeatingTechSocial",
       "Title": "Social",
       "Group": "Untyped",
+      "Description": "Takes the place of a Full action in social combat.",
       "Variable": "repeating_techsocial"
     },
     {
       "Name": "RepeatingTechReaction",
       "Title": "Reaction",
       "Group": "Untyped",
+      "Description": "Use it when its trigger happens, even if it isn't your turn.",
       "Variable": "repeating_techreaction"
     },
     {
       "Name": "RepeatingTechPassive",
       "Title": "Passive",
       "Group": "Untyped",
+      "Description": "Always active.",
       "Variable": "repeating_techpassive"
     },
     {
       "Name": "RepeatingTechBoost",
       "Title": "Boost",
       "Group": "Untyped",
+      "Description": "Always active. Only changes your stats.",
       "Variable": "repeating_techboost"
     },
     {
       "Name": "RepeatingTechBrief",
       "Title": "Brief",
       "Group": "Untyped",
+      "Description": "Can't be used in a conflict. Takes a Brief rest.",
       "Variable": "repeating_techbrief"
     },
     {
       "Name": "RepeatingTechShort",
       "Title": "Short",
       "Group": "Untyped",
+      "Description": "Can't be used in a conflict. Takes a Short rest.",
       "Variable": "repeating_techshort"
     },
     {
       "Name": "RepeatingTechLong",
       "Title": "Long",
       "Group": "Untyped",
+      "Description": "Can't be used in a conflict. Takes a Long rest.",
       "Variable": "repeating_techlong"
     },
     {
@@ -1885,6 +1905,147 @@
     {
       "Name": "LearnedTechniques",
       "Title": "Learned Techniques",
+      "Group": "Action"
+    },
+    {
+      "Name": "GuideRoundStart",
+      "Title": "A new round begins",
+      "Group": "Action",
+      "Description": "Check the trigger on each {RoundStart} technique, and use any that apply.\n{FocusEffects}: you may keep your focus on one technique, which costs 1 Qi. Stop the focus of any additional focus effects.\nPress {FinishUpkeep}. Turns begin once everyone has finished."
+    },
+    {
+      "Name": "GuideTurnStart",
+      "Title": "Your turn begins",
+      "Group": "Action",
+      "Description": "Take your Free Move, if you want it.\nUse any {TurnStart} techniques you have.\nPress {NextStep} to go on to your actions."
+    },
+    {
+      "Name": "GuideCombat",
+      "Title": "Your turn: combat",
+      "Group": "Action",
+      "Description": "You have 2 action points. Spend them on one {Full+} action, or any two {Quick+} or {Tempo+} actions.\nUse any number of {Swift+} actions. They are free.\nPress {EndTurn} when you are done."
+    },
+    {
+      "Name": "GuideSocial",
+      "Title": "Your turn: social",
+      "Group": "Action",
+      "Description": "You have 2 action points. Spend them on one {Social+} action, or two {Tempo+} actions.\nUse any number of {Aside+} actions. They are free.\nPress {EndTurn} when you are done."
+    },
+    {
+      "Name": "GuideOffTurn",
+      "Title": "Between your turns",
+      "Group": "Action",
+      "Description": "Watch for the trigger on each {Reaction}. When it happens, you may use it, even on someone else's turn.\nWhen an ally calls your assist, you may use one {Tempo} action right away."
+    },
+    {
+      "Name": "CallAssist",
+      "Title": "Call an assist",
+      "Group": "Action",
+      "Description": "Once per turn, as a {Swift} action, choose one ally within {AssistRange} spaces. They may use a {Tempo} action right away. It costs you no action points."
+    },
+    {
+      "Name": "CallAssistReminder",
+      "Title": "Have you called an assist?",
+      "Group": "Action",
+      "Description": "One ally within {AssistRange} spaces may use a {Tempo} action. Free, once per turn."
+    },
+    {
+      "Name": "FreeMove",
+      "Title": "Free Move",
+      "Group": "Action",
+      "Description": "This movement comes from your Base Speed. You may move up to {BaseSpeed} spaces, free, once per round. You lose it if you use anything other than a {Swift} action or a {Reaction} first."
+    },
+    {
+      "Name": "FreeMoveInjured",
+      "Title": "No Free Move",
+      "Group": "Action",
+      "Description": "You are Injured, so you can't use your Base Speed to Free Move this turn."
+    },
+    {
+      "Name": "StyleFilter",
+      "Title": "Style",
+      "Group": "Action"
+    },
+    {
+      "Name": "JobFilter",
+      "Title": "Job",
+      "Group": "Action"
+    },
+    {
+      "Name": "FocusEffects",
+      "Title": "Focus Effects",
+      "Group": "Action",
+      "Description": "The techniques you are focusing on. Press one to use it, or End to drop it."
+    },
+    {
+      "Name": "FocusEffectsUpkeep",
+      "Title": "Choose what to keep up",
+      "Group": "Action",
+      "Description": "You may keep your focus on one technique, which costs 1 Qi. Stop the focus of any additional focus effects, then press {FinishUpkeep}."
+    },
+    {
+      "Name": "FocusLimit",
+      "Title": "Techniques in focus",
+      "Group": "Action"
+    },
+    {
+      "Name": "FocusCost",
+      "Title": "Cost to keep these up",
+      "Group": "Action"
+    },
+    {
+      "Name": "MaintainFree",
+      "Title": "Maintain for Free",
+      "Group": "Action"
+    },
+    {
+      "Name": "EndFocus",
+      "Title": "End",
+      "Group": "Action"
+    },
+    {
+      "Name": "NoRoundStart",
+      "Title": "You have no Round Start options",
+      "Group": "Action"
+    },
+    {
+      "Name": "NoLimited",
+      "Title": "You have no Limited techniques",
+      "Group": "Action"
+    },
+    {
+      "Name": "NoJob",
+      "Title": "You have no Job techniques",
+      "Group": "Action"
+    },
+    {
+      "Name": "NoStyles",
+      "Title": "You have no Style techniques",
+      "Group": "Action"
+    },
+    {
+      "Name": "NoPerks",
+      "Title": "You have no Perk techniques",
+      "Group": "Action"
+    },
+    {
+      "Name": "NoGear",
+      "Title": "You have no Gear techniques",
+      "Group": "Action"
+    },
+    {
+      "Name": "NoPickedJob",
+      "Title": "You have no techniques to show from this job",
+      "Group": "Action"
+    },
+    {
+      "Name": "NoPickedStyle",
+      "Title": "You have no techniques to show from this style",
+      "Group": "Action"
+    },
+    {
+      "Name": "FinishUpkeep",
+      "Title": "Finish Round Upkeep",
       "Group": "Action"
     },
     {

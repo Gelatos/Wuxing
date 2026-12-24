@@ -164,18 +164,17 @@
 .wuxCharacterSheet .wuxSheetBody .wuxActionsPage .wuxTechFilterPresetButton input:checked + span,
 .wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxTechTurnBar .wuxButton.wuxPageButton.wuxTechTurnEndButton span,
 .wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxCharSwap .wuxJobSelection-flag[value="on"] + .wuxButton.wuxCharSwapChip span,
-.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritChip .wuxCharSwapSpiritRadio:checked + span,
 .wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxJobSelection .wuxJobSelection-flag[value="on"] + .wuxButton span,
 .wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxStyleFilterChips .wuxButton.wuxStyleFilterChip:hover span,
 .wuxCharacterSheet .wuxSheetBody .wuxStylesPage .wuxButton.wuxStyleBrowseButton:hover span,
 .wuxCharacterSheet .wuxSheetBody .wuxInspectPopup .wuxStyleViewTitleRow .wuxButton.wuxStyleViewSelect span,
-.wuxCharacterSheet .wuxSheetBody .wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="0"] ~ .wuxCharSwapSpiritPick-Unaspected .wuxButton.wuxCharSwapChip span,
-.wuxCharacterSheet .wuxSheetBody .wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Wood"] ~ .wuxCharSwapSpiritPick-Wood .wuxButton.wuxCharSwapChip span,
-.wuxCharacterSheet .wuxSheetBody .wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Fire"] ~ .wuxCharSwapSpiritPick-Fire .wuxButton.wuxCharSwapChip span,
-.wuxCharacterSheet .wuxSheetBody .wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Earth"] ~ .wuxCharSwapSpiritPick-Earth .wuxButton.wuxCharSwapChip span,
-.wuxCharacterSheet .wuxSheetBody .wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Metal"] ~ .wuxCharSwapSpiritPick-Metal .wuxButton.wuxCharSwapChip span,
-.wuxCharacterSheet .wuxSheetBody .wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Water"] ~ .wuxCharSwapSpiritPick-Water .wuxButton.wuxCharSwapChip span,
-.wuxCharacterSheet .wuxSheetBody .wuxSidebarStatSummary .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Unaspected"] ~ .wuxCharSwapSpiritPick-Unaspected .wuxButton.wuxCharSwapChip span {
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="0"] ~ .wuxCharSwapSpiritPick-Unaspected .wuxButton.wuxCharSwapChip span,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Wood"] ~ .wuxCharSwapSpiritPick-Wood .wuxButton.wuxCharSwapChip span,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Fire"] ~ .wuxCharSwapSpiritPick-Fire .wuxButton.wuxCharSwapChip span,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Earth"] ~ .wuxCharSwapSpiritPick-Earth .wuxButton.wuxCharSwapChip span,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Metal"] ~ .wuxCharSwapSpiritPick-Metal .wuxButton.wuxCharSwapChip span,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Water"] ~ .wuxCharSwapSpiritPick-Water .wuxButton.wuxCharSwapChip span,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpirit-flag[value="Unaspected"] ~ .wuxCharSwapSpiritPick-Unaspected .wuxButton.wuxCharSwapChip span {
     color: #2a120c;
 }
 
