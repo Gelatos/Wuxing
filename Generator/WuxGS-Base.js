@@ -2062,7 +2062,7 @@ var DisplayPopups = DisplayPopups || (function () {
                 ${contents}
             </div>`;
 
-            return `${WuxSheetMain.HiddenField(popupActiveAttr, contents)}
+            return `${WuxSheetMain.PopupField(popupActiveAttr, contents)}
             ${printSubMenuOverlay()}`;
         },
 
@@ -2105,7 +2105,7 @@ var DisplayPopups = DisplayPopups || (function () {
                     ${ManualPopup.Print()}
                 </div>
             </div>`;
-            return WuxSheetMain.HiddenField(manualActiveAttr, contents);
+            return WuxSheetMain.PopupField(manualActiveAttr, contents);
         },
 
         // The warning before a skill that styles or awakenings need is untaken (WuxWorkerSkills.
@@ -2133,7 +2133,7 @@ var DisplayPopups = DisplayPopups || (function () {
                     </div>
                 </div>
             </div>`;
-            return WuxSheetMain.HiddenField(activeAttr, contents);
+            return WuxSheetMain.PopupField(activeAttr, contents);
         },
 
         // The warning before the Character page's Go to Character Creation (the
@@ -2153,7 +2153,7 @@ var DisplayPopups = DisplayPopups || (function () {
                     </div>
                 </div>
             </div>`;
-            return WuxSheetMain.HiddenField(activeAttr, contents);
+            return WuxSheetMain.PopupField(activeAttr, contents);
         },
 
         // The Gear page's Buy popup for a stored consumable, gear or food (WuxWorkerGear.
@@ -2198,7 +2198,7 @@ var DisplayPopups = DisplayPopups || (function () {
                     </div>
                 </div>
             </div>`;
-            return WuxSheetMain.HiddenField(activeAttr, contents);
+            return WuxSheetMain.PopupField(activeAttr, contents);
         },
 
         // popupClass (optional): an extra class on the popup, for a popup styled apart
@@ -2212,7 +2212,7 @@ var DisplayPopups = DisplayPopups || (function () {
                 </div>
                 ${popupContents}
             </div>`;
-            return WuxSheetMain.HiddenField(attribute, popupContents);
+            return WuxSheetMain.PopupField(attribute, popupContents);
         },
 
         InspectionPopup = InspectionPopup || (function () {

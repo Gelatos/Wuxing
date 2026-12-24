@@ -434,6 +434,12 @@ var WuxSheetMain = WuxSheetMain || (function () {
             <div class="wuxHiddenField">\n${contents}\n</div>\n`;
         },
 
+        // A hidden field holding a popup: it fades in and out (wuxPopupFade, WCSS-Footer.css).
+        popupField = function (fieldName, contents) {
+            return `<input type="hidden" class="wuxHiddenField-flag" name="${fieldName}" value="0">
+            <div class="wuxHiddenField wuxPopupFade">\n${contents}\n</div>\n`;
+        },
+
         hiddenAuxField = function (fieldName, contents) {
             return `<input type="hidden" class="wuxHiddenField-flag" name="${fieldName}" value="0">
             <div class="wuxHiddenAuxField">\n${contents}\n</div>\n`;
@@ -881,6 +887,7 @@ var WuxSheetMain = WuxSheetMain || (function () {
         PictosButton: pictosButton,
         MultiRowGroup: multiRowGroup,
         HiddenField: hiddenField,
+        PopupField: popupField,
         HiddenAuxField: hiddenAuxField,
         HiddenFieldToggle: hiddenFieldToggle,
         HiddenIndexField: hiddenIndexField,
@@ -1930,7 +1937,7 @@ var WuxCharacterSheetBuilders = WuxCharacterSheetBuilders || (function () {
                     </div>
                 </div>
             </div>`;
-            return WuxSheetMain.HiddenField(activeAttr, contents);
+            return WuxSheetMain.PopupField(activeAttr, contents);
         },
 
         // The Background Generator's Personality and Motivation.

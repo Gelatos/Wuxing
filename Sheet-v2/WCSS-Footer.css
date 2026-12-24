@@ -465,6 +465,85 @@ input[type=hidden].wuxHiddenSingleCount-flag[value="1"] + .wuxFeatureHeaderNameC
     opacity: 0;
 }
 
+/* Popups fade in and out (WuxSheetMain.PopupField). Opening is the keyframes, which run
+   whenever the popup is displayed. Closing keeps the popup displayed while its overlay
+   fades; a browser without allow-discrete just hides it at once. A closing popup takes no
+   clicks. The loading screen shares the overlay but not this wrapper, so it stays instant. */
+@keyframes wuxPopupBackdropIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes wuxPopupBoxIn {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -47%) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+    }
+}
+
+/* The catalog popup is pinned from the top, not centred. */
+@keyframes wuxPopupCatalogIn {
+    from {
+        opacity: 0;
+        transform: translate(-50%, 16px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translate(-50%, 0) scale(1);
+    }
+}
+
+.wuxPopupFade {
+    transition: display 0.16s allow-discrete;
+}
+
+.wuxPopupFade > .wuxPopupOverlay {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.16s ease-out;
+}
+
+.wuxHiddenField-flag:not([value="0"]) + .wuxPopupFade > .wuxPopupOverlay {
+    opacity: 1;
+    pointer-events: auto;
+    animation: wuxPopupBackdropIn 0.18s ease-out;
+}
+
+.wuxPopupFade > .wuxPopup,
+.wuxPopupFade > .wuxPopupOverlay > .wuxPopup,
+.wuxPopupFade > .wuxPopupOverlay > .wuxSkillConfirm,
+.wuxPopupFade > .wuxPopupOverlay > .wuxBuyBox {
+    animation: wuxPopupBoxIn 0.2s ease-out;
+}
+
+.wuxPopupFade > .wuxPopup.wuxInspectPopup {
+    animation: wuxPopupCatalogIn 0.2s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .wuxPopupFade,
+    .wuxPopupFade > .wuxPopupOverlay {
+        transition: none;
+    }
+
+    .wuxHiddenField-flag:not([value="0"]) + .wuxPopupFade > .wuxPopupOverlay,
+    .wuxPopupFade > .wuxPopup,
+    .wuxPopupFade > .wuxPopupOverlay > .wuxPopup,
+    .wuxPopupFade > .wuxPopupOverlay > .wuxSkillConfirm,
+    .wuxPopupFade > .wuxPopupOverlay > .wuxBuyBox,
+    .wuxPopupFade > .wuxPopup.wuxInspectPopup {
+        animation: none;
+    }
+}
+
 .wuxLoading {
     position: absolute;
     top: 50%;
