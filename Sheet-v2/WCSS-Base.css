@@ -296,14 +296,6 @@ button[type=roll].wuxButton.wuxSizePercent {
     border-color: #dcb86a transparent transparent transparent;
 }
 
-.wuxMainFooter .wuxTabButton {
-    flex: 0 0 auto;
-
-    /* Roll20 mobile app overlays its own floating action button in the bottom-right corner,
-       covering this button - shifted left to stay clear of it. */
-    margin-right: 75px;
-}
-
 input[type=hidden].wuxSidebar-Flag[value="on"] ~ .wuxSheetBody .wuxMainContent {
     width: calc(100% - 250px);
 }
@@ -731,7 +723,6 @@ input[type=hidden].wuxSidebar-Flag[value="on"] ~ .wuxSheetBody .wuxFloatSidebar 
 }
 
 input[type=hidden].wuxPageSet-Flag[value="Builder"] ~ .wuxSheetBody .wuxNavTabs-Builder,
-input[type=hidden].wuxPageSet-Flag[value="Training"] ~ .wuxSheetBody .wuxNavTabs-Training,
 input[type=hidden].wuxPageSet-Flag[value="Advancement"] ~ .wuxSheetBody .wuxNavTabs-Advancement,
 input[type=hidden].wuxPageSet-Flag[value="Core"] ~ .wuxSheetBody .wuxNavTabs-Core {
     display: flex;
@@ -822,7 +813,6 @@ input[type=hidden].wuxPageSet-Flag[value="Core"] ~ .wuxSheetBody .wuxNavTabs-Cor
    keeps the same width and font size, so switching pages doesn't shift the row. */
 
 input[type=hidden].wuxPage-Flag[value="Origin"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Origin span,
-input[type=hidden].wuxPage-Flag[value="Training"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Training span,
 input[type=hidden].wuxPage-Flag[value="Perks"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Perks span,
 input[type=hidden].wuxPage-Flag[value="Jobs"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Jobs span,
 input[type=hidden].wuxPage-Flag[value="Attributes"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Attributes span,
@@ -2207,10 +2197,10 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
 }
 
 /*========================================
-    Styled pages (Character's Overview / Details / Post, Advancement, Training)
+    Styled pages (Character's Overview / Details / Post, Advancement)
 ========================================*/
 /* The sidebar's look on these pages, scoped to .wuxStyledPage (DisplayCoreCharacterSheet
-   .print, and the Advancement and Training page prints in WuxGS-Advancement.js). Roll Skill, the status switches and the boon switches
+   .print, and the Advancement page prints in WuxGS-Advancement.js). Roll Skill, the status switches and the boon switches
    reuse the sidebar rules (their selector lists include .wuxStyledPage); the rest is
    here. Field-label buttons (.wuxManualButton), lock and Hide/Show buttons keep their look:
    only buttons marked .wuxPageButton change. */
@@ -3080,13 +3070,11 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
     gap: 3px;
 }
 
-.wuxCharacterSheet .wuxFloatHeader .wuxTabButton,
-.wuxCharacterSheet .wuxMainFooter .wuxTabButton {
+.wuxCharacterSheet .wuxFloatHeader .wuxTabButton {
     min-height: 24px;
 }
 
-.wuxCharacterSheet .wuxFloatHeader .wuxTabButton span,
-.wuxCharacterSheet .wuxMainFooter .wuxTabButton span {
+.wuxCharacterSheet .wuxFloatHeader .wuxTabButton span {
     box-sizing: border-box;
     height: 24px;
     padding: 0 8px;
@@ -3120,30 +3108,15 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
     min-width: 70px;
 }
 
-/* Next Section (creation footer) moves you on: the lit gold of the active tab. So is Finish
-   (beside the title, and in the footer on the last page), which commits the build. */
-.wuxCharacterSheet .wuxMainFooter .wuxTabButton span {
+/* Finish beside the title commits the build: the lit gold of the active tab. */
+.wuxCharacterSheet .wuxFloatHeader .wuxStickySideTab .wuxTabButtonValue-Finish span {
     padding: 0 14px;
     color: #241a05;
     background: linear-gradient(to bottom, #f2d68a 0%, #d4ac4f 100%);
     border-color: #8a6a22;
 }
 
-.wuxCharacterSheet .wuxMainFooter .wuxTabButton input:hover + span {
-    color: #241a05;
-    background: linear-gradient(to bottom, #f7e2a3 0%, #ddb862 100%);
-}
-
-.wuxCharacterSheet .wuxFloatHeader .wuxStickySideTab .wuxTabButtonValue-Finish span,
-.wuxCharacterSheet .wuxMainFooter .wuxTabButton.wuxTabButtonValue-Finish span {
-    padding: 0 14px;
-    color: #241a05;
-    background: linear-gradient(to bottom, #f2d68a 0%, #d4ac4f 100%);
-    border-color: #8a6a22;
-}
-
-.wuxCharacterSheet .wuxFloatHeader .wuxStickySideTab .wuxTabButtonValue-Finish input:hover + span,
-.wuxCharacterSheet .wuxMainFooter .wuxTabButton.wuxTabButtonValue-Finish input:hover + span {
+.wuxCharacterSheet .wuxFloatHeader .wuxStickySideTab .wuxTabButtonValue-Finish input:hover + span {
     color: #241a05;
     background: linear-gradient(to bottom, #f7e2a3 0%, #ddb862 100%);
 }

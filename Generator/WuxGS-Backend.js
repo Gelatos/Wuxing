@@ -116,6 +116,7 @@ var BuilderBackend = BuilderBackend || (function () {
     }
 }())
 
+// Training Points (Convert To TP, the bonus) and the Knowledge page's languages and lores.
 var TrainingBackend = TrainingBackend || (function () {
     'use strict';
 
@@ -123,9 +124,6 @@ var TrainingBackend = TrainingBackend || (function () {
         print = function () {
             let output = "";
 
-            output += listenerTrainingGoToPageSet();
-            output += listenerTrainingFinishButton();
-            output += listenerTrainingExitButton();
             output += listenerConvertPp();
             output += listenerSetTrainingPoints();
             output += listenerUpdateKnowledgeBuildPoints();
@@ -135,24 +133,6 @@ var TrainingBackend = TrainingBackend || (function () {
             output += listenerDeleteLoreSpecialization();
             return output;
 
-        },
-        listenerTrainingGoToPageSet = function () {
-            let groupVariableNames = [WuxDef.GetVariable("Title_Training")];
-            let output = `WuxWorkerTraining.GoToPageSet();\n`;
-
-            return WuxSheetBackend.OnChange(groupVariableNames, output, true);
-        },
-        listenerTrainingFinishButton = function () {
-            let groupVariableNames = [WuxDef.GetVariable("PageSet_Training", WuxDef._finish)];
-            let output = `WuxWorkerTraining.FinishBuild();\n`;
-
-            return WuxSheetBackend.OnChange(groupVariableNames, output, true);
-        },
-        listenerTrainingExitButton = function () {
-            let groupVariableNames = [WuxDef.GetVariable("PageSet_Training", WuxDef._exit)];
-            let output = `WuxWorkerTraining.ExitBuild();\n`;
-
-            return WuxSheetBackend.OnChange(groupVariableNames, output, true);
         },
         listenerConvertPp = function () {
             let groupVariableNames = [WuxDef.GetVariable("Title_TrainingConversion")];

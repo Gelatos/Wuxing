@@ -12,7 +12,6 @@
    Local: wuxPageDisplay-Flag + .wuxPageDisplay-X siblings, for self-contained switches
    (notebook page type, filter popup display type). */
 .wuxPage-Origin,
-.wuxPage-Training,
 .wuxPage-Perks,
 .wuxPage-Jobs,
 .wuxPage-Attributes,
@@ -24,7 +23,6 @@
 .wuxPage-Character,
 .wuxPage-Gear,
 .wuxPageSet-Builder,
-.wuxPageSet-Training,
 .wuxPageSet-Advancement,
 .wuxPageSet-Core,
 .wuxCoreTab-Overview,
@@ -41,7 +39,6 @@
 }
 
 input[type=hidden].wuxPage-Flag[value="Origin"] ~ .wuxSheetBody .wuxPage-Origin,
-input[type=hidden].wuxPage-Flag[value="Training"] ~ .wuxSheetBody .wuxPage-Training,
 input[type=hidden].wuxPage-Flag[value="Perks"] ~ .wuxSheetBody .wuxPage-Perks,
 input[type=hidden].wuxPage-Flag[value="Jobs"] ~ .wuxSheetBody .wuxPage-Jobs,
 input[type=hidden].wuxPage-Flag[value="Attributes"] ~ .wuxSheetBody .wuxPage-Attributes,
@@ -53,7 +50,6 @@ input[type=hidden].wuxPage-Flag[value="Actions"] ~ .wuxSheetBody .wuxPage-Action
 input[type=hidden].wuxPage-Flag[value="Character"] ~ .wuxSheetBody .wuxPage-Character,
 input[type=hidden].wuxPage-Flag[value="Gear"] ~ .wuxSheetBody .wuxPage-Gear,
 input[type=hidden].wuxPageSet-Flag[value="Builder"] ~ .wuxSheetBody .wuxPageSet-Builder,
-input[type=hidden].wuxPageSet-Flag[value="Training"] ~ .wuxSheetBody .wuxPageSet-Training,
 input[type=hidden].wuxPageSet-Flag[value="Advancement"] ~ .wuxSheetBody .wuxPageSet-Advancement,
 input[type=hidden].wuxPageSet-Flag[value="Core"] ~ .wuxSheetBody .wuxPageSet-Core,
 input[type=hidden].wuxCoreTab-Flag[value="Overview"] ~ .wuxSheetBody .wuxCoreTab-Overview,

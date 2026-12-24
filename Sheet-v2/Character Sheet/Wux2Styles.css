@@ -296,14 +296,6 @@ button[type=roll].wuxButton.wuxSizePercent {
     border-color: #dcb86a transparent transparent transparent;
 }
 
-.wuxMainFooter .wuxTabButton {
-    flex: 0 0 auto;
-
-    /* Roll20 mobile app overlays its own floating action button in the bottom-right corner,
-       covering this button - shifted left to stay clear of it. */
-    margin-right: 75px;
-}
-
 input[type=hidden].wuxSidebar-Flag[value="on"] ~ .wuxSheetBody .wuxMainContent {
     width: calc(100% - 250px);
 }
@@ -731,7 +723,6 @@ input[type=hidden].wuxSidebar-Flag[value="on"] ~ .wuxSheetBody .wuxFloatSidebar 
 }
 
 input[type=hidden].wuxPageSet-Flag[value="Builder"] ~ .wuxSheetBody .wuxNavTabs-Builder,
-input[type=hidden].wuxPageSet-Flag[value="Training"] ~ .wuxSheetBody .wuxNavTabs-Training,
 input[type=hidden].wuxPageSet-Flag[value="Advancement"] ~ .wuxSheetBody .wuxNavTabs-Advancement,
 input[type=hidden].wuxPageSet-Flag[value="Core"] ~ .wuxSheetBody .wuxNavTabs-Core {
     display: flex;
@@ -822,7 +813,6 @@ input[type=hidden].wuxPageSet-Flag[value="Core"] ~ .wuxSheetBody .wuxNavTabs-Cor
    keeps the same width and font size, so switching pages doesn't shift the row. */
 
 input[type=hidden].wuxPage-Flag[value="Origin"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Origin span,
-input[type=hidden].wuxPage-Flag[value="Training"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Training span,
 input[type=hidden].wuxPage-Flag[value="Perks"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Perks span,
 input[type=hidden].wuxPage-Flag[value="Jobs"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Jobs span,
 input[type=hidden].wuxPage-Flag[value="Attributes"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Attributes span,
@@ -2207,10 +2197,10 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
 }
 
 /*========================================
-    Styled pages (Character's Overview / Details / Post, Advancement, Training)
+    Styled pages (Character's Overview / Details / Post, Advancement)
 ========================================*/
 /* The sidebar's look on these pages, scoped to .wuxStyledPage (DisplayCoreCharacterSheet
-   .print, and the Advancement and Training page prints in WuxGS-Advancement.js). Roll Skill, the status switches and the boon switches
+   .print, and the Advancement page prints in WuxGS-Advancement.js). Roll Skill, the status switches and the boon switches
    reuse the sidebar rules (their selector lists include .wuxStyledPage); the rest is
    here. Field-label buttons (.wuxManualButton), lock and Hide/Show buttons keep their look:
    only buttons marked .wuxPageButton change. */
@@ -3080,13 +3070,11 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
     gap: 3px;
 }
 
-.wuxCharacterSheet .wuxFloatHeader .wuxTabButton,
-.wuxCharacterSheet .wuxMainFooter .wuxTabButton {
+.wuxCharacterSheet .wuxFloatHeader .wuxTabButton {
     min-height: 24px;
 }
 
-.wuxCharacterSheet .wuxFloatHeader .wuxTabButton span,
-.wuxCharacterSheet .wuxMainFooter .wuxTabButton span {
+.wuxCharacterSheet .wuxFloatHeader .wuxTabButton span {
     box-sizing: border-box;
     height: 24px;
     padding: 0 8px;
@@ -3120,30 +3108,15 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
     min-width: 70px;
 }
 
-/* Next Section (creation footer) moves you on: the lit gold of the active tab. So is Finish
-   (beside the title, and in the footer on the last page), which commits the build. */
-.wuxCharacterSheet .wuxMainFooter .wuxTabButton span {
+/* Finish beside the title commits the build: the lit gold of the active tab. */
+.wuxCharacterSheet .wuxFloatHeader .wuxStickySideTab .wuxTabButtonValue-Finish span {
     padding: 0 14px;
     color: #241a05;
     background: linear-gradient(to bottom, #f2d68a 0%, #d4ac4f 100%);
     border-color: #8a6a22;
 }
 
-.wuxCharacterSheet .wuxMainFooter .wuxTabButton input:hover + span {
-    color: #241a05;
-    background: linear-gradient(to bottom, #f7e2a3 0%, #ddb862 100%);
-}
-
-.wuxCharacterSheet .wuxFloatHeader .wuxStickySideTab .wuxTabButtonValue-Finish span,
-.wuxCharacterSheet .wuxMainFooter .wuxTabButton.wuxTabButtonValue-Finish span {
-    padding: 0 14px;
-    color: #241a05;
-    background: linear-gradient(to bottom, #f2d68a 0%, #d4ac4f 100%);
-    border-color: #8a6a22;
-}
-
-.wuxCharacterSheet .wuxFloatHeader .wuxStickySideTab .wuxTabButtonValue-Finish input:hover + span,
-.wuxCharacterSheet .wuxMainFooter .wuxTabButton.wuxTabButtonValue-Finish input:hover + span {
+.wuxCharacterSheet .wuxFloatHeader .wuxStickySideTab .wuxTabButtonValue-Finish input:hover + span {
     color: #241a05;
     background: linear-gradient(to bottom, #f7e2a3 0%, #ddb862 100%);
 }
@@ -4102,7 +4075,6 @@ input[type=hidden].wuxInteractiveExpandingContent-flag[value="on"] + .wuxInterac
    Local: wuxPageDisplay-Flag + .wuxPageDisplay-X siblings, for self-contained switches
    (notebook page type, filter popup display type). */
 .wuxPage-Origin,
-.wuxPage-Training,
 .wuxPage-Perks,
 .wuxPage-Jobs,
 .wuxPage-Attributes,
@@ -4114,7 +4086,6 @@ input[type=hidden].wuxInteractiveExpandingContent-flag[value="on"] + .wuxInterac
 .wuxPage-Character,
 .wuxPage-Gear,
 .wuxPageSet-Builder,
-.wuxPageSet-Training,
 .wuxPageSet-Advancement,
 .wuxPageSet-Core,
 .wuxCoreTab-Overview,
@@ -4131,7 +4102,6 @@ input[type=hidden].wuxInteractiveExpandingContent-flag[value="on"] + .wuxInterac
 }
 
 input[type=hidden].wuxPage-Flag[value="Origin"] ~ .wuxSheetBody .wuxPage-Origin,
-input[type=hidden].wuxPage-Flag[value="Training"] ~ .wuxSheetBody .wuxPage-Training,
 input[type=hidden].wuxPage-Flag[value="Perks"] ~ .wuxSheetBody .wuxPage-Perks,
 input[type=hidden].wuxPage-Flag[value="Jobs"] ~ .wuxSheetBody .wuxPage-Jobs,
 input[type=hidden].wuxPage-Flag[value="Attributes"] ~ .wuxSheetBody .wuxPage-Attributes,
@@ -4143,7 +4113,6 @@ input[type=hidden].wuxPage-Flag[value="Actions"] ~ .wuxSheetBody .wuxPage-Action
 input[type=hidden].wuxPage-Flag[value="Character"] ~ .wuxSheetBody .wuxPage-Character,
 input[type=hidden].wuxPage-Flag[value="Gear"] ~ .wuxSheetBody .wuxPage-Gear,
 input[type=hidden].wuxPageSet-Flag[value="Builder"] ~ .wuxSheetBody .wuxPageSet-Builder,
-input[type=hidden].wuxPageSet-Flag[value="Training"] ~ .wuxSheetBody .wuxPageSet-Training,
 input[type=hidden].wuxPageSet-Flag[value="Advancement"] ~ .wuxSheetBody .wuxPageSet-Advancement,
 input[type=hidden].wuxPageSet-Flag[value="Core"] ~ .wuxSheetBody .wuxPageSet-Core,
 input[type=hidden].wuxCoreTab-Flag[value="Overview"] ~ .wuxSheetBody .wuxCoreTab-Overview,
@@ -15279,12 +15248,6 @@ div.wuxButton.wuxManualButton:hover span {
     display: flex;
 }
 
-/* Allow Overspending on its own, below the points in Training. */
-.wuxSidebarSpending
-{
-    margin: 0 0 12px;
-}
-
 /* The notice of a refused choice (buildSpendingWarning, WuxGS-MainSheet.js), between the
    page and its footer. */
 .wuxSpendingWarning
@@ -16903,6 +16866,14 @@ div.wuxButton.wuxManualButton:hover span {
     background: #d6ad52;
 }
 
+/* Character Creation's footer (buildMainFooter, WuxGS-MainSheet.js): Next Section or Finish,
+   sharing the phase buttons' look below. The right side stays clear of the Roll20 mobile
+   app's own button in the corner. */
+.wuxCharacterSheet .wuxSheetBody .wuxMainFooter.wuxBuildFooter
+{
+    padding: 5px 85px 5px 10px;
+}
+
 /* The same buttons in the footer bar (buildPhaseFooter, WuxGS-MainSheet.js), whatever the page
    and filter: Finish Round Upkeep, Next Step while the Turn Start filter is open, or End Turn. */
 .wuxCharacterSheet .wuxSheetBody .wuxMainFooter.wuxPhaseFooter,
@@ -16939,7 +16910,8 @@ div.wuxButton.wuxManualButton:hover span {
     display: inline;
 }
 
-.wuxCharacterSheet .wuxSheetBody .wuxPhaseFooter .wuxPhaseButton
+.wuxCharacterSheet .wuxSheetBody .wuxPhaseFooter .wuxPhaseButton,
+.wuxCharacterSheet .wuxSheetBody .wuxBuildFooter .wuxPhaseButton
 {
     position: relative;
     flex: 1 1 0;
@@ -16947,7 +16919,6 @@ div.wuxButton.wuxManualButton:hover span {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    /* The creation footer's Next Section. */
     background: linear-gradient(to bottom, #f2d68a 0%, #d4ac4f 100%);
     border: 1px solid #8a6a22;
     border-radius: 0;
@@ -16961,13 +16932,15 @@ div.wuxButton.wuxManualButton:hover span {
     text-align: center;
 }
 
-.wuxCharacterSheet .wuxSheetBody .wuxPhaseFooter .wuxPhaseButton:hover
+.wuxCharacterSheet .wuxSheetBody .wuxPhaseFooter .wuxPhaseButton:hover,
+.wuxCharacterSheet .wuxSheetBody .wuxBuildFooter .wuxPhaseButton:hover
 {
     background: linear-gradient(to bottom, #f7e2a3 0%, #ddb862 100%);
 }
 
 /* Invisible, over the whole button. */
-.wuxCharacterSheet .wuxSheetBody .wuxPhaseFooter .wuxPhaseNextStep input
+.wuxCharacterSheet .wuxSheetBody .wuxPhaseFooter .wuxPhaseNextStep input,
+.wuxCharacterSheet .wuxSheetBody .wuxBuildFooter .wuxPhaseButton input
 {
     position: absolute;
     top: 0;
@@ -17617,7 +17590,6 @@ div.wuxButton.wuxManualButton:hover span {
 
 /* Jobs, attributes and skills: a darker tile each. */
 .wuxStyledPage .wuxJobTile,
-.wuxStyledPage .wuxAttributeTile,
 .wuxStyledPage .wuxSkillTile
 {
     box-sizing: border-box;
@@ -17629,7 +17601,6 @@ div.wuxButton.wuxManualButton:hover span {
 }
 
 .wuxStyledPage .wuxJobTile:hover,
-.wuxStyledPage .wuxAttributeTile:hover,
 .wuxStyledPage .wuxSkillTile:hover
 {
     border-color: #4e3730;
@@ -17653,7 +17624,6 @@ div.wuxButton.wuxManualButton:hover span {
 }
 
 /* More Info: a small link on its own line under the tile's description. */
-.wuxStyledPage .wuxAttributeTile .wuxButton.wuxManualButton,
 .wuxStyledPage .wuxSkillTile .wuxButton.wuxManualButton
 {
     display: block;
@@ -17661,18 +17631,48 @@ div.wuxButton.wuxManualButton:hover span {
     font-size: 11px;
 }
 
-/* An attribute tile: its title (the Manual button, with the "i" badge) over its
-   dropdown, which fills the tile. */
-.wuxStyledPage .wuxAttributeTile .wuxAttributeTitle
+/* Attribute tiles (printAttribute, WuxGS-Advancement.js), always three to a row: the title
+   (the Manual button, with the "i" badge), then the bonus over a gold bar with the rank's
+   name. A see-through dropdown covers both, so a click anywhere below the title opens it. */
+.wuxStyledPage .wuxAttributeTiles
 {
-    margin-bottom: 5px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.wuxStyledPage .wuxAttributeTile
+{
+    box-sizing: border-box;
+    min-width: 0;
+    border: 1px solid #7a5628;
+    background: linear-gradient(to bottom, #1d1411, #120c0a);
+    text-align: center;
 }
 
 .wuxStyledPage .wuxAttributeTile .wuxButton.wuxManualButton.wuxAttributeTitleButton
 {
-    display: inline-block;
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    height: 26px;
     margin: 0;
-    font-size: 13px;
+    padding: 0;
+}
+
+.wuxStyledPage .wuxAttributeTile .wuxAttributeTitleButton input
+{
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    cursor: pointer;
+}
+
+.wuxStyledPage .wuxAttributeTile .wuxAttributeTitleButton span
+{
+    line-height: 26px;
 }
 
 .wuxStyledPage .wuxAttributeTile .wuxAttributeTitleButton .wuxHeader
@@ -17681,7 +17681,13 @@ div.wuxButton.wuxManualButton:hover span {
     width: auto;
     font-size: 13px;
     font-weight: bold;
+    white-space: nowrap;
     color: #dcb86a;
+}
+
+.wuxStyledPage .wuxAttributeTile .wuxAttributeTitleButton .wuxHeaderInfoIcon
+{
+    line-height: 12px;
 }
 
 .wuxStyledPage .wuxAttributeTile .wuxButton.wuxHeaderManualButton:hover .wuxHeaderInfoIcon
@@ -17689,13 +17695,207 @@ div.wuxButton.wuxManualButton:hover span {
     background-color: #f2d68a;
 }
 
-.wuxStyledPage .wuxAttributeTile .wuxAttributeSelect
+.wuxStyledPage .wuxAttributeTile .wuxAttributePick
+{
+    position: relative;
+    height: 60px;
+}
+
+/* The picked rank; +0 unless the flag says otherwise. */
+.wuxStyledPage .wuxAttributeTile .wuxAttributeRank
+{
+    display: none;
+}
+
+.wuxStyledPage .wuxAttributeTile .wuxAttributeRank0
+{
+    display: block;
+}
+
+.wuxStyledPage .wuxAttributeTile .wuxAttributeRank-flag[value="-1"] + .wuxAttributeRanks .wuxAttributeRank0,
+.wuxStyledPage .wuxAttributeTile .wuxAttributeRank-flag[value="1"] + .wuxAttributeRanks .wuxAttributeRank0,
+.wuxStyledPage .wuxAttributeTile .wuxAttributeRank-flag[value="2"] + .wuxAttributeRanks .wuxAttributeRank0,
+.wuxStyledPage .wuxAttributeTile .wuxAttributeRank-flag[value="3"] + .wuxAttributeRanks .wuxAttributeRank0
+{
+    display: none;
+}
+
+.wuxStyledPage .wuxAttributeTile .wuxAttributeRank-flag[value="-1"] + .wuxAttributeRanks .wuxAttributeRank-1,
+.wuxStyledPage .wuxAttributeTile .wuxAttributeRank-flag[value="1"] + .wuxAttributeRanks .wuxAttributeRank1,
+.wuxStyledPage .wuxAttributeTile .wuxAttributeRank-flag[value="2"] + .wuxAttributeRanks .wuxAttributeRank2,
+.wuxStyledPage .wuxAttributeTile .wuxAttributeRank-flag[value="3"] + .wuxAttributeRanks .wuxAttributeRank3
+{
+    display: block;
+}
+
+.wuxStyledPage .wuxAttributeTile .wuxAttributeBonus
+{
+    display: block;
+    height: 32px;
+    font-family: Georgia, serif;
+    font-size: 24px;
+    font-weight: bold;
+    line-height: 28px;
+    color: #f6d88f;
+}
+
+.wuxStyledPage .wuxAttributeTile .wuxAttributeRank0 .wuxAttributeBonus
+{
+    color: #a8987a;
+}
+
+.wuxStyledPage .wuxAttributeTile .wuxAttributeRank-1 .wuxAttributeBonus
+{
+    color: #e88a7c;
+}
+
+/* The arrow is the two small gradients. */
+.wuxStyledPage .wuxAttributeTile .wuxAttributeBar
 {
     display: block;
     box-sizing: border-box;
+    height: 28px;
+    padding-right: 14px;
+    border-top: 1px solid #f6d88f;
+    background-color: #d9b25e;
+    background-image: linear-gradient(45deg, transparent 50%, #2a120c 50%), linear-gradient(135deg, #2a120c 50%, transparent 50%), linear-gradient(to bottom, #f0cd7f, #c0923a);
+    background-position: right 12px center, right 8px center, left top;
+    background-size: 4px 4px, 4px 4px, 100% 100%;
+    background-repeat: no-repeat;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 12px;
+    font-weight: bold;
+    line-height: 27px;
+    color: #2a120c;
+}
+
+.wuxStyledPage .wuxAttributeTile .wuxAttributePick:hover
+{
+    background: #3a281c;
+}
+
+.wuxStyledPage .wuxAttributeTile .wuxAttributePick:hover .wuxAttributeBar
+{
+    background-image: linear-gradient(45deg, transparent 50%, #2a120c 50%), linear-gradient(135deg, #2a120c 50%, transparent 50%), linear-gradient(to bottom, #fbe6b0, #d9b25e);
+}
+
+/* In the sidebar: two to a row and smaller, the physical attributes down the left and the
+   mental ones down the right. In a layer below Class Data's open dropdowns. */
+.wuxStyledPage.wuxSidebarStatSummary .wuxAttributeTiles
+{
+    position: relative;
+    z-index: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(3, auto);
+    grid-auto-flow: column;
+    gap: 6px;
+}
+
+.wuxStyledPage.wuxSidebarStatSummary .wuxAttributeTile .wuxButton.wuxManualButton.wuxAttributeTitleButton
+{
+    height: 22px;
+}
+
+.wuxStyledPage.wuxSidebarStatSummary .wuxAttributeTile .wuxAttributeTitleButton span
+{
+    line-height: 22px;
+}
+
+.wuxStyledPage.wuxSidebarStatSummary .wuxAttributeTile .wuxAttributeTitleButton .wuxHeader
+{
+    font-size: 11px;
+}
+
+.wuxStyledPage.wuxSidebarStatSummary .wuxAttributeTile .wuxAttributeTitleButton .wuxHeaderInfoIcon
+{
+    line-height: 12px;
+}
+
+.wuxStyledPage.wuxSidebarStatSummary .wuxAttributeTile .wuxAttributePick
+{
+    height: 48px;
+}
+
+.wuxStyledPage.wuxSidebarStatSummary .wuxAttributeTile .wuxAttributeBonus
+{
+    height: 24px;
+    font-size: 19px;
+    line-height: 21px;
+}
+
+.wuxStyledPage.wuxSidebarStatSummary .wuxAttributeTile .wuxAttributeBar
+{
+    height: 24px;
+    font-size: 11px;
+    line-height: 23px;
+}
+
+/* Its own text is see-through; the list's isn't. */
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxAttributeTile .wuxAttributeSelect
+{
+    -webkit-appearance: none;
+    appearance: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    box-sizing: border-box;
     width: 100%;
     max-width: none;
+    height: 100%;
     margin: 0;
+    padding: 0 0 0 8px;
+    border: 1px solid transparent;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 12px;
+    color: transparent;
+    cursor: pointer;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxAttributeTile .wuxAttributeSelect:focus
+{
+    border-color: #f6d88f;
+}
+
+/* Sort Jobs By (Jobs page), in the look of Class Data's picked job (wuxCharSwapChip): a
+   gold pill with an arrow, drawn by the two small gradients. Still the browser's own dropdown. */
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxJobSortSetting .wuxJobSortSelect
+{
+    -webkit-appearance: none;
+    appearance: none;
+    height: 24px;
+    padding: 0 26px 0 12px;
+    border: 1px solid #d6ad52;
+    border-radius: 12px;
+    background-color: #cb9a30;
+    background-image: linear-gradient(45deg, transparent 50%, #2a120c 50%), linear-gradient(135deg, #2a120c 50%, transparent 50%);
+    background-position: right 15px center, right 11px center;
+    background-size: 4px 4px, 4px 4px;
+    background-repeat: no-repeat;
+    box-shadow: none;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 12px;
+    font-weight: bold;
+    line-height: 22px;
+    color: #2a120c;
+    cursor: pointer;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxJobSortSetting .wuxJobSortSelect:hover,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxJobSortSetting .wuxJobSortSelect:focus
+{
+    border-color: #f6d88f;
+    background-color: #d6ad52;
+}
+
+.wuxStyledPage .wuxAttributeTile .wuxAttributeSelect option,
+.wuxStyledPage .wuxJobSortSetting .wuxJobSortSelect option
+{
+    background: #140e0c;
+    color: #f2ece3;
 }
 
 /* Skill groups (Athletics, Magic...): a muted label over their tiles. */
@@ -17820,7 +18020,7 @@ div.wuxButton.wuxManualButton:hover span {
     color: #c8b189;
 }
 
-/* The "i" badge beside a language's switch: the header badge (wuxHeaderInfoIcon) with
+/* The "i" badge beside a switch (a language, Skill Expertise): the header badge (wuxHeaderInfoIcon) with
    room around it to click. */
 .wuxStyledPage .wuxSwitchRow .wuxButton.wuxManualButton.wuxSwitchRowInfo
 {
@@ -17926,24 +18126,26 @@ div.wuxButton.wuxManualButton:hover span {
     border-radius: 4px;
 }
 
+/* Narrow tiles wrap: the tier on its own line, then the type with Delete. */
 .wuxStyledPage .wuxLoreTile .wuxLoreSpecTop
 {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 4px;
 }
 
 .wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxLoreSpecTop .wuxLoreType
 {
-    flex: 0 0 104px;
+    flex: 1 1 104px;
     width: 104px;
     margin: 0;
 }
 
 .wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxLoreSpecTop .wuxLoreDescription
 {
-    flex: 1 1 auto;
-    width: auto;
+    flex: 3 1 104px;
+    width: 104px;
     min-width: 0;
     margin: 0;
 }
@@ -17966,36 +18168,49 @@ div.wuxButton.wuxManualButton:hover span {
     background: none;
 }
 
-/* Delete: a small x at the row's end, red on hover. */
+/* Delete, at the row's end: lacquer red, so it stands out from the dropdowns. */
 .wuxStyledPage .wuxLoreSpecTop .wuxButton.wuxLoreSpecDelete
 {
-    flex: 0 0 22px;
-    width: 22px;
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    width: auto;
     min-width: 0;
-    height: 22px;
+    height: 24px;
     margin: 0;
-    background: none;
-    border: 1px solid transparent;
-    border-radius: 4px;
+    padding: 0 9px;
+    background: #6b1511;
+    border: 1px solid #b64a3a;
+    border-radius: 0;
     box-shadow: none;
+}
+
+.wuxStyledPage .wuxLoreSpecTop .wuxButton.wuxLoreSpecDelete input
+{
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    cursor: pointer;
 }
 
 .wuxStyledPage .wuxLoreSpecTop .wuxButton.wuxLoreSpecDelete span
 {
-    font-size: 12px;
-    line-height: 20px;
-    color: #c8b189;
+    padding: 0;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 11px;
+    font-weight: bold;
+    line-height: 22px;
+    color: #f7ded8;
 }
 
 .wuxStyledPage .wuxLoreSpecTop .wuxButton.wuxLoreSpecDelete:hover
 {
-    background: rgba(182, 74, 58, 0.16);
-    border-color: #b64a3a;
+    background: #a3241d;
+    border-color: #f2b4a8;
 }
 
 .wuxStyledPage .wuxLoreSpecTop .wuxButton.wuxLoreSpecDelete:hover span
 {
-    color: #f2b4a8;
+    color: #ffffff;
 }
 
 /* Add Specialization: a dashed outline the width of the rows. */
@@ -18448,8 +18663,8 @@ div.wuxButton.wuxManualButton:hover span {
 
 /*========================================
     Perks page (buildPerksPage, WuxGS-Advancement.js): the Styles page's layout
-    (wuxStylesPage: section titles over grids of tiles). Perk Points and Learn Perks
-    on top; Awakenings, Skill Points, the learned perk
+    (wuxStylesPage: section titles over grids of tiles). Learn Perks in the title bar,
+    Perk Points on top; Awakenings, Skill Points, the learned perk
     techniques, and the GM-only Character Perks below.
 ========================================*/
 .wuxPerksPage .wuxPerksTop
@@ -18464,36 +18679,6 @@ div.wuxButton.wuxManualButton:hover span {
 .wuxPerksPage .wuxPerksTop .wuxStylesPoints
 {
     margin: 0;
-}
-
-/* Learn Perks: the page's one main action, a filled copper pill. */
-.wuxSheetBody .wuxPerksPage .wuxButton.wuxPerksLearnButton
-{
-    width: auto;
-    min-width: 0;
-    height: 26px;
-    margin: 0;
-    padding: 0 18px;
-    border: 1px solid #d6ad52;
-    border-radius: 13px;
-    background: #cb9a30;
-    box-shadow: none;
-}
-
-.wuxSheetBody .wuxPerksPage .wuxButton.wuxPerksLearnButton span
-{
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-    font-size: 12px;
-    font-weight: bold;
-    line-height: 24px;
-    letter-spacing: 0.02em;
-    color: #ffffff;
-    text-decoration: none;
-}
-
-.wuxSheetBody .wuxPerksPage .wuxButton.wuxPerksLearnButton:hover
-{
-    background: #d6ad52;
 }
 
 /* A section's empty note, hidden once one of its tiles shows. */
@@ -18893,7 +19078,8 @@ div.wuxButton.wuxManualButton:hover span {
     color: #f7f3ee;
 }
 
-/* Expertise, only once the skill is taken: the sheet's switch row, then an info button. */
+/* Expertise, only once the skill is taken: the sheet's switch row with its "i" badge
+   (wuxSwitchRow). */
 .wuxStylesPage .wuxStyleSkillRanks
 {
     display: none;
@@ -18911,54 +19097,6 @@ div.wuxButton.wuxManualButton:hover span {
 {
     flex: 1 1 auto;
     min-width: 0;
-}
-
-.wuxStylesPage .wuxStyleSkillRanks .wuxButton.wuxStyleInfoButton
-{
-    position: relative;
-    flex: 0 0 18px;
-    box-sizing: border-box;
-    width: 18px;
-    min-width: 18px;
-    max-width: 18px;
-    height: 18px;
-    min-height: 18px;
-    margin: 0;
-    padding: 0;
-    border: none;
-    border-radius: 50%;
-    background: #7d97a8;
-    cursor: pointer;
-}
-
-.wuxStylesPage .wuxStyleSkillRanks .wuxButton.wuxStyleInfoButton:hover
-{
-    background: #f2d68a;
-}
-
-.wuxStylesPage .wuxStyleSkillRanks .wuxStyleInfoButton input[type=checkbox]
-{
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    opacity: 0;
-    cursor: pointer;
-    z-index: 1;
-}
-
-.wuxStylesPage .wuxStyleSkillRanks .wuxStyleInfoButton span
-{
-    display: block;
-    font-family: Georgia, serif;
-    font-size: 12px;
-    font-style: italic;
-    font-weight: bold;
-    line-height: 18px;
-    text-align: center;
-    color: #1a1210;
 }
 
 .wuxStylesPage .wuxStyleSkillBlurb
@@ -21062,14 +21200,12 @@ div.wuxButton.wuxManualButton:hover span {
 }
 
 .wuxCharacterSheet .wuxSheetBody .wuxFloatHeader .wuxTabButton span,
-.wuxCharacterSheet .wuxSheetBody .wuxMainFooter .wuxTabButton span,
 .wuxCharacterSheet .wuxSheetBody .wuxFloatHeader .wuxSidebarToggleButton span,
 .wuxCharacterSheet .wuxSheetBody .wuxFloatHeader .wuxManualOpenButton span {
     border-radius: 0;
 }
 
-.wuxCharacterSheet .wuxSheetBody .wuxFloatHeader .wuxTabButton span,
-.wuxCharacterSheet .wuxSheetBody .wuxMainFooter .wuxTabButton span {
+.wuxCharacterSheet .wuxSheetBody .wuxFloatHeader .wuxTabButton span {
     font-family: "Noto Serif TC", "Source Serif Pro", Georgia, serif;
 }
 
@@ -21165,7 +21301,6 @@ div.wuxButton.wuxManualButton:hover span {
 
 /* Square buttons. Dark lettering on the solid gold ones. */
 .wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxButton.wuxPageButton,
-.wuxCharacterSheet .wuxSheetBody .wuxPerksPage .wuxButton.wuxPerksLearnButton,
 .wuxCharacterSheet .wuxSheetBody .wuxPerksPage .wuxButton.wuxPerkDropButton,
 .wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxSkillGroupHeader .wuxSkillGroupRoll,
 .wuxCharacterSheet .wuxSheetBody .wuxSlotSection,
@@ -21173,7 +21308,6 @@ div.wuxButton.wuxManualButton:hover span {
     border-radius: 0;
 }
 
-.wuxCharacterSheet .wuxSheetBody .wuxPerksPage .wuxButton.wuxPerksLearnButton span,
 .wuxCharacterSheet .wuxSheetBody .wuxActionsPage .wuxTechFilterPresetButton input:checked + span,
 .wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxTechTurnBar .wuxButton.wuxPageButton.wuxTechTurnEndButton span,
 .wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxCharSwap .wuxJobSelection-flag[value="on"] + .wuxButton.wuxCharSwapChip span,
@@ -21681,7 +21815,8 @@ div.wuxButton.wuxManualButton:hover span {
     border-color: #f0cd7f;
 }
 
-/* Gear page headers: Open Catalog, the page's main action, in solid gold. */
+/* Card title bars: the page's main action (Gear's Open Catalog, Learn Perks), in solid
+   gold. */
 .wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxGearCardTitle .wuxButton.wuxPageButton.wuxGearCatalogButton {
     min-width: 150px;
     height: 32px;
@@ -21690,6 +21825,13 @@ div.wuxButton.wuxManualButton:hover span {
     border: 1px solid #f6d88f;
     background: linear-gradient(to bottom, #f0cd7f, #c0923a);
     box-shadow: 0 0 0 1px #2a0b09, 0 0 0 2px #a87c35;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxGearCardTitle .wuxButton.wuxPageButton.wuxGearCatalogButton input {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    cursor: pointer;
 }
 
 .wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxGearCardTitle .wuxButton.wuxPageButton.wuxGearCatalogButton:hover {
@@ -21706,6 +21848,35 @@ div.wuxButton.wuxManualButton:hover span {
     line-height: 30px;
     letter-spacing: 0.03em;
     color: #2a120c;
+}
+
+/* Styles page: Browse (a skill you have) in the catalog buttons' gold, at its own small
+   size; Preview (one you don't) keeps the outline. One button, buildFoot (WuxGS-Base.js). */
+.wuxCharacterSheet .wuxSheetBody .wuxStylesPage .wuxStyleSkillTaken-flag[value="on"] + .wuxStyleSkillInner .wuxButton.wuxStyleBrowseButton,
+.wuxCharacterSheet .wuxSheetBody .wuxStylesPage .wuxStyleSkillCardGeneral .wuxButton.wuxStyleBrowseButton {
+    padding: 0 7.6px;
+    border-color: #f6d88f;
+    border-radius: 0;
+    background: linear-gradient(to bottom, #f0cd7f, #c0923a);
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStylesPage .wuxStyleSkillTaken-flag[value="on"] + .wuxStyleSkillInner .wuxButton.wuxStyleBrowseButton:hover,
+.wuxCharacterSheet .wuxSheetBody .wuxStylesPage .wuxStyleSkillCardGeneral .wuxButton.wuxStyleBrowseButton:hover {
+    border-color: #fff0d8;
+    background: linear-gradient(to bottom, #f6d88f, #d9b25e);
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStylesPage .wuxStyleSkillTaken-flag[value="on"] + .wuxStyleSkillInner .wuxButton.wuxStyleBrowseButton span,
+.wuxCharacterSheet .wuxSheetBody .wuxStylesPage .wuxStyleSkillCardGeneral .wuxButton.wuxStyleBrowseButton span {
+    font-family: Helvetica, Arial, sans-serif;
+    color: #2a120c;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStylesPage .wuxButton.wuxStyleBrowseButton input {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    cursor: pointer;
 }
 
 .wuxGearList .repcontrol .btn {

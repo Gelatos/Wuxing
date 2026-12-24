@@ -1,4 +1,26 @@
-var wuxCurrentVersion = "2.0.36";
+var wuxCurrentVersion = "2.0.37";
+
+// The Training pages are gone, and Character Creation's Attributes are on Origin: a character
+// saved on one of those pages moves to the Character page, or to Origin.
+var upgrade_to_2_0_37 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.37");
+	let pageVar = WuxDef.GetVariable("Page");
+	let pageSetVar = WuxDef.GetVariable("PageSet");
+	attributeHandler.addMod([pageVar, pageSetVar]);
+	attributeHandler.addGetAttrCallback(function (attrHandler) {
+		let page = attrHandler.parseString(pageVar);
+		let pageSet = attrHandler.parseString(pageSetVar);
+		if (pageSet === "Training") {
+			attrHandler.addUpdate(pageVar, "Character");
+			attrHandler.addUpdate(pageSetVar, "Core");
+			attrHandler.addUpdate(WuxDef.GetVariable("PageSet_Core", WuxDef._tab), "Overview");
+		}
+		else if (pageSet === "Builder" && page === "Attributes") {
+			attrHandler.addUpdate(pageVar, "Origin");
+		}
+	});
+	attributeHandler.run();
+};
 
 // The Focus rules' text, which the rows hold. 2.0.34 and 2.0.35 did the same for earlier wordings,
 // so they come here too.
@@ -504,7 +526,7 @@ var upgrade_to_2_0_3 = function (currentVersion) {
 	const helpSectionKeys = [
 		"Page_OverviewCharacter", "Title_StatSummary", "Title_Origin", "Title_Notebook",
 		"Page_GearConsumables", "Page_GearEquipment", "Title_TechniqueChange", "Title_Techniques",
-		"Page_Styles", "Title_Emotes", "Page_Origin", "Page_Training", "Page_Advancement",
+		"Page_Styles", "Title_Emotes", "Page_Origin", "Page_Advancement",
 		"Page_Perks", "Title_PerkTechniques", "Title_JobsByDifficulty", "Page_Attributes",
 		"Page_Skills", "Page_AffectedStats", "Page_Language", "Page_Lore", "Title_Background"
 	];
@@ -697,7 +719,6 @@ var upgrade_to_1_0_0 = function (currentVersion) {
 	attributeHandler.addUpdate(WuxDef.GetVariable("Page"), "Origin");
 	attributeHandler.addUpdate(WuxDef.GetVariable("PageSet"), "Builder");
 	attributeHandler.addUpdate(WuxDef.GetVariable("PageSet_Core", WuxDef._tab), "Overview");
-	attributeHandler.addUpdate(WuxDef.GetVariable("PageSet_Training", WuxDef._tab), "Training");
 	attributeHandler.addUpdate(WuxDef.GetVariable("PageSet_Advancement", WuxDef._tab), "Advancement");
 	attributeHandler.addUpdate(WuxDef.GetVariable("EN"), 0);
 	attributeHandler.addUpdate(WuxDef.GetVariable("EN", WuxDef._max), 9);
@@ -776,6 +797,9 @@ var versioning = function () {
 			case wuxCurrentVersion:
 				console.log(`Wuxing Sheet modified from 5th Edition OGL by Roll20 v${wuxCurrentVersion}`);
 				WuxWorkerActions.RemoveDuplicateTechniques().then(WuxWorkerActions.CheckPickFilters);
+				break;
+			case "2.0.36":
+				upgrade_to_2_0_37(v["version"]);
 				break;
 			case "2.0.35":
 			case "2.0.34":

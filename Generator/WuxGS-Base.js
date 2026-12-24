@@ -354,9 +354,11 @@ var DisplayCoreCharacterSheet = DisplayCoreCharacterSheet || (function () {
                         },
 
                         // The same cards stacked in one column, for the sidebar
-                        // (WuxSheetSidebar.BuildAll, WuxGS-MainSheet.js).
+                        // (WuxSheetSidebar.BuildAll, WuxGS-MainSheet.js), with the attributes
+                        // to set on any page.
                         buildStatSummaryStack = function () {
-                            return `<div class="wuxStyledPage wuxSidebarStatSummary">${classData(true)}${card(defenseTiles())}${card(derivedTiles())}</div>`;
+                            let attributes = `${WuxSheetMain.Header(WuxDef.GetTitle("Page_Attributes"))}${DisplayAdvancementSheet.AttributeTiles()}`;
+                            return `<div class="wuxStyledPage wuxSidebarStatSummary">${classData(true)}${card(attributes)}${card(defenseTiles())}${card(derivedTiles())}</div>`;
                         }
 
                     return {
@@ -1830,18 +1832,14 @@ var DisplayStylesPage = DisplayStylesPage || (function () {
                 buildSection(entry.group.getTitle(), entry.skills.map(skill => buildSkillCard(skill)))).join("");
             sections += getWorldSkillGroups().map(entry =>
                 buildSection(entry.group.getTitle(), entry.skills.map(skill => buildSkillCard(skill, false)))).join("");
-            return WuxSheetMain.PageCard(WuxDef.Get("Page_Styles"), `${points}${sections}${buildStyleSetRepeater()}`);
+            return WuxSheetMain.PageCard(WuxDef.Get("Page_Styles"), `${points}${sections}${buildStyleSetRepeater()}`, buildSkillsHelp());
         },
 
-        // The Attributes page's skills (buildSkillsSection, WuxGS-Advancement.js): the
-        // same cards for every skill, Active and Social first, without the styles part.
-        // Wrapped in wuxStylesPage so the cards share this page's CSS.
-        printSkillCards = function (skills) {
-            skillDatabase = skills;
-            let groups = WuxStyleSets.GetSkillGroups().concat(getWorldSkillGroups());
-            let sections = groups.map(entry =>
-                buildSection(entry.group.getTitle(), entry.skills.map(skill => buildSkillCard(skill, false)))).join("");
-            return `<div class="wuxStylesPage wuxSkillCardSections">${sections}</div>`;
+        // The page's help also covers skills, as this is the only page to set them on.
+        buildSkillsHelp = function () {
+            let expertiseDef = WuxDef.Get("SkillExpertise");
+            return `${WuxDefinition.TooltipDescription(WuxDef.Get("Page_Skills"))}
+                <div class="wuxDescription"><strong>${expertiseDef.getTitle()}.</strong> ${expertiseDef.getDescription(" ")}</div>`;
         },
 
         // The World skills hold no styles; their cards show the skill, its rules and
@@ -1903,17 +1901,17 @@ var DisplayStylesPage = DisplayStylesPage || (function () {
             </div>`;
         },
 
-        // Expertise, once the skill is taken: the sheet's on/off switch, then a button
-        // that opens Skill Expertise in the Manual (listenerOpenManualForSkillExpertise,
+        // Expertise, once the skill is taken: the sheet's on/off switch, then the "i"
+        // badge (wuxSwitchRowInfo, as on the Language page) that opens Skill Expertise in the Manual (listenerOpenManualForSkillExpertise,
         // WuxGS-Backend.js).
         buildExpertiseRow = function (skillDefinition) {
             let expertiseDef = WuxDef.Get("SkillExpertise");
-            return `<div class="wuxStyleSkillRanks">
+            return `<div class="wuxStyleSkillRanks wuxSwitchRow">
                 <label class="wuxSidebarSwitch wuxStyleExpertiseSwitch">
                     <input type="checkbox" name="${skillDefinition.getAttribute(WuxDef._expertise)}">
                     <span class="wuxSidebarSwitchFace">${expertiseDef.getTitle()}</span>
                 </label>
-                ${WuxSheetMain.Button(expertiseDef.getAttribute(WuxDef._moreinfo), "i", "wuxStyleInfoButton")}
+                ${WuxSheetMain.Button(expertiseDef.getAttribute(WuxDef._moreinfo), `<span class="wuxHeaderInfoIcon">i</span>`, "wuxManualButton wuxHeaderManualButton wuxSwitchRowInfo")}
             </div>`;
         },
 
@@ -2041,8 +2039,7 @@ var DisplayStylesPage = DisplayStylesPage || (function () {
         }
     ;
     return {
-        Print: print,
-        PrintSkillCards: printSkillCards
+        Print: print
     };
 }());
 

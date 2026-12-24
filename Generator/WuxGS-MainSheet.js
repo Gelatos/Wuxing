@@ -149,20 +149,18 @@ var WuxSheetMain = WuxSheetMain || (function () {
             </div>`;
         },
 
+        // Character Creation's footer: on to the next page, or Finish on the last one. The same
+        // full-width gold bar as the phase footer's buttons (wuxPhaseButton).
         buildMainFooter = function () {
+            let footer = (fieldName, title) => `<div class="wuxMainFooter wuxBuildFooter">
+            <div class="wuxPhaseButton"><input type="checkbox" name="${fieldName}" value="${title}"><span>${title}</span></div>
+            </div>`;
             let nextSectionDef = WuxDef.Get("Title_NextSection");
-            let nextSectionButton = `<div class="wuxMainFooter">
-            ${WuxSheetNavigation.BuildTabButton("checkbox", nextSectionDef.getAttribute(), nextSectionDef.getTitle(), nextSectionDef.getTitle(), "")}
-            </div>`;
-
-            let finishFieldName = `${WuxDef.GetAttribute("PageSet_Character Creator")}${WuxDef._finish}`;
-            let finishButton = `<div class="wuxMainFooter">
-            ${WuxSheetNavigation.BuildTabButton("checkbox", finishFieldName, "Finish", "Finish", "")}
-            </div>`;
+            let nextSectionButton = footer(nextSectionDef.getAttribute(), nextSectionDef.getTitle());
+            let finishButton = footer(`${WuxDef.GetAttribute("PageSet_Character Creator")}${WuxDef._finish}`, "Finish");
 
             return `${WuxSheet.PageDisplay("Origin", nextSectionButton)}
             ${WuxSheet.PageDisplay("Jobs", nextSectionButton)}
-            ${WuxSheet.PageDisplay("Attributes", nextSectionButton)}
             ${WuxSheet.PageDisplay("Knowledge", nextSectionButton)}
             ${WuxSheet.PageDisplay("Gear", nextSectionButton)}
             ${WuxSheet.PageDisplay("StylesData", nextSectionButton)}
@@ -197,9 +195,13 @@ var WuxSheetMain = WuxSheetMain || (function () {
         // A page section as a card (DisplayCoreCharacterSheet.Card, the Character page's look):
         // its title with the definition's "?" help toggle, the help (plus any extra), then
         // its contents. Spans the page; pages lay several out with CardColumns.
-        pageCard = function (definition, contents, extraInfoContent, title) {
+        // titleButton (optional): the card's main action, at the right of its title like
+        // the Gear page's Open Catalog (wuxGearCardTitle).
+        pageCard = function (definition, contents, extraInfoContent, title, titleButton) {
             let infoAttr = definition.getAttribute(WuxDef._info);
-            let title_ = WuxSheetMain.Header(`${WuxSheetMain.Info.Button(infoAttr)}<span>${title || definition.title}</span>`);
+            let titleText = `${WuxSheetMain.Info.Button(infoAttr)}<span>${title || definition.title}</span>`;
+            let title_ = WuxSheetMain.Header(titleButton
+                ? `<span class="wuxGearCardTitle"><span class="wuxGearCardName">${titleText}</span>${titleButton}</span>` : titleText);
             let help = WuxSheetMain.Info.Contents(infoAttr, WuxDefinition.TooltipDescription(definition) + (extraInfoContent || ""));
             return DisplayCoreCharacterSheet.Card(`${title_}${help}${contents}`, "Full");
         },
@@ -1579,26 +1581,26 @@ var WuxSheetSidebar = WuxSheetSidebar || (function () {
             // below. Every page's section shares one open/closed field.
             let pointsSection = row => sidebarSection("Points", WuxDef.GetAttribute("Page_Sidebar", "_points"), row, "wuxSidebarPointsSection");
             // Training's chip is in every Job/Style/Knowledge counter (PoolPointsDisplay),
-            // so it's only on its own on the Training and Origin pages.
+            // so it's only on its own on the Origin page.
             let trainingOnly = `<div class="wuxPointsRow"><div class="wuxPointsItem wuxPoolPoints"><div class="wuxPoolChips">${WuxSheetMain.TrainingSlotDisplay()}</div></div></div>`;
-            contents += WuxSheet.PageDisplay("Training", pointsSection(trainingOnly));
-            contents += WuxSheet.PageDisplay("Origin", pointsSection(trainingOnly));
+            contents += WuxSheet.PageDisplay("Origin", pointsSection(`<div class="wuxPointsRow">
+                ${buildPointsSection(WuxDef.GetAttribute("Attribute"), "Attr. Pts")}
+            </div>${trainingOnly}`));
             contents += WuxSheet.PageDisplay("Perks", pointsSection(`<div class="wuxPointsRow">
                 ${buildPointsSection(WuxDef.GetAttribute("Perk"), "Perk Pts")}
             </div>`));
             contents += WuxSheet.PageDisplay("Jobs", pointsSection(`<div class="wuxPointsRow">${buildPoolPointsSection("Job", "Job Pts")}</div>`));
             contents += WuxSheet.PageDisplay("Attributes", pointsSection(`<div class="wuxPointsRow">
                 ${buildPointsSection(WuxDef.GetAttribute("Attribute"), "Attr. Pts")}
-                ${buildPointsSection(WuxDef.GetAttribute("Skill"), "Skill Pts")}
             </div>`));
             contents += WuxSheet.PageDisplay("Knowledge", pointsSection(`<div class="wuxPointsRow"><div class="wuxPointsItem">${WuxSheetMain.LanguageSlotDisplay()}</div>${buildPoolPointsSection("Knowledge", "Know. Pts")}</div>`));
-            contents += WuxSheet.PageDisplay("Styles", pointsSection(`<div class="wuxPointsRow">${buildPoolPointsSection("Technique", "Style Pts")}</div>`));
-
-            // Training spends points too, but has no Settings section.
-            contents += `<div class="wuxPageSet-Training"><div class="wuxSidebarSpending">${overspendingSwitch()}</div></div>`;
+            contents += WuxSheet.PageDisplay("Styles", pointsSection(`<div class="wuxPointsRow">
+                ${buildPointsSection(WuxDef.GetAttribute("Skill"), "Skill Pts")}
+                ${buildPoolPointsSection("Technique", "Style Pts")}
+            </div>`));
 
             // Chat & Language: normal play only - shown exclusively when PageSet=="Core",
-            // never while inside any build flow (Builder/Training/Advancement).
+            // never while inside any build flow (Builder/Advancement).
             // Character Creation's Gear page has its Jin here too, as the Core pages do.
             contents += WuxSheet.PageSetDisplay("Builder", WuxSheet.PageDisplay("Gear", buildCurrencySection()));
 
@@ -1649,29 +1651,30 @@ var WuxSheetNavigation = WuxSheetNavigation || (function () {
     // ONE navigation header for the whole sheet, built once (BuildAll) and placed at the
     // top of .wuxSheetBody. Its parts are switched independently through the sheet-wide
     // flags (WuxSheet.DisplayFlags):
-    //   tab row        - by PageSet (Builder / Training / Advancement / Core)
+    //   tab row        - by PageSet (Builder / Advancement / Core)
     //   side area      - Jin (Page Gear), Finish (per build PageSet), Overview/Details/Post
     //                    (Page Character)
-    //   title          - by PageSet ("Character Creation" / "Training" / "Advancement" /
+    //   title          - by PageSet ("Character Creation" / "Advancement" /
     //                    the Display Name input in normal play)
     // The workers always set Page and PageSet together (Origin with Builder, Character with
     // Core - see WJS-Advancement.js / WJS-Loader.js), so keying the tab row on PageSet alone
     // covers every page.
     const tabSets = {
         // Listed right-to-left: .wuxTabButtonRow is row-reverse.
-        Builder: ["Perks", "Styles", "Gear", "Knowledge", "Attributes", "Jobs", "Origin"],
-        Training: ["Knowledge", "Styles", "Training"],
-        Advancement: ["Perks", "Styles", "Knowledge", "Attributes", "Jobs"],
+        Builder: ["Perks", "Gear", "Knowledge", "Styles", "Jobs", "Origin"],
+        Advancement: ["Perks", "Knowledge", "Styles", "Jobs", "Attributes"],
         Core: ["Actions", "Gear", "Character"]
+    };
+    // Tabs whose shown name isn't their Page value.
+    const tabTitles = {
+        Styles: WuxDef.GetTitle("Page_Styles")
     };
     const titles = {
         Builder: "Character Creation",
-        Training: "Training",
         Advancement: "Advancement"
     };
     const finishFields = {
         Builder: "PageSet_Character Creator",
-        Training: "PageSet_Training",
         Advancement: "PageSet_Advancement"
     };
 
@@ -1707,7 +1710,7 @@ var WuxSheetNavigation = WuxSheetNavigation || (function () {
         buildTabDropdown = function (fieldName, tabNames) {
             // Reversed from the button row's own order - the row is row-reverse, so this puts
             // the dropdown's top-to-bottom order in line with the row's visual left-to-right.
-            let options = tabNames.slice().reverse().map(name => `<option value="${name}">${name}</option>`).join("\n");
+            let options = tabNames.slice().reverse().map(name => `<option value="${name}">${tabTitles[name] || name}</option>`).join("\n");
             return `<select class="wuxInput wuxNavDropdown" name="${fieldName}">${options}</select>`;
         },
 
@@ -1736,7 +1739,7 @@ var WuxSheetNavigation = WuxSheetNavigation || (function () {
         buildNavRow = function () {
             let pageField = WuxDef.GetAttribute("Page");
             let tabs = Object.keys(tabSets).map(pageSet => {
-                let buttons = tabSets[pageSet].map(name => buildTabButton("radio", pageField, name, name, "")).join("\n");
+                let buttons = tabSets[pageSet].map(name => buildTabButton("radio", pageField, name, tabTitles[name] || name, "")).join("\n");
                 return `<div class="wuxNavTabs wuxNavTabs-${pageSet}">${buildTabButtonRow(buttons)}${buildTabDropdown(pageField, tabSets[pageSet])}</div>`;
             }).join("\n");
             return `<div class="wuxNavRow">${buildSidebarToggleButton()}${buildManualOpenButton()}${tabs}</div>`;
@@ -1789,7 +1792,7 @@ var WuxSheet = WuxSheet || (function () {
     'use strict';
 
     // Page visibility. Three sheet-wide attributes each get their own namespace, so their
-    // values can overlap ("Training"/"Advancement" are both a Page and a PageSet) without
+    // values can overlap ("Advancement" has been both a Page and a PageSet) without
     // one revealing the other's blocks:
     //   Page             -> wuxPage-Flag    / .wuxPage-<value>     (PageDisplay)
     //   PageSet          -> wuxPageSet-Flag / .wuxPageSet-<value>  (PageSetDisplay)

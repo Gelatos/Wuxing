@@ -23,11 +23,6 @@
       "Group": "PageSet"
     },
     {
-      "Name": "Training",
-      "Title": "Training",
-      "Group": "PageSet"
-    },
-    {
       "Name": "Origin",
       "Title": "Origin",
       "Group": "Page",
@@ -169,14 +164,14 @@
     },
     {
       "Name": "Styles",
-      "Title": "Styles",
+      "Title": "Skills and Styles",
       "Group": "Page",
       "Description": "A Style is a collection of techniques. You may learn a number of styles equal to your Style Points. A Style Point is gained every time your Character Rank is raised."
     },
     {
       "Name": "Styles",
       "Group": "Page",
-      "Description": "Styles are divided into categories based on theming and how they are used. You can open pages containing styles you may wish to learn by opening one of these categories. You may also choose to allow the system to recommend styles for you to use by using the Recommended Styles button. This will curate a small selection of styles that match the skills you've selected in the Attributes page."
+      "Description": "Styles are divided into categories based on theming and how they are used. You can open pages containing styles you may wish to learn by opening one of these categories. You may also choose to allow the system to recommend styles for you to use by using the Recommended Styles button. This will curate a small selection of styles that match the skills you've selected on this page."
     },
     {
       "Name": "Styles",
@@ -490,12 +485,6 @@
       "Group": "Page"
     },
     {
-      "Name": "Training",
-      "Title": "Training",
-      "Group": "Page",
-      "Description": "Characters can spend time learning new skills in their own free time. In this page you can track your progress learning and potentially gain ranks in knowledge or learn new techniques."
-    },
-    {
       "Name": "Advancement",
       "Title": "Advancement",
       "Group": "Page",
@@ -613,17 +602,6 @@
       "Description": "Here you can set your character's level. A heroic character gains one Training Point per level, spent on the Jobs, Styles and Knowledge pages once those run out of their own points."
     },
     {
-      "Name": "OriginTraining",
-      "Title": "Training",
-      "Group": "Title",
-      "Description": "The pursuit of skill and knowledge is an ever flowing river. Training is a system to track your progress in learning knowledge and new techniques apart from Advancement."
-    },
-    {
-      "Name": "OriginTraining",
-      "Group": "Title",
-      "Description": "Here you can set any bonus Training Points your character gained before character creation. They are spent on the Jobs, Styles and Knowledge pages once those run out of their own points."
-    },
-    {
       "Name": "Advancement",
       "Title": "Advancement",
       "Group": "Title",
@@ -639,17 +617,6 @@
       "Title": "Conversion",
       "Group": "Title",
       "Description": "Experience Points are used to grant levels to your character. You can convert experience points (XP) into levels by using the convert to levels button below."
-    },
-    {
-      "Name": "Training",
-      "Title": "Training",
-      "Group": "Title",
-      "Description": "The pursuit of skill and knowledge is an ever flowing river. Training is a system to track your progress in learning knowledge and new techniques apart from Advancement."
-    },
-    {
-      "Name": "Training",
-      "Group": "Title",
-      "Description": "In this section you can see how many Training Points you have along with your current PP. Converting PP gives you bonus Training Points, which are spent on the Jobs, Styles and Knowledge pages once those run out of their own points."
     },
     {
       "Name": "TrainingConversion",

@@ -67,9 +67,9 @@ var WuxWorkerCharacterCreation = WuxWorkerCharacterCreation || (function () {
 			const helpSectionKeys = [
 				"Page_OverviewCharacter", "Title_StatSummary", "Title_Origin", "Title_Notebook",
 				"Page_GearConsumables", "Page_GearEquipment", "Title_TechniqueChange", "Title_Techniques",
-				"Page_Styles", "Title_Emotes", "Page_Origin", "Page_Training", "Page_Advancement",
+				"Page_Styles", "Title_Emotes", "Page_Origin", "Page_Advancement",
 				"Page_Perks", "Title_PerkTechniques", "Title_JobsByDifficulty", "Page_Attributes",
-				"Page_Skills", "Page_AffectedStats", "Page_Language", "Page_Lore", "Title_Background",
+				"Page_AffectedStats", "Page_Language", "Page_Lore", "Title_Background",
 				"Title_StartingData", "Soc_Influence"
 			];
 			for (const key of helpSectionKeys) {
@@ -77,7 +77,7 @@ var WuxWorkerCharacterCreation = WuxWorkerCharacterCreation || (function () {
 			}
 		},
 		goToNextSection = function () {
-			const sectionOrder = ["Origin", "Jobs", "Attributes", "Knowledge", "Gear", "Styles", "Perks"];
+			const sectionOrder = ["Origin", "Jobs", "Styles", "Knowledge", "Gear", "Perks"];
 			let pageVar = WuxDef.GetVariable("Page");
 			let attributeHandler = new WorkerAttributeHandler();
 			attributeHandler.addMod(pageVar);
@@ -275,94 +275,11 @@ var WuxWorkerCharacterCreation = WuxWorkerCharacterCreation || (function () {
 	};
 }());
 
+// Training Points: heroic characters' extra build points (WuxTrainingPool).
 var WuxWorkerTraining = WuxWorkerTraining || (function () {
 	'use strict';
 
 	var
-		goToPageSet = function () {
-			let attributeHandler = new WorkerAttributeHandler();
-			attributeHandler.addUpdate(WuxDef.GetVariable("Page"), "Training");
-			attributeHandler.addUpdate(WuxDef.GetVariable("PageSet"), "Training");
-			attributeHandler.addUpdate(WuxDef.GetVariable("PageSet_Training"), "Training");
-
-			attributeHandler.addMod(WuxDef.GetVariable("PP"));
-			let worker = new WuxTrainingWorkerBuild();
-			attributeHandler.addMod(worker.attrMax);
-			attributeHandler.addMod(worker.attrBuildFinal);
-
-			attributeHandler.addGetAttrCallback(function (attrHandler) {
-				worker.setBuildStatsFinal(attrHandler);
-				worker.updateMaxBuildStats(attrHandler, WuxDef.GetVariable("PP"), attrHandler.parseInt(WuxDef.GetVariable("PP")));
-				worker.revertBuildStatsDraft(attrHandler);
-			});
-
-			WuxWorkerKnowledges.RefreshStats(attributeHandler);
-			WuxWorkerStyles.RefreshStats(attributeHandler);
-			WuxWorkerActions.UpdateVisibilityOfFormeActions(attributeHandler);
-
-			attributeHandler.run();
-		},
-		finishBuild = function () {
-			Debug.Log("Finish Training Build");
-			let loader = new LoadingScreenHandler();
-			loader.showLoadingScreen(() => {
-				let attributeHandler = new WorkerAttributeHandler();
-
-				let pointManagers = new WuxWorkerBuildManager(["Knowledge", "Technique"]);
-				pointManagers.commitChanges(attributeHandler);
-
-				let trainingWorker = new WuxTrainingWorkerBuild();
-				trainingWorker.commitChanges(attributeHandler);
-
-				WuxWorkerKnowledges.UpdateStats(attributeHandler);
-				WuxWorkerStyles.UpdateStats(attributeHandler);
-				WuxWorkerActions.UpdateAllFormeActions(attributeHandler);
-
-				leavePageVariables(attributeHandler);
-
-				attributeHandler.addFinishCallback(() => {
-					loader.hideLoadingScreen();
-				});
-				attributeHandler.run();
-			});
-		},
-		exitBuild = function () {
-			Debug.Log("Exit Training Build");
-			let loader = new LoadingScreenHandler();
-			loader.showLoadingScreen(() => {
-				let crVar = WuxDef.GetVariable("CR");
-				let crAttributeHandler = new WorkerAttributeHandler();
-				crAttributeHandler.addMod(crVar);
-				crAttributeHandler.addFinishCallback(function () {
-					let attributeHandler = new WorkerAttributeHandler();
-		
-					let pointManagers = new WuxWorkerBuildManager(["Knowledge", "Technique"]);
-					pointManagers.resetChanges(attributeHandler);
-		
-					let trainingWorker = new WuxTrainingWorkerBuild();
-					trainingWorker.resetChanges(attributeHandler);
-
-					WuxWorkerKnowledges.UpdateStats(attributeHandler);
-					WuxWorkerStyles.UpdateStats(attributeHandler);
-					WuxWorkerActions.UpdateAllFormeActions(attributeHandler);
-		
-					leavePageVariables(attributeHandler);
-
-					attributeHandler.addFinishCallback(() => {
-						loader.hideLoadingScreen();
-					});
-					attributeHandler.run();
-
-				});
-				crAttributeHandler.run();
-			});
-		},
-		leavePageVariables = function (attributeHandler) {
-			attributeHandler.addUpdate(WuxDef.GetVariable("Page"), "Character");
-			attributeHandler.addUpdate(WuxDef.GetVariable("PageSet"), "Core");
-			attributeHandler.addUpdate(WuxDef.GetVariable("Core", WuxDef._tab), "Overview");
-		},
-
 		// PP becomes bonus Training Points (BonusTraining).
 		convertPp = function () {
 			Debug.Log("Converting PP to Training Points");
@@ -381,9 +298,6 @@ var WuxWorkerTraining = WuxWorkerTraining || (function () {
 		}
 
 	return {
-		GoToPageSet: goToPageSet,
-		FinishBuild: finishBuild,
-		ExitBuild: exitBuild,
 		ConvertPp: convertPp,
 		SetTrainingPoints: setTrainingPoints
 	};
@@ -396,8 +310,8 @@ var WuxWorkerAdvancement = WuxWorkerAdvancement || (function () {
 		goToPageSet = function () {
 			Debug.Log("Go to Advancement Page");
 			let attributeHandler = new WorkerAttributeHandler();
-			// Advancement has no page of its own any more: it opens on Jobs.
-			attributeHandler.addUpdate(WuxDef.GetVariable("Page"), "Jobs");
+			// Advancement has no page of its own any more: it opens on Attributes.
+			attributeHandler.addUpdate(WuxDef.GetVariable("Page"), "Attributes");
 			attributeHandler.addUpdate(WuxDef.GetVariable("PageSet"), "Advancement");
 			attributeHandler.addUpdate(WuxDef.GetVariable("PageSet_Advancement"), "Advancement");
 
@@ -551,11 +465,11 @@ var WuxWorkerAdvancement = WuxWorkerAdvancement || (function () {
 
 			// Technique rows show stats that follow CR (Potency etc.), so update them now
 			// that the new stats are saved - rows whose stats didn't change are skipped.
-			// Not while on the Advancement, Training or Builder page: finishing or leaving
+			// Not while on the Advancement or Builder page: finishing or leaving
 			// those updates the rows itself, and building them from a half-finished draft
 			// on every level click would only be thrown away.
 			let pageSet = attributeHandler.parseString(pageSetVariable);
-			if (!["Advancement", "Training", "Builder"].includes(pageSet)) {
+			if (!["Advancement", "Builder"].includes(pageSet)) {
 				let rowAttributeHandler = new WorkerAttributeHandler();
 				WuxWorkerActions.UpdateAllActionsFromMenu(rowAttributeHandler);
 				await rowAttributeHandler.run();

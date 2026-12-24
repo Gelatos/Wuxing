@@ -29,7 +29,6 @@ var BuildCharacterSheet = BuildCharacterSheet || (function () {
             output += WuxSheetNavigation.BuildAll();
             output += WuxSheetSidebar.BuildAll();
             output += DisplayOriginSheet.Print();
-            output += DisplayTrainingSheet.Print(sheetsDb);
             output += DisplayAdvancementSheet.Print(sheetsDb);
             // No DisplayStylesSheet: its contents are disabled (MainContentData.build returns "").
             // The Styles page is DisplayStylesPage (WuxGS-Base.js), printed after the Actions page.
@@ -130,10 +129,11 @@ var DisplayOriginSheet = DisplayOriginSheet || (function () {
 
                     var
                         // Cards like the Character page's: Background (with the Origin page's
-                        // help), the Background Generator and Outfits in the wide column;
-                        // Starting Data and Influences beside them. Outfits is just the Emotes
-                        // tab's outfit list (ChatDisplayBuilder.outfitCollection); the rest of
-                        // Emotes stays on the Notes page.
+                        // help), the Background Generator, Attributes and Outfits in the wide
+                        // column; Starting Data and Influences beside them. Attributes is the
+                        // Attributes page's card (that page is only in Advancement). Outfits is
+                        // just the Emotes tab's outfit list (ChatDisplayBuilder.outfitCollection);
+                        // the rest of Emotes stays on the Notes page.
                         build = function () {
                             let backgroundBuilder = new CharacterBackgroundBuilder();
                             let card = DisplayCoreCharacterSheet.Card;
@@ -141,6 +141,7 @@ var DisplayOriginSheet = DisplayOriginSheet || (function () {
                                 WuxSheetMain.PageCard(WuxDef.Get("Page_Origin"),
                                     backgroundBuilder.printBackground() + backgroundBuilder.printGeneratorSection(),
                                     undefined, WuxDef.GetTitle("Title_Background")),
+                                DisplayAdvancementSheet.AttributesCard(),
                                 card(new ChatDisplayBuilder().outfitCollection())
                             ], [
                                 card(backgroundBuilder.buildAdvancementData()),
@@ -163,78 +164,6 @@ var DisplayOriginSheet = DisplayOriginSheet || (function () {
     };
 }());
 
-var DisplayTrainingSheet = DisplayTrainingSheet || (function () {
-    'use strict';
-
-    var
-        print = function (sheetsDb) {
-            let output = "";
-            output += printTraining();
-            return output;
-        },
-
-        printTraining = function () {
-            // .wuxStyledPage: same restyle as the Character page (WCSS-Base.css, "Styled pages").
-            return WuxSheet.PageDisplay("Training", `<div class="wuxStyledPage">${MainContentData.PrintTraining()}</div>`);
-        },
-
-        MainContentData = MainContentData || (function () {
-            'use strict';
-
-            var
-                printTraining = function () {
-                    return WuxSheetMain.Build(training.Build());
-                },
-
-                training = training || (function () {
-                    'use strict';
-
-                    var
-                        // Two cards side by side: converting PP to Training Points, and
-                        // spending them (with the Training page's help).
-                        build = function () {
-                            return DisplayCoreCharacterSheet.CardColumns([
-                                [DisplayCoreCharacterSheet.Card(buildConversion())],
-                                [WuxSheetMain.PageCard(WuxDef.Get("Page_Training"), buildTraining(), undefined,
-                                    WuxDef.GetTitle("Title_OriginTraining"))]
-                            ]);
-                        },
-
-                        buildConversion = function () {
-                            let contents = "";
-                            let titleDefinition = WuxDef.Get("Title_TrainingConversion");
-                            contents += WuxDefinition.InfoHeader(titleDefinition);
-
-                            let ppDefinition = WuxDef.Get("PP");
-                            contents += WuxDefinition.BuildResourceField(ppDefinition, ppDefinition.getAttribute(), ppDefinition.formula.getValue(), "to TP");
-                            contents += WuxSheetMain.MultiRow(WuxSheetMain.Button(titleDefinition.getAttribute(), `Convert To TP`, "wuxPageButton"));
-
-                            return WuxSheetMain.Table.FlexTableGroup(contents);
-                        },
-
-                        buildTraining = function () {
-                            let contents = "";
-                            contents += WuxDefinition.BuildText(WuxDef.Get("Training"),
-                                `${WuxSheetMain.Span(WuxDef.GetAttribute("Training"))} / ${WuxSheetMain.Span(WuxDef.GetAttribute("Training", WuxDef._max))}`);
-                            contents += WuxDefinition.BuildNumberInput(WuxDef.Get("BonusTraining"), WuxDef.GetAttribute("BonusTraining"));
-                            return WuxSheetMain.Table.FlexTableGroup(contents);
-                        }
-
-                    return {
-                        Build: build
-                    }
-                })()
-
-            return {
-                PrintTraining: printTraining
-            }
-        }());
-
-    return {
-        Print: print
-    };
-}());
-
 var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
     'use strict';
 
@@ -243,7 +172,7 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
             let output = "";
             output += printPerks(sheetsDb);
             output += printJobs(sheetsDb);
-            output += printAttributes(sheetsDb);
+            output += printAttributes();
             output += printKnowledge(sheetsDb);
             return output;
         },
@@ -257,8 +186,10 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
             return WuxSheet.PageDisplay("Jobs", `<div class="wuxStyledPage">${MainContentData.PrintJobs(sheetsDb.job)}</div>`);
         },
 
-        printAttributes = function (sheetsDb) {
-            return WuxSheet.PageDisplay("Attributes", `<div class="wuxStyledPage">${MainContentData.PrintAttributes(sheetsDb.skills)}</div>`);
+        // Advancement's first page. Character Creation has the same card on Origin
+        // (AttributesCard); skills are only on the Styles page.
+        printAttributes = function () {
+            return WuxSheet.PageDisplay("Attributes", `<div class="wuxStyledPage">${MainContentData.PrintAttributes()}</div>`);
         },
 
         printKnowledge = function (sheetsDb) {
@@ -285,23 +216,23 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                         },
 
                         // The Perks page (Character Creation and Advancement), laid out like the
-                        // Styles page (wuxStylesPage, WCSS-Footer.css): one card with the Perk
-                        // Points and Learn Perks on top, then a titled section per kind of perk,
+                        // Styles page (wuxStylesPage, WCSS-Footer.css): one card with Learn
+                        // Perks in its title bar and the Perk Points on top, then a titled section per kind of perk,
                         // each a grid of tiles (wuxPerkTile, "Perks page").
                         buildPerksPage = function () {
                             let perkDef = WuxDef.Get("Perk");
                             let seeTechniquesDef = WuxDef.Get("Forme_SeeTechniques");
                             let top = `<div class="wuxPerksTop">
                                 <div class="wuxStylesPoints">${WuxSheetMain.SlotDisplay("Perk Pts", perkDef.getAttribute(WuxDef._error), perkDef.getAttribute(), perkDef.getAttribute(WuxDef._max))}</div>
-                                ${WuxSheetMain.Button(seeTechniquesDef.getAttribute(), "Learn Perks", "wuxPerksLearnButton", "Perks")}
                             </div>`;
+                            let learnButton = WuxSheetMain.Button(seeTechniquesDef.getAttribute(), "Learn Perks", "wuxPageButton wuxGearCatalogButton", "Perks");
                             let contents = top
                                 + perkSection("Ascensions", buildTakenBranchPerks("Ascensions"), "No ascensions taken yet. Take one with Learn Perks.")
                                 + perkSection("Awakenings", buildTakenBranchPerks("Awakenings"), "No awakenings taken yet. Take one with Learn Perks.")
                                 + perkSection("Skill Points", [buildSkillPointsTile()])
                                 + buildPerkTechniqueList()
                                 + buildCharacterPerks();
-                            return WuxSheetMain.PageCard(WuxDef.Get("Page_Perks"), contents);
+                            return WuxSheetMain.PageCard(WuxDef.Get("Page_Perks"), contents, undefined, undefined, learnButton);
                         },
 
                         // A titled run of tiles; emptyNote shows while none of them is shown
@@ -671,28 +602,23 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                     }
                 }()),
 
-                printAttributes = function (skillsDatabase) {
-                    let contents = buildAttributes.Build(skillsDatabase);
-                    return WuxSheetMain.Build(contents);
+                printAttributes = function () {
+                    return WuxSheetMain.Build(buildAttributes.Build());
                 },
 
                 buildAttributes = buildAttributes || (function () {
                     'use strict';
 
                     var
-                        build = function (database) {
-                            let contents = buildAttributesSection();
-                            contents += buildSkillsSection(database);
-                            return contents;
+                        build = function () {
+                            return WuxSheetMain.PageCard(WuxDef.Get("Page_Attributes"), buildTiles());
                         },
 
-                        buildAttributesSection = function () {
-                            // Below the collapsible tab's own auto-generated info/help box
-                            // (CollapsibleTab's infoDefinition param), above the actual
-                            // attribute dropdowns.
-                            let contents = WuxSheetMain.SlotDisplay("Attr. Pts", WuxDef.GetAttribute("Attribute", WuxDef._error), WuxDef.GetAttribute("Attribute"), WuxDef.GetAttribute("Attribute", WuxDef._max));
-                            contents += WuxSheetMain.MultiRowGroup(buildAttributes(), WuxSheetMain.Table.FlexTable, 3);
-                            return WuxSheetMain.PageCard(WuxDef.Get("Page_Attributes"), contents);
+                        // The points and the tiles, without the card: also in the build
+                        // sidebar (buildStatSummaryStack, WuxGS-Base.js).
+                        buildTiles = function () {
+                            return `${WuxSheetMain.SlotDisplay("Attr. Pts", WuxDef.GetAttribute("Attribute", WuxDef._error), WuxDef.GetAttribute("Attribute"), WuxDef.GetAttribute("Attribute", WuxDef._max))}
+                                <div class="wuxAttributeTiles">${buildAttributes().join("")}</div>`;
                         },
                         buildAttributes = function () {
                             let attributes = WuxDef.Filter([new DatabaseFilterData("group", "Attribute")]);
@@ -705,33 +631,28 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                         },
                         // The title opens the Manual to this attribute (its _moreinfo,
                         // listenerOpenManualForAttributesAndSkills, WuxGS-Backend.js), with
-                        // the headers' "i" badge; the dropdown sits on its own row below.
+                        // the headers' "i" badge. Below it the bonus, large, over a gold bar with
+                        // the rank's name. Both are one dropdown: a see-through select covers
+                        // them, and the attribute's flag shows the picked rank's number and name.
                         printAttribute = function (attributeDefinition, attributeValuesFilter) {
                             let select = WuxSheetMain.Select(attributeDefinition.getAttribute(), attributeValuesFilter, false, "wuxAttributeSelect");
                             let title = WuxSheetMain.Button(attributeDefinition.getAttribute(WuxDef._moreinfo),
                                 `<span class="wuxHeader">${attributeDefinition.title.trim()}<span class="wuxHeaderInfoIcon">i</span></span>`,
                                 "wuxManualButton wuxHeaderManualButton wuxAttributeTitleButton");
-                            let output = `<div class="wuxAttributeTitle">${title}</div>${select}`;
-                            return WuxSheetMain.Table.FlexTableGroup(`<div class="wuxAttributeTile">${output}</div>`, " wuxMinWidth150");
-                        },
-
-                        buildSkillsSection = function (database) {
-                            // The Styles page's skill cards (DisplayStylesPage, WuxGS-Base.js),
-                            // without styles; both pages use the same _rank attribute.
-                            let contents = WuxSheetMain.SlotDisplay("Skill Pts", WuxDef.GetAttribute("Skill", WuxDef._error), WuxDef.GetAttribute("Skill"), WuxDef.GetAttribute("Skill", WuxDef._max));
-                            contents += DisplayStylesPage.PrintSkillCards(database);
-                            return WuxSheetMain.PageCard(WuxDef.Get("Page_Skills"), contents, buildSkillExpertiseInfo());
-                        },
-                        // Skill Expertise's own explanation, appended into this
-                        // section's help box (same "<strong>Name.</strong>
-                        // description" inline shape buildJobs' own buildRolesInfo
-                        // uses for the Jobs page's Role summary). The skill cards'
-                        // info buttons open the same definition in the Manual.
-                        buildSkillExpertiseInfo = function () {
-                            let expertiseDef = WuxDef.Get("SkillExpertise");
-                            return `<div class="wuxDescription"><strong>${expertiseDef.getTitle()}.</strong> ${expertiseDef.getDescription(" ")}</div>`;
+                            // A rank's title is its name and bonus: "Good (+2)".
+                            let faces = attributeValuesFilter.map(rank => {
+                                let [, name, bonus] = rank.getTitle().match(/^(.*?)\s*\((.*)\)$/);
+                                return `<div class="wuxAttributeRank wuxAttributeRank${rank.getVariable()}"><span class="wuxAttributeBonus">${bonus}</span><span class="wuxAttributeBar">${name}</span></div>`;
+                            }).join("");
+                            return `<div class="wuxAttributeTile"><div class="wuxAttributeTitle">${title}</div>
+                                <div class="wuxAttributePick">
+                                    <input type="hidden" class="wuxAttributeRank-flag" name="${attributeDefinition.getAttribute()}" value="0">
+                                    <div class="wuxAttributeRanks">${faces}</div>
+                                    ${select}
+                                </div></div>`;
                         };
                     return {
+                        BuildTiles: buildTiles,
                         Build: build
                     }
                 }()),
@@ -923,7 +844,7 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                             let repeaterContents = `<div class="wuxLoreSpecTop">
                                 ${WuxSheetMain.Select(WuxDef.GetAttribute("Lore_Tier"), tierOptions, false, "wuxLoreType")}
                                 ${subTypeSelect}
-                                ${WuxSheetMain.Button(deleteDef.getAttribute(), `&#10008;`, "wuxLoreSpecDelete")}
+                                ${WuxSheetMain.Button(deleteDef.getAttribute(), deleteDef.getTitle(), "wuxLoreSpecDelete")}
                             </div>`;
 
                             repeaterContents += WuxSheetMain.HiddenIndexField(
@@ -975,13 +896,17 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                 CreationAdvancementCard: () => buildAdvancement.BuildCreationCard(),
                 PrintJobs: printJobs,
                 PrintAttributes: printAttributes,
+                AttributesCard: () => buildAttributes.Build(),
+                AttributeTiles: () => buildAttributes.BuildTiles(),
                 PrintKnowledge: printKnowledge
             }
         }())
 
     return {
         Print: print,
-        CreationAdvancementCard: () => MainContentData.CreationAdvancementCard()
+        CreationAdvancementCard: () => MainContentData.CreationAdvancementCard(),
+        AttributesCard: () => MainContentData.AttributesCard(),
+        AttributeTiles: () => MainContentData.AttributeTiles()
     };
 }());
 
