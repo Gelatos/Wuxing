@@ -1642,7 +1642,7 @@
       "Tier": "1",
       "Action#2": "Boost",
       "E_Type": "Boost",
-      "Formula": "20; CR*20",
+      "Formula": "16; CR*16",
       "D_Effect": "HP",
       "Assessment": "Average 3",
       "Pts": "0 < 15 < 30\n17; 5"
@@ -1682,7 +1682,7 @@
       "Tier": "1",
       "Action#2": "Boost",
       "E_Type": "Boost",
-      "Formula": "10; CR*20",
+      "Formula": "8; CR*8",
       "D_Effect": "HP",
       "Assessment": "Average 1",
       "Pts": "0 < 15 < 30\n12; 4"
@@ -1725,7 +1725,7 @@
       "Tier": "1",
       "Action#2": "Boost",
       "E_Type": "Boost",
-      "Formula": "15; CR*10",
+      "Formula": "10; CR*10",
       "D_Effect": "HP",
       "Assessment": "Average 3",
       "Pts": "0 < 15 < 30\n17; 3"
@@ -1779,7 +1779,7 @@
       "Tier": "1",
       "Action#2": "Boost",
       "E_Type": "Boost",
-      "Formula": "CR*10",
+      "Formula": "6; CR*6",
       "D_Effect": "HP",
       "Assessment": "Average 1",
       "Pts": "0 < 15 < 30\n12; 2"
@@ -1829,7 +1829,7 @@
       "Tier": "1",
       "Action#2": "Boost",
       "E_Type": "Boost",
-      "Formula": "15; CR*10",
+      "Formula": "5; CR*5",
       "D_Effect": "HP",
       "Assessment": "Average 2",
       "Pts": "0 < 15 < 30\n16; 3"
@@ -1876,7 +1876,7 @@
       "Tier": "1",
       "Action#2": "Boost",
       "E_Type": "Boost",
-      "Formula": "CR*10",
+      "Formula": "3; CR*3",
       "D_Effect": "HP",
       "Assessment": "Average 1",
       "Pts": "0 < 15 < 30\n12; 2"
@@ -1926,7 +1926,7 @@
       "Tier": "1",
       "Action#2": "Boost",
       "E_Type": "Boost",
-      "Formula": "5; CR*5",
+      "Formula": "10; CR*10",
       "D_Effect": "HP",
       "Assessment": "Average 2",
       "Pts": "0 < 15 < 30\n16; 2"
@@ -1980,7 +1980,7 @@
       "Tier": "1",
       "Action#2": "Boost",
       "E_Type": "Boost",
-      "Formula": "5; CR*5",
+      "Formula": "6; CR*6",
       "D_Effect": "HP",
       "Assessment": "Average 1",
       "Pts": "0 < 15 < 30\n12; 2"
@@ -2030,7 +2030,7 @@
       "Tier": "1",
       "Action#2": "Boost",
       "E_Type": "Boost",
-      "Formula": "25; CR*10",
+      "Formula": "5; CR*5",
       "D_Effect": "HP",
       "Assessment": "Average 3",
       "Pts": "0 < 15 < 30\n17; 4"
@@ -2084,7 +2084,7 @@
       "Tier": "1",
       "Action#2": "Boost",
       "E_Type": "Boost",
-      "Formula": "CR*10",
+      "Formula": "3; CR*3",
       "D_Effect": "HP",
       "Assessment": "Average 1",
       "Pts": "0 < 15 < 30\n12; 2"

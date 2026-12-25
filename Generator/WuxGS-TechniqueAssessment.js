@@ -403,7 +403,8 @@ class TechniqueAssessment {
             pointCalc: []
         }
 
-        let energyValue = [8,11,16,22,30,39,50,62,76,91];
+        // Qi no longer buys rank-ups, and Potency does the scaling, so each Qi past the second adds 4.
+        let energyValue = [8,11,15,19,23,27,31,35,39,43];
         output.points = energyValue[energy];
         
         if (technique.action == "Full" || technique.action == "Social") {
