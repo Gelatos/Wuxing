@@ -710,8 +710,7 @@
 }
 
 .sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatCellLabel,
-.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatTag,
-.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatPerRank {
+.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatTag {
     font-family: "Noto Serif TC", "Source Serif Pro", Georgia, serif;
     color: #b39a6c;
 }

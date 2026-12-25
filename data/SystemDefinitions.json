@@ -2242,21 +2242,6 @@
       "Variable": "techtier{0}{1}"
     },
     {
-      "Name": "TechRank",
-      "Group": "Untyped",
-      "Variable": "techrank{0}{1}"
-    },
-    {
-      "Name": "TechRankUp",
-      "Group": "Untyped",
-      "Variable": "techrankup{0}{1}"
-    },
-    {
-      "Name": "TechRankDown",
-      "Group": "Untyped",
-      "Variable": "techrankdown{0}{1}"
-    },
-    {
       "Name": "TechDisplayName",
       "Group": "Untyped",
       "Variable": "techdisplayname{0}{1}"
@@ -2375,11 +2360,6 @@
       "Name": "TechWillBreakEffect",
       "Group": "Untyped",
       "Variable": "techwillbreakeffect{0}{1}"
-    },
-    {
-      "Name": "TechEnhanceEffect",
-      "Group": "Untyped",
-      "Variable": "techenhanceeffect{0}{1}"
     },
     {
       "Name": "TechDef",
@@ -3323,7 +3303,7 @@
       "Title": "Effects",
       "Group": "System",
       "Sub Group": "SysTech Properties4",
-      "Description": "At the bottom of every Technique is a list of Effects. These effects occur as long as you meet the conditions of the effect headers. There are 5 types of effect headers: Free, Skill Check, On Enter, WillBreak, and Increase Rank."
+      "Description": "At the bottom of every Technique is a list of Effects. These effects occur as long as you meet the conditions of the effect headers. There are 4 types of effect headers: Free, Skill Check, On Enter, and WillBreak."
     },
     {
       "Name": "FreeEffects",
@@ -3370,19 +3350,6 @@
       "Group": "System",
       "Sub Group": "SysTech Properties4",
       "Description": "When a character's Willpower depletes to zero they can suffer from a technique's will break effects. You can choose to not trigger a technique's will break effects. When a will break is triggered, the effects listed occur to the target and then their Willpower restores to full."
-    },
-    {
-      "Name": "IncreaseRankEffects",
-      "Title": "Increase Rank Effects",
-      "Group": "System",
-      "Sub Group": "SysTech Properties4",
-      "Description": "Some Techniques allow you to increase their base power by spending more Qi on the effect. You gain the effects listed every time you increase the amount of Qi you spend on the Technique. "
-    },
-    {
-      "Name": "IncreaseRankEffects",
-      "Group": "System",
-      "Sub Group": "SysTech Properties4",
-      "Description": "On any single Technique you can spend a maximum amount of Qi equal to your CR + 1"
     },
     {
       "Name": "BasicTech",
@@ -3560,12 +3527,6 @@
       "Name": "TechOnEndFocus",
       "Group": "Title",
       "Description": "When focus ends on this technique, "
-    },
-    {
-      "Name": "TechEnhancement",
-      "Title": "Rank Up Effects",
-      "Group": "Title",
-      "Description": "You may increase the rank of this technique so that it becomes more powerful. Each time you increase the rank you spend 1 additional Qi to gain the effects listed below."
     },
     {
       "Title": "Notes"

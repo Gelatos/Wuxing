@@ -1,6 +1,6 @@
 var WuxWorkerActions = WuxWorkerActions || (function () {
     // Same affinity fields/computation FormeTechniqueDatabase.setupPostGetAttr uses -
-    // needed here too since rankTechnique/swapTechniqueVariant populate the
+    // needed here too since swapTechniqueVariant populates the
     // FormeTechniques repeater's variant buttons but don't otherwise build a full
     // FormeTechniqueDatabase instance.
     const getUserAffinityFields = function () {
@@ -10,68 +10,6 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
         let advancedAffinities = attrHandler.parseString(affinityFields[1]).split(";").map(s => s.trim()).filter(s => s !== "");
         return [attrHandler.parseString(affinityFields[0]), ...advancedAffinities, attrHandler.parseString(affinityFields[2])];
     };
-    const rankTechnique = function (attributeHandler, repeatingSectionName, sourceFieldName, rankChange) {
-        let styleWorker = new WuxStyleWorkerBuild();
-        attributeHandler.addMod([styleWorker.attrBuildDraft, styleWorker.attrMax]);
-
-        let techniquesRepeater = new WorkerRepeatingSectionHandler(repeatingSectionName);
-        let selectedId = techniquesRepeater.getIdFromFieldName(sourceFieldName);
-        let techniqueNameField = techniquesRepeater.getFieldName(
-            selectedId, WuxDef.GetUntypedVariable("Action", "TechTrueName"));
-        let crField = WuxDef.GetVariable("CR");
-        let fullNameField = WuxDef.GetVariable("FullName");
-        let affinityFields = getUserAffinityFields();
-
-        attributeHandler.addMod([techniqueNameField, crField, fullNameField].concat(affinityFields));
-
-        attributeHandler.addGetAttrCallback(function (attrHandler) {
-            styleWorker.setBuildStatsDraft(attrHandler);
-            let techniqueName = attrHandler.parseString(techniqueNameField);
-            Debug.Log(`Ranking ${rankChange > 0 ? "Up" : "Down"} ${techniqueName}`);
-            // Rank is shared across variants, so it's always stored under the root
-            // technique's own name/variable - the displayed technique (which may be a
-            // variant) only matters for the rank cap and for what stays on screen.
-            let displayTechnique = WuxTechs.Get(techniqueName);
-            let rootTechnique = WuxTechs.Get(displayTechnique.getRootName());
-            let updatingAttr = rootTechnique.createDefinition(WuxDef.Get("Technique")).getVariable();
-            let newRank;
-            let techniqueData = styleWorker.getTechniqueData(techniqueName);
-            if (techniqueData != undefined) {
-                newRank = techniqueData.rank + rankChange;
-            }
-            else {
-                newRank = 1 + rankChange;
-                styleWorker.changeWorkerAttribute(attributeHandler, updatingAttr, newRank, rootTechnique.techSet);
-            }
-
-            if (rankChange > 0) {
-                let maxRank = displayTechnique.getMaxRank(attrHandler.parseInt(crField));
-                newRank = Math.min(newRank, maxRank);
-            }
-            else {
-                newRank = Math.max(newRank, 1);
-            }
-            if (rankChange > 0) {
-                let shortfall = WuxSpendingLimit.GetFieldShortfall(attrHandler, new WuxStyleWorkerBuild(), updatingAttr,
-                    {value: newRank, group: rootTechnique.techSet});
-                if (shortfall != undefined) {
-                    WuxSpendingLimit.WarnShortfall(attrHandler, shortfall);
-                    return;
-                }
-            }
-            Debug.Log(`${techniqueName} (shared with ${rootTechnique.name}) set to rank ${newRank}`);
-            styleWorker.updateBuildStats(attrHandler, updatingAttr, {value: newRank, group: rootTechnique.techSet});
-            styleWorker.updatePoints(attrHandler);
-
-            let techniqueAttributeHandler = new TechniqueDataAttributeHandler(attrHandler, "Action");
-            techniqueAttributeHandler.setRepeaterData(techniquesRepeater);
-            techniqueAttributeHandler.setId(selectedId);
-            displayTechnique.setRank(newRank);
-            let userAffinities = getUserAffinities(attrHandler, affinityFields);
-            techniqueAttributeHandler.setTechniqueInfo(displayTechnique, true, {excludeCurrent: true, userAffinities: userAffinities});
-        });
-        attributeHandler.run();
-    }
     const getStyleSlotRepeaterIDs = function (repeaterSlotData, index, finishCallback) {
         if (index >= repeaterSlotData.length) {
             finishCallback(repeaterSlotData);
@@ -314,50 +252,6 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
             loader.run();
         },
 
-        // The basic actions' rank buttons (BasicTechniqueDisplayBuilder,
-        // WuxGS-FeatureDisplayBuilder.js). Their cards are printed once per rank, so only
-        // the stored rank changes here.
-        rankBasicTechnique = function (eventinfo, rankChange) {
-            let suffix = rankChange > 0 ? "_techrankup" : "_techrankdown";
-            let technique = WuxTechSections.GetBasicTechniques().find(technique =>
-                WuxTechSections.GetBasicVariable(technique, suffix) === eventinfo.sourceAttribute);
-            if (technique == undefined) {
-                return;
-            }
-            let attributeHandler = new WorkerAttributeHandler();
-            let styleWorker = new WuxStyleWorkerBuild();
-            let crField = WuxDef.GetVariable("CR");
-            attributeHandler.addMod([styleWorker.attrBuildDraft, styleWorker.attrMax, crField]);
-            attributeHandler.addGetAttrCallback(function (attrHandler) {
-                styleWorker.setBuildStatsDraft(attrHandler);
-                let maxRank = technique.getMaxRank(attrHandler.parseInt(crField, 1));
-                let techniqueData = styleWorker.getTechniqueData(technique.name);
-                let currentRank = techniqueData != undefined ? techniqueData.rank : 1;
-                let newRank = Math.max(1, Math.min(currentRank + rankChange, maxRank));
-                Debug.Log(`${technique.name} set to rank ${newRank}`);
-                styleWorker.updateBuildStats(attrHandler, WuxTechSections.GetBasicVariable(technique),
-                    {value: newRank, group: technique.techSet});
-                styleWorker.updatePoints(attrHandler);
-                attrHandler.addUpdate(WuxTechSections.GetBasicVariable(technique, "_techrank"), newRank);
-                attrHandler.addUpdate(WuxTechSections.GetBasicVariable(technique, "_techcanrankup"), newRank < maxRank ? "1" : "0");
-            });
-            attributeHandler.run();
-        },
-        rankUpBasicTechnique = function (eventinfo) {
-            rankBasicTechnique(eventinfo, 1);
-        },
-        rankDownBasicTechnique = function (eventinfo) {
-            rankBasicTechnique(eventinfo, -1);
-        },
-
-        rankUpTechnique = function (eventinfo, repeatingSection) {
-            let attributeHandler = new WorkerAttributeHandler();
-            rankTechnique(attributeHandler, repeatingSection, eventinfo.sourceAttribute, 1);
-        },
-        rankDownTechnique = function (eventinfo, repeatingSection) {
-            let attributeHandler = new WorkerAttributeHandler();
-            rankTechnique(attributeHandler, repeatingSection, eventinfo.sourceAttribute, -1);
-        },
         swapTechniqueVariant = function (attributeHandler, repeatingSectionName, sourceFieldName) {
             let styleWorker = new WuxStyleWorkerBuild();
             attributeHandler.addMod([styleWorker.attrBuildDraft, styleWorker.attrMax]);
@@ -374,9 +268,6 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
                 slotFields.push(techniqueAttributeHandler.getVariantFieldName(i));
             }
             let affinityFields = getUserAffinityFields();
-            // setTechniqueRankButtons (run via setTechniqueInfo below) needs CR fetched
-            // ahead of time too, or it silently falls back to a default of 1 and makes
-            // both rank buttons compute as disabled regardless of the real max rank.
             attributeHandler.addMod([selectField, WuxDef.GetVariable("CR")].concat(slotFields).concat(affinityFields));
 
             attributeHandler.addGetAttrCallback(function (attrHandler) {
@@ -395,12 +286,6 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
                 let technique = WuxTechs.Get(slotValue.substring(separatorIndex + 1));
                 if (technique == undefined) {
                     return;
-                }
-                // Rank is shared across variants (see rankTechnique) - carry it over
-                // rather than letting the newly displayed variant reset to its default.
-                let techniqueData = styleWorker.getTechniqueData(technique.name);
-                if (techniqueData != undefined) {
-                    technique.setRank(techniqueData.rank);
                 }
                 let userAffinities = getUserAffinities(attrHandler, affinityFields);
                 techniqueAttributeHandler.setTechniqueInfo(technique, true, {excludeCurrent: true, userAffinities: userAffinities});
@@ -584,8 +469,8 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
     const openTechniqueMoreInfo = function (eventinfo, repeaterId) {
         // Roll20 marks eventinfo.sourceType "sheetworker" (not "player") when a
         // change comes from another sheet worker's setAttrs() rather than a real
-        // click - rewriting this same row's fields in bulk (rank change/variant
-        // swap both go through setTechniqueInfo, WJS-Service.js, via
+        // click - rewriting this same row's fields in bulk (a variant
+        // swap goes through setTechniqueInfo, WJS-Service.js, via
         // addRepeatingSectionRowUpdate) fires change events across the row,
         // including this button's own trigger, even though setTechniqueInfo
         // never explicitly writes it. Only an actual click has sourceType
@@ -632,7 +517,6 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
 
         let nameVar = techniqueAttributeHandler.getVariable("TechName");
         let trueNameVar = techniqueAttributeHandler.getVariable("TechTrueName");
-        let rankVar = techniqueAttributeHandler.getVariable("TechRank");
         let contentVar = techniqueAttributeHandler.getVariable(section.attribute, WuxDef._max);
         let labelVar = section.labelText == undefined
             ? techniqueAttributeHandler.getVariable(section.labelAttribute || section.attribute, section.labelSuffix)
@@ -640,7 +524,7 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
         let extraLabelVar = section.extraLabelAttribute != undefined
             ? techniqueAttributeHandler.getVariable(section.extraLabelAttribute)
             : undefined;
-        attributeHandler.addMod([nameVar, trueNameVar, rankVar, contentVar]);
+        attributeHandler.addMod([nameVar, trueNameVar, contentVar]);
         if (labelVar != undefined) {
             attributeHandler.addMod(labelVar);
         }
@@ -651,7 +535,6 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
         attributeHandler.addFinishCallback(function (attrHandler) {
             let techniqueName = attrHandler.parseString(nameVar);
             let trueName = attrHandler.parseString(trueNameVar);
-            let rank = attrHandler.parseInt(rankVar, 0);
             let label = labelVar != undefined ? attrHandler.parseString(labelVar) : section.labelText;
             if (extraLabelVar != undefined) {
                 label = `${label} - ${attrHandler.parseString(extraLabelVar)}`;
@@ -675,7 +558,7 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
                 subGroup: `${techniqueName} - ${section.title}`,
                 description: description
             }];
-            WuxWorkerManual.OpenManualWithContent(entries.concat(getEffectExplanationEntries(trueName, section.attribute, rank)));
+            WuxWorkerManual.OpenManualWithContent(entries.concat(getEffectExplanationEntries(trueName, section.attribute)));
         });
         attributeHandler.run();
     };
@@ -700,13 +583,9 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
             if (section == undefined) {
                 continue;
             }
-            let rankVar = WuxTechSections.GetBasicVariable(technique, "_techrank");
             let attributeHandler = new WorkerAttributeHandler();
-            attributeHandler.addMod(rankVar);
             attributeHandler.addUpdate(eventinfo.sourceAttribute, "0");
             attributeHandler.addFinishCallback(function (attrHandler) {
-                let rank = attrHandler.parseInt(rankVar, 1);
-                technique.setRank(rank);
                 let displayData = new TechniqueDisplayData(technique);
                 let entries = [{
                     title: section.getLabel(displayData),
@@ -715,7 +594,7 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
                     description: (section.getDescription != undefined ? section.getDescription(displayData) : "") || " "
                 }];
                 WuxWorkerManual.OpenManualWithContent(section.attribute != undefined
-                    ? entries.concat(getEffectExplanationEntries(technique.name, section.attribute, rank))
+                    ? entries.concat(getEffectExplanationEntries(technique.name, section.attribute))
                     : entries);
             });
             attributeHandler.run();
@@ -723,15 +602,14 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
         }
     };
 
-    // "On Enter Effects"/Enhancement header buttons (WuxGS-Backend.js's
+    // "On Enter Effects" header buttons (WuxGS-Backend.js's
     // listenerOpenTechniqueFixedMoreInfo) - the button points at one fixed,
-    // technique-independent definition (Trait_OnEnter/Title_TechEnhancement),
+    // technique-independent definition (Trait_OnEnter),
     // but still renders inside each technique's own repeating row, so the
     // generator now binds it per repeater/row like openTechniqueMoreInfo above
     // instead of as a bare global attribute. That means eventinfo.sourceAttribute
-    // here is the full row-qualified name (e.g. "...-XXXX_ttl-techenhancement_
-    // moreinfo"), not the bare "ttl-techenhancement_moreinfo" the two fixed
-    // definitions' own getVariable(_moreinfo) computes - matched with endsWith
+    // here is the full row-qualified name, not the bare one the fixed
+    // definition's own getVariable(_moreinfo) computes - matched with endsWith
     // rather than equality. Resets its own trigger back to "0" after dispatch,
     // same reason openTechniqueMoreInfo does - so it can be clicked again
     // without an intervening uncheck, and doesn't sit "on" for some other
@@ -740,7 +618,7 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
         if (eventinfo.newValue !== "on") {
             return;
         }
-        let defs = [WuxDef.Get("Trait_OnEnter"), WuxDef.Get("Title_TechEnhancement")];
+        let defs = [WuxDef.Get("Trait_OnEnter")];
         let definition = defs.find((def) => eventinfo.sourceAttribute.endsWith(def.getVariable(WuxDef._moreinfo)));
         if (definition == undefined) {
             return;
@@ -765,35 +643,12 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
     // Action/Range/Traits don't have a structured (non-bracket-string)
     // equivalent yet, so they're skipped (sectionAttribute won't match any
     // branch below).
-    // rank: WuxTechs.Get always returns a fresh technique at rank 0 (the base
-    // data, WJS-TechDef.js) - rank is applied at runtime via setRank, never
-    // baked into the lookup itself. Without re-applying the row's actual
-    // current rank here, TechniqueEffect.getEffects()'s rank>1 enhancement
-    // merge (WAPI-Database.js) never runs, so any stat (e.g. Potency) that
-    // only enters an effect's formula through that merge - rather than being
-    // in the base formula from rank 1 - silently never shows up here, even
-    // though the card's own display text (built from a rank-correct technique
-    // instance) shows it fine.
-    const getEffectExplanationEntries = function (techniqueName, sectionAttribute, rank) {
+    const getEffectExplanationEntries = function (techniqueName, sectionAttribute) {
         let technique = WuxTechs.Get(techniqueName);
         if (technique == undefined) {
             return [];
         }
-        technique.setRank(rank);
 
-        // Formula references are grabbed BEFORE constructing TechniqueDisplayData
-        // below, not after - TechniqueDisplayData.setEffects (WAPI-Database.js)
-        // builds enhanceEffect last, and TechniqueEffectDisplayEnhancmenteData.
-        // importEffectData reassigns effect.formula in place (to the
-        // enhancement's own, often-empty formula) for every effect that's both
-        // check/core-gated AND enhancing (e.g. a Damage effect with
-        // enhancing:"1") - a real, shared effect object mutation, not a copy.
-        // Reading effect.formula fresh AFTER that constructor runs (the
-        // original order here) meant this always saw the already-overwritten,
-        // typically workers:[] formula instead of the real one, silently
-        // dropping any stat (e.g. Potency) the base formula referenced. Once
-        // captured into this array, the reference is unaffected by that later
-        // reassignment on the effect object itself.
         let formulas = [];
         if (sectionAttribute == "TechCoreEffect" || sectionAttribute == "TechCheckEffect") {
             // "" = a core/free effect, "Core" = gated behind the technique's
@@ -855,13 +710,9 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
         RefreshShownTechniques: refreshShownTechniques,
         RemoveDuplicateTechniques: removeDuplicateTechniques,
         UpdateFormeActionsForCRChange: updateFormeActionsForCRChange,
-        RankUpTechnique: rankUpTechnique,
-        RankDownTechnique: rankDownTechnique,
         SwapTechniqueVariant: swapTechniqueVariantEvent,
         RemoveAllOldStyleData: removeAllOldStyleData,
         SetCustomTechnique: setCustomTechnique,
-        RankUpBasicTechnique: rankUpBasicTechnique,
-        RankDownBasicTechnique: rankDownBasicTechnique,
         SetBasicTechniquesFolded: setBasicTechniquesFolded,
         PickFilterOption: pickFilterOption,
         CheckPickFilters: checkPickFilters,
@@ -1454,10 +1305,7 @@ class FormeTechniqueDatabaseBase {
     }
     buildRow(techniqueAttributeHandler, techniqueData, characterAttrHandler) {
         let technique = techniqueData.technique;
-        // Before the rank is set: reading a ranked technique's effects merges its
-        // enhancement into them (TechniqueData.getEffects).
         let signature = this.getCharacterStatSignature(techniqueData, characterAttrHandler);
-        technique.setRank(techniqueData.techniqueRank);
         techniqueAttributeHandler.setTechniqueInfo(technique, true,
             {excludeCurrent: true, userAffinities: this.userAffinities}, characterAttrHandler);
         techniqueAttributeHandler.setStatSignature(signature);
@@ -1705,16 +1553,12 @@ class FormeTechniqueDatabase extends FormeTechniqueDatabaseBase {
 
     // The basic actions' cards are printed into the sheet (buildBasicTechnique,
     // WuxGS-Base.js); these are the few attributes they show or hide themselves by: the
-    // rank of the ones that can be ranked, and for the ones that need an affinity, whether
+    // ones that need an affinity, whether
     // they show and why the character can't use them.
     getBasicSyncVariables() {
         let variables = [WuxTechSections.GetSheetNameVariable()]
             .concat(WuxTechSections.GetBasicGroupChecks().map(WuxTechSections.GetGroupCheckVariable));
         WuxTechSections.GetBasicTechniques().forEach((technique) => {
-            if (WuxTechSections.IsRankable(technique)) {
-                variables.push(WuxTechSections.GetBasicVariable(technique, "_techrank"),
-                    WuxTechSections.GetBasicVariable(technique, "_techcanrankup"));
-            }
             if (WuxTechSections.IsRestricted(technique)) {
                 variables.push(WuxTechSections.GetBasicVariable(technique, "_techshown"),
                     WuxTechSections.GetBasicVariable(technique, "_techunusable"));
@@ -1728,15 +1572,7 @@ class FormeTechniqueDatabase extends FormeTechniqueDatabaseBase {
         }
     }
     syncBasicTechniques(attrHandler) {
-        let rankData = this.styleWorker.getAllBasicTechniqueData();
         WuxTechSections.GetBasicTechniques().forEach((technique) => {
-            if (WuxTechSections.IsRankable(technique)) {
-                let maxRank = Math.max(1, technique.getMaxRank(this.userCr));
-                let rank = rankData[technique.name] != undefined ? rankData[technique.name].rank : 1;
-                rank = Math.max(1, Math.min(rank, maxRank));
-                this.updateIfChanged(attrHandler, WuxTechSections.GetBasicVariable(technique, "_techrank"), rank);
-                this.updateIfChanged(attrHandler, WuxTechSections.GetBasicVariable(technique, "_techcanrankup"), rank < maxRank ? "1" : "0");
-            }
             if (WuxTechSections.IsRestricted(technique)) {
                 let reasons = this.getUnusableReasons(technique);
                 this.updateIfChanged(attrHandler, WuxTechSections.GetBasicVariable(technique, "_techshown"), this.isShown(technique, reasons) ? "1" : "0");

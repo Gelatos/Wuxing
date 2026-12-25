@@ -138,7 +138,7 @@ class BaseFeatureDisplayBuilder {
     }
 
     printControls() {
-        let contents = `${this.printRankButtons()}${this.printVariants()}`;
+        let contents = `${this.printVariants()}`;
         return contents.trim() == "" ? "" : `<div class="wuxFeatControls">${contents}</div>`;
     }
 
@@ -152,18 +152,6 @@ class BaseFeatureDisplayBuilder {
     }
 
     printVariants() {}
-
-    // Increase/Decrease Rank - only TechniqueRepeaterDisplayBuilderUsable
-    // overrides this (the Actions page's sections are the only repeaters with a rank
-    // to change). Explicit "" (not the bare no-return stub printVariants() uses
-    // above, which prints literally as the string "undefined" unless every
-    // other subclass remembers to override it back to "" - see
-    // BaseTechniqueDisplayBuilder's own printVariants() comment) since every
-    // other caller here (items, static/non-repeater technique displays) has
-    // nothing to print for this.
-    printRankButtons() {
-        return "";
-    }
 
     printActionType() {}
     printActionTypeField (input, contents) {
@@ -253,8 +241,7 @@ class BaseTechniqueDisplayBuilder extends BaseFeatureDisplayBuilder {
             ${this.printOnEnter()}
             ${this.printCheckEffects()}
             ${this.printEndEffects()}
-            ${this.printWillBreakEffects()}
-            ${this.printEnhancementEffects()}`);
+            ${this.printWillBreakEffects()}`);
     }
 
     // label: "Range" (a More Info button when there's a description), main: the
@@ -344,20 +331,6 @@ class BaseTechniqueDisplayBuilder extends BaseFeatureDisplayBuilder {
     printWillBreakEffects() {}
     printWillBreakEffectsField (title, contents) {
         return this.printSectionField(this.printSectionFlag("WillBreak"), title, contents);
-    }
-
-    printEnhancementEffects() {}
-    // Title_TechEnhancement is a fixed, technique-independent definition (the
-    // same writeup for every technique's Enhancement section) - reuses the
-    // existing status-effect More Info mechanism directly
-    // (WuxWorkerManual.OpenManualWithDefinitions via the definition's own
-    // _moreinfo attribute) instead of the per-technique embedded-content path,
-    // since there's nothing per-technique to embed.
-    printEnhancementEffectsField(contents) {
-        let enhancementDef = WuxDef.Get("Title_TechEnhancement");
-        let title = this.printMoreInfoButton(enhancementDef.getTitle(), enhancementDef.getAttribute(WuxDef._moreinfo));
-        return this.printSectionField(this.printSectionFlag("Enhance"), title, contents,
-            `<span class="wuxFeatPerRank">per rank</span>`);
     }
 }
 
@@ -495,14 +468,6 @@ class TechniqueDisplayBuilder extends BaseTechniqueDisplayBuilder {
             this.printSpan(this.displayData.getWillBreakEffects("\n"))
         );
     }
-    printEnhancementEffects() {
-        if (this.displayData.enhanceEffect == "") {
-            return "";
-        }
-        return this.printEnhancementEffectsField(
-            this.printSpan(this.displayData.getEnhanceEffects("\n"))
-        );
-    }
 }
 
 class TechniqueDisplayBuilderUsable extends TechniqueDisplayBuilder {
@@ -571,19 +536,6 @@ class BasicTechniqueDisplayBuilder extends TechniqueDisplayBuilderUsable {
         }
         return this.printTargetTypeField(this.printSpan(this.displayData.targetType),
             this.printTooltip("Target", "Range", this.displayData.targetDesc, this.getBasicAttribute("_moreinfo_range")));
-    }
-    printRankButtons() {
-        let technique = this.displayData.technique;
-        if (!WuxTechSections.IsRankable(technique)) {
-            return "";
-        }
-        let printButton = (suffix, icon, className) => WuxSheetMain.Button(this.getBasicAttribute(suffix),
-            `<span class='wuxFeatureButtonIcon wuxRankButtonIcon-${icon}'></span>`, className);
-        let rankDownButton = printButton("_techrankdown", "Down", technique.rank > 1 ? "wuxFeatureButton" : "wuxFeatureButtonDisabled");
-        let rankUpButton = WuxSheetMain.HiddenSpanFieldToggle(this.getBasicAttribute("_techcanrankup"),
-            printButton("_techrankup", "Up", "wuxFeatureButton"),
-            printButton("_techrankup", "Up", "wuxFeatureButtonDisabled"));
-        return `<div class="wuxTechRankButtons"><span class="wuxTechRankButtonsLabel">Rank</span>${rankDownButton}${rankUpButton}</div>`;
     }
     // "0" means the effects show - see TechniqueRepeaterDisplayBuilderUsable.printShowEffectsToggle.
     printHeaderBlockField(contents, intro) {
@@ -809,15 +761,6 @@ class TechniqueRepeaterDisplayBuilder extends BaseTechniqueDisplayBuilder {
             )
         );
     }
-    printEnhancementEffects() {
-        // Enhance effect text is piggybacked onto TechOnEnter's max slot.
-        let fieldName = this.getActionTypeAttribute("TechOnEnter", WuxDef._max);
-        return WuxSheetMain.HiddenField(fieldName,
-            this.printEnhancementEffectsField(
-                this.printSpan(fieldName)
-            )
-        );
-    }
 }
 
 class TechniqueRepeaterDisplayBuilderUsable extends TechniqueRepeaterDisplayBuilder {
@@ -828,35 +771,12 @@ class TechniqueRepeaterDisplayBuilderUsable extends TechniqueRepeaterDisplayBuil
     printName() {
         return this.printNameField(this.printUseButton(`@{${WuxDef.GetVariable("Action_Use")}}`, this.printSpanActionTypeAttribute("TechName")));
     }
-    printRankButtons() {
-        let rankUpField = this.getActionTypeAttribute("TechRankUp");
-        // wuxRankButtonIcon-Up/-Down are empty spans - the triangle itself is
-        // drawn in pure CSS (WCSS-Specialized.css), not a text character, so
-        // it can't overflow the button's box the way an arrow glyph did.
-        let rankUpButton = WuxSheetMain.HiddenSpanFieldToggle(this.getActionTypeAttribute("TechRankUp", WuxDef._max),
-            WuxSheetMain.Button(rankUpField, "<span class='wuxFeatureButtonIcon wuxRankButtonIcon-Up'></span>", "wuxFeatureButton"),
-            WuxSheetMain.Button(rankUpField, "<span class='wuxFeatureButtonIcon wuxRankButtonIcon-Up'></span>", "wuxFeatureButtonDisabled"));
-        let rankDownField = this.getActionTypeAttribute("TechRankDown");
-        let rankDownButton = WuxSheetMain.HiddenSpanFieldToggle(this.getActionTypeAttribute("TechRankDown", WuxDef._max),
-            WuxSheetMain.Button(rankDownField, "<span class='wuxFeatureButtonIcon wuxRankButtonIcon-Down'></span>", "wuxFeatureButton"),
-            WuxSheetMain.Button(rankDownField, "<span class='wuxFeatureButtonIcon wuxRankButtonIcon-Down'></span>", "wuxFeatureButtonDisabled"));
-        let contents = `<div class="wuxTechRankButtons"><span class="wuxTechRankButtonsLabel">Rank</span>${rankDownButton}${rankUpButton}</div>`;
-
-        // Only techniques with an enhancement effect can have their rank
-        // increased at all - same gate printEnhancementEffects' own text
-        // used to apply to this whole block back when the buttons lived
-        // there (TechOnEnter's max slot is empty for a technique with no
-        // enhancement effect, so HiddenField hides this row entirely for
-        // those instead of showing a permanently-disabled pair of arrows).
-        let fieldName = this.getActionTypeAttribute("TechOnEnter", WuxDef._max);
-        return WuxSheetMain.HiddenField(fieldName, contents);
-    }
 
     // Show/Hide Effects toggle - same button/format the Gear tab's owned-item
     // technique section and the Learned Styles list already use
     // (printCatalogItemTechniqueSection/addStyleListRepeaterContents,
     // WuxGS-Base.js: wuxShowEffectsButton class, TechShowEffects attribute,
-    // HiddenFieldToggle). Name/Variants/Rank buttons (printRankButtons above)
+    // HiddenFieldToggle). Name/Variants buttons
     // and the header's Action Type/Range/Cost row (printHeaderBlockField
     // below) stay visible regardless of this toggle - only printInfoBlock's
     // effects gate on it.
@@ -905,8 +825,7 @@ class TechniqueRepeaterDisplayBuilderUsable extends TechniqueRepeaterDisplayBuil
             ${this.printOnEnter()}
             ${this.printCheckEffects()}
             ${this.printEndEffects()}
-            ${this.printWillBreakEffects()}
-            ${this.printEnhancementEffects()}`;
+            ${this.printWillBreakEffects()}`;
         // HiddenAuxField (the "0"/default branch), not HiddenField - see
         // printShowEffectsToggle's own comment on why "0" means shown here.
         return this.printInfoBlockField(WuxSheetMain.HiddenAuxField(showEffectsAttr, effectsContent));

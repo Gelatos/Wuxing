@@ -877,7 +877,6 @@ var ActionBuilder = ActionBuilder || (function () {
         print = function () {
             let output = "";
             output += listenerEnterActionsPage();
-            output += listenerRankRepeatingStyles();
             output += listenerSwapTechniqueVariant();
             output += listenerBasicTechniques();
             output += listenerBasicTechniqueFoldButtons();
@@ -904,24 +903,6 @@ var ActionBuilder = ActionBuilder || (function () {
             return WuxSheetBackend.OnChange([WuxDef.GetVariable("Page"), WuxDef.GetVariable("Forme_AllowOverspending")],
                 `WuxSpendingLimit.ClearWarning()`, true);
         },
-        listenerRankRepeatingStyles = function () {
-            let repeaters = WuxTechSections.GetRepeaterIds();
-            let baseDef = WuxDef.Get("Action");
-            let rankUpVar = baseDef.getVariable(`-${WuxDef.GetVariable("TechRankUp")}`);
-            let rankDownVar = baseDef.getVariable(`-${WuxDef.GetVariable("TechRankDown")}`);
-            
-            let output = "";
-            for (let i = 0; i < repeaters.length; i++) {
-                let repeaterName = repeaters[i];
-                let repeaterVar =  WuxDef.GetVariable(repeaterName);
-                output += `${WuxSheetBackend.OnChange([`${repeaterVar}:${rankUpVar}`],
-                    `WuxWorkerActions.RankUpTechnique(eventinfo, "${repeaterName}")`, true)}
-                ${WuxSheetBackend.OnChange([`${repeaterVar}:${rankDownVar}`],
-                    `WuxWorkerActions.RankDownTechnique(eventinfo, "${repeaterName}")`, true)}`;
-            }
-            
-            return output;
-        },
         listenerSwapTechniqueVariant = function () {
             let repeaters = WuxTechSections.GetRepeaterIds();
             let baseDef = WuxDef.Get("Action");
@@ -940,13 +921,10 @@ var ActionBuilder = ActionBuilder || (function () {
         // The basic actions' printed cards (buildBasicTechnique, WuxGS-Base.js).
         listenerBasicTechniques = function () {
             let techniques = WuxTechSections.GetBasicTechniques();
-            let rankable = techniques.filter(WuxTechSections.IsRankable);
             let getVariables = (list, suffix) => list.map(technique => WuxTechSections.GetBasicVariable(technique, suffix));
             let moreInfoSuffixes = ["_moreinfo_action", "_moreinfo_range", "_moreinfo_traits", "_moreinfo_core", "_moreinfo_check", "_moreinfo_willbreak"];
-            return `${WuxSheetBackend.OnChange(getVariables(rankable, "_techrankup"), `WuxWorkerActions.RankUpBasicTechnique(eventinfo)`, true)}
-                ${WuxSheetBackend.OnChange(getVariables(rankable, "_techrankdown"), `WuxWorkerActions.RankDownBasicTechnique(eventinfo)`, true)}
-                ${WuxSheetBackend.OnChange(moreInfoSuffixes.flatMap(suffix => getVariables(techniques, suffix)),
-                `WuxWorkerActions.OpenBasicTechniqueMoreInfo(eventinfo)`, true)}`;
+            return WuxSheetBackend.OnChange(moreInfoSuffixes.flatMap(suffix => getVariables(techniques, suffix)),
+                `WuxWorkerActions.OpenBasicTechniqueMoreInfo(eventinfo)`, true);
         },
         listenerSetDataRepeatingStyles = function () {
             return `${WuxSheetBackend.OnChange([`${WuxDef.GetVariable("RepeatingCustomTech")}:${WuxDef.GetVariable("Action_SetData")}`],
@@ -1549,19 +1527,18 @@ var PopupBuilder = PopupBuilder || (function () {
             }
             return output;
         },
-        // "On Enter Effects" and the Enhancement section's header tooltip both
-        // point at one fixed, technique-independent definition (same writeup
-        // regardless of which technique it's shown on - Trait_OnEnter /
-        // Title_TechEnhancement) - but the button itself still renders inside
-        // each technique's own repeating row (printEnhancementEffects/
-        // printOnEnter, WuxGS-FeatureDisplayBuilder.js), so - same as every
+        // "On Enter Effects"'s header tooltip points at one fixed,
+        // technique-independent definition (same writeup regardless of which
+        // technique it's shown on - Trait_OnEnter) - but the button itself still
+        // renders inside each technique's own repeating row (printOnEnter,
+        // WuxGS-FeatureDisplayBuilder.js), so - same as every
         // other field referenced inside a <fieldset class="repeating_x"> -
         // Roll20 silently rescopes it to a per-row attribute even though the
         // definition itself is meant to be global. Binding to the bare,
         // unscoped variable name (the original version of this listener) never
         // reliably matched that per-row reality, and had no eventinfo.newValue
         // guard at all - any row rebuild that happened to touch this attribute
-        // (rank change, variant swap) could pop the Manual open unconditionally.
+        // (a variant swap) could pop the Manual open unconditionally.
         // Scoped per repeater now, same shape as listenerOpenTechniqueMoreInfo -
         // the per-row/per-definition matching and the "on" guard both move into
         // WuxWorkerActions.OpenTechniqueFixedMoreInfo (Worker-Actions.js), since
@@ -1569,7 +1546,7 @@ var PopupBuilder = PopupBuilder || (function () {
         // not the bare suffix a generated switch could compare directly.
         listenerOpenTechniqueFixedMoreInfo = function () {
             let repeaters = techniqueTooltipRepeaters;
-            let defs = [WuxDef.Get("Trait_OnEnter"), WuxDef.Get("Title_TechEnhancement")];
+            let defs = [WuxDef.Get("Trait_OnEnter")];
 
             let output = "";
             for (let i = 0; i < repeaters.length; i++) {

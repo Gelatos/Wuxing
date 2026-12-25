@@ -116,7 +116,7 @@ const makePerkCardTechnique = function (name) {
     let keys = [];
     lines.forEach((text, i) => {
         keys.push(`T${i}`);
-        values[`T${i}`] = {name: `T${i}`, defense: "", target: "", type: "", subType: "", enhancing: "", dVal: "", dType: "",
+        values[`T${i}`] = {name: `T${i}`, defense: "", target: "", type: "", subType: "", dVal: "", dType: "",
             formula: {formulaString: "", workers: []}, effect: text, traits: ""};
     });
     return new TechniqueData({name: name, techSet: "Perk", group: "", version: "", affinity: "", tier: 1, action: action,

@@ -16,7 +16,7 @@ const WINDOW = 16;
 const GROUPED = {
     Techniques: {
         actionKey: "Action#2",
-        effectKeys: ["Defense", "E_Target", "E_Type", "E_SubType", "E_Enhance", "D_Val", "D_Type", "Formula", "D_Effect", "D_Traits"],
+        effectKeys: ["Defense", "E_Target", "E_Type", "E_SubType", "D_Val", "D_Type", "Formula", "D_Effect", "D_Traits"],
         perEffect: ["Pts"], // computed per effect row
     },
 };

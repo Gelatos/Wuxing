@@ -1,6 +1,6 @@
 {
   "tab": "Gear",
-  "columns": ["Name","Group","Category","Bulk","Value","Traits","Description","ValMod","Skill","DC","Time","Components","Techniques","Version","Action","Generated Groups","Keywords","Impacts","EN Cst","Is Magic","Boon Cst","Limits","Skill#2","Adv?","Range","Target","Size","Requirement","ItemTraits","Trigger","Flavor","Core Defense","Defense","E_Target","E_Type","E_SubType","E_Enhance","D_Val","D_Type","Formula","D_Effect","D_Traits","Assessment","Pts","C.Pts","Notes"],
+  "columns": ["Name","Group","Category","Bulk","Value","Traits","Description","ValMod","Skill","DC","Time","Components","Techniques","Version","Action","Generated Groups","Keywords","Impacts","EN Cst","Is Magic","Boon Cst","Limits","Skill#2","Adv?","Range","Target","Size","Requirement","ItemTraits","Trigger","Flavor","Core Defense","Defense","E_Target","E_Type","E_SubType","D_Val","D_Type","Formula","D_Effect","D_Traits","Assessment","Pts","C.Pts","Notes"],
   "headers": {"Skill#2":"Skill"},
   "rows": [
     {
@@ -336,18 +336,10 @@
       "Core Defense": "Evasion",
       "Defense": "Core",
       "E_Type": "Damage",
-      "E_Enhance": 1,
       "D_Val": 3,
       "D_Effect": "Piercing",
       "Assessment": "Average 2",
       "Pts": "25. <27 <29 <30 <32\n25; 25"
-    },
-    {
-      "Name": "Scattergun",
-      "Defense": "Enhance",
-      "E_Type": "Damage",
-      "D_Val": 1,
-      "Pts": "0; 5 (max 6)"
     },
     {
       "Name": "Flamethrower",
@@ -375,7 +367,6 @@
       "Core Defense": "Evasion",
       "Defense": "Core",
       "E_Type": "Damage",
-      "E_Enhance": 1,
       "D_Val": 2,
       "D_Effect": "Fire",
       "Assessment": "Strong 3",
@@ -388,13 +379,6 @@
       "Formula": 2,
       "D_Effect": "Aflame",
       "Pts": "25; (Add Aflame) + 7(Unavoidable) + 8(Cone 3)"
-    },
-    {
-      "Name": "Flamethrower",
-      "Defense": "Enhance",
-      "E_Type": "Damage",
-      "D_Val": 1,
-      "Pts": "0; 5 (max 7)"
     },
     {
       "Name": "Tool"

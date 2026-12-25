@@ -295,12 +295,6 @@ class TechniqueAssessment {
             assessor.assessEffect(effect, attributeHandler);
         });
 
-        for (const key in this.technique.enhancementEffects) {
-            let effect = this.technique.enhancementEffects[key];
-            assessor.pointBreakdown.push({points: 0, rubric: ""});
-            assessor.assessEffect(effect, attributeHandler);
-        }
-
         this.getStructureAssessment();
         let customPoints = this.sheet.getRange(this.row, this.assessColumn + 2, 1, 1).getValues()[0];
         customPoints = isNaN(parseInt(customPoints)) ? 0 : parseInt(customPoints);
@@ -452,15 +446,6 @@ class TechniqueAssessment {
     // A Social action takes the place of a Full action, so it is assessed as one.
     isFullAction() {
         return this.technique.action == "Full" || this.technique.action == "Social";
-    }
-
-    getEnhancementPoints() {
-        let points = this.getAveragePoints(this.getEnergy(), this.technique);
-        let enhancePoints = this.getAveragePoints(this.getEnergy() + 1, this.technique);
-        if (this.technique.action == "Full" || this.technique.action == "Social") {
-            enhancePoints.points++;
-        }
-        return enhancePoints.points - points.points;
     }
 
     getVarianceCalculation() {
@@ -649,48 +634,29 @@ class TechniqueAssessment {
                 }
             }
             message = `(Psyche)`;
-            if (effect.defense == "Enhance") {
-                this.addPointsRubric(0, `${output.value} (max ${this.getEnhancementPoints()})`);
-                return;
-            }
-            else {
-                this.addPointsRubric(output.value, message);
-                this.addDefensePointsRubric(effect, output.value, message);
-                this.addTargetedPointsRubric(effect, output.value);
-                this.isSocial = true;
-                this.addImpactTrait(effect.effect);
-            }
+            this.addPointsRubric(output.value, message);
+            this.addDefensePointsRubric(effect, output.value, message);
+            this.addTargetedPointsRubric(effect, output.value);
+            this.isSocial = true;
+            this.addImpactTrait(effect.effect);
         }
         else {
             let points = output.value;
             message = `(HP)`;
 
-            if (effect.defense == "Enhance") {
-                let enhancePoints = this.getTargetPointsRubric(effect, output.value);
-                if (this.technique.impacts.indexOf("Brutal") >= 0) {
-                    points += Math.floor(output.value * 0.33);
+            if (effect.target == "Self") {
+                points = Math.floor(output.value * -0.5);
+            } else {
+                if (this.dps > 0) {
+                    points = Math.floor(output.value * 0.9);
                 }
-                if (this.technique.impacts.indexOf("AP") >= 0) {
-                    points += Math.floor(output.value * 0.33);
-                }
-                this.addPointsRubric(0, `${enhancePoints.points + points} (max ${this.getEnhancementPoints()})`);
-                return;
+                this.dps += output.value;
+                this.lowDps += output.lowValue;
+                this.highDps += output.highValue;
             }
-            else {
-                if (effect.target == "Self") {
-                    points = Math.floor(output.value * -0.5);
-                } else {
-                    if (this.dps > 0) {
-                        points = Math.floor(output.value * 0.9);
-                    }
-                    this.dps += output.value;
-                    this.lowDps += output.lowValue;
-                    this.highDps += output.highValue;
-                }
-                this.addPointsRubric(points, message);
-                this.isCombat = true;
-                this.addImpactTrait(effect.effect);
-            }
+            this.addPointsRubric(points, message);
+            this.isCombat = true;
+            this.addImpactTrait(effect.effect);
             this.addDefensePointsRubric(effect, output.value, message);
             this.addTargetedPointsRubric(effect, output.value);
         }
@@ -731,10 +697,6 @@ class TechniqueAssessment {
                 output.value = Math.floor(output.value * 2.5);
                 message = `(Heal HP)`;
 
-                if (effect.defense == "Enhance") {
-                    this.addPointsRubric(0, `${output.value} (max ${this.getEnhancementPoints()})`);
-                    return;
-                }
                 if (effect.defense != "WillBreak") {
                     this.addPointsRubric(output.value, message);
                 }
@@ -745,10 +707,6 @@ class TechniqueAssessment {
             case "Surge":
                 message = `(Surge HP)`;
 
-                if (effect.defense == "Enhance") {
-                    this.addPointsRubric(0, `${output.value} (max ${this.getEnhancementPoints()})`);
-                    return;
-                }
 
                 if (effect.defense != "WillBreak") {
                     this.addPointsRubric(output.value, message);
@@ -968,10 +926,6 @@ class TechniqueAssessment {
             output.value += 3;
         }
 
-        if (effect.defense == "Enhance") {
-            this.addPointsRubric(0, `${output.value} (max ${this.getEnhancementPoints()})`);
-            return;
-        }
 
         this.request += output.value;
         this.lowRequest += output.lowValue;
@@ -1004,11 +958,6 @@ class TechniqueAssessment {
     }
 
     getStructureAssessmentData(effect, attributeHandler) {
-        if (effect.defense == "Enhance") {
-            let pointMod = this.getDiceFormula(effect, attributeHandler).value * this.getStructureValueMod();
-            this.addPointsRubric(0, `${pointMod} (max ${this.getEnhancementPoints()})`);
-            return;
-        }
         let output = this.getDiceFormula(effect, attributeHandler);
         switch (effect.subType) {
             case "Count":
@@ -1041,37 +990,6 @@ class TechniqueAssessment {
 
     getMoveAssessment(effect, attributeHandler) {
         let output = this.getDiceFormula(effect, attributeHandler);
-
-        if (effect.defense == "Enhance") {
-            switch (effect.subType) {
-                case "Teleport":
-                    output.value = Math.floor(output.value * 2);
-                    break;
-                case "Fly":
-                case "FreeMove":
-                    output.value = Math.floor(output.value * 1.5);
-                    break;
-                case "Invis":
-                case "Sneak":
-                    output.value = Math.floor(output.value * 2);
-                    break;
-                case "ForceMove":
-                case "Pushed":
-                case "Pulled":
-                    output.value = Math.floor(output.value * (1 + (output.value * 0.5)));
-                    break;
-                case "Jump": {
-                    let jumpHeight = parseInt(effect.effect);
-                    output.value += (isNaN(jumpHeight) ? 0 : jumpHeight) * 2;
-                    break;
-                }
-                case "Temporal":
-                    output.value *= 3;
-                    break;
-            }
-            this.addPointsRubric(0, `${output.value} (max ${this.getEnhancementPoints()})`);
-            return;
-        }
 
         let impactTrait = `Trait_Move`;
         switch (effect.subType) {
@@ -1159,10 +1077,6 @@ class TechniqueAssessment {
                 }
                 message = `(Add ${state.getTitle()})`;
 
-                if (effect.defense == "Enhance") {
-                    this.addPointsRubric(0, `${value} (max ${this.getEnhancementPoints()})`);
-                    return;
-                }
                 if (effect.defense == "WillBreak") {
                     message = `${value} (Add ${state.getTitle()})`;
                     this.addPointsRubric(0, message);

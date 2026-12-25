@@ -72,13 +72,10 @@ var WuxTechSections = WuxTechSections || (function () {
             return WuxTechs.Filter(new DatabaseFilterData("style", "Basic")).filter(technique => !ruleTechniques.includes(technique.name)).sort((a, b) =>
                 keys.indexOf(getKey(a.action)) - keys.indexOf(getKey(b.action)) || a.name.localeCompare(b.name));
         },
-        // A basic action's own attribute: "_techrank", "_techrankup", "_techrankdown",
-        // "_techcanrankup", "_techshown", "_techunusable" (why it can't be used, or "0") or "_techeffects" (its effects are collapsed).
+        // A basic action's own attribute: "_techshown", "_techunusable" (why it can't be used, or "0")
+        // or "_techeffects" (its effects are collapsed).
         getBasicVariable = function (technique, suffix) {
             return technique.createDefinition(WuxDef.Get("Technique")).getVariable(suffix);
-        },
-        isRankable = function (technique) {
-            return Object.keys(technique.enhancementEffects).length > 0;
         },
         // Whether only some characters can use it, so its card waits for the worker to show it.
         isRestricted = function (technique) {
@@ -153,7 +150,6 @@ var WuxTechSections = WuxTechSections || (function () {
         GetStageClasses: getStageClasses,
         GetBasicTechniques: getBasicTechniques,
         GetBasicVariable: getBasicVariable,
-        IsRankable: isRankable,
         IsRestricted: isRestricted,
         GetGroupCheckVariable: getGroupCheckVariable,
         GetBasicGroupChecks: getBasicGroupChecks,

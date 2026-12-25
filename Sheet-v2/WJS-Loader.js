@@ -1,4 +1,48 @@
-var wuxCurrentVersion = "2.0.39";
+var wuxCurrentVersion = "2.0.40";
+
+// Techniques no longer rank up. Every technique stored above rank 1 goes back to 1, which gives
+// back the points its ranks cost, and the technique rows lose their rank-up text and buttons.
+var upgrade_to_2_0_40 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.40");
+	let styleWorker = new WuxStyleWorkerBuild();
+	let builds = [styleWorker.attrBuildDraft, styleWorker.attrBuildFinal];
+	attributeHandler.addMod(builds.concat([styleWorker.attrMax]));
+	attributeHandler.addGetAttrCallback(function (attrHandler) {
+		builds.forEach(build => {
+			let stats = attrHandler.parseJSON(build);
+			if (stats == undefined || stats == "" || stats.values == undefined) {
+				return;
+			}
+			let changed = false;
+			Object.keys(stats.values).forEach(key => {
+				let stat = stats.values[key];
+				if (stat.group == StyleWorkerBuildStats.StyleSetGroup) {
+					return;
+				}
+				let rank = parseInt(stat.value);
+				if (!isNaN(rank) && rank > 1) {
+					stat.value = "1";
+					changed = true;
+				}
+			});
+			if (changed) {
+				attrHandler.addUpdate(build, JSON.stringify(stats));
+			}
+		});
+	});
+	attributeHandler.addFinishCallback(function () {
+		let pointsHandler = new WorkerAttributeHandler();
+		let pointsWorker = new WuxStyleWorkerBuild();
+		pointsHandler.addMod([pointsWorker.attrBuildDraft, pointsWorker.attrMax]);
+		pointsHandler.addGetAttrCallback(function (attrHandler) {
+			pointsWorker.setBuildStatsDraft(attrHandler);
+			pointsWorker.updatePoints(attrHandler);
+		});
+		WuxWorkerActions.UpdateAllFormeActions(pointsHandler);
+		pointsHandler.run();
+	});
+	attributeHandler.run();
+};
 
 // HP and the role boosts to it are reworked, and Potency is now dice plus a bonus (Potency Dice
 // is new). The role boosts are worked out again, then the stats, then the technique rows, which
@@ -843,6 +887,9 @@ var versioning = function () {
 			case wuxCurrentVersion:
 				console.log(`Wuxing Sheet modified from 5th Edition OGL by Roll20 v${wuxCurrentVersion}`);
 				WuxWorkerActions.RemoveDuplicateTechniques().then(WuxWorkerActions.CheckPickFilters);
+				break;
+			case "2.0.39":
+				upgrade_to_2_0_40(v["version"]);
 				break;
 			case "2.0.38":
 				upgrade_to_2_0_39(v["version"]);

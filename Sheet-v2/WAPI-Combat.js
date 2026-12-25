@@ -1655,7 +1655,7 @@ class TechniqueUseResolver extends TechniqueResolverData {
             let rank = lastDashIndex === -1 ? undefined : data.substring(lastDashIndex + 1);
             let techniqueData = WuxTechs.Get(techniqueName);
             if (techniqueData != undefined) {
-                techniqueData.rank = parseInt(rank);
+                techniqueData.setRank(parseInt(rank));
                 Debug.Log("Setting rank to " + techniqueData.rank);
             }
             else {

@@ -2273,7 +2273,6 @@ input[type=hidden].wuxManualCategory-Flag[value="MoreInfo"] + .wuxManualSidebar 
     filter: brightness(0) saturate(0%) invert(68%);
 }
 
-
 /*========================================
    Sub Menu
 ========================================*/
@@ -2597,7 +2596,6 @@ div.wuxButton.wuxManualButton:hover span {
    .wuxFeatCard inside it carries the left accent, set by the hidden
    .wuxFeatAccent-flag in front of it (action type or item group). Plain class
    selectors only - see the Roll20 chat notes at the top of this file. */
-
 
 .wuxFeature,
 .wuxRepeatingFlexSection .wuxFeature
@@ -2989,14 +2987,12 @@ div.wuxButton.wuxManualButton:hover span {
     gap: 0 10px;
 }
 
-.wuxFeatCard .wuxTechRankButtons,
 .wuxFeatCard .wuxTechVariantButtons
 {
     margin: 5px 0 0 0;
     gap: 3px;
 }
 
-.wuxFeatCard .wuxTechRankButtonsLabel,
 .wuxFeatCard .wuxTechVariantButtonsLabel
 {
     font-family: Helvetica, Arial, sans-serif;
@@ -3006,63 +3002,6 @@ div.wuxButton.wuxManualButton:hover span {
     text-transform: uppercase;
     color: #dacbb0;
     margin-right: 2px;
-}
-
-/* Rank down/up on a technique card: dark discs like the variant buttons, with light
-   arrows. Hover rings the disc gold; an unavailable step is dimmed. */
-.wuxFeatCard .wuxTechRankButtons .wuxButton.wuxFeatureButton,
-.wuxFeatCard .wuxTechRankButtons .wuxButton.wuxFeatureButtonDisabled
-{
-    width: 16px;
-    min-width: 16px;
-    height: 16px;
-    margin: 0;
-    border: none;
-    border-radius: 50%;
-    background: #140e0c;
-    box-shadow: 0 0 0 1px #4a342d;
-}
-
-.wuxFeatCard .wuxTechRankButtons .wuxButton.wuxFeatureButton:hover
-{
-    background: #1c1411;
-    box-shadow: 0 0 0 1px #d4ac4f;
-}
-
-.wuxFeatCard .wuxTechRankButtons .wuxButton.wuxFeatureButtonDisabled
-{
-    box-shadow: 0 0 0 1px #251a17;
-    cursor: default;
-}
-
-.wuxFeatCard .wuxTechRankButtons .wuxRankButtonIcon-Up
-{
-    border-bottom-color: #f7f3ee;
-}
-
-.wuxFeatCard .wuxTechRankButtons .wuxRankButtonIcon-Down
-{
-    border-top-color: #f7f3ee;
-}
-
-.wuxFeatCard .wuxTechRankButtons .wuxButton.wuxFeatureButton:hover .wuxRankButtonIcon-Up
-{
-    border-bottom-color: #f2d68a;
-}
-
-.wuxFeatCard .wuxTechRankButtons .wuxButton.wuxFeatureButton:hover .wuxRankButtonIcon-Down
-{
-    border-top-color: #f2d68a;
-}
-
-.wuxFeatCard .wuxTechRankButtons .wuxButton.wuxFeatureButtonDisabled .wuxRankButtonIcon-Up
-{
-    border-bottom-color: #412d28;
-}
-
-.wuxFeatCard .wuxTechRankButtons .wuxButton.wuxFeatureButtonDisabled .wuxRankButtonIcon-Down
-{
-    border-top-color: #412d28;
 }
 
 .wuxFeatCard .wuxTechVariantButton
@@ -3491,18 +3430,6 @@ div.wuxButton.wuxManualButton:hover span {
     white-space: pre-line;
 }
 
-.wuxFeatCard .wuxFeatPerRank,
-.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatPerRank
-{
-    margin-left: auto;
-    font-family: Helvetica, Arial, sans-serif;
-    font-size: 8.5px;
-    font-weight: bold;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: #b0a283;
-}
-
 .wuxFeatCard .wuxFeatOnEnter,
 .sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatOnEnter
 {
@@ -3652,13 +3579,6 @@ div.wuxButton.wuxManualButton:hover span {
 .sheet-rolltemplate-technique .sheet-wuxFeatSection-WillBreak
 {
     border-left-color: #e05050;
-}
-
-.sheet-rolltemplate-technique .sheet-wuxFeatSection-Enhance
-{
-    border-left-color: #d4ac4f;
-    border-style: dashed;
-    border-left-style: solid;
 }
 
 /* Action type and item group colours: card edge and chip */
@@ -4519,14 +4439,6 @@ div.wuxButton.wuxManualButton:hover span {
 .sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatSection-WillBreak
 {
     border-left-color: #e05050;
-}
-
-.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatSection-Enhance
-{
-    border-color: #3c4246;
-    border-left-color: #d4ac4f;
-    border-style: dashed;
-    border-left-style: solid;
 }
 
 /* A section's lines sit together, as the sheet's one block of lines does. */
@@ -5707,7 +5619,6 @@ div.wuxButton.wuxManualButton:hover span {
     Actions page (DisplayActionSheet, WuxGS-Base.js): cards in the styled pages'
     look, with the technique filters as a row of pills.
 ========================================*/
-
 
 .wuxActionsPage .wuxActionsFilterRow
 {
@@ -7157,25 +7068,6 @@ div.wuxButton.wuxManualButton:hover span {
     display: none;
 }
 
-/* A rankable basic action has a card per rank. */
-.wuxBasicRank
-{
-    display: none;
-}
-
-.wuxBasicRank-flag[value="1"] ~ .wuxBasicRank1,
-.wuxBasicRank-flag[value="2"] ~ .wuxBasicRank2,
-.wuxBasicRank-flag[value="3"] ~ .wuxBasicRank3,
-.wuxBasicRank-flag[value="4"] ~ .wuxBasicRank4,
-.wuxBasicRank-flag[value="5"] ~ .wuxBasicRank5,
-.wuxBasicRank-flag[value="6"] ~ .wuxBasicRank6,
-.wuxBasicRank-flag[value="7"] ~ .wuxBasicRank7,
-.wuxBasicRank-flag[value="8"] ~ .wuxBasicRank8,
-.wuxBasicRank-flag[value="9"] ~ .wuxBasicRank9
-{
-    display: block;
-}
-
 /*========================================
     Class Data card (Character page, DisplayCoreCharacterSheet classData in
     WuxGS-Base.js): the job and spirit swaps as dropdowns under their labels. Also the first card of
@@ -7243,7 +7135,6 @@ div.wuxButton.wuxManualButton:hover span {
 {
     background: #4a90d9;
 }
-
 
 .wuxStyledPage .wuxCharSwap .wuxCharSwapLabel
 {
@@ -8650,7 +8541,6 @@ div.wuxButton.wuxManualButton:hover span {
     text-transform: uppercase;
     color: #b0a283;
 }
-
 
 /* Each generator field fills its row beside its dice, text boxes and dropdowns alike. */
 .wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxBackgroundGenerator .wuxGeneratorFieldRow input[type=text],
@@ -11060,7 +10950,6 @@ div.wuxButton.wuxManualButton:hover span {
     display: block;
     margin: 4px 0 0;
 }
-
 
 /* The narrow catalog popup (same width as its own narrow layout above): the pool's
    points and Training side by side, the pool's points first, so the shrunken

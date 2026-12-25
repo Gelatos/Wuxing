@@ -367,8 +367,7 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                                 ${techniqueDisplayBuilder.printOnEnter()}
                                 ${techniqueDisplayBuilder.printCheckEffects()}
                                 ${techniqueDisplayBuilder.printEndEffects()}
-                                ${techniqueDisplayBuilder.printWillBreakEffects()}
-                                ${techniqueDisplayBuilder.printEnhancementEffects()}`;
+                                ${techniqueDisplayBuilder.printWillBreakEffects()}`;
 
                             let toggleButton = WuxSheetMain.HiddenFieldToggle(showEffectsAttr,
                                 WuxSheetMain.Button(showEffectsAttr, "&#9656; Hide Effects", "wuxShowEffectsButton"),

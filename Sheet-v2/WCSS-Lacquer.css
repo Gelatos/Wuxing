@@ -379,8 +379,7 @@
 }
 
 .wuxFeatCard .wuxFeatCellLabel,
-.wuxFeatCard .wuxFeatTag,
-.wuxFeatCard .wuxFeatPerRank {
+.wuxFeatCard .wuxFeatTag {
     font-family: "Noto Serif TC", "Source Serif Pro", Georgia, serif;
     color: #b39a6c;
 }
@@ -443,7 +442,6 @@
 
 .wuxFeatCard .wuxButton.wuxShowEffectsButton span,
 .wuxFeatCard .wuxItemTechniqueDivider,
-.wuxFeatCard .wuxTechRankButtonsLabel,
 .wuxFeatCard .wuxTechVariantButtonsLabel,
 .wuxFeatCard .wuxFeatQtyLabel,
 .wuxFeatCard .wuxQuantityLabel,

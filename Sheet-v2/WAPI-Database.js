@@ -816,7 +816,6 @@ class TechniqueData extends WuxDatabaseData {
         this.willBreakEffect = undefined;
 
         this.effects = new TechniqueEffectDatabase();
-        this.enhancementEffects = {};
         this.damageTypes = [];
         this.endEffectConditionName = "";
         this.endEffectConditionEffect = "";
@@ -856,7 +855,6 @@ class TechniqueData extends WuxDatabaseData {
         this.definitions = json.definitions;
         this.willBreakEffect = json.willBreakEffect == undefined ? undefined : new TechniqueEffect(json.willBreakEffect);
         this.effects = new TechniqueEffectDatabase(json.effects);
-        this.enhancementEffects = json.enhancementEffects;
         this.damageTypes = json.damageTypes;
         this.endEffectConditionName = json.endEffectConditionName;
         this.endEffectConditionEffect = json.endEffectConditionEffect;
@@ -1018,45 +1016,17 @@ class TechniqueData extends WuxDatabaseData {
         return "Area";
     }
 
+    // Techniques no longer rank up, so a stored rank above 1 is read as 1.
     setRank(rank) {
-        this.rank = rank;
-    }
-    getMaxRank(cr) {
-        let cap = 2 + cr - this.en;
-        return Math.min(cap, 9);
-    }
-    getRankEnhanceValue() {
-        return this.rank - 1;
+        this.rank = rank > 1 ? 1 : rank;
     }
     getName() {
-        return `${this.name}${this.rank > 1 ? ` ${Format.Romanize(this.rank)}` : ""}`;
+        return this.name;
     }
     getEN() {
-        return this.en + (this.rank > 1 ? this.getRankEnhanceValue() : 0);
+        return this.en;
     }
     getEffects() {
-        if (this.rank > 1) {
-            let tech = this;
-            let output = new TechniqueEffectDatabase();
-            this.effects.iterate(function (effect) {
-                if (effect.enhancing == "1") {
-                    let enhancement = tech.enhancementEffects[effect.type];
-                    if (enhancement != undefined) {
-                        let enhanceDVal = isNaN(parseInt(enhancement.dVal)) ? 0 : parseInt(enhancement.dVal);
-                        if (enhanceDVal > 0) {
-                            effect.dVal = isNaN(parseInt(effect.dVal)) ? 0 : parseInt(effect.dVal);
-                            effect.dVal += enhancement.dVal * tech.getRankEnhanceValue();
-                        }
-                        let formulaMod = parseInt(enhancement.formula);
-                        if (!isNaN(formulaMod)) {
-                            effect.formula.importFormula(formulaMod * tech.getRankEnhanceValue());
-                        }
-                    }
-                }
-                output.add(effect.name, effect);
-            });
-            return output;
-        }
         return this.effects;
     }
 
@@ -1097,9 +1067,6 @@ class TechniqueData extends WuxDatabaseData {
                     this.addDefinition(`Trait_${effect.traits}`);
                 }
                 this.willBreakEffect = effect;
-                return;
-            case "Enhance":
-                this.enhancementEffects[effect.type] = effect;
                 return;
             default:
                 effect.setName(`T${this.getEffectDbLength()}`);
@@ -1257,7 +1224,6 @@ class TechniqueEffect extends dbObj {
         this.target = json.target;
         this.type = json.type;
         this.subType = json.subType;
-        this.enhancing = json.enhancing;
         this.dVal = json.dVal;
         this.dType = json.dType;
         this.formula = new FormulaData(json.formula);
@@ -1275,8 +1241,6 @@ class TechniqueEffect extends dbObj {
         this.type = "" + dataArray[i];
         i++;
         this.subType = "" + dataArray[i];
-        i++;
-        this.enhancing = "" + dataArray[i];
         i++;
         this.dVal = "" + dataArray[i];
         i++;
@@ -1311,7 +1275,7 @@ class TechniqueEffect extends dbObj {
             formulaString = "";
         }
         else if (formulaString == "" && autoAddTypes.includes(this.type)) {
-            if (this.type == "Damage" && this.defense != "Enhance") {
+            if (this.type == "Damage") {
                 formulaString = `Potency`;
             }
             else if (this.type == "Favor") {
@@ -1328,7 +1292,6 @@ class TechniqueEffect extends dbObj {
         this.target = "";
         this.type = "";
         this.subType = "";
-        this.enhancing = "";
         this.dVal = "";
         this.dType = "";
         this.formula = new FormulaData();
@@ -2701,7 +2664,7 @@ class TechniqueDisplayData {
         this.characterAttributeHandler = characterAttributeHandler;
         if (technique != undefined) {
             if (rank != undefined) {
-                technique.rank = rank;
+                technique.setRank(rank);
             }
             this.importTechnique(technique, characterAttributeHandler);
         }
@@ -2748,7 +2711,6 @@ class TechniqueDisplayData {
         this.checkEffect = "";
         this.endEffectDesc = "";
         this.willBreakEffect = "";
-        this.enhanceEffect = "";
     }
 
     importTechnique(technique, characterAttributeHandler) {
@@ -2976,7 +2938,6 @@ class TechniqueDisplayData {
         let techDisplayData = this;
         let coreEffects = [];
         let checkedEffects = [];
-        let enhancingEffects = [];
         technique.getEffects().iterate(function (effect) {
             switch (effect.defense) {
                 case "":
@@ -2985,9 +2946,6 @@ class TechniqueDisplayData {
                 case "Core":
                     checkedEffects.push(effect);
                     break;
-            }
-            if (effect.enhancing == "1") {
-                enhancingEffects.push(effect);
             }
         });
         if (coreEffects.length > 0) {
@@ -3033,9 +2991,6 @@ class TechniqueDisplayData {
         }
         if (technique.willBreakEffect != undefined) {
             techDisplayData.willBreakEffect = new TechniqueEffectDisplayData([technique.willBreakEffect], technique, "", [WuxDef.Get("WillBreak")], characterAttributeHandler);
-        }
-        if (enhancingEffects.length > 0) {
-            techDisplayData.enhanceEffect = new TechniqueEffectDisplayEnhancmenteData(enhancingEffects, technique, characterAttributeHandler);
         }
     }
     // characterAttributeHandler (optional, FormeTechniques repeater only - see
@@ -3144,12 +3099,6 @@ class TechniqueDisplayData {
             return "";
         }
         return this.willBreakEffect.effectTypeDesc.join(join);
-    }
-    getEnhanceEffects(join) {
-        if (this.enhanceEffect == "") {
-            return "";
-        }
-        return this.enhanceEffect.effects.join(join);
     }
 
     // Structured counterpart to getCoreEffectTooltips/getCheckEffectTooltips/
@@ -3297,11 +3246,6 @@ class TechniqueDisplayData {
         }
         if (this.willBreakEffect != "") {
             output += this.iterateRollTemplateEffects(this.willBreakEffect, "Willbreak");
-        }
-        if (this.enhanceEffect != "") {
-            for (let i = 0; i < this.enhanceEffect.effects.length && i < 10; i++) {
-                output += `{{Enhance${i}Data=${this.enhanceEffect.effects[i]}}}`;
-            }
         }
         
         return output;
@@ -3467,7 +3411,7 @@ class BaseTechniqueEffectDisplayData {
                 // "did effectType just change" guard doesn't apply: two Boost
                 // effects back to back can easily raise two different stats,
                 // each needing its own definition, while the same stat boosted
-                // twice (e.g. a base effect plus an Enhance one) shouldn't
+                // twice shouldn't
                 // repeat itself. Tracked per stat name instead.
                 if (this.includedBoostStats == undefined) {
                     this.includedBoostStats = [];
@@ -4069,138 +4013,6 @@ class TechniqueEffectDisplayData extends BaseTechniqueEffectDisplayData {
                 : effect.formula.getString();
         } catch (e) {
             formulaString = `Something went wrong: ${JSON.stringify(e)}`;
-        }
-        // "1d6 + 0" says nothing the dice alone don't.
-        if (formulaString == "0" && output != "") {
-            formulaString = "";
-        }
-        if (formulaString != "" && output != "") {
-            output += " + ";
-        }
-        return output + formulaString;
-    }
-
-    formatEffectDice(effect) {
-        return PotencyRoll.formatDice(effect, this.characterAttributeHandler);
-    }
-}
-
-class TechniqueEffectDisplayEnhancmenteData extends BaseTechniqueEffectDisplayData {
-
-    constructor(techniqueEffects, technique, characterAttributeHandler) {
-        super();
-        this.characterAttributeHandler = characterAttributeHandler;
-        if (techniqueEffects == undefined) {
-            return;
-        }
-        this.effects = [];
-        this.importEffectData(techniqueEffects, technique);
-    }
-
-    importEffectData(effectData, technique) {
-        for (let i = 0; i < effectData.length; i++) {
-            let effect = effectData[i];
-            let enhanceEffect = technique.enhancementEffects[effect.type];
-            if (enhanceEffect == undefined) {
-                continue;
-            }
-            effect.dVal = enhanceEffect.dVal;
-            effect.formula = new FormulaData(enhanceEffect.formula);
-
-            this.formatEffect(effect, technique);
-            this.effects.push(this.effectDescription);
-            this.effectDescription = "";
-        }
-    }
-
-    formatDamageEffect(effect, technique) {
-        this.effectDescription += `Increase ${WuxDef.GetTitle(effect.effect)} damage by ${this.formatCalcBonus(effect)}`;
-    }
-
-    formatHpEffect(effect, technique) {
-        if (effect.subType == "Heal") {
-            this.effectDescription += `Increase HP healing by ${this.formatCalcBonus(effect)}`;
-        }
-        if (effect.subType == "Surge") {
-            this.effectDescription += `Increase HP healing on Surge by ${this.formatCalcBonus(effect)}`;
-        }
-    }
-    
-    formatStatusEffect(effect, state) {
-        this.effectDescription += `Increase ${WuxDef.GetTitle(effect.effect)} ranks by ${this.formatCalcBonus(effect)}`;
-    }
-
-    formatStructureEffect(effect, technique) {
-        this.effectDescription += `Increase structure count by ${this.formatCalcBonus(effect)}`;
-    }
-
-    formatRequestEffect(effect) {
-        this.effectDescription += `Increase request check bonus by ${this.formatCalcBonus(effect)}`;
-    }
-
-    formatMoveEffect(effect) {
-        let bonus = this.formatCalcBonus(effect);
-        switch (effect.subType) {
-            case "FreeMove":
-                this.effectDescription += `Increase Free Move distance by ${bonus} space${bonus > 1 ? "s" : ""}`;
-                return;
-            case "Pushed":
-                this.effectDescription += `Increase Pushed distance by ${bonus} space${bonus > 1 ? "s" : ""}`;
-                return;
-            case "Pulled":
-                this.effectDescription += `Increase Pulled distance by ${bonus} space${bonus > 1 ? "s" : ""}`;
-                return;
-            case "ForceMove":
-                this.effectDescription += `Increase Force Move distance by ${bonus} space${bonus > 1 ? "s" : ""}`;
-                return;
-            case "Sneak":
-                this.effectDescription += `Increase Sneak movement by ${bonus} space${bonus > 1 ? "s" : ""}`;
-                return;
-            case "Teleport":
-                this.effectDescription += `Increase teleport distance by ${bonus} space${bonus > 1 ? "s" : ""}`;
-                return;
-            case "Fly":
-                this.effectDescription += `Increase flight distance by ${bonus} space${bonus > 1 ? "s" : ""}`;
-                return;
-            case "Jump":
-                let jump = "";
-                let jumpHeight = parseInt(effect.effect);
-                if (!isNaN(jumpHeight) && jumpHeight != 0) {
-                    jump += `${jumpHeight} space${jumpHeight > 1 ? "s" : ""} high`;
-                }
-                if (bonus > 0) {
-                    if (jump != "") {
-                        jump += " and ";
-                    }
-                    jump += `${bonus} space${bonus > 1 ? "s" : ""} wide`;
-                }
-                
-                this.effectDescription += `Increase jump distance by ${jump}`;
-                return;
-            case "Charge":
-                this.effectDescription += `Increase Move Charge by ${bonus}`;
-                return;
-            case "Temporal":
-                this.effectDescription += `Increase Temporal Movement Actions by ${bonus}`;
-                return;
-            default:
-                this.effectDescription += `Increase movement by ${bonus} space${bonus > 1 ? "s" : ""}`;
-        }
-    }
-
-    formatCalcBonus(effect) {
-        let output = this.formatEffectDice(effect);
-        if (effect.formula.workers.length == 0) {
-            return output;
-        }
-
-        let formulaString;
-        try {
-            formulaString = this.characterAttributeHandler != undefined
-                ? effect.formula.getCharacterDisplayString(this.characterAttributeHandler)
-                : effect.formula.getString();
-        } catch (e) {
-            formulaString = `Something went wrong: ${e}`;
         }
         // "1d6 + 0" says nothing the dice alone don't.
         if (formulaString == "0" && output != "") {
@@ -5023,7 +4835,7 @@ class FormulaData {
     // which already falls back to the title when a definition has none) for a
     // character whose Potency is 6. Used only where an attributeHandler for a
     // specific character is available (the FormeTechniques repeater - see
-    // TechniqueEffectDisplayData/TechniqueEffectDisplayEnhancmenteData.
+    // TechniqueEffectDisplayData.
     // formatCalcBonus); every other technique display (catalog, learned
     // styles, perks) keeps calling getString() and never sees this.
     // Multiplier terms (½ Potency, Potency x 2, etc.) show the raw referenced

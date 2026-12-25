@@ -1360,32 +1360,20 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                     return fields.join("\n");
                 },
                 // One basic action. Every character has them, so their cards are printed here
-                // instead of filling repeating rows. A rankable one is printed once per rank, with the stored
-                // rank choosing the card that shows; one that needs an affinity stays hidden
+                // instead of filling repeating rows. One that needs an affinity stays hidden
                 // until the worker has checked for it
                 // (FormeTechniqueDatabase.syncBasicTechniques, Worker-Actions.js).
                 buildBasicTechnique = function (technique) {
                     let getAttribute = suffix => `attr_${WuxTechSections.GetBasicVariable(technique, suffix)}`;
-                    let contents = "";
-                    if (WuxTechSections.IsRankable(technique)) {
-                        let maxRank = technique.getMaxRank(9);
-                        contents += WuxSheetMain.CustomInput("hidden", getAttribute("_techrank"), "wuxBasicRank-flag", ` value="1"`);
-                        for (let rank = 1; rank <= maxRank; rank++) {
-                            contents += `<div class="wuxBasicRank wuxBasicRank${rank}">${buildBasicTechniqueCard(technique.name, rank)}</div>`;
-                        }
-                    } else {
-                        contents += buildBasicTechniqueCard(technique.name, 1);
-                    }
+                    let contents = buildBasicTechniqueCard(technique.name);
                     // "0" while it's hidden, like a row's flag.
                     let flag = WuxTechSections.IsRestricted(technique)
                         ? WuxSheetMain.CustomInput("hidden", getAttribute("_techshown"), "wuxBasicTech-flag", ` value="0"`)
                         : `<input type="hidden" class="wuxBasicTech-flag" value="1">`;
                     return `${flag}<div class="wuxBasicTech">${contents}</div>`;
                 },
-                buildBasicTechniqueCard = function (techniqueName, rank) {
-                    // A fresh technique each time: displaying one changes its effects.
+                buildBasicTechniqueCard = function (techniqueName) {
                     let technique = WuxTechs.Get(techniqueName);
-                    technique.setRank(rank);
                     let referenceHandler = {
                         useAttributeReferences: true,
                         getGroupCheckVariable: WuxTechSections.GetGroupCheckVariable,
@@ -1750,8 +1738,7 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                         ${techniqueDisplayBuilder.printOnEnter()}
                         ${techniqueDisplayBuilder.printCheckEffects()}
                         ${techniqueDisplayBuilder.printEndEffects()}
-                        ${techniqueDisplayBuilder.printWillBreakEffects()}
-                        ${techniqueDisplayBuilder.printEnhancementEffects()}`;
+                        ${techniqueDisplayBuilder.printWillBreakEffects()}`;
 
                     // A Selected-sidebar line (wuxCartSlot): caret, name and remove;
                     // opening it (TechShowEffects) shows the full technique card.

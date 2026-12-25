@@ -1748,11 +1748,7 @@ class TechniqueDataAttributeHandler extends DatabaseItemAttributeHandler {
 			if (characterAttributeHandler != undefined) {
 				let referenceAttributeHandler = Object.create(characterAttributeHandler);
 				referenceAttributeHandler.useAttributeReferences = true;
-				// A fresh copy of the technique: building displayData above replaced the
-				// enhanced effects' own dice and formula with the per-rank increase, so a
-				// second reading of the same copy would post that increase as the damage.
 				let useTechnique = WuxTechs.Get(technique.name);
-				useTechnique.setRank(technique.rank);
 				useDisplayData = new TechniqueDisplayData(useTechnique, undefined, referenceAttributeHandler);
 			}
 			this.setTechniqueUseRollTemplate(technique, useDisplayData);
@@ -1910,19 +1906,6 @@ class TechniqueDataAttributeHandler extends DatabaseItemAttributeHandler {
 	setTechniqueHeaderInfo(technique, displayData) {
 		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
 			this.getVariable("TechTrueName"), technique.name);
-		// Previously-unused definition - WuxTechs.Get(name) always returns a fresh
-		// TechniqueData at rank 0 (WJS-TechDef.js's base data), never the
-		// character's actual current rank, since rank is purely a runtime
-		// technique.setRank() applied on top. Anything that needs the technique's
-		// real rank from a fresh lookup (Worker-Actions.js's
-		// getEffectExplanationEntries, re-deriving effect formulas to explain
-		// referenced stats like Potency) has to read it back from here and apply
-		// it via setRank() itself - without it, rank-gated enhancement formula
-		// terms (TechniqueEffect.getEffects()'s enhancing-effect merge) never
-		// get applied, silently dropping any stat that only enters the formula
-		// through that merge.
-		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
-			this.getVariable("TechRank"), technique.rank);
 		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
 			this.getVariable("TechName"), displayData.name);
 		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
@@ -2006,20 +1989,6 @@ class TechniqueDataAttributeHandler extends DatabaseItemAttributeHandler {
 			this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
 				this.getVariable("TechWillBreakEffect", WuxDef._max), displayData.getWillBreakEffectTooltips("\n"));
 		}
-		if (displayData.enhanceEffect != "") {
-			// Enhance effect text is piggybacked onto TechOnEnter's max slot.
-			this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
-				this.getVariable("TechOnEnter", WuxDef._max), displayData.getEnhanceEffects("\n"));
-			this.setTechniqueRankButtons(technique);
-		}
-	}
-	setTechniqueRankButtons(technique) {
-		let cr = this.attrHandler.parseInt(WuxDef.GetVariable("CR"), 1);
-		// Enabled flags are piggybacked onto the rank buttons' own max slots.
-		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
-			this.getVariable("TechRankUp", WuxDef._max), (technique.rank < technique.getMaxRank(cr) ? "1" : "0"));
-		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
-			this.getVariable("TechRankDown", WuxDef._max), (technique.rank > 1 ? "1" : "0"));
 	}
 	setTechniqueUseRollTemplate(technique, displayData) {
 		displayData.displayname = `@{${WuxDef.GetVariable("DisplayName")}}`;
@@ -2053,8 +2022,6 @@ class TechniqueDataAttributeHandler extends DatabaseItemAttributeHandler {
 		// Display-type header flag is piggybacked onto TechTrueName's max slot.
 		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
 			this.getVariable("TechTrueName", WuxDef._max), "0");
-		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
-			this.getVariable("TechRank"), 0);
 		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
 			this.getVariable("TechName"), 0);
 		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
@@ -2108,9 +2075,6 @@ class TechniqueDataAttributeHandler extends DatabaseItemAttributeHandler {
 			this.getVariable("TechCoreEffect", WuxDef._max), 0);
 		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
 			this.getVariable("TechOnEnter"), 0);
-		// Enhance effect text is piggybacked onto TechOnEnter's max slot.
-		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
-			this.getVariable("TechOnEnter", WuxDef._max), 0);
 		// Check title text is piggybacked onto TechCoreDefense's max slot.
 		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
 			this.getVariable("TechCoreDefense", WuxDef._max), 0);
@@ -2122,18 +2086,13 @@ class TechniqueDataAttributeHandler extends DatabaseItemAttributeHandler {
 			this.getVariable("TechWillBreakEffect"), 0);
 		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
 			this.getVariable("TechWillBreakEffect", WuxDef._max), 0);
-		// Rank up/down enabled flags are piggybacked onto the rank buttons' own max slots.
-		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
-			this.getVariable("TechRankUp", WuxDef._max), 0);
-		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
-			this.getVariable("TechRankDown", WuxDef._max), 0);
 		// Explicitly reset every More Info button's own trigger (Worker-Actions.js's
 		// openTechniqueMoreInfo reads these same six) on every row rebuild - Roll20
 		// can fire a repeating row's OTHER change listeners when the row is
 		// rewritten, even for attributes this rebuild never otherwise touches, so a
 		// trigger left holding a stale "on" from an earlier click (or never
 		// explicitly written at all) can get re-reported and pop the Manual back
-		// open on an unrelated rank change or variant swap. Writing "0" here every
+		// open on an unrelated variant swap. Writing "0" here every
 		// time means that re-fire (if it happens) reports newValue "0", which fails
 		// openTechniqueMoreInfo's own "on" check instead of passing it.
 		["TechActionName", "TechTargetType", "TechTraits", "TechCoreEffect", "TechCheckEffect", "TechWillBreakEffect"].forEach((attribute) => {
