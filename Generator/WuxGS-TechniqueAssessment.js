@@ -344,7 +344,10 @@ class TechniqueAssessment {
         attributeHandler.addMod(WuxDef.GetVariable("SB_MAX"));
         attributeHandler.current[WuxDef.GetVariable("SB_MAX")] = 3;
         attributeHandler.addMod(WuxDef.GetVariable("Potency"));
-        attributeHandler.current[WuxDef.GetVariable("Potency")] = 0;
+        // Each Potency an effect deals is worth 6 points. Its dice aren't counted separately.
+        attributeHandler.current[WuxDef.GetVariable("Potency")] = 6;
+        attributeHandler.addMod(WuxDef.GetVariable("PotencyDice"));
+        attributeHandler.current[WuxDef.GetVariable("PotencyDice")] = 0;
         attributeHandler.addMod(WuxDef.GetVariable("SB_ExcellentDef"));
         attributeHandler.current[WuxDef.GetVariable("SB_ExcellentDef")] = 5;
         attributeHandler.addMod(WuxDef.GetVariable("SB_GreatDef"));
@@ -403,15 +406,24 @@ class TechniqueAssessment {
             pointCalc: []
         }
 
-        // Qi no longer buys rank-ups, and Potency does the scaling, so each Qi past the second adds 4.
-        let energyValue = [8,11,15,19,23,27,31,35,39,43];
-        output.points = energyValue[energy];
-        
+        // A 2 Qi technique is worth 18 points, and each Qi more or less is 8 points more or less.
+        // A Full (or Social) action is worth 40 at 2 Qi, and 16 a Qi.
         if (technique.action == "Full" || technique.action == "Social") {
-            output.points += this.basePoints + 6;
+            output.points = 40 + (energy - 2) * 16;
             output.pointCalc.push(technique.action);
         }
-        else if (technique.action == "Tempo") {
+        else {
+            output.points = 18 + (energy - 2) * 8;
+        }
+
+        // Higher tiers are worth a little more: 1 point a tier past the first.
+        let tier = parseInt(technique.tier);
+        if (!isNaN(tier) && tier > 1) {
+            output.points += tier - 1;
+            output.pointCalc.push(`Tier ${tier}`);
+        }
+
+        if (technique.action == "Tempo") {
             output.points += 1;
             output.pointCalc.push("Tempo");
         }

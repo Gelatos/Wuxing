@@ -2463,10 +2463,9 @@ class TechniqueUseResolver extends TechniqueResolverData {
     }
     
     calculateFormula(techniqueEffect, senderAttrHandler) {
-        let dVal = parseInt(techniqueEffect.dVal);
-        dVal = isNaN(dVal) ? 0 : dVal;
-        let dType = parseInt(techniqueEffect.dType);
-        dType = isNaN(dType) ? 0 : dType;
+        // The effect's own dice plus its Potency Dice, if it deals Potency.
+        let dVal = PotencyRoll.getDiceCount(techniqueEffect, senderAttrHandler);
+        let dType = PotencyRoll.getDiceType(techniqueEffect);
         let roll = new DamageRoll();
         if (techniqueEffect.traits.includes("Brutal")) {
             roll.dropRollDice(dVal * 2, dType, dVal, true);

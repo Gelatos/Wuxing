@@ -1187,6 +1187,69 @@ class TechniqueData extends WuxDatabaseData {
     }
 }
 
+// Potency is dice plus a bonus: 1d6+2 at CR 1, then +2 at every even CR and +1d6 at every odd one.
+// The bonus is the Potency stat and the number of dice is Potency Dice. An effect that deals
+// 3 Potency names only "Potency*3" in its formula; it also rolls 3 times the Potency Dice, on top
+// of any dice of its own.
+class PotencyRoll {
+    static get diceTypes() {
+        return ["Damage", "HP", "WILL"];
+    }
+
+    static getMultiplier(effect) {
+        if (effect == undefined || effect.formula == undefined || effect.formula.workers == undefined
+            || !PotencyRoll.diceTypes.includes(effect.type)) {
+            return 0;
+        }
+        let multiplier = 0;
+        effect.formula.workers.forEach(function (worker) {
+            if (worker.definitionName.includes("Potency")) {
+                let value = parseFloat(worker.multiplier);
+                if (!isNaN(value)) {
+                    multiplier += value;
+                }
+            }
+        });
+        return multiplier;
+    }
+
+    static getBaseDice(effect) {
+        let base = parseInt(effect.dVal);
+        return isNaN(base) ? 0 : base;
+    }
+
+    static getDiceType(effect) {
+        let type = parseInt(effect.dType);
+        return isNaN(type) || type <= 0 ? 6 : type;
+    }
+
+    // Without a character there are no Potency Dice to count, so only the effect's own dice.
+    static getDiceCount(effect, attributeHandler) {
+        let base = PotencyRoll.getBaseDice(effect);
+        let multiplier = PotencyRoll.getMultiplier(effect);
+        if (multiplier == 0 || attributeHandler == undefined) {
+            return base;
+        }
+        return base + Math.round(multiplier * attributeHandler.parseInt(WuxDef.GetVariable("PotencyDice")));
+    }
+
+    static formatDice(effect, attributeHandler) {
+        let base = PotencyRoll.getBaseDice(effect);
+        let type = PotencyRoll.getDiceType(effect);
+        let multiplier = PotencyRoll.getMultiplier(effect);
+        if (multiplier != 0 && attributeHandler != undefined) {
+            if (attributeHandler.useAttributeReferences) {
+                // Bracketed so a card showing the values reads "(1*3)d6", not "1*3d6".
+                let expression = `@{${WuxDef.GetVariable("PotencyDice")}}${multiplier != 1 ? `*${multiplier}` : ""}${base > 0 ? ` + ${base}` : ""}`;
+                return expression.includes(" ") || expression.includes("*") ? `[[(${expression})]]d${type}` : `[[${expression}]]d${type}`;
+            }
+            let count = PotencyRoll.getDiceCount(effect, attributeHandler);
+            return count > 0 ? `${count}d${type}` : "";
+        }
+        return base > 0 ? `${base}d${type}` : "";
+    }
+}
+
 class TechniqueEffect extends dbObj {
     importJson(json) {
         this.name = json.name;
@@ -4018,10 +4081,7 @@ class TechniqueEffectDisplayData extends BaseTechniqueEffectDisplayData {
     }
 
     formatEffectDice(effect) {
-        if (effect.dVal != "" && effect.dVal > 0) {
-            return `${effect.dVal}d${effect.dType}`;
-        }
-        return "";
+        return PotencyRoll.formatDice(effect, this.characterAttributeHandler);
     }
 }
 
@@ -4153,10 +4213,7 @@ class TechniqueEffectDisplayEnhancmenteData extends BaseTechniqueEffectDisplayDa
     }
 
     formatEffectDice(effect) {
-        if (effect.dVal != "" && effect.dVal > 0) {
-            return `${effect.dVal}d${effect.dType}`;
-        }
-        return "";
+        return PotencyRoll.formatDice(effect, this.characterAttributeHandler);
     }
 }
 
@@ -4366,10 +4423,7 @@ class TechniqueEffectDisplayUseData extends BaseTechniqueEffectDisplayData {
     }
 
     formatEffectDice(effect) {
-        if (effect.dVal != "" && effect.dVal > 0) {
-            return `${effect.dVal}d${effect.dType}`;
-        }
-        return "";
+        return PotencyRoll.formatDice(effect, this.characterAttributeHandler);
     }
 }
 
@@ -4706,6 +4760,10 @@ class FormulaData {
             }
             if (isNaN(this.workers[i].multiplier)) {
                 attributes.push(this.workers[i].multiplier);
+            }
+            // Potency's dice are read alongside it (PotencyRoll).
+            if (this.workers[i].definitionName.includes("Potency")) {
+                attributes.push(WuxDef.GetVariable("PotencyDice"));
             }
         }
         return attributes;

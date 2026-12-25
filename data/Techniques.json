@@ -1642,7 +1642,7 @@
       "Tier": "1",
       "Action#2": "Boost",
       "E_Type": "Boost",
-      "Formula": "16; CR*16",
+      "Formula": "20; CR*20",
       "D_Effect": "HP",
       "Assessment": "Average 3",
       "Pts": "0 < 15 < 30\n17; 5"
@@ -1682,7 +1682,7 @@
       "Tier": "1",
       "Action#2": "Boost",
       "E_Type": "Boost",
-      "Formula": "8; CR*8",
+      "Formula": "10; CR*10",
       "D_Effect": "HP",
       "Assessment": "Average 1",
       "Pts": "0 < 15 < 30\n12; 4"
@@ -1725,7 +1725,7 @@
       "Tier": "1",
       "Action#2": "Boost",
       "E_Type": "Boost",
-      "Formula": "10; CR*10",
+      "Formula": "13; CR*13",
       "D_Effect": "HP",
       "Assessment": "Average 3",
       "Pts": "0 < 15 < 30\n17; 3"
@@ -1779,7 +1779,7 @@
       "Tier": "1",
       "Action#2": "Boost",
       "E_Type": "Boost",
-      "Formula": "6; CR*6",
+      "Formula": "7; CR*7",
       "D_Effect": "HP",
       "Assessment": "Average 1",
       "Pts": "0 < 15 < 30\n12; 2"
@@ -1829,7 +1829,7 @@
       "Tier": "1",
       "Action#2": "Boost",
       "E_Type": "Boost",
-      "Formula": "5; CR*5",
+      "Formula": "6; CR*6",
       "D_Effect": "HP",
       "Assessment": "Average 2",
       "Pts": "0 < 15 < 30\n16; 3"
@@ -1876,7 +1876,7 @@
       "Tier": "1",
       "Action#2": "Boost",
       "E_Type": "Boost",
-      "Formula": "3; CR*3",
+      "Formula": "4; CR*4",
       "D_Effect": "HP",
       "Assessment": "Average 1",
       "Pts": "0 < 15 < 30\n12; 2"
@@ -1926,7 +1926,7 @@
       "Tier": "1",
       "Action#2": "Boost",
       "E_Type": "Boost",
-      "Formula": "10; CR*10",
+      "Formula": "13; CR*13",
       "D_Effect": "HP",
       "Assessment": "Average 2",
       "Pts": "0 < 15 < 30\n16; 2"
@@ -1980,7 +1980,7 @@
       "Tier": "1",
       "Action#2": "Boost",
       "E_Type": "Boost",
-      "Formula": "6; CR*6",
+      "Formula": "7; CR*7",
       "D_Effect": "HP",
       "Assessment": "Average 1",
       "Pts": "0 < 15 < 30\n12; 2"
@@ -2030,7 +2030,7 @@
       "Tier": "1",
       "Action#2": "Boost",
       "E_Type": "Boost",
-      "Formula": "5; CR*5",
+      "Formula": "6; CR*6",
       "D_Effect": "HP",
       "Assessment": "Average 3",
       "Pts": "0 < 15 < 30\n17; 4"
@@ -2084,7 +2084,7 @@
       "Tier": "1",
       "Action#2": "Boost",
       "E_Type": "Boost",
-      "Formula": "3; CR*3",
+      "Formula": "4; CR*4",
       "D_Effect": "HP",
       "Assessment": "Average 1",
       "Pts": "0 < 15 < 30\n12; 2"
@@ -6974,17 +6974,17 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": "1",
-      "D_Val": "6",
+      "Formula": "Potency*5",
       "D_Effect": "Piercing",
       "Assessment": "Average 3",
-      "Pts": "30. <33 <34 <36 <39\n31; 31"
+      "Pts": "40. <44 <46 <48 <52\n42; 42"
     },
     {
       "Action": "Twin Slash",
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "1",
-      "Pts": "0; 4 (max 7)"
+      "Pts": "0; 4 (max 17)"
     },
     {
       "Action": "Ironsand Twin Slash",
@@ -7007,10 +7007,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": "1",
-      "D_Val": "3",
+      "Formula": "Potency*2",
       "D_Effect": "Piercing",
-      "Assessment": "Strong 1",
-      "Pts": "32. <35 <37 <39 <41\n36; 15"
+      "Assessment": "Weak 3",
+      "Pts": "29 <31 <34 <40 <42.\n35; 16"
     },
     {
       "Action": "Ironsand Twin Slash",
@@ -7020,14 +7020,14 @@
       "D_Val": "4",
       "Formula": "0",
       "D_Effect": "Piercing",
-      "Pts": "21; (Status) + 7(2 Targets)"
+      "Pts": "19; (Status) + 5(2 Targets)"
     },
     {
       "Action": "Ironsand Twin Slash",
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "1",
-      "Pts": "0; 4 (max 7)"
+      "Pts": "0; 4 (max 17)"
     },
     {
       "Action": "Blightburn Twin Slash",
@@ -8625,15 +8625,15 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "6",
+      "Formula": "Potency*4",
       "D_Effect": "Force",
-      "Assessment": "Strong 2",
-      "Pts": "30. <33 <34 <36 <39\n36; 27"
+      "Assessment": "Average 2",
+      "Pts": "28 <30 <32 <38 <40.\n39; 30"
     },
     {
       "Action": "Hindering Thrust",
       "E_Type": "Damage",
-      "D_Val": "2",
+      "Formula": "Potency",
       "D_Effect": "Psyche",
       "Pts": "5; (Psyche) + 2(Unavoidable)"
     },
@@ -8650,7 +8650,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "2",
-      "Pts": "0; 7 (max 7)"
+      "Pts": "0; 7 (max 17)"
     },
     {
       "Action": "Vining Thrust",
@@ -8673,10 +8673,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "7",
+      "Formula": "Potency*4",
       "D_Effect": "Force",
-      "Assessment": "Average 3",
-      "Pts": "32. <35 <37 <39 <41\n35; 30"
+      "Assessment": "Weak 3",
+      "Pts": "29 <31 <34 <40 <42.\n35; 30"
     },
     {
       "Action": "Vining Thrust",
@@ -8692,7 +8692,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "2",
-      "Pts": "0; 7 (max 7)"
+      "Pts": "0; 7 (max 17)"
     },
     {
       "Action": "Bracing Thrust"
@@ -8716,16 +8716,16 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "6",
+      "Formula": "Potency*3",
       "D_Effect": "Force",
-      "Assessment": "Strong 1",
-      "Pts": "30. <33 <34 <36 <39\n33; 27"
+      "Assessment": "Weak 1",
+      "Pts": "28 <30 <32 <38 <40.\n29; 23"
     },
     {
       "Action": "Bracing Thrust",
       "Defense": "Core",
       "E_Type": "Damage",
-      "D_Val": "2",
+      "Formula": "Potency",
       "D_Effect": "Psyche",
       "Pts": "4; (Psyche) + 1(Effective)"
     },
@@ -8742,7 +8742,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "2",
-      "Pts": "0; 7 (max 7)"
+      "Pts": "0; 7 (max 17)"
     },
     {
       "Action": "Mud Bracing Thrust"
@@ -8768,10 +8768,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "6",
+      "Formula": "Potency*5",
       "D_Effect": "Force",
       "Assessment": "Average 3",
-      "Pts": "32. <35 <37 <39 <41\n34; 27"
+      "Pts": "42. <46 <48 <51 <54\n45; 38"
     },
     {
       "Action": "Mud Bracing Thrust",
@@ -8795,7 +8795,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "2",
-      "Pts": "0; 7 (max 7)"
+      "Pts": "0; 7 (max 17)"
     },
     {
       "Action": "Wheeling Sweep"
@@ -9169,6 +9169,7 @@
     {
       "Action": "Elec. Piercing Thrust",
       "TechSet": "Style",
+      "Group": "Style_SoaringPolearm",
       "Version": "3.1",
       "Affinity": "Metal",
       "Tier": "1",
@@ -9186,11 +9187,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "3",
+      "Formula": "Potency*4",
       "D_Effect": "Force",
-      "Assessment": "Weak 1",
-      "Pts": "22 <24 <26 <30 <32.\n23; 17",
-      "Group": "Style_SoaringPolearm"
+      "Assessment": "Strong 1",
+      "Pts": "42. <46 <48 <51 <54\n47; 41"
     },
     {
       "Action": "Elec. Piercing Thrust",
@@ -9206,7 +9206,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "1",
-      "Pts": "0; 4 (max 7)"
+      "Pts": "0; 4 (max 17)"
     },
     {
       "Action": "Vaulting Strike"
@@ -9684,18 +9684,18 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "3",
+      "Formula": "Potency",
       "D_Effect": "Force",
-      "Assessment": "Strong 2",
-      "Pts": "16. <17 <18 <19 <20\n19; 13"
+      "Assessment": "Average 1",
+      "Pts": "12 <13 <14 <17 <18.\n17; 8"
     },
     {
       "Action": "Hindering Whip",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "1",
+      "Formula": "Potency",
       "D_Effect": "Psyche",
-      "Pts": "2; (Psyche) + 1(Unavoidable)"
+      "Pts": "5; (Psyche) + 2(Unavoidable)"
     },
     {
       "Action": "Hindering Whip",
@@ -9710,7 +9710,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "1",
-      "Pts": "0; 3 (max 6)"
+      "Pts": "0; 3 (max 8)"
     },
     {
       "Action": "Sand Whip",
@@ -9733,10 +9733,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "3",
+      "Formula": "Potency*2",
       "D_Effect": "Force",
       "Assessment": "Average 3",
-      "Pts": "17. <18 <19 <20 <22\n18; 13"
+      "Pts": "19. <20 <22 <23 <24\n20; 15"
     },
     {
       "Action": "Sand Whip",
@@ -9752,7 +9752,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "1",
-      "Pts": "0; 3 (max 6)"
+      "Pts": "0; 3 (max 8)"
     },
     {
       "Action": "Tripping Whip"
@@ -9920,10 +9920,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "3",
+      "Formula": "Potency*2",
       "D_Effect": "Force",
       "Assessment": "Strong 1",
-      "Pts": "16. <17 <18 <19 <20\n18; 13"
+      "Pts": "18. <19 <20 <21 <23\n20; 15"
     },
     {
       "Action": "Snapping Lash",
@@ -9938,7 +9938,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "1",
-      "Pts": "0; 3 (max 6)"
+      "Pts": "0; 3 (max 8)"
     },
     {
       "Action": "Vine Snapping Lash"
@@ -9964,10 +9964,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "2",
+      "Formula": "Potency",
       "D_Effect": "Force",
-      "Assessment": "Strong 1",
-      "Pts": "17. <18 <19 <20 <22\n19; 9"
+      "Assessment": "Average 1",
+      "Pts": "13 <14 <15 <18 <19.\n18; 8"
     },
     {
       "Action": "Vine Snapping Lash",
@@ -9991,7 +9991,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "1",
-      "Pts": "0; 3 (max 6)"
+      "Pts": "0; 3 (max 8)"
     },
     {
       "Action": "Whip Grab"
@@ -10366,8 +10366,8 @@
       "E_Type": "Status",
       "E_SubType": "Add",
       "D_Effect": "Hindered",
-      "Assessment": "Strong 3",
-      "Pts": "30. <33 <34 <36 <39\n37; 5",
+      "Assessment": "Average 1",
+      "Pts": "28 <30 <32 <38 <40.\n38; 5",
       "C.Pts": "-14",
       "Notes": "The Hindered is self inflicted (-6) Removed multistat(-8)"
     },
@@ -10376,18 +10376,18 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "8",
+      "Formula": "Potency*5",
       "D_Effect": "Force",
-      "Pts": "28; (HP)"
+      "Pts": "30; (HP)"
     },
     {
       "Action": "Reckless Onslaught",
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "4",
+      "Formula": "Potency*2",
       "D_Effect": "Psyche",
-      "Pts": "7; (Psyche)"
+      "Pts": "6; (Psyche)"
     },
     {
       "Action": "Reckless Onslaught",
@@ -10402,7 +10402,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "2",
-      "Pts": "-14; 7 (max 7) + -14(Custom)"
+      "Pts": "-14; 7 (max 17) + -14(Custom)"
     },
     {
       "Action": "Raging Charge"
@@ -10428,7 +10428,7 @@
       "E_SubType": "FreeMove",
       "Formula": "Cmb_MvDash",
       "Assessment": "Strong 1",
-      "Pts": "30. <33 <34 <36 <39\n34; 10",
+      "Pts": "40. <44 <46 <48 <52\n45; 10",
       "C.Pts": "-14",
       "Notes": "The Hindered is self inflicted (-6) Removed multistat(-8)"
     },
@@ -10445,18 +10445,18 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "5",
+      "Formula": "Potency*4",
       "D_Effect": "Force",
-      "Pts": "17; (HP)"
+      "Pts": "24; (HP)"
     },
     {
       "Action": "Raging Charge",
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "3",
+      "Formula": "Potency*3",
       "D_Effect": "Psyche",
-      "Pts": "5; (Psyche)"
+      "Pts": "9; (Psyche)"
     },
     {
       "Action": "Raging Charge",
@@ -10471,7 +10471,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "2",
-      "Pts": "-14; 7 (max 7) + -14(Custom)"
+      "Pts": "-14; 7 (max 17) + -14(Custom)"
     },
     {
       "Action": "Flame Raging Charge",
@@ -10495,8 +10495,8 @@
       "E_Type": "Move",
       "E_SubType": "FreeMove",
       "Formula": "Cmb_MvDash",
-      "Assessment": "Strong 1",
-      "Pts": "32. <35 <37 <39 <41\n37; 10",
+      "Assessment": "Weak 3",
+      "Pts": "29 <31 <34 <40 <42.\n36; 10",
       "C.Pts": "-14",
       "Notes": "The Hindered is self inflicted (-6) Removed multistat(-8)"
     },
@@ -10513,17 +10513,17 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "4",
+      "Formula": "Potency*2",
       "D_Effect": "Force",
-      "Pts": "14; (HP)"
+      "Pts": "12; (HP)"
     },
     {
       "Action": "Flame Raging Charge",
       "Defense": "Core",
       "E_Type": "Damage",
-      "D_Val": "3",
+      "Formula": "Potency*2",
       "D_Effect": "Burn",
-      "Pts": "9; (HP)"
+      "Pts": "10; (HP)"
     },
     {
       "Action": "Flame Raging Charge",
@@ -10539,7 +10539,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "2",
-      "Pts": "-14; 7 (max 7) + -14(Custom)"
+      "Pts": "-14; 7 (max 17) + -14(Custom)"
     },
     {
       "Action": "Lightning Raging Charge",
@@ -10563,8 +10563,8 @@
       "E_Type": "Move",
       "E_SubType": "FreeMove",
       "Formula": "Cmb_MvDash",
-      "Assessment": "Strong 1",
-      "Pts": "32. <35 <37 <39 <41\n36; 10",
+      "Assessment": "Weak 3",
+      "Pts": "29 <31 <34 <40 <42.\n35; 10",
       "C.Pts": "-14",
       "Notes": "The Hindered is self inflicted (-6) Removed multistat(-8)"
     },
@@ -10581,17 +10581,17 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "4",
+      "Formula": "Potency*2",
       "D_Effect": "Force",
-      "Pts": "14; (HP)"
+      "Pts": "12; (HP)"
     },
     {
       "Action": "Lightning Raging Charge",
       "Defense": "Core",
       "E_Type": "Damage",
-      "D_Val": "3",
+      "Formula": "Potency*2",
       "D_Effect": "Energy",
-      "Pts": "9; (HP)"
+      "Pts": "10; (HP)"
     },
     {
       "Action": "Lightning Raging Charge",
@@ -10607,7 +10607,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "2",
-      "Pts": "-14; 7 (max 7) + -14(Custom)"
+      "Pts": "-14; 7 (max 17) + -14(Custom)"
     },
     {
       "Action": "Chilling Onslaught",
@@ -10631,8 +10631,8 @@
       "E_Type": "Status",
       "E_SubType": "Add",
       "D_Effect": "Hindered",
-      "Assessment": "Average 2",
-      "Pts": "32. <35 <37 <39 <41\n32; 5",
+      "Assessment": "Average 3",
+      "Pts": "42. <46 <48 <51 <54\n43; 5",
       "C.Pts": "-14",
       "Notes": "The Hindered is self inflicted (-6) Removed multistat(-8)"
     },
@@ -10641,17 +10641,17 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "5",
+      "Formula": "Potency*4",
       "D_Effect": "Force",
-      "Pts": "17; (HP)"
+      "Pts": "24; (HP)"
     },
     {
       "Action": "Chilling Onslaught",
       "Defense": "Core",
       "E_Type": "Damage",
-      "D_Val": 4,
+      "Formula": "Potency*3",
       "D_Effect": "Cold",
-      "Pts": "12; (HP)"
+      "Pts": "16; (HP)"
     },
     {
       "Action": "Chilling Onslaught",
@@ -10667,7 +10667,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "2",
-      "Pts": "-14; 7 (max 7) + -14(Custom)"
+      "Pts": "-14; 7 (max 17) + -14(Custom)"
     },
     {
       "Action": "Spinning Attack"
@@ -11336,6 +11336,7 @@
     {
       "Action": "Ironsand Cleave",
       "TechSet": "Style",
+      "Group": "Style_RelentlessGreatblade",
       "Version": "3.1",
       "Affinity": "Metal",
       "Tier": "1",
@@ -11354,11 +11355,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "2",
+      "Formula": "Potency",
       "D_Effect": "Piercing",
-      "Assessment": "Average 3",
-      "Pts": "32. <35 <37 <39 <41\n33; 13",
-      "Group": "Style_RelentlessGreatblade"
+      "Assessment": "Weak 1",
+      "Pts": "29 <31 <34 <40 <42.\n31; 11"
     },
     {
       "Action": "Ironsand Cleave",
@@ -11375,7 +11375,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": 1,
-      "Pts": "0; 4 (max 7)"
+      "Pts": "0; 4 (max 17)"
     },
     {
       "Action": "Pressing Cut"
@@ -11399,10 +11399,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "8",
+      "Formula": "Potency*4",
       "D_Effect": "Force",
-      "Assessment": "Average 3",
-      "Pts": "30. <33 <34 <36 <39\n32; 28"
+      "Assessment": "Too Weak",
+      "Pts": "28 <31 <33 <39 <41.\n28; 24"
     },
     {
       "Action": "Pressing Cut",
@@ -11426,7 +11426,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "2",
-      "Pts": "0; 7 (max 7)"
+      "Pts": "0; 7 (max 17)"
     },
     {
       "Action": "Relentless Barrage"
@@ -11904,24 +11904,24 @@
       "E_Type": "Status",
       "E_SubType": "Remove",
       "D_Effect": "Shielded",
-      "Assessment": "Average 1",
-      "Pts": "21 <22 <24 <28 <30.\n28; 4"
+      "Assessment": "Weak 3",
+      "Pts": "28 <30 <32 <38 <40.\n34; 4"
     },
     {
       "Action": "Armorsmasher",
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": "1",
-      "D_Val": "7",
+      "Formula": "Potency*5",
       "D_Effect": "Force",
-      "Pts": "24; (HP)"
+      "Pts": "30; (HP)"
     },
     {
       "Action": "Armorsmasher",
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "2",
-      "Pts": "0; 7 (max 7)"
+      "Pts": "0; 7 (max 17)"
     },
     {
       "Action": "Polarized Smash",
@@ -11944,17 +11944,17 @@
       "E_Type": "Status",
       "E_SubType": "Remove",
       "D_Effect": "Shielded",
-      "Assessment": "Strong 2",
-      "Pts": "32. <35 <37 <39 <41\n39; 4"
+      "Assessment": "Weak 3",
+      "Pts": "29 <31 <34 <40 <42.\n36; 4"
     },
     {
       "Action": "Polarized Smash",
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": "1",
-      "D_Val": "6",
+      "Formula": "Potency*3",
       "D_Effect": "Force",
-      "Pts": "21; (HP)"
+      "Pts": "18; (HP)"
     },
     {
       "Action": "Polarized Smash",
@@ -11969,7 +11969,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "2",
-      "Pts": "0; 7 (max 7)"
+      "Pts": "0; 7 (max 17)"
     },
     {
       "Action": "Waterfall Smash",
@@ -11992,17 +11992,17 @@
       "E_Type": "Status",
       "E_SubType": "Remove",
       "D_Effect": "Shielded",
-      "Assessment": "Strong 2",
-      "Pts": "32. <35 <37 <39 <41\n39; 4"
+      "Assessment": "Weak 3",
+      "Pts": "29 <31 <34 <40 <42.\n36; 4"
     },
     {
       "Action": "Waterfall Smash",
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": "1",
-      "D_Val": "6",
+      "Formula": "Potency*3",
       "D_Effect": "Force",
-      "Pts": "21; (HP)"
+      "Pts": "18; (HP)"
     },
     {
       "Action": "Waterfall Smash",
@@ -12017,7 +12017,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "2",
-      "Pts": "0; 7 (max 7)"
+      "Pts": "0; 7 (max 17)"
     },
     {
       "Action": "Slam Down"
@@ -12041,10 +12041,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": "1",
-      "D_Val": "7",
+      "Formula": "Potency*4",
       "D_Effect": "Force",
-      "Assessment": "Average 2",
-      "Pts": "30. <33 <34 <36 <39\n30; 24"
+      "Assessment": "Weak 1",
+      "Pts": "28 <31 <33 <39 <41.\n30; 24"
     },
     {
       "Action": "Slam Down",
@@ -12059,7 +12059,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "2",
-      "Pts": "0; 7 (max 7)"
+      "Pts": "0; 7 (max 17)"
     },
     {
       "Action": "Pinning Slam"
@@ -12083,10 +12083,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": "1",
-      "D_Val": "4",
+      "Formula": "Potency*2",
       "D_Effect": "Force",
-      "Assessment": "Strong 1",
-      "Pts": "30. <33 <34 <36 <39\n34; 14"
+      "Assessment": "Weak 2",
+      "Pts": "28 <31 <33 <39 <41.\n32; 12"
     },
     {
       "Action": "Pinning Slam",
@@ -12111,7 +12111,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "2",
-      "Pts": "0; 7 (max 7)"
+      "Pts": "0; 7 (max 17)"
     },
     {
       "Action": "Blightburn Pinning Slam"
@@ -12137,10 +12137,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": "1",
-      "D_Val": "4",
+      "Formula": "Potency*2",
       "D_Effect": "Force",
-      "Assessment": "Average 3",
-      "Pts": "34. <37 <39 <41 <44\n37; 14"
+      "Assessment": "Weak 2",
+      "Pts": "31 <34 <36 <43 <45.\n35; 12"
     },
     {
       "Action": "Blightburn Pinning Slam",
@@ -12165,7 +12165,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "2",
-      "Pts": "0; 7 (max 7)"
+      "Pts": "0; 7 (max 17)"
     },
     {
       "Action": "Crushing Aegis"
@@ -12382,6 +12382,7 @@
     {
       "Action": "Cryoshock Hammer",
       "TechSet": "Style",
+      "Group": "Style_DrawingHammer",
       "Version": "3.1",
       "Affinity": "Water",
       "Tier": "1",
@@ -12399,11 +12400,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "5",
+      "Formula": "Potency*5",
       "D_Effect": "Force",
       "Assessment": "Strong 2",
-      "Pts": "32. <35 <37 <39 <41\n38; 17",
-      "Group": "Style_DrawingHammer"
+      "Pts": "42. <46 <48 <51 <54\n51; 30"
     },
     {
       "Action": "Cryoshock Hammer",
@@ -12420,7 +12420,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "2",
-      "Pts": "0; 7 (max 7)"
+      "Pts": "0; 7 (max 17)"
     },
     {
       "Action": "Hooking Swing"
@@ -12445,24 +12445,24 @@
       "E_Type": "Move",
       "E_SubType": "Pulled",
       "Formula": "1",
-      "Assessment": "Average 3",
-      "Pts": "30. <33 <34 <36 <39\n32; 1"
+      "Assessment": "Weak 1",
+      "Pts": "28 <31 <33 <39 <41.\n31; 1"
     },
     {
       "Action": "Hooking Swing",
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "9",
+      "Formula": "Potency*5",
       "D_Effect": "Force",
-      "Pts": "31; (HP)"
+      "Pts": "30; (HP)"
     },
     {
       "Action": "Hooking Swing",
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "2",
-      "Pts": "0; 7 (max 7)"
+      "Pts": "0; 7 (max 17)"
     },
     {
       "Action": "Tidal Hooking Swing"
@@ -12489,17 +12489,17 @@
       "E_Type": "Move",
       "E_SubType": "Pulled",
       "Formula": "1",
-      "Assessment": "Average 3",
-      "Pts": "34. <37 <39 <41 <44\n35; 1"
+      "Assessment": "Too Weak",
+      "Pts": "31 <34 <36 <43 <45.\n31; 1"
     },
     {
       "Action": "Tidal Hooking Swing",
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "8",
+      "Formula": "Potency*4",
       "D_Effect": "Force",
-      "Pts": "28; (HP)"
+      "Pts": "24; (HP)"
     },
     {
       "Action": "Tidal Hooking Swing",
@@ -12514,7 +12514,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "2",
-      "Pts": "0; 7 (max 7)"
+      "Pts": "0; 7 (max 17)"
     },
     {
       "Action": "Crushing Draw"
@@ -12631,10 +12631,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": "1",
-      "D_Val": "4",
+      "Formula": "Potency*2",
       "D_Effect": "Force",
-      "Assessment": "Average 3",
-      "Pts": "34. <37 <39 <41 <44\n37; 14"
+      "Assessment": "Weak 2",
+      "Pts": "31 <34 <36 <43 <45.\n35; 12"
     },
     {
       "Action": "Ironsand Slam",
@@ -12659,7 +12659,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "2",
-      "Pts": "0; 7 (max 7)"
+      "Pts": "0; 7 (max 17)"
     },
     {
       "Action": "Shielded Armor Crush"
@@ -13016,17 +13016,17 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "5",
+      "Formula": "Potency*4",
       "D_Effect": "Piercing",
-      "Assessment": "Average 3",
-      "Pts": "30. <33 <34 <36 <39\n32; 32"
+      "Assessment": "Strong 1",
+      "Pts": "40. <44 <46 <48 <52\n46; 46"
     },
     {
       "Action": "Arrow Rain",
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": 1,
-      "Pts": "0; 4 (max 7)"
+      "Pts": "0; 4 (max 17)"
     },
     {
       "Action": "Snaring Rain"
@@ -13050,10 +13050,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "5",
+      "Formula": "Potency*5",
       "D_Effect": "Piercing",
-      "Assessment": "Average 2",
-      "Pts": "21 <22 <24 <28 <30.\n29; 25"
+      "Assessment": "Strong 3",
+      "Pts": "40. <44 <46 <48 <52\n49; 45"
     },
     {
       "Action": "Snaring Rain",
@@ -13068,7 +13068,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "1",
-      "Pts": "0; 4 (max 7)"
+      "Pts": "0; 4 (max 17)"
     },
     {
       "Action": "Vining Snaring Rain"
@@ -13094,10 +13094,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "5",
+      "Formula": "Potency*5",
       "D_Effect": "Piercing",
-      "Assessment": "Average 2",
-      "Pts": "22 <24 <26 <30 <32.\n31; 25"
+      "Assessment": "Strong 2",
+      "Pts": "42. <46 <48 <51 <54\n51; 45"
     },
     {
       "Action": "Vining Snaring Rain",
@@ -13113,7 +13113,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "1",
-      "Pts": "0; 4 (max 7)"
+      "Pts": "0; 4 (max 17)"
     },
     {
       "Action": "Muddy Snaring Rain"
@@ -13139,10 +13139,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "5",
+      "Formula": "Potency*5",
       "D_Effect": "Piercing",
-      "Assessment": "Average 2",
-      "Pts": "22 <24 <26 <30 <32.\n31; 25"
+      "Assessment": "Strong 2",
+      "Pts": "42. <46 <48 <51 <54\n51; 45"
     },
     {
       "Action": "Muddy Snaring Rain",
@@ -13158,7 +13158,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "1",
-      "Pts": "0; 4 (max 7)"
+      "Pts": "0; 4 (max 17)"
     },
     {
       "Action": "Hobbling Shot"
@@ -13349,10 +13349,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "4",
+      "Formula": "Potency*2",
       "D_Effect": "Piercing",
-      "Assessment": "Average 3",
-      "Pts": "34. <37 <39 <41 <44\n35; 17"
+      "Assessment": "Weak 1",
+      "Pts": "31 <34 <36 <43 <45.\n33; 15"
     },
     {
       "Action": "Blinding Flare",
@@ -13367,7 +13367,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "1",
-      "Pts": "0; 3 (max 7)"
+      "Pts": "0; 3 (max 17)"
     },
     {
       "Action": "Skirmish Volley"
@@ -13694,10 +13694,10 @@
       "Core Defense": "Brace",
       "Defense": "Core",
       "E_Type": "Damage",
-      "D_Val": "6",
+      "Formula": "Potency*5",
       "D_Effect": "Piercing",
       "Assessment": "Weak 3",
-      "Pts": "22 <24 <26 <30 <32.\n28; 21"
+      "Pts": "29 <31 <34 <40 <42.\n37; 30"
     },
     {
       "Action": "Lightning Arrow",
@@ -13712,7 +13712,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": 1,
-      "Pts": "0; 3 (max 7)"
+      "Pts": "0; 3 (max 17)"
     },
     {
       "Action": "Cold Arrow"
@@ -13737,10 +13737,10 @@
       "Core Defense": "Brace",
       "Defense": "Core",
       "E_Type": "Damage",
-      "D_Val": "6",
+      "Formula": "Potency*5",
       "D_Effect": "Piercing",
       "Assessment": "Weak 3",
-      "Pts": "22 <24 <26 <30 <32.\n28; 21"
+      "Pts": "29 <31 <34 <40 <42.\n37; 30"
     },
     {
       "Action": "Cold Arrow",
@@ -13755,7 +13755,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": 1,
-      "Pts": "0; 3 (max 7)"
+      "Pts": "0; 3 (max 17)"
     },
     {
       "Action": "Piercing Arrows"
@@ -13996,22 +13996,22 @@
       "Version": "3.0",
       "Tier": "1",
       "Action#2": "Full",
+      "Generated Groups": "Dmg_Force; TechFilterType_Utility; Trait_ForceMove; TechFilterType_Combat",
       "EN Cst": "2",
       "Skill": "Martial",
       "Range": "1",
       "Target": "Line",
       "Size": "2",
-      "Core Defense": "Evasion",
       "ItemTraits": "Trait_Polearm",
       "Flavor": "You run your weapon through the front line and shove everyone on the end of it back.",
+      "Core Defense": "Evasion",
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "5",
+      "Formula": "Potency*4",
       "D_Effect": "Force",
       "Assessment": "Average 3",
-      "Pts": "30. <33 <34 <36 <39\n32; 30",
-      "Generated Groups": "Dmg_Force; TechFilterType_Utility; Trait_ForceMove; TechFilterType_Combat"
+      "Pts": "40. <44 <46 <48 <52\n43; 41"
     },
     {
       "Action": "Skewering Thrust",
@@ -14026,7 +14026,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "1",
-      "Pts": "0; 4 (max 7)"
+      "Pts": "0; 4 (max 17)"
     },
     {
       "Action": "Fire Piercing Thrust"
@@ -14034,6 +14034,7 @@
     {
       "Action": "Fire Piercing Thrust",
       "TechSet": "Style",
+      "Group": "Style_ImpalingPolearm",
       "Version": "3.1",
       "Affinity": "Fire",
       "Tier": "1",
@@ -14051,11 +14052,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "3",
+      "Formula": "Potency*4",
       "D_Effect": "Force",
-      "Assessment": "Weak 2",
-      "Pts": "22 <24 <26 <30 <32.\n26; 17",
-      "Group": "Style_ImpalingPolearm"
+      "Assessment": "Strong 2",
+      "Pts": "42. <46 <48 <51 <54\n50; 41"
     },
     {
       "Action": "Fire Piercing Thrust",
@@ -14071,7 +14071,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "1",
-      "Pts": "0; 4 (max 7)"
+      "Pts": "0; 4 (max 17)"
     },
     {
       "Action": "Impaling Lunge"
@@ -14158,6 +14158,7 @@
     {
       "Action": "Cold Piercing Thrust",
       "TechSet": "Style",
+      "Group": "Style_ChargingPolearm",
       "Version": "3.1",
       "Affinity": "Water",
       "Tier": "1",
@@ -14175,11 +14176,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "3",
+      "Formula": "Potency*4",
       "D_Effect": "Force",
-      "Assessment": "Weak 1",
-      "Pts": "22 <24 <26 <30 <32.\n23; 17",
-      "Group": "Style_ChargingPolearm"
+      "Assessment": "Strong 1",
+      "Pts": "42. <46 <48 <51 <54\n47; 41"
     },
     {
       "Action": "Cold Piercing Thrust",
@@ -14195,7 +14195,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "1",
-      "Pts": "0; 4 (max 7)"
+      "Pts": "0; 4 (max 17)"
     },
     {
       "Action": "Leveled Charge"
@@ -14352,22 +14352,22 @@
       "Version": "3.0",
       "Tier": "1",
       "Action#2": "Full",
+      "Generated Groups": "Dmg_Piercing; TechFilterType_Combat",
       "EN Cst": "2",
       "Skill": "Martial",
       "Range": "1",
       "Target": "Target",
       "Size": "1",
-      "Core Defense": "Brace",
       "ItemTraits": "Trait_HeavyBlade",
       "Flavor": "You wait for a foe to falter, then bring the full weight of your blade down on them.",
+      "Core Defense": "Brace",
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "6",
+      "Formula": "Potency*3",
       "D_Effect": "Piercing",
-      "Assessment": "Average 3",
-      "Pts": "30. <33 <34 <36 <39\n31; 21",
-      "Generated Groups": "Dmg_Piercing; TechFilterType_Combat"
+      "Assessment": "Weak 1",
+      "Pts": "28 <30 <32 <38 <40.\n28; 18"
     },
     {
       "Action": "Punishing Slash",
@@ -14384,7 +14384,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "2",
-      "Pts": "0; 7 (max 7)"
+      "Pts": "0; 7 (max 17)"
     },
     {
       "Action": "Frostbloom Slash"
@@ -14392,6 +14392,7 @@
     {
       "Action": "Frostbloom Slash",
       "TechSet": "Style",
+      "Group": "Style_PunishingGreatblade",
       "Version": "3.1",
       "Affinity": "Wood",
       "Tier": "1",
@@ -14409,11 +14410,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "6",
+      "Formula": "Potency*3",
       "D_Effect": "Piercing",
-      "Assessment": "Average 3",
-      "Pts": "32. <35 <37 <39 <41\n35; 21",
-      "Group": "Style_PunishingGreatblade"
+      "Assessment": "Weak 2",
+      "Pts": "29 <31 <34 <40 <42.\n32; 18"
     },
     {
       "Action": "Frostbloom Slash",
@@ -14430,7 +14430,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "2",
-      "Pts": "0; 7 (max 7)"
+      "Pts": "0; 7 (max 17)"
     },
     {
       "Action": "Final Judgment"
@@ -14528,6 +14528,7 @@
     {
       "Action": "Cryoshock Slash",
       "TechSet": "Style",
+      "Group": "Style_FellingGreatblade",
       "Version": "3.1",
       "Affinity": "Water",
       "Tier": "1",
@@ -14545,11 +14546,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "6",
+      "Formula": "Potency*3",
       "D_Effect": "Piercing",
-      "Assessment": "Average 3",
-      "Pts": "32. <35 <37 <39 <41\n35; 21",
-      "Group": "Style_FellingGreatblade"
+      "Assessment": "Weak 2",
+      "Pts": "29 <31 <34 <40 <42.\n32; 18"
     },
     {
       "Action": "Cryoshock Slash",
@@ -14566,7 +14566,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "2",
-      "Pts": "0; 7 (max 7)"
+      "Pts": "0; 7 (max 17)"
     },
     {
       "Action": "Toppling Cut"
@@ -14706,6 +14706,7 @@
     {
       "Action": "Ashfall Slash",
       "TechSet": "Style",
+      "Group": "Style_RootedGreatblade",
       "Version": "3.1",
       "Affinity": "Earth",
       "Tier": "1",
@@ -14723,11 +14724,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "6",
+      "Formula": "Potency*3",
       "D_Effect": "Piercing",
-      "Assessment": "Average 3",
-      "Pts": "32. <35 <37 <39 <41\n35; 21",
-      "Group": "Style_RootedGreatblade"
+      "Assessment": "Weak 2",
+      "Pts": "29 <31 <34 <40 <42.\n32; 18"
     },
     {
       "Action": "Ashfall Slash",
@@ -14744,7 +14744,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "2",
-      "Pts": "0; 7 (max 7)"
+      "Pts": "0; 7 (max 17)"
     },
     {
       "Action": "Rooted Cut"
@@ -14886,22 +14886,22 @@
       "Version": "3.0",
       "Tier": "1",
       "Action#2": "Full",
+      "Generated Groups": "Dmg_Piercing; TechFilterType_Utility; Trait_ForceMove; TechFilterType_Combat",
       "EN Cst": "2",
       "Skill": "Martial",
       "Range": "1",
       "Target": "Cone",
       "Size": "2",
-      "Core Defense": "Brace",
       "ItemTraits": "Trait_HeavyBlade",
       "Flavor": "You swing wide to open up space, driving back everyone in front of you.",
+      "Core Defense": "Brace",
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "6",
+      "Formula": "Potency*5",
       "D_Effect": "Piercing",
-      "Assessment": "Average 3",
-      "Pts": "30. <33 <34 <36 <39\n32; 31",
-      "Generated Groups": "Dmg_Piercing; TechFilterType_Utility; Trait_ForceMove; TechFilterType_Combat"
+      "Assessment": "Strong 1",
+      "Pts": "40. <44 <46 <48 <52\n45; 44"
     },
     {
       "Action": "Clearing Cleave",
@@ -14916,7 +14916,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "1",
-      "Pts": "0; 4 (max 7)"
+      "Pts": "0; 4 (max 17)"
     },
     {
       "Action": "Blightburn Cleave"
@@ -14924,6 +14924,7 @@
     {
       "Action": "Blightburn Cleave",
       "TechSet": "Style",
+      "Group": "Style_CleavingGreatblade",
       "Version": "3.1",
       "Affinity": "Fire",
       "Tier": "1",
@@ -14942,11 +14943,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "2",
+      "Formula": "Potency",
       "D_Effect": "Piercing",
-      "Assessment": "Average 3",
-      "Pts": "32. <35 <37 <39 <41\n33; 13",
-      "Group": "Style_CleavingGreatblade"
+      "Assessment": "Weak 1",
+      "Pts": "29 <31 <34 <40 <42.\n31; 11"
     },
     {
       "Action": "Blightburn Cleave",
@@ -14963,7 +14963,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": 1,
-      "Pts": "0; 4 (max 7)"
+      "Pts": "0; 4 (max 17)"
     },
     {
       "Action": "Broad Cleave"
@@ -15150,22 +15150,22 @@
       "Version": "3.0",
       "Tier": "1",
       "Action#2": "Full",
+      "Generated Groups": "Dmg_Force; TechFilterType_Combat",
       "EN Cst": "2",
       "Skill": "Martial",
       "Range": "1",
       "Target": "Target",
       "Size": "1",
-      "Core Defense": "Brace",
       "ItemTraits": "Trait_Hammer",
       "Flavor": "You bring your hammer down on a foe who has nowhere left to fall.",
+      "Core Defense": "Brace",
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "6",
+      "Formula": "Potency*3",
       "D_Effect": "Force",
-      "Assessment": "Strong 2",
-      "Pts": "30. <33 <34 <36 <39\n35; 21",
-      "Generated Groups": "Dmg_Force; TechFilterType_Combat"
+      "Assessment": "Weak 2",
+      "Pts": "28 <30 <32 <38 <40.\n32; 18"
     },
     {
       "Action": "Crushing Blow",
@@ -15182,7 +15182,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "2",
-      "Pts": "0; 7 (max 7)"
+      "Pts": "0; 7 (max 17)"
     },
     {
       "Action": "Ashfall Hammer"
@@ -15190,6 +15190,7 @@
     {
       "Action": "Ashfall Hammer",
       "TechSet": "Style",
+      "Group": "Style_CrushingHammer",
       "Version": "3.1",
       "Affinity": "Earth",
       "Tier": "1",
@@ -15207,11 +15208,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "5",
+      "Formula": "Potency*5",
       "D_Effect": "Force",
       "Assessment": "Strong 2",
-      "Pts": "32. <35 <37 <39 <41\n38; 17",
-      "Group": "Style_CrushingHammer"
+      "Pts": "42. <46 <48 <51 <54\n51; 30"
     },
     {
       "Action": "Ashfall Hammer",
@@ -15228,7 +15228,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "2",
-      "Pts": "0; 7 (max 7)"
+      "Pts": "0; 7 (max 17)"
     },
     {
       "Action": "Grounding Hammer"
@@ -15236,6 +15236,7 @@
     {
       "Action": "Grounding Hammer",
       "TechSet": "Style",
+      "Group": "Style_CrushingHammer",
       "Version": "3.1",
       "Affinity": "Earth",
       "Tier": "1",
@@ -15253,11 +15254,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "8",
+      "Formula": "Potency*4",
       "D_Effect": "Force",
-      "Assessment": "Average 3",
-      "Pts": "32. <35 <37 <39 <41\n35; 28",
-      "Group": "Style_CrushingHammer"
+      "Assessment": "Weak 1",
+      "Pts": "29 <31 <34 <40 <42.\n31; 24"
     },
     {
       "Action": "Grounding Hammer",
@@ -15280,7 +15280,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "2",
-      "Pts": "0; 7 (max 7)"
+      "Pts": "0; 7 (max 17)"
     },
     {
       "Action": "Bonecrusher"
@@ -15430,22 +15430,22 @@
       "Version": "3.0",
       "Tier": "1",
       "Action#2": "Full",
+      "Generated Groups": "Dmg_Force; TechFilterType_Utility; Trait_ForceMove; TechFilterType_Combat",
       "EN Cst": "2",
       "Skill": "Martial",
       "Range": "1",
       "Target": "Cone",
       "Size": "2",
-      "Core Defense": "Brace",
       "ItemTraits": "Trait_Hammer",
       "Flavor": "You sweep your hammer in a wide arc and knock everyone in front of you off their mark.",
+      "Core Defense": "Brace",
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "6",
+      "Formula": "Potency*5",
       "D_Effect": "Force",
-      "Assessment": "Average 3",
-      "Pts": "30. <33 <34 <36 <39\n32; 31",
-      "Generated Groups": "Dmg_Force; TechFilterType_Utility; Trait_ForceMove; TechFilterType_Combat"
+      "Assessment": "Strong 1",
+      "Pts": "40. <44 <46 <48 <52\n45; 44"
     },
     {
       "Action": "Clearing Swing",
@@ -15460,7 +15460,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "1",
-      "Pts": "0; 4 (max 7)"
+      "Pts": "0; 4 (max 17)"
     },
     {
       "Action": "Soaring Hammer"
@@ -15468,6 +15468,7 @@
     {
       "Action": "Soaring Hammer",
       "TechSet": "Style",
+      "Group": "Style_LaunchingHammer",
       "Version": "3.1",
       "Affinity": "Wood; Metal",
       "Tier": "1",
@@ -15485,11 +15486,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "8",
+      "Formula": "Potency*4",
       "D_Effect": "Force",
-      "Assessment": "Average 3",
-      "Pts": "32. <35 <37 <39 <41\n35; 28",
-      "Group": "Style_LaunchingHammer"
+      "Assessment": "Weak 1",
+      "Pts": "29 <31 <34 <40 <42.\n31; 24"
     },
     {
       "Action": "Soaring Hammer",
@@ -15504,7 +15504,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "2",
-      "Pts": "0; 7 (max 7)"
+      "Pts": "0; 7 (max 17)"
     },
     {
       "Action": "Frostbloom Hammer"
@@ -15512,6 +15512,7 @@
     {
       "Action": "Frostbloom Hammer",
       "TechSet": "Style",
+      "Group": "Style_LaunchingHammer",
       "Version": "3.1",
       "Affinity": "Wood",
       "Tier": "1",
@@ -15529,11 +15530,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "5",
+      "Formula": "Potency*5",
       "D_Effect": "Force",
       "Assessment": "Strong 2",
-      "Pts": "32. <35 <37 <39 <41\n38; 17",
-      "Group": "Style_LaunchingHammer"
+      "Pts": "42. <46 <48 <51 <54\n51; 30"
     },
     {
       "Action": "Frostbloom Hammer",
@@ -15550,7 +15550,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "2",
-      "Pts": "0; 7 (max 7)"
+      "Pts": "0; 7 (max 17)"
     },
     {
       "Action": "Launching Uppercut"
@@ -15706,29 +15706,29 @@
       "Version": "3.0",
       "Tier": "1",
       "Action#2": "Full",
+      "Generated Groups": "Dmg_Piercing; TechFilterType_Combat",
       "EN Cst": "2",
       "Skill": "Aim",
       "Range": "2-8",
       "Target": "Target",
       "Size": "1",
-      "Core Defense": "Brace",
       "ItemTraits": "Trait_Bow",
       "Flavor": "You hold your draw a moment longer and loose an arrow at a distant foe.",
+      "Core Defense": "Brace",
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "8",
+      "Formula": "Potency*5",
       "D_Effect": "Piercing",
-      "Assessment": "Average 1",
-      "Pts": "21 <22 <24 <28 <30.\n28; 28",
-      "Generated Groups": "Dmg_Piercing; TechFilterType_Combat"
+      "Assessment": "Weak 1",
+      "Pts": "28 <30 <32 <38 <40.\n30; 30"
     },
     {
       "Action": "Longdraw Shot",
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "2",
-      "Pts": "0; 7 (max 7)"
+      "Pts": "0; 7 (max 17)"
     },
     {
       "Action": "Flame Arrow"
@@ -15753,10 +15753,10 @@
       "Core Defense": "Brace",
       "Defense": "Core",
       "E_Type": "Damage",
-      "D_Val": "6",
+      "Formula": "Potency*5",
       "D_Effect": "Piercing",
       "Assessment": "Average 1",
-      "Pts": "22 <24 <26 <30 <32.\n30; 21"
+      "Pts": "29 <31 <34 <40 <42.\n39; 30"
     },
     {
       "Action": "Flame Arrow",
@@ -15771,7 +15771,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": 1,
-      "Pts": "0; 3 (max 7)"
+      "Pts": "0; 3 (max 17)"
     },
     {
       "Action": "Staggering Shot"
@@ -16082,17 +16082,17 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "6",
+      "Formula": "Potency*5",
       "D_Effect": "Piercing",
       "Assessment": "Average 1",
-      "Pts": "21 <22 <24 <28 <30.\n27; 27"
+      "Pts": "28 <30 <32 <38 <40.\n38; 38"
     },
     {
       "Action": "Rapid Fire",
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": 2,
-      "Pts": "0; 7 (max 7)"
+      "Pts": "0; 7 (max 17)"
     },
     {
       "Action": "Suppressing Shots"
@@ -16116,10 +16116,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "5",
+      "Formula": "Potency*4",
       "D_Effect": "Piercing",
       "Assessment": "Strong 1",
-      "Pts": "30. <33 <34 <36 <39\n33; 28"
+      "Pts": "40. <44 <46 <48 <52\n44; 39"
     },
     {
       "Action": "Suppressing Shots",
@@ -16134,7 +16134,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "1",
-      "Pts": "0; 4 (max 7)"
+      "Pts": "0; 4 (max 17)"
     },
     {
       "Action": "Frostbloom Suppressing Shots"
@@ -16160,10 +16160,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "3",
+      "Formula": "Potency*3",
       "D_Effect": "Piercing",
-      "Assessment": "Strong 1",
-      "Pts": "32. <35 <37 <39 <41\n36; 17"
+      "Assessment": "Strong 2",
+      "Pts": "42. <46 <48 <51 <54\n49; 30"
     },
     {
       "Action": "Frostbloom Suppressing Shots",
@@ -16180,7 +16180,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "1",
-      "Pts": "0; 4 (max 7)"
+      "Pts": "0; 4 (max 17)"
     },
     {
       "Action": "Cryoshock Suppressing Shots"
@@ -16206,10 +16206,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "3",
+      "Formula": "Potency*3",
       "D_Effect": "Piercing",
-      "Assessment": "Strong 1",
-      "Pts": "32. <35 <37 <39 <41\n36; 17"
+      "Assessment": "Strong 2",
+      "Pts": "42. <46 <48 <51 <54\n49; 30"
     },
     {
       "Action": "Cryoshock Suppressing Shots",
@@ -16226,7 +16226,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "1",
-      "Pts": "0; 4 (max 7)"
+      "Pts": "0; 4 (max 17)"
     },
     {
       "Action": "Pinning Fire"
@@ -16327,10 +16327,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "3",
+      "Formula": "Potency*3",
       "D_Effect": "Piercing",
       "Assessment": "Average 2",
-      "Pts": "30. <33 <34 <36 <39\n30; 13"
+      "Pts": "40. <44 <46 <48 <52\n40; 23"
     },
     {
       "Action": "Close Burst",
@@ -16347,7 +16347,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "2",
-      "Pts": "0; 7 (max 7)"
+      "Pts": "0; 7 (max 17)"
     },
     {
       "Action": "Ashfall Close Burst"
@@ -16373,10 +16373,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "4",
+      "Formula": "Potency*4",
       "D_Effect": "Piercing",
-      "Assessment": "Average 3",
-      "Pts": "32. <35 <37 <39 <41\n35; 18"
+      "Assessment": "Strong 1",
+      "Pts": "42. <46 <48 <51 <54\n47; 30"
     },
     {
       "Action": "Ashfall Close Burst",
@@ -16393,7 +16393,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "2",
-      "Pts": "0; 7 (max 7)"
+      "Pts": "0; 7 (max 17)"
     },
     {
       "Action": "Blightburn Close Burst"
@@ -16928,10 +16928,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "2",
+      "Formula": "Potency",
       "D_Effect": "Piercing",
-      "Assessment": "Average 2",
-      "Pts": "30. <33 <34 <36 <39\n30; 9"
+      "Assessment": "Weak 1",
+      "Pts": "28 <30 <32 <38 <40.\n29; 8"
     },
     {
       "Action": "Sniper Shot",
@@ -16948,7 +16948,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": 2,
-      "Pts": "0; 7 (max 7)"
+      "Pts": "0; 7 (max 17)"
     },
     {
       "Action": "Steady Shot"
@@ -16972,10 +16972,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "2",
+      "Formula": "Potency",
       "D_Effect": "Piercing",
-      "Assessment": "Average 2",
-      "Pts": "30. <33 <34 <36 <39\n30; 9"
+      "Assessment": "Weak 1",
+      "Pts": "28 <30 <32 <38 <40.\n29; 8"
     },
     {
       "Action": "Steady Shot",
@@ -16992,7 +16992,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "2",
-      "Pts": "0; 7 (max 7)"
+      "Pts": "0; 7 (max 17)"
     },
     {
       "Action": "Frostbloom Steady Shot"
@@ -17018,10 +17018,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "3",
+      "Formula": "Potency*3",
       "D_Effect": "Piercing",
       "Assessment": "Average 3",
-      "Pts": "32. <35 <37 <39 <41\n34; 13"
+      "Pts": "42. <46 <48 <51 <54\n44; 23"
     },
     {
       "Action": "Frostbloom Steady Shot",
@@ -17038,7 +17038,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "2",
-      "Pts": "0; 7 (max 7)"
+      "Pts": "0; 7 (max 17)"
     },
     {
       "Action": "Ashfall Steady Shot"
@@ -17064,10 +17064,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "3",
+      "Formula": "Potency*3",
       "D_Effect": "Piercing",
       "Assessment": "Average 3",
-      "Pts": "32. <35 <37 <39 <41\n34; 13"
+      "Pts": "42. <46 <48 <51 <54\n44; 23"
     },
     {
       "Action": "Ashfall Steady Shot",
@@ -17084,7 +17084,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "2",
-      "Pts": "0; 7 (max 7)"
+      "Pts": "0; 7 (max 17)"
     },
     {
       "Action": "Crippling Snipe"
@@ -17148,10 +17148,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "2",
+      "Formula": "Potency",
       "D_Effect": "Piercing",
-      "Assessment": "Average 2",
-      "Pts": "30. <33 <34 <36 <39\n30; 9"
+      "Assessment": "Weak 1",
+      "Pts": "28 <30 <32 <38 <40.\n29; 8"
     },
     {
       "Action": "Sniper Cryoshock Shot",
@@ -17168,7 +17168,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": 2,
-      "Pts": "0; 7 (max 7)"
+      "Pts": "0; 7 (max 17)"
     },
     {
       "Action": "Call Shot"
@@ -17753,10 +17753,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "4",
+      "Formula": "Potency*4",
       "D_Effect": "Piercing",
       "Assessment": "Strong 1",
-      "Pts": "30. <33 <34 <36 <39\n33; 18"
+      "Pts": "40. <44 <46 <48 <52\n45; 30"
     },
     {
       "Action": "Pinning Bladecast",
@@ -17771,7 +17771,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "1",
-      "Pts": "0; 3 (max 7)"
+      "Pts": "0; 3 (max 17)"
     },
     {
       "Action": "Muddy Pinning Bladecast"
@@ -17797,10 +17797,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "3",
+      "Formula": "Potency*2",
       "D_Effect": "Piercing",
       "Assessment": "Average 3",
-      "Pts": "17. <18 <19 <20 <22\n18; 13"
+      "Pts": "19. <20 <22 <23 <24\n20; 15"
     },
     {
       "Action": "Muddy Pinning Bladecast",
@@ -17816,7 +17816,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "1",
-      "Pts": "0; 3 (max 6)"
+      "Pts": "0; 3 (max 8)"
     },
     {
       "Action": "Muddy Running Pin"
@@ -18689,23 +18689,23 @@
       "E_SubType": "Remove",
       "D_Effect": "Shielded",
       "Assessment": "Average 3",
-      "Pts": "16. <17 <18 <19 <20\n17; 4"
+      "Pts": "18. <19 <20 <21 <23\n19; 4"
     },
     {
       "Action": "Breaking Jab",
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "3",
+      "Formula": "Potency*2",
       "D_Effect": "Force",
-      "Pts": "13; (HP) + 3(Effective)"
+      "Pts": "15; (HP) + 3(Effective)"
     },
     {
       "Action": "Breaking Jab",
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "1",
-      "Pts": "0; 3 (max 6)"
+      "Pts": "0; 3 (max 8)"
     },
     {
       "Action": "Flame Breaking Jab"
@@ -18730,18 +18730,18 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "2",
+      "Formula": "Potency",
       "D_Effect": "Force",
       "Assessment": "Strong 1",
-      "Pts": "17. <18 <19 <20 <22\n19; 9"
+      "Pts": "19. <20 <22 <23 <24\n22; 8"
     },
     {
       "Action": "Flame Breaking Jab",
       "Defense": "Core",
       "E_Type": "Damage",
-      "D_Val": "1",
+      "Formula": "Potency",
       "D_Effect": "Burn",
-      "Pts": "3; (HP) + 1(Effective)"
+      "Pts": "7; (HP) + 2(Effective)"
     },
     {
       "Action": "Flame Breaking Jab",
@@ -18757,7 +18757,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "1",
-      "Pts": "0; 3 (max 6)"
+      "Pts": "0; 3 (max 8)"
     },
     {
       "Action": "Lightning Breaking Jab"
@@ -19804,10 +19804,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "3",
+      "Formula": "Potency",
       "D_Effect": "Force",
-      "Assessment": "Average 2",
-      "Pts": "17. <18 <19 <20 <22\n17; 10"
+      "Assessment": "Too Weak",
+      "Pts": "13 <14 <15 <18 <19.\n13; 6"
     },
     {
       "Action": "Frostbloom Binding Grab",
@@ -19824,7 +19824,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "1",
-      "Pts": "0; 3 (max 6)"
+      "Pts": "0; 3 (max 8)"
     },
     {
       "Action": "Cryoshock Binding Grab"
@@ -19850,10 +19850,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "3",
+      "Formula": "Potency",
       "D_Effect": "Force",
-      "Assessment": "Average 2",
-      "Pts": "17. <18 <19 <20 <22\n17; 10"
+      "Assessment": "Too Weak",
+      "Pts": "13 <14 <15 <18 <19.\n13; 6"
     },
     {
       "Action": "Cryoshock Binding Grab",
@@ -19870,7 +19870,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "1",
-      "Pts": "0; 3 (max 6)"
+      "Pts": "0; 3 (max 8)"
     },
     {
       "Action": "Off-Balance Toss"
@@ -20390,10 +20390,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "3",
+      "Formula": "Potency",
       "D_Effect": "Force",
-      "Assessment": "Average 2",
-      "Pts": "17. <18 <19 <20 <22\n17; 10"
+      "Assessment": "Too Weak",
+      "Pts": "13 <14 <15 <18 <19.\n13; 6"
     },
     {
       "Action": "Ashfall Wrist Lock",
@@ -20410,7 +20410,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "1",
-      "Pts": "0; 3 (max 6)"
+      "Pts": "0; 3 (max 8)"
     },
     {
       "Action": "Carry Load"
@@ -20644,10 +20644,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "3",
+      "Formula": "Potency*2",
       "D_Effect": "Force",
-      "Assessment": "Average 1",
-      "Pts": "11 <12 <13 <15 <16.\n15; 10"
+      "Assessment": "Weak 2",
+      "Pts": "14 <15 <17 <20 <21.\n17; 12"
     },
     {
       "Action": "Quick Grapple",
@@ -20662,7 +20662,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "2",
-      "Pts": "0; 7 (max 6)"
+      "Pts": "0; 7 (max 8)"
     },
     {
       "Action": "Dash Strike"
@@ -21035,10 +21035,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "5",
+      "Formula": "Potency*4",
       "D_Effect": "Force",
-      "Assessment": "Average 1",
-      "Pts": "21 <22 <24 <28 <30.\n27; 22"
+      "Assessment": "Weak 3",
+      "Pts": "28 <31 <33 <39 <41.\n35; 30"
     },
     {
       "Action": "Freeflow Cross",
@@ -21053,7 +21053,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "2",
-      "Pts": "0; 7 (max 7)"
+      "Pts": "0; 7 (max 17)"
     },
     {
       "Action": "Vining Cross",
@@ -21074,10 +21074,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "5",
+      "Formula": "Potency*4",
       "D_Effect": "Force",
-      "Assessment": "Average 1",
-      "Pts": "23 <25 <27 <32 <34.\n32; 22"
+      "Assessment": "Weak 3",
+      "Pts": "31 <34 <36 <43 <45.\n40; 30"
     },
     {
       "Action": "Vining Cross",
@@ -21101,7 +21101,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "2",
-      "Pts": "0; 7 (max 7)"
+      "Pts": "0; 7 (max 17)"
     },
     {
       "Action": "Sand Cross",
@@ -21122,10 +21122,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "5",
+      "Formula": "Potency*4",
       "D_Effect": "Force",
-      "Assessment": "Average 1",
-      "Pts": "23 <25 <27 <32 <34.\n32; 22"
+      "Assessment": "Weak 3",
+      "Pts": "31 <34 <36 <43 <45.\n40; 30"
     },
     {
       "Action": "Sand Cross",
@@ -21149,7 +21149,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "2",
-      "Pts": "0; 7 (max 7)"
+      "Pts": "0; 7 (max 17)"
     },
     {
       "Action": "Dive Kick"
@@ -21316,7 +21316,7 @@
       "Defense": "Core",
       "D_Effect": "You and the target swap places.",
       "Assessment": "Strong 1",
-      "Pts": "16. <17 <18 <19 <20\n18; 0"
+      "Pts": "19. <20 <22 <23 <24\n21; 0"
     },
     {
       "Action": "Turnabout Step",
@@ -21331,16 +21331,16 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "1",
+      "Formula": "Potency",
       "D_Effect": "Force",
-      "Pts": "3; (HP)"
+      "Pts": "6; (HP)"
     },
     {
       "Action": "Turnabout Step",
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "1",
-      "Pts": "0; 3 (max 6)"
+      "Pts": "0; 3 (max 8)"
     },
     {
       "Action": "Borrowed Momentum"
@@ -21496,10 +21496,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "3",
+      "Formula": "Potency*2",
       "D_Effect": "Force",
       "Assessment": "Average 3",
-      "Pts": "16. <17 <18 <19 <20\n17; 13"
+      "Pts": "18. <19 <20 <21 <23\n19; 15"
     },
     {
       "Action": "Raking Claw",
@@ -21514,7 +21514,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "1",
-      "Pts": "0; 3 (max 6)"
+      "Pts": "0; 3 (max 8)"
     },
     {
       "Action": "Flame Raking Claw"
@@ -21539,18 +21539,18 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "1",
+      "Formula": "Potency",
       "D_Effect": "Force",
       "Assessment": "Strong 1",
-      "Pts": "17. <18 <19 <20 <22\n19; 4"
+      "Pts": "19. <20 <22 <23 <24\n22; 8"
     },
     {
       "Action": "Flame Raking Claw",
       "Defense": "Core",
       "E_Type": "Damage",
-      "D_Val": "2",
+      "Formula": "Potency",
       "D_Effect": "Burn",
-      "Pts": "8; (HP) + 2(Effective)"
+      "Pts": "7; (HP) + 2(Effective)"
     },
     {
       "Action": "Flame Raking Claw",
@@ -21566,7 +21566,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "1",
-      "Pts": "0; 3 (max 6)"
+      "Pts": "0; 3 (max 8)"
     },
     {
       "Action": "Charge"
@@ -21773,10 +21773,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "1",
+      "Formula": "Potency",
       "D_Effect": "Force",
-      "Assessment": "Weak 3",
-      "Pts": "11 <12 <13 <15 <16.\n14; 4"
+      "Assessment": "Average 2",
+      "Pts": "18. <19 <20 <21 <23\n18; 8"
     },
     {
       "Action": "Beak Strike",
@@ -21791,7 +21791,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "1",
-      "Pts": "0; 3 (max 6)"
+      "Pts": "0; 3 (max 8)"
     },
     {
       "Action": "Cold Beak Strike"
@@ -22028,10 +22028,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "3",
+      "Formula": "Potency*2",
       "D_Effect": "Force",
       "Assessment": "Average 3",
-      "Pts": "16. <17 <18 <19 <20\n17; 13"
+      "Pts": "18. <19 <20 <21 <23\n19; 15"
     },
     {
       "Action": "Hooking Hand",
@@ -22055,7 +22055,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "1",
-      "Pts": "0; 3 (max 6)"
+      "Pts": "0; 3 (max 8)"
     },
     {
       "Action": "Polarized Hooking Hand"
@@ -22080,10 +22080,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "1",
+      "Formula": "Potency",
       "D_Effect": "Force",
-      "Assessment": "Average 1",
-      "Pts": "11 <12 <13 <16 <17.\n16; 4"
+      "Assessment": "Average 3",
+      "Pts": "19. <20 <22 <23 <24\n20; 8"
     },
     {
       "Action": "Polarized Hooking Hand",
@@ -22115,7 +22115,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "1",
-      "Pts": "0; 3 (max 6)"
+      "Pts": "0; 3 (max 8)"
     },
     {
       "Action": "Mantis Trap"
@@ -22288,17 +22288,17 @@
       "E_Type": "Move",
       "E_SubType": "FreeMove",
       "Formula": "Cmb_MvDash",
-      "Assessment": "Strong 1",
-      "Pts": "16. <17 <18 <19 <20\n18; 10"
+      "Assessment": "Strong 3",
+      "Pts": "18. <19 <20 <21 <23\n22; 10"
     },
     {
       "Action": "Stumbling Kick",
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "1",
+      "Formula": "Potency",
       "D_Effect": "Force",
-      "Pts": "4; (HP) + 1(Effective)"
+      "Pts": "8; (HP) + 2(Effective)"
     },
     {
       "Action": "Stumbling Kick",
@@ -22313,7 +22313,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "1",
-      "Pts": "0; 3 (max 6)"
+      "Pts": "0; 3 (max 8)"
     },
     {
       "Action": "Flame Stumbling Kick"
@@ -22339,32 +22339,32 @@
       "E_Type": "Move",
       "E_SubType": "FreeMove",
       "Formula": "Cmb_MvDash",
-      "Assessment": "Average 2",
-      "Pts": "17. <18 <19 <20 <22\n17; 10"
+      "Assessment": "Too Strong",
+      "Pts": "19. <20 <22 <23 <24\n25; 10"
     },
     {
       "Action": "Flame Stumbling Kick",
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "1",
+      "Formula": "Potency",
       "D_Effect": "Force",
-      "Pts": "4; (HP) + 1(Effective)"
+      "Pts": "8; (HP) + 2(Effective)"
     },
     {
       "Action": "Flame Stumbling Kick",
       "Defense": "Core",
       "E_Type": "Damage",
-      "D_Val": "1",
+      "Formula": "Potency",
       "D_Effect": "Burn",
-      "Pts": "3; (HP) + 1(Effective)"
+      "Pts": "7; (HP) + 2(Effective)"
     },
     {
       "Action": "Flame Stumbling Kick",
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "1",
-      "Pts": "0; 3 (max 6)"
+      "Pts": "0; 3 (max 8)"
     },
     {
       "Action": "Swaying Dodge"
@@ -22476,10 +22476,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "1",
+      "Formula": "Potency",
       "D_Effect": "Force",
       "Assessment": "Average 3",
-      "Pts": "18. <19 <20 <21 <23\n19; 4",
+      "Pts": "21. <23 <24 <25 <27\n23; 8",
       "C.Pts": "-6",
       "Notes": "The Prone is self inflicted (-6)"
     },
@@ -22506,7 +22506,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "2",
-      "Pts": "-6; 7 (max 6) + -6(Custom)"
+      "Pts": "-6; 7 (max 8) + -6(Custom)"
     },
     {
       "Action": "Iron Shirt"
@@ -22598,10 +22598,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "3",
+      "Formula": "Potency*2",
       "D_Effect": "Force",
       "Assessment": "Average 3",
-      "Pts": "17. <18 <19 <20 <22\n18; 10"
+      "Pts": "19. <20 <22 <23 <24\n20; 12"
     },
     {
       "Action": "Vining Shoulder Check",
@@ -22625,7 +22625,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "1",
-      "Pts": "0; 3 (max 6)"
+      "Pts": "0; 3 (max 8)"
     },
     {
       "Action": "Unmoving Stance"
@@ -22775,7 +22775,7 @@
       "E_SubType": "Pushed",
       "Formula": "2",
       "Assessment": "Average 3",
-      "Pts": "16. <17 <18 <19 <20\n17; 4"
+      "Pts": "18. <19 <20 <21 <23\n19; 4"
     },
     {
       "Action": "Push Hands",
@@ -22790,16 +22790,16 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "3",
+      "Formula": "Potency*2",
       "D_Effect": "Force",
-      "Pts": "10; (HP)"
+      "Pts": "12; (HP)"
     },
     {
       "Action": "Push Hands",
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "1",
-      "Pts": "0; 3 (max 6)"
+      "Pts": "0; 3 (max 8)"
     },
     {
       "Action": "Tidal Push Hands"
@@ -23016,10 +23016,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "1",
+      "Formula": "Potency",
       "D_Effect": "Force",
-      "Assessment": "Weak 3",
-      "Pts": "11 <12 <13 <15 <16.\n14; 4"
+      "Assessment": "Average 2",
+      "Pts": "18. <19 <20 <21 <23\n18; 8"
     },
     {
       "Action": "Point Strike",
@@ -23034,7 +23034,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "1",
-      "Pts": "0; 3 (max 6)"
+      "Pts": "0; 3 (max 8)"
     },
     {
       "Action": "Polarized Point Strike"
@@ -23101,10 +23101,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "1",
+      "Formula": "Potency",
       "D_Effect": "Force",
-      "Assessment": "Average 3",
-      "Pts": "30. <33 <34 <36 <39\n32; 4"
+      "Assessment": "Weak 3",
+      "Pts": "28 <31 <33 <39 <41.\n36; 8"
     },
     {
       "Action": "Meridian Seal",
@@ -23117,7 +23117,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "1",
-      "Pts": "0; 3 (max 7)"
+      "Pts": "0; 3 (max 17)"
     },
     {
       "Action": "Paralyzing Touch"
@@ -23513,17 +23513,17 @@
       "E_SubType": "Jump",
       "Formula": "Cmb_MvDash",
       "D_Effect": "1",
-      "Assessment": "Strong 1",
-      "Pts": "16. <17 <18 <19 <20\n18; 10"
+      "Assessment": "Strong 3",
+      "Pts": "18. <19 <20 <21 <23\n22; 10"
     },
     {
       "Action": "Monkey Leap",
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "1",
+      "Formula": "Potency",
       "D_Effect": "Force",
-      "Pts": "4; (HP) + 1(Effective)"
+      "Pts": "8; (HP) + 2(Effective)"
     },
     {
       "Action": "Monkey Leap",
@@ -23538,7 +23538,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "1",
-      "Pts": "0; 3 (max 6)"
+      "Pts": "0; 3 (max 8)"
     },
     {
       "Action": "Grab an Edge"
@@ -23583,17 +23583,17 @@
       "E_SubType": "Jump",
       "Formula": "2",
       "D_Effect": "1",
-      "Assessment": "Strong 1",
-      "Pts": "16. <17 <18 <19 <20\n18; 7"
+      "Assessment": "Weak 3",
+      "Pts": "13 <14 <15 <18 <19.\n17; 7"
     },
     {
       "Action": "Swinging Strike",
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "2",
+      "Formula": "Potency",
       "D_Effect": "Force",
-      "Pts": "9; (HP) + 2(Effective)"
+      "Pts": "8; (HP) + 2(Effective)"
     },
     {
       "Action": "Swinging Strike",
@@ -23608,7 +23608,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "2",
-      "Pts": "0; 7 (max 6)"
+      "Pts": "0; 7 (max 8)"
     },
     {
       "Action": "Bounding Strike"
@@ -23847,10 +23847,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "3",
+      "Formula": "Potency*2",
       "D_Effect": "Force",
-      "Assessment": "Average 3",
-      "Pts": "16. <17 <18 <19 <20\n17; 13"
+      "Assessment": "Average 2",
+      "Pts": "19. <20 <22 <23 <24\n19; 15"
     },
     {
       "Action": "Vanishing Strike",
@@ -23866,7 +23866,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "1",
-      "Pts": "0; 3 (max 6)"
+      "Pts": "0; 3 (max 8)"
     },
     {
       "Action": "Dust Vanishing Strike"
@@ -24280,17 +24280,17 @@
       "E_SubType": "Jump",
       "Formula": "1",
       "D_Effect": "1",
-      "Assessment": "Average 3",
-      "Pts": "16. <17 <18 <19 <20\n17; 5"
+      "Assessment": "Strong 1",
+      "Pts": "19. <20 <22 <23 <24\n21; 5"
     },
     {
       "Action": "Stomp Kick",
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "1",
+      "Formula": "Potency",
       "D_Effect": "Force",
-      "Pts": "4; (HP) + 1(Effective)"
+      "Pts": "8; (HP) + 2(Effective)"
     },
     {
       "Action": "Stomp Kick",
@@ -24305,7 +24305,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "2",
-      "Pts": "0; 7 (max 6)"
+      "Pts": "0; 7 (max 8)"
     },
     {
       "Action": "Flame Stomp Kick"
@@ -24385,17 +24385,17 @@
       "E_SubType": "Jump",
       "Formula": "1",
       "D_Effect": "1",
-      "Assessment": "Average 3",
-      "Pts": "18. <19 <20 <21 <23\n19; 5"
+      "Assessment": "Weak 3",
+      "Pts": "14 <15 <17 <20 <21.\n18; 5"
     },
     {
       "Action": "Cold Stomp Kick",
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "2",
+      "Formula": "Potency",
       "D_Effect": "Force",
-      "Pts": "9; (HP) + 2(Effective)"
+      "Pts": "8; (HP) + 2(Effective)"
     },
     {
       "Action": "Cold Stomp Kick",
@@ -24411,7 +24411,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "2",
-      "Pts": "0; 7 (max 6)"
+      "Pts": "0; 7 (max 8)"
     },
     {
       "Action": "Meteor Heel"
@@ -25046,17 +25046,17 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "6",
+      "Formula": "Potency*5",
       "D_Effect": "Energy",
-      "Assessment": "Strong 3",
-      "Pts": "32. <35 <37 <39 <41\n40; 40"
+      "Assessment": "Too Strong",
+      "Pts": "42. <46 <48 <51 <54\n56; 56"
     },
     {
       "Action": "Cleaving Ki Blade",
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": 1,
-      "Pts": "0; 4 (max 7)"
+      "Pts": "0; 4 (max 17)"
     },
     {
       "Action": "Cleaving Flame Blade",
@@ -25078,10 +25078,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "5",
+      "Formula": "Potency*4",
       "D_Effect": "Burn",
       "Assessment": "Strong 3",
-      "Pts": "32. <35 <37 <39 <41\n41; 32"
+      "Pts": "42. <46 <48 <51 <54\n54; 45"
     },
     {
       "Action": "Cleaving Flame Blade",
@@ -25097,7 +25097,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": 1,
-      "Pts": "0; 4 (max 7)"
+      "Pts": "0; 4 (max 17)"
     },
     {
       "Action": "Cleaving Light. Blade",
@@ -25119,10 +25119,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "5",
+      "Formula": "Potency*4",
       "D_Effect": "Energy",
-      "Assessment": "Strong 2",
-      "Pts": "32. <35 <37 <39 <41\n39; 32"
+      "Assessment": "Strong 3",
+      "Pts": "42. <46 <48 <51 <54\n52; 45"
     },
     {
       "Action": "Cleaving Light. Blade",
@@ -25138,7 +25138,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": 1,
-      "Pts": "0; 4 (max 7)"
+      "Pts": "0; 4 (max 17)"
     },
     {
       "Action": "Cleaving Chilling Blade",
@@ -25160,10 +25160,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "5",
+      "Formula": "Potency*4",
       "D_Effect": "Cold",
-      "Assessment": "Strong 2",
-      "Pts": "32. <35 <37 <39 <41\n39; 32"
+      "Assessment": "Strong 3",
+      "Pts": "42. <46 <48 <51 <54\n52; 45"
     },
     {
       "Action": "Cleaving Chilling Blade",
@@ -25179,7 +25179,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": 1,
-      "Pts": "0; 4 (max 7)"
+      "Pts": "0; 4 (max 17)"
     },
     {
       "Action": "Flashfire"
@@ -26678,16 +26678,16 @@
       "E_SubType": "Add",
       "D_Effect": "Fog",
       "Assessment": "Strong 1",
-      "Pts": "34. <37 <39 <41 <44\n38; 9"
+      "Pts": "45. <49 <52 <54 <58\n50; 9"
     },
     {
       "Action": "Chillveil",
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "3",
+      "Formula": "Potency*3",
       "D_Effect": "Cold",
-      "Pts": "19; (HP) + 9(Blast 1; On Enter)"
+      "Pts": "31; (HP) + 13(Blast 1; On Enter)"
     },
     {
       "Action": "Chillveil",
@@ -26703,7 +26703,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "1",
-      "Pts": "0; 8 (max 7)"
+      "Pts": "0; 8 (max 17)"
     },
     {
       "Action": "Rimehold"
@@ -27089,10 +27089,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "9",
+      "Formula": "Potency*5",
       "D_Effect": "Force",
-      "Assessment": "Average 2",
-      "Pts": "32. <35 <37 <39 <41\n32; 31"
+      "Assessment": "Weak 1",
+      "Pts": "29 <31 <34 <40 <42.\n31; 30"
     },
     {
       "Action": "Force Shove",
@@ -27107,7 +27107,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "1",
-      "Pts": "0; 3 (max 7)"
+      "Pts": "0; 3 (max 17)"
     },
     {
       "Action": "Gust",
@@ -27128,10 +27128,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "7",
+      "Formula": "Potency*4",
       "D_Effect": "Force",
-      "Assessment": "Average 3",
-      "Pts": "32. <35 <37 <39 <41\n33; 24"
+      "Assessment": "Weak 2",
+      "Pts": "29 <31 <34 <40 <42.\n33; 24"
     },
     {
       "Action": "Gust",
@@ -27154,7 +27154,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "2",
-      "Pts": "0; 7 (max 7)"
+      "Pts": "0; 7 (max 17)"
     },
     {
       "Action": "Rising Force"
@@ -27247,19 +27247,19 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "5",
+      "Formula": "Potency*5",
       "D_Effect": "Force",
-      "Assessment": "Average 2",
-      "Pts": "22 <24 <26 <30 <32.\n31; 17"
+      "Assessment": "Strong 2",
+      "Pts": "42. <46 <48 <51 <54\n51; 30"
     },
     {
       "Action": "Restrain",
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "5",
+      "Formula": "Potency*5",
       "D_Effect": "Psyche",
-      "Pts": "8; (Psyche)"
+      "Pts": "15; (Psyche)"
     },
     {
       "Action": "Restrain",
@@ -27282,7 +27282,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "2",
-      "Pts": "0; 7 (max 7)"
+      "Pts": "0; 7 (max 17)"
     },
     {
       "Action": "Rising Gravity",
@@ -27382,10 +27382,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "8",
+      "Formula": "Potency*4",
       "D_Effect": "Force",
-      "Assessment": "Average 2",
-      "Pts": "32. <35 <37 <39 <41\n32; 28"
+      "Assessment": "Too Weak",
+      "Pts": "29 <31 <34 <40 <42.\n28; 24"
     },
     {
       "Action": "Displace",
@@ -27400,7 +27400,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "1",
-      "Pts": "0; 3 (max 7)"
+      "Pts": "0; 3 (max 17)"
     },
     {
       "Action": "Rising Stasis",
@@ -27487,10 +27487,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "5",
+      "Formula": "Potency*4",
       "D_Effect": "Piercing",
-      "Assessment": "Strong 1",
-      "Pts": "32. <35 <37 <39 <41\n36; 32"
+      "Assessment": "Strong 2",
+      "Pts": "42. <46 <48 <51 <54\n50; 46"
     },
     {
       "Action": "Slicing Wind",
@@ -27505,7 +27505,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "1",
-      "Pts": "0; 4 (max 7)"
+      "Pts": "0; 4 (max 17)"
     },
     {
       "Action": "Rising Wind"
@@ -27881,17 +27881,17 @@
       "E_Type": "Status",
       "E_SubType": "Add",
       "D_Effect": "Soaked",
-      "Assessment": "Average 2",
-      "Pts": "17. <18 <19 <20 <22\n17; 10"
+      "Assessment": "Average 3",
+      "Pts": "19. <20 <22 <23 <24\n20; 10"
     },
     {
       "Action": "Water Surge",
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "1",
+      "Formula": "Potency",
       "D_Effect": "Force",
-      "Pts": "3; (HP)"
+      "Pts": "6; (HP)"
     },
     {
       "Action": "Water Surge",
@@ -27906,7 +27906,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "1",
-      "Pts": "0; 3 (max 6)"
+      "Pts": "0; 3 (max 8)"
     },
     {
       "Action": "Dust Launcher"
@@ -28696,10 +28696,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "3",
+      "Formula": "Potency*2",
       "D_Effect": "Piercing",
-      "Assessment": "Average 3",
-      "Pts": "32. <35 <37 <39 <41\n34; 19"
+      "Assessment": "Strong 1",
+      "Pts": "42. <46 <48 <51 <54\n47; 23"
     },
     {
       "Action": "Conjure Glass Storm",
@@ -28708,14 +28708,14 @@
       "E_SubType": "Status:Vined",
       "D_Val": "3",
       "D_Effect": "Piercing",
-      "Pts": "15; (Status) + 5(Blast(5H) 1)"
+      "Pts": "24; (Status) + 8(Blast(5H) 1)"
     },
     {
       "Action": "Conjure Glass Storm",
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "1",
-      "Pts": "0; 4 (max 7)"
+      "Pts": "0; 4 (max 17)"
     },
     {
       "Action": "Dust Glass"
@@ -28877,17 +28877,17 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "5",
+      "Formula": "Potency*4",
       "D_Effect": "Force",
-      "Assessment": "Average 2",
-      "Pts": "32. <35 <37 <39 <41\n32; 32"
+      "Assessment": "Average 3",
+      "Pts": "42. <46 <48 <51 <54\n46; 46"
     },
     {
       "Action": "Conjure Skyfall",
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "1",
-      "Pts": "0; 4 (max 7)"
+      "Pts": "0; 4 (max 17)"
     },
     {
       "Action": "Conjure Shard Storm",
@@ -28909,10 +28909,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "3",
+      "Formula": "Potency*2",
       "D_Effect": "Piercing",
-      "Assessment": "Average 3",
-      "Pts": "32. <35 <37 <39 <41\n34; 19"
+      "Assessment": "Strong 1",
+      "Pts": "42. <46 <48 <51 <54\n47; 23"
     },
     {
       "Action": "Conjure Shard Storm",
@@ -28921,14 +28921,14 @@
       "E_SubType": "Status:Earthblight",
       "D_Val": "3",
       "D_Effect": "Piercing",
-      "Pts": "15; (Status) + 5(Blast(5H) 1)"
+      "Pts": "24; (Status) + 8(Blast(5H) 1)"
     },
     {
       "Action": "Conjure Shard Storm",
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "1",
-      "Pts": "0; 4 (max 7)"
+      "Pts": "0; 4 (max 17)"
     },
     {
       "Action": "Wide Skyfall"
@@ -34449,10 +34449,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "9",
+      "Formula": "Potency*5",
       "D_Effect": "Burn",
-      "Assessment": "Average 3",
-      "Pts": "32. <35 <37 <39 <41\n34; 31"
+      "Assessment": "Weak 2",
+      "Pts": "29 <31 <34 <40 <42.\n33; 30"
     },
     {
       "Action": "Acid Arrow",
@@ -34467,7 +34467,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "2",
-      "Pts": "0; 7 (max 7)"
+      "Pts": "0; 7 (max 17)"
     },
     {
       "Action": "Poison Spore"
@@ -34801,18 +34801,19 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
+      "Formula": "Potency",
       "D_Effect": "Burn",
       "Assessment": "Average 3",
-      "Pts": "17. <18 <19 <20 <22\n18; 0"
+      "Pts": "19. <20 <22 <23 <24\n20; 8"
     },
     {
       "Action": "Light Burst",
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "2",
+      "Formula": "Potency*2",
       "D_Effect": "Psyche",
-      "Pts": "14; (Psyche) + 3(Effective)"
+      "Pts": "8; (Psyche) + 2(Effective)"
     },
     {
       "Action": "Light Burst",
@@ -34835,7 +34836,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "1",
-      "Pts": "0; 3 (max 6)"
+      "Pts": "0; 3 (max 8)"
     },
     {
       "Action": "Blinding Blast"
@@ -34860,19 +34861,19 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "2",
+      "Formula": "Potency",
       "D_Effect": "Burn",
-      "Assessment": "Average 2",
-      "Pts": "34. <37 <39 <41 <44\n34; 14"
+      "Assessment": "Weak 1",
+      "Pts": "31 <34 <36 <43 <45.\n33; 11"
     },
     {
       "Action": "Blinding Blast",
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "4",
+      "Formula": "Potency*3",
       "D_Effect": "Psyche",
-      "Pts": "14; (Psyche) + 3(Truehit) + 4(Radial 1)"
+      "Pts": "16; (Psyche) + 4(Truehit) + 3(Radial 1)"
     },
     {
       "Action": "Blinding Blast",
@@ -34895,7 +34896,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": 1,
-      "Pts": "0; 4 (max 7)"
+      "Pts": "0; 4 (max 17)"
     },
     {
       "Action": "Searing Light"
@@ -34979,19 +34980,19 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "2",
+      "Formula": "Potency",
       "D_Effect": "Cold",
-      "Assessment": "Strong 2",
-      "Pts": "17. <18 <19 <20 <22\n20; 9"
+      "Assessment": "Weak 3",
+      "Pts": "13 <14 <15 <18 <19.\n16; 8"
     },
     {
       "Action": "Shadow Coil",
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "3",
+      "Formula": "Potency",
       "D_Effect": "Psyche",
-      "Pts": "7; (Psyche) + 2(Effective)"
+      "Pts": "4; (Psyche) + 1(Effective)"
     },
     {
       "Action": "Shadow Coil",
@@ -35014,7 +35015,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "1",
-      "Pts": "0; 3 (max 6)"
+      "Pts": "0; 3 (max 8)"
     },
     {
       "Action": "Shadow Blast"
@@ -35039,19 +35040,19 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "2",
+      "Formula": "Potency*2",
       "D_Effect": "Cold",
-      "Assessment": "Weak 3",
-      "Pts": "23 <25 <27 <32 <34.\n30; 12"
+      "Assessment": "Strong 2",
+      "Pts": "45. <49 <52 <54 <58\n54; 21"
     },
     {
       "Action": "Shadow Blast",
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "4",
+      "Formula": "Potency*5",
       "D_Effect": "Psyche",
-      "Pts": "12; (Psyche) + 3(Truehit) + 2(Radial 1)"
+      "Pts": "27; (Psyche) + 6(Truehit) + 6(Radial 1)"
     },
     {
       "Action": "Shadow Blast",
@@ -35074,7 +35075,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": 1,
-      "Pts": "0; 4 (max 7)"
+      "Pts": "0; 4 (max 17)"
     },
     {
       "Action": "Chilling Shadows"
@@ -37564,19 +37565,19 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "3",
+      "Formula": "Potency",
       "D_Effect": "Piercing",
-      "Assessment": "Strong 2",
-      "Pts": "16. <17 <18 <19 <20\n19; 13"
+      "Assessment": "Weak 3",
+      "Pts": "12 <13 <14 <17 <18.\n16; 8"
     },
     {
       "Action": "Hindering Point",
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "1",
+      "Formula": "Potency",
       "D_Effect": "Psyche",
-      "Pts": "2; (Psyche) + 1(Effective)"
+      "Pts": "4; (Psyche) + 1(Effective)"
     },
     {
       "Action": "Hindering Point",
@@ -37591,7 +37592,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "2",
-      "Pts": "0; 7 (max 6)"
+      "Pts": "0; 7 (max 8)"
     },
     {
       "Action": "Fast Drive"
@@ -37679,17 +37680,17 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "4",
+      "Formula": "Potency*5",
       "D_Effect": "Force",
-      "Assessment": "Average 1",
-      "Pts": "21 <22 <24 <28 <30.\n27; 27"
+      "Assessment": "Too Strong",
+      "Pts": "40. <44 <46 <48 <52\n52; 52"
     },
     {
       "Action": "Piercing Thrust",
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "1",
-      "Pts": "0; 4 (max 7)"
+      "Pts": "0; 4 (max 17)"
     },
     {
       "Action": "Whip Lash"
@@ -37807,17 +37808,17 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "9",
+      "Formula": "Potency*5",
       "D_Effect": "Piercing",
-      "Assessment": "Average 3",
-      "Pts": "30. <33 <34 <36 <39\n31; 31"
+      "Assessment": "Weak 1",
+      "Pts": "28 <30 <32 <38 <40.\n30; 30"
     },
     {
       "Action": "Heavy Slash",
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "2",
-      "Pts": "0; 7 (max 7)"
+      "Pts": "0; 7 (max 17)"
     },
     {
       "Action": "Cleaving Slash"
@@ -37842,17 +37843,17 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "4",
+      "Formula": "Potency*3",
       "D_Effect": "Piercing",
-      "Assessment": "Average 2",
-      "Pts": "21 <22 <24 <28 <30.\n29; 29"
+      "Assessment": "Weak 3",
+      "Pts": "28 <30 <32 <38 <40.\n34; 34"
     },
     {
       "Action": "Cleaving Slash",
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": 1,
-      "Pts": "0; 4 (max 7)"
+      "Pts": "0; 4 (max 17)"
     },
     {
       "Action": "Clubstrike"
@@ -37906,24 +37907,24 @@
       "E_Type": "Status",
       "E_SubType": "Remove",
       "D_Effect": "Shielded",
-      "Assessment": "Strong 1",
-      "Pts": "16. <17 <18 <19 <20\n18; 4"
+      "Assessment": "Weak 3",
+      "Pts": "12 <13 <14 <17 <18.\n16; 4"
     },
     {
       "Action": "Quick Armorsmash",
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": "1",
-      "D_Val": "4",
+      "Formula": "Potency*2",
       "D_Effect": "Force",
-      "Pts": "14; (HP)"
+      "Pts": "12; (HP)"
     },
     {
       "Action": "Quick Armorsmash",
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "1",
-      "Pts": "0; 3 (max 6)"
+      "Pts": "0; 3 (max 8)"
     },
     {
       "Action": "Hammer Blow"
@@ -37947,17 +37948,17 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "9",
+      "Formula": "Potency*5",
       "D_Effect": "Force",
-      "Assessment": "Average 3",
-      "Pts": "30. <33 <34 <36 <39\n31; 31"
+      "Assessment": "Weak 1",
+      "Pts": "28 <30 <32 <38 <40.\n30; 30"
     },
     {
       "Action": "Hammer Blow",
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "2",
-      "Pts": "0; 7 (max 7)"
+      "Pts": "0; 7 (max 17)"
     },
     {
       "Action": "Knockback Hammer"
@@ -37981,10 +37982,10 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_Enhance": 1,
-      "D_Val": "8",
+      "Formula": "Potency*4",
       "D_Effect": "Force",
-      "Assessment": "Average 3",
-      "Pts": "30. <33 <34 <36 <39\n32; 28"
+      "Assessment": "Weak 1",
+      "Pts": "28 <30 <32 <38 <40.\n28; 24"
     },
     {
       "Action": "Knockback Hammer",
@@ -37999,7 +38000,7 @@
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": "2",
-      "Pts": "0; 7 (max 7)"
+      "Pts": "0; 7 (max 17)"
     },
     {
       "Action": "Quiverdraw Shot"
@@ -38053,17 +38054,17 @@
       "Core Defense": "Brace",
       "Defense": "Core",
       "E_Type": "Damage",
-      "D_Val": "8",
+      "Formula": "Potency*5",
       "D_Effect": "Piercing",
-      "Assessment": "Average 1",
-      "Pts": "21 <22 <24 <28 <30.\n28; 28"
+      "Assessment": "Weak 1",
+      "Pts": "28 <30 <32 <38 <40.\n30; 30"
     },
     {
       "Action": "Fulldraw Arrow",
       "Defense": "Enhance",
       "E_Type": "Damage",
       "D_Val": 1,
-      "Pts": "0; 3 (max 7)"
+      "Pts": "0; 3 (max 17)"
     },
     {
       "Action": "Quickdraw Shot"

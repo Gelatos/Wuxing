@@ -1,4 +1,22 @@
-var wuxCurrentVersion = "2.0.38";
+var wuxCurrentVersion = "2.0.39";
+
+// HP and the role boosts to it are reworked, and Potency is now dice plus a bonus (Potency Dice
+// is new). The role boosts are worked out again, then the stats, then the technique rows, which
+// hold their damage text.
+var upgrade_to_2_0_39 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.39");
+	attributeHandler.addMod([WuxDef.GetVariable("BoostStyleTech"), WuxDef.GetVariable("BoostGearTech"), WuxDef.GetVariable("BoostPerkTech")]);
+	attributeHandler.addGetAttrCallback(function (attrHandler) {
+		WuxWorkerActionsService.SetTechniqueBoosters(attrHandler);
+	});
+	attributeHandler.addFinishCallback(function () {
+		let statsHandler = new WorkerAttributeHandler();
+		WuxWorkerGeneral.UpdateStats(statsHandler);
+		WuxWorkerActions.UpdateAllFormeActions(statsHandler);
+		statsHandler.run();
+	});
+	attributeHandler.run();
+};
 
 // Jing is gone as a stat, and the Bonus Jing perk with it: its ranks and their entry in the
 // perk list are cleared. It was free, so no Perk Points come back. Techniques that gave Jing in
@@ -825,6 +843,9 @@ var versioning = function () {
 			case wuxCurrentVersion:
 				console.log(`Wuxing Sheet modified from 5th Edition OGL by Roll20 v${wuxCurrentVersion}`);
 				WuxWorkerActions.RemoveDuplicateTechniques().then(WuxWorkerActions.CheckPickFilters);
+				break;
+			case "2.0.38":
+				upgrade_to_2_0_39(v["version"]);
 				break;
 			case "2.0.37":
 				upgrade_to_2_0_38(v["version"]);
