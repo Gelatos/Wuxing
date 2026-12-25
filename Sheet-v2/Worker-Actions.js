@@ -1169,7 +1169,7 @@ class FormeTechniqueDatabaseBase {
     // Every character attribute one technique's row text reads: its effect and Will Break
     // formulas, its skill check, plus CR. Sorted, so the signature below has a fixed order.
     getCharacterFormulaAttributes(technique) {
-        let attributes = new Set([WuxDef.GetVariable("CR")]);
+        let attributes = new Set([WuxDef.GetVariable("CR"), WuxDef.GetVariable("PotencyDice")]);
         technique.getEffects().iterate((effect) => {
             effect.formula.getAttributes().forEach((attribute) => attributes.add(attribute));
         });

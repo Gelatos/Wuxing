@@ -1158,9 +1158,19 @@ class TechniqueData extends WuxDatabaseData {
 // The bonus is the Potency stat and the number of dice is Potency Dice. An effect that deals
 // 3 Potency names only "Potency*3" in its formula; it also rolls 3 times the Potency Dice, on top
 // of any dice of its own.
+// An effect's dice: its own (D_Val of D_Type) plus its Potency Dice for each Potency it deals.
+// D_Type "P" makes D_Val a count of Potency Dice instead, rolled without Potency's flat value.
 class PotencyRoll {
     static get diceTypes() {
         return ["Damage", "HP", "WILL"];
+    }
+
+    static get potencyDiceType() {
+        return "P";
+    }
+
+    static isPotencyDice(effect) {
+        return effect != undefined && effect.dType == PotencyRoll.potencyDiceType;
     }
 
     static getMultiplier(effect) {
@@ -1168,7 +1178,7 @@ class PotencyRoll {
             || !PotencyRoll.diceTypes.includes(effect.type)) {
             return 0;
         }
-        let multiplier = 0;
+        let multiplier = PotencyRoll.isPotencyDice(effect) ? PotencyRoll.getPotencyDiceCount(effect) : 0;
         effect.formula.workers.forEach(function (worker) {
             if (worker.definitionName.includes("Potency")) {
                 let value = parseFloat(worker.multiplier);
@@ -1180,7 +1190,15 @@ class PotencyRoll {
         return multiplier;
     }
 
+    static getPotencyDiceCount(effect) {
+        let count = parseInt(effect.dVal);
+        return isNaN(count) ? 0 : count;
+    }
+
     static getBaseDice(effect) {
+        if (PotencyRoll.isPotencyDice(effect)) {
+            return 0;
+        }
         let base = parseInt(effect.dVal);
         return isNaN(base) ? 0 : base;
     }
@@ -1212,6 +1230,12 @@ class PotencyRoll {
             }
             let count = PotencyRoll.getDiceCount(effect, attributeHandler);
             return count > 0 ? `${count}d${type}` : "";
+        }
+        // With no character to count them for, Potency Dice are named.
+        if (PotencyRoll.isPotencyDice(effect)) {
+            let count = PotencyRoll.getPotencyDiceCount(effect);
+            let title = WuxDef.GetTitle("PotencyDice");
+            return count > 0 ? (count == 1 ? title : `${title} × ${count}`) : "";
         }
         return base > 0 ? `${base}d${type}` : "";
     }
@@ -1303,9 +1327,13 @@ class TechniqueEffect extends dbObj {
         this.name = name;
     }
     
+    // Potency Dice ("P") are valued as the one d6 each rolls at CR 1.
+    getDiceSides() {
+        return PotencyRoll.getDiceType(this);
+    }
     getAverageDiceValue() {
         if (this.dVal > 0) {
-            return Math.floor(this.dVal * (this.dType / 2 + 0.5));
+            return Math.floor(this.dVal * (this.getDiceSides() / 2 + 0.5));
         }
         return 0;
     }
@@ -1313,7 +1341,7 @@ class TechniqueEffect extends dbObj {
         return isNaN(parseInt(this.dVal)) ? 0 : parseInt(this.dVal);
     }
     getHighDiceValue() {
-        let output = this.dVal * this.dType;
+        let output = this.dVal * this.getDiceSides();
         return isNaN(output) ? 0 : output;
     }
 }

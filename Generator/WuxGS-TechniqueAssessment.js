@@ -290,12 +290,16 @@ class TechniqueAssessment {
             assessor.onEnterEffect = true;
         }
 
+        // Damage is valued by its Potency; every other effect is worth a quarter more.
         this.technique.effects.iterate(function (effect) {
             assessor.pointBreakdown.push({points: 0, rubric: ""});
+            assessor.effectScale = effect.type == "Damage" ? 1 : assessor.otherEffectScale;
             assessor.assessEffect(effect, attributeHandler);
         });
 
+        this.effectScale = this.otherEffectScale;
         this.getStructureAssessment();
+        this.effectScale = 1;
         let customPoints = this.sheet.getRange(this.row, this.assessColumn + 2, 1, 1).getValues()[0];
         customPoints = isNaN(parseInt(customPoints)) ? 0 : parseInt(customPoints);
         if (customPoints != 0) {
@@ -400,14 +404,16 @@ class TechniqueAssessment {
             pointCalc: []
         }
 
-        // A 2 Qi technique is worth 18 points, and each Qi more or less is 8 points more or less.
-        // A Full (or Social) action is worth 40 at 2 Qi, and 16 a Qi.
+        // A 2 Qi technique is worth 25 points, and each Qi more or less is 8 points more or less
+        // (9 at no Qi). A Full (or Social) action is worth 40 at 2 Qi and 24 at 1 Qi or none;
+        // past 2 Qi it gains 6 at 3 Qi, then 4 for each Qi after.
         if (technique.action == "Full" || technique.action == "Social") {
-            output.points = 40 + (energy - 2) * 16;
+            let qi = Math.max(1, energy);
+            output.points = qi <= 2 ? 40 + (qi - 2) * 16 : 46 + (qi - 3) * 4;
             output.pointCalc.push(technique.action);
         }
         else {
-            output.points = 18 + (energy - 2) * 8;
+            output.points = 25 + (energy - 2) * 8;
         }
 
         // Higher tiers are worth a little more: 1 point a tier past the first.
@@ -1270,7 +1276,14 @@ class TechniqueAssessment {
         return output;
     }
 
+    get otherEffectScale() {
+        return 1.25;
+    }
+
     addPointsRubric(points, message) {
+        if (this.effectScale != undefined && this.effectScale != 1) {
+            points = Math.round(points * this.effectScale);
+        }
         this.points += points;
         this.pointBreakdown[this.pointBreakdown.length - 1].points += points;
         if (this.pointsRubric != "") {

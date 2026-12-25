@@ -29,13 +29,13 @@
       "E_SubType": "Surge",
       "Formula": "TargetHV",
       "Assessment": "Too Strong",
-      "Pts": "8. <9 <10\n15; 5"
+      "Pts": "10. <11 <12 <13\n19; 6"
     },
     {
       "Name": "Heal Gel",
       "E_Type": "Status",
       "E_SubType": "Remove Any",
-      "Pts": "10; (Remove Any)"
+      "Pts": "13; (Remove Any)"
     },
     {
       "Name": "Energy Drink",
@@ -48,7 +48,7 @@
       "DC": 12,
       "Time": 1,
       "Components": "2 Goods_Water; 1 Goods_Astragalus",
-      "Version": 2.5,
+      "Version": "2.6",
       "Action": "Quick",
       "Generated Groups": "TechFilterType_Utility; Trait_EN; Dmg_Psyche; TechFilterType_Social",
       "Range": "1",
@@ -58,8 +58,8 @@
       "Flavor": "One can and the fatigue lifts, replaced shortly after by a jittery hum.",
       "E_Type": "EN",
       "Formula": 2,
-      "Assessment": "Strong 1",
-      "Pts": "8. <9 <10\n9; 2",
+      "Assessment": "Average 2",
+      "Pts": "10. <11 <12 <13\n10; 3",
       "C.Pts": -12,
       "Notes": "The damage is bad"
     },
@@ -69,7 +69,8 @@
       "D_Val": 2,
       "Formula": 0,
       "D_Effect": "Psyche",
-      "Pts": "7; (Psyche) + 8(Unavoidable) + -12(Custom)"
+      "Pts": "7; (Psyche) + 8(Unavoidable) + -12(Custom)",
+      "D_Type": "P"
     },
     {
       "Name": "Cleansing Liquid",
@@ -93,7 +94,7 @@
       "E_SubType": "Remove",
       "D_Effect": "Aflame",
       "Assessment": "Too Weak",
-      "Pts": "5 <6 <7 <8.\n3; 3"
+      "Pts": "7 <8 <9 <10.\n4; 4"
     },
     {
       "Name": "Cleansing Liquid",
@@ -124,7 +125,7 @@
       "E_SubType": "Remove",
       "D_Effect": "Chilled",
       "Assessment": "Too Weak",
-      "Pts": "5 <6 <7 <8.\n1; 1"
+      "Pts": "7 <8 <9 <10.\n1; 1"
     },
     {
       "Name": "Instant Heat",
@@ -154,15 +155,15 @@
       "E_Type": "Status",
       "E_SubType": "Remove",
       "D_Effect": "Static",
-      "Assessment": "Too Weak",
-      "Pts": "5 <6 <7 <8.\n5; 1"
+      "Assessment": "Weak 1",
+      "Pts": "7 <8 <9 <10.\n7; 1"
     },
     {
       "Name": "Static Remover",
       "E_Type": "Status",
       "E_SubType": "Remove",
       "D_Effect": "Jolted",
-      "Pts": "4; (Remove Jolted) + -2(MultiStat)"
+      "Pts": "6; (Remove Jolted) + -2(MultiStat)"
     },
     {
       "Name": "Tonics"
@@ -189,7 +190,7 @@
       "Core Defense": 10,
       "E_Type": "Overdose",
       "Assessment": "Too Strong",
-      "Pts": "8. <9 <10\n29; 0"
+      "Pts": "10. <11 <12 <13\n37; 0"
     },
     {
       "Name": "Healing Stimulant",
@@ -198,14 +199,14 @@
       "E_SubType": "Surge",
       "D_Val": 4,
       "Formula": "TargetHV",
-      "Pts": "19; (Surge HP)"
+      "Pts": "24; (Surge HP)"
     },
     {
       "Name": "Healing Stimulant",
       "Defense": "Core",
       "E_Type": "Status",
       "E_SubType": "Remove Any",
-      "Pts": "10; (Remove Any)"
+      "Pts": "13; (Remove Any)"
     },
     {
       "Name": "Dash Drug",
@@ -229,7 +230,7 @@
       "Core Defense": 10,
       "E_Type": "Overdose",
       "Assessment": "Too Strong",
-      "Pts": "8. <9 <10\n25; 0"
+      "Pts": "10. <11 <12 <13\n32; 0"
     },
     {
       "Name": "Dash Drug",
@@ -237,14 +238,14 @@
       "E_Type": "Move",
       "E_SubType": "FreeMove",
       "Formula": "3; Cmb_MvDash",
-      "Pts": "15; (FreeMove) + 5(Easy DC)"
+      "Pts": "19; (FreeMove) + 6(Easy DC)"
     },
     {
       "Name": "Dash Drug",
       "Defense": "Core",
       "E_Type": "Status",
       "E_SubType": "Remove Any",
-      "Pts": "10; (Remove Any)"
+      "Pts": "13; (Remove Any)"
     },
     {
       "Name": "Power Tonic",
@@ -268,7 +269,7 @@
       "Core Defense": 10,
       "E_Type": "Overdose",
       "Assessment": "Too Strong",
-      "Pts": "8. <9 <10\n21; 0"
+      "Pts": "10. <11 <12 <13\n26; 0"
     },
     {
       "Name": "Power Tonic",
@@ -276,7 +277,7 @@
       "E_Type": "Status",
       "E_SubType": "Add",
       "D_Effect": "Empowered",
-      "Pts": "5; (Add Empowered)"
+      "Pts": "6; (Add Empowered)"
     },
     {
       "Name": "Power Tonic",
@@ -285,7 +286,7 @@
       "E_SubType": "Add",
       "Formula": 2,
       "D_Effect": "Rally",
-      "Pts": "16; (Add Rally) + 8(MultiStat)"
+      "Pts": "20; (Add Rally) + 10(MultiStat)"
     },
     {
       "Name": "Instant Calm",
@@ -309,14 +310,14 @@
       "Core Defense": 10,
       "E_Type": "Overdose",
       "Assessment": "Too Strong",
-      "Pts": "8. <9 <10\n14; 0"
+      "Pts": "10. <11 <12 <13\n18; 0"
     },
     {
       "Name": "Instant Calm",
       "Defense": "Core",
       "E_Type": "Status",
       "E_SubType": "Remove Will",
-      "Pts": "14; (Remove Will)"
+      "Pts": "18; (Remove Will)"
     },
     {
       "Name": "Thermal Stabilizer",
@@ -340,7 +341,7 @@
       "Core Defense": 10,
       "E_Type": "Overdose",
       "Assessment": "Too Strong",
-      "Pts": "8. <9 <10\n20; 0"
+      "Pts": "10. <11 <12 <13\n26; 0"
     },
     {
       "Name": "Thermal Stabilizer",
@@ -349,7 +350,7 @@
       "E_SubType": "Set",
       "Formula": 2,
       "D_Effect": "Burn Aegis",
-      "Pts": "6; (Add Burn Aegis)"
+      "Pts": "8; (Add Burn Aegis)"
     },
     {
       "Name": "Thermal Stabilizer",
@@ -358,7 +359,7 @@
       "E_SubType": "Set",
       "Formula": 2,
       "D_Effect": "Cold Aegis",
-      "Pts": "14; (Add Cold Aegis) + 8(MultiStat)"
+      "Pts": "18; (Add Cold Aegis) + 10(MultiStat)"
     },
     {
       "Name": "Quicksilver",
@@ -382,7 +383,7 @@
       "Core Defense": 10,
       "E_Type": "Overdose",
       "Assessment": "Too Strong",
-      "Pts": "8. <9 <10\n12; 0"
+      "Pts": "10. <11 <12 <13\n15; 0"
     },
     {
       "Name": "Quicksilver",
@@ -390,7 +391,7 @@
       "E_Type": "Status",
       "E_SubType": "Add",
       "D_Effect": "Quickened",
-      "Pts": "12; (Add Quickened)"
+      "Pts": "15; (Add Quickened)"
     },
     {
       "Name": "Steel Nerve",
@@ -414,7 +415,7 @@
       "Core Defense": 10,
       "E_Type": "Overdose",
       "Assessment": "Too Strong",
-      "Pts": "8. <9 <10\n26; 0"
+      "Pts": "10. <11 <12 <13\n33; 0"
     },
     {
       "Name": "Steel Nerve",
@@ -422,7 +423,7 @@
       "E_Type": "Status",
       "E_SubType": "Add",
       "D_Effect": "Persevering",
-      "Pts": "10; (Add Persevering)"
+      "Pts": "13; (Add Persevering)"
     },
     {
       "Name": "Steel Nerve",
@@ -431,7 +432,7 @@
       "E_SubType": "Add",
       "Formula": 2,
       "D_Effect": "Rally",
-      "Pts": "16; (Add Rally) + 8(MultiStat)"
+      "Pts": "20; (Add Rally) + 10(MultiStat)"
     },
     {
       "Name": "Bombs"
@@ -447,7 +448,7 @@
       "DC": 10,
       "Time": 1,
       "Components": "1 Goods_Black Powder",
-      "Version": 2.2,
+      "Version": "2.3",
       "Action": "Quick",
       "Generated Groups": "Dmg_Force; TechFilterType_Combat",
       "Skill#2": "Aim",
@@ -458,10 +459,10 @@
       "Core Defense": "Evasion",
       "Defense": "Core",
       "E_Type": "Damage",
-      "D_Val": 2,
+      "Formula": "Potency",
       "D_Effect": "Force",
-      "Assessment": "Strong 1",
-      "Pts": "8. <9 <10\n9; 9"
+      "Assessment": "Weak 2",
+      "Pts": "7 <8 <9 <10.\n8; 8"
     },
     {
       "Name": "Blast Bomb",
@@ -474,7 +475,7 @@
       "DC": 12,
       "Time": 1,
       "Components": "2 Goods_Black Powder",
-      "Version": 2.2,
+      "Version": "2.3",
       "Action": "Full",
       "Generated Groups": "Dmg_Force; TechFilterType_Combat",
       "Keywords": "Truehit",
@@ -486,10 +487,10 @@
       "Core Defense": "Evasion",
       "Defense": "Core",
       "E_Type": "Damage",
-      "D_Val": 4,
+      "Formula": "Potency*3",
       "D_Effect": "Force",
       "Assessment": "Strong 3",
-      "Pts": "22. <24 <25 <26 <28\n28; 28"
+      "Pts": "25. <27 <29 <30 <32\n32; 32"
     },
     {
       "Name": "Dynamite",
@@ -502,7 +503,7 @@
       "DC": 14,
       "Time": 1,
       "Components": "3 Goods_Black Powder",
-      "Version": 2.2,
+      "Version": "2.3",
       "Action": "Full",
       "Generated Groups": "Dmg_Force; TechFilterType_Combat",
       "Keywords": "Truehit",
@@ -513,17 +514,17 @@
       "Flavor": "The fuse keeps burning long after you've walked away, counting down to the inevitable.",
       "Core Defense": "Evasion",
       "D_Effect": "This technique does not trigger until 3 rounds have passed after it has been used at which point it explodes at the start of the 4th round.",
-      "Assessment": "Strong 3",
-      "Pts": "22. <24 <25 <26 <28\n28; 0",
+      "Assessment": "Weak 3",
+      "Pts": "17 <19 <20 <24 <25.\n22; 0",
       "C.Pts": -20
     },
     {
       "Name": "Dynamite",
       "Defense": "Core",
       "E_Type": "Damage",
-      "D_Val": 7,
+      "Formula": "Potency*4",
       "D_Effect": "Force",
-      "Pts": "28; (HP) + 6(Effective) + 18(Blast 1) + -20(Custom)"
+      "Pts": "22; (HP) + 6(Effective) + 12(Blast 1) + -20(Custom)"
     },
     {
       "Name": "Beverages"
@@ -545,7 +546,7 @@
       "Flavor": "Rich and warm, it chases away the day's exhaustion one sip at a time.",
       "D_Effect": "You stave off the effects of exhausted for 1 hour.",
       "Assessment": "???",
-      "Pts": "8. <9 <10\n0; 0"
+      "Pts": "0 < 15 < 30\n0; 0"
     },
     {
       "Name": "Coffee",
@@ -564,7 +565,7 @@
       "Flavor": "The bitter jolt clears the fog from a long night fast.",
       "D_Effect": "You stave off the effects of exhausted for 1 hour.",
       "Assessment": "???",
-      "Pts": "8. <9 <10\n0; 0"
+      "Pts": "0 < 15 < 30\n0; 0"
     },
     {
       "Name": "Jade Tea",
@@ -583,7 +584,7 @@
       "Flavor": "The aroma alone seems to settle a restless mind.",
       "D_Effect": "You stave off the effects of exhausted for 1 hour.",
       "Assessment": "???",
-      "Pts": "8. <9 <10\n0; 0"
+      "Pts": "0 < 15 < 30\n0; 0"
     },
     {
       "Name": "Victoria Tea",
@@ -605,7 +606,7 @@
       "E_Type": "Status",
       "E_SubType": "Remove Will",
       "Assessment": "Too Strong",
-      "Pts": "4. <5\n14; 14"
+      "Pts": "5. <6 <6\n18; 18"
     },
     {
       "Name": "Common Beer",
@@ -618,8 +619,8 @@
       "Skill": "Cook",
       "Time": 24,
       "Components": "3 Goods_Coastal Wheat; 1 Goods_Yeast        ",
-      "Assessment": "Calculating...",
-      "Pts": "8. <9 <10\nNaN; NaN"
+      "Assessment": "",
+      "Pts": ""
     },
     {
       "Name": "Greenwood Ale",
@@ -633,8 +634,8 @@
       "DC": 12,
       "Time": 24,
       "Components": "3 Goods_Maidenhair; 1 Goods_Yeast",
-      "Assessment": "Calculating...",
-      "Pts": "8. <9 <10\nNaN; NaN"
+      "Assessment": "",
+      "Pts": ""
     },
     {
       "Name": "Aelton Honey Ale",
@@ -648,8 +649,8 @@
       "DC": 12,
       "Time": 24,
       "Components": "3 Goods_Thousandcorn; 1 Goods_Honey; 1 Goods_Yeast",
-      "Assessment": "Calculating...",
-      "Pts": "6 > 8 < 10\n8"
+      "Assessment": "",
+      "Pts": ""
     },
     {
       "Name": "Aelight Bourbon",
@@ -663,8 +664,8 @@
       "DC": 12,
       "Time": 24,
       "Components": "4 Goods_Thousandcorn; 1 Goods_Yeast",
-      "Assessment": "Calculating...",
-      "Pts": "6 > 8 < 10\n8"
+      "Assessment": "",
+      "Pts": ""
     },
     {
       "Name": "Vulcan Whiskey",
@@ -678,8 +679,8 @@
       "DC": 12,
       "Time": 24,
       "Components": "3 Goods_Barley; 1 Goods_Yeast",
-      "Assessment": "Calculating...",
-      "Pts": "6 > 8 < 10\n8"
+      "Assessment": "",
+      "Pts": ""
     },
     {
       "Name": "Seaman's Vodka",
@@ -693,8 +694,8 @@
       "DC": 12,
       "Time": 24,
       "Components": "3 Goods_Blue Popato; 1 Goods_Yeast",
-      "Assessment": "Calculating...",
-      "Pts": "6 > 8 < 10\n8"
+      "Assessment": "",
+      "Pts": ""
     },
     {
       "Name": "White Water Wine",
@@ -708,8 +709,8 @@
       "DC": 14,
       "Time": 24,
       "Components": "3 Goods_Clear Grapes; 1 Goods_Yeast",
-      "Assessment": "Calculating...",
-      "Pts": "6 > 8 < 10\n8"
+      "Assessment": "",
+      "Pts": ""
     },
     {
       "Name": "Scarlet Wine",
@@ -723,8 +724,8 @@
       "DC": 14,
       "Time": 24,
       "Components": "3 Goods_Highland Grapes; 1 Goods_Yeast",
-      "Assessment": "Calculating...",
-      "Pts": "6 > 8 < 10\n8"
+      "Assessment": "",
+      "Pts": ""
     },
     {
       "Name": "Rose Water Wine",
@@ -738,7 +739,7 @@
       "DC": 14,
       "Time": 24,
       "Components": "4 Goods_White Grapes; 1 Goods_Highland Grapes; 1 Goods_Yeast",
-      "Assessment": "Calculating..."
+      "Assessment": ""
     },
     {
       "Name": "Red Rum",
@@ -752,8 +753,8 @@
       "DC": 12,
       "Time": 24,
       "Components": "3 Goods_Syrup Sugarcane; 1 Goods_Yeast",
-      "Assessment": "Calculating...",
-      "Pts": "6 > 8 < 10\n8"
+      "Assessment": "",
+      "Pts": ""
     },
     {
       "Name": "Apollen Gold Rum",
@@ -767,8 +768,8 @@
       "DC": 15,
       "Time": 24,
       "Components": "4 GoodsCat_Sugar; 2 Goods_Honey; 1 Goods_Yeast",
-      "Assessment": "Calculating...",
-      "Pts": "6 > 8 < 10\n8"
+      "Assessment": "",
+      "Pts": ""
     },
     {
       "Name": "Libran Ice Wine",
@@ -782,8 +783,8 @@
       "DC": 16,
       "Time": 24,
       "Components": "5 Goods_Ice Grapes; 1 Goods_Yeast",
-      "Assessment": "Calculating...",
-      "Pts": "6 > 8 < 10\n8"
+      "Assessment": "",
+      "Pts": ""
     },
     {
       "Name": "Drugs"
@@ -799,7 +800,7 @@
       "Skill": "Alchemy",
       "DC": 14,
       "Components": "11 Goods_Joza Leaf; 4 Goods_Astragalus; 3 Goods_Stimulant",
-      "Assessment": "Calculating..."
+      "Assessment": ""
     },
     {
       "Name": "Swing",
@@ -812,7 +813,7 @@
       "Skill": "Alchemy",
       "DC": 10,
       "Components": "4 Goods_Caswinnis",
-      "Assessment": "Calculating..."
+      "Assessment": ""
     },
     {
       "Name": "Rhythm",
@@ -825,7 +826,7 @@
       "Skill": "Alchemy",
       "DC": 12,
       "Components": "3 Goods_Rhynoseed; 2 Goods_Shepherd's Purse",
-      "Assessment": "Calculating..."
+      "Assessment": ""
     },
     {
       "Name": "Dixie",
@@ -838,7 +839,7 @@
       "Skill": "Alchemy",
       "DC": 12,
       "Components": "4 Goods_Doxyl Leaf; 3 Goods_Astragalus; 3 Goods_Stimulant",
-      "Assessment": "Calculating..."
+      "Assessment": ""
     },
     {
       "Name": "Meals"
@@ -849,7 +850,7 @@
       "Bulk": 3,
       "Description": "A boring meal. Created when a cooking skill check is too low. ",
       "Components": "5 Any",
-      "Assessment": "Calculating..."
+      "Assessment": ""
     },
     {
       "Name": "Tasty Meal",
@@ -857,15 +858,16 @@
       "Bulk": 3,
       "Description": "Gives all who consume this meal the Encouraged Status.",
       "Components": "5 Any",
-      "Version": 2.1,
+      "Version": "2.2",
       "Action": "Brief",
       "Target": "Self",
       "E_Target": "Self",
       "E_Type": "Status",
       "E_SubType": "Add",
       "D_Effect": "Encouraged",
-      "Assessment": "???",
-      "Pts": "8. <9 <10\n0; 0"
+      "Assessment": "Weak 3",
+      "Pts": "0 < 15 < 30\n9; 9",
+      "Generated Groups": "TechFilterType_Utility"
     },
     {
       "Name": "Comforting Meal",
@@ -873,15 +875,16 @@
       "Bulk": 3,
       "Description": "Gives all who consume this meal the Encouraged and Persevering Statuses.",
       "Components": "2 Starch; 1 Fruit; 2 Any",
-      "Version": 2.1,
+      "Version": "2.2",
       "Action": "Brief",
       "Target": "Self",
       "E_Target": "Self",
       "E_Type": "Status",
       "E_SubType": "Add",
       "D_Effect": "Encouraged",
-      "Assessment": "???",
-      "Pts": "8. <9 <10\n0; 0"
+      "Assessment": "Too Strong",
+      "Pts": "0 < 15 < 30\n32; 9",
+      "Generated Groups": "TechFilterType_Utility"
     },
     {
       "Name": "Comforting Meal",
@@ -889,7 +892,7 @@
       "E_Type": "Status",
       "E_SubType": "Add",
       "D_Effect": "Persevering",
-      "Pts": "0; "
+      "Pts": "23; (Add Persevering) + 10(MultiStat)"
     },
     {
       "Name": "Hearty Meal",
@@ -897,15 +900,16 @@
       "Bulk": 3,
       "Description": "Restores 1 Surge to all who consume this meal.",
       "Components": "2 Protein; 1 Vegetable; 1 Starch; 1 Any",
-      "Version": 2.1,
+      "Version": "2.2",
       "Action": "Brief",
       "Target": "Self",
       "E_Target": "Self",
       "E_Type": "Surge",
       "E_SubType": "Heal",
       "Formula": 1,
-      "Assessment": "???",
-      "Pts": "8. <9 <10\n0; 0"
+      "Assessment": "Average 1",
+      "Pts": "0 < 15 < 30\n13; 13",
+      "Generated Groups": "TechFilterType_Utility; Trait_Heal"
     },
     {
       "Name": "Energizing Meal",
@@ -913,7 +917,7 @@
       "Bulk": 3,
       "Description": "Removes Exhaustion from all who consume this meal.",
       "Components": "3 Supplement_Energy; 1 Sugar; 1 Any",
-      "Version": 2.1,
+      "Version": "2.2",
       "Action": "Brief",
       "Target": "Self",
       "E_Target": "Self",
@@ -921,8 +925,9 @@
       "E_SubType": "Remove",
       "Formula": 1,
       "D_Effect": "Exhausted",
-      "Assessment": "???",
-      "Pts": "8. <9 <10\n0; 0"
+      "Assessment": "Average 2",
+      "Pts": "0 < 15 < 30\n14; 14",
+      "Generated Groups": "Trait_Cleanse:Stat_Exhausted; TechFilterType_Utility; Trait_Cleanse"
     },
     {
       "Name": "Calming Meal",
@@ -930,15 +935,16 @@
       "Bulk": 3,
       "Description": "Gives all who consume this meal the Calmed Status.",
       "Components": "1 Vegetable; 2 Fruit; 2 Any",
-      "Version": 2.1,
+      "Version": "2.2",
       "Action": "Brief",
       "Target": "Self",
       "E_Target": "Self",
       "E_Type": "Status",
       "E_SubType": "Add",
       "D_Effect": "Calmed",
-      "Assessment": "???",
-      "Pts": "8. <9 <10\n0; 0"
+      "Assessment": "Strong 1",
+      "Pts": "0 < 15 < 30\n22; 22",
+      "Generated Groups": "TechFilterType_Utility"
     }
   ]
 }

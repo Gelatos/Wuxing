@@ -1704,6 +1704,7 @@ class TechniqueUseResolver extends TechniqueResolverData {
         let attributeHandler = new SandboxAttributeHandler(tokenTargetData.charId);
         tokenTargetData.refreshCombatDetails(attributeHandler);
         attributeHandler.addMod(WuxDef.GetVariable("CR"));
+        attributeHandler.addMod(WuxDef.GetVariable("PotencyDice"));
         this.technique.effects.iterate(function (techniqueEffect) {
             attributeHandler.addMod(techniqueEffect.formula.getAttributes());
         });
