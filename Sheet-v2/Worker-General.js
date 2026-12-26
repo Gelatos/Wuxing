@@ -37,6 +37,7 @@ var WuxWorkerGeneral = WuxWorkerGeneral || (function () {
             for (let i = 0; i < formulaDefinitions.length; i++) {
                 attributeHandler.addFormulaMods(formulaDefinitions[i]);
             }
+            EdgeState.addMods(attributeHandler);
 
             let perkDefName = WuxDef.Get("Perk").name;
             // Build-point-pool definitions (Skill/Job/Knowledge/Attribute/Perk/Technique)
@@ -75,6 +76,8 @@ var WuxWorkerGeneral = WuxWorkerGeneral || (function () {
                         attrHandler.addUpdate(formulaDefinitions[i].getVariable(), formulaDefinitions[i].formula.getValue(attrHandler));
                     }
                 }
+
+                EdgeState.updateStats(attrHandler);
 
                 let crValue = attrHandler.parseInt(crVar);
 
@@ -830,6 +833,16 @@ var WuxWorkerGeneral = WuxWorkerGeneral || (function () {
             };
             let isOn = suffix => attrHandler.parseString(definition.getVariable(suffix)) == "on";
 
+            // Potency adds dice to a number, so its total is written out rather than summed.
+            if (definition.name == "Potency") {
+                let dice = `${attrHandler.parseInt(WuxDef.GetVariable("PotencyDice"))}d6`;
+                let edge = attrHandler.parseInt(WuxDef.GetVariable("Edge"));
+                return {
+                    lines: [{label: WuxDef.GetTitle("PotencyDice"), amount: dice}, {label: WuxDef.GetTitle("Edge"), amount: signed(edge)}],
+                    total: `${dice} + ${edge}`
+                };
+            }
+
             if (definition.group == "Skill") {
                 let isTrained = isOn(WuxDef._rank);
                 let expertiseDef = WuxDef.Get("SkillExpertise");
@@ -871,6 +884,10 @@ var WuxWorkerGeneral = WuxWorkerGeneral || (function () {
             });
             // "Bonuses" once, over all the bonuses with nothing more to say.
             lines = lines.filter((line, i) => line.section != "Bonuses" || lines.findIndex(other => other.section == "Bonuses") == i);
+            if (definition.name == "Edge" && attrHandler.parseString(EdgeState.getInjuredVariable()) == "1") {
+                lines.push({section: WuxDef.GetTitle("Stat_Injured")});
+                addLine({label: WuxDef.GetTitle("Stat_Injured"), value: -total});
+            }
             return {lines: lines, total: total};
         },
 
@@ -884,6 +901,9 @@ var WuxWorkerGeneral = WuxWorkerGeneral || (function () {
             let attributeHandler = new WorkerAttributeHandler();
             attributeHandler.addFormulaMods(definition);
             attributeHandler.addMod(WuxDef.GetVariable("CR"));
+            if (definition.name == "Potency" || definition.name == "Edge") {
+                attributeHandler.addMod([WuxDef.GetVariable("PotencyDice"), WuxDef.GetVariable("Edge"), EdgeState.getInjuredVariable()]);
+            }
             attributeHandler.addMod([definition.getVariable(WuxDef._rank), definition.getVariable(WuxDef._expertise)]);
             attributeHandler.addMod(getStatBonusTypes().filter(bonus => bonus.hasSources)
                 .map(bonus => definition.getVariable(bonus.suffix, WuxDef._info)));

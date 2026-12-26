@@ -137,6 +137,26 @@ var WuxTechSections = WuxTechSections || (function () {
         getFocusVariable = function (suffix) {
             return WuxDef.GetVariable("Action_FocusEffects", suffix);
         },
+        // The Swift and Aside techniques that give their user Qi for free, which the Actions page
+        // also lists above the others (buildQiActions, WuxGS-Base.js).
+        isQiAction = function (technique) {
+            if (!["Swift", "Aside"].includes(technique.action) || technique.getEN() > 0) {
+                return false;
+            }
+            let givesQi = false;
+            technique.getEffects().iterate(function (effect) {
+                givesQi = givesQi || (effect.type === "EN" && effect.target === "Self");
+            });
+            return givesQi;
+        },
+        // That list, filled by the worker (syncQiActions, Worker-Actions.js). suffix: "_swift" and
+        // "_aside", whether there are any, "1" or "0"; "_name<n>", the nth technique, or "0";
+        // "_type<n>", its action type; "_need<n>", its condition, or "0"; "_effect<n>", what else it
+        // does, or "0"; "_use<n>", its Use roll; "_used<n>", whether its uses for the turn or round
+        // are spent, "1" or "0", which the API sets (QiActions, WAPI-Combat.js).
+        getQiVariable = function (suffix) {
+            return WuxDef.GetVariable("Action_QiActions", suffix);
+        },
         // Whose sheet a basic action's roll names (setTechniqueUseRollTemplate's sheetname).
         getSheetNameVariable = function () {
             return WuxDef.GetVariable("Action_BasicTechniques", "_sheetname");
@@ -162,6 +182,9 @@ var WuxTechSections = WuxTechSections || (function () {
         GetPickVariable: getPickVariable,
         GetFocusVariable: getFocusVariable,
         FocusEffectCount: 8,
+        IsQiAction: isQiAction,
+        GetQiVariable: getQiVariable,
+        QiActionCount: 6,
         PickFilters: pickFilters,
         PickFilterCount: pickFilterCount,
         PickFilterAll: "All",

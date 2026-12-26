@@ -1878,7 +1878,7 @@
       "Title": "Reaction",
       "Group": "TechFilterType",
       "Sub Group": "Action Type",
-      "Description": "In a conflict, a Reaction may be used when its trigger condition is fullfilled, regardless of whether it is your turn. Refer to the Trigger section to determine the condition.",
+      "Description": "In a conflict, a Reaction can only be used when it is not your turn and its trigger condition is fulfilled. Refer to the Trigger section to determine the condition.",
       "Abbr": "Reaction"
     },
     {
@@ -2617,53 +2617,67 @@
       "Sub Group": "BaseGroup"
     },
     {
+      "Name": "Antagonism",
+      "Title": "Antagonism",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Negotiation Styles",
+      "Description": "group:Style_Antagonism\nInsult and belittle others until they can see no one but you."
+    },
+    {
       "Name": "Appeals",
       "Title": "Appeals",
       "Group": "TechAutoFilter",
       "Sub Group": "Negotiation Styles",
-      "Description": "group:Style_Appeals\nMake requests that appeal to someone's interests and inspire them to act."
+      "Description": "group:Style_Appeals\nWin people over with flattery and honeyed words, then make requests they'd hate to turn down."
     },
     {
-      "Name": "CharmingFavor",
-      "Title": "Charming Favor",
+      "Name": "Bewilderment",
+      "Title": "Bewilderment",
       "Group": "TechAutoFilter",
       "Sub Group": "Negotiation Styles",
-      "Description": "group:Style_CharmingFavor\nFlattery and enthusiasm that win people over to your side."
+      "Description": "group:Style_Bewilderment\nTalk and move in circles until no one can follow what you're doing."
     },
     {
-      "Name": "Influence",
-      "Title": "Influence Modifying",
+      "Name": "Deception",
+      "Title": "Deception",
       "Group": "TechAutoFilter",
       "Sub Group": "Negotiation Styles",
-      "Description": "group:Style_Influence\nRaise or lower how much a matter weighs in someone's mind."
+      "Description": "group:Style_Deception\nLie so well that people stop believing what they know to be true."
     },
     {
       "Name": "Intimidation",
       "Title": "Intimidation",
       "Group": "TechAutoFilter",
       "Sub Group": "Negotiation Styles",
-      "Description": "group:Style_Intimidation\nBuild pressure and threaten until the other side gives way."
-    },
-    {
-      "Name": "Proposals",
-      "Title": "Proposals",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Negotiation Styles",
-      "Description": "group:Style_Proposals\nPut forward requests backed by reasoning too compelling to refuse."
+      "Description": "group:Style_Intimidation\nLoom, threaten and terrify until no one dares to stand against you."
     },
     {
       "Name": "Provocation",
       "Title": "Provocation",
       "Group": "TechAutoFilter",
       "Sub Group": "Negotiation Styles",
-      "Description": "group:Style_Provocation\nProvoke, goad and ridicule to draw anger and redirect it where you want."
+      "Description": "group:Style_Provocation\nGoad others into a rage, then point that rage wherever you want it."
     },
     {
       "Name": "ReasonedFavor",
       "Title": "Reasoned Favor",
       "Group": "TechAutoFilter",
       "Sub Group": "Negotiation Styles",
-      "Description": "group:Style_ReasonedFavor\nSway opinion with quick reasoning and careful negotiation."
+      "Description": "group:Style_ReasonedFavor\nWin people over with sound reasoning, then make requests they can't argue with."
+    },
+    {
+      "Name": "RousingConviction",
+      "Title": "Rousing Conviction",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Negotiation Styles",
+      "Description": "group:Style_RousingConviction\nSpeak with such passion that people take up your cause as their own."
+    },
+    {
+      "Name": "Undermining",
+      "Title": "Undermining",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Negotiation Styles",
+      "Description": "group:Style_Undermining\nWear away at someone's confidence until they no longer trust themselves."
     },
     {
       "Name": "WoodMagic",
@@ -2676,7 +2690,7 @@
       "Title": "Blooming Fields",
       "Group": "TechAutoFilter",
       "Sub Group": "Wood Magic Styles",
-      "Description": "group:Style_BloomingFields\nBloom fields of flowers that smother foes or heal and cleanse allies."
+      "Description": "group:Style_BloomingFields\nBloom fields of flowers that heal and cleanse allies."
     },
     {
       "Name": "Herbalism",
@@ -2790,11 +2804,18 @@
       "Description": "group:Style_FlameGuard\nWrap yourself and allies in protective flames."
     },
     {
+      "Name": "GlassDust",
+      "Title": "Glass Dust",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Fire Magic Styles",
+      "Description": "group:Style_GlassDust\nBreak glass down into dust, one pane or a whole room at a time."
+    },
+    {
       "Name": "Glassworking",
       "Title": "Glassworking",
       "Group": "TechAutoFilter",
       "Sub Group": "Fire Magic Styles",
-      "Description": "group:Style_Glassworking\nConjure and transmute glass into spikes, storms and walls."
+      "Description": "group:Style_Glassworking\nConjure glass into spikes, storms and walls."
     },
     {
       "Name": "JetControl",
@@ -2973,7 +2994,7 @@
       "Title": "Frozen Fields",
       "Group": "TechAutoFilter",
       "Sub Group": "Water Magic Styles",
-      "Description": "group:Style_FrozenFields\nFill an area with freezing mist and frost that slows and binds."
+      "Description": "group:Style_FrozenFields\nFill an area with freezing mist that chills everyone inside."
     },
     {
       "Name": "IceConjuring",
@@ -3015,7 +3036,14 @@
       "Title": "Springs",
       "Group": "TechAutoFilter",
       "Sub Group": "Water Magic Styles",
-      "Description": "group:Style_Springs\nCall up springs that drench foes or heal and cleanse allies."
+      "Description": "group:Style_Springs\nCall up springs that heal and cleanse allies."
+    },
+    {
+      "Name": "StormCalling",
+      "Title": "Storm Calling",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Water Magic Styles",
+      "Description": "group:Style_StormCalling\nConjure rain and raging storms that drench foes and throw them off their feet."
     },
     {
       "Name": "Tides",
@@ -3099,6 +3127,13 @@
       "Group": "TechAutoFilter",
       "Sub Group": "Universal Magic Styles",
       "Description": "group:Style_MatterConstruction\nConstruct platforms and walls from elemental matter."
+    },
+    {
+      "Name": "RawForce",
+      "Title": "Raw Force",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Universal Magic Styles",
+      "Description": "group:Style_RawForce\nStrike with pure force that shoves foes back and knocks them to the ground."
     },
     {
       "Name": "SpiritWalking",

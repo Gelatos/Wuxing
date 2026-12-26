@@ -48,6 +48,7 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
                 return formeTech.readOutOfDateRows(attrHandler, characterAttrHandler, forceRebuild).then(function () {
                     formeTech.updateDataAndVisibilityOfRepeaterTechniques(attrHandler, characterAttrHandler, forceRebuild);
                     addTechniques(formeTech, attrHandler, characterAttrHandler);
+                    formeTech.syncQiActions(attrHandler, characterAttrHandler);
                 });
             });
             // Read the stats only once the booster write (which recalculates boosted
@@ -125,6 +126,7 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
             formeTech.setupPostGetAttr(attrHandler);
             formeTech.registerTechDictionary(attrHandler);
             formeTech.updateVisibilityOfRepeaterTechniques(attrHandler);
+            formeTech.syncQiActions(attrHandler, attrHandler);
         });
     }
     
@@ -243,6 +245,13 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
                 let loader = new LoadingScreenHandler(attributeHandler2);
                 loader.run();
             });
+        },
+        // The API set or cleared the character's Injured (EdgeState.setSheet), which changes Edge
+        // and so the damage text on their technique rows.
+        updateForEdge = function () {
+            let attributeHandler = new WorkerAttributeHandler();
+            updateAllActions(attributeHandler);
+            attributeHandler.run();
         },
         loadFormeActions = function () {
             Debug.Log(`Load Forme Actions`);
@@ -706,6 +715,7 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
         UpdateJobActionsFromMenu: updateJobActionsFromMenu,
         RefreshAllFormeActions: refreshAllFormeActions,
         LoadFormeActions: loadFormeActions,
+        UpdateForEdge: updateForEdge,
         UpdateVisibilityOfFormeActions: updateVisibilityOfFormeActions,
         RefreshShownTechniques: refreshShownTechniques,
         RemoveDuplicateTechniques: removeDuplicateTechniques,
@@ -917,6 +927,7 @@ var WuxWorkerActionsService = WuxWorkerActionsService || (function () {
             allModifierDefs.forEach(def => writtenVariables.push(
                 def.isResource ? def.getVariable(WuxDef._max) : def.getVariable()));
             attributeHandler.addMod(writtenVariables);
+            EdgeState.addMods(attributeHandler);
 
             attributeHandler.addGetAttrCallback(function (attrHandler) {
 
@@ -947,6 +958,7 @@ var WuxWorkerActionsService = WuxWorkerActionsService || (function () {
                         attrHandler.addUpdate(definition.getVariable(), value);
                     }
                 }
+                EdgeState.updateStats(attrHandler);
                 
                 // update combat details
                 combatDetailsHandler.onUpdateDefenses(attrHandler,
@@ -1419,6 +1431,7 @@ class FormeTechniqueDatabase extends FormeTechniqueDatabaseBase {
         attributeHandler.addMod(this.hideUnusableVar);
 
         attributeHandler.addMod(this.getBasicSyncVariables());
+        attributeHandler.addMod(this.getQiSyncVariables());
         WuxTechSections.PickFilters.forEach((pickFilter) => {
             attributeHandler.addMod(["", "_title", "_slots"].map(suffix => WuxTechSections.GetPickVariable(pickFilter, suffix)));
             for (let i = 1; i <= WuxTechSections.PickFilterCount; i++) {
@@ -1583,6 +1596,72 @@ class FormeTechniqueDatabase extends FormeTechniqueDatabaseBase {
         let isGeneric = attrHandler.parseString(WuxDef.GetVariable("FullName")) == "GenericOverride";
         this.updateIfChanged(attrHandler, WuxTechSections.GetSheetNameVariable(),
             isGeneric ? "@{target|Pick a token|token_id}" : `@{${WuxDef.GetVariable("SheetName")}}`);
+    }
+    // The list of free Swift and Aside techniques that give Qi, and the stats their text reads.
+    getQiSyncVariables() {
+        let variables = new Set([WuxDef.GetVariable("FullName"), WuxTechSections.GetQiVariable("_swift"), WuxTechSections.GetQiVariable("_aside")]);
+        for (let i = 1; i <= WuxTechSections.QiActionCount; i++) {
+            ["_name", "_type", "_need", "_effect", "_use", "_used"].forEach(suffix => variables.add(WuxTechSections.GetQiVariable(`${suffix}${i}`)));
+        }
+        ["Swift", "Aside"].forEach(action => WuxTechs.Filter(new DatabaseFilterData("action", action))
+            .filter(WuxTechSections.IsQiAction)
+            .forEach(technique => this.getCharacterFormulaAttributes(technique).forEach(attribute => variables.add(attribute))));
+        return [...variables];
+    }
+    // Lists the ones the character can use now. Whether each is used up stays with it when
+    // others come or go. characterAttrHandler: the stats their effects show.
+    syncQiActions(attrHandler, characterAttrHandler) {
+        let getVariable = WuxTechSections.GetQiVariable;
+        let write = (suffix, value) => {
+            if (attrHandler.parseString(getVariable(suffix), "0") !== value) {
+                attrHandler.addUpdate(getVariable(suffix), value);
+            }
+        };
+        let usedNames = [];
+        for (let i = 1; i <= WuxTechSections.QiActionCount; i++) {
+            if (attrHandler.parseString(getVariable(`_used${i}`), "0") === "1") {
+                usedNames.push(attrHandler.parseString(getVariable(`_name${i}`), "0"));
+            }
+        }
+        let techniques = Object.values(this.techDictionary.values)
+            .filter(data => WuxTechSections.IsQiAction(data.technique) && data.unusableReasons.length === 0 && this.isShown(data.technique, []))
+            .map(data => data.technique)
+            .sort((a, b) => a.name.localeCompare(b.name))
+            .slice(0, WuxTechSections.QiActionCount);
+        write("_swift", techniques.some(technique => technique.action === "Swift") ? "1" : "0");
+        write("_aside", techniques.some(technique => technique.action === "Aside") ? "1" : "0");
+        for (let i = 1; i <= WuxTechSections.QiActionCount; i++) {
+            let technique = techniques[i - 1];
+            write(`_name${i}`, technique != undefined ? technique.name : "0");
+            write(`_type${i}`, technique != undefined ? technique.action : "0");
+            write(`_need${i}`, technique != undefined && technique.requirement != "" ? technique.requirement.trim() : "0");
+            write(`_effect${i}`, technique != undefined ? this.getQiActionEffect(technique, characterAttrHandler) : "0");
+            write(`_use${i}`, technique != undefined ? this.getQiActionUseRoll(attrHandler, technique, characterAttrHandler) : "0");
+            write(`_used${i}`, technique != undefined && usedNames.includes(technique.name) ? "1" : "0");
+        }
+    }
+    // Who it reaches and what it does besides giving Qi, a line each; "0" if nothing.
+    getQiActionEffect(technique, characterAttrHandler) {
+        let displayData = new TechniqueDisplayData(technique, undefined, characterAttrHandler);
+        let lines = [];
+        if (technique.target != "" && technique.target != "Self") {
+            lines.push(`${displayData.targetType}, range ${displayData.range}`);
+        }
+        if (displayData.coreEffect != "") {
+            let qi = WuxDef.GetTitle("EN");
+            lines = lines.concat(displayData.getCoreEffects("\n").split("\n").filter(line => !new RegExp(`^You gain \\d+ ${qi}\\.?$`).test(line.trim())));
+        }
+        if (displayData.checkEffect != "") {
+            lines.push(`${displayData.checkType}: ${displayData.getCheckEffects(". ")}`);
+        }
+        return lines.filter(line => line.trim() !== "").join("\n") || "0";
+    }
+    // As on its card (setTechniqueInfo, WJS-Service.js): stats are read as it is rolled.
+    getQiActionUseRoll(attrHandler, technique, characterAttrHandler) {
+        let referenceAttributeHandler = Object.create(characterAttrHandler);
+        referenceAttributeHandler.useAttributeReferences = true;
+        return new TechniqueDataAttributeHandler(attrHandler, "Action")
+            .getUseRollTemplate(new TechniqueDisplayData(WuxTechs.Get(technique.name), undefined, referenceAttributeHandler));
     }
     addCharacterFormulaAttributes(characterAttrHandler) {
         super.addCharacterFormulaAttributes(characterAttrHandler);

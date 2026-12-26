@@ -10,8 +10,10 @@ class TechniqueAssessment {
         this.assessment = "";
         this.averagePoints = 0;
         this.assessmentPercentage = 0;
+        this.pointDifference = undefined;
         this.isInvalid = false;
         this.invalidReason = "";
+        this.damageCapWarnings = [];
 
         this.impactTraits = {};
         this.utilitySet = false;
@@ -20,6 +22,7 @@ class TechniqueAssessment {
         this.size = technique.size;
         this.onEnterEffect = false;
         this.statusCount = 0;
+        this.addedStatuses = [];
 
         this.basePoints = 8;
         this.points = 0;
@@ -102,7 +105,7 @@ class TechniqueAssessment {
     setAssessment() {
         if (this.technique.en > this.getEnergyRestriction()) {
             this.isInvalid = true;
-            this.invalidReason = "Too much EN expenditure for this action type";
+            this.invalidReason = "Costs more Qi than its tier allows";
         }
         if (this.isInvalid) {
             this.assessment = "INVALID";
@@ -110,6 +113,27 @@ class TechniqueAssessment {
         }
         if (this.assessmentPercentage == undefined) {
             this.assessment = "???";
+            return;
+        }
+
+        // Against its budget, a technique may be 4 points under or over (6 for a Full or Social
+        // action) before it is Too Weak or Too Strong. Each point between is one rating: Weak 1 at
+        // 4 under up to Strong 3 at 4 over. With 6 points, the two outer ratings on each side
+        // cover two points each: Weak 1 is 6 or 5 under and Weak 2 is 4 or 3 under.
+        if (this.pointDifference != undefined) {
+            let ratings = ["Weak 1", "Weak 2", "Weak 3", "Average 1", "Average 2", "Average 3", "Strong 1", "Strong 2", "Strong 3"];
+            let difference = Math.round(this.pointDifference);
+            if (difference <= -this.ratingRange) {
+                this.assessment = "Too Weak";
+            } else if (difference >= this.ratingRange) {
+                this.assessment = "Too Strong";
+            } else {
+                let steps = Math.abs(difference);
+                if (this.isFullAction() && steps > 2) {
+                    steps = Math.ceil(steps / 2) + 1;
+                }
+                this.assessment = ratings[4 + Math.sign(difference) * steps];
+            }
             return;
         }
 
@@ -147,7 +171,40 @@ class TechniqueAssessment {
         }
     }
 
+    // The most Potency one damage effect may deal, by the technique's Qi cost. A technique that costs
+    // a Boon has no cap.
+    getDamageCap() {
+        if (this.technique.boon > 0) {
+            return Infinity;
+        }
+        let qi = parseInt(this.technique.en);
+        qi = isNaN(qi) ? 0 : qi;
+        if (this.isFullAction()) {
+            return qi < 2 ? 5 : Math.max(6, qi + 3);
+        }
+        return Math.max(3, qi + 1);
+    }
+
+    // Notes a damage effect that deals more than the cap. Potency Dice and Edge count for their share
+    // of a full Potency, so 6 Potency Dice (24 points) count as 4 Potency.
+    checkDamageCap(effect, attributeHandler) {
+        if (effect.target == "Self") {
+            return;
+        }
+        let potency = this.getDiceFormula(effect, attributeHandler).value / this.potencyPoints;
+        let cap = this.getDamageCap();
+        if (potency <= cap) {
+            return;
+        }
+        let type = WuxDef.GetTitle(effect.effect);
+        this.damageCapWarnings.push(`Over the damage cap: ${type != "" ? type + " " : ""}damage is worth ${Math.round(potency * 10) / 10}x Potency, and the cap is ${cap}x.`);
+    }
+
     printCellValues() {
+        // The rating says so too, so it shows in the table and can be filtered for.
+        if (this.damageCapWarnings.length > 0 && !this.isInvalid) {
+            this.assessment += " (Over Cap)";
+        }
         this.printAssessmentNote();
         this.printAssessmentPointValues();
         this.printVersionChange();
@@ -188,7 +245,8 @@ class TechniqueAssessment {
     }
 
     getAssessmentNote() {
-        let output = `Point ${this.pointsCalc != "" ? this.pointsCalc : " (Avg)"}: `;
+        let output = this.damageCapWarnings.map(warning => warning + "\n").join("");
+        output += `Point ${this.pointsCalc != "" ? this.pointsCalc : " (Avg)"}: `;
         output += this.pointVarianceRange();
         output += `\nTotal Points: ${this.points}\n${this.pointsRubric}`;
         if (this.willbreakPoints > 0) {
@@ -245,6 +303,11 @@ class TechniqueAssessment {
         return output;
     }
 
+    // How far from its budget a technique is when it becomes Too Weak or Too Strong.
+    get ratingRange() {
+        return this.isFullAction() ? 7 : 5;
+    }
+
     pointVarianceRange() {
 
         let restTypes = ["Brief", "Short", "Long"];
@@ -252,34 +315,9 @@ class TechniqueAssessment {
             return "0 < 15 < 30";
         }
 
-        let output = "";
-        let lowestPts, lowPts, medPts, hiPts, highestPts;
-        if (this.assessmentPercentage < 50) {
-            lowestPts = this.averagePoints + Math.floor(this.averagePoints * (20 - 50)/ 100);
-            lowPts = this.averagePoints + Math.floor(this.averagePoints * (26 - 50)/ 100);
-            medPts = this.averagePoints + Math.floor(this.averagePoints * (32 - 50)/ 100);
-            hiPts = this.averagePoints + Math.floor(this.averagePoints * (46 - 50)/ 100);
-            highestPts = `${this.averagePoints}.`;
-        }
-        else {
-            lowestPts = `${this.averagePoints}.`;
-            lowPts = this.averagePoints + Math.floor(this.averagePoints * (60 - 50)/ 100);
-            medPts = this.averagePoints + Math.floor(this.averagePoints * (66 - 50)/ 100);
-            hiPts = this.averagePoints + Math.floor(this.averagePoints * (72 - 50)/ 100);
-            highestPts = this.averagePoints + Math.floor(this.averagePoints * (80 - 50)/ 100);
-        }
-        output += lowestPts;
-        if (lowPts != lowestPts) {
-            output += ` <${lowPts}`;
-        }
-        if (medPts != lowPts) {
-            output += ` <${medPts}`;
-        }
-        if (hiPts != medPts) {
-            output += ` <${hiPts}`;
-        }
-        output += ` <${highestPts}`;
-        return output;
+        // The lowest and highest points still in range, with the budget marked between them.
+        let reach = this.ratingRange - 1;
+        return `${this.averagePoints - reach} <${this.averagePoints}. <${this.averagePoints + reach}`;
     }
 
     assessTechnique() {
@@ -290,10 +328,11 @@ class TechniqueAssessment {
             assessor.onEnterEffect = true;
         }
 
-        // Damage is valued by its Potency; every other effect is worth a quarter more.
+        // Damage is valued by its Potency and a Request at face value; every other effect is worth
+        // a quarter more.
         this.technique.effects.iterate(function (effect) {
             assessor.pointBreakdown.push({points: 0, rubric: ""});
-            assessor.effectScale = effect.type == "Damage" ? 1 : assessor.otherEffectScale;
+            assessor.effectScale = ["Damage", "Request"].includes(effect.type) ? 1 : assessor.otherEffectScale;
             assessor.assessEffect(effect, attributeHandler);
         });
 
@@ -317,8 +356,8 @@ class TechniqueAssessment {
                 this.assessmentPercentage = 20 + (assessor.points * 2);
             }
             else {
-                let difference = assessor.points - this.averagePoints;
-                this.assessmentPercentage = 50 + (difference * 100 / this.averagePoints);
+                this.pointDifference = assessor.points - this.averagePoints;
+                this.assessmentPercentage = 50 + (this.pointDifference * 100 / this.averagePoints);
             }
             this.setAssessment();
             this.getVarianceCalculation();
@@ -346,6 +385,9 @@ class TechniqueAssessment {
         attributeHandler.current[WuxDef.GetVariable("Potency")] = 6;
         attributeHandler.addMod(WuxDef.GetVariable("PotencyDice"));
         attributeHandler.current[WuxDef.GetVariable("PotencyDice")] = 0;
+        // Edge used on its own, without its Potency Dice, is worth 2 (potencyDicePoints has the dice).
+        attributeHandler.addMod(WuxDef.GetVariable("Edge"));
+        attributeHandler.current[WuxDef.GetVariable("Edge")] = 2;
         attributeHandler.addMod(WuxDef.GetVariable("SB_ExcellentDef"));
         attributeHandler.current[WuxDef.GetVariable("SB_ExcellentDef")] = 5;
         attributeHandler.addMod(WuxDef.GetVariable("SB_GreatDef"));
@@ -383,12 +425,17 @@ class TechniqueAssessment {
     getEnergy() {
         return isNaN(parseInt(this.technique.en)) ? 0 : parseInt(this.technique.en);
     }
+    // The most Qi a technique may cost: 3 at tiers 1-2, 4 at tiers 3-4 and 5 from tier 5 up.
     getEnergyRestriction() {
         let restTypes = ["Brief", "Short", "Long"];
         if (restTypes.includes(this.technique.action)) {
             return 9;
         }
-        return this.technique.tier + 1;
+        let tier = parseInt(this.technique.tier);
+        if (tier >= 5) {
+            return 5;
+        }
+        return tier >= 3 ? 4 : 3;
     }
 
     setAveragePoint(energy, technique) {
@@ -416,10 +463,11 @@ class TechniqueAssessment {
             output.points = 25 + (energy - 2) * 8;
         }
 
-        // Higher tiers are worth a little more: 1 point a tier past the first.
+        // Higher tiers are worth a little more: 1.5 points a tier past the first,
+        // rounded up (2, 3, 5, 6 and 8 at tiers 2 to 6).
         let tier = parseInt(technique.tier);
         if (!isNaN(tier) && tier > 1) {
-            output.points += tier - 1;
+            output.points += Math.ceil((tier - 1) * 1.5);
             output.pointCalc.push(`Tier ${tier}`);
         }
 
@@ -437,10 +485,23 @@ class TechniqueAssessment {
         }
 
         if (technique.willPower > 0) {
-            output.points += Math.ceil(technique.willPower / 5);
+            // A magic technique costs about 7.5 Will per tier, or twice that for a Full action. The
+            // costs are rounded up to multiples of 5, so the points are rounded down: 1 per tier, or 2.
+            output.points += Math.max(1, Math.floor(technique.willPower / 7.5));
             output.pointCalc.push("Magic");
         }
         
+        // A 1/Turn Reaction can be used again on each character's turn, so it is worth more than it looks.
+        if (technique.action == "Reaction" && /^1\s*\/\s*Turn$/i.test(("" + technique.limits).trim())) {
+            output.points -= 3;
+            output.pointCalc.push("Reaction 1/Turn");
+        }
+
+        if (/^1\s*\/\s*Conflict$/i.test(("" + technique.limits).trim())) {
+            output.points += 5;
+            output.pointCalc.push("1/Conflict");
+        }
+
         if (technique.boon > 0) {
             output.points += 5;
             output.pointCalc.push("Magic");
@@ -595,6 +656,7 @@ class TechniqueAssessment {
     }
 
     getDamageAssessment(effect, attributeHandler) {
+        this.checkDamageCap(effect, attributeHandler);
         let output = this.getDiceFormula(effect, attributeHandler);
         let subTypeParts = effect.subType.split(":");
         let subType = subTypeParts[0];
@@ -622,6 +684,24 @@ class TechniqueAssessment {
             this.addImpactTrait(effect.effect);
         }
         else if (subType == "Special") {
+            this.isCombat = true;
+            this.addImpactTrait(effect.effect);
+        }
+        else if (subType == "Cond") {
+            // Bonus damage while the user has a status. A harmful one is a cost of its own, so the
+            // damage costs that many points less, down to nothing.
+            let state = WuxDef.Get(Format.GetDefinitionName("Status", subTypeParts[1]));
+            message = `(If you have ${state.getTitle()})`;
+            if (!state.isBeneficial) {
+                let discount = Math.round(this.getStatusPoints({effect: state.name}, state, 1) * this.otherEffectScale);
+                message = `(${output.value} - ${discount} if you have ${state.getTitle()})`;
+                output.value = Math.max(output.value - discount, 0);
+            }
+
+            if (effect.defense != "WillBreak") {
+                this.addPointsRubric(output.value, message);
+            }
+            this.addTargetedPointsRubric(effect, output.value);
             this.isCombat = true;
             this.addImpactTrait(effect.effect);
         }
@@ -829,21 +909,27 @@ class TechniqueAssessment {
         this.addTargetedPointsRubric(effect, output.value);
     }
 
+    // Impatience is a quarter stronger than its count: each point added costs the technique's
+    // social effects 1.25 points of patience, and each point removed is worth a quarter more.
+    get impatienceStrength() {
+        return 1.25;
+    }
+
     getImpatienceAssessment(effect, attributeHandler) {
         let output = this.getDiceFormula(effect, attributeHandler);
         switch (effect.subType) {
             case "Heal":
                 if (effect.defense == "WillBreak") {
-                    output.value *= 5;
+                    output.value = Math.round(output.value * 5 * this.impatienceStrength);
                     this.addPointsRubric(0, `${output.value} (Heal Impatience)`);
                 }
                 else {
-                    output.value *= 10;
+                    output.value = Math.round(output.value * 10 * this.impatienceStrength);
                     this.addPointsRubric(output.value, `(Heal Impatience)`);
                 }
                 break;
             default:
-                this.patience += output.value;
+                this.patience += output.value * this.impatienceStrength;
                 break;
         }
         this.isSocial = true;
@@ -928,15 +1014,17 @@ class TechniqueAssessment {
         let output = this.getDiceFormula(effect, attributeHandler);
         output.value = Math.ceil(output.value * (2 - (this.patience * (!this.isFullAction() ? 0.5 : 0.25))));
 
-        if (effect.subType == "Bargain") {
-            output.value += 3;
-        }
-
-
         this.request += output.value;
         this.lowRequest += output.lowValue;
         this.highRequest += output.highValue;
         let message = `(Request)`;
+
+        // A Bargain has a base of 5 points, whatever the favor or impatience.
+        if (effect.subType == "Bargain") {
+            output.value = 5;
+            message = `(Bargain)`;
+        }
+
         this.addPointsRubric(output.value, message);
         this.addDefensePointsRubric(effect, output.value);
         this.isSocial = true;
@@ -1044,12 +1132,15 @@ class TechniqueAssessment {
         this.addTargetedPointsRubric(effect, output.value);
     }
 
+    // Each Qi gained (or taken from a target) is worth 6 points, or nothing on a Tempo action.
     getEnAssessment(effect, attributeHandler) {
         let output = this.getDiceFormula(effect, attributeHandler);
-        output.value -= 1;
-        output.value *= 2;
+        output.value = this.technique.action == "Tempo" ? 0 : Math.abs(output.value) * 6;
         let message = `(EN)`;
+        let scale = this.effectScale;
+        this.effectScale = 1;
         this.addPointsRubric(output.value, message);
+        this.effectScale = scale;
         this.addImpactTrait("TechFilterType_Utility");
         this.addImpactTrait(`Trait_EN`);
     }
@@ -1057,6 +1148,15 @@ class TechniqueAssessment {
     getFreeFocusAssessment() {
         this.addImpactTrait("TechFilterType_Utility");
         this.addPointsRubric(10, "(Free Focus)");
+    }
+
+    // What a status is worth, at the share of its Value given. Injured, added or removed, ends up as
+    // 4 points on a Brief, Short or Long action, and 12 on any other (addPointsRubric scales it back up).
+    getStatusPoints(effect, state, share) {
+        if (effect.effect == "Stat_Injured") {
+            return (["Brief", "Short", "Long"].includes(this.technique.action) ? 4 : 12) / this.otherEffectScale;
+        }
+        return Math.floor(parseInt(state.points) * share);
     }
 
     getStatusAssessment(effect, attributeHandler) {
@@ -1076,7 +1176,7 @@ class TechniqueAssessment {
                     return;
                 }
 
-                value = parseInt(state.points);
+                value = this.getStatusPoints(effect, state, 1);
                 let formula = this.getDiceFormula(effect, attributeHandler);
                 if (formula.value > 0) {
                     value *= formula.value;
@@ -1084,7 +1184,7 @@ class TechniqueAssessment {
                 message = `(Add ${state.getTitle()})`;
 
                 if (effect.defense == "WillBreak") {
-                    message = `${value} (Add ${state.getTitle()})`;
+                    message = `${Math.round(value)} (Add ${state.getTitle()})`;
                     this.addPointsRubric(0, message);
                 }
                 else {
@@ -1101,7 +1201,10 @@ class TechniqueAssessment {
                     }
                     this.addTargetedPointsRubric(effect, value);
 
-                    if (effect.effect != "Stat_Engaged") {
+                    // More of a status the same target already gets isn't another status.
+                    let addedStatus = `${effect.target}:${effect.effect}`;
+                    if (effect.effect != "Stat_Engaged" && !this.addedStatuses.includes(addedStatus)) {
+                        this.addedStatuses.push(addedStatus);
                         this.statusCount++;
                         if (this.statusCount > 1) {
                             value = Math.floor(this.statusCount * 4);
@@ -1128,7 +1231,7 @@ class TechniqueAssessment {
                 this.addTargetedPointsRubric(effect, value);
                 break;
             case "Remove":
-                value = Math.floor(parseInt(state.points) * 0.75);
+                value = this.getStatusPoints(effect, state, 0.75);
                 message = `(Remove ${state.getTitle()})`;
 
                 if (effect.defense != "WillBreak") {
@@ -1206,6 +1309,10 @@ class TechniqueAssessment {
                 this.addPointsRubric(pointTotal, `(${this.defenseModName})`);
             }
         } else if (effect.defense == "") {
+            // Moving yourself is never something a defense could stop, so it isn't Unavoidable.
+            if (effect.type == "Move" && effect.target == "Self") {
+                return;
+            }
             let pointTotal = Math.ceil(points * 0.65);
             this.addPointsRubric(pointTotal, `(Unavoidable)`);
         }
@@ -1296,11 +1403,23 @@ class TechniqueAssessment {
         this.pointBreakdown[this.pointBreakdown.length - 1].rubric += message;
     }
 
+    // Potency Dice rolled without Edge are worth 4 points each. With Edge's 2 that makes the 6 of a
+    // full Potency (getFakeAttributeHandler).
+    get potencyDicePoints() {
+        return 4;
+    }
+
+    get potencyPoints() {
+        return 6;
+    }
+
     getDiceFormula(effect, attributeHandler) {
         let value = effect.formula.getValue(attributeHandler);
         let lowValue = value + effect.getLowDiceValue();
         let highValue = value + effect.getHighDiceValue();
-        value += effect.getAverageDiceValue();
+        value += PotencyRoll.isPotencyDice(effect)
+            ? PotencyRoll.getPotencyDiceCount(effect) * this.potencyDicePoints
+            : effect.getAverageDiceValue();
         return {value: value, lowValue: lowValue, highValue: highValue};
     }
 

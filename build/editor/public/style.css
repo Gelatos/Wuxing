@@ -146,7 +146,7 @@ dialog menu { display: flex; justify-content: flex-end; gap: 8px; padding: 0; ma
 
 /* Rating colours: cool = too weak, green = average, warm = too strong. The rating cell is tinted,
    and the row gets a stripe at its left edge so warnings stand out while scrolling. */
-.r-tooweak   { --band: #dfe6f5; --stripe: #4a63a8; }
+.r-tooweak   { --band: #9fb5e8; --stripe: #2b468f; }
 .r-weak      { --band: #e8f1fa; --stripe: #86acd9; }
 .r-average   { --band: #e3f1e0; --stripe: #5c9a55; }
 .r-strong    { --band: #fbf0c9; --stripe: #d4a52a; }
@@ -162,6 +162,7 @@ dialog menu { display: flex; justify-content: flex-end; gap: 8px; padding: 0; ma
 #rating[class*="r-"] { background: var(--band); border-color: var(--stripe); }
 #rating.r-invalid .muted, #rating.r-invalid #ratingExtra { color: #fbe3df; }
 #rating.r-invalid summary { color: #fbe3df; }
+#rating.r-tooweak .muted, #rating.r-tooweak #ratingExtra, #rating.r-tooweak summary { color: #2f3a57; }
 .readonly {
     padding: 5px 8px; border: 1px dashed var(--line-strong); border-radius: 5px; background: #f6f5f2;
     white-space: pre-wrap; min-height: 32px; overflow-wrap: anywhere; color: var(--text);
@@ -170,17 +171,22 @@ dialog menu { display: flex; justify-content: flex-end; gap: 8px; padding: 0; ma
 .readonly.r-invalid { color: #fff; }
 .field.computed label span:first-child::after { content: " · set by the assessment"; }
 
-/* Action Type cells: same gradients as the sheet's technique headers (Wux2Styles.css, wuxFeatureHeader-*). */
-#grid tbody tr td.act { font-weight: bold; color: #000; }
-#grid tbody tr td.act-Swift    { background: linear-gradient(to right, #ffdf29 80%, #cfaf0400); }
-#grid tbody tr td.act-Quick    { background: linear-gradient(to right, #00ffd9 80%, #5cd39c00); }
-#grid tbody tr td.act-Full     { background: linear-gradient(to right, #0adf00 80%, #2cb12800); }
-#grid tbody tr td.act-Tempo    { background: linear-gradient(to right, #fb93e7 80%, #ff80ee00); }
-#grid tbody tr td.act-Reaction { background: linear-gradient(to right, #ffabab 80%, #ff808000); }
-#grid tbody tr td.act-Passive  { background: linear-gradient(to right, #9f9f9f 80%, #9f9f9f00); }
+/* Action Type cells: the colours of the sheet's action chips (wuxFeatChip-* in Sheet-v2/WCSS-Footer.css). */
+#grid tbody tr td.act { font-weight: bold; color: #161514; }
+#grid tbody tr td.act-RoundStart { background: #ff9f43; }
+#grid tbody tr td.act-TurnStart  { background: #ffbf3a; }
+#grid tbody tr td.act-Swift      { background: #ffdf29; }
+#grid tbody tr td.act-Aside      { background: #d4b8ff; }
+#grid tbody tr td.act-Quick      { background: #22e3c6; }
+#grid tbody tr td.act-Full       { background: #3fd23a; }
+#grid tbody tr td.act-Social     { background: #b98cff; }
+#grid tbody tr td.act-Tempo      { background: #fb93e7; }
+#grid tbody tr td.act-Reaction   { background: #ff8f8f; }
+#grid tbody tr td.act-Passive    { background: #9f9f9f; }
+#grid tbody tr td.act-Boost      { background: #b9b29a; }
 #grid tbody tr td.act-Brief,
 #grid tbody tr td.act-Short,
-#grid tbody tr td.act-Long     { background: linear-gradient(to right, #5a7dba, #0E307033); }
+#grid tbody tr td.act-Long       { background: #7d9ad0; }
 
 /* Column filters */
 #grid th.filterable { padding: 0; }
@@ -189,6 +195,10 @@ dialog menu { display: flex; justify-content: flex-end; gap: 8px; padding: 0; ma
 #grid th .arrow { margin-left: 6px; font-size: 9px; color: var(--muted); }
 #grid th.filtered, #grid th.filtered button:hover { background: var(--accent); color: #fff; }
 #grid th.filtered .arrow { color: #fff; }
+#effectsBtn { white-space: nowrap; }
+#effectsBtn .arrow { margin-left: 6px; font-size: 9px; color: var(--muted); }
+#effectsBtn.filtered { background: var(--accent); color: #fff; }
+#effectsBtn.filtered .arrow { color: #fff; }
 #grid td.none { padding: 20px; cursor: default; }
 #filterPop {
     position: fixed; z-index: 10; width: 270px; padding: 10px; display: grid; gap: 8px;
@@ -200,5 +210,6 @@ dialog menu { display: flex; justify-content: flex-end; gap: 8px; padding: 0; ma
 #filterPop .range { display: flex; gap: 6px; align-items: center; }
 #filterPop .small { font-size: 12px; }
 #filterValues { max-height: 260px; overflow-y: auto; }
+#filterValues .split { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); }
 #filterValues label { display: flex; gap: 6px; align-items: center; padding: 2px 0; cursor: pointer; }
 #filterValues .v { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

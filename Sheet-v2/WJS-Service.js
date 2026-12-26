@@ -1991,6 +1991,10 @@ class TechniqueDataAttributeHandler extends DatabaseItemAttributeHandler {
 		}
 	}
 	setTechniqueUseRollTemplate(technique, displayData) {
+		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId, 
+			this.getVariableWithoutBase("Action_Use"), this.getUseRollTemplate(displayData));
+	}
+	getUseRollTemplate(displayData) {
 		displayData.displayname = `@{${WuxDef.GetVariable("DisplayName")}}`;
 		displayData.technique.displayname = displayData.displayname;
 
@@ -2001,9 +2005,7 @@ class TechniqueDataAttributeHandler extends DatabaseItemAttributeHandler {
 		else {
 			displayData.sheetname = `@{${WuxDef.GetVariable("SheetName")}}`;
 		}
-
-		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId, 
-			this.getVariableWithoutBase("Action_Use"), displayData.getRollTemplate(true));
+		return displayData.getRollTemplate(true);
 	}
 	// The fields (without a repeating row prefix) a full rebuild of a row writes:
 	// everything clearTechniqueInfo resets plus the Use roll template. Reading these

@@ -17,8 +17,8 @@
       "Cost": "0",
       "Increase": "1",
       "Max": "50",
-      "Variable": "Potency",
-      "Description": "Gain +1 Potency per rank. Epic characters only."
+      "Variable": "Edge",
+      "Description": "Gain +1 Edge per rank, which raises your Potency. Epic characters only."
     },
     {
       "Name": "Second Affinity",

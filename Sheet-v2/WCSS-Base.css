@@ -2621,6 +2621,29 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
     line-height: 12px;
 }
 
+/* Potency's tiles: the whole across the row, then its two parts side by side. */
+.wuxCharacterSheet .wuxStyledPage .wuxCharCard .wuxStatTileFull {
+    width: calc(100% - 6px);
+}
+
+.wuxCharacterSheet .wuxStyledPage .wuxCharCard .wuxStatTileHalf {
+    width: calc(50% - 6px);
+}
+
+.wuxCharacterSheet .wuxStyledPage .wuxCharCard .wuxStatTile .wuxStatTileNumber .wuxStatTilePart {
+    display: inline;
+    white-space: pre;
+}
+
+.wuxCharacterSheet .wuxStyledPage .wuxCharCard .wuxStatTile .wuxStatTileInjured {
+    display: none;
+    color: #e0685c;
+}
+
+.wuxCharacterSheet .wuxStyledPage .wuxCharCard .wuxEdgeInjured-flag[value="1"] ~ .wuxStatTiles .wuxStatTile .wuxStatTileInjured {
+    display: block;
+}
+
 /* Titled groups of tiles (Derived Stats: Qi, Movement, Combat, Knowledge). Tiles keep a
    third of the row each, so a group of one or two lines up with the full rows. */
 .wuxStatTileGroupTitle {

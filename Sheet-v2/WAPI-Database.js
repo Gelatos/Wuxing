@@ -973,7 +973,12 @@ class TechniqueData extends WuxDatabaseData {
             return isMagic;
         }
 
-        return (this.action === "Full" || this.action === "Social" ? 10 : 5) * this.tier * isMagic;
+        // Set so a caster can use about as many magic techniques before running out of Will as
+        // before Will was raised to follow HP.
+        // Always a multiple of 5: 15 a tier for a Full or Social action, and half that, rounded
+        // to the nearest 5 (up when between two), for the rest.
+        let fives = this.action === "Full" || this.action === "Social" ? 3 * this.tier : Math.round(1.5 * this.tier);
+        return 5 * fives * isMagic;
     }
     setRangeType() {
         let rangeParts = this.range.split("-");
@@ -1154,15 +1159,17 @@ class TechniqueData extends WuxDatabaseData {
     }
 }
 
-// Potency is dice plus a bonus: 1d6+2 at CR 1, then +2 at every even CR and +1d6 at every odd one.
-// The bonus is the Potency stat and the number of dice is Potency Dice. An effect that deals
+// Potency is Potency Dice plus Edge: 1d6+2 at CR 1, then +2 at every even CR and +1d6 at every odd
+// one. The Potency attribute holds only the flat part, a copy of Edge. An effect that deals
 // 3 Potency names only "Potency*3" in its formula; it also rolls 3 times the Potency Dice, on top
 // of any dice of its own.
 // An effect's dice: its own (D_Val of D_Type) plus its Potency Dice for each Potency it deals.
-// D_Type "P" makes D_Val a count of Potency Dice instead, rolled without Potency's flat value.
+// D_Type "P" makes D_Val a count of Potency Dice instead, rolled without Edge. "Edge" in a formula
+// adds Edge without the dice, so the two can be mixed: 3 of "P" with "Edge" is 3d6+2 at CR 1.
+// Injured characters have an Edge of 0 (EdgeState).
 class PotencyRoll {
     static get diceTypes() {
-        return ["Damage", "HP", "WILL"];
+        return ["Damage", "Break", "HP", "WILL", "Status", "Favor", "Request"];
     }
 
     static get potencyDiceType() {
@@ -1238,6 +1245,75 @@ class PotencyRoll {
             return count > 0 ? (count == 1 ? title : `${title} × ${count}`) : "";
         }
         return base > 0 ? `${base}d${type}` : "";
+    }
+}
+
+// Edge, and what being Injured does to it. "edge" is the value in use (0 while Injured),
+// "edge_full" the value without Injured, and "edge_injured" is "1" while the sheet shows the
+// character as Injured. The potency attribute always follows edge.
+class EdgeState {
+    static getFullVariable() {
+        return WuxDef.GetVariable("Edge", "_full");
+    }
+
+    static getInjuredVariable() {
+        return WuxDef.GetVariable("Edge", "_injured");
+    }
+
+    static getValueVariables() {
+        return [WuxDef.GetVariable("Edge"), WuxDef.GetVariable("Potency")];
+    }
+
+    // Sheet workers: call before run() wherever stats are worked out again...
+    static addMods(attributeHandler) {
+        attributeHandler.addFormulaMods(WuxDef.Get("Edge"));
+        attributeHandler.addMod([EdgeState.getFullVariable(), EdgeState.getInjuredVariable()].concat(EdgeState.getValueVariables()));
+    }
+
+    // ...and this after the stats that Edge depends on are updated.
+    static updateStats(attrHandler) {
+        let full = WuxDef.Get("Edge").formula.getValue(attrHandler);
+        let isInjured = attrHandler.parseString(EdgeState.getInjuredVariable()) == "1";
+        attrHandler.addUpdate(EdgeState.getFullVariable(), full);
+        EdgeState.getValueVariables().forEach(variable => attrHandler.addUpdate(variable, isInjured ? 0 : full));
+    }
+
+    // Sheets that haven't been opened since Edge was added only have the potency attribute.
+    static pickFull(full, potency) {
+        let value = parseInt(full);
+        if (isNaN(value)) {
+            value = parseInt(potency);
+        }
+        return isNaN(value) ? 0 : value;
+    }
+
+    // API: the values a technique's roll uses. They follow the token, not the sheet, since
+    // several tokens can share one sheet and only some of them be Injured.
+    static applyToRoll(attributeHandler, isInjured) {
+        let full = EdgeState.pickFull(attributeHandler.parseString(EdgeState.getFullVariable()),
+            attributeHandler.parseString(WuxDef.GetVariable("Potency")));
+        EdgeState.getValueVariables().forEach(variable => attributeHandler.current[variable] = isInjured ? 0 : full);
+    }
+
+    // API: shows a token's Injured on its character's sheet. The flag is written last and with
+    // its worker, which rebuilds the technique rows (WuxWorkerActions.UpdateForEdge).
+    static setSheet(charId, isInjured) {
+        if (charId == undefined || charId == "") {
+            return;
+        }
+        let flag = isInjured ? "1" : "0";
+        let stored = getAttrByName(charId, EdgeState.getInjuredVariable());
+        if (stored === flag || (!isInjured && stored !== "1")) {
+            return;
+        }
+        let full = EdgeState.pickFull(getAttrByName(charId, EdgeState.getFullVariable()), getAttrByName(charId, WuxDef.GetVariable("Potency")));
+        let getAttribute = function (name) {
+            return findObjs({_characterid: charId, _type: "attribute", name: name}, {caseInsensitive: true})[0]
+                || createObj("attribute", {_characterid: charId, name: name, current: ""});
+        };
+        getAttribute(EdgeState.getFullVariable()).set("current", full);
+        EdgeState.getValueVariables().forEach(variable => getAttribute(variable).set("current", isInjured ? 0 : full));
+        getAttribute(EdgeState.getInjuredVariable()).setWithWorker({current: flag});
     }
 }
 

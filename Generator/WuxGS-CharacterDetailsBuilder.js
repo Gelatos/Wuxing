@@ -83,12 +83,17 @@ class CharacterBackgroundBuilder {
         return WuxSheet.PageDisplay("Origin", contents);
     }
     
+    // "2d6 + 4": Potency Dice and Edge.
+    potencyDisplay() {
+        return `${WuxSheetMain.Span(WuxDef.GetAttribute("PotencyDice"))}<span>d6 + </span>${WuxSheetMain.Span(WuxDef.GetAttribute("Edge"))}`;
+    }
+
     buildAdvancementData() {
         let contents = "";
         contents += WuxDefinition.InfoHeader(WuxDef.Get("Title_StartingData"));
         contents += WuxDefinition.BuildNumberInput(WuxDef.Get("Level"), WuxDef.GetAttribute("Level"), undefined, true);
         contents += WuxDefinition.BuildText(WuxDef.Get("CR"), WuxSheetMain.Span(WuxDef.GetAttribute("CR", WuxDef._max)), true);
-        contents += WuxDefinition.BuildText(WuxDef.Get("Potency"), WuxSheetMain.Span(WuxDef.GetAttribute("Potency")), true);
+        contents += WuxDefinition.BuildText(WuxDef.Get("Potency"), this.potencyDisplay(), true);
         contents += WuxDefinition.BuildTextInput(WuxDef.Get("Title_StartingJin"), WuxDef.GetAttribute("Jin"), undefined, true);
 
         return WuxSheetMain.Table.FlexTableGroup(contents, " wuxMinWidth300");
@@ -197,7 +202,8 @@ class CharacterStatisticsBuilder {
         // rather than through the filter - using its own plain attribute, since it has no _max
         // variant to read.
         let resourceContents = `<div class="wuxRow">
-        ${this.printStat(potencyDef, potencyDef.abbreviation, potencyDef.getAttribute(), true)}
+        ${this.printStatDisplay(potencyDef, potencyDef.abbreviation,
+            `${WuxSheetMain.Span(WuxDef.GetAttribute("PotencyDice"))}<span>d6 + </span>${WuxSheetMain.Span(WuxDef.GetAttribute("Edge"))}`)}
         </div>`;
         for (let definition of filteredStats) {
             resourceContents += `<div class="wuxRow">
@@ -279,6 +285,10 @@ class CharacterStatisticsBuilder {
         let valueDisplay = useEvaluation
             ? WuxSheetMain.EvaluatedSpan(fieldAttr, definition.getAttribute(WuxDef._evaluation))
             : WuxSheetMain.Span(fieldAttr);
+        return this.printStatDisplay(definition, title, valueDisplay);
+    }
+
+    printStatDisplay(definition, title, valueDisplay) {
         return `<div class="wuxFlexTableItemGroup">
             ${WuxSheetMain.Button(definition.getAttribute(WuxDef._moreinfo), title, "wuxManualButton")}
             <div class="wuxCharacterStatisticsStat">

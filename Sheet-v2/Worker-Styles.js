@@ -1248,12 +1248,22 @@ var WuxWorkerStyles = WuxWorkerStyles || (function () {
             migrateRemovedStyles(attributeHandler, removedStyleKeys.concat(awakeningStyleKeys));
         },
 
-        // One-time update (upgrade_to_2_0_17 and 2_0_20, WJS-Loader.js): forgets each
+        // Styles split up so each style has one skill, and Charming Favor, which was
+        // merged into Appeals (upgrade_to_2_0_46).
+        migrateSplitStyles = function (attributeHandler) {
+            migrateRemovedStyles(attributeHandler, ["Influence", "Proposals"], {CharmingFavor: "Appeals"});
+        },
+
+        // mergedStyles (optional): old name -> the style it was merged into. A character
+        // who learned the old one has the new one instead, for the same point; one who
+        // had both gets the old one's point back.
+        // One-time update (upgrade_to_2_0_17, 2_0_20 and 2_0_46, WJS-Loader.js): forgets each
         // removed style (styleNames, the first list by default) the character had learned and refunds its point (taken
         // off both the draft and committed builds), so they can learn another.
-        migrateRemovedStyles = function (attributeHandler, styleNames) {
+        migrateRemovedStyles = function (attributeHandler, styleNames, mergedStyles) {
             // A learned style is stored under its definition's name (AutoFilter_Mana).
             let forgetKeys = (styleNames || removedStyleKeys).flatMap(name => [name, `AutoFilter_${name}`]);
+            let mergedKeys = Object.entries(mergedStyles || {}).map(([oldName, newName]) => [`AutoFilter_${oldName}`, `AutoFilter_${newName}`]);
             let worker = new WuxStyleWorkerBuild();
             let formeNameVar = WuxDef.GetVariable("Forme_Name");
             attributeHandler.addRepeatingSection("RepeatingStyleSets");
@@ -1263,6 +1273,31 @@ var WuxWorkerStyles = WuxWorkerStyles || (function () {
             attributeHandler.addMod([worker.attrBuildDraft, worker.attrBuildFinal, worker.attrMax]);
 
             attributeHandler.addGetAttrCallback(function (attrHandler) {
+                // Merged styles first; what is left of an old one is forgotten below.
+                mergedKeys.forEach(([oldKey, newKey]) => {
+                    [worker.attrBuildDraft, worker.attrBuildFinal].forEach(function (buildVar) {
+                        let stats = attrHandler.parseJSON(buildVar);
+                        if (stats == undefined || stats.keys == undefined || !stats.keys.includes(oldKey)) {
+                            return;
+                        }
+                        if (!stats.keys.includes(newKey)) {
+                            stats.keys.push(newKey);
+                            stats.values[newKey] = Object.assign({}, stats.values[oldKey], {name: newKey});
+                        }
+                        stats.keys = stats.keys.filter(key => key !== oldKey);
+                        delete stats.values[oldKey];
+                        attrHandler.addUpdate(buildVar, JSON.stringify(stats));
+                    });
+                    let hasNew = learnedKeysOf(attrHandler, repeater).has(newKey);
+                    repeater.ids.filter(id => attrHandler.parseString(repeater.getFieldName(id, formeNameVar)) === oldKey).forEach(id => {
+                        if (hasNew) {
+                            forgetKeys.push(oldKey);
+                        } else {
+                            writeStyleSetRow(attrHandler, repeater, id, newKey);
+                            hasNew = true;
+                        }
+                    });
+                });
                 let removedIds = repeater.ids.filter(id => forgetKeys.includes(attrHandler.parseString(repeater.getFieldName(id, formeNameVar))));
                 let removedKeys = removedIds.map(id => attrHandler.parseString(repeater.getFieldName(id, formeNameVar)));
                 [worker.attrBuildDraft, worker.attrBuildFinal].forEach(function (buildVar) {
@@ -1278,6 +1313,9 @@ var WuxWorkerStyles = WuxWorkerStyles || (function () {
                 });
                 if (removedKeys.length === 0) {
                     Debug.Log("[MigrateRemovedStyles] no removed styles learned");
+                    if (mergedKeys.length > 0) {
+                        writeStyleFlags(attrHandler, learnedKeysOf(attrHandler, repeater));
+                    }
                     return;
                 }
                 Debug.Log(`[MigrateRemovedStyles] forgot and refunded: ${JSON.stringify(removedKeys)}`);
@@ -1301,6 +1339,7 @@ var WuxWorkerStyles = WuxWorkerStyles || (function () {
     return {
         MigrateRemovedStyles: migrateRemovedStyles,
         MigrateAwakeningStyles: migrateAwakeningStyles,
+        MigrateSplitStyles: migrateSplitStyles,
         UpdateBuildPoints: updateBuildPoints,
         RefreshStats: refreshStats,
         UpdateStats: updateStats,

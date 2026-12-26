@@ -549,6 +549,7 @@ var WuxWorkerAdvancement = WuxWorkerAdvancement || (function () {
 			for (let i = 0; i < formulaDefinitions.length; i++) {
 				attributeHandler.addFormulaMods(formulaDefinitions[i]);
 			}
+			EdgeState.addMods(attributeHandler);
 
 			attributeHandler.addGetAttrCallback(function (attrHandler) {
 				for (let i = 0; i < formulaDefinitions.length; i++) {
@@ -562,6 +563,7 @@ var WuxWorkerAdvancement = WuxWorkerAdvancement || (function () {
 						attrHandler.addUpdate(formulaDefinitions[i].getVariable(), formulaDefinitions[i].formula.getValue(attrHandler));
 					}
 				}
+				EdgeState.updateStats(attrHandler);
 			});
 		}
 

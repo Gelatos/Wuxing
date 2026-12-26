@@ -1913,7 +1913,13 @@
       "Name": "GuideOffTurn",
       "Title": "Between your turns",
       "Group": "Action",
-      "Description": "Watch for the trigger on each {Reaction}. When it happens, you may use it, even on someone else's turn.\nWhen an ally calls your assist, you may use one {Tempo} action right away."
+      "Description": "Watch for the trigger on each {Reaction}. When it happens, you may use it. You can't use Reactions on your own turn.\nWhen an ally calls your assist, you may use one {Tempo} action right away."
+    },
+    {
+      "Name": "QiActions",
+      "Title": "Gather Qi",
+      "Group": "Action",
+      "Description": "Free actions that give you Qi, once you have met their condition."
     },
     {
       "Name": "CallAssist",

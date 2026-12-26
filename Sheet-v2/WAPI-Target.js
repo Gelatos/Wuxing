@@ -1007,6 +1007,15 @@ class TokenTargetData extends TargetData {
         let tokenNoteReference = this.getNoteReference();
         tokenNoteReference.statusHandler.removeStatus(statusDefinitionName);
         this.saveNoteReference(tokenNoteReference);
+        if (statusDefinitionName == "Stat_Injured") {
+            this.updateSheetEdge(tokenNoteReference);
+        }
+    }
+
+    // Injured drops the character's Edge to 0 on their sheet, and losing it brings Edge back
+    // (EdgeState, WAPI-Database.js). Called wherever a token gains or loses Injured.
+    updateSheetEdge(tokenNoteReference) {
+        EdgeState.setSheet(this.charId, tokenNoteReference.statusHandler.hasStatus("Stat_Injured") ? true : false);
     }
 
     removeAllStatus(attributeHandler) {
@@ -1016,8 +1025,12 @@ class TokenTargetData extends TargetData {
 
         attributeHandler.addGetAttrCallback(function (attrHandler) {
             let tokenNoteReference = tokenTargetData.getNoteReference();
+            let wasInjured = tokenNoteReference.statusHandler.hasStatus("Stat_Injured");
             tokenNoteReference.statusHandler.removeAllStatus();
             tokenTargetData.saveNoteReference(tokenNoteReference);
+            if (wasInjured) {
+                tokenTargetData.updateSheetEdge(tokenNoteReference);
+            }
             tokenTargetData.setCombatDetails(attrHandler, tokenNoteReference);
         });
     }
@@ -1040,6 +1053,9 @@ class TokenTargetData extends TargetData {
                     break;
             }
             tokenTargetData.saveNoteReference(tokenNoteReference);
+            if (statusDefinitionName == "Stat_Injured") {
+                tokenTargetData.updateSheetEdge(tokenNoteReference);
+            }
             tokenTargetData.setCombatDetails(attrHandler, tokenNoteReference);
         });
     }
@@ -1524,6 +1540,9 @@ class TokenTargetEffectsData {
                 }
             }
             tokenTargetEffect.tokenTargetData.saveNoteReference(tokenNoteReference);
+            if (tokenTargetEffect.statusEffects["Stat_Injured"] != undefined) {
+                tokenTargetEffect.tokenTargetData.updateSheetEdge(tokenNoteReference);
+            }
             tokenTargetEffect.tokenTargetData.setCombatDetails(attrHandler, tokenNoteReference);
         });
     }

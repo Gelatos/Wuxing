@@ -21,7 +21,8 @@
             <div class="group">
                 <input id="search" type="search" placeholder="Search this tab…" autocomplete="off" spellcheck="false">
                 <span id="count" class="muted"></span>
-                <button id="clearFiltersBtn" type="button" title="Remove every column filter in this tab" hidden>Clear filters</button>
+                <button id="effectsBtn" type="button" data-filter="@effectTypes" title="Show only entries with certain effects, like Favor or Status: Chilled" hidden>Effects<span class="on"></span><span class="arrow" aria-hidden="true">▼</span></button>
+                <button id="clearFiltersBtn" type="button" title="Remove every column filter and the search text" disabled>Clear filters</button>
             </div>
             <div class="group">
                 <button id="addBtn" type="button" title="Insert an empty entry after the selected one">Add</button>

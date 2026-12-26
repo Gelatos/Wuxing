@@ -1,4 +1,100 @@
-var wuxCurrentVersion = "2.0.40";
+var wuxCurrentVersion = "2.0.51";
+
+// Planted Chop joined Rooted Greatblade, and leftover dice became Potency: brings the rows up to
+// date.
+var upgrade_to_2_0_51 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.51");
+	WuxWorkerActions.UpdateAllFormeActions(attributeHandler);
+	attributeHandler.run();
+};
+
+// Magic techniques cost more Will, to match the larger Will pools. No technique has a new data
+// version for it, so every row is rebuilt.
+var upgrade_to_2_0_50 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.50");
+	WuxWorkerActions.UpdateAllFormeActions(attributeHandler, {value: true});
+	attributeHandler.run();
+};
+
+// Will and the role boosts to it are reworked to follow HP. The role boosts are worked out again,
+// then the stats, then the technique rows.
+var upgrade_to_2_0_49 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.49");
+	attributeHandler.addMod([WuxDef.GetVariable("BoostStyleTech"), WuxDef.GetVariable("BoostGearTech"), WuxDef.GetVariable("BoostPerkTech")]);
+	attributeHandler.addGetAttrCallback(function (attrHandler) {
+		WuxWorkerActionsService.SetTechniqueBoosters(attrHandler);
+	});
+	attributeHandler.addFinishCallback(function () {
+		let statsHandler = new WorkerAttributeHandler();
+		WuxWorkerGeneral.UpdateStats(statsHandler);
+		WuxWorkerActions.UpdateAllFormeActions(statsHandler);
+		statsHandler.run();
+	});
+	attributeHandler.run();
+};
+
+// Cool Off joined Reasoned Favor, Cheer Up joined Rousing Conviction, and some techniques left
+// those styles: brings the rows up to date.
+var upgrade_to_2_0_48 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.48");
+	WuxWorkerActions.UpdateAllFormeActions(attributeHandler);
+	attributeHandler.run();
+};
+
+// Intimidation and Provocation were split into six styles, one for each status they cause on a
+// Will Break, so some of their techniques moved to new styles: brings the rows up to date.
+var upgrade_to_2_0_47 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.47");
+	WuxWorkerActions.UpdateAllFormeActions(attributeHandler);
+	attributeHandler.run();
+};
+
+// A style only has techniques of one skill, so some techniques moved to other styles, and
+// Influence Modifying and Proposals were split up. A character who learned one of those two
+// forgets it and gets its point back. Charming Favor was merged into Appeals, and a character
+// who learned it has Appeals instead (WuxWorkerStyles.MigrateSplitStyles). 2.0.45 did only the
+// first part, so it comes here too.
+var upgrade_to_2_0_46 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.46");
+	WuxWorkerStyles.MigrateSplitStyles(attributeHandler);
+	attributeHandler.addFinishCallback(function () {
+		WuxWorkerActions.TriggerBuilderActionUpdate();
+	});
+	attributeHandler.run();
+};
+
+// The Actions page lists the free Swift and Aside techniques that give Qi, and several job
+// techniques changed CR, action type or condition: fills the list and brings the rows up to
+// date. 2.0.42 and 2.0.43 did the same for earlier ones, so they come here too.
+var upgrade_to_2_0_44 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.44");
+	WuxWorkerActions.UpdateAllFormeActions(attributeHandler);
+	attributeHandler.run();
+};
+
+// Potency is now Potency Dice plus Edge, and Edge is a stat of its own. The Bonus Potency perk
+// raises Edge, so what it gave moves over; then the stats are worked out again.
+var upgrade_to_2_0_41 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.41");
+	let oldBonusVar = WuxDef.GetVariable("Potency", WuxDef._perk);
+	attributeHandler.addMod(oldBonusVar);
+	attributeHandler.addGetAttrCallback(function (attrHandler) {
+		// Nothing to move the second time, if two players open the sheet at once.
+		let bonus = attrHandler.parseInt(oldBonusVar);
+		if (bonus == 0) {
+			return;
+		}
+		attrHandler.addUpdate(WuxDef.GetVariable("Edge", WuxDef._perk), bonus);
+		attrHandler.addUpdate(oldBonusVar, 0);
+	});
+	attributeHandler.addFinishCallback(function () {
+		let statsHandler = new WorkerAttributeHandler();
+		WuxWorkerGeneral.UpdateStats(statsHandler);
+		WuxWorkerActions.UpdateAllFormeActions(statsHandler);
+		statsHandler.run();
+	});
+	attributeHandler.run();
+};
 
 // Techniques no longer rank up. Every technique stored above rank 1 goes back to 1, which gives
 // back the points its ranks cost, and the technique rows lose their rank-up text and buttons.
@@ -887,6 +983,33 @@ var versioning = function () {
 			case wuxCurrentVersion:
 				console.log(`Wuxing Sheet modified from 5th Edition OGL by Roll20 v${wuxCurrentVersion}`);
 				WuxWorkerActions.RemoveDuplicateTechniques().then(WuxWorkerActions.CheckPickFilters);
+				break;
+			case "2.0.50":
+				upgrade_to_2_0_51(v["version"]);
+				break;
+			case "2.0.49":
+				upgrade_to_2_0_50(v["version"]);
+				break;
+			case "2.0.48":
+				upgrade_to_2_0_49(v["version"]);
+				break;
+			case "2.0.47":
+				upgrade_to_2_0_48(v["version"]);
+				break;
+			case "2.0.46":
+				upgrade_to_2_0_47(v["version"]);
+				break;
+			case "2.0.45":
+			case "2.0.44":
+				upgrade_to_2_0_46(v["version"]);
+				break;
+			case "2.0.43":
+			case "2.0.42":
+			case "2.0.41":
+				upgrade_to_2_0_44(v["version"]);
+				break;
+			case "2.0.40":
+				upgrade_to_2_0_41(v["version"]);
 				break;
 			case "2.0.39":
 				upgrade_to_2_0_40(v["version"]);

@@ -7,6 +7,53 @@ class TeamData {
     }
 }
 
+// Which of the free techniques that give Qi (syncQiActions, Worker-Actions.js) a character has
+// used up. Only kept during a conflict, whose turns and rounds give the uses back.
+var QiActions = QiActions || (function () {
+    'use strict';
+
+    var
+        setUsed = function (charId, isUsed, isMatch) {
+            for (let i = 1; i <= WuxTechSections.QiActionCount; i++) {
+                let name = getAttrByName(charId, WuxTechSections.GetQiVariable(`_name${i}`));
+                if (name == undefined || name === "" || name === "0" || !isMatch(name)) {
+                    continue;
+                }
+                let variable = WuxTechSections.GetQiVariable(`_used${i}`);
+                let newValue = isUsed ? "1" : "0";
+                let attribute = findObjs({_characterid: charId, _type: "attribute", name: variable}, {caseInsensitive: true})[0];
+                if (attribute == undefined) {
+                    createObj("attribute", {_characterid: charId, name: variable, current: newValue});
+                }
+                else if (attribute.get("current") !== newValue) {
+                    attribute.set("current", newValue);
+                }
+            }
+        },
+        markUsed = function (charId, techniqueName) {
+            if (state.WuxConflictManager != undefined && state.WuxConflictManager.conflictType != "") {
+                setUsed(charId, true, name => name === techniqueName);
+            }
+        },
+        // A turn gives back the 1/Turn ones.
+        startTurn = function (charId) {
+            setUsed(charId, false, function (name) {
+                let technique = WuxTechs.Get(name);
+                return technique != undefined && technique.limits.includes("/Turn");
+            });
+        },
+        // A new round, or the end of the conflict, gives back all of them.
+        reset = function (charId) {
+            setUsed(charId, false, () => true);
+        };
+
+    return {
+        MarkUsed: markUsed,
+        StartTurn: startTurn,
+        Reset: reset
+    };
+}());
+
 // The techniques each character is focusing on, kept in their sheet's Focus Effects area
 // (buildFocusEffects, WuxGS-Base.js). The Focus status is on their token while there are any.
 var FocusEffects = FocusEffects || (function () {
@@ -190,7 +237,7 @@ var FocusEffects = FocusEffects || (function () {
                 : Object.values(technique.effects.values).filter(effect => effect.type == "FreeFocus").map(effect => effect.subType);
         },
         // Whether that is all a technique does (Geo Focus). The area's buttons do it, so there
-        // is no need to use the technique; Material Focus II also gives Qi, which needs its use.
+        // is no need to use the technique; one that also gave Qi would need its use.
         isOnlyFreeFocus = function (techniqueName) {
             let kinds = getFreeKinds(techniqueName);
             return kinds.length > 0 && kinds.length == Object.values(WuxTechs.Get(techniqueName).effects.values).length;
@@ -528,6 +575,7 @@ var WuxConflictManager = WuxConflictManager || (function () {
                     setSheetInjured(tokenTargetData.charId, false);
                     setSheetUpkeep(tokenTargetData.charId, false);
                     FocusEffects.ClearFree(tokenTargetData.charId);
+                    QiActions.Reset(tokenTargetData.charId);
                     setSheetFilter(tokenTargetData.charId, "All");
                     TokenReference.ResetTokenDisplay(tokenTargetData);
                 }
@@ -781,6 +829,7 @@ var WuxConflictManager = WuxConflictManager || (function () {
                     return;
                 }
                 checked[charId] = true;
+                QiActions.Reset(charId);
                 FocusEffects.ClearFree(charId);
                 messages = messages.concat(FocusEffects.EndForInjured(tokenTargetData));
                 if (FocusEffects.HasEffects(charId)) {
@@ -983,6 +1032,7 @@ var WuxConflictManager = WuxConflictManager || (function () {
             }
             let messages = targets.map(function (tokenTargetData) {
                 setSheetTurn(tokenTargetData.charId, true);
+                QiActions.StartTurn(tokenTargetData.charId);
                 setSheetInjured(tokenTargetData.charId, tokenTargetData.hasStatus(undefined, "Stat_Injured"));
                 setSheetFilter(tokenTargetData.charId, "Turn Start");
                 return `${tokenTargetData.displayName} Starts Turn`;
@@ -1696,6 +1746,7 @@ class TechniqueUseResolver extends TechniqueResolverData {
             let targetAttrHandler = resolver.loadTargetAttributes();
             resolver.resolveEffects(senderAttrHandler, targetAttrHandler);
         });
+        QiActions.MarkUsed(this.senderTokenTargetData.charId, this.technique.name);
     }
 
     // The user's CR, combat details, every formula attribute the effects use, and the check skill.
@@ -1705,12 +1756,14 @@ class TechniqueUseResolver extends TechniqueResolverData {
         tokenTargetData.refreshCombatDetails(attributeHandler);
         attributeHandler.addMod(WuxDef.GetVariable("CR"));
         attributeHandler.addMod(WuxDef.GetVariable("PotencyDice"));
+        attributeHandler.addMod([WuxDef.GetVariable("Potency"), EdgeState.getFullVariable()]);
         this.technique.effects.iterate(function (techniqueEffect) {
             attributeHandler.addMod(techniqueEffect.formula.getAttributes());
         });
         let skillVariables = this.getSkillCheckVariables();
         attributeHandler.addMod(skillVariables);
         attributeHandler.run();
+        EdgeState.applyToRoll(attributeHandler, tokenTargetData.hasStatus(undefined, "Stat_Injured"));
 
         // Group checks use the best skill in the group (never below 0); others read one variable.
         this.skillCheckValue = 0;
@@ -2439,7 +2492,8 @@ class TechniqueUseResolver extends TechniqueResolverData {
         }
 
         let value = roll.total;
-        let source = techDisplayData.getFormulaSource(techniqueEffect);
+        // An amount with dice shows its roll; the formula alone would leave the dice out.
+        let source = roll.rolls.length > 0 ? roll.message : techDisplayData.getFormulaSource(techniqueEffect);
         let hasRank = techDisplayData.formatCalcBonus(techniqueEffect).trim() != "";
         line.hasRank = line.hasRank || hasRank;
         if (techniqueEffect.subType == "Set") {

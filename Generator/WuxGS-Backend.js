@@ -368,6 +368,7 @@ var OverviewBuilder = OverviewBuilder || (function () {
             output += listenerImportBackgroundData();
             output += listenerUpdateCR();
             output += listenerUpdateSurge();
+            output += listenerUpdateEdgeInjured();
             output += listenerUpdateVitality();
             output += listenerOriginBuilderFieldsUpdate();
             output += listenerLockGeneratorFieldOnEdit();
@@ -438,6 +439,10 @@ var OverviewBuilder = OverviewBuilder || (function () {
             let output = `WuxWorkerGeneral.UpdateCR(eventinfo);\nWuxWorkerActions.TriggerBuilderActionUpdate();\n`;
 
             return WuxSheetBackend.OnChange(groupVariableNames, output, true);
+        },
+        // Written by the API as the character gains or loses Injured (EdgeState, WAPI-Database.js).
+        listenerUpdateEdgeInjured = function () {
+            return WuxSheetBackend.OnChange([EdgeState.getInjuredVariable()], `WuxWorkerActions.UpdateForEdge();`, true);
         },
         listenerUpdateSurge = function () {
             let groupVariableNames = [`${WuxDef.GetVariable("Surge")}`];
@@ -1438,7 +1443,7 @@ var PopupBuilder = PopupBuilder || (function () {
         // (bare _moreinfo) and value ("value"-suffixed) triggers.
         listenerOpenStatMoreInfo = function () {
             let defenseOrder = ["Def_Brace", "Def_Resolve", "Def_Warding", "Def_Logic", "Def_Evasion", "Def_Insight"];
-            let definitions = [WuxDef.Get("Potency"), WuxDef.Get("Recall")]
+            let definitions = [WuxDef.Get("Potency"), WuxDef.Get("PotencyDice"), WuxDef.Get("Edge"), WuxDef.Get("Recall")]
                 .concat(defenseOrder.map(name => WuxDef.Get(name)))
                 .concat(WuxDef.Filter([new DatabaseFilterData("subGroup", "CoreResource")]))
                 .concat(WuxDef.Filter([new DatabaseFilterData("subGroup", "EnStat")]))

@@ -18,10 +18,11 @@ const GROUPED = {
         actionKey: "Action#2",
         effectKeys: ["Defense", "E_Target", "E_Type", "E_SubType", "D_Val", "D_Type", "Formula", "D_Effect", "D_Traits"],
         perEffect: ["Pts"], // computed per effect row
+        leadKey: "Tier", // shown first in the table, in place of the number of effects
     },
 };
 // Gear and Consumables carry a technique in the same columns; their action column is plain "Action".
-GROUPED.Gear = { ...GROUPED.Techniques, actionKey: "Action" };
+GROUPED.Gear = { ...GROUPED.Techniques, actionKey: "Action", leadKey: null };
 GROUPED.Consumables = GROUPED.Gear;
 const filled = (v) => v !== undefined && v !== "";
 
@@ -34,6 +35,21 @@ const PIN_LABELS = { "Action#2": "Action Type", "Action": "Action Type", "EN Cst
 // which isn't a data column.
 const FILTERABLE = ["Techniques", "Perks", "Gear", "Consumables"];
 const EFFECTS = "@effects";
+// Broad kinds of technique, offered at the top of the Techniques tab's TechSet filter. The style ones
+// come from the sheet's own style lists: GroupDefinitions rows in TechAutoFilter, by Sub Group.
+const STYLE_CATEGORIES = {
+    "Melee Weapon Styles": "Melee", "Ranged Weapon Styles": "Ranged", "Athletics Styles": "Athletics",
+    "Negotiation Styles": "Negotiation", "Wood Magic Styles": "Wood", "Fire Magic Styles": "Fire",
+    "Earth Magic Styles": "Earth", "Metal Magic Styles": "Metal", "Water Magic Styles": "Water",
+    "Universal Magic Styles": "Universal", "General Styles": "General", "Special Magic Styles": "Special",
+};
+const CATEGORIES = ["Basic techniques", "Perks", "Job techniques", ...Object.values(STYLE_CATEGORIES), "Gear techniques"];
+const TECHSET_CATEGORIES = { Basic: CATEGORIES[0], "Job Change": CATEGORIES[0], "Spirit Change": CATEGORIES[0], Perk: "Perks", Gear: "Gear techniques" };
+
+// The toolbar's Effects filter: what each effect does, like "Favor" or "Status: Chilled".
+const EFFECT_TYPES = "@effectTypes";
+// Effect types whose D_Effect is a keyword (Force, Chilled, Fog...) rather than a sentence or number.
+const KEYWORD_EFFECTS = ["Damage", "Status", "Terrain", "Boost", "Break"];
 // Columns holding "A; B; C" lists. Their filters offer A, B and C separately, never the combination.
 // Other columns (Flavor, Description, Formula...) use ";" as ordinary punctuation.
 const LISTS = ["TechSet", "Group", "Affinity", "Generated Groups", "Keywords", "Techniques", "Traits", "Components"];
@@ -60,12 +76,21 @@ function pointsSummary(pts) {
     return { total: second.split(";")[0].trim(), range: first.trim() };
 }
 
+// How the form shows an assessed value. On the entry's own row, Pts is cut down to the first
+// effect's points, like the other effects; the range and total are in the table's Points column.
+function computedText(key, v) {
+    const text = String(v ?? "");
+    if (key !== "Pts" || !text.includes("\n")) return text;
+    return text.split("\n")[1].split(";").slice(1).join(";").trim();
+}
+
 const state = {
     tabs: [],             // [{ tab, rows, columns }] from the server
     loaded: new Map(),    // tab -> TabState (kept while switching tabs, so unsaved edits survive)
     current: null,        // TabState
     selectedId: null,
     search: "",
+    categories: { styles: new Map(), jobs: new Set() }, // see loadCategories
     nextId: 1,
 };
 
@@ -85,10 +110,13 @@ class TabState {
         // Grouped tabs also pin the action type and EN cost next to the points (if the tab uses them).
         this.extraPinned = this.group ? [this.group.actionKey, "EN Cst"].filter((k) => payload.rows.some((r) => k in r)) : [];
         this.visible = loadVisibleColumns(this.tab, this.columns, payload.rows)
-            .filter((c) => !(this.assessed && PINNED.includes(c)) && !this.extraPinned.includes(c));
+            .filter((c) => !(this.assessed && PINNED.includes(c)) && !this.alwaysShown(c));
         this.suggestions = buildSuggestions(this.columns, payload.rows, this.assessed);
         this.filters = new Map(); // column -> { text, min, max, values: Set }
+        this.history = { undo: [], redo: [], now: snapshot(this), key: null, at: 0 };
     }
+    // Columns the table always shows, so the column picker leaves them out.
+    alwaysShown(key) { return this.extraPinned.includes(key) || (!!this.group && key === this.group.leadKey); }
     resetBaseline() {
         this.original = new Map(this.rows.map((r) => [r._id, rowJson(r, this.columns)]));
         this.originalOrder = this.rows.map((r) => r._id);
@@ -258,6 +286,11 @@ function entriesMatching(ts, skipKey) {
 function filterValues(ts, entry, key) {
     const row = entry.head;
     if (key === EFFECTS) return [String(effectCount(ts, entry))];
+    if (key === EFFECT_TYPES) {
+        // Each effect counts under its type alone ("Status") and in full ("Status: Chilled").
+        const all = effectNames(ts, entry).flatMap(({ type, name }) => [type, name]);
+        return all.length ? [...new Set(all)] : [""];
+    }
     if (key === "Pts" && ts.assessed) return [pointsSummary(row.Pts)?.total ?? ""];
     if (ts.group?.effectKeys.includes(key)) {
         const all = [row, ...entry.effects].map((r) => String(r[key] ?? "")).filter((v) => v !== "");
@@ -265,9 +298,30 @@ function filterValues(ts, entry, key) {
     }
     if (LISTS.includes(key)) {
         const parts = String(row[key] ?? "").split(";").map((v) => v.trim()).filter(Boolean);
+        if (key === "TechSet" && ts.tab === "Techniques") parts.push(...categoriesOf(row, parts));
         return parts.length ? [...new Set(parts)] : [""];
     }
     return [String(row[key] ?? "")];
+}
+
+// The categories a technique is in. One with two styles can be in two; one with no style set has none.
+function categoriesOf(row, techSets) {
+    const { styles, jobs } = state.categories;
+    if (techSets.some((t) => jobs.has(t))) return ["Job techniques"];
+    const own = techSets.map((t) => TECHSET_CATEGORIES[t]).filter(Boolean);
+    if (own.length) return own;
+    return String(row.Group ?? "").split(";").map((g) => styles.get(g.trim())).filter(Boolean);
+}
+
+// Which category each style is in, and the names of the jobs, from their own tabs.
+async function loadCategories() {
+    const [groups, jobs] = await Promise.all(["GroupDefinitions", "Jobs"].map((t) => api("GET", `/api/tab/${t}`)));
+    const styles = new Map();
+    for (const r of groups.rows) {
+        const style = r.Group === "TechAutoFilter" && String(r.Description ?? "").match(/Style_\w+/)?.[0];
+        if (style && STYLE_CATEGORIES[r["Sub Group"]]) styles.set(style, STYLE_CATEGORIES[r["Sub Group"]]);
+    }
+    state.categories = { styles, jobs: new Set(jobs.rows.map((r) => r.Name)) };
 }
 
 function passesFilter(values, f) {
@@ -278,6 +332,19 @@ function passesFilter(values, f) {
         if (f.min !== "" && (v === "" || !(Number(v) >= Number(f.min)))) return false;
         if (f.max !== "" && (v === "" || !(Number(v) <= Number(f.max)))) return false;
         return true;
+    });
+}
+
+// What each effect of an entry does: { type: "Status", name: "Status: Remove Chilled" }.
+// "Add" is left out as the normal case. An effect that's only a sentence is "Text".
+function effectNames(ts, entry) {
+    return [entry.head, ...entry.effects].filter((r) => hasEffect(ts, r)).map((r) => {
+        const type = String(r.E_Type ?? "").trim() || "Text";
+        const sub = String(r.E_SubType ?? "").trim();
+        const word = KEYWORD_EFFECTS.includes(type) ? String(r.D_Effect ?? "").trim() : "";
+        // Damage's subtype is a condition on it ("Status:Chilled"), so it goes after the damage type.
+        const detail = (type === "Damage" ? [word, sub && `(${sub})`] : [sub === "Add" ? "" : sub, word]).filter(Boolean).join(" ");
+        return { type, name: detail ? `${type}: ${detail}` : type };
     });
 }
 
@@ -309,8 +376,8 @@ function rowHtml(ts, entry, index) {
         return `<td class="pin${act}" title="${esc(row[k] ?? "")}">${esc(cellText(row[k]))}</td>`;
     }).join("");
     const cells = shownColumns(ts).map((k) => `<td title="${esc(row[k] ?? "")}">${esc(cellText(row[k]))}</td>`).join("");
-    const effects = ts.group ? effectCount(ts, entry) : null;
-    const fx = effects === null ? "" : `<td class="num" title="Effects">${effects}</td>`;
+    const lead = ts.group?.leadKey;
+    const fx = !ts.group ? "" : `<td class="num" title="${lead ? esc(ts.headerText(lead)) : "Effects"}">${esc(lead ? row[lead] ?? "" : effectCount(ts, entry))}</td>`;
     return `<tr data-id="${row._id}" class="${cls}"><td class="num">${index + 1}</td>${fx}${firstCell(ts, row)}${pinned}${cells}</tr>`;
 }
 
@@ -332,7 +399,7 @@ function renderTable() {
         const on = ts.filters.has(k);
         return `<th class="filterable${on ? " filtered" : ""}"><button type="button" data-filter="${esc(k)}" title="${esc(title)} (click to filter)" aria-label="Filter ${esc(label)}${on ? " (active)" : ""}">${esc(label)}<span class="arrow" aria-hidden="true">▼</span></button></th>`;
     };
-    const fx = ts.group ? th(EFFECTS, "Effects", "Number of effects") : "";
+    const fx = !ts.group ? "" : ts.group.leadKey ? th(ts.group.leadKey) : th(EFFECTS, "Effects", "Number of effects");
     const pinned = (ts.assessed ? th(ts.columns[0]) + th("Assessment", "Rating") + th("Pts", "Points", "Total points, then the point range for this kind of entry") : "")
         + ts.extraPinned.map((k) => th(k, PIN_LABELS[k])).join("");
     $("#grid thead").innerHTML = `<tr><th>#</th>${fx}${pinned}${shownColumns(ts).map((k) => th(k)).join("")}</tr>`;
@@ -341,8 +408,21 @@ function renderTable() {
     $("#grid tbody").innerHTML = html.join("") || `<tr><td class="none muted" colspan="99">Nothing matches.</td></tr>`;
     const unit = ts.group ? "entries" : "rows";
     $("#count").textContent = state.search || ts.filters.size ? `${entries.length} of ${ts.entries.length}` : `${ts.entries.length} ${unit}`;
-    $("#clearFiltersBtn").hidden = !ts.filters.size;
+    $("#clearFiltersBtn").disabled = !ts.filters.size && !state.search;
+    renderEffectsButton();
+    saveFilters();
     updateButtons();
+}
+
+// The toolbar's Effects filter button; when it's on, it says what it's filtering by.
+function renderEffectsButton() {
+    const ts = state.current;
+    const f = ts.filters.get(EFFECT_TYPES);
+    const by = f ? [...f.values].map((v) => v || "(none)").concat(f.text.trim() ? `“${f.text.trim()}”` : []) : [];
+    const btn = $("#effectsBtn");
+    btn.hidden = !ts.group;
+    btn.classList.toggle("filtered", !!f);
+    btn.querySelector(".on").textContent = !by.length ? "" : `: ${by[0]}${by.length > 1 ? ` +${by.length - 1}` : ""}`;
 }
 
 // Redraws the table row of the entry `row` belongs to.
@@ -377,7 +457,7 @@ function fieldHtml(ts, row, key, lists) {
     const attrs = `data-key="${esc(key)}" data-row="${row._id}" aria-label="${esc(ts.headerText(key))}"`;
     let input;
     if (ts.assessed && COMPUTED.includes(key)) {
-        input = `<div class="readonly${key === "Assessment" ? " " + ratingClass(v) : ""}" ${attrs}>${esc(v ?? "")}</div>`;
+        input = `<div class="readonly${key === "Assessment" ? " " + ratingClass(v) : ""}" ${attrs}>${esc(computedText(key, v))}</div>`;
     } else if (type === "boolean" || typeof v === "boolean") {
         const opt = (val, text) => `<option value="${val}"${String(v ?? "") === val ? " selected" : ""}>${text}</option>`;
         input = `<select ${attrs}>${opt("", "")}${opt("true", "TRUE")}${opt("false", "FALSE")}</select>`;
@@ -458,7 +538,7 @@ function updateButtons() {
 
 function renderColumnPicker() {
     const ts = state.current;
-    const pickable = ts.assessed ? ts.columns.filter((k, i) => i > 0 && !PINNED.includes(k) && !ts.extraPinned.includes(k)) : ts.columns.filter((k) => !ts.extraPinned.includes(k));
+    const pickable = ts.assessed ? ts.columns.filter((k, i) => i > 0 && !PINNED.includes(k) && !ts.alwaysShown(k)) : ts.columns.filter((k) => !ts.alwaysShown(k));
     $("#colPicker").innerHTML = pickable.map((k) =>
         `<label><input type="checkbox" data-col="${esc(k)}"${ts.visible.includes(k) ? " checked" : ""}> ${esc(ts.headerText(k))}</label>`).join("");
 }
@@ -502,8 +582,11 @@ function renderFilterValues() {
     for (const e of entriesMatching(ts, filterKey)) for (const v of filterValues(ts, e, filterKey)) counts.set(v, (counts.get(v) ?? 0) + 1);
     const values = [...counts.keys()].filter((v) => f?.values.has(v) || v.toLowerCase().includes(text))
         .sort((a, b) => (a === "") - (b === "") || a.localeCompare(b, undefined, { numeric: true }));
-    $("#filterValues").innerHTML = values.map((v) =>
-        `<label title="${esc(v)}"><input type="checkbox" value="${esc(v)}"${f?.values.has(v) ? " checked" : ""}><span class="v${v === "" ? " muted" : ""}">${v === "" ? "(blank)" : esc(cellText(v))}</span><span class="muted">${counts.get(v)}</span></label>`).join("")
+    // Categories go first, in their own order.
+    const cats = filterKey === "TechSet" && ts.tab === "Techniques" ? CATEGORIES.filter((c) => values.includes(c)) : [];
+    const listed = [...cats, ...values.filter((v) => !cats.includes(v))];
+    $("#filterValues").innerHTML = listed.map((v, i) =>
+        `${cats.length && i === cats.length ? `<div class="muted small split">TechSet</div>` : ""}<label title="${esc(v)}"><input type="checkbox" value="${esc(v)}"${f?.values.has(v) ? " checked" : ""}><span class="v${v === "" ? " muted" : ""}">${v === "" ? "(blank)" : esc(cellText(v))}</span><span class="muted">${counts.get(v)}</span></label>`).join("")
         || `<div class="muted">No values.</div>`;
 }
 
@@ -513,7 +596,37 @@ function changeFilter(edit) {
     edit(f);
     if (f.text.trim() || f.min !== "" || f.max !== "" || f.values.size) ts.filters.set(filterKey, f);
     else ts.filters.delete(filterKey);
+    refilterTable();
+}
+
+// Redraws the table after a filter or the search changed. If that brought entries back, scrolls the
+// selected one to a quarter of the way down (or as near as the ends of the list allow).
+function refilterTable() {
+    const shown = () => document.querySelectorAll("#grid tbody tr[data-id]").length;
+    const before = shown();
     renderTable();
+    const tr = $(`#grid tbody tr[data-id="${state.selectedId}"]`);
+    if (!tr || shown() <= before) return;
+    const wrap = $("#tableWrap");
+    wrap.scrollTop += tr.getBoundingClientRect().top - wrap.getBoundingClientRect().top - wrap.clientHeight / 4;
+}
+
+// The open tab's filters and search text survive a page refresh. They're kept for this browser tab
+// only, so two editor windows don't overwrite each other's.
+function saveFilters() {
+    const filters = [...state.current.filters].map(([key, f]) => [key, { ...f, values: [...f.values] }]);
+    sessionStorage.setItem("wux-filters", JSON.stringify({ tab: state.current.tab, search: state.search, filters }));
+}
+
+function restoreFilters() {
+    const ts = state.current;
+    try {
+        const saved = JSON.parse(sessionStorage.getItem("wux-filters"));
+        if (saved?.tab !== ts.tab) return;
+        state.search = saved.search;
+        const known = [...(ts.group && !ts.group.leadKey ? [EFFECTS] : []), ...(ts.group ? [EFFECT_TYPES] : []), ...ts.columns]; // a column may have been removed since
+        ts.filters = new Map(saved.filters.filter(([key]) => known.includes(key)).map(([key, f]) => [key, { ...f, values: new Set(f.values) }]));
+    } catch { /* unreadable: start unfiltered */ }
 }
 
 // ---------- Actions ----------
@@ -521,16 +634,20 @@ function changeFilter(edit) {
 async function openTab(tab) {
     if (!state.loaded.has(tab)) {
         try {
+            if (tab === "Techniques") await loadCategories();
             state.loaded.set(tab, new TabState(await api("GET", `/api/tab/${tab}`)));
         } catch (err) {
             return toast(err.message, true);
         }
     }
     closeFilter();
+    const before = state.current;
     state.current = state.loaded.get(tab);
+    if (!before) restoreFilters(); // the page was just loaded
+    else if (before.tab === tab) state.current.filters = before.filters; // reopened, e.g. by Revert
+    else { state.current.filters.clear(); state.search = ""; } // other data: start unfiltered
     state.selectedId = null;
-    state.search = "";
-    $("#search").value = "";
+    $("#search").value = state.search;
     $("#colPicker").hidden = true;
     location.hash = tab;
     renderTable();
@@ -550,10 +667,11 @@ function selectRow(id, scroll) {
 }
 
 // Inserts rows (a whole entry) after the selected entry, and selects the new entry's main row.
-function insertAfterSelected(newRows, head = newRows[0]) {
+function insertAfterSelected(newRows, head = newRows[0], label = "add an entry") {
     const ts = state.current;
     const entry = selectedEntry();
     const at = entry ? ts.rows.indexOf(entry.rows[entry.rows.length - 1]) + 1 : ts.rows.length;
+    ts.history.now.selectedId = entry?.head._id ?? null; // undo goes back to this selection
     ts.rows.splice(at, 0, ...newRows);
     ts.regroup();
     if (!filteredEntries().includes(ts.entryOf.get(head._id))) {
@@ -562,8 +680,9 @@ function insertAfterSelected(newRows, head = newRows[0]) {
         ts.filters.clear();
     }
     renderTable();
-    $("#showEmpty").checked = Object.keys(head).length <= 1;
+    if (Object.keys(head).length <= 1) $("#showEmpty").checked = true; // a blank entry has nothing else to show; not remembered
     selectRow(head._id, true);
+    record(ts, label);
     $("#fields textarea")?.focus();
 }
 
@@ -579,6 +698,7 @@ function moveSelected(delta) {
     ts.rows.splice(0, ts.rows.length, ...entries.flatMap((e) => e.rows));
     renderTable();
     selectRow(entry.head._id, true);
+    record(ts, `move ${ts.label(entry.head)}`);
 }
 
 async function deleteSelected() {
@@ -591,11 +711,13 @@ async function deleteSelected() {
     const shown = filteredEntries();
     const i = shown.indexOf(entry);
     const gone = new Set(entry.rows);
+    const name = ts.label(entry.head);
     ts.rows.splice(0, ts.rows.length, ...ts.rows.filter((r) => !gone.has(r)));
     const next = i < 0 ? null : shown[i + 1] ?? shown[i - 1];
     renderTable();
     state.selectedId = null;
     if (next) selectRow(next.head._id, true); else renderForm();
+    record(ts, `delete ${name}`);
 }
 
 function duplicateSelected() {
@@ -610,14 +732,109 @@ function duplicateSelected() {
         if (name !== undefined) c[first] = name;
         return c;
     });
-    insertAfterSelected(copies, copies[entry.rows.indexOf(entry.head)]);
+    insertAfterSelected(copies, copies[entry.rows.indexOf(entry.head)], `duplicate ${ts.label(entry.head)}`);
+}
+
+// ---------- Undo / redo ----------
+
+// Each tab keeps its own history of whole-tab snapshots. A snapshot holds a copy of every row, but
+// rows that didn't change share the previous snapshot's copy, so a step costs only what it changed.
+const MAX_UNDO = 200;
+const TYPING_PAUSE = 1000; // typing in one field is one step until you pause this long
+
+function sameRow(a, b) {
+    const keys = Object.keys(a);
+    return keys.length === Object.keys(b).length && keys.every((k) => a[k] === b[k]);
+}
+
+// pending: id of an edited entry whose new rating hasn't come back yet
+function snapshot(ts, previous, pending = null) {
+    const old = new Map(previous?.rows.map((r) => [r._id, r]));
+    const rows = ts.rows.map((r) => { const o = old.get(r._id); return o && sameRow(o, r) ? o : { ...r }; });
+    return { rows, pending, selectedId: state.selectedId };
+}
+
+// Call after changing rows. Steps with the same `key` close together in time are joined into one.
+function record(ts, label, { key = null, pending = null } = {}) {
+    const h = ts.history;
+    const now = snapshot(ts, h.now, pending);
+    if (now.rows.length === h.now.rows.length && now.rows.every((r, i) => r === h.now.rows[i])) return;
+    const time = Date.now();
+    if (!(key !== null && key === h.key && time - h.at < TYPING_PAUSE)) {
+        h.undo.push({ snap: h.now, label });
+        if (h.undo.length > MAX_UNDO) h.undo.shift();
+    }
+    h.redo = [];
+    Object.assign(h, { now, key, at: time });
+}
+
+// Folds a rating that just came back into the step that caused it.
+function amendHistory(ts) {
+    ts.history.now = { ...snapshot(ts, ts.history.now), selectedId: ts.history.now.selectedId };
+}
+
+function undoRedo(back) {
+    const ts = state.current;
+    if (!ts) return;
+    const h = ts.history;
+    const step = (back ? h.undo : h.redo).pop();
+    if (!step) { toast(back ? "Nothing to undo" : "Nothing to redo"); return; }
+    (back ? h.redo : h.undo).push({ snap: h.now, label: step.label });
+    const from = h.now;
+    Object.assign(h, { now: step.snap, key: null });
+    restoreSnapshot(ts, from, step.snap);
+    toast(`${back ? "Undid" : "Redid"}: ${step.label}`);
+}
+
+function restoreSnapshot(ts, from, to) {
+    // A rating still on its way belongs to the state we're leaving.
+    clearTimeout(assessTimer);
+    assessSeq++;
+    const field = document.activeElement?.closest("#fields [data-key]");
+    const focus = field && { key: field.dataset.key, row: field.dataset.row };
+    const scroll = $("#form").scrollTop;
+
+    const live = new Map(ts.rows.map((r) => [r._id, r]));
+    ts.rows.splice(0, ts.rows.length, ...to.rows.map((copy) => {
+        const r = live.get(copy._id) ?? {};
+        if (!sameRow(r, copy)) { for (const k of Object.keys(r)) delete r[k]; Object.assign(r, copy); }
+        return r;
+    }));
+    ts.regroup();
+
+    // Show what changed: stay on the selected entry if it's part of it, else go to the changed one.
+    const old = new Map(from.rows.map((r) => [r._id, r]));
+    const kept = new Set(to.rows.map((r) => r._id));
+    const changed = new Set(to.rows.filter((r) => old.get(r._id) !== r).map((r) => ts.entryOf.get(r._id)));
+    // A removed effect row has no entry any more; the entry it was part of is the one with its name.
+    const first = ts.columns[0];
+    const gone = new Set(from.rows.filter((r) => !kept.has(r._id) && filled(r[first])).map((r) => r[first]));
+    if (ts.group && gone.size) for (const e of ts.entries) if (gone.has(e.head[first])) changed.add(e);
+    const wasSelected = state.selectedId;
+    const current = ts.entryOf.get(state.selectedId);
+    const target = current && (changed.has(current) || changed.size !== 1) ? current
+        : [...changed][0] ?? ts.entryOf.get(to.selectedId) ?? null;
+    state.selectedId = target?.head._id ?? null;
+
+    renderTable();
+    if (target) selectRow(target.head._id, target.head._id !== wasSelected); else renderForm();
+    if (target?.head._id === wasSelected) {
+        $("#form").scrollTop = scroll;
+        const el = focus && document.querySelector(`#fields [data-key="${CSS.escape(focus.key)}"][data-row="${focus.row}"]`);
+        el?.focus({ preventScroll: true });
+        if (el?.setSelectionRange) el.setSelectionRange(el.value.length, el.value.length);
+    }
+    // This state was left before its rating came back, so work it out now.
+    const waiting = to.pending !== null && ts.entryOf.get(to.pending)?.head;
+    if (waiting) runAssess(waiting, true).then(() => { if (state.current === ts && selectedRow() !== waiting) renderForm(); });
 }
 
 // ---------- Effects (grouped tabs) ----------
 
-function effectChanged(entry, focusRow) {
+function effectChanged(entry, label, focusRow) {
     const ts = state.current;
     ts.regroup();
+    record(ts, `${label} ${ts.label(entry.head)}`, { pending: ts.assessed ? entry.head._id : null });
     refreshRow(entry.head);
     renderForm();
     updateButtons();
@@ -638,7 +855,7 @@ function addEffect(entry) {
     if (!filled(entry.head[first])) { toast(`Give it a ${ts.headerText(first)} first`, true); return; }
     const row = { _id: state.nextId++, [first]: entry.head[first] };
     ts.rows.splice(ts.rows.indexOf(entry.rows[entry.rows.length - 1]) + 1, 0, row);
-    effectChanged(entry, row);
+    effectChanged(entry, "add an effect to", row);
 }
 
 function moveEffectFields(from, to) {
@@ -662,7 +879,7 @@ function removeEffect(entry, k) {
     } else {
         ts.rows.splice(ts.rows.indexOf(list[k]), 1);
     }
-    effectChanged(entry);
+    effectChanged(entry, "remove an effect from");
 }
 
 function moveEffect(entry, k, delta) {
@@ -673,7 +890,7 @@ function moveEffect(entry, k, delta) {
     moveEffectFields(a, tmp);
     moveEffectFields(b, a);
     moveEffectFields(tmp, b);
-    effectChanged(entry, b);
+    effectChanged(entry, "move an effect of", b);
 }
 
 function describeChanges(ts) {
@@ -705,19 +922,81 @@ function describeChanges(ts) {
     return lines;
 }
 
+// ---------- Tier order ----------
+
+// The group a technique is listed under: its style, or its job (TechSet). Perks aren't sorted,
+// because their list pairs each perk with the one that builds on it.
+function tierGroup(entry) {
+    const { TechSet, Group, Tier } = entry.head;
+    if (!filled(Tier) || !Number.isFinite(Number(Tier)) || !filled(TechSet) || TechSet === "Perk") return null;
+    if (TechSet !== "Style") return TechSet;
+    return String(Group ?? "").split(";").map((s) => s.trim()).find((s) => s.startsWith("Style_")) ?? null;
+}
+
+// Works out the order that puts every group with an added or changed technique in tier order.
+// Techniques of the same tier keep their order, and as few as possible move.
+// Returns { entries, lines } (lines describe it for the save dialog), or null if nothing is out of order.
+function tierOrder(ts) {
+    if (ts.tab !== "Techniques") return null;
+    const groups = new Map();
+    for (const e of ts.entries) {
+        const g = tierGroup(e);
+        if (g === null) continue;
+        if (!groups.has(g)) groups.set(g, []);
+        groups.get(g).push(e);
+    }
+    const entries = ts.entries.slice();
+    const lines = [];
+    for (const [name, list] of groups) {
+        if (!list.some((e) => ts.entryStatus(e) !== "")) continue;
+        const sorted = list.slice().sort((a, b) => Number(a.head.Tier) - Number(b.head.Tier));
+        if (sorted.every((e, i) => e === list[i])) continue;
+        const stay = longestInOrder(list, sorted);
+        sorted.forEach((e, i) => {
+            if (stay.has(e)) return;
+            entries.splice(entries.indexOf(e), 1);
+            // Everything before it in `sorted` is already in place, so it goes right after the previous one.
+            const at = i ? entries.indexOf(sorted[i - 1]) + 1 : entries.indexOf(sorted.find((x) => stay.has(x)));
+            entries.splice(at, 0, e);
+        });
+        lines.push(`↕ ${name.replace(/^Style_/, "")} will be put in tier order:`, ...sorted.map((e) => `    ${e.head.Tier}  ${ts.label(e.head)}`));
+    }
+    return lines.length ? { entries, lines } : null;
+}
+
+// The largest set of entries in `list` that are already in the same order as in `sorted`.
+function longestInOrder(list, sorted) {
+    const rank = list.map((e) => sorted.indexOf(e));
+    const best = rank.map(() => 1), prev = rank.map(() => -1);
+    let end = 0;
+    for (let i = 0; i < rank.length; i++) {
+        for (let j = 0; j < i; j++) if (rank[j] < rank[i] && best[j] + 1 > best[i]) { best[i] = best[j] + 1; prev[i] = j; }
+        if (best[i] > best[end]) end = i;
+    }
+    const stay = new Set();
+    for (let i = end; i !== -1; i = prev[i]) stay.add(list[i]);
+    return stay;
+}
+
 async function saveCurrent() {
     const ts = state.current;
     if (!ts.isDirty()) { toast("Nothing to save"); return false; }
-    const lines = describeChanges(ts);
+    const order = tierOrder(ts);
+    const lines = [...(order?.lines ?? []), ...describeChanges(ts)];
     const shown = lines.length > 80 ? [...lines.slice(0, 80), `…and ${lines.length - 80} more lines`] : lines;
     if (!(await confirmDialog(`Save data/${ts.tab}.json?`, shown.join("\n"), "Save"))) return false;
+    if (order) {
+        ts.rows.splice(0, ts.rows.length, ...order.entries.flatMap((e) => e.rows));
+        ts.regroup();
+        record(ts, "put in tier order");
+    }
     try {
         const res = await api("PUT", `/api/tab/${ts.tab}`, { rows: ts.plainRows(), hash: ts.hash });
         ts.hash = res.hash;
         ts.resetBaseline();
         renderTable();
         renderForm();
-        toast(`Saved data/${ts.tab}.json`);
+        toast(`Saved data/${ts.tab}.json${order ? ", in tier order" : ""}`);
         return true;
     } catch (err) {
         await confirmDialog("Couldn't save", err.message, "OK", true);
@@ -769,7 +1048,6 @@ async function revertCurrent() {
     if (!(await confirmDialog("Revert?", `Throw away all unsaved changes in ${ts.tab}?`, "Revert"))) return;
     state.loaded.delete(ts.tab);
     await openTab(ts.tab);
-    if (ts.filters.size && state.current.tab === ts.tab) { state.current.filters = ts.filters; renderTable(); }
 }
 
 // ---------- Live assessment ----------
@@ -829,6 +1107,7 @@ async function runAssess(row, apply) {
             }
             res.version = null;
         }
+        amendHistory(ts);
         for (const r of touched) refreshRow(r);
         refreshComputedFields();
         updateButtons();
@@ -869,6 +1148,7 @@ async function recalcAll() {
             updated++;
             if (res.version) bumped++;
         }
+        record(ts, "recalculate all");
         if (state.current === ts) { renderTable(); renderForm(); } else renderTabList();
         const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
         toast(updated
@@ -898,7 +1178,7 @@ function refreshComputedFields() {
         if (!COMPUTED.includes(key)) continue;
         const row = rowById(el.dataset.row);
         if (!row) continue;
-        el.textContent = row[key] ?? "";
+        el.textContent = computedText(key, row[key]);
         if (key === "Assessment") el.className = `readonly ${ratingClass(row[key])}`;
         el.closest(".field").classList.toggle("changed", JSON.stringify(originalOf(ts, row)[key]) !== JSON.stringify(row[key]));
     }
@@ -920,7 +1200,7 @@ function showRating({ assessment, stored, note, version, error }) {
     $("#ratingValue").textContent = text;
     const band = ratingClass(text);
     if (band) box.classList.add(band);
-    const extra = [];
+    const extra = String(note || "").split("\n").filter((line) => line.startsWith("Over the damage cap:"));
     if (text === "???") extra.push("\"???\" means this entry's points add up to exactly 0, so the rating code can't place it.");
     if (stored && stored !== assessment) extra.push(`Stored rating was "${stored}"; it updates when you next edit this entry.`);
     if (version) extra.push(`Version will go ${version.from ?? "(new)"} → ${version.to} when you save.`);
@@ -963,7 +1243,7 @@ $("#grid tbody").addEventListener("click", (e) => {
     if (tr) selectRow(Number(tr.dataset.id));
 });
 
-$("#grid thead").addEventListener("click", (e) => {
+for (const el of [$("#grid thead"), $("#effectsBtn")]) el.addEventListener("click", (e) => {
     const btn = e.target.closest("button[data-filter]");
     if (!btn) return;
     if (filterKey === btn.dataset.filter) closeFilter(); else openFilter(btn.dataset.filter, btn);
@@ -989,9 +1269,17 @@ $("#filterPop").addEventListener("click", (e) => {
     clearTimeout(filterTimer);
     state.current.filters.delete(filterKey);
     closeFilter();
-    renderTable();
+    refilterTable();
 });
-$("#clearFiltersBtn").addEventListener("click", () => { clearTimeout(filterTimer); closeFilter(); state.current.filters.clear(); renderTable(); });
+$("#clearFiltersBtn").addEventListener("click", () => {
+    clearTimeout(filterTimer);
+    clearTimeout(searchTimer);
+    closeFilter();
+    state.current.filters.clear();
+    state.search = "";
+    $("#search").value = "";
+    refilterTable();
+});
 document.addEventListener("pointerdown", (e) => {
     if (filterKey !== null && !e.target.closest("#filterPop, [data-filter]")) closeFilter();
 });
@@ -999,7 +1287,7 @@ document.addEventListener("pointerdown", (e) => {
 let searchTimer;
 $("#search").addEventListener("input", (e) => {
     clearTimeout(searchTimer);
-    searchTimer = setTimeout(() => { state.search = e.target.value; renderTable(); }, 120);
+    searchTimer = setTimeout(() => { state.search = e.target.value; refilterTable(); }, 120);
 });
 
 $("#fields").addEventListener("input", (e) => {
@@ -1026,7 +1314,9 @@ $("#fields").addEventListener("input", (e) => {
     if (ts.group && key === ts.columns[0] && entry?.head === row) {
         for (const r of entry.rows) if (r !== row) { if (value === undefined) delete r[key]; else r[key] = value; }
     }
-    if (ts.assessed && !COMPUTED.includes(key)) scheduleAssess(entry?.head ?? row);
+    const rated = ts.assessed && !COMPUTED.includes(key);
+    record(ts, `edit ${ts.headerText(key)} of ${ts.label(row)}`, { key: `${row._id}:${key}`, pending: rated ? (entry?.head ?? row)._id : null });
+    if (rated) scheduleAssess(entry?.head ?? row);
     if (key === ts.columns[0]) $("#formTitle").textContent = ts.label(row);
     refreshRow(row);
     updateButtons();
@@ -1043,7 +1333,11 @@ $("#fields").addEventListener("click", (e) => {
     if (btn.dataset.act === "effDown") moveEffect(entry, k, 1);
 });
 
-$("#showEmpty").addEventListener("change", renderForm);
+$("#showEmpty").checked = localStorage.getItem("wux-show-empty") === "1";
+$("#showEmpty").addEventListener("change", (e) => {
+    localStorage.setItem("wux-show-empty", e.target.checked ? "1" : "0");
+    renderForm();
+});
 $("#addBtn").addEventListener("click", () => insertAfterSelected([{ _id: state.nextId++ }]));
 $("#dupBtn").addEventListener("click", duplicateSelected);
 $("#upBtn").addEventListener("click", () => moveSelected(-1));
@@ -1067,10 +1361,15 @@ $("#colPicker").addEventListener("change", (e) => {
     if (!e.target.checked) ts.filters.delete(key); // no filtering by a column you can't see
     if (!ts.visible.length && !ts.assessed) ts.visible = [ts.columns[0]];
     saveVisibleColumns(ts);
-    renderTable();
+    refilterTable();
 });
 
 document.addEventListener("keydown", (e) => {
+    if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === "z") {
+        // The search box and filter menus keep the browser's own undo.
+        const typing = e.target.closest("input:not([type=checkbox]), textarea");
+        if (!$("#dialog").open && (!typing || typing.closest("#fields"))) { e.preventDefault(); undoRedo(!e.shiftKey); }
+    }
     if (e.key === "Escape" && filterKey !== null) closeFilter();
     if ((e.metaKey || e.ctrlKey) && e.key === "s") { e.preventDefault(); if (state.current?.isDirty()) saveCurrent(); }
     if ((e.metaKey || e.ctrlKey) && e.key === "f" && !e.shiftKey) { e.preventDefault(); $("#search").focus(); $("#search").select(); }

@@ -5967,6 +5967,178 @@ div.wuxButton.wuxManualButton:hover span {
     color: #a89c8e;
 }
 
+/* The free Swift and Aside techniques that give Qi (buildQiActions, WuxGS-Base.js): Swift ones
+   with the Combat filter, Aside ones with Social. */
+.wuxTechSections .wuxQiArea,
+.wuxQiArea .wuxQiSlot,
+.wuxQiArea .wuxQiDone
+{
+    display: none;
+}
+
+.wuxTechFilter-flag[value="Combat"] ~ .wuxTechSections .wuxQiSwift-flag[value="1"] ~ .wuxQiArea,
+.wuxTechFilter-flag[value="Social"] ~ .wuxTechSections .wuxQiAside-flag[value="1"] ~ .wuxQiArea
+{
+    display: block;
+    margin: 0 0 12px;
+    padding: 10px 14px 12px;
+    box-sizing: border-box;
+    background: #0f1a22;
+    border: 2px solid #9fdcff;
+    color: #f2ece3;
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.wuxTechFilter-flag[value="Combat"] ~ .wuxTechSections .wuxQiArea .wuxQiSlot,
+.wuxTechFilter-flag[value="Social"] ~ .wuxTechSections .wuxQiArea .wuxQiSlot
+{
+    display: block;
+}
+
+.wuxQiArea .wuxQiTitle
+{
+    color: #9fdcff;
+    font-size: 16px;
+    font-weight: bold;
+    line-height: 22px;
+}
+
+.wuxQiArea .wuxQiAbout
+{
+    color: #cfc3b2;
+    font-size: 13px;
+    line-height: 18px;
+}
+
+.wuxQiArea .wuxQiRow
+{
+    display: none;
+    align-items: stretch;
+    margin-top: 8px;
+    background: #0a1116;
+    border: 1px solid #35566a;
+}
+
+.wuxTechFilter-flag[value="Combat"] ~ .wuxTechSections .wuxQiType-flag[value="Swift"] ~ .wuxQiRow,
+.wuxTechFilter-flag[value="Social"] ~ .wuxTechSections .wuxQiType-flag[value="Aside"] ~ .wuxQiRow
+{
+    display: flex;
+}
+
+.wuxQiArea .wuxQiGain
+{
+    display: flex;
+    flex: 0 0 66px;
+    align-items: center;
+    justify-content: center;
+    background: #17303f;
+    color: #9fdcff;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+.wuxQiArea .wuxQiText
+{
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 6px 12px;
+}
+
+.wuxQiArea .wuxQiName
+{
+    display: block;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: bold;
+    line-height: 20px;
+}
+
+.wuxQiArea .wuxQiNeed,
+.wuxQiArea .wuxQiEffect
+{
+    display: block;
+    font-size: 14px;
+    line-height: 19px;
+    white-space: pre-line;
+}
+
+.wuxQiArea .wuxQiNeed
+{
+    color: #9fdcff;
+}
+
+.wuxQiArea .wuxQiEffect
+{
+    color: #cfc3b2;
+    font-size: 13px;
+    line-height: 18px;
+}
+
+.wuxQiArea .wuxQiShown-flag[value="0"] + .wuxQiNeed,
+.wuxQiArea .wuxQiShown-flag[value="0"] + .wuxQiEffect
+{
+    display: none;
+}
+
+.wuxSheetBody .wuxStyledPage .wuxQiArea .wuxQiUse
+{
+    flex: 0 0 92px;
+    box-sizing: border-box;
+    height: auto;
+    min-height: 44px;
+    margin: 0;
+    padding: 0;
+    background: #9fdcff;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    text-shadow: none;
+    color: #0b1a24;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+.wuxSheetBody .wuxStyledPage .wuxQiArea .wuxQiUse:hover
+{
+    background: #c8ebff;
+}
+
+/* Used up until the next turn or round. */
+.wuxQiArea .wuxQiUsed-flag[value="1"] ~ .wuxQiRow
+{
+    background: #120e0c;
+    border-color: #3a342e;
+}
+
+.wuxQiArea .wuxQiUsed-flag[value="1"] ~ .wuxQiRow .wuxQiGain
+{
+    background: #1c1714;
+    color: #a89c8e;
+}
+
+.wuxQiArea .wuxQiUsed-flag[value="1"] ~ .wuxQiRow .wuxQiName,
+.wuxQiArea .wuxQiUsed-flag[value="1"] ~ .wuxQiRow .wuxQiNeed,
+.wuxQiArea .wuxQiUsed-flag[value="1"] ~ .wuxQiRow .wuxQiEffect
+{
+    color: #a89c8e;
+}
+
+.wuxSheetBody .wuxStyledPage .wuxQiArea .wuxQiUsed-flag[value="1"] ~ .wuxQiRow .wuxQiUse
+{
+    display: none;
+}
+
+.wuxQiArea .wuxQiUsed-flag[value="1"] ~ .wuxQiRow .wuxQiDone
+{
+    display: flex;
+    flex: 0 0 92px;
+    align-items: center;
+    justify-content: center;
+    color: #cfc3b2;
+}
+
 /* Above End Turn. */
 .wuxTechTurnBar .wuxTechAssistReminder
 {

@@ -176,20 +176,28 @@
       "Name": "PotencyDice",
       "Title": "Potency Dice",
       "Group": "Untyped",
-      "Description": "The number of d6 rolled for each Potency an effect deals. It is 1 at CR 1 and increases by 1 at every odd CR.",
+      "Description": "The dice you roll for Potency, in d6. You always have these, even when you lose your Edge. It is 1d6 at CR 1 and increases by 1d6 at every odd CR.",
       "Abbr": "PTd",
       "Variable": "potencydice{0}",
       "Formula": "CR*0.5"
     },
     {
+      "Name": "Edge",
+      "Title": "Edge",
+      "Group": "Untyped",
+      "Description": "The skill and control you add to your Potency. You can lose it when you're hurt. It is 2 at CR 1 and increases by 2 at every even CR.",
+      "Variable": "edge{0}",
+      "Formula": "2; CR*2; PotencyDice*-2",
+      "Modifiers": "_techset; _tech; _perk"
+    },
+    {
       "Name": "Potency",
       "Title": "Potency",
       "Group": "Untyped",
-      "Description": "Potency is the power behind most damage and healing. At CR 1 it is 1d6+2. At every even CR it increases by 2, and at every odd CR by 1d6. An effect that deals Potency several times multiplies both its dice and its bonus, so 3 Potency at CR 1 is 3d6+6.",
+      "Description": "The strength behind your damage and healing. Roll your Potency Dice, then add your Edge. At CR 1 it is 1d6+2. An effect that deals Potency several times multiplies both, so Potency x 3 at CR 1 is 3d6+6.",
       "Abbr": "PT",
       "Variable": "potency{0}",
-      "Formula": "2; CR*2; PotencyDice*-2",
-      "Modifiers": "_techset; _tech"
+      "Formula": "Edge"
     },
     {
       "Name": "SkillExpertise",
@@ -632,7 +640,7 @@
       "Description": "Hit Points (HP) are the number of hits a character can take in combat. Your character’s hit points is a representation of your character maintaining their barrier to take hits, resisting harm with their toughness, and general ability to avoid harm. A character may be taking attacks from multiple sources that can be easily shrugged off, but once they run out of HP to do so is when the big hits make their way through. ",
       "Abbr": "HP",
       "Variable": "hp",
-      "Formula": "42; CR*42; Attr_BOD",
+      "Formula": "43; CR*43; Attr_BOD",
       "Modifiers": "_tech;_gear;_affinity;_perk",
       "Is Resourse": true
     },
@@ -644,7 +652,7 @@
       "Description": "Will is a representation of a character's mental fortitude. Techniques that use magic will often consume this as a resource. Some attacks will target Will to deal damage to it as well. When Will drops to 0, harmful effects will often occur, depending on the type of action that dealt damage to your Will. Will is a resource that continuously replenishes. When it drops to 0 it will immediately return to full by consuming a Surge. ",
       "Abbr": "WILL",
       "Variable": "will",
-      "Formula": "10;CR*10; Attr_CNV",
+      "Formula": "29; CR*29; Attr_CNV",
       "Modifiers": "_tech;_gear;_affinity;_perk",
       "Is Resourse": true
     },

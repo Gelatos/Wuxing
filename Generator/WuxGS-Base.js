@@ -99,6 +99,22 @@ var DisplayCoreCharacterSheet = DisplayCoreCharacterSheet || (function () {
                         statTiles = function (header, tiles) {
                             return WuxSheetMain.Header(header) + `<div class="wuxStatTiles">${tiles.join("")}</div>`;
                         },
+                        // Potency as the sum of its two parts: a full-width tile, "2d6 + 4", over a
+                        // tile each for Potency Dice and Edge. Edge is 0 and says why while the
+                        // character is Injured (EdgeState, WAPI-Database.js).
+                        potencyTiles = function () {
+                            let diceDef = WuxDef.Get("PotencyDice");
+                            let edgeDef = WuxDef.Get("Edge");
+                            let part = (def, suffix) => `<span class="wuxStatTilePart" name="${def.getAttribute()}"></span>${suffix ? `<span class="wuxStatTilePart">${suffix}</span>` : ""}`;
+                            let tile = (def, number, extraClass, sub) => WuxSheetMain.Button(def.getAttribute(WuxDef._moreinfo),
+                                `<span class="wuxStatTileNumber">${number}</span>
+                                <span class="wuxStatTileLabel">${def.getTitle()}</span>${sub || ""}`, `wuxManualButton wuxStatTile ${extraClass}`);
+                            return `<div class="wuxStatTileGroupTitle">${WuxDef.GetTitle("Potency")}</div>
+                                <input type="hidden" class="wuxEdgeInjured-flag" name="attr_${EdgeState.getInjuredVariable()}" value="0">
+                                <div class="wuxStatTiles">${tile(WuxDef.Get("Potency"), `${part(diceDef, "d6 + ")}${part(edgeDef)}`, "wuxStatTileFull")}${
+                                tile(diceDef, part(diceDef, "d6"), "wuxStatTileHalf")}${
+                                tile(edgeDef, part(edgeDef), "wuxStatTileHalf", `<span class="wuxStatTileSub wuxStatTileInjured">${WuxDef.GetTitle("Stat_Injured")}</span>`)}</div>`;
+                        },
                         // A titled run of tiles inside a card (Derived Stats' Qi, Movement...).
                         statTileGroup = function (title, defs) {
                             return `<div class="wuxStatTileGroupTitle">${title}</div>
@@ -131,8 +147,9 @@ var DisplayCoreCharacterSheet = DisplayCoreCharacterSheet || (function () {
                                 + `<div class="wuxStatTiles">${["HP", "WILL"].map(name => resourceTile(WuxDef.Get(name))).join("")}</div>`
                                 + statTileGroup(WuxDef.GetTitle("Title_DerivedQi"), subGroupDefs("EnStat"))
                                 + statTileGroup(WuxDef.GetTitle("Title_DerivedMovement"), subGroupDefs("MoveStat"))
-                                // Potency, with the stats it scales: Regen and Recall (Lore).
-                                + statTileGroup(WuxDef.GetTitle("Potency"), [WuxDef.Get("Potency")].concat(subGroupDefs("CombatStat"), [WuxDef.Get("Recall")]));
+                                // Potency and its parts, then Regen and Recall (Lore).
+                                + potencyTiles()
+                                + `<div class="wuxStatTiles">${subGroupDefs("CombatStat").concat([WuxDef.Get("Recall")]).map(def => statTile(def, def.getTitle())).join("")}</div>`;
                         },
 
                         basics = function () {
@@ -1227,6 +1244,7 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                     <div class="wuxTechSections">
                         ${["RoundStart", "TurnStart", "Combat", "Social", "OffTurn"].map(buildGuide).join("\n")}
                         ${buildFreeMove()}
+                        ${buildQiActions()}
                         ${buildCallAssist()}
                         ${buildUpkeepButton()}
                         ${buildTurnButtons()}
@@ -1307,6 +1325,39 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                     };
                     return buildTile("Action_FreeMove", "wuxTechFreeMoveReady", formatGuideText("{BaseSpeed}"))
                         + buildTile("Action_FreeMoveInjured", "wuxTechFreeMoveInjured", "0");
+                },
+                // The free techniques that give Qi, so they aren't missed among the cards: the
+                // Swift ones with the Combat filter, the Aside ones with Social. The worker fills
+                // it (syncQiActions, Worker-Actions.js), and the API marks the used ones.
+                buildQiActions = function () {
+                    let getAttribute = suffix => `attr_${WuxTechSections.GetQiVariable(suffix)}`;
+                    let flag = (suffix, className) => WuxSheetMain.CustomInput("hidden", getAttribute(suffix), className, ` value="0"`);
+                    let definition = WuxDef.Get("Action_QiActions");
+                    let slots = "";
+                    for (let i = 1; i <= WuxTechSections.QiActionCount; i++) {
+                        slots += `<div class="wuxQiSlot">
+                            ${flag(`_use${i}`, "")}
+                            ${flag(`_type${i}`, "wuxQiType-flag")}
+                            ${flag(`_used${i}`, "wuxQiUsed-flag")}
+                            <div class="wuxQiRow">
+                                <div class="wuxQiGain">+1 ${WuxDef.GetTitle("EN")}</div>
+                                <div class="wuxQiText"><span class="wuxQiName" name="${getAttribute(`_name${i}`)}"></span>
+                                    ${flag(`_need${i}`, "wuxQiShown-flag")}
+                                    <span class="wuxQiNeed" name="${getAttribute(`_need${i}`)}"></span>
+                                    ${flag(`_effect${i}`, "wuxQiShown-flag")}
+                                    <span class="wuxQiEffect" name="${getAttribute(`_effect${i}`)}"></span></div>
+                                <button class="wuxQiUse" type="roll" value="@{${WuxTechSections.GetQiVariable(`_use${i}`)}}"><span>Use</span></button>
+                                <div class="wuxQiDone">&#10003; Used</div>
+                            </div>
+                        </div>`;
+                    }
+                    return `${flag("_swift", "wuxQiSwift-flag")}
+                        ${flag("_aside", "wuxQiAside-flag")}
+                        <div class="wuxQiArea">
+                            <div class="wuxQiTitle">${definition.getTitle()}</div>
+                            <div class="wuxQiAbout">${definition.getDescription(" ")}</div>
+                            ${slots}
+                        </div>`;
                 },
                 // Call Assist, with the Combat and Social filters.
                 buildCallAssist = function () {

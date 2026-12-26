@@ -29,7 +29,7 @@
       "E_SubType": "Surge",
       "Formula": "TargetHV",
       "Assessment": "Too Strong",
-      "Pts": "10. <11 <12 <13\n19; 6"
+      "Pts": "6 <10. <14\n19; 6"
     },
     {
       "Name": "Heal Gel",
@@ -58,8 +58,8 @@
       "Flavor": "One can and the fatigue lifts, replaced shortly after by a jittery hum.",
       "E_Type": "EN",
       "Formula": 2,
-      "Assessment": "Average 2",
-      "Pts": "10. <11 <12 <13\n10; 3",
+      "Assessment": "Too Strong",
+      "Pts": "6 <10. <14\n19; 12",
       "C.Pts": -12,
       "Notes": "The damage is bad"
     },
@@ -94,7 +94,7 @@
       "E_SubType": "Remove",
       "D_Effect": "Aflame",
       "Assessment": "Too Weak",
-      "Pts": "7 <8 <9 <10.\n4; 4"
+      "Pts": "6 <10. <14\n4; 4"
     },
     {
       "Name": "Cleansing Liquid",
@@ -125,7 +125,7 @@
       "E_SubType": "Remove",
       "D_Effect": "Chilled",
       "Assessment": "Too Weak",
-      "Pts": "7 <8 <9 <10.\n1; 1"
+      "Pts": "6 <10. <14\n1; 1"
     },
     {
       "Name": "Instant Heat",
@@ -155,8 +155,8 @@
       "E_Type": "Status",
       "E_SubType": "Remove",
       "D_Effect": "Static",
-      "Assessment": "Weak 1",
-      "Pts": "7 <8 <9 <10.\n7; 1"
+      "Assessment": "Weak 2",
+      "Pts": "6 <10. <14\n7; 1"
     },
     {
       "Name": "Static Remover",
@@ -178,7 +178,7 @@
       "DC": 12,
       "Time": 1,
       "Components": "2 Goods_Bee's wax; 3 Goods_Schizandra; 6 Goods_Shepherd's Purse",
-      "Version": 3.1,
+      "Version": "3.2",
       "Action": "Quick",
       "Generated Groups": "TechFilterType_Utility; Trait_Heal; Trait_Cleanse",
       "Skill#2": "Medicine",
@@ -190,16 +190,17 @@
       "Core Defense": 10,
       "E_Type": "Overdose",
       "Assessment": "Too Strong",
-      "Pts": "10. <11 <12 <13\n37; 0"
+      "Pts": "7 <11. <15\n34; 0"
     },
     {
       "Name": "Healing Stimulant",
       "Defense": "Core",
       "E_Type": "HP",
       "E_SubType": "Surge",
-      "D_Val": 4,
+      "D_Val": 3,
+      "D_Type": "P",
       "Formula": "TargetHV",
-      "Pts": "24; (Surge HP)"
+      "Pts": "21; (Surge HP)"
     },
     {
       "Name": "Healing Stimulant",
@@ -230,7 +231,7 @@
       "Core Defense": 10,
       "E_Type": "Overdose",
       "Assessment": "Too Strong",
-      "Pts": "10. <11 <12 <13\n32; 0"
+      "Pts": "6 <10. <14\n32; 0"
     },
     {
       "Name": "Dash Drug",
@@ -269,7 +270,7 @@
       "Core Defense": 10,
       "E_Type": "Overdose",
       "Assessment": "Too Strong",
-      "Pts": "10. <11 <12 <13\n26; 0"
+      "Pts": "6 <10. <14\n26; 0"
     },
     {
       "Name": "Power Tonic",
@@ -310,7 +311,7 @@
       "Core Defense": 10,
       "E_Type": "Overdose",
       "Assessment": "Too Strong",
-      "Pts": "10. <11 <12 <13\n18; 0"
+      "Pts": "6 <10. <14\n18; 0"
     },
     {
       "Name": "Instant Calm",
@@ -341,7 +342,7 @@
       "Core Defense": 10,
       "E_Type": "Overdose",
       "Assessment": "Too Strong",
-      "Pts": "10. <11 <12 <13\n26; 0"
+      "Pts": "6 <10. <14\n26; 0"
     },
     {
       "Name": "Thermal Stabilizer",
@@ -383,7 +384,7 @@
       "Core Defense": 10,
       "E_Type": "Overdose",
       "Assessment": "Too Strong",
-      "Pts": "10. <11 <12 <13\n15; 0"
+      "Pts": "6 <10. <14\n15; 0"
     },
     {
       "Name": "Quicksilver",
@@ -415,7 +416,7 @@
       "Core Defense": 10,
       "E_Type": "Overdose",
       "Assessment": "Too Strong",
-      "Pts": "10. <11 <12 <13\n33; 0"
+      "Pts": "6 <10. <14\n33; 0"
     },
     {
       "Name": "Steel Nerve",
@@ -461,8 +462,8 @@
       "E_Type": "Damage",
       "Formula": "Potency",
       "D_Effect": "Force",
-      "Assessment": "Weak 2",
-      "Pts": "7 <8 <9 <10.\n8; 8"
+      "Assessment": "Weak 3",
+      "Pts": "6 <10. <14\n8; 8"
     },
     {
       "Name": "Blast Bomb",
@@ -475,7 +476,7 @@
       "DC": 12,
       "Time": 1,
       "Components": "2 Goods_Black Powder",
-      "Version": "2.3",
+      "Version": "2.4",
       "Action": "Full",
       "Generated Groups": "Dmg_Force; TechFilterType_Combat",
       "Keywords": "Truehit",
@@ -487,10 +488,10 @@
       "Core Defense": "Evasion",
       "Defense": "Core",
       "E_Type": "Damage",
-      "Formula": "Potency*3",
+      "Formula": "Potency*2",
       "D_Effect": "Force",
-      "Assessment": "Strong 3",
-      "Pts": "25. <27 <29 <30 <32\n32; 32"
+      "Assessment": "Weak 1",
+      "Pts": "21 <25. <29\n21; 21"
     },
     {
       "Name": "Dynamite",
@@ -514,8 +515,8 @@
       "Flavor": "The fuse keeps burning long after you've walked away, counting down to the inevitable.",
       "Core Defense": "Evasion",
       "D_Effect": "This technique does not trigger until 3 rounds have passed after it has been used at which point it explodes at the start of the 4th round.",
-      "Assessment": "Weak 3",
-      "Pts": "17 <19 <20 <24 <25.\n22; 0",
+      "Assessment": "Weak 2",
+      "Pts": "21 <25. <29\n22; 0",
       "C.Pts": -20
     },
     {
@@ -606,7 +607,7 @@
       "E_Type": "Status",
       "E_SubType": "Remove Will",
       "Assessment": "Too Strong",
-      "Pts": "5. <6 <6\n18; 18"
+      "Pts": "1 <5. <9\n18; 18"
     },
     {
       "Name": "Common Beer",

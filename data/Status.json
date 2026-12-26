@@ -59,7 +59,7 @@
     {
       "Name": "Grappled",
       "Type": "Status",
-      "Description": "You cannot make any voluntary movements, although involuntary movements are unaffected. You move when the controlling character moves, mirroring their movement. A grapple automatically ends when either character breaks adjacency, such as if they are knocked back by another effect or if the controller chooses to end the grapple as a reaction.",
+      "Description": "You cannot make any voluntary movements, although involuntary movements are unaffected. You move when the controlling character moves, mirroring their movement. A grapple automatically ends when either character breaks adjacency, such as if they are knocked back by another effect or if the controller chooses to end the grapple, which they can do at any time.",
       "Short Description": "Cannot Dash or take reactions. The character that is not the controller becomes restrained and moves with the controller.",
       "Value": 5,
       "canBeFiltered": true
@@ -75,7 +75,7 @@
     {
       "Name": "Injured",
       "Type": "Status",
-      "Description": "You are severely injured. You have +1 Disadvantage per rank on all skill checks from techniques with the exception of Tempo actions. You cannot maintain focus on any techniques. You do not block foes from entering your space. Characters that end movement on your space force you to move into an adjacent space. If you gain this status while already having ranks in Injured you also receive the Dying condition.\nThis status ends after a brief rest.",
+      "Description": "You are severely injured. You have +1 Disadvantage per rank on all skill checks from techniques with the exception of Tempo actions. Your Edge is 0, but you still roll your Potency Dice as normal. You cannot maintain focus on any techniques. You do not block foes from entering your space. Characters that end movement on your space force you to move into an adjacent space. If you gain this status while already having ranks in Injured you also receive the Dying condition.\nThis status ends after a brief rest.",
       "Value": 5,
       "has ranks": true
     },
@@ -360,7 +360,7 @@
     {
       "Name": "Overjoyed",
       "Type": "Emotion",
-      "Description": "As a reaction to failing a skill check, reroll the skill check.",
+      "Description": "When you fail a skill check, you may reroll it.",
       "Value": 10,
       "ends trigger": true
     },
