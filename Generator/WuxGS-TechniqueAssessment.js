@@ -487,9 +487,8 @@ class TechniqueAssessment {
         }
 
         if (technique.willPower > 0) {
-            // A magic technique costs about 7.5 Will per tier, or twice that for a Full action. The
-            // costs are rounded up to multiples of 5, so the points are rounded down: 1 per tier, or 2.
-            output.points += Math.max(1, Math.floor(technique.willPower / 7.5));
+            // A magic technique also costs Will: worth 2 points, whatever its tier or action.
+            output.points += 2;
             output.pointCalc.push("Magic");
         }
         

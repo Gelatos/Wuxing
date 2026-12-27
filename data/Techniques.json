@@ -78,7 +78,7 @@
       "Defense": "Core",
       "D_Effect": "The effects listed here will happen immediately.",
       "Assessment": "???",
-      "Pts": "14 <18. <22\n0; 0"
+      "Pts": "15 <19. <23\n0; 0"
     },
     {
       "Action": "Grapple",
@@ -670,7 +670,7 @@
       "Formula": "Potency*4",
       "D_Effect": "Psyche",
       "Assessment": "Weak",
-      "Pts": "35 <39. <43\n36; 36"
+      "Pts": "34 <38. <42\n36; 36"
     },
     {
       "Action": "Expel Spirit",
@@ -714,7 +714,7 @@
       "E_SubType": "Remove",
       "D_Effect": "Vined",
       "Assessment": "Average",
-      "Pts": "2 <6. <10\n6; 6",
+      "Pts": "3 <7. <11\n6; 6",
       "C.Pts": "5",
       "Notes": "Cleansing as a Swift action"
     },
@@ -736,7 +736,7 @@
       "E_SubType": "Remove",
       "D_Effect": "Aflame",
       "Assessment": "Weak",
-      "Pts": "2 <6. <10\n4; 4"
+      "Pts": "3 <7. <11\n4; 4"
     },
     {
       "Action": "Clean Mud",
@@ -756,7 +756,7 @@
       "E_SubType": "Remove",
       "D_Effect": "Earthblight",
       "Assessment": "Average",
-      "Pts": "2 <6. <10\n6; 6",
+      "Pts": "3 <7. <11\n6; 6",
       "C.Pts": "5",
       "Notes": "Cleansing as a Swift action"
     },
@@ -778,7 +778,7 @@
       "E_SubType": "Remove",
       "D_Effect": "Magnetized",
       "Assessment": "Average",
-      "Pts": "2 <6. <10\n6; 5",
+      "Pts": "3 <7. <11\n6; 5",
       "C.Pts": "-5",
       "Notes": "Cleansing as a Swift action"
     },
@@ -807,7 +807,7 @@
       "E_SubType": "Remove",
       "D_Effect": "Static",
       "Assessment": "Average",
-      "Pts": "2 <6. <10\n6; 6",
+      "Pts": "3 <7. <11\n6; 6",
       "C.Pts": "5",
       "Notes": "Cleansing as a Swift action"
     },
@@ -828,8 +828,8 @@
       "E_Type": "Status",
       "E_SubType": "Remove",
       "D_Effect": "Soaked",
-      "Assessment": "Average",
-      "Pts": "2 <6. <10\n5; 5"
+      "Assessment": "Weak",
+      "Pts": "3 <7. <11\n5; 5"
     },
     {
       "Action": "Quick-Dry",
@@ -4091,7 +4091,7 @@
       "E_Type": "EN",
       "Formula": "1",
       "Assessment": "Strong",
-      "Pts": "7 <11. <15\n15; 0"
+      "Pts": "8 <12. <16\n15; 0"
     },
     {
       "Action": "Arcane Missiles",
@@ -4146,8 +4146,8 @@
       "E_Target": "Self",
       "E_Type": "EN",
       "Formula": "1",
-      "Assessment": "Average",
-      "Pts": "11 <15. <19\n16; 6"
+      "Assessment": "Strong",
+      "Pts": "10 <14. <18\n16; 6"
     },
     {
       "Action": "Arcane Impact",
@@ -4176,7 +4176,7 @@
       "Formula": "Potency*2; Edge",
       "D_Effect": "Energy",
       "Assessment": "Average",
-      "Pts": "32 <36. <40\n35; 35"
+      "Pts": "30 <34. <38\n35; 35"
     },
     {
       "Action": "Geo Focus",
@@ -4212,7 +4212,7 @@
       "E_Type": "EN",
       "Formula": "1",
       "Assessment": "Strong",
-      "Pts": "7 <11. <15\n14; 0"
+      "Pts": "8 <12. <16\n14; 0"
     },
     {
       "Action": "Tripping Spell",
@@ -4306,8 +4306,8 @@
       "E_Target": "Self",
       "E_Type": "EN",
       "Formula": "1",
-      "Assessment": "Weak",
-      "Pts": "11 <15. <19\n13; 6"
+      "Assessment": "Average",
+      "Pts": "10 <14. <18\n13; 6"
     },
     {
       "Action": "Hindering Terrain",
@@ -4841,7 +4841,7 @@
       "E_Type": "EN",
       "Formula": "1",
       "Assessment": "Weak",
-      "Pts": "7 <11. <15\n8; 0"
+      "Pts": "8 <12. <16\n8; 0"
     },
     {
       "Action": "Arcane Bomb",
@@ -5710,7 +5710,7 @@
       "Flavor": "You transmute nearby particulate into a useful shape or form.",
       "D_Effect": "You make progress on a blueprint using dust of a material you can influence. The item you craft can be created in an adjacent space or immediately donned into yours or a willing adjacent character's gear slot. ",
       "Assessment": "???",
-      "Pts": "19 <23. <27\n0; 0"
+      "Pts": "18 <22. <26\n0; 0"
     },
     {
       "Action": "Crafted Cover",
@@ -6390,7 +6390,7 @@
       "E_SubType": "FreeMove",
       "Formula": "Cmb_MvDash",
       "Assessment": "Weak",
-      "Pts": "46 <52. <58\n47; 8"
+      "Pts": "44 <50. <56\n47; 8"
     },
     {
       "Action": "Flame Advancing Slash",
@@ -6440,7 +6440,7 @@
       "E_SubType": "FreeMove",
       "Formula": "Cmb_MvDash",
       "Assessment": "Strong",
-      "Pts": "46 <52. <58\n54; 8"
+      "Pts": "44 <50. <56\n54; 8"
     },
     {
       "Action": "Lightning Advancing Slash",
@@ -6528,7 +6528,7 @@
       "E_SubType": "FreeMove",
       "Formula": "Cmb_MvDash",
       "Assessment": "Average",
-      "Pts": "43 <47. <51\n47; 8"
+      "Pts": "42 <46. <50\n47; 8"
     },
     {
       "Action": "Flame Advancing Piercer",
@@ -6585,7 +6585,7 @@
       "E_SubType": "FreeMove",
       "Formula": "Cmb_MvDash",
       "Assessment": "Strong",
-      "Pts": "43 <47. <51\n50; 8"
+      "Pts": "42 <46. <50\n50; 8"
     },
     {
       "Action": "Lightning Advancing Piercer",
@@ -6775,7 +6775,7 @@
       "E_SubType": "Add",
       "D_Effect": "Dodge",
       "Assessment": "Weak",
-      "Pts": "43 <47. <51\n44; 13"
+      "Pts": "42 <46. <50\n44; 13"
     },
     {
       "Action": "Frostbloom D. Blade",
@@ -6819,7 +6819,7 @@
       "E_SubType": "Add",
       "D_Effect": "Dodge",
       "Assessment": "Weak",
-      "Pts": "43 <47. <51\n44; 13"
+      "Pts": "42 <46. <50\n44; 13"
     },
     {
       "Action": "Ashfall D. Blade",
@@ -6990,8 +6990,8 @@
       "E_Type": "Status",
       "E_SubType": "Add",
       "D_Effect": "Dodge",
-      "Assessment": "Average",
-      "Pts": "53 <59. <65\n60; 13"
+      "Assessment": "Strong",
+      "Pts": "49 <55. <61\n60; 13"
     },
     {
       "Action": "Cryoshock Twin Dance",
@@ -7034,8 +7034,8 @@
       "E_Type": "Status",
       "E_SubType": "Add",
       "D_Effect": "Dodge",
-      "Assessment": "Weak",
-      "Pts": "57 <63. <69\n59; 13"
+      "Assessment": "Strong",
+      "Pts": "51 <57. <63\n59; 13"
     },
     {
       "Action": "Twin Chilling Cut",
@@ -7186,7 +7186,7 @@
       "E_SubType": "FreeMove",
       "Formula": "Cmb_MvDash",
       "Assessment": "Weak",
-      "Pts": "35 <39. <43\n35; 8"
+      "Pts": "34 <38. <42\n35; 8"
     },
     {
       "Action": "Cold Rush Slash",
@@ -7277,8 +7277,8 @@
       "E_Type": "Move",
       "E_SubType": "FreeMove",
       "Formula": "Cmb_MvDash",
-      "Assessment": "Weak",
-      "Pts": "46 <50. <54\n47; 8"
+      "Assessment": "Average",
+      "Pts": "44 <48. <52\n47; 8"
     },
     {
       "Action": "Rush. Cryoshock Point",
@@ -7405,8 +7405,8 @@
       "E_Type": "Move",
       "E_SubType": "FreeMove",
       "Formula": "Cmb_MvDash",
-      "Assessment": "Weak",
-      "Pts": "46 <50. <54\n47; 8"
+      "Assessment": "Average",
+      "Pts": "44 <48. <52\n47; 8"
     },
     {
       "Action": "Frostbloom Sudden Point",
@@ -7449,8 +7449,8 @@
       "E_Type": "Move",
       "E_SubType": "FreeMove",
       "Formula": "Cmb_MvDash",
-      "Assessment": "Weak",
-      "Pts": "46 <50. <54\n47; 8"
+      "Assessment": "Average",
+      "Pts": "44 <48. <52\n47; 8"
     },
     {
       "Action": "Ashfall Sudden Point",
@@ -7553,7 +7553,7 @@
       "Formula": "Potency*4",
       "D_Effect": "Piercing",
       "Assessment": "Strong",
-      "Pts": "46 <52. <58\n55; 33"
+      "Pts": "44 <50. <56\n55; 33"
     },
     {
       "Action": "Blightburn Twin Slash",
@@ -7609,7 +7609,7 @@
       "Action": "Twin Flaming Cut",
       "TechSet": "Style",
       "Group": "Style_TwinBlades",
-      "Version": "3.6",
+      "Version": "3.7",
       "Affinity": "Fire",
       "Tier": "4",
       "Action#2": "Full",
@@ -7627,16 +7627,16 @@
       "E_Type": "Damage",
       "Formula": "Potency*5",
       "D_Effect": "Piercing",
-      "Assessment": "Strong",
-      "Pts": "57 <63. <69\n65; 42"
+      "Assessment": "Average",
+      "Pts": "51 <57. <63\n58; 42"
     },
     {
       "Action": "Twin Flaming Cut",
       "Defense": "Core",
       "E_Type": "Damage",
-      "Formula": "Potency*2",
+      "Formula": "Potency",
       "D_Effect": "Burn",
-      "Pts": "14; (HP) + 4(2 Targets)"
+      "Pts": "7; (HP) + 2(2 Targets)"
     },
     {
       "Action": "Twin Flaming Cut",
@@ -7669,8 +7669,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*5",
       "D_Effect": "Piercing",
-      "Assessment": "Average",
-      "Pts": "57 <63. <69\n62; 42"
+      "Assessment": "Strong",
+      "Pts": "51 <57. <63\n62; 42"
     },
     {
       "Action": "Twin Lightning Cut",
@@ -7802,8 +7802,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*5",
       "D_Effect": "Piercing",
-      "Assessment": "Average",
-      "Pts": "53 <59. <65\n58; 48"
+      "Assessment": "Strong",
+      "Pts": "49 <55. <61\n58; 48"
     },
     {
       "Action": "Flame Broad Cleave",
@@ -7867,8 +7867,8 @@
       "E_Type": "Move",
       "E_SubType": "FreeMove",
       "Formula": "Cmb_MvDash",
-      "Assessment": "Average",
-      "Pts": "57 <63. <69\n63; 8"
+      "Assessment": "Strong",
+      "Pts": "51 <57. <63\n63; 8"
     },
     {
       "Action": "Blightburn Charge",
@@ -8012,8 +8012,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*6",
       "D_Effect": "Piercing",
-      "Assessment": "Average",
-      "Pts": "53 <59. <65\n60; 36"
+      "Assessment": "Strong",
+      "Pts": "49 <55. <61\n60; 36"
     },
     {
       "Action": "Cryoshock Headsman",
@@ -8134,7 +8134,7 @@
       "Action": "Frostbloom Judgment",
       "TechSet": "Style",
       "Group": "Style_PunishingGreatblade",
-      "Version": "3.5",
+      "Version": "3.6",
       "Affinity": "Wood",
       "Tier": "4",
       "Action#2": "Full",
@@ -8152,19 +8152,19 @@
       "E_Type": "Damage",
       "Formula": "Potency*6",
       "D_Effect": "Piercing",
-      "Assessment": "Average",
-      "Pts": "57 <63. <69\n64; 36"
+      "Assessment": "Strong",
+      "Pts": "51 <57. <63\n60; 36"
     },
     {
       "Action": "Frostbloom Judgment",
       "Defense": "Core",
       "E_Type": "Damage",
       "E_SubType": "Status:Chilled",
-      "D_Val": "7",
+      "D_Val": "6",
       "D_Type": "P",
       "Formula": "0",
       "D_Effect": "Piercing",
-      "Pts": "28; (Status)"
+      "Pts": "24; (Status)"
     },
     {
       "Action": "Raging Charge",
@@ -8416,8 +8416,8 @@
       "E_Type": "Status",
       "E_SubType": "Add",
       "D_Effect": "Hindered",
-      "Assessment": "Weak",
-      "Pts": "53 <59. <65\n57; 7",
+      "Assessment": "Strong",
+      "Pts": "49 <55. <61\n57; 7",
       "C.Pts": "-14",
       "Notes": "The Hindered is self inflicted (-6) Removed multistat(-8)"
     },
@@ -8469,8 +8469,8 @@
       "E_Type": "Status",
       "E_SubType": "Add",
       "D_Effect": "Hindered",
-      "Assessment": "Weak",
-      "Pts": "53 <59. <65\n54; 7",
+      "Assessment": "Average",
+      "Pts": "49 <55. <61\n54; 7",
       "C.Pts": "-14",
       "Notes": "The Hindered is self inflicted (-6) Removed multistat(-8)"
     },
@@ -8647,8 +8647,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*5",
       "D_Effect": "Piercing",
-      "Assessment": "Average",
-      "Pts": "53 <59. <65\n60; 36"
+      "Assessment": "Strong",
+      "Pts": "49 <55. <61\n60; 36"
     },
     {
       "Action": "Reaving Cryoshock Cut",
@@ -8715,7 +8715,7 @@
       "Action": "Chilling Barrage",
       "TechSet": "Style",
       "Group": "Style_RecklessGreatblade",
-      "Version": "3.3",
+      "Version": "3.4",
       "Affinity": "Water",
       "Tier": "4",
       "Action#2": "Full",
@@ -8735,7 +8735,7 @@
       "E_SubType": "Add",
       "D_Effect": "Hindered",
       "Assessment": "Strong",
-      "Pts": "57 <63. <69\n65; 7",
+      "Pts": "51 <57. <63\n61; 7",
       "C.Pts": "-14",
       "Notes": "The Hindered is self inflicted (-6) Removed multistat(-8)"
     },
@@ -8759,9 +8759,9 @@
       "Action": "Chilling Barrage",
       "Defense": "Core",
       "E_Type": "Damage",
-      "Formula": "Potency*4",
+      "Formula": "Potency*3",
       "D_Effect": "Psyche",
-      "Pts": "15; (Psyche) + 3(Accurate)"
+      "Pts": "11; (Psyche) + 2(Accurate)"
     },
     {
       "Action": "Chilling Barrage",
@@ -8911,8 +8911,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*4",
       "D_Effect": "Force",
-      "Assessment": "Weak",
-      "Pts": "57 <63. <69\n57; 29"
+      "Assessment": "Average",
+      "Pts": "51 <57. <63\n57; 29"
     },
     {
       "Action": "Flaming Relentless Barrage",
@@ -8962,8 +8962,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*4",
       "D_Effect": "Force",
-      "Assessment": "Weak",
-      "Pts": "53 <59. <65\n56; 29"
+      "Assessment": "Strong",
+      "Pts": "47 <53. <59\n56; 29"
     },
     {
       "Action": "Lightning Relentless Barrage",
@@ -9091,7 +9091,7 @@
       "Formula": "Potency*4",
       "D_Effect": "Piercing",
       "Assessment": "Strong",
-      "Pts": "40 <46. <52\n48; 24"
+      "Pts": "38 <44. <50\n48; 24"
     },
     {
       "Action": "Ashfall Slash",
@@ -9179,7 +9179,7 @@
       "Action": "Ashfall Immovable Slash",
       "TechSet": "Style",
       "Group": "Style_RootedGreatblade",
-      "Version": "3.5",
+      "Version": "3.6",
       "Affinity": "Earth",
       "Tier": "4",
       "Action#2": "Full",
@@ -9197,8 +9197,8 @@
       "E_Type": "Status",
       "E_SubType": "Add",
       "D_Effect": "Immobilized",
-      "Assessment": "Average",
-      "Pts": "47 <53. <59\n54; 25",
+      "Assessment": "Strong",
+      "Pts": "41 <47. <53\n50; 25",
       "C.Pts": "-25",
       "Notes": "The Immobilized is self inflicted (-25)"
     },
@@ -9215,11 +9215,11 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_SubType": "Status:Aflame",
-      "D_Val": "6",
+      "D_Val": "5",
       "D_Type": "P",
       "Formula": "0",
       "D_Effect": "Piercing",
-      "Pts": "-1; (Status) + -25(Custom)"
+      "Pts": "-5; (Status) + -25(Custom)"
     },
     {
       "Action": "Spinning Attack",
@@ -9268,8 +9268,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*4",
       "D_Effect": "Piercing",
-      "Assessment": "Average",
-      "Pts": "46 <52. <58\n52; 43"
+      "Assessment": "Strong",
+      "Pts": "44 <50. <56\n52; 43"
     },
     {
       "Action": "Sand Spin",
@@ -9343,8 +9343,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*2",
       "D_Effect": "Piercing",
-      "Assessment": "Weak",
-      "Pts": "49 <55. <61\n51; 22"
+      "Assessment": "Average",
+      "Pts": "45 <51. <57\n51; 22"
     },
     {
       "Action": "Chilling Cleave",
@@ -9418,8 +9418,8 @@
       "E_Type": "Move",
       "E_SubType": "FreeMove",
       "Formula": "Cmb_MvDash",
-      "Assessment": "Weak",
-      "Pts": "57 <63. <69\n60; 8"
+      "Assessment": "Strong",
+      "Pts": "51 <57. <63\n60; 8"
     },
     {
       "Action": "Diving Sand Spin",
@@ -9493,8 +9493,8 @@
       "E_Type": "Move",
       "E_SubType": "FreeMove",
       "Formula": "2",
-      "Assessment": "Average",
-      "Pts": "40 <46. <52\n46; 4"
+      "Assessment": "Strong",
+      "Pts": "38 <44. <50\n46; 4"
     },
     {
       "Action": "Vining Leaping Spin",
@@ -9560,8 +9560,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*4",
       "D_Effect": "Piercing",
-      "Assessment": "Average",
-      "Pts": "53 <59. <65\n60; 38"
+      "Assessment": "Strong",
+      "Pts": "49 <55. <61\n60; 38"
     },
     {
       "Action": "Frostbloom Whirling Reave",
@@ -9597,8 +9597,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*4",
       "D_Effect": "Piercing",
-      "Assessment": "Average",
-      "Pts": "53 <59. <65\n60; 38"
+      "Assessment": "Strong",
+      "Pts": "49 <55. <61\n60; 38"
     },
     {
       "Action": "Ashfall Whirling Reave",
@@ -9634,8 +9634,8 @@
       "E_Type": "Move",
       "E_SubType": "FreeMove",
       "Formula": "Cmb_MvDash",
-      "Assessment": "Weak",
-      "Pts": "57 <63. <69\n60; 8"
+      "Assessment": "Strong",
+      "Pts": "51 <57. <63\n60; 8"
     },
     {
       "Action": "Diving Vine Spin",
@@ -9825,8 +9825,8 @@
       "E_SubType": "Set",
       "Formula": 3,
       "D_Effect": "Shock Aegis",
-      "Assessment": "Weak",
-      "Pts": "53 <59. <65\n56; 11"
+      "Assessment": "Average",
+      "Pts": "49 <55. <61\n56; 11"
     },
     {
       "Action": "Shock Aegis Crusher",
@@ -9866,8 +9866,8 @@
       "E_SubType": "Set",
       "Formula": 3,
       "D_Effect": "Cold Aegis",
-      "Assessment": "Weak",
-      "Pts": "53 <59. <65\n56; 11"
+      "Assessment": "Average",
+      "Pts": "49 <55. <61\n56; 11"
     },
     {
       "Action": "Cold Aegis Crusher",
@@ -10048,8 +10048,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*6",
       "D_Effect": "Force",
-      "Assessment": "Average",
-      "Pts": "53 <59. <65\n60; 36"
+      "Assessment": "Strong",
+      "Pts": "49 <55. <61\n60; 36"
     },
     {
       "Action": "Ashfall Bonecrusher",
@@ -10190,8 +10190,8 @@
       "E_Type": "Move",
       "E_SubType": "Pulled",
       "Formula": "1",
-      "Assessment": "Weak",
-      "Pts": "24 <30. <36\n27; 1"
+      "Assessment": "Average",
+      "Pts": "22 <28. <34\n27; 1"
     },
     {
       "Action": "Tidal Hooking Swing",
@@ -10270,8 +10270,8 @@
       "E_Type": "Move",
       "E_SubType": "Pulled",
       "Formula": "3",
-      "Assessment": "Weak",
-      "Pts": "43 <49. <55\n45; 9"
+      "Assessment": "Average",
+      "Pts": "39 <45. <51\n45; 9"
     },
     {
       "Action": "Vacuum Draw",
@@ -10473,8 +10473,8 @@
       "E_Type": "Move",
       "E_SubType": "FreeMove",
       "Formula": "Cmb_MvDash",
-      "Assessment": "Weak",
-      "Pts": "57 <63. <69\n59; 8"
+      "Assessment": "Strong",
+      "Pts": "51 <57. <63\n59; 8"
     },
     {
       "Action": "Soaring Long Drive",
@@ -10557,7 +10557,7 @@
       "Formula": "Potency*4",
       "D_Effect": "Force",
       "Assessment": "Strong",
-      "Pts": "40 <46. <52\n48; 24"
+      "Pts": "38 <44. <50\n48; 24"
     },
     {
       "Action": "Blightburn Pinning Slam",
@@ -10640,8 +10640,8 @@
       "E_SubType": "Set",
       "Formula": "3",
       "D_Effect": "Burn Aegis",
-      "Assessment": "Average",
-      "Pts": "53 <59. <65\n59; 11"
+      "Assessment": "Strong",
+      "Pts": "49 <55. <61\n59; 11"
     },
     {
       "Action": "Burning Crushing Aegis",
@@ -10681,8 +10681,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*4",
       "D_Effect": "Force",
-      "Assessment": "Weak",
-      "Pts": "53 <59. <65\n57; 24"
+      "Assessment": "Strong",
+      "Pts": "49 <55. <61\n57; 24"
     },
     {
       "Action": "Gravity Pinning Slam",
@@ -10722,8 +10722,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*3",
       "D_Effect": "Force",
-      "Assessment": "Weak",
-      "Pts": "57 <63. <69\n60; 26"
+      "Assessment": "Strong",
+      "Pts": "51 <57. <63\n60; 26"
     },
     {
       "Action": "Blightburn Pinning Cleave",
@@ -10798,7 +10798,7 @@
       "Formula": "Potency*4",
       "D_Effect": "Force",
       "Assessment": "Strong",
-      "Pts": "40 <46. <52\n48; 24"
+      "Pts": "38 <44. <50\n48; 24"
     },
     {
       "Action": "Ironsand Slam",
@@ -10880,8 +10880,8 @@
       "E_Type": "Move",
       "E_SubType": "Pulled",
       "Formula": "3",
-      "Assessment": "Weak",
-      "Pts": "49 <55. <61\n51; 9"
+      "Assessment": "Average",
+      "Pts": "45 <51. <57\n51; 9"
     },
     {
       "Action": "Flux Hammer",
@@ -10942,8 +10942,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*3",
       "D_Effect": "Force",
-      "Assessment": "Weak",
-      "Pts": "57 <63. <69\n60; 26"
+      "Assessment": "Strong",
+      "Pts": "51 <57. <63\n60; 26"
     },
     {
       "Action": "Ironsand Cleave Slam",
@@ -11020,8 +11020,8 @@
       "E_Type": "Move",
       "E_SubType": "Fly",
       "Formula": "Cmb_MvDash",
-      "Assessment": "Average",
-      "Pts": "53 <59. <65\n58; 8"
+      "Assessment": "Strong",
+      "Pts": "49 <55. <61\n58; 8"
     },
     {
       "Action": "Flying Flame Smash",
@@ -11063,7 +11063,7 @@
       "E_SubType": "Fly",
       "Formula": "Cmb_MvDash",
       "Assessment": "Strong",
-      "Pts": "53 <59. <65\n61; 8"
+      "Pts": "49 <55. <61\n61; 8"
     },
     {
       "Action": "Flying Iron Smash",
@@ -11130,7 +11130,7 @@
       "E_SubType": "Fly",
       "Formula": "Cmb_MvDash",
       "Assessment": "Strong",
-      "Pts": "38 <42. <46\n44; 8"
+      "Pts": "36 <40. <44\n44; 8"
     },
     {
       "Action": "Flying Flame Lunge",
@@ -11172,7 +11172,7 @@
       "E_SubType": "Fly",
       "Formula": "Cmb_MvDash",
       "Assessment": "Weak",
-      "Pts": "46 <50. <54\n46; 8"
+      "Pts": "44 <48. <52\n46; 8"
     },
     {
       "Action": "Flying Iron Lunge",
@@ -11316,7 +11316,7 @@
       "Formula": "Potency*5",
       "D_Effect": "Force",
       "Assessment": "Strong",
-      "Pts": "46 <52. <58\n54; 42"
+      "Pts": "44 <50. <56\n54; 42"
     },
     {
       "Action": "Soaking Wheeling Sweep",
@@ -11356,8 +11356,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*3",
       "D_Effect": "Force",
-      "Assessment": "Average",
-      "Pts": "53 <59. <65\n59; 25"
+      "Assessment": "Strong",
+      "Pts": "49 <55. <61\n59; 25"
     },
     {
       "Action": "Ashfall Wheeling Sweep",
@@ -11400,8 +11400,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*3",
       "D_Effect": "Force",
-      "Assessment": "Average",
-      "Pts": "53 <59. <65\n59; 25"
+      "Assessment": "Strong",
+      "Pts": "49 <55. <61\n59; 25"
     },
     {
       "Action": "Cryoshock Wheeling Sweep",
@@ -11549,8 +11549,8 @@
       "E_Type": "Move",
       "E_SubType": "FreeMove",
       "Formula": "Cmb_MvDash",
-      "Assessment": "Weak",
-      "Pts": "47 <53. <59\n51; 8"
+      "Assessment": "Strong",
+      "Pts": "41 <47. <53\n51; 8"
     },
     {
       "Action": "Frozen Run Through",
@@ -11679,8 +11679,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*4",
       "D_Effect": "Force",
-      "Assessment": "Average",
-      "Pts": "53 <59. <65\n58; 45"
+      "Assessment": "Strong",
+      "Pts": "49 <55. <61\n58; 45"
     },
     {
       "Action": "Flame Impaling Lunge",
@@ -11841,8 +11841,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*3",
       "D_Effect": "Force",
-      "Assessment": "Average",
-      "Pts": "53 <59. <65\n60; 31"
+      "Assessment": "Strong",
+      "Pts": "49 <55. <61\n60; 31"
     },
     {
       "Action": "Frostbloom Drive",
@@ -11944,8 +11944,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*6",
       "D_Effect": "Force",
-      "Assessment": "Weak",
-      "Pts": "53 <59. <65\n56; 45"
+      "Assessment": "Average",
+      "Pts": "49 <55. <61\n56; 45"
     },
     {
       "Action": "Flying Wind Vault",
@@ -12009,8 +12009,8 @@
       "E_SubType": "Jump",
       "Formula": "Cmb_MvDash",
       "D_Effect": "2",
-      "Assessment": "Weak",
-      "Pts": "53 <59. <65\n54; 10"
+      "Assessment": "Average",
+      "Pts": "49 <55. <61\n54; 10"
     },
     {
       "Action": "Polarized Landing Sweep",
@@ -12049,8 +12049,8 @@
       "E_Type": "Move",
       "E_SubType": "Fly",
       "Formula": "Cmb_MvDash",
-      "Assessment": "Weak",
-      "Pts": "57 <63. <69\n58; 8"
+      "Assessment": "Average",
+      "Pts": "51 <57. <63\n58; 8"
     },
     {
       "Action": "Flying Wind Sweep",
@@ -12121,8 +12121,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*3",
       "D_Effect": "Force",
-      "Assessment": "Average",
-      "Pts": "46 <52. <58\n52; 23"
+      "Assessment": "Strong",
+      "Pts": "44 <50. <56\n52; 23"
     },
     {
       "Action": "Cryoshock Coiling Trip",
@@ -12204,8 +12204,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*5",
       "D_Effect": "Force",
-      "Assessment": "Average",
-      "Pts": "43 <49. <55\n49; 38"
+      "Assessment": "Strong",
+      "Pts": "39 <45. <51\n49; 38"
     },
     {
       "Action": "Polarized Constricting Lash",
@@ -12276,7 +12276,7 @@
       "Formula": "Potency*3",
       "D_Effect": "Force",
       "Assessment": "Strong",
-      "Pts": "22 <26. <30\n29; 23"
+      "Pts": "23 <27. <31\n29; 23"
     },
     {
       "Action": "Sand Whip",
@@ -12341,7 +12341,7 @@
       "Formula": "Potency*3",
       "D_Effect": "Force",
       "Assessment": "Strong",
-      "Pts": "46 <52. <58\n54; 23"
+      "Pts": "44 <50. <56\n54; 23"
     },
     {
       "Action": "Frostbloom Whip Trip",
@@ -12385,7 +12385,7 @@
       "Formula": "Potency*3",
       "D_Effect": "Force",
       "Assessment": "Strong",
-      "Pts": "46 <52. <58\n54; 23"
+      "Pts": "44 <50. <56\n54; 23"
     },
     {
       "Action": "Ashfall Whip Trip",
@@ -12492,7 +12492,7 @@
       "Formula": "Potency*2",
       "D_Effect": "Force",
       "Assessment": "Average",
-      "Pts": "22 <26. <30\n27; 15"
+      "Pts": "23 <27. <31\n27; 15"
     },
     {
       "Action": "Vine Snapping Lash",
@@ -12708,7 +12708,7 @@
       "Formula": "Potency*7",
       "D_Effect": "Piercing",
       "Assessment": "Weak",
-      "Pts": "53 <59. <65\n53; 42"
+      "Pts": "49 <55. <61\n53; 42"
     },
     {
       "Action": "Flame Staggering Shot",
@@ -12754,7 +12754,7 @@
       "Action": "Flame Horizon Shot",
       "TechSet": "Style",
       "Group": "Style_FulldrawArchery",
-      "Version": "3.5",
+      "Version": "3.6",
       "Affinity": "Fire",
       "Tier": "4",
       "Action#2": "Full",
@@ -12770,10 +12770,10 @@
       "Core Defense": "Evasion",
       "Defense": "Core",
       "E_Type": "Damage",
-      "Formula": "Potency*7",
+      "Formula": "Potency*6",
       "D_Effect": "Piercing",
-      "Assessment": "Strong",
-      "Pts": "53 <59. <65\n62; 53"
+      "Assessment": "Average",
+      "Pts": "47 <53. <59\n54; 45"
     },
     {
       "Action": "Flame Horizon Shot",
@@ -12895,8 +12895,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*4",
       "D_Effect": "Piercing",
-      "Assessment": "Average",
-      "Pts": "49 <55. <61\n55; 42"
+      "Assessment": "Strong",
+      "Pts": "45 <51. <57\n55; 42"
     },
     {
       "Action": "Polarized Arrows",
@@ -12928,8 +12928,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*4",
       "D_Effect": "Piercing",
-      "Assessment": "Average",
-      "Pts": "49 <55. <61\n55; 42"
+      "Assessment": "Strong",
+      "Pts": "45 <51. <57\n55; 42"
     },
     {
       "Action": "Rainfall Arrows",
@@ -13019,8 +13019,8 @@
       "D_Type": "P",
       "Formula": "Edge*3",
       "D_Effect": "Piercing",
-      "Assessment": "Average",
-      "Pts": "46 <52. <58\n52; 39"
+      "Assessment": "Strong",
+      "Pts": "44 <50. <56\n52; 39"
     },
     {
       "Action": "Lightning Skirmish Volley",
@@ -13064,8 +13064,8 @@
       "D_Type": "P",
       "Formula": "Edge*3",
       "D_Effect": "Piercing",
-      "Assessment": "Average",
-      "Pts": "46 <52. <58\n52; 39"
+      "Assessment": "Strong",
+      "Pts": "44 <50. <56\n52; 39"
     },
     {
       "Action": "Cold Skirmish Volley",
@@ -13139,8 +13139,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*4",
       "D_Effect": "Piercing",
-      "Assessment": "Average",
-      "Pts": "57 <63. <69\n62; 48"
+      "Assessment": "Strong",
+      "Pts": "51 <57. <63\n62; 48"
     },
     {
       "Action": "Lightning Withdrawing Rain",
@@ -13182,8 +13182,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*4",
       "D_Effect": "Piercing",
-      "Assessment": "Average",
-      "Pts": "57 <63. <69\n62; 48"
+      "Assessment": "Strong",
+      "Pts": "51 <57. <63\n62; 48"
     },
     {
       "Action": "Chilling Withdrawing Rain",
@@ -13357,8 +13357,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*5",
       "D_Effect": "Piercing",
-      "Assessment": "Average",
-      "Pts": "53 <59. <65\n59; 36"
+      "Assessment": "Strong",
+      "Pts": "49 <55. <61\n59; 36"
     },
     {
       "Action": "Shadow Hobbling Shot",
@@ -13440,7 +13440,7 @@
       "Formula": "Potency*4",
       "D_Effect": "Piercing",
       "Assessment": "Strong",
-      "Pts": "46 <52. <58\n54; 43"
+      "Pts": "44 <50. <56\n54; 43"
     },
     {
       "Action": "Fire Arrow Volley",
@@ -13475,7 +13475,7 @@
       "Formula": "Potency*3",
       "D_Effect": "Piercing",
       "Assessment": "Average",
-      "Pts": "40 <46. <52\n45; 22"
+      "Pts": "38 <44. <50\n45; 22"
     },
     {
       "Action": "Blinding Flare",
@@ -13534,8 +13534,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*3",
       "D_Effect": "Piercing",
-      "Assessment": "Weak",
-      "Pts": "57 <63. <69\n59; 44"
+      "Assessment": "Strong",
+      "Pts": "51 <57. <63\n59; 44"
     },
     {
       "Action": "Flame Arrow Rain",
@@ -13638,8 +13638,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*4",
       "D_Effect": "Piercing",
-      "Assessment": "Weak",
-      "Pts": "46 <52. <58\n50; 30"
+      "Assessment": "Average",
+      "Pts": "44 <50. <56\n50; 30"
     },
     {
       "Action": "Blightburn Close Burst",
@@ -13717,7 +13717,7 @@
       "E_SubType": "FreeMove",
       "Formula": "2",
       "Assessment": "Weak",
-      "Pts": "43 <47. <51\n43; 4"
+      "Pts": "42 <46. <50\n43; 4"
     },
     {
       "Action": "Ashfall Sliding Shot",
@@ -13760,8 +13760,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*5",
       "D_Effect": "Piercing",
-      "Assessment": "Average",
-      "Pts": "57 <63. <69\n62; 38"
+      "Assessment": "Strong",
+      "Pts": "51 <57. <63\n62; 38"
     },
     {
       "Action": "Blightburn Execution Burst",
@@ -15016,8 +15016,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*4",
       "D_Effect": "Burn",
-      "Assessment": "Weak",
-      "Pts": "53 <59. <65\n54; 42"
+      "Assessment": "Average",
+      "Pts": "49 <55. <61\n54; 42"
     },
     {
       "Action": "Firebomb Bladecast",
@@ -15032,7 +15032,7 @@
       "Action": "Staticbomb Bladecast",
       "TechSet": "Style",
       "Group": "Style_BurstBladecasting",
-      "Version": "3.6",
+      "Version": "3.7",
       "Affinity": "Metal",
       "Tier": "3",
       "Action#2": "Full",
@@ -15048,10 +15048,10 @@
       "Core Defense": "Evasion",
       "Defense": "Core",
       "E_Type": "Damage",
-      "Formula": "Potency*5",
+      "Formula": "Potency*4; Edge",
       "D_Effect": "Energy",
-      "Assessment": "Strong",
-      "Pts": "53 <59. <65\n62; 53"
+      "Assessment": "Average",
+      "Pts": "49 <55. <61\n55; 46"
     },
     {
       "Action": "Staticbomb Bladecast",
@@ -15116,7 +15116,7 @@
       "Formula": "Potency*3",
       "D_Effect": "Piercing",
       "Assessment": "Strong",
-      "Pts": "22 <26. <30\n29; 23"
+      "Pts": "23 <27. <31\n29; 23"
     },
     {
       "Action": "Muddy Pinning Bladecast",
@@ -15224,8 +15224,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*3",
       "D_Effect": "Piercing",
-      "Assessment": "Weak",
-      "Pts": "38 <42. <46\n39; 23"
+      "Assessment": "Average",
+      "Pts": "36 <40. <44\n39; 23"
     },
     {
       "Action": "Frostbloom Skewer",
@@ -15260,8 +15260,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*3",
       "D_Effect": "Piercing",
-      "Assessment": "Weak",
-      "Pts": "38 <42. <46\n39; 23"
+      "Assessment": "Average",
+      "Pts": "36 <40. <44\n39; 23"
     },
     {
       "Action": "Ashfall Skewer",
@@ -15511,7 +15511,7 @@
       "Formula": "Potency*2",
       "D_Effect": "Force",
       "Assessment": "Weak",
-      "Pts": "22 <26. <30\n24; 12"
+      "Pts": "23 <27. <31\n24; 12"
     },
     {
       "Action": "Frostbloom Binding Grab",
@@ -15547,7 +15547,7 @@
       "Formula": "Potency*2",
       "D_Effect": "Force",
       "Assessment": "Weak",
-      "Pts": "22 <26. <30\n24; 12"
+      "Pts": "23 <27. <31\n24; 12"
     },
     {
       "Action": "Cryoshock Binding Grab",
@@ -15630,7 +15630,7 @@
       "E_SubType": "Pushed",
       "Formula": "2",
       "Assessment": "Average",
-      "Pts": "46 <52. <58\n51; 5"
+      "Pts": "44 <50. <56\n51; 5"
     },
     {
       "Action": "Frostbloom Toss",
@@ -15680,7 +15680,7 @@
       "E_SubType": "Pushed",
       "Formula": "2",
       "Assessment": "Average",
-      "Pts": "46 <52. <58\n51; 5"
+      "Pts": "44 <50. <56\n51; 5"
     },
     {
       "Action": "Cryoshock Toss",
@@ -15759,7 +15759,7 @@
       "Formula": "Potency*2",
       "D_Effect": "Force",
       "Assessment": "Strong",
-      "Pts": "14 <18. <22\n22; 12"
+      "Pts": "15 <19. <23\n22; 12"
     },
     {
       "Action": "Sand Driver",
@@ -15859,7 +15859,7 @@
       "Formula": "Potency*4",
       "D_Effect": "Force",
       "Assessment": "Average",
-      "Pts": "35 <39. <43\n38; 24"
+      "Pts": "34 <38. <42\n38; 24"
     },
     {
       "Action": "Sand Cannon",
@@ -15929,7 +15929,7 @@
       "Formula": "Potency",
       "D_Effect": "Force",
       "Assessment": "Weak",
-      "Pts": "22 <26. <30\n24; 8"
+      "Pts": "23 <27. <31\n24; 8"
     },
     {
       "Action": "Flame Breaking Jab",
@@ -15970,7 +15970,7 @@
       "Formula": "Potency",
       "D_Effect": "Force",
       "Assessment": "Strong",
-      "Pts": "14 <18. <22\n21; 8"
+      "Pts": "15 <19. <23\n21; 8"
     },
     {
       "Action": "Lightning Breaking Jab",
@@ -16040,8 +16040,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*2",
       "D_Effect": "Force",
-      "Assessment": "Average",
-      "Pts": "49 <55. <61\n55; 12"
+      "Assessment": "Strong",
+      "Pts": "45 <51. <57\n55; 12"
     },
     {
       "Action": "Blightburn Shattering Palm",
@@ -16082,8 +16082,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*2",
       "D_Effect": "Force",
-      "Assessment": "Average",
-      "Pts": "49 <55. <61\n55; 12"
+      "Assessment": "Strong",
+      "Pts": "45 <51. <57\n55; 12"
     },
     {
       "Action": "Ironsand Shattering Palm",
@@ -16162,7 +16162,7 @@
       "E_SubType": "Pushed",
       "Formula": "2",
       "Assessment": "Average",
-      "Pts": "14 <18. <22\n19; 5"
+      "Pts": "15 <19. <23\n19; 5"
     },
     {
       "Action": "Tidal Push Hands",
@@ -16284,7 +16284,7 @@
       "Formula": "Potency*4",
       "D_Effect": "Force",
       "Assessment": "Average",
-      "Pts": "43 <47. <51\n46; 39"
+      "Pts": "42 <46. <50\n46; 39"
     },
     {
       "Action": "Vining Single Whip",
@@ -16347,7 +16347,7 @@
       "Formula": "Potency",
       "D_Effect": "Force",
       "Assessment": "Strong",
-      "Pts": "14 <18. <22\n21; 8"
+      "Pts": "15 <19. <23\n21; 8"
     },
     {
       "Action": "Cold Beak Strike",
@@ -16472,7 +16472,7 @@
       "Formula": "Potency*3",
       "D_Effect": "Force",
       "Assessment": "Weak",
-      "Pts": "43 <47. <51\n44; 30"
+      "Pts": "42 <46. <50\n44; 30"
     },
     {
       "Action": "Vining Spreading Wings",
@@ -16572,7 +16572,7 @@
       "E_SubType": "FreeMove",
       "Formula": "Cmb_MvDash",
       "Assessment": "Weak",
-      "Pts": "22 <26. <30\n23; 8"
+      "Pts": "23 <27. <31\n23; 8"
     },
     {
       "Action": "Flame Stumbling Kick",
@@ -16823,7 +16823,7 @@
       "E_SubType": "Add",
       "D_Effect": "Dodge",
       "Assessment": "Strong",
-      "Pts": "43 <47. <51\n49; 13"
+      "Pts": "42 <46. <50\n49; 13"
     },
     {
       "Action": "Polarized Slip Strike",
@@ -16862,7 +16862,7 @@
       "E_SubType": "Add",
       "D_Effect": "Dodge",
       "Assessment": "Strong",
-      "Pts": "43 <47. <51\n49; 13"
+      "Pts": "42 <46. <50\n49; 13"
     },
     {
       "Action": "Soaking Slip Strike",
@@ -17064,8 +17064,8 @@
       "E_SubType": "Jump",
       "Formula": "Cmb_MvDash",
       "D_Effect": "2",
-      "Assessment": "Average",
-      "Pts": "46 <50. <54\n51; 10"
+      "Assessment": "Strong",
+      "Pts": "44 <48. <52\n51; 10"
     },
     {
       "Action": "Flame Meteor Heel",
@@ -17114,8 +17114,8 @@
       "E_SubType": "Jump",
       "Formula": "Cmb_MvDash",
       "D_Effect": "2",
-      "Assessment": "Average",
-      "Pts": "46 <50. <54\n50; 10"
+      "Assessment": "Strong",
+      "Pts": "44 <48. <52\n50; 10"
     },
     {
       "Action": "Cold Meteor Heel",
@@ -17353,8 +17353,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*3",
       "D_Effect": "Force",
-      "Assessment": "Weak",
-      "Pts": "38 <42. <46\n39; 23"
+      "Assessment": "Average",
+      "Pts": "36 <40. <44\n39; 23"
     },
     {
       "Action": "Cryoshock Hammerhead",
@@ -17487,7 +17487,7 @@
       "Formula": "Potency*3",
       "D_Effect": "Force",
       "Assessment": "Strong",
-      "Pts": "46 <52. <58\n54; 23"
+      "Pts": "44 <50. <56\n54; 23"
     },
     {
       "Action": "Ashfall Suplex",
@@ -17577,7 +17577,7 @@
       "E_SubType": "Pushed",
       "Formula": "4",
       "Assessment": "Average",
-      "Pts": "43 <47. <51\n47; 25"
+      "Pts": "42 <46. <50\n47; 25"
     },
     {
       "Action": "Ashfall Throw",
@@ -17846,8 +17846,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*3",
       "D_Effect": "Force",
-      "Assessment": "Weak",
-      "Pts": "38 <42. <46\n39; 23"
+      "Assessment": "Average",
+      "Pts": "36 <40. <44\n39; 23"
     },
     {
       "Action": "Frostbloom Hammerfist",
@@ -17881,8 +17881,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*3",
       "D_Effect": "Force",
-      "Assessment": "Weak",
-      "Pts": "38 <42. <46\n39; 23"
+      "Assessment": "Average",
+      "Pts": "36 <40. <44\n39; 23"
     },
     {
       "Action": "Ashfall Hammerfist",
@@ -17969,8 +17969,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*3",
       "D_Effect": "Force",
-      "Assessment": "Strong",
-      "Pts": "22 <26. <30\n28; 18"
+      "Assessment": "Average",
+      "Pts": "23 <27. <31\n28; 18"
     },
     {
       "Action": "Vining Shoulder Check",
@@ -18070,7 +18070,7 @@
       "Formula": "Potency*4",
       "D_Effect": "Force",
       "Assessment": "Average",
-      "Pts": "35 <39. <43\n38; 24"
+      "Pts": "34 <38. <42\n38; 24"
     },
     {
       "Action": "Vining Iron Ram",
@@ -18143,7 +18143,7 @@
       "Formula": "Potency*2",
       "D_Effect": "Force",
       "Assessment": "Weak",
-      "Pts": "22 <26. <30\n24; 12"
+      "Pts": "23 <27. <31\n24; 12"
     },
     {
       "Action": "Ashfall Wrist Lock",
@@ -18249,8 +18249,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*6",
       "D_Effect": "Force",
-      "Assessment": "Weak",
-      "Pts": "57 <63. <69\n58; 36"
+      "Assessment": "Average",
+      "Pts": "51 <57. <63\n58; 36"
     },
     {
       "Action": "Vining Breaking Lock",
@@ -18299,8 +18299,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*6",
       "D_Effect": "Force",
-      "Assessment": "Weak",
-      "Pts": "57 <63. <69\n58; 36"
+      "Assessment": "Average",
+      "Pts": "51 <57. <63\n58; 36"
     },
     {
       "Action": "Sand Breaking Lock",
@@ -18388,7 +18388,7 @@
       "Formula": "Potency*2",
       "D_Effect": "Force",
       "Assessment": "Strong",
-      "Pts": "22 <26. <30\n30; 15"
+      "Pts": "23 <27. <31\n30; 15"
     },
     {
       "Action": "Polarized Hooking Hand",
@@ -18502,7 +18502,7 @@
       "Formula": "Potency*3",
       "D_Effect": "Force",
       "Assessment": "Average",
-      "Pts": "35 <39. <43\n39; 23"
+      "Pts": "34 <38. <42\n39; 23"
     },
     {
       "Action": "Vining Mantis Strike",
@@ -18675,8 +18675,8 @@
       "E_SubType": "Jump",
       "Formula": "Cmb_MvDash",
       "D_Effect": "1",
-      "Assessment": "Average",
-      "Pts": "35 <39. <43\n40; 8"
+      "Assessment": "Strong",
+      "Pts": "34 <38. <42\n40; 8"
     },
     {
       "Action": "Flame Bounding Strike",
@@ -18723,8 +18723,8 @@
       "E_SubType": "Jump",
       "Formula": "Cmb_MvDash",
       "D_Effect": "1",
-      "Assessment": "Weak",
-      "Pts": "35 <39. <43\n37; 8"
+      "Assessment": "Average",
+      "Pts": "34 <38. <42\n37; 8"
     },
     {
       "Action": "Cold Bounding Strike",
@@ -18801,7 +18801,7 @@
       "Formula": "Potency",
       "D_Effect": "Force",
       "Assessment": "Average",
-      "Pts": "14 <18. <22\n19; 8"
+      "Pts": "15 <19. <23\n19; 8"
     },
     {
       "Action": "Polarized Point Strike",
@@ -18899,8 +18899,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*6",
       "D_Effect": "Force",
-      "Assessment": "Weak",
-      "Pts": "57 <63. <69\n59; 36"
+      "Assessment": "Strong",
+      "Pts": "51 <57. <63\n59; 36"
     },
     {
       "Action": "Cold Paralyzing Touch",
@@ -19359,7 +19359,7 @@
       "E_SubType": "Fly",
       "Formula": "Cmb_MvDash",
       "Assessment": "Weak",
-      "Pts": "14 <18. <22\n16; 8"
+      "Pts": "15 <19. <23\n16; 8"
     },
     {
       "Action": "Flying Iron Kick",
@@ -19516,7 +19516,7 @@
       "E_Type": "Move",
       "E_SubType": "Fall",
       "Assessment": "Average",
-      "Pts": "46 <50. <54\n49; 3"
+      "Pts": "44 <48. <52\n49; 3"
     },
     {
       "Action": "Lightning Skyfall Kick",
@@ -19683,7 +19683,7 @@
       "E_SubType": "Pushed",
       "Formula": "3",
       "Assessment": "Strong",
-      "Pts": "35 <39. <43\n41; 9"
+      "Pts": "34 <38. <42\n41; 9"
     },
     {
       "Action": "Frostbloom Sweeping Throw",
@@ -19734,7 +19734,7 @@
       "E_SubType": "Pushed",
       "Formula": "3",
       "Assessment": "Strong",
-      "Pts": "35 <39. <43\n41; 9"
+      "Pts": "34 <38. <42\n41; 9"
     },
     {
       "Action": "Cryoshock Sweeping Throw",
@@ -19841,7 +19841,7 @@
       "Formula": "Potency*4",
       "D_Effect": "Force",
       "Assessment": "Weak",
-      "Pts": "40 <46. <52\n42; 30"
+      "Pts": "38 <44. <50\n42; 30"
     },
     {
       "Action": "Vining Cross",
@@ -19881,7 +19881,7 @@
       "Formula": "Potency*4",
       "D_Effect": "Force",
       "Assessment": "Weak",
-      "Pts": "40 <46. <52\n42; 30"
+      "Pts": "38 <44. <50\n42; 30"
     },
     {
       "Action": "Sand Cross",
@@ -19961,8 +19961,8 @@
       "E_Target": "Self",
       "E_Type": "Move",
       "Formula": "Cmb_MvDash",
-      "Assessment": "Weak",
-      "Pts": "35 <39. <43\n37; 5"
+      "Assessment": "Average",
+      "Pts": "34 <38. <42\n37; 5"
     },
     {
       "Action": "Flame Clashing Strike",
@@ -20039,7 +20039,7 @@
       "Formula": "Potency",
       "D_Effect": "Force",
       "Assessment": "Weak",
-      "Pts": "22 <26. <30\n24; 8"
+      "Pts": "23 <27. <31\n24; 8"
     },
     {
       "Action": "Flame Raking Claw",
@@ -20147,8 +20147,8 @@
       "E_Type": "Move",
       "E_SubType": "FreeMove",
       "Formula": "Cmb_MvDash",
-      "Assessment": "Weak",
-      "Pts": "24 <30. <36\n28; 8"
+      "Assessment": "Average",
+      "Pts": "22 <28. <34\n28; 8"
     },
     {
       "Action": "Iron Pouncing Tiger",
@@ -20260,7 +20260,7 @@
       "E_SubType": "Fly",
       "Formula": "1",
       "Assessment": "Average",
-      "Pts": "14 <18. <22\n18; 1"
+      "Pts": "15 <19. <23\n18; 1"
     },
     {
       "Action": "Flying Wind Hook Kick",
@@ -20384,8 +20384,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*4",
       "D_Effect": "Force",
-      "Assessment": "Average",
-      "Pts": "43 <47. <51\n48; 39"
+      "Assessment": "Strong",
+      "Pts": "42 <46. <50\n48; 39"
     },
     {
       "Action": "Lightning Tornado Kick",
@@ -22386,8 +22386,8 @@
       "E_Type": "HP",
       "E_SubType": "Heal",
       "Formula": "Potency",
-      "Assessment": "Average",
-      "Pts": "40 <46. <52\n46; 33"
+      "Assessment": "Strong",
+      "Pts": "38 <44. <50\n46; 33"
     },
     {
       "Action": "Healing Meadow",
@@ -22420,8 +22420,8 @@
       "E_Type": "HP",
       "E_SubType": "Heal",
       "Formula": "Potency",
-      "Assessment": "Weak",
-      "Pts": "57 <63. <69\n57; 33"
+      "Assessment": "Average",
+      "Pts": "51 <57. <63\n57; 33"
     },
     {
       "Action": "Cleansing Meadow",
@@ -22488,7 +22488,7 @@
       "E_Type": "Status",
       "E_SubType": "Remove Any",
       "Assessment": "Weak",
-      "Pts": "13 <17. <21\n13; 13"
+      "Pts": "12 <16. <20\n13; 13"
     },
     {
       "Action": "Verdant Renewal",
@@ -22511,7 +22511,7 @@
       "E_Type": "Status",
       "E_SubType": "Remove Any",
       "Assessment": "Weak",
-      "Pts": "19 <23. <27\n19; 19"
+      "Pts": "18 <22. <26\n19; 19"
     },
     {
       "Action": "Entangle",
@@ -22588,8 +22588,8 @@
       "E_Type": "Terrain",
       "E_SubType": "Add",
       "D_Effect": "Harsh",
-      "Assessment": "Weak",
-      "Pts": "53 <59. <65\n57; 10"
+      "Assessment": "Strong",
+      "Pts": "49 <55. <61\n57; 10"
     },
     {
       "Action": "Bramblefield",
@@ -22629,8 +22629,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*2",
       "D_Effect": "Force",
-      "Assessment": "Average",
-      "Pts": "46 <52. <58\n53; 29"
+      "Assessment": "Strong",
+      "Pts": "44 <50. <56\n53; 29"
     },
     {
       "Action": "Seed Storm",
@@ -22663,7 +22663,7 @@
       "Formula": "1",
       "D_Effect": "tree",
       "Assessment": "Strong",
-      "Pts": "46 <52. <58\n54; 0",
+      "Pts": "44 <50. <56\n54; 0",
       "C.Pts": "3",
       "Notes": "Fall damage (3)"
     },
@@ -22730,8 +22730,8 @@
       "E_Type": "Terrain",
       "E_SubType": "Add",
       "D_Effect": "Fog",
-      "Assessment": "Average",
-      "Pts": "46 <52. <58\n52; 12"
+      "Assessment": "Strong",
+      "Pts": "44 <50. <56\n52; 12"
     },
     {
       "Action": "Smotherseed",
@@ -22753,7 +22753,7 @@
       "Action": "Tree Grove",
       "TechSet": "Style",
       "Group": "Style_TimberConjuring",
-      "Version": "3.5",
+      "Version": "3.6",
       "Affinity": "Wood",
       "Tier": "4",
       "Action#2": "Full",
@@ -22764,14 +22764,14 @@
       "Skill": "Materialize",
       "Range": "1-4",
       "Target": "Spaces",
-      "Size": "4",
+      "Size": "3",
       "Core Defense": "Evasion",
       "E_Type": "Structure",
       "E_SubType": "Count",
-      "Formula": "4",
+      "Formula": "3",
       "D_Effect": "trees",
-      "Assessment": "Strong",
-      "Pts": "57 <63. <69\n67; 0",
+      "Assessment": "Weak",
+      "Pts": "51 <57. <63\n53; 0",
       "C.Pts": "3",
       "Notes": "Fall damage (3)"
     },
@@ -22796,7 +22796,7 @@
       "E_Type": "Damage",
       "Formula": "Edge",
       "D_Effect": "Piercing",
-      "Pts": "5; (HP) + 1(Effective) + 2(4 Spaces)"
+      "Pts": "4; (HP) + 1(Effective) + 1(3 Spaces)"
     },
     {
       "Action": "Tree Grove",
@@ -22805,7 +22805,7 @@
       "E_SubType": "Add",
       "Formula": "1",
       "D_Effect": "Vined",
-      "Pts": "7; (Add Vined) + 1(Effective) + 3(4 Spaces)"
+      "Pts": "5; (Add Vined) + 1(Effective) + 1(3 Spaces)"
     },
     {
       "Action": "Tree Grove",
@@ -22814,7 +22814,7 @@
       "E_SubType": "Pushed",
       "Formula": "3",
       "D_Effect": "upwards, on top of the tree. On failure, the target can choose to enter an adjacent space or raise to the surface of the tree.",
-      "Pts": "55; (Pushed) + 3(Effective) + 10(4 Spaces) + 30(Structure) + 3(Custom)"
+      "Pts": "44; (Pushed) + 3(Effective) + 6(3 Spaces) + 23(Structure) + 3(Custom)"
     },
     {
       "Action": "Verdant Heal",
@@ -22835,8 +22835,8 @@
       "E_Type": "HP",
       "E_SubType": "Surge",
       "Formula": "TargetHV",
-      "Assessment": "Average",
-      "Pts": "22 <26. <30\n25; 6",
+      "Assessment": "Weak",
+      "Pts": "23 <27. <31\n25; 6",
       "Notes": "Style audit: new Wood variant of Heal."
     },
     {
@@ -22906,7 +22906,7 @@
       "Flavor": "You send a message across a short distance through the ether.",
       "D_Effect": "The target hears a short message you whisper as part of this technique.",
       "Assessment": "???",
-      "Pts": "2 <6. <10\n0; 0",
+      "Pts": "3 <7. <11\n0; 0",
       "Notes": "Style audit: new Wood variant of Message."
     },
     {
@@ -22945,7 +22945,7 @@
       "Flavor": "You stretch sound waves so that they travel farther without getting louder at the source.",
       "D_Effect": "While you maintain focus on this technique, you make sound in the area become audible up to 5x its normal range.",
       "Assessment": "???",
-      "Pts": "27 <33. <39\n0; 0",
+      "Pts": "23 <29. <35\n0; 0",
       "Notes": "Style audit: new Wood variant of Amplify Sound."
     },
     {
@@ -22964,7 +22964,7 @@
       "Flavor": "You ensure those nearby cannot be heard by eavesdroppers.",
       "D_Effect": "While you maintain focus on this technique, sound cannot pass through the bounds of the area. Those within the area can only hear sounds produced within the area and sounds made in the area cannot be heard outside of the area.",
       "Assessment": "???",
-      "Pts": "30 <34. <38\n0; 0",
+      "Pts": "28 <32. <36\n0; 0",
       "Notes": "Style audit: new Wood variant of Sound Buffer."
     },
     {
@@ -22983,7 +22983,7 @@
       "Flavor": "You transmit a message across a vast distance through the ether.",
       "D_Effect": "The target hears a short message you whisper as part of this technique.",
       "Assessment": "???",
-      "Pts": "57 <63. <69\n0; 0",
+      "Pts": "51 <57. <63\n0; 0",
       "Notes": "Style audit: new Wood variant of Farsend Message."
     },
     {
@@ -23038,8 +23038,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*4",
       "D_Effect": "Force",
-      "Assessment": "Weak",
-      "Pts": "46 <52. <58\n49; 24",
+      "Assessment": "Average",
+      "Pts": "44 <50. <56\n49; 24",
       "C.Pts": "7",
       "Notes": "The lift is 2d6 damage"
     },
@@ -23081,8 +23081,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*4",
       "D_Effect": "Force",
-      "Assessment": "Average",
-      "Pts": "46 <52. <58\n53; 46"
+      "Assessment": "Strong",
+      "Pts": "44 <50. <56\n53; 46"
     },
     {
       "Action": "Wind Blast",
@@ -23120,8 +23120,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*4",
       "D_Effect": "Force",
-      "Assessment": "Weak",
-      "Pts": "53 <59. <65\n55; 42"
+      "Assessment": "Average",
+      "Pts": "49 <55. <61\n55; 42"
     },
     {
       "Action": "Wind Lance",
@@ -23192,7 +23192,7 @@
       "E_SubType": "Remove",
       "D_Effect": "Fog",
       "Assessment": "Strong",
-      "Pts": "24 <30. <36\n33; 8"
+      "Pts": "22 <28. <34\n33; 8"
     },
     {
       "Action": "Downdraft",
@@ -23233,7 +23233,7 @@
       "Formula": "Potency*3",
       "D_Effect": "Force",
       "Assessment": "Strong",
-      "Pts": "49 <55. <61\n57; 31"
+      "Pts": "45 <51. <57\n57; 31"
     },
     {
       "Action": "Twister",
@@ -23283,8 +23283,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*2",
       "D_Effect": "Force",
-      "Assessment": "Average",
-      "Pts": "57 <63. <69\n62; 28"
+      "Assessment": "Strong",
+      "Pts": "51 <57. <63\n62; 28"
     },
     {
       "Action": "Tornado",
@@ -23362,7 +23362,7 @@
       "Action": "Rising Force",
       "TechSet": "Style",
       "Group": "Style_WindForce",
-      "Version": "3.1",
+      "Version": "3.2",
       "Affinity": "Wood",
       "Tier": "1",
       "Action#2": "Swift",
@@ -23371,14 +23371,14 @@
       "Is Magic": "1",
       "Limits": "Focus",
       "Range": "1",
-      "Target": "Space",
+      "Target": "Blast",
       "Size": "1",
       "Requirement": "The area must contain open air.",
       "E_Type": "Terrain",
       "E_SubType": "Add",
       "D_Effect": "Liftstream",
       "Assessment": "Weak",
-      "Pts": "6 <10. <14\n6; 6"
+      "Pts": "7 <11. <15\n9; 9"
     },
     {
       "Action": "Gale",
@@ -23400,8 +23400,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*7",
       "D_Effect": "Force",
-      "Assessment": "Weak",
-      "Pts": "57 <63. <69\n60; 42"
+      "Assessment": "Strong",
+      "Pts": "51 <57. <63\n60; 42"
     },
     {
       "Action": "Gale",
@@ -23445,7 +23445,7 @@
       "Target": "Self",
       "D_Effect": "Until the end of the next round, you do not fall when you would normally fall at the end of every turn. You automatically fall whenever you are Injured. Other methods of falling still apply. ",
       "Assessment": "???",
-      "Pts": "19 <23. <27\n0; 0"
+      "Pts": "17 <21. <25\n0; 0"
     },
     {
       "Action": "Stop Fall",
@@ -23542,8 +23542,8 @@
       "E_Type": "Move",
       "E_SubType": "Fly",
       "Formula": "Cmb_MvDash",
-      "Assessment": "Weak",
-      "Pts": "19 <23. <27\n21; 13"
+      "Assessment": "Average",
+      "Pts": "18 <22. <26\n21; 13"
     },
     {
       "Action": "Burst Flight",
@@ -23575,7 +23575,7 @@
       "Formula": "Potency*4",
       "D_Effect": "Tension",
       "Assessment": "Weak",
-      "Pts": "14 <18. <22\n15; 15"
+      "Pts": "15 <19. <23\n15; 15"
     },
     {
       "Action": "Dust Ironwood",
@@ -23599,7 +23599,7 @@
       "Formula": "Potency*6",
       "D_Effect": "Tension",
       "Assessment": "Average",
-      "Pts": "19 <23. <27\n23; 23"
+      "Pts": "18 <22. <26\n23; 23"
     },
     {
       "Action": "Dust Area Plantlife",
@@ -23622,8 +23622,8 @@
       "E_Type": "Break",
       "Formula": "Potency*4",
       "D_Effect": "Tension",
-      "Assessment": "Average",
-      "Pts": "19 <23. <27\n24; 24"
+      "Assessment": "Strong",
+      "Pts": "18 <22. <26\n24; 24"
     },
     {
       "Action": "Flashfire",
@@ -23645,7 +23645,7 @@
       "E_Type": "EN",
       "Formula": "1",
       "Assessment": "Weak",
-      "Pts": "12 <16. <20\n12; 0"
+      "Pts": "11 <15. <19\n12; 0"
     },
     {
       "Action": "Flashfire",
@@ -23676,8 +23676,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*3",
       "D_Effect": "Burn",
-      "Assessment": "Average",
-      "Pts": "53 <59. <65\n59; 44"
+      "Assessment": "Strong",
+      "Pts": "49 <55. <61\n59; 44"
     },
     {
       "Action": "Fireblast",
@@ -23709,8 +23709,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*2",
       "D_Effect": "Burn",
-      "Assessment": "Weak",
-      "Pts": "57 <63. <69\n59; 23"
+      "Assessment": "Strong",
+      "Pts": "51 <57. <63\n59; 23"
     },
     {
       "Action": "Flame Pulsar",
@@ -23742,7 +23742,7 @@
       "Formula": "Potency*2",
       "D_Effect": "Burn",
       "Assessment": "Average",
-      "Pts": "14 <18. <22\n18; 12"
+      "Pts": "15 <19. <23\n18; 12"
     },
     {
       "Action": "Flame Bolt",
@@ -23808,7 +23808,7 @@
       "Formula": "Potency*3",
       "D_Effect": "Burn",
       "Assessment": "Weak",
-      "Pts": "46 <52. <58\n47; 35"
+      "Pts": "44 <50. <56\n47; 35"
     },
     {
       "Action": "Fireball",
@@ -23841,7 +23841,7 @@
       "Formula": "Potency*4",
       "D_Effect": "Burn",
       "Assessment": "Strong",
-      "Pts": "46 <52. <58\n55; 43"
+      "Pts": "44 <50. <56\n55; 43"
     },
     {
       "Action": "Radial Flame Blast",
@@ -23875,7 +23875,7 @@
       "Formula": "Potency*4",
       "D_Effect": "Burn",
       "Assessment": "Strong",
-      "Pts": "46 <52. <58\n54; 40"
+      "Pts": "44 <50. <56\n54; 40"
     },
     {
       "Action": "Flame Field",
@@ -23907,8 +23907,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*3",
       "D_Effect": "Burn",
-      "Assessment": "Weak",
-      "Pts": "40 <46. <52\n43; 43"
+      "Assessment": "Average",
+      "Pts": "38 <44. <50\n43; 43"
     },
     {
       "Action": "Fire Wall",
@@ -23934,8 +23934,8 @@
       "D_Type": "P",
       "Formula": "Edge*3",
       "D_Effect": "Burn",
-      "Assessment": "Average",
-      "Pts": "53 <59. <65\n59; 43"
+      "Assessment": "Strong",
+      "Pts": "49 <55. <61\n59; 43"
     },
     {
       "Action": "Fire Wall",
@@ -24007,7 +24007,7 @@
       "Formula": "2",
       "D_Effect": "Burn Aegis",
       "Assessment": "Weak",
-      "Pts": "19 <23. <27\n20; 13"
+      "Pts": "18 <22. <26\n20; 13"
     },
     {
       "Action": "Group Flame Guard",
@@ -24040,8 +24040,8 @@
       "E_SubType": "Set",
       "Formula": "2",
       "D_Effect": "Burn Aegis",
-      "Assessment": "Weak",
-      "Pts": "15 <19. <23\n16; 8"
+      "Assessment": "Average",
+      "Pts": "13 <17. <21\n16; 8"
     },
     {
       "Action": "Swift Flame Guard",
@@ -24074,7 +24074,7 @@
       "Formula": "Potency*4",
       "D_Effect": "Tension",
       "Assessment": "Weak",
-      "Pts": "14 <18. <22\n15; 15"
+      "Pts": "15 <19. <23\n15; 15"
     },
     {
       "Action": "Dust Area Glass",
@@ -24097,8 +24097,8 @@
       "E_Type": "Break",
       "Formula": "Potency*4",
       "D_Effect": "Tension",
-      "Assessment": "Average",
-      "Pts": "19 <23. <27\n24; 24"
+      "Assessment": "Strong",
+      "Pts": "18 <22. <26\n24; 24"
     },
     {
       "Action": "Glass Spike",
@@ -24122,7 +24122,7 @@
       "Formula": "Potency*2",
       "D_Effect": "Piercing",
       "Assessment": "Weak",
-      "Pts": "14 <18. <22\n15; 15"
+      "Pts": "15 <19. <23\n15; 15"
     },
     {
       "Action": "Conjure Glass Storm",
@@ -24179,7 +24179,7 @@
       "Formula": "2",
       "D_Effect": "block",
       "Assessment": "Weak",
-      "Pts": "13 <17. <21\n14; 0"
+      "Pts": "12 <16. <20\n14; 0"
     },
     {
       "Action": "Swift Glass Wall",
@@ -24232,7 +24232,7 @@
       "Target": "Self",
       "D_Effect": "Until the end of the next round, you do not fall when you would normally fall at the end of every turn. You automatically fall whenever you are Injured. Other methods of falling still apply. ",
       "Assessment": "???",
-      "Pts": "19 <23. <27\n0; 0",
+      "Pts": "17 <21. <25\n0; 0",
       "Notes": "Style audit: new Fire variant of Sustained Flight."
     },
     {
@@ -24333,7 +24333,7 @@
       "E_SubType": "Fly",
       "Formula": "Cmb_MvDash",
       "Assessment": "Strong",
-      "Pts": "11 <15. <19\n17; 8"
+      "Pts": "10 <14. <18\n17; 8"
     },
     {
       "Action": "Jet Burst",
@@ -24387,7 +24387,7 @@
       "E_SubType": "Add",
       "D_Effect": "Fog",
       "Assessment": "Average",
-      "Pts": "24 <30. <36\n29; 16"
+      "Pts": "22 <28. <34\n29; 16"
     },
     {
       "Action": "Choking Smoke",
@@ -24418,8 +24418,8 @@
       "E_Type": "Terrain",
       "E_SubType": "Add",
       "D_Effect": "Fog",
-      "Assessment": "Weak",
-      "Pts": "49 <55. <61\n53; 12"
+      "Assessment": "Strong",
+      "Pts": "45 <51. <57\n53; 12"
     },
     {
       "Action": "Burning Ash",
@@ -24458,8 +24458,8 @@
       "E_Type": "Terrain",
       "E_SubType": "Add",
       "D_Effect": "Fog",
-      "Assessment": "Average",
-      "Pts": "57 <63. <69\n62; 19"
+      "Assessment": "Strong",
+      "Pts": "51 <57. <63\n62; 19"
     },
     {
       "Action": "Burning Ash Storm",
@@ -24502,8 +24502,8 @@
       "E_Type": "Terrain",
       "E_SubType": "Add",
       "D_Effect": "Harsh",
-      "Assessment": "Weak",
-      "Pts": "57 <63. <69\n58; 8"
+      "Assessment": "Average",
+      "Pts": "51 <57. <63\n58; 8"
     },
     {
       "Action": "Spike Growth",
@@ -24545,8 +24545,8 @@
       "E_Type": "Terrain",
       "E_SubType": "Add",
       "D_Effect": "Harsh",
-      "Assessment": "Weak",
-      "Pts": "57 <63. <69\n59; 10"
+      "Assessment": "Strong",
+      "Pts": "51 <57. <63\n59; 10"
     },
     {
       "Action": "Richter",
@@ -24578,7 +24578,7 @@
       "Action": "Earthquake",
       "TechSet": "Style",
       "Group": "Style_Cataclysm",
-      "Version": "3.4",
+      "Version": "3.5",
       "Affinity": "Earth",
       "Tier": "5",
       "Action#2": "Full",
@@ -24596,8 +24596,8 @@
       "E_Type": "Terrain",
       "E_SubType": "Add",
       "D_Effect": "Harsh",
-      "Assessment": "Average",
-      "Pts": "64 <70. <76\n69; 13",
+      "Assessment": "Strong",
+      "Pts": "56 <62. <68\n64; 13",
       "C.Pts": "19",
       "Notes": "This is also doing a lot of fall damage (13) and pushing them down 6 squares (6)."
     },
@@ -24618,11 +24618,9 @@
       "Defense": "Core",
       "E_Type": "Damage",
       "E_SubType": "Status:Aflame",
-      "D_Val": "2",
-      "D_Type": "P",
-      "Formula": "0",
+      "Formula": "Potency",
       "D_Effect": "Force",
-      "Pts": "39; (Status) + 12(Blast 3) + 19(Custom)"
+      "Pts": "34; (Status) + 9(Blast 3) + 19(Custom)"
     },
     {
       "Action": "Earthquake",
@@ -24833,7 +24831,7 @@
       "E_SubType": "Add",
       "D_Effect": "Sodden",
       "Assessment": "Weak",
-      "Pts": "27 <33. <39\n27; 13"
+      "Pts": "23 <29. <35\n27; 13"
     },
     {
       "Action": "Quicksand",
@@ -24867,8 +24865,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*3",
       "D_Effect": "Burn",
-      "Assessment": "Weak",
-      "Pts": "53 <59. <65\n57; 45"
+      "Assessment": "Strong",
+      "Pts": "49 <55. <61\n57; 45"
     },
     {
       "Action": "Burning Coals",
@@ -24901,8 +24899,8 @@
       "E_Type": "Terrain",
       "E_SubType": "Add",
       "D_Effect": "Harsh",
-      "Assessment": "Weak",
-      "Pts": "53 <59. <65\n54; 8"
+      "Assessment": "Average",
+      "Pts": "49 <55. <61\n54; 8"
     },
     {
       "Action": "Seism",
@@ -25005,7 +25003,7 @@
       "Formula": "1",
       "D_Effect": "Sand Aegis",
       "Assessment": "Weak",
-      "Pts": "27 <31. <35\n27; 9"
+      "Pts": "26 <30. <34\n27; 9"
     },
     {
       "Action": "Group Sand Guard",
@@ -25039,7 +25037,7 @@
       "Formula": "1",
       "D_Effect": "Sand Aegis",
       "Assessment": "Weak",
-      "Pts": "15 <19. <23\n15; 5"
+      "Pts": "13 <17. <21\n15; 5"
     },
     {
       "Action": "Swift Sand Guard",
@@ -25071,8 +25069,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*2",
       "D_Effect": "Force",
-      "Assessment": "Average",
-      "Pts": "46 <52. <58\n53; 29"
+      "Assessment": "Strong",
+      "Pts": "44 <50. <56\n53; 29"
     },
     {
       "Action": "Rockslide",
@@ -25104,8 +25102,8 @@
       "E_SubType": "Count",
       "Formula": "1",
       "D_Effect": "stalagmite",
-      "Assessment": "Weak",
-      "Pts": "46 <52. <58\n49; 0",
+      "Assessment": "Average",
+      "Pts": "44 <50. <56\n49; 0",
       "C.Pts": "3",
       "Notes": " Fall damage(3)"
     },
@@ -25163,7 +25161,7 @@
       "Formula": "4",
       "D_Effect": "blocks, each adjacent to each other,",
       "Assessment": "Strong",
-      "Pts": "53 <59. <65\n61; 0"
+      "Pts": "49 <55. <61\n61; 0"
     },
     {
       "Action": "Granite Wall",
@@ -25219,7 +25217,7 @@
       "Formula": "Potency*4",
       "D_Effect": "Tension",
       "Assessment": "Weak",
-      "Pts": "14 <18. <22\n15; 15"
+      "Pts": "15 <19. <23\n15; 15"
     },
     {
       "Action": "Dust Crystal",
@@ -25266,8 +25264,8 @@
       "E_Type": "Break",
       "Formula": "Potency*4",
       "D_Effect": "Tension",
-      "Assessment": "Average",
-      "Pts": "19 <23. <27\n24; 24"
+      "Assessment": "Strong",
+      "Pts": "18 <22. <26\n24; 24"
     },
     {
       "Action": "Dust Obsidian",
@@ -25290,8 +25288,8 @@
       "E_Type": "Break",
       "Formula": "Potency*7",
       "D_Effect": "Tension",
-      "Assessment": "Weak",
-      "Pts": "40 <44. <48\n40; 40"
+      "Assessment": "Average",
+      "Pts": "37 <41. <45\n40; 40"
     },
     {
       "Action": "Tremor",
@@ -25357,7 +25355,7 @@
       "E_SubType": "Remove",
       "D_Effect": "Harsh",
       "Assessment": "Weak",
-      "Pts": "6 <10. <14\n8; 8"
+      "Pts": "7 <11. <15\n8; 8"
     },
     {
       "Action": "Rocky Terrain",
@@ -25382,7 +25380,7 @@
       "E_SubType": "Add",
       "D_Effect": "Harsh",
       "Assessment": "Weak",
-      "Pts": "24 <30. <36\n26; 10"
+      "Pts": "22 <28. <34\n26; 10"
     },
     {
       "Action": "Rocky Terrain",
@@ -25411,7 +25409,7 @@
       "Core Defense": "12",
       "D_Effect": "You make vertical terrain able to be climbed without the half speed penalty.",
       "Assessment": "???",
-      "Pts": "24 <30. <36\n0; 0"
+      "Pts": "22 <28. <34\n0; 0"
     },
     {
       "Action": "Footholds",
@@ -25439,7 +25437,7 @@
       "Core Defense": "Evasion",
       "D_Effect": "The earth is removed from the area, creating a 1 space deep hole in its place.",
       "Assessment": "Strong",
-      "Pts": "46 <52. <58\n54; 0"
+      "Pts": "44 <50. <56\n54; 0"
     },
     {
       "Action": "Ground Splitter",
@@ -25522,8 +25520,8 @@
       "E_SubType": "Set",
       "Formula": "10",
       "D_Effect": "Mantle",
-      "Assessment": "Weak",
-      "Pts": "43 <49. <55\n46; 23"
+      "Assessment": "Average",
+      "Pts": "39 <45. <51\n46; 23"
     },
     {
       "Action": "Group Armor Up",
@@ -25556,8 +25554,8 @@
       "E_SubType": "Set",
       "Formula": "5",
       "D_Effect": "Mantle",
-      "Assessment": "Average",
-      "Pts": "15 <19. <23\n19; 6"
+      "Assessment": "Strong",
+      "Pts": "13 <17. <21\n19; 6"
     },
     {
       "Action": "Swift Armor Up",
@@ -25590,7 +25588,7 @@
       "Formula": "Potency*2",
       "D_Effect": "Piercing",
       "Assessment": "Weak",
-      "Pts": "14 <18. <22\n15; 15"
+      "Pts": "15 <19. <23\n15; 15"
     },
     {
       "Action": "Conjure Shard Storm",
@@ -25647,7 +25645,7 @@
       "Formula": "3",
       "D_Effect": "blocks, each adjacent to each other,",
       "Assessment": "Average",
-      "Pts": "43 <47. <51\n47; 0"
+      "Pts": "42 <46. <50\n47; 0"
     },
     {
       "Action": "Iron Wall",
@@ -25702,8 +25700,8 @@
       "E_SubType": "Count",
       "Formula": "1",
       "D_Effect": "block",
-      "Assessment": "Average",
-      "Pts": "17 <21. <25\n22; 0"
+      "Assessment": "Strong",
+      "Pts": "16 <20. <24\n22; 0"
     },
     {
       "Action": "Swift Iron Wall",
@@ -25741,7 +25739,7 @@
       "Action": "Steel Wall",
       "TechSet": "Style",
       "Group": "Style_IronConjuring",
-      "Version": "3.4",
+      "Version": "3.5",
       "Affinity": "Metal",
       "Tier": "3",
       "Action#2": "Full",
@@ -25758,8 +25756,8 @@
       "E_SubType": "Count",
       "Formula": "3",
       "D_Effect": "blocks, each adjacent to each other,",
-      "Assessment": "Strong",
-      "Pts": "53 <59. <65\n62; 0"
+      "Assessment": "Average",
+      "Pts": "49 <55. <61\n55; 0"
     },
     {
       "Action": "Steel Wall",
@@ -25772,7 +25770,7 @@
       "Action": "Steel Wall",
       "E_Type": "Structure",
       "E_SubType": "HP",
-      "Formula": "20",
+      "Formula": "15",
       "D_Effect": "block",
       "Pts": "0; "
     },
@@ -25791,7 +25789,7 @@
       "E_SubType": "Pushed",
       "Formula": "2",
       "D_Effect": "upwards, on top of the block. On failure, the target can choose to enter an adjacent space or raise to the surface of the block.",
-      "Pts": "62; (Pushed) + 1(Effective) + 56(Structure)"
+      "Pts": "55; (Pushed) + 1(Effective) + 49(Structure)"
     },
     {
       "Action": "Lightning Shaft",
@@ -25813,7 +25811,7 @@
       "E_Type": "EN",
       "Formula": "1",
       "Assessment": "Average",
-      "Pts": "12 <16. <20\n16; 0"
+      "Pts": "11 <15. <19\n16; 0"
     },
     {
       "Action": "Lightning Shaft",
@@ -25838,7 +25836,7 @@
       "Action": "Lightning Bolt",
       "TechSet": "Style",
       "Group": "Style_Lightning",
-      "Version": "3.6",
+      "Version": "3.7",
       "Affinity": "Metal",
       "Tier": "3",
       "Action#2": "Full",
@@ -25855,10 +25853,10 @@
       "E_Type": "Damage",
       "D_Val": "4",
       "D_Type": "P",
-      "Formula": "Edge*3",
+      "Formula": "Edge*2",
       "D_Effect": "Energy",
       "Assessment": "Strong",
-      "Pts": "53 <59. <65\n62; 55"
+      "Pts": "49 <55. <61\n57; 50"
     },
     {
       "Action": "Lightning Bolt",
@@ -25889,8 +25887,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*6",
       "D_Effect": "Energy",
-      "Assessment": "Average",
-      "Pts": "57 <63. <69\n63; 63"
+      "Assessment": "Strong",
+      "Pts": "51 <57. <63\n63; 63"
     },
     {
       "Action": "Magnetic Glide",
@@ -25960,7 +25958,7 @@
       "Action": "Hover",
       "TechSet": "Style",
       "Group": "Style_MagneticFlight",
-      "Version": "3.1",
+      "Version": "3.2",
       "Affinity": "Metal",
       "Tier": "3",
       "Action#2": "Swift",
@@ -25970,13 +25968,13 @@
       "Skill": "Flux",
       "Target": "Target",
       "Flavor": "You maintain a hover in place using magnetic flux.",
-      "Core Defense": "12",
+      "Core Defense": "14",
       "E_Target": "Self",
       "E_Type": "Move",
       "E_SubType": "Fly",
       "Formula": "1",
-      "Assessment": "Strong",
-      "Pts": "5 <9. <13\n13; 1"
+      "Assessment": "Average",
+      "Pts": "4 <8. <12\n9; 1"
     },
     {
       "Action": "Hover",
@@ -25985,7 +25983,7 @@
       "E_Type": "Move",
       "E_SubType": "Fly",
       "Formula": "Cmb_MvDash",
-      "Pts": "12; (Fly) + 4(Easy DC)"
+      "Pts": "8; (Fly)"
     },
     {
       "Action": "Magnetic Soft Landing",
@@ -26014,7 +26012,7 @@
       "Target": "Self",
       "D_Effect": "Until the end of the next round, you do not fall when you would normally fall at the end of every turn. You automatically fall whenever you are Injured. Other methods of falling still apply. ",
       "Assessment": "???",
-      "Pts": "19 <23. <27\n0; 0",
+      "Pts": "17 <21. <25\n0; 0",
       "Notes": "Style audit: new Metal variant of Sustained Flight."
     },
     {
@@ -26054,7 +26052,7 @@
       "Formula": "Potency*4",
       "D_Effect": "Tension",
       "Assessment": "Weak",
-      "Pts": "14 <18. <22\n15; 15"
+      "Pts": "15 <19. <23\n15; 15"
     },
     {
       "Action": "Dust Steel",
@@ -26078,7 +26076,7 @@
       "Formula": "Potency*6",
       "D_Effect": "Tension",
       "Assessment": "Average",
-      "Pts": "19 <23. <27\n23; 23"
+      "Pts": "18 <22. <26\n23; 23"
     },
     {
       "Action": "Dust Area Metal",
@@ -26101,8 +26099,8 @@
       "E_Type": "Break",
       "Formula": "Potency*4",
       "D_Effect": "Tension",
-      "Assessment": "Average",
-      "Pts": "19 <23. <27\n24; 24"
+      "Assessment": "Strong",
+      "Pts": "18 <22. <26\n24; 24"
     },
     {
       "Action": "Dust Mithral",
@@ -26125,8 +26123,8 @@
       "E_Type": "Break",
       "Formula": "Potency*6",
       "D_Effect": "Tension",
-      "Assessment": "Average",
-      "Pts": "30 <34. <38\n34; 34"
+      "Assessment": "Strong",
+      "Pts": "28 <32. <36\n34; 34"
     },
     {
       "Action": "Shock Bolt",
@@ -26149,7 +26147,7 @@
       "Formula": "Potency*2",
       "D_Effect": "Energy",
       "Assessment": "Weak",
-      "Pts": "14 <18. <22\n15; 12"
+      "Pts": "15 <19. <23\n15; 12"
     },
     {
       "Action": "Shock Bolt",
@@ -26215,7 +26213,7 @@
       "Formula": "Potency*3",
       "D_Effect": "Energy",
       "Assessment": "Average",
-      "Pts": "46 <52. <58\n51; 35"
+      "Pts": "44 <50. <56\n51; 35"
     },
     {
       "Action": "Shock Bomb",
@@ -26247,8 +26245,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*4",
       "D_Effect": "Energy",
-      "Assessment": "Average",
-      "Pts": "46 <52. <58\n52; 43"
+      "Assessment": "Strong",
+      "Pts": "44 <50. <56\n52; 43"
     },
     {
       "Action": "Radial Static Blast",
@@ -26320,7 +26318,7 @@
       "Formula": "2",
       "D_Effect": "Shock Aegis",
       "Assessment": "Weak",
-      "Pts": "19 <23. <27\n20; 13"
+      "Pts": "18 <22. <26\n20; 13"
     },
     {
       "Action": "Group Shock Guard",
@@ -26353,8 +26351,8 @@
       "E_SubType": "Set",
       "Formula": "2",
       "D_Effect": "Shock Aegis",
-      "Assessment": "Weak",
-      "Pts": "15 <19. <23\n16; 8"
+      "Assessment": "Average",
+      "Pts": "13 <17. <21\n16; 8"
     },
     {
       "Action": "Swift Shock Guard",
@@ -26386,7 +26384,7 @@
       "Formula": "Potency*2",
       "D_Effect": "Cold",
       "Assessment": "Weak",
-      "Pts": "14 <18. <22\n15; 12"
+      "Pts": "15 <19. <23\n15; 12"
     },
     {
       "Action": "Ice Shot",
@@ -26452,7 +26450,7 @@
       "Formula": "Potency*3",
       "D_Effect": "Cold",
       "Assessment": "Average",
-      "Pts": "46 <52. <58\n51; 35"
+      "Pts": "44 <50. <56\n51; 35"
     },
     {
       "Action": "Cold Blast",
@@ -26484,8 +26482,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*4",
       "D_Effect": "Cold",
-      "Assessment": "Average",
-      "Pts": "46 <52. <58\n52; 43"
+      "Assessment": "Strong",
+      "Pts": "44 <50. <56\n52; 43"
     },
     {
       "Action": "Radial Cold Blast",
@@ -26557,7 +26555,7 @@
       "Formula": "2",
       "D_Effect": "Cold Aegis",
       "Assessment": "Weak",
-      "Pts": "19 <23. <27\n20; 13"
+      "Pts": "18 <22. <26\n20; 13"
     },
     {
       "Action": "Group Cold Guard",
@@ -26590,8 +26588,8 @@
       "E_SubType": "Set",
       "Formula": "2",
       "D_Effect": "Cold Aegis",
-      "Assessment": "Weak",
-      "Pts": "15 <19. <23\n16; 8"
+      "Assessment": "Average",
+      "Pts": "13 <17. <21\n16; 8"
     },
     {
       "Action": "Swift Cold Guard",
@@ -26621,8 +26619,8 @@
       "E_Target": "Self",
       "E_Type": "EN",
       "Formula": "1",
-      "Assessment": "Strong",
-      "Pts": "7 <11. <15\n13; 0"
+      "Assessment": "Average",
+      "Pts": "8 <12. <16\n13; 0"
     },
     {
       "Action": "Frostbite",
@@ -26664,8 +26662,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*4",
       "D_Effect": "Cold",
-      "Assessment": "Average",
-      "Pts": "46 <52. <58\n53; 40"
+      "Assessment": "Strong",
+      "Pts": "44 <50. <56\n53; 40"
     },
     {
       "Action": "Diamond Dust",
@@ -26680,7 +26678,7 @@
       "Action": "Chilling Cone",
       "TechSet": "Style",
       "Group": "Style_Frost",
-      "Version": "3.5",
+      "Version": "3.6",
       "Affinity": "Water",
       "Tier": "3",
       "Action#2": "Full",
@@ -26695,10 +26693,12 @@
       "Core Defense": "Warding",
       "Defense": "Core",
       "E_Type": "Damage",
-      "Formula": "Potency*4",
+      "D_Val": "1",
+      "D_Type": "P",
+      "Formula": "Potency*3",
       "D_Effect": "Cold",
       "Assessment": "Strong",
-      "Pts": "53 <59. <65\n62; 51"
+      "Pts": "49 <55. <61\n57; 46"
     },
     {
       "Action": "Chilling Cone",
@@ -26729,8 +26729,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*6",
       "D_Effect": "Energy",
-      "Assessment": "Average",
-      "Pts": "57 <63. <69\n62; 36"
+      "Assessment": "Strong",
+      "Pts": "51 <57. <63\n62; 36"
     },
     {
       "Action": "Freezebind",
@@ -26780,8 +26780,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*3",
       "D_Effect": "Cold",
-      "Assessment": "Weak",
-      "Pts": "57 <63. <69\n61; 31"
+      "Assessment": "Strong",
+      "Pts": "51 <57. <63\n61; 31"
     },
     {
       "Action": "Rimehold",
@@ -26850,8 +26850,8 @@
       "E_Type": "Terrain",
       "E_SubType": "Add",
       "D_Effect": "Fog",
-      "Assessment": "Average",
-      "Pts": "40 <46. <52\n47; 12"
+      "Assessment": "Strong",
+      "Pts": "38 <44. <50\n47; 12"
     },
     {
       "Action": "Chillveil",
@@ -26892,8 +26892,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*2",
       "D_Effect": "Cold",
-      "Assessment": "Weak",
-      "Pts": "57 <63. <69\n58; 34"
+      "Assessment": "Average",
+      "Pts": "51 <57. <63\n58; 34"
     },
     {
       "Action": "Freezeveil",
@@ -26925,8 +26925,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*2",
       "D_Effect": "Force",
-      "Assessment": "Average",
-      "Pts": "46 <52. <58\n53; 29"
+      "Assessment": "Strong",
+      "Pts": "44 <50. <56\n53; 29"
     },
     {
       "Action": "Hail",
@@ -26960,8 +26960,8 @@
       "D_Type": "P",
       "Formula": "Edge*3",
       "D_Effect": "Force",
-      "Assessment": "Average",
-      "Pts": "46 <52. <58\n53; 42"
+      "Assessment": "Strong",
+      "Pts": "44 <50. <56\n53; 42"
     },
     {
       "Action": "Icestorm",
@@ -26994,7 +26994,7 @@
       "Formula": "1",
       "D_Effect": "glacier",
       "Assessment": "Strong",
-      "Pts": "46 <52. <58\n55; 0",
+      "Pts": "44 <50. <56\n55; 0",
       "C.Pts": "3",
       "Notes": " Fall damage(3)"
     },
@@ -27060,8 +27060,8 @@
       "E_SubType": "Count",
       "Formula": "5",
       "D_Effect": "blocks, each adjacent to each other,",
-      "Assessment": "Weak",
-      "Pts": "53 <59. <65\n56; 0"
+      "Assessment": "Average",
+      "Pts": "49 <55. <61\n56; 0"
     },
     {
       "Action": "Glacial Wall",
@@ -27108,8 +27108,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*4",
       "D_Effect": "Force",
-      "Assessment": "Average",
-      "Pts": "57 <63. <69\n62; 46"
+      "Assessment": "Strong",
+      "Pts": "51 <57. <63\n62; 46"
     },
     {
       "Action": "Blizzard",
@@ -27142,7 +27142,7 @@
       "Formula": "Potency*4",
       "D_Effect": "Tension",
       "Assessment": "Weak",
-      "Pts": "14 <18. <22\n15; 15"
+      "Pts": "15 <19. <23\n15; 15"
     },
     {
       "Action": "Dust Area Ice",
@@ -27165,8 +27165,8 @@
       "E_Type": "Break",
       "Formula": "Potency*4",
       "D_Effect": "Tension",
-      "Assessment": "Average",
-      "Pts": "19 <23. <27\n24; 24"
+      "Assessment": "Strong",
+      "Pts": "18 <22. <26\n24; 24"
     },
     {
       "Action": "Dust Albryst",
@@ -27189,20 +27189,20 @@
       "E_Type": "Break",
       "Formula": "Potency*7",
       "D_Effect": "Tension",
-      "Assessment": "Weak",
-      "Pts": "40 <44. <48\n40; 40"
+      "Assessment": "Average",
+      "Pts": "37 <41. <45\n40; 40"
     },
     {
       "Action": "Ice Sheet",
       "TechSet": "Style",
       "Group": "Style_IceSheets",
-      "Version": "3.2",
+      "Version": "3.3",
       "Affinity": "Water",
       "Tier": "2",
-      "Action#2": "Full",
-      "Generated Groups": "TechFilterType_Utility; Trait_Terrain; Stat_Chilled",
+      "Action#2": "Quick",
+      "Generated Groups": "TechFilterType_Utility; Trait_Terrain",
       "Keywords": "OnEnter",
-      "EN Cst": "2",
+      "EN Cst": "1",
       "Is Magic": "1",
       "Limits": "Focus",
       "Skill": "Transmute",
@@ -27214,23 +27214,14 @@
       "E_Type": "Terrain",
       "E_SubType": "Add",
       "D_Effect": "Slippery",
-      "Assessment": "Too Weak",
-      "Pts": "40 <46. <52\n35; 20"
-    },
-    {
-      "Action": "Ice Sheet",
-      "Defense": "Core",
-      "E_Type": "Status",
-      "E_SubType": "Add",
-      "Formula": "2",
-      "D_Effect": "Chilled",
-      "Pts": "15; (Add Chilled) + 10(Blast 2; On Enter)"
+      "Assessment": "Average",
+      "Pts": "17 <21. <25\n20; 20"
     },
     {
       "Action": "Ice Path",
       "TechSet": "Style",
       "Group": "Style_IceSheets",
-      "Version": "3.4",
+      "Version": "3.5",
       "Affinity": "Water",
       "Tier": "3",
       "Action#2": "Full",
@@ -27249,50 +27240,41 @@
       "E_SubType": "Add",
       "D_Effect": "Slippery",
       "Assessment": "Strong",
-      "Pts": "27 <33. <39\n36; 21"
+      "Pts": "23 <29. <35\n32; 21"
     },
     {
       "Action": "Ice Path",
       "Defense": "Core",
       "E_Type": "Status",
       "E_SubType": "Add",
-      "Formula": "2",
+      "Formula": "1",
       "D_Effect": "Chilled",
-      "Pts": "15; (Add Chilled) + 10(Wide Line 10; On Enter)"
+      "Pts": "11; (Add Chilled) + 8(Wide Line 10; On Enter)"
     },
     {
       "Action": "Large Ice Sheet",
       "TechSet": "Style",
       "Group": "Style_IceSheets",
-      "Version": "3.2",
+      "Version": "3.3",
       "Affinity": "Water",
-      "Tier": "4",
-      "Action#2": "Full",
-      "Generated Groups": "TechFilterType_Utility; Trait_Terrain; Stat_Chilled",
+      "Tier": "3",
+      "Action#2": "Quick",
+      "Generated Groups": "TechFilterType_Utility; Trait_Terrain",
       "Keywords": "OnEnter",
-      "EN Cst": "3",
+      "EN Cst": "2",
       "Is Magic": "1",
       "Limits": "Focus",
       "Skill": "Transmute",
       "Range": "1-4",
       "Target": "Blast",
-      "Size": "3",
+      "Size": "4",
       "Requirement": "This technique only targets spaces in the area with at least 1 foot of water or a sheet of ice.",
       "Core Defense": "Warding",
       "E_Type": "Terrain",
       "E_SubType": "Add",
       "D_Effect": "Slippery",
-      "Assessment": "Too Weak",
-      "Pts": "53 <59. <65\n43; 25"
-    },
-    {
-      "Action": "Large Ice Sheet",
-      "Defense": "Core",
-      "E_Type": "Status",
-      "E_SubType": "Add",
-      "Formula": "2",
-      "D_Effect": "Chilled",
-      "Pts": "18; (Add Chilled) + 13(Blast 3; On Enter)"
+      "Assessment": "Average",
+      "Pts": "26 <30. <34\n30; 30"
     },
     {
       "Action": "Message",
@@ -27309,7 +27291,7 @@
       "Flavor": "You send a message across a short distance through the ether.",
       "D_Effect": "The target hears a short message you whisper as part of this technique.",
       "Assessment": "???",
-      "Pts": "2 <6. <10\n0; 0"
+      "Pts": "3 <7. <11\n0; 0"
     },
     {
       "Action": "Distant Message",
@@ -27345,7 +27327,7 @@
       "Flavor": "You transmit a message across a vast distance through the ether.",
       "D_Effect": "The target hears a short message you whisper as part of this technique.",
       "Assessment": "???",
-      "Pts": "57 <63. <69\n0; 0"
+      "Pts": "51 <57. <63\n0; 0"
     },
     {
       "Action": "Revitalize",
@@ -27366,8 +27348,8 @@
       "E_Type": "HP",
       "E_SubType": "Surge",
       "Formula": "TargetHV",
-      "Assessment": "Weak",
-      "Pts": "40 <46. <52\n44; 6"
+      "Assessment": "Average",
+      "Pts": "38 <44. <50\n44; 6"
     },
     {
       "Action": "Revitalize",
@@ -27405,8 +27387,8 @@
       "Core Defense": "12",
       "E_Type": "Status",
       "E_SubType": "Remove Any",
-      "Assessment": "Too Weak",
-      "Pts": "27 <31. <35\n26; 13"
+      "Assessment": "Weak",
+      "Pts": "26 <30. <34\n26; 13"
     },
     {
       "Action": "Cleansing Aid",
@@ -27437,8 +27419,8 @@
       "D_Val": "1",
       "D_Type": "P",
       "Formula": "0",
-      "Assessment": "Average",
-      "Pts": "21 <25. <29\n26; 13"
+      "Assessment": "Strong",
+      "Pts": "20 <24. <28\n26; 13"
     },
     {
       "Action": "Renewal",
@@ -27467,7 +27449,7 @@
       "E_Type": "Status",
       "E_SubType": "Remove All",
       "Assessment": "Strong",
-      "Pts": "38 <42. <46\n44; 25"
+      "Pts": "36 <40. <44\n44; 25"
     },
     {
       "Action": "Purge",
@@ -27501,7 +27483,7 @@
       "E_SubType": "Heal",
       "Formula": "Potency",
       "Assessment": "Strong",
-      "Pts": "24 <30. <36\n33; 33"
+      "Pts": "22 <28. <34\n33; 33"
     },
     {
       "Action": "Cleansing Spring",
@@ -27526,8 +27508,8 @@
       "E_Type": "HP",
       "E_SubType": "Heal",
       "Formula": "Potency",
-      "Assessment": "Weak",
-      "Pts": "57 <63. <69\n57; 33"
+      "Assessment": "Average",
+      "Pts": "51 <57. <63\n57; 33"
     },
     {
       "Action": "Cleansing Spring",
@@ -27572,12 +27554,11 @@
       "Action": "Drench",
       "TechSet": "Style",
       "Group": "Style_StormCalling",
-      "Version": "3.4",
+      "Version": "3.5",
       "Affinity": "Water",
       "Tier": "2",
       "Action#2": "Quick",
       "Generated Groups": "TechFilterType_Utility; Stat_Soaked",
-      "EN Cst": "1",
       "Is Magic": "1",
       "Skill": "Materialize",
       "Range": "2-5",
@@ -27588,8 +27569,8 @@
       "E_Type": "Status",
       "E_SubType": "Add",
       "D_Effect": "Soaked",
-      "Assessment": "Too Weak",
-      "Pts": "17 <21. <25\n12; 12"
+      "Assessment": "Average",
+      "Pts": "9 <13. <17\n12; 12"
     },
     {
       "Action": "Rainstorm",
@@ -27614,7 +27595,7 @@
       "E_SubType": "Add",
       "D_Effect": "Fog",
       "Assessment": "Weak",
-      "Pts": "40 <46. <52\n42; 12"
+      "Pts": "38 <44. <50\n42; 12"
     },
     {
       "Action": "Rainstorm",
@@ -27653,8 +27634,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*4",
       "D_Effect": "Force",
-      "Assessment": "Weak",
-      "Pts": "49 <55. <61\n52; 39"
+      "Assessment": "Average",
+      "Pts": "45 <51. <57\n52; 39"
     },
     {
       "Action": "Driving Squall",
@@ -27676,7 +27657,7 @@
       "Action": "Typhoon",
       "TechSet": "Style",
       "Group": "Style_StormCalling",
-      "Version": "3.1",
+      "Version": "3.2",
       "Affinity": "Water",
       "Tier": "4",
       "Action#2": "Full",
@@ -27693,10 +27674,10 @@
       "Core Defense": "Brace",
       "Defense": "Core",
       "E_Type": "Damage",
-      "Formula": "Potency*2",
+      "Formula": "Potency; Edge",
       "D_Effect": "Force",
       "Assessment": "Average",
-      "Pts": "57 <63. <69\n64; 28"
+      "Pts": "51 <57. <63\n56; 20"
     },
     {
       "Action": "Typhoon",
@@ -27744,7 +27725,7 @@
       "E_SubType": "Add",
       "D_Effect": "Soaked",
       "Assessment": "Strong",
-      "Pts": "22 <26. <30\n30; 13"
+      "Pts": "23 <27. <31\n30; 13"
     },
     {
       "Action": "Water Surge",
@@ -27782,8 +27763,8 @@
       "E_Type": "Status",
       "E_SubType": "Add",
       "D_Effect": "Soaked",
-      "Assessment": "Average",
-      "Pts": "46 <52. <58\n53; 13",
+      "Assessment": "Strong",
+      "Pts": "44 <50. <56\n53; 13",
       "C.Pts": "7",
       "Notes": "This dos fall damage (7)"
     },
@@ -27825,8 +27806,8 @@
       "E_Type": "Status",
       "E_SubType": "Add",
       "D_Effect": "Soaked",
-      "Assessment": "Average",
-      "Pts": "53 <59. <65\n60; 19"
+      "Assessment": "Strong",
+      "Pts": "49 <55. <61\n60; 19"
     },
     {
       "Action": "Tidal Surge",
@@ -27867,7 +27848,7 @@
       "E_SubType": "Add",
       "D_Effect": "Soaked",
       "Assessment": "Weak",
-      "Pts": "46 <50. <54\n46; 13"
+      "Pts": "44 <48. <52\n46; 13"
     },
     {
       "Action": "Water Impact",
@@ -27908,8 +27889,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*3",
       "D_Effect": "Force",
-      "Assessment": "Weak",
-      "Pts": "57 <63. <69\n60; 40",
+      "Assessment": "Strong",
+      "Pts": "51 <57. <63\n60; 40",
       "C.Pts": "-9",
       "Notes": "The water limitation is quite debilitating (-9)"
     },
@@ -27957,8 +27938,8 @@
       "E_Type": "HP",
       "E_SubType": "Surge",
       "Formula": "TargetHV",
-      "Assessment": "Average",
-      "Pts": "22 <26. <30\n25; 6"
+      "Assessment": "Weak",
+      "Pts": "23 <27. <31\n25; 6"
     },
     {
       "Action": "Heal",
@@ -28014,12 +27995,11 @@
       "Action": "Current Shift",
       "TechSet": "Style",
       "Group": "Style_WaterShaping",
-      "Version": "3.1",
+      "Version": "3.2",
       "Affinity": "Water",
       "Tier": "1",
       "Action#2": "Quick",
       "Generated Groups": "TechFilterType_Utility; Trait_ForceMove; TechFilterType_Combat",
-      "EN Cst": "1",
       "Is Magic": "1",
       "Skill": "Transmute",
       "Range": "1-4",
@@ -28031,8 +28011,8 @@
       "E_Type": "Move",
       "E_SubType": "ForceMove",
       "Formula": "3",
-      "Assessment": "Too Weak",
-      "Pts": "14 <18. <22\n13; 13"
+      "Assessment": "Strong",
+      "Pts": "7 <11. <15\n13; 13"
     },
     {
       "Action": "Ripplehold",
@@ -28051,7 +28031,7 @@
       "Requirement": "This technique only targets spaces in the area with at least 1 foot of water.",
       "D_Effect": "the surface of water in the area does not form ripples or show any noticeable change as a reaction to forces.",
       "Assessment": "???",
-      "Pts": "6 <10. <14\n0; 0"
+      "Pts": "7 <11. <15\n0; 0"
     },
     {
       "Action": "Mire",
@@ -28076,7 +28056,7 @@
       "E_SubType": "Add",
       "D_Effect": "Harsh",
       "Assessment": "Weak",
-      "Pts": "24 <30. <36\n25; 10"
+      "Pts": "22 <28. <34\n25; 10"
     },
     {
       "Action": "Mire",
@@ -28109,8 +28089,8 @@
       "E_Type": "Terrain",
       "E_SubType": "Add",
       "D_Effect": "Sodden",
-      "Assessment": "Too Weak",
-      "Pts": "27 <33. <39\n26; 13"
+      "Assessment": "Weak",
+      "Pts": "23 <29. <35\n26; 13"
     },
     {
       "Action": "Marsh",
@@ -28141,7 +28121,7 @@
       "Formula": "1",
       "D_Effect": "Burst",
       "Assessment": "Weak",
-      "Pts": "6 <10. <14\n8; 8"
+      "Pts": "7 <11. <15\n8; 8"
     },
     {
       "Action": "Burst Empowerment",
@@ -28226,7 +28206,7 @@
       "E_SubType": "Remove",
       "D_Effect": "Burst",
       "Assessment": "Strong",
-      "Pts": "9 <13. <17\n16; 5",
+      "Pts": "8 <12. <16\n16; 5",
       "C.Pts": "-2",
       "Notes": "Removing Burst is part of the action (-2)"
     },
@@ -28241,11 +28221,12 @@
       "Action": "Burst Endurance",
       "TechSet": "Style",
       "Group": "Style_BurstArts",
-      "Version": "3.1",
+      "Version": "3.2",
       "Affinity": "Wood; Fire; Earth; Metal; Water",
       "Tier": "3",
       "Action#2": "Swift",
       "Generated Groups": "Trait_Cleanse:Stat_Burst; TechFilterType_Utility; Trait_Cleanse; Stat_Shielded",
+      "EN Cst": "1",
       "Is Magic": "1",
       "Limits": "1/Round",
       "Target": "Self",
@@ -28255,8 +28236,8 @@
       "E_Type": "Status",
       "E_SubType": "Remove",
       "D_Effect": "Burst",
-      "Assessment": "Strong",
-      "Pts": "5 <9. <13\n13; 5",
+      "Assessment": "Average",
+      "Pts": "8 <12. <16\n13; 5",
       "C.Pts": "-10",
       "Notes": "Removing Burst is part of the action (-2). Removing Multistat (-8)"
     },
@@ -28289,7 +28270,7 @@
       "E_SubType": "Remove",
       "D_Effect": "Burst",
       "Assessment": "Average",
-      "Pts": "27 <31. <35\n30; 5",
+      "Pts": "25 <29. <33\n30; 5",
       "C.Pts": "12",
       "Notes": "Life saver"
     },
@@ -28330,7 +28311,7 @@
       "Formula": "Potency*3",
       "D_Effect": "Force",
       "Assessment": "Average",
-      "Pts": "14 <18. <22\n19; 18"
+      "Pts": "15 <19. <23\n19; 18"
     },
     {
       "Action": "Surging Dust",
@@ -28362,7 +28343,7 @@
       "Formula": "Potency*5",
       "D_Effect": "Force",
       "Assessment": "Weak",
-      "Pts": "40 <46. <52\n42; 30",
+      "Pts": "38 <44. <50\n42; 30",
       "C.Pts": "3",
       "Notes": "This does fall damage (3)"
     },
@@ -28397,8 +28378,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*3",
       "D_Effect": "Force",
-      "Assessment": "Weak",
-      "Pts": "49 <55. <61\n53; 41"
+      "Assessment": "Strong",
+      "Pts": "45 <51. <57\n53; 41"
     },
     {
       "Action": "Dust Wave",
@@ -28412,7 +28393,7 @@
       "Action": "Dust Impact",
       "TechSet": "Style",
       "Group": "Style_DustFlux",
-      "Version": "3.4",
+      "Version": "3.5",
       "Affinity": "Wood; Fire; Earth; Metal; Water",
       "Tier": "4",
       "Action#2": "Quick",
@@ -28427,18 +28408,18 @@
       "Core Defense": "Brace",
       "Defense": "Core",
       "E_Type": "Damage",
-      "Formula": "Potency*4",
+      "Formula": "Potency*5",
       "D_Effect": "Force",
-      "Assessment": "Too Weak",
-      "Pts": "38 <42. <46\n29; 24"
+      "Assessment": "Average",
+      "Pts": "36 <40. <44\n39; 30"
     },
     {
       "Action": "Dust Impact",
       "Defense": "Core",
       "E_Type": "Move",
       "E_SubType": "Pushed",
-      "Formula": "2",
-      "Pts": "5; (Pushed)"
+      "Formula": "3",
+      "Pts": "9; (Pushed)"
     },
     {
       "Action": "Grab Object",
@@ -28458,7 +28439,7 @@
       "Core Defense": 10,
       "D_Effect": "An object of Bulk 15 is typically something up to 20 lbs and can easily be carried in both of a person's hands. Examples include large swords, boxes (1.5 feet cubed), a small creature, or many armor pieces. ",
       "Assessment": "???",
-      "Pts": "2 <6. <10\n0; 0"
+      "Pts": "3 <7. <11\n0; 0"
     },
     {
       "Action": "Grab Object",
@@ -28483,7 +28464,7 @@
       "Core Defense": 7,
       "D_Effect": "An object of Bulk 15 is typically something up to 20 lbs and can easily be carried in both of a person's hands. Examples include large swords, boxes (1.5 feet cubed), a small creature, or many armor pieces. ",
       "Assessment": "???",
-      "Pts": "2 <6. <10\n0; 0"
+      "Pts": "3 <7. <11\n0; 0"
     },
     {
       "Action": "Return Object",
@@ -28509,8 +28490,8 @@
       "Requirement": "The target must be an object that you have resonated and no more than Bulk 15.",
       "Core Defense": 7,
       "D_Effect": "An object of Bulk 15 is typically something up to 20 lbs and can easily be carried in both of a person's hands. Examples include large swords, boxes (1.5 feet cubed), a small creature, or many armor pieces. ",
-      "Assessment": "Strong",
-      "Pts": "2 <6. <10\n8; 0"
+      "Assessment": "Average",
+      "Pts": "3 <7. <11\n8; 0"
     },
     {
       "Action": "Send Object",
@@ -28539,26 +28520,25 @@
       "E_SubType": "Add",
       "D_Effect": "Fog",
       "Assessment": "Weak",
-      "Pts": "14 <18. <22\n16; 16"
+      "Pts": "15 <19. <23\n16; 16"
     },
     {
       "Action": "Camoflauge",
       "TechSet": "Style",
       "Group": "Style_DustShaping",
-      "Version": "3.1",
+      "Version": "3.2",
       "Affinity": "Wood; Fire; Earth; Metal; Water",
       "Tier": "1",
       "Action#2": "Quick",
       "Generated Groups": "TechFilterType_Utility; Stat_Hidden",
-      "EN Cst": "1",
       "Is Magic": "1",
       "Skill": "Transmute",
       "Target": "Self",
       "Flavor": "You cover yourself with loose material in the environment to blend in.",
       "Core Defense": "10",
       "D_Effect": "You target material in your environment that you can transmute and cover yourself with the material, giving yourself soft cover only for the purposes of remaining hidden.",
-      "Assessment": "Too Weak",
-      "Pts": "14 <18. <22\n8; 0"
+      "Assessment": "Weak",
+      "Pts": "7 <11. <15\n8; 0"
     },
     {
       "Action": "Camoflauge",
@@ -28584,7 +28564,7 @@
       "Flavor": "You transmute nearby particulate into a useful shape or form.",
       "D_Effect": "You make progress on a blueprint using dust of a material you can influence. The item you craft can be created in an adjacent space or immediately donned into yours or a willing adjacent character's gear slot. ",
       "Assessment": "???",
-      "Pts": "14 <18. <22\n0; 0"
+      "Pts": "15 <19. <23\n0; 0"
     },
     {
       "Action": "Dust Slasher",
@@ -28608,7 +28588,7 @@
       "Formula": "Potency*3",
       "D_Effect": "Piercing",
       "Assessment": "Average",
-      "Pts": "14 <18. <22\n18; 18"
+      "Pts": "15 <19. <23\n18; 18"
     },
     {
       "Action": "Dust Bludgeon",
@@ -28632,7 +28612,7 @@
       "Formula": "Potency*3",
       "D_Effect": "Force",
       "Assessment": "Average",
-      "Pts": "14 <18. <22\n18; 18"
+      "Pts": "15 <19. <23\n18; 18"
     },
     {
       "Action": "Grab Heavy Object",
@@ -28653,7 +28633,7 @@
       "Core Defense": 12,
       "D_Effect": "An object of Bulk 60 is usually small or medium sized and up to a weight of 100 lbs. Examples include tables, book shelves, crates (4 foot cubed), or small children. ",
       "Assessment": "???",
-      "Pts": "9 <13. <17\n0; 0"
+      "Pts": "8 <12. <16\n0; 0"
     },
     {
       "Action": "Grab Heavy Object",
@@ -28679,7 +28659,7 @@
       "Core Defense": 9,
       "D_Effect": "An object of Bulk 60 is usually small or medium sized and up to a weight of 100 lbs. Examples include tables, book shelves, crates (4 foot cubed), or small children. ",
       "Assessment": "???",
-      "Pts": "9 <13. <17\n0; 0"
+      "Pts": "8 <12. <16\n0; 0"
     },
     {
       "Action": "Return Heavy Object",
@@ -28706,8 +28686,8 @@
       "Requirement": "The target must be an object that is not resonated and no more than Bulk 60.",
       "Core Defense": 9,
       "D_Effect": "An object of Bulk 60 is usually small or medium sized and up to a weight of 100 lbs. Examples include tables, book shelves, crates (4 foot cubed), or small children. ",
-      "Assessment": "Too Weak",
-      "Pts": "9 <13. <17\n8; 0"
+      "Assessment": "Weak",
+      "Pts": "8 <12. <16\n8; 0"
     },
     {
       "Action": "Send Heavy Object",
@@ -28736,7 +28716,7 @@
       "Defense": "Core",
       "D_Effect": "The object flies to your space and floats at your side. The object is considered resonated for the next minute.",
       "Assessment": "???",
-      "Pts": "5 <9. <13\n0; 0"
+      "Pts": "4 <8. <12\n0; 0"
     },
     {
       "Action": "Distant Send Object",
@@ -28760,8 +28740,8 @@
       "E_Type": "Move",
       "E_SubType": "Fly",
       "Formula": 5,
-      "Assessment": "Average",
-      "Pts": "9 <13. <17\n14; 14"
+      "Assessment": "Strong",
+      "Pts": "8 <12. <16\n14; 14"
     },
     {
       "Action": "Ki Shot",
@@ -28783,7 +28763,7 @@
       "Formula": "Potency*3",
       "D_Effect": "Energy",
       "Assessment": "Average",
-      "Pts": "14 <18. <22\n18; 18"
+      "Pts": "15 <19. <23\n18; 18"
     },
     {
       "Action": "Cleaving Ki Blade",
@@ -28831,7 +28811,7 @@
       "Formula": "Edge*4",
       "D_Effect": "Energy",
       "Assessment": "Strong",
-      "Pts": "46 <52. <58\n54; 54"
+      "Pts": "44 <50. <56\n54; 54"
     },
     {
       "Action": "Force Shove"
@@ -28892,8 +28872,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*2",
       "D_Effect": "Force",
-      "Assessment": "Average",
-      "Pts": "14 <18. <22\n17; 12"
+      "Assessment": "Weak",
+      "Pts": "15 <19. <23\n17; 12"
     },
     {
       "Action": "Force Tap",
@@ -28927,8 +28907,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*6",
       "D_Effect": "Force",
-      "Assessment": "Weak",
-      "Pts": "40 <46. <52\n44; 36"
+      "Assessment": "Average",
+      "Pts": "38 <44. <50\n44; 36"
     },
     {
       "Action": "Force Slam",
@@ -28962,8 +28942,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*4",
       "D_Effect": "Force",
-      "Assessment": "Weak",
-      "Pts": "49 <55. <61\n53; 39"
+      "Assessment": "Strong",
+      "Pts": "45 <51. <57\n53; 39"
     },
     {
       "Action": "Force Wave",
@@ -28997,8 +28977,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*7",
       "D_Effect": "Force",
-      "Assessment": "Weak",
-      "Pts": "57 <63. <69\n59; 42"
+      "Assessment": "Strong",
+      "Pts": "51 <57. <63\n59; 42"
     },
     {
       "Action": "Force Smite",
@@ -29037,7 +29017,7 @@
       "Formula": "Potency*5",
       "D_Effect": "Energy",
       "Assessment": "Strong",
-      "Pts": "46 <52. <58\n54; 54"
+      "Pts": "44 <50. <56\n54; 54"
     },
     {
       "Action": "Hardball",
@@ -29061,7 +29041,7 @@
       "Formula": "Potency*2",
       "D_Effect": "Force",
       "Assessment": "Weak",
-      "Pts": "14 <18. <22\n15; 15"
+      "Pts": "15 <19. <23\n15; 15"
     },
     {
       "Action": "Conjure Skyfall",
@@ -29110,8 +29090,8 @@
       "D_Type": "P",
       "Formula": "Edge*3",
       "D_Effect": "Force",
-      "Assessment": "Average",
-      "Pts": "46 <52. <58\n53; 53"
+      "Assessment": "Strong",
+      "Pts": "44 <50. <56\n53; 53"
     },
     {
       "Action": "Create Platform",
@@ -29136,7 +29116,7 @@
       "Formula": "3",
       "D_Effect": "disks",
       "Assessment": "Average",
-      "Pts": "14 <18. <22\n19; 0"
+      "Pts": "15 <19. <23\n19; 0"
     },
     {
       "Action": "Create Platform",
@@ -29170,7 +29150,7 @@
       "Action": "Create Wall",
       "TechSet": "Style",
       "Group": "Style_MatterConstruction",
-      "Version": "3.3",
+      "Version": "3.4",
       "Affinity": "Wood; Fire; Earth; Metal; Water",
       "Tier": "2",
       "Action#2": "Full",
@@ -29187,8 +29167,8 @@
       "E_SubType": "Count",
       "Formula": "3",
       "D_Effect": "blocks, each adjacent to each other,",
-      "Assessment": "Too Weak",
-      "Pts": "40 <46. <52\n36; 0"
+      "Assessment": "Average",
+      "Pts": "38 <44. <50\n44; 0"
     },
     {
       "Action": "Create Wall",
@@ -29201,7 +29181,7 @@
       "Action": "Create Wall",
       "E_Type": "Structure",
       "E_SubType": "HP",
-      "Formula": "15",
+      "Formula": "20",
       "D_Effect": "block",
       "Pts": "0; "
     },
@@ -29212,13 +29192,13 @@
       "E_SubType": "Pushed",
       "Formula": "2",
       "D_Effect": "upwards, on top of the block. On failure, the target can choose to enter an adjacent space or raise to the surface of the block.",
-      "Pts": "36; (Pushed) + 1(Effective) + 30(Structure)"
+      "Pts": "44; (Pushed) + 1(Effective) + 38(Structure)"
     },
     {
       "Action": "Swift Platform",
       "TechSet": "Style",
       "Group": "Style_MatterConstruction",
-      "Version": "3.1",
+      "Version": "3.2",
       "Affinity": "Wood; Fire; Earth; Metal; Water",
       "Tier": "3",
       "Action#2": "Swift",
@@ -29236,8 +29216,8 @@
       "E_SubType": "Count",
       "Formula": "2",
       "D_Effect": "disks",
-      "Assessment": "Strong",
-      "Pts": "17 <21. <25\n25; 0"
+      "Assessment": "Average",
+      "Pts": "16 <20. <24\n19; 0"
     },
     {
       "Action": "Swift Platform",
@@ -29255,7 +29235,7 @@
     {
       "Action": "Swift Platform",
       "Defense": "Core",
-      "D_Effect": "Choose 3 more target spaces.",
+      "D_Effect": "Choose 1 more target space.",
       "Pts": "0; "
     },
     {
@@ -29263,9 +29243,9 @@
       "Defense": "Core",
       "E_Type": "Structure",
       "E_SubType": "Count",
-      "Formula": "2",
-      "D_Effect": "disks",
-      "Pts": "25; (Structure)"
+      "Formula": "1",
+      "D_Effect": "disk",
+      "Pts": "19; (Structure)"
     },
     {
       "Action": "Spirit Beacon",
@@ -29304,8 +29284,8 @@
       "Core Defense": "13",
       "Defense": "Core",
       "D_Effect": "You transfer the targets' consciousness to the spirit realm. See rules for traversing the spirit realm for more information.",
-      "Assessment": "Too Weak",
-      "Pts": "27 <33. <39\n24; 0",
+      "Assessment": "Weak",
+      "Pts": "23 <29. <35\n24; 0",
       "C.Pts": "-20",
       "Notes": "The unconscious effect is voluntary (-20)"
     },
@@ -29336,7 +29316,7 @@
       "Flavor": "You quickly set a spirit beacon at your current location.",
       "D_Effect": "You create a beacon of your location in the spirit realm. This allows you to see spirits out to 10 spaces from your location and speak to them from your beacon. The beacon moves with you as you move.",
       "Assessment": "???",
-      "Pts": "11 <15. <19\n0; 0"
+      "Pts": "9 <13. <17\n0; 0"
     },
     {
       "Action": "Swift Spirit Walk",
@@ -29359,8 +29339,8 @@
       "Core Defense": "13",
       "Defense": "Core",
       "D_Effect": "You transfer the targets' consciousness to the spirit realm. See rules for traversing the spirit realm for more information.",
-      "Assessment": "Too Weak",
-      "Pts": "21 <25. <29\n20; 0",
+      "Assessment": "Weak",
+      "Pts": "18 <22. <26\n20; 0",
       "C.Pts": "-40",
       "Notes": "The unconscious effect is voluntary (-20)"
     },
@@ -29560,7 +29540,7 @@
       "Formula": "Potency*3",
       "D_Effect": "Psyche",
       "Assessment": "Strong",
-      "Pts": "46 <52. <58\n55; 40"
+      "Pts": "44 <50. <56\n55; 40"
     },
     {
       "Action": "Poison Cloud",
@@ -29598,8 +29578,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*3",
       "D_Effect": "Psyche",
-      "Assessment": "Average",
-      "Pts": "46 <50. <54\n51; 27"
+      "Assessment": "Strong",
+      "Pts": "44 <48. <52\n51; 27"
     },
     {
       "Action": "Toxic Spore",
@@ -29644,8 +29624,8 @@
       "E_Type": "HP",
       "E_SubType": "Surge",
       "Formula": "TargetHV",
-      "Assessment": "Average",
-      "Pts": "22 <26. <30\n25; 6"
+      "Assessment": "Weak",
+      "Pts": "23 <27. <31\n25; 6"
     },
     {
       "Action": "Bloodknit",
@@ -29852,7 +29832,7 @@
       "Action": "Cloud of Darkness",
       "TechSet": "Style",
       "Group": "Style_Darkness",
-      "Version": "3.2",
+      "Version": "3.3",
       "Affinity": "Shadow",
       "Tier": "1",
       "Action#2": "Quick",
@@ -29862,12 +29842,12 @@
       "Limits": "Focus",
       "Range": "1-5",
       "Target": "Blast",
-      "Size": "1",
+      "Size": "2",
       "E_Type": "Terrain",
       "E_SubType": "Add",
       "D_Effect": "Darkness",
-      "Assessment": "Too Weak",
-      "Pts": "14 <18. <22\n12; 12"
+      "Assessment": "Weak",
+      "Pts": "15 <19. <23\n16; 16"
     },
     {
       "Action": "Shadow Walk",
@@ -29941,7 +29921,7 @@
       "E_SubType": "Add",
       "D_Effect": "Darkness",
       "Assessment": "Weak",
-      "Pts": "19 <23. <27\n19; 19"
+      "Pts": "18 <22. <26\n19; 19"
     },
     {
       "Action": "Group Shadow Walk",
@@ -29965,8 +29945,8 @@
       "E_Type": "Status",
       "E_SubType": "Focus",
       "D_Effect": "Invisible",
-      "Assessment": "Weak",
-      "Pts": "53 <59. <65\n55; 19",
+      "Assessment": "Strong",
+      "Pts": "47 <53. <59\n55; 19",
       "C.Pts": "-25",
       "Notes": "Removing the Multistat penalties as its not that impactful (-20). The Invisible status penalties here are severe (-5)"
     },
@@ -30182,12 +30162,11 @@
       "Action": "Pressure",
       "TechSet": "Style",
       "Group": "Style_GravityFlux",
-      "Version": "3.2",
+      "Version": "3.3",
       "Affinity": "Earth",
       "Tier": "2",
       "Action#2": "Quick",
       "Generated Groups": "TechFilterType_Utility; Trait_Terrain",
-      "EN Cst": "1",
       "Is Magic": "1",
       "Limits": "Focus",
       "Range": "1-4",
@@ -30196,8 +30175,8 @@
       "E_Type": "Terrain",
       "E_SubType": "Add",
       "D_Effect": "Heavy",
-      "Assessment": "Too Weak",
-      "Pts": "17 <21. <25\n13; 13"
+      "Assessment": "Average",
+      "Pts": "9 <13. <17\n13; 13"
     },
     {
       "Action": "Featherfall",
@@ -30244,8 +30223,8 @@
       "E_SubType": "Add",
       "Formula": "3",
       "D_Effect": "Earthblight",
-      "Assessment": "Weak",
-      "Pts": "43 <49. <55\n44; 17"
+      "Assessment": "Average",
+      "Pts": "39 <45. <51\n44; 17"
     },
     {
       "Action": "Gravity Force",
@@ -30259,7 +30238,7 @@
       "Action": "Gravity Well",
       "TechSet": "Style",
       "Group": "Style_GravityFlux",
-      "Version": "3.4",
+      "Version": "3.5",
       "Affinity": "Earth",
       "Tier": "5",
       "Action#2": "Full",
@@ -30271,14 +30250,14 @@
       "Skill": "Flux",
       "Range": "1-4",
       "Target": "Blast",
-      "Size": "3",
+      "Size": "2",
       "Flavor": "You create a small orb of gravity to suck your enemies into its center.",
       "Core Defense": "Brace",
       "E_Type": "Terrain",
       "E_SubType": "Add",
       "D_Effect": "Heavy",
-      "Assessment": "Strong",
-      "Pts": "64 <70. <76\n72; 13",
+      "Assessment": "Average",
+      "Pts": "56 <62. <68\n61; 10",
       "C.Pts": "9",
       "Notes": "Pulling a character to the center of an effect that causes immobilization is cruel and very powerful. (9)"
     },
@@ -30288,7 +30267,7 @@
       "E_Type": "Status",
       "E_SubType": "Add",
       "D_Effect": "Immobilized",
-      "Pts": "43; (Add Immobilized) + 28(Blast 3; On Enter)"
+      "Pts": "35; (Add Immobilized) + 20(Blast 2; On Enter)"
     },
     {
       "Action": "Gravity Well",
@@ -30298,7 +30277,7 @@
       "Formula": "1",
       "D_Effect": "towards the center of the area",
       "D_Traits": " ",
-      "Pts": "16; (Pulled) + 6(Blast 3; On Enter) + 9(Custom)"
+      "Pts": "16; (Pulled) + 6(Blast 2; On Enter) + 9(Custom)"
     },
     {
       "Action": "Restrain",
@@ -30351,7 +30330,7 @@
       "Action": "Rising Gravity",
       "TechSet": "Style",
       "Group": "Style_GravityForce",
-      "Version": "3.1",
+      "Version": "3.2",
       "Affinity": "Earth",
       "Tier": "1",
       "Action#2": "Swift",
@@ -30360,14 +30339,14 @@
       "Is Magic": "1",
       "Limits": "Focus",
       "Range": "1",
-      "Target": "Space",
+      "Target": "Blast",
       "Size": "1",
       "Requirement": "The area must contain open air.",
       "E_Type": "Terrain",
       "E_SubType": "Add",
       "D_Effect": "Liftstream",
       "Assessment": "Weak",
-      "Pts": "6 <10. <14\n6; 6",
+      "Pts": "7 <11. <15\n9; 9",
       "Notes": "Style audit: new Earth variant of Rising Force."
     },
     {
@@ -30390,8 +30369,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*6",
       "D_Effect": "Force",
-      "Assessment": "Average",
-      "Pts": "57 <63. <69\n62; 36"
+      "Assessment": "Strong",
+      "Pts": "51 <57. <63\n62; 36"
     },
     {
       "Action": "Prostrate",
@@ -30438,8 +30417,8 @@
       "E_Type": "Status",
       "E_SubType": "Remove",
       "D_Effect": "Shielded",
-      "Assessment": "Weak",
-      "Pts": "40 <46. <52\n44; 5"
+      "Assessment": "Average",
+      "Pts": "38 <44. <50\n44; 5"
     },
     {
       "Action": "Coagulate",
@@ -30478,8 +30457,8 @@
       "E_Type": "Status",
       "E_SubType": "Remove",
       "D_Effect": "Shielded",
-      "Assessment": "Weak",
-      "Pts": "57 <63. <69\n57; 5"
+      "Assessment": "Average",
+      "Pts": "51 <57. <63\n57; 5"
     },
     {
       "Action": "Attenuate",
@@ -30517,14 +30496,14 @@
       "Action": "Cardiac Seizure",
       "TechSet": "Style",
       "Group": "Style_Hemomancy",
-      "Version": "3.4",
+      "Version": "3.5",
       "Affinity": "Blood",
       "Tier": "5",
       "Action#2": "Full",
       "Generated Groups": "TechFilterType_Combat",
       "EN Cst": "1",
       "Is Magic": "1",
-      "Limits": "1/Round",
+      "Limits": "1/Conflict",
       "Skill": "Physio",
       "Range": "1-3",
       "Target": "Target",
@@ -30536,8 +30515,8 @@
       "E_Type": "Vitality",
       "E_SubType": "Remove",
       "Formula": "1",
-      "Assessment": "Average",
-      "Pts": "34 <40. <46\n39; 39"
+      "Assessment": "Strong",
+      "Pts": "31 <37. <43\n39; 39"
     },
     {
       "Action": "Darkvision",
@@ -30566,7 +30545,7 @@
       "Target": "Target",
       "D_Effect": "You create light on the target that creates bright light out to 5 spaces and dim light out a further 10 spaces.",
       "Assessment": "???",
-      "Pts": "2 <6. <10\n0; 0"
+      "Pts": "3 <7. <11\n0; 0"
     },
     {
       "Action": "Mirage",
@@ -30588,7 +30567,7 @@
       "E_SubType": "Focus",
       "D_Effect": "Choose an object, character, or some other visible phenomenon within sight to be your subject. The image appears in the target location, mimicking all visual aspect of the subject.",
       "Assessment": "???",
-      "Pts": "14 <18. <22\n0; 0"
+      "Pts": "15 <19. <23\n0; 0"
     },
     {
       "Action": "Light Illusion",
@@ -30642,7 +30621,7 @@
       "E_SubType": "Focus",
       "D_Effect": "You create an image of whatever you wish to appear in the target location. ",
       "Assessment": "???",
-      "Pts": "27 <31. <35\n0; 0"
+      "Pts": "26 <30. <34\n0; 0"
     },
     {
       "Action": "L. Light Illusion",
@@ -30672,7 +30651,7 @@
       "E_SubType": "Focus",
       "D_Effect": "You create an image of whatever you wish to appear in the target location. ",
       "Assessment": "???",
-      "Pts": "35 <39. <43\n0; 0"
+      "Pts": "34 <38. <42\n0; 0"
     },
     {
       "Action": "H. Light Illusion",
@@ -30700,8 +30679,8 @@
       "E_Type": "Status",
       "E_SubType": "Focus",
       "D_Effect": "Invisible",
-      "Assessment": "Weak",
-      "Pts": "27 <31. <35\n29; 19",
+      "Assessment": "Average",
+      "Pts": "26 <30. <34\n29; 19",
       "C.Pts": "-8",
       "Notes": "Removing the Multistat penalties as its not that impactful (-8). "
     },
@@ -30732,7 +30711,7 @@
       "Action": "Group Invisibility",
       "TechSet": "Style",
       "Group": "Style_Invisibility",
-      "Version": "3.5",
+      "Version": "3.6",
       "Affinity": "Light",
       "Tier": "4",
       "Action#2": "Full",
@@ -30741,16 +30720,16 @@
       "Is Magic": "1",
       "Limits": "Focus",
       "Skill": "Energize",
-      "Range": "Self",
-      "Target": "Blast",
-      "Size": "1",
-      "Flavor": "You and all around you become invisible and stay that way as long as you don't reveal your position.",
+      "Range": "1",
+      "Target": "Targets",
+      "Size": "2",
+      "Flavor": "You and someone beside you become invisible and stay that way as long as you don't reveal your position.",
       "Core Defense": "18",
       "E_Type": "Status",
       "E_SubType": "Focus",
       "D_Effect": "Invisible",
-      "Assessment": "Average",
-      "Pts": "31 <37. <43\n38; 28",
+      "Assessment": "Strong",
+      "Pts": "25 <31. <37\n37; 27",
       "C.Pts": "-8",
       "Notes": "Removing the Multistat penalties as its not that impactful (-8). "
     },
@@ -30781,7 +30760,7 @@
       "Action": "Wall of Invisibility",
       "TechSet": "Style",
       "Group": "Style_Invisibility",
-      "Version": "3.4",
+      "Version": "3.5",
       "Affinity": "Light",
       "Tier": "5",
       "Action#2": "Full",
@@ -30792,13 +30771,13 @@
       "Limits": "Focus",
       "Range": "1",
       "Target": "Wide Line",
-      "Size": "4",
+      "Size": "2",
       "Flavor": "You create a translucent wall of light that makes all within become invisible.",
       "E_Type": "Status",
       "E_SubType": "Add",
       "D_Effect": "Invisible",
       "Assessment": "Strong",
-      "Pts": "34 <40. <46\n42; 42"
+      "Pts": "26 <32. <38\n35; 35"
     },
     {
       "Action": "Wall of Invisibility",
@@ -30824,8 +30803,8 @@
       "E_Type": "HP",
       "E_SubType": "Surge",
       "Formula": "TargetHV",
-      "Assessment": "Average",
-      "Pts": "22 <26. <30\n25; 6",
+      "Assessment": "Weak",
+      "Pts": "23 <27. <31\n25; 6",
       "Notes": "Style audit: new Fire variant of Heal."
     },
     {
@@ -30938,8 +30917,8 @@
       "E_Type": "HP",
       "E_SubType": "Heal",
       "Formula": "Potency",
-      "Assessment": "Too Weak",
-      "Pts": "35 <39. <43\n34; 19"
+      "Assessment": "Weak",
+      "Pts": "34 <38. <42\n34; 19"
     },
     {
       "Action": "Enkindle",
@@ -31018,7 +30997,7 @@
       "E_Type": "EN",
       "Formula": "1",
       "Assessment": "Strong",
-      "Pts": "19 <23. <27\n26; 26",
+      "Pts": "18 <22. <26\n26; 26",
       "C.Pts": "20",
       "Notes": "We're trading a lot of EN (24)"
     },
@@ -31044,8 +31023,8 @@
       "Defense": "Core",
       "E_Type": "EN",
       "Formula": "-2",
-      "Assessment": "Weak",
-      "Pts": "22 <26. <30\n24; 24",
+      "Assessment": "Average",
+      "Pts": "20 <24. <28\n24; 24",
       "C.Pts": "12",
       "Notes": "We're trading EN (10)"
     },
@@ -31053,7 +31032,7 @@
       "Action": "Overcharge",
       "TechSet": "Style",
       "Group": "Style_ManaOverflow",
-      "Version": "3.0",
+      "Version": "3.1",
       "Affinity": "Wood",
       "Tier": "2",
       "Action#2": "Quick",
@@ -31066,10 +31045,10 @@
       "E_Target": "Self",
       "E_Type": "Status",
       "E_SubType": "Add",
-      "Formula": "2",
+      "Formula": "3",
       "D_Effect": "Burst",
-      "Assessment": "Too Weak",
-      "Pts": "17 <21. <25\n15; 15"
+      "Assessment": "Strong",
+      "Pts": "17 <21. <25\n23; 23"
     },
     {
       "Action": "Overflow Blast",
@@ -31093,7 +31072,7 @@
       "Formula": "Potency*5",
       "D_Effect": "Energy",
       "Assessment": "Strong",
-      "Pts": "40 <46. <52\n50; 38"
+      "Pts": "38 <44. <50\n50; 38"
     },
     {
       "Action": "Overflow Blast",
@@ -31134,7 +31113,7 @@
       "Formula": "0",
       "D_Effect": "Energy",
       "Assessment": "Average",
-      "Pts": "19 <23. <27\n23; 18"
+      "Pts": "18 <22. <26\n23; 18"
     },
     {
       "Action": "Ki Flare",
@@ -31166,8 +31145,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*3",
       "D_Effect": "Energy",
-      "Assessment": "Average",
-      "Pts": "57 <63. <69\n62; 40"
+      "Assessment": "Strong",
+      "Pts": "51 <57. <63\n62; 40"
     },
     {
       "Action": "Overflow Nova",
@@ -31192,12 +31171,12 @@
       "Action": "Unravel",
       "TechSet": "Style",
       "Group": "Style_ManaSevering",
-      "Version": "3.1",
+      "Version": "3.2",
       "Affinity": "Wood",
       "Tier": "2",
-      "Action#2": "Full",
+      "Action#2": "Quick",
       "Generated Groups": "TechFilterType_Utility",
-      "EN Cst": "2",
+      "EN Cst": "3",
       "Is Magic": "1",
       "Skill": "Energize",
       "Range": "1-4",
@@ -31208,8 +31187,8 @@
       "Core Defense": "Warding",
       "Defense": "Core",
       "E_Type": "BreakFocus",
-      "Assessment": "Too Weak",
-      "Pts": "40 <46. <52\n35; 35"
+      "Assessment": "Weak",
+      "Pts": "33 <37. <41\n35; 35"
     },
     {
       "Action": "Choke Flow",
@@ -31232,8 +31211,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*5",
       "D_Effect": "Psyche",
-      "Assessment": "Average",
-      "Pts": "49 <55. <61\n55; 45",
+      "Assessment": "Strong",
+      "Pts": "45 <51. <57\n55; 45",
       "C.Pts": "10",
       "Notes": "Raises the cost of a full turn of techniques (10)"
     },
@@ -31267,8 +31246,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*4",
       "D_Effect": "Energy",
-      "Assessment": "Too Weak",
-      "Pts": "38 <42. <46\n36; 24",
+      "Assessment": "Weak",
+      "Pts": "36 <40. <44\n36; 24",
       "C.Pts": "12",
       "Notes": "About 3-5 EN on a typical spell (12)"
     },
@@ -31299,8 +31278,8 @@
       "E_Type": "Terrain",
       "E_SubType": "Add",
       "D_Effect": "Fog",
-      "Assessment": "Average",
-      "Pts": "53 <59. <65\n58; 12"
+      "Assessment": "Strong",
+      "Pts": "49 <55. <61\n58; 12"
     },
     {
       "Action": "Miasma",
@@ -31350,7 +31329,7 @@
       "E_SubType": "Focus",
       "D_Effect": "Unconscious",
       "Assessment": "Average",
-      "Pts": "27 <31. <35\n31; 31"
+      "Pts": "26 <30. <34\n31; 31"
     },
     {
       "Action": "Sleep Spore",
@@ -31362,7 +31341,7 @@
       "Action": "Blightbloom",
       "TechSet": "Style",
       "Group": "Style_Miasma",
-      "Version": "3.4",
+      "Version": "3.5",
       "Affinity": "Corrosion",
       "Tier": "5",
       "Action#2": "Full",
@@ -31381,15 +31360,15 @@
       "E_SubType": "Add",
       "D_Effect": "Fog",
       "Assessment": "Average",
-      "Pts": "64 <70. <76\n71; 12"
+      "Pts": "56 <62. <68\n62; 12"
     },
     {
       "Action": "Blightbloom",
       "Defense": "Core",
       "E_Type": "Damage",
-      "Formula": "Potency*2",
+      "Formula": "Potency; Edge",
       "D_Effect": "Psyche",
-      "Pts": "31; (Psyche) + 13(Blast 1; On Enter)"
+      "Pts": "22; (Psyche) + 10(Blast 1; On Enter)"
     },
     {
       "Action": "Blightbloom",
@@ -31427,8 +31406,8 @@
       "E_Type": "Damage",
       "Formula": "Potency",
       "D_Effect": "Burn",
-      "Assessment": "Average",
-      "Pts": "22 <26. <30\n25; 8"
+      "Assessment": "Weak",
+      "Pts": "23 <27. <31\n25; 8"
     },
     {
       "Action": "Light Burst",
@@ -31476,7 +31455,7 @@
       "Formula": "Potency",
       "D_Effect": "Burn",
       "Assessment": "Weak",
-      "Pts": "24 <30. <36\n25; 11"
+      "Pts": "22 <28. <34\n25; 11"
     },
     {
       "Action": "Blinding Blast",
@@ -31522,8 +31501,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*3",
       "D_Effect": "Burn",
-      "Assessment": "Weak",
-      "Pts": "53 <59. <65\n54; 32"
+      "Assessment": "Average",
+      "Pts": "49 <55. <61\n54; 32"
     },
     {
       "Action": "Searing Light",
@@ -31571,7 +31550,7 @@
       "Formula": "Potency*3",
       "D_Effect": "Tension",
       "Assessment": "Strong",
-      "Pts": "46 <52. <58\n54; 41"
+      "Pts": "44 <50. <56\n54; 41"
     },
     {
       "Action": "Thunderclap",
@@ -31611,8 +31590,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*3",
       "D_Effect": "Tension",
-      "Assessment": "Average",
-      "Pts": "53 <59. <65\n58; 39"
+      "Assessment": "Strong",
+      "Pts": "49 <55. <61\n58; 39"
     },
     {
       "Action": "Deafening Blast",
@@ -31651,7 +31630,7 @@
       "E_Type": "EN",
       "Formula": "1",
       "Assessment": "Strong",
-      "Pts": "12 <16. <20\n19; 0"
+      "Pts": "11 <15. <19\n19; 0"
     },
     {
       "Action": "Sound Burst",
@@ -31699,8 +31678,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*2",
       "D_Effect": "Tension",
-      "Assessment": "Weak",
-      "Pts": "57 <63. <69\n59; 32"
+      "Assessment": "Strong",
+      "Pts": "51 <57. <63\n59; 32"
     },
     {
       "Action": "Boomburst",
@@ -31744,7 +31723,7 @@
       "Flavor": "You transmit information or a signal across a distance.",
       "D_Effect": "While you maintain focus on this technique, you send all sounds at your location to the target. ",
       "Assessment": "???",
-      "Pts": "24 <30. <36\n0; 0"
+      "Pts": "22 <28. <34\n0; 0"
     },
     {
       "Action": "Amplify Sound",
@@ -31763,7 +31742,7 @@
       "Flavor": "You stretch sound waves so that they travel farther without getting louder at the source.",
       "D_Effect": "While you maintain focus on this technique, you make sound in the area become audible up to 5x its normal range.",
       "Assessment": "???",
-      "Pts": "27 <33. <39\n0; 0"
+      "Pts": "23 <29. <35\n0; 0"
     },
     {
       "Action": "Sculpt Sound",
@@ -31784,7 +31763,7 @@
       "Core Defense": "Insight",
       "D_Effect": "While you maintain focus on this technique, you can alter the voice of a character or sound in the area. You can also amplify or deaden a sound, or transform one sound into another. All within the area hear the altered sound.",
       "Assessment": "???",
-      "Pts": "27 <31. <35\n0; 0"
+      "Pts": "26 <30. <34\n0; 0"
     },
     {
       "Action": "Sculpt Sound",
@@ -31808,7 +31787,7 @@
       "Flavor": "You ensure those nearby cannot be heard by eavesdroppers.",
       "D_Effect": "While you maintain focus on this technique, sound cannot pass through the bounds of the area. Those within the area can only hear sounds produced within the area and sounds made in the area cannot be heard outside of the area.",
       "Assessment": "???",
-      "Pts": "30 <34. <38\n0; 0"
+      "Pts": "28 <32. <36\n0; 0"
     },
     {
       "Action": "Displace",
@@ -31845,7 +31824,7 @@
       "Action": "Rising Stasis",
       "TechSet": "Style",
       "Group": "Style_StasisForce",
-      "Version": "3.1",
+      "Version": "3.2",
       "Affinity": "Metal",
       "Tier": "1",
       "Action#2": "Swift",
@@ -31854,14 +31833,14 @@
       "Is Magic": "1",
       "Limits": "Focus",
       "Range": "1",
-      "Target": "Space",
+      "Target": "Blast",
       "Size": "1",
       "Requirement": "The area must contain open air.",
       "E_Type": "Terrain",
       "E_SubType": "Add",
       "D_Effect": "Liftstream",
       "Assessment": "Weak",
-      "Pts": "6 <10. <14\n6; 6",
+      "Pts": "7 <11. <15\n9; 9",
       "Notes": "Style audit: new Metal variant of Rising Force."
     },
     {
@@ -31884,8 +31863,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*7",
       "D_Effect": "Force",
-      "Assessment": "Too Weak",
-      "Pts": "57 <63. <69\n51; 42"
+      "Assessment": "Weak",
+      "Pts": "51 <57. <63\n51; 42"
     },
     {
       "Action": "Expulsion",
@@ -31964,8 +31943,8 @@
       "D_Type": "P",
       "Formula": "Edge*2",
       "D_Effect": "Force",
-      "Assessment": "Average",
-      "Pts": "46 <52. <58\n52; 39"
+      "Assessment": "Strong",
+      "Pts": "44 <50. <56\n52; 39"
     },
     {
       "Action": "Displacement Wave",
@@ -31994,7 +31973,7 @@
       "Defense": "Core",
       "D_Effect": "You may use a Martial technique you know that requires the target object from the space the object is in as if you are in that space.",
       "Assessment": "???",
-      "Pts": "5 <9. <13\n0; 0"
+      "Pts": "4 <8. <12\n0; 0"
     },
     {
       "Action": "Temporal Anchor",
@@ -32031,7 +32010,7 @@
       "Formula": "20",
       "D_Effect": "back to a temporal anchor you are focusing on. If the temporal anchor is farther than this distance this technique fails.",
       "Assessment": "Weak",
-      "Pts": "35 <39. <43\n35; 35",
+      "Pts": "33 <37. <41\n35; 35",
       "C.Pts": "-15",
       "Notes": "Teleport has unique penalties(-15)"
     },
@@ -32051,8 +32030,8 @@
       "E_Type": "Move",
       "E_SubType": "Teleport",
       "Formula": "5",
-      "Assessment": "Too Weak",
-      "Pts": "14 <18. <22\n13; 13"
+      "Assessment": "Average",
+      "Pts": "10 <14. <18\n13; 13"
     },
     {
       "Action": "Swift Teleport",
@@ -32072,8 +32051,8 @@
       "E_Type": "Move",
       "E_SubType": "Teleport",
       "Formula": "5",
-      "Assessment": "Too Weak",
-      "Pts": "15 <19. <23\n13; 13"
+      "Assessment": "Average",
+      "Pts": "9 <13. <17\n13; 13"
     },
     {
       "Action": "Time Sensitivity",
@@ -32125,7 +32104,7 @@
       "Action": "Time Stop",
       "TechSet": "Style",
       "Group": "Style_TimeDilation",
-      "Version": "3.3",
+      "Version": "3.4",
       "Affinity": "Time",
       "Tier": "3",
       "Action#2": "Full",
@@ -32140,22 +32119,22 @@
       "E_Type": "Move",
       "E_SubType": "Temporal",
       "Formula": "6",
-      "Assessment": "Average",
-      "Pts": "64 <70. <76\n69; 38"
+      "Assessment": "Strong",
+      "Pts": "54 <60. <66\n66; 38"
     },
     {
       "Action": "Time Stop",
       "Defense": "Core",
       "E_Type": "Move",
       "E_SubType": "Temporal",
-      "Formula": "10",
-      "Pts": "31; (Temporal) + -7(Hard DC)"
+      "Formula": "9",
+      "Pts": "28; (Temporal) + -6(Hard DC)"
     },
     {
       "Action": "Group Time Stop",
       "TechSet": "Style",
       "Group": "Style_TimeDilation",
-      "Version": "3.4",
+      "Version": "3.5",
       "Affinity": "Time",
       "Tier": "5",
       "Action#2": "Full",
@@ -32171,16 +32150,16 @@
       "E_Type": "Move",
       "E_SubType": "Temporal",
       "Formula": "3",
-      "Assessment": "Weak",
-      "Pts": "79 <85. <91\n82; 28"
+      "Assessment": "Strong",
+      "Pts": "61 <67. <73\n69; 28"
     },
     {
       "Action": "Group Time Stop",
       "Defense": "Core",
       "E_Type": "Move",
       "E_SubType": "Temporal",
-      "Formula": "9",
-      "Pts": "54; (Temporal) + -6(Hard DC) + 26(3 Targets)"
+      "Formula": "7",
+      "Pts": "41; (Temporal) + -5(Hard DC) + 20(3 Targets)"
     },
     {
       "Action": "Shadow Coil",
@@ -32203,8 +32182,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*2",
       "D_Effect": "Cold",
-      "Assessment": "Strong",
-      "Pts": "22 <26. <30\n28; 15"
+      "Assessment": "Average",
+      "Pts": "23 <27. <31\n28; 15"
     },
     {
       "Action": "Shadow Coil",
@@ -32251,8 +32230,8 @@
       "E_Type": "Damage",
       "Formula": "Potency",
       "D_Effect": "Cold",
-      "Assessment": "Average",
-      "Pts": "40 <46. <52\n46; 11"
+      "Assessment": "Strong",
+      "Pts": "38 <44. <50\n46; 11"
     },
     {
       "Action": "Shadow Blast",
@@ -32299,8 +32278,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*4",
       "D_Effect": "Cold",
-      "Assessment": "Average",
-      "Pts": "53 <59. <65\n58; 42"
+      "Assessment": "Strong",
+      "Pts": "49 <55. <61\n58; 42"
     },
     {
       "Action": "Chilling Shadows",
@@ -32372,8 +32351,8 @@
       "E_Type": "Terrain",
       "E_SubType": "Add",
       "D_Effect": "Fog",
-      "Assessment": "Average",
-      "Pts": "11 <15. <19\n16; 16"
+      "Assessment": "Strong",
+      "Pts": "10 <14. <18\n16; 16"
     },
     {
       "Action": "Green Empathy",
@@ -32454,7 +32433,7 @@
       "E_SubType": "Focus",
       "D_Effect": "You become a shadowy illusion of a creature or a stationary object, but the illusion can exist only in an area of dim light or darkness. The effect ends if the illusion is ever out of an area of dim light or darkness. If the illusion is an object, it must fit within a 20-foot burst, and the creature can be of any size up to Gargantuan, filling a 20-foot-by-20-foot space.",
       "Assessment": "???",
-      "Pts": "27 <31. <35\n0; 0"
+      "Pts": "26 <30. <34\n0; 0"
     },
     {
       "Action": "Manifest Shade",

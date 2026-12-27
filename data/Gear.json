@@ -369,8 +369,8 @@
       "E_Type": "Damage",
       "Formula": "Potency",
       "D_Effect": "Fire",
-      "Assessment": "Weak",
-      "Pts": "41 <45. <49\n43; 13"
+      "Assessment": "Average",
+      "Pts": "38 <44. <50\n43; 13"
     },
     {
       "Name": "Flamethrower",

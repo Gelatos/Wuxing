@@ -112,15 +112,20 @@ class TabState {
             .filter((c) => !(this.assessed && PINNED.includes(c)) && !this.alwaysShown(c));
         this.suggestions = buildSuggestions(this.columns, payload.rows, this.assessed);
         this.filters = new Map(); // column -> { text, min, max, values: Set }
+        this.merges = []; // merges with a changed file, for undo steps from before them
         this.history = { undo: [], redo: [], now: snapshot(this), key: null, at: 0 };
     }
     // Columns the table always shows, so the column picker leaves them out.
     alwaysShown(key) { return this.extraPinned.includes(key) || (!!this.group && key === this.group.leadKey); }
     resetBaseline() {
-        this.original = new Map(this.rows.map((r) => [r._id, rowJson(r, this.columns)]));
-        this.originalOrder = this.rows.map((r) => r._id);
         this.regroup();
-        this.originalEntryIds = new Map(this.entries.map((e) => [e.head._id, entryIds(e)]));
+        this.setBaseline(this.rows);
+    }
+    // The rows as they are in the file: what counts as changed is measured against these.
+    setBaseline(rows) {
+        this.original = new Map(rows.map((r) => [r._id, rowJson(r, this.columns)]));
+        this.originalOrder = rows.map((r) => r._id);
+        this.originalEntryIds = new Map(viewOf(this, rows).entries.map((e) => [e.head._id, entryIds(e)]));
     }
     // Splits the rows into entries: { title, head, effects, rows }. Without grouping, one row = one entry.
     regroup() {
@@ -750,7 +755,7 @@ function sameRow(a, b) {
 function snapshot(ts, previous, pending = null) {
     const old = new Map(previous?.rows.map((r) => [r._id, r]));
     const rows = ts.rows.map((r) => { const o = old.get(r._id); return o && sameRow(o, r) ? o : { ...r }; });
-    return { rows, pending, selectedId: state.selectedId };
+    return { rows, pending, selectedId: state.selectedId, merges: ts.merges.length };
 }
 
 // Call after changing rows. Steps with the same `key` close together in time are joined into one.
@@ -780,14 +785,16 @@ function undoRedo(back) {
     if (!step) { toast(back ? "Nothing to undo" : "Nothing to redo"); return; }
     (back ? h.redo : h.undo).push({ snap: h.now, label: step.label });
     const from = h.now;
-    Object.assign(h, { now: step.snap, key: null });
-    restoreSnapshot(ts, from, step.snap);
+    const to = rebased(ts, step.snap);
+    Object.assign(h, { now: to, key: null });
+    restoreSnapshot(ts, from, to);
     toast(`${back ? "Undid" : "Redid"}: ${step.label}`);
 }
 
 function restoreSnapshot(ts, from, to) {
     // A rating still on its way belongs to the state we're leaving.
     clearTimeout(assessTimer);
+    assessDue = null;
     assessSeq++;
     const field = document.activeElement?.closest("#fields [data-key]");
     const focus = field && { key: field.dataset.key, row: field.dataset.row };
@@ -977,30 +984,418 @@ function longestInOrder(list, sorted) {
     return stay;
 }
 
+// ---------- Merging with a file that changed on disk ----------
+
+// Three-way merge, used when data/<tab>.json changed since this page read it. `base` is the file as
+// the page last knew it, `mine` the rows in the editor, `theirs` the file now. A change made on one
+// side only is kept. A conflict is the same thing changed on both sides to different values.
+// Rows carry _ids, and the file doesn't, so adoptIds first gives the file's rows the ids they had.
+
+const same = (a, b) => (a ?? "") === (b ?? "");
+
+// The tab as it would be with other rows: same methods, its own rows and entries.
+function viewOf(ts, rows) {
+    const view = Object.create(ts);
+    view.rows = rows;
+    view.regroup();
+    return view;
+}
+function computedKeys(ts) { return ts.assessed ? COMPUTED : []; }
+// What was typed into an entry, leaving out what the assessment fills in.
+function entryContent(ts, entry, skipName = false) {
+    const skip = [...computedKeys(ts), ...(skipName ? [ts.columns[0]] : [])];
+    const keys = ts.columns.filter((k) => !skip.includes(k));
+    return JSON.stringify(entry.rows.map((r) => rowJson(r, keys)));
+}
+function entryJson(ts, entry) { return JSON.stringify(entry.rows.map((r) => rowJson(r, ts.columns))); }
+
+// Finds which entry of the file is which entry of `base` (or one just added here under the same
+// name), and returns the file's rows with those ids. Anything else gets new ids.
+function adoptIds(ts, baseRows, mineRows, fileRows) {
+    const first = ts.columns[0];
+    const theirs = viewOf(ts, fileRows.map((r) => ({ _id: null, ...r })));
+    const base = viewOf(ts, baseRows);
+    const name = (e) => String(e.head[first] ?? "");
+    const pairs = new Map(); // file entry -> known entry
+    let left = base.entries, open = theirs.entries;
+    const pair = (t, b) => pairs.set(t, b);
+    const settle = () => {
+        const used = new Set(pairs.values());
+        left = left.filter((b) => !used.has(b));
+        open = open.filter((t) => !pairs.has(t));
+    };
+    const byKey = (key) => {
+        const pool = new Map();
+        for (const b of left) { const k = key(b); if (!pool.has(k)) pool.set(k, []); pool.get(k).push(b); }
+        for (const t of open) { const b = pool.get(key(t))?.shift(); if (b) pair(t, b); }
+        settle();
+    };
+    // 1. Unchanged entries. 2. Names used once on both sides.
+    byKey((e) => entryContent(ts, e));
+    const count = (list) => { const n = new Map(); for (const e of list) n.set(name(e), (n.get(name(e)) ?? 0) + 1); return n; };
+    const inBase = count(left), inFile = count(open);
+    for (const t of open) {
+        const n = name(t);
+        if (n !== "" && inBase.get(n) === 1 && inFile.get(n) === 1) pair(t, left.find((b) => name(b) === n));
+    }
+    settle();
+    // 3. The rest (repeated, blank or changed names): the most alike, if they're alike enough.
+    const keys = ts.columns.filter((k) => k !== first && !computedKeys(ts).includes(k));
+    const candidates = [];
+    for (const t of open) for (const b of left) {
+        let total = 0, equal = 0;
+        for (const k of keys) {
+            if (!filled(t.head[k]) && !filled(b.head[k])) continue;
+            total++;
+            if (same(t.head[k], b.head[k])) equal++;
+        }
+        const named = name(t) !== "" && name(t) === name(b);
+        if (named ? equal * 2 >= total : equal >= 3 && equal >= total * 0.7) candidates.push({ t, b, score: equal / (total || 1) + (named ? 1 : 0) });
+    }
+    candidates.sort((x, y) => y.score - x.score);
+    const taken = new Set();
+    for (const { t, b } of candidates) if (!pairs.has(t) && !taken.has(b)) { pair(t, b); taken.add(b); }
+    settle();
+    // 4. Added both here and in the file.
+    const known = new Set(baseRows.map((r) => r._id));
+    left = viewOf(ts, mineRows).entries.filter((e) => !known.has(e.head._id));
+    byKey((e) => entryContent(ts, e));
+    byKey((e) => name(e) || Symbol());
+
+    for (const t of theirs.entries) {
+        const b = pairs.get(t);
+        if (t.title) t.title._id = b?.title?._id ?? state.nextId++;
+        t.head._id = b?.head._id ?? state.nextId++;
+        t.effects.forEach((r, i) => { r._id = b?.effects[i]?._id ?? state.nextId++; });
+    }
+    return theirs.rows;
+}
+
+// Merges the three. `choice` ("mine" or "theirs") settles the conflicts, which are also listed.
+// Returns { rows, conflicts: [text], recalc: Map(entry id -> true if both sides edited it) }.
+function mergeRows(ts, baseRows, mineRows, theirRows, choice) {
+    const first = ts.columns[0];
+    const [base, mine, theirs] = [baseRows, mineRows, theirRows].map((rows) => viewOf(ts, rows));
+    const [B, M, T] = [base, mine, theirs].map((v) => new Map(v.entries.map((e) => [e.head._id, e])));
+    const useMine = choice === "mine";
+    const computed = computedKeys(ts);
+    const conflicts = [];
+    const recalc = new Map();
+    const merged = new Map(); // entry id -> its rows
+    const nameOf = (e) => (filled(e.head[first]) ? String(e.head[first]) : `(row with no ${ts.headerText(first)})`);
+    const show = (v) => (filled(v) ? JSON.stringify(v) : "(empty)");
+
+    for (const id of new Set([...T.keys(), ...M.keys(), ...B.keys()])) {
+        const b = B.get(id), m = M.get(id), t = T.get(id);
+        const keep = (e) => { if (e) merged.set(id, e.rows); };
+        if (!m && !t) continue;
+        if (m && t && entryJson(ts, m) === entryJson(ts, t)) { keep(t); continue; }
+        if (!b) {
+            if (!m || !t) { keep(m ?? t); continue; }
+            if (entryContent(ts, m) === entryContent(ts, t)) { keep(t); recalc.set(id, false); continue; }
+            conflicts.push(`${nameOf(m)}\n    Added both here and in the file, with different contents`);
+            keep(useMine ? m : t);
+            continue;
+        }
+        if (!m || !t) { // deleted on one side
+            const other = m ?? t;
+            if (entryContent(ts, other) === entryContent(ts, b)) continue;
+            conflicts.push(`${nameOf(b)}\n    ${m ? "You changed it, but it was deleted from the file" : "You deleted it, but it was changed in the file"}`);
+            keep(useMine ? m : t);
+            continue;
+        }
+        const jb = entryJson(ts, b);
+        if (entryJson(ts, m) === jb) { keep(t); continue; }
+        if (entryJson(ts, t) === jb) { keep(m); continue; }
+        merged.set(id, mergeEntry(b, m, t));
+        recalc.set(id, entryContent(ts, m) !== entryContent(ts, b) && entryContent(ts, t) !== entryContent(ts, b));
+    }
+
+    // Both sides changed this entry: go field by field.
+    function mergeEntry(b, m, t) {
+        const found = [];
+        const mergeFields = (rb, rm, rt, keys, where) => {
+            const out = {};
+            for (const k of keys) {
+                let v;
+                if (same(rm[k], rt[k]) || same(rm[k], rb[k])) v = rt[k];
+                else if (same(rt[k], rb[k])) v = rm[k];
+                else if (computed.includes(k)) v = k === "Version" ? laterVersion(rm[k], rt[k]) : rm[k]; // worked out again afterwards
+                else {
+                    found.push(`    ${where}${ts.headerText(k)}: was ${show(rb[k])}, yours ${show(rm[k])}, in the file ${show(rt[k])}`);
+                    v = useMine ? rm[k] : rt[k];
+                }
+                if (filled(v)) out[k] = v;
+            }
+            return out;
+        };
+        const g = ts.group;
+        const headKeys = g ? ts.columns.filter((k) => !g.effectKeys.includes(k) && !g.perEffect.includes(k)) : ts.columns;
+        const head = { _id: t.head._id, ...mergeFields(b.head, m.head, t.head, headKeys, "") };
+        let effects = [];
+        if (g) {
+            // An effect is known only by its place in the list. So fields are merged effect by effect
+            // while both lists still line up, and otherwise one side's whole list has to be picked.
+            const slotKeys = [...g.effectKeys, ...g.perEffect];
+            const rowKeys = ts.columns.filter((k) => k !== first);
+            const list = (e) => [e.head, ...e.effects];
+            const text = (e) => list(e).map((r, i) => rowJson(r, (i ? rowKeys : slotKeys).filter((k) => !computed.includes(k))));
+            const [xb, xm, xt] = [b, m, t].map(text);
+            const eq = (x, y) => JSON.stringify(x) === JSON.stringify(y);
+            const rearranged = (x) => x.length < xb.length || xb.some((s, i) => s !== "{}" && x[i] !== s && x.includes(s));
+            const changedM = !eq(xm, xb), changedT = !eq(xt, xb);
+            let from = null;
+            if (eq(xm, xt) || !changedM) from = t;
+            else if (!changedT) from = m;
+            else if (rearranged(xm) || rearranged(xt) || (xm.length > xb.length && xt.length > xb.length)) {
+                found.push(`    Effects: added, removed or moved on one side and changed on the other (yours has ${xm.length}, the file has ${xt.length})`);
+                from = useMine ? m : t;
+            }
+            if (from) {
+                for (const k of slotKeys) if (filled(from.head[k])) head[k] = from.head[k];
+                effects = from.effects.map((r) => ({ ...r }));
+            } else {
+                Object.assign(head, mergeFields(b.head, m.head, t.head, slotKeys, "Effect 1, "));
+                const longer = xm.length > xt.length ? m : t;
+                effects = longer.effects.map((r, i) => (b.effects[i]
+                    ? { _id: t.effects[i]._id, ...mergeFields(b.effects[i], m.effects[i], t.effects[i], rowKeys, `Effect ${i + 2}, `) }
+                    : { ...r }));
+            }
+            for (const r of effects) if (filled(head[first])) r[first] = head[first]; else delete r[first];
+        }
+        if (found.length) conflicts.push(`${nameOf(m)}\n${found.join("\n")}`);
+        const title = t.title && m.title ? { _id: t.title._id, [first]: head[first] } : null;
+        return [title, head, ...effects].filter(Boolean);
+    }
+
+    // The generator joins entries that share a name, so a merge mustn't create a second one.
+    if (ts.group) {
+        const headOf = (rows, id) => rows.find((r) => r._id === id);
+        const names = new Map();
+        for (const [id, rows] of merged) {
+            const n = headOf(rows, id)[first];
+            if (filled(n)) names.set(n, [...(names.get(n) ?? []), id]);
+        }
+        for (const [n, ids] of names) {
+            const had = (v) => v.entries.filter((e) => e.head[first] === n).length;
+            if (ids.length <= Math.max(1, had(mine), had(theirs))) continue;
+            conflicts.push(`${n}\n    Two different entries now have this name: one here, one in the file`);
+            for (const id of ids) {
+                const side = (useMine ? M : T).get(id);
+                recalc.delete(id);
+                if (side) merged.set(id, side.rows); else merged.delete(id);
+            }
+        }
+    }
+
+    const order = mergeOrder(...[base, mine, theirs].map((v) => v.entries.map((e) => e.head._id)), merged, useMine,
+        (id) => conflicts.push(`${nameOf(M.get(id))}\n    Moved to different places here and in the file`));
+    const rows = order.flatMap((id) => merged.get(id)).map((r) => ({ ...r }));
+    if (new Set(rows.map((r) => r._id)).size !== rows.length) throw new Error("The file changed in a way that can't be merged safely. Nothing was saved.");
+    return { rows, conflicts, recalc };
+}
+
+function laterVersion(a, b) {
+    const parts = (v) => String(v ?? "").split(".").map(Number);
+    const [x, y] = [parts(a), parts(b)];
+    for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] ?? 0) !== (y[i] ?? 0)) return (x[i] ?? 0) > (y[i] ?? 0) ? a : b;
+    return a;
+}
+
+// The file's order, with the entries you moved or added put back after the one they follow here.
+function mergeOrder(base, mine, theirs, present, useMine, conflict) {
+    const inM = new Set(mine), inT = new Set(theirs);
+    const common = base.filter((id) => inM.has(id) && inT.has(id) && present.has(id));
+    const shared = new Set(common);
+    const m = mine.filter((id) => shared.has(id)), t = theirs.filter((id) => shared.has(id));
+    const equal = (a, b) => a.every((id, i) => id === b[i]);
+    const moved = (list) => {
+        if (equal(list, common)) return new Set();
+        const stay = longestInOrder(list, common);
+        return new Set(list.filter((id) => !stay.has(id)));
+    };
+    const mineMoved = equal(m, t) ? new Set() : moved(m);
+    if (mineMoved.size) {
+        const theirMoved = moved(t);
+        for (const id of [...mineMoved]) {
+            if (!theirMoved.has(id) || m[m.indexOf(id) - 1] === t[t.indexOf(id) - 1]) continue;
+            conflict(id);
+            if (!useMine) mineMoved.delete(id);
+        }
+    }
+    const out = theirs.filter((id) => present.has(id) && !mineMoved.has(id));
+    const placed = new Set(out);
+    let previous = null;
+    for (const id of mine) {
+        if (!present.has(id)) continue;
+        if (!placed.has(id)) { out.splice(previous === null ? 0 : out.indexOf(previous) + 1, 0, id); placed.add(id); }
+        previous = id;
+    }
+    for (const id of present.keys()) if (!placed.has(id)) out.push(id);
+    return out;
+}
+
+// Merges the tab with the file's current contents, asking about conflicts. The tab itself isn't
+// touched: this returns a copy to save and then apply, or null if you chose to hold off.
+async function mergeWithFile(ts, fresh) {
+    const missing = ts.columns.filter((c) => !fresh.columns.includes(c));
+    if (missing.length) throw new Error(`data/${ts.tab}.json no longer has the column${missing.length > 1 ? "s" : ""} ${missing.join(", ")}, so your edits can't be merged into it. Nothing was saved.`);
+    const next = Object.create(ts);
+    next.columns = fresh.columns;
+    next.headers = fresh.headers ?? {};
+    next.hash = fresh.hash;
+    const base = ts.originalOrder.map((id) => ({ _id: id, ...JSON.parse(ts.original.get(id)) }));
+    const mine = ts.rows.map((r) => ({ ...r }));
+    const theirs = adoptIds(next, base, mine, fresh.rows);
+    let choice = "mine";
+    let result = mergeRows(next, base, mine, theirs, choice);
+    if (result.conflicts.length) {
+        const n = result.conflicts.length;
+        const answer = await confirmDialog(`${n} conflict${n === 1 ? "" : "s"} in data/${ts.tab}.json`,
+            `The file changed since you opened it, and ${n === 1 ? "this was" : "these were"} changed both here and there. Everything else can be merged.\n\n`
+            + capLines(result.conflicts.join("\n\n").split("\n"), 80).join("\n"),
+            "Keep mine", { cancel: "Hold off", alt: "Use the file's" });
+        if (!answer) return null;
+        if (answer === "alt") result = mergeRows(next, base, mine, theirs, choice = "theirs");
+    }
+    next.rows = result.rows;
+    next.regroup();
+    next.setBaseline(theirs);
+    await rateMerged(next, result.recalc);
+    const file = viewOf(next, theirs);
+    file.original = ts.original;
+    file.originalOrder = ts.originalOrder;
+    next.fileChanges = describeChanges(file);
+    next.merge = { base, theirs, choice };
+    return next;
+}
+
+// Works out the ratings of entries that now hold both sides' changes.
+async function rateMerged(next, recalc) {
+    if (!next.assessed) return;
+    const at = new Map(next.rows.map((r, i) => [r._id, i]));
+    const ids = [...recalc.keys()].filter((id) => at.has(id));
+    const apply = (changes) => {
+        for (const c of changes) {
+            const r = next.rows[c.index];
+            if (!r) continue;
+            if (c.value === "" || c.value === undefined) delete r[c.key]; else r[c.key] = c.value;
+        }
+    };
+    const rated = ids.filter((id) => !recalc.get(id)).map((id) => at.get(id));
+    if (rated.length) {
+        const { results } = await api("POST", "/api/assess-all", { tab: next.tab, rows: next.plainRows(), indexes: rated });
+        for (const res of results) apply(res.changes);
+    }
+    for (const id of ids.filter((id) => recalc.get(id))) {
+        const index = at.get(id), offset = Math.max(0, index - WINDOW);
+        const rows = next.rows.slice(offset, index + WINDOW + 1).map((r) => JSON.parse(rowJson(r, next.columns)));
+        apply((await api("POST", "/api/assess", { tab: next.tab, rows, offset, index })).changes);
+    }
+}
+
+// Puts a merged copy into the tab. Undo still steps back through your own edits: older steps get
+// the same merge when you reach them (see rebased), so undoing never drops the file's changes.
+function applyMerge(ts, next) {
+    const live = new Map(ts.rows.map((r) => [r._id, r]));
+    ts.rows.splice(0, ts.rows.length, ...next.rows.map((copy) => {
+        const r = live.get(copy._id) ?? {};
+        for (const k of Object.keys(r)) delete r[k];
+        return Object.assign(r, copy);
+    }));
+    ts.columns = next.columns;
+    ts.headers = next.headers;
+    ts.hash = next.hash;
+    ts.regroup();
+    ts.setBaseline(next.merge.theirs);
+    ts.colTypes = inferTypes(ts.columns, ts.rows);
+    ts.suggestions = buildSuggestions(ts.columns, ts.rows, ts.assessed);
+    ts.merges.push(next.merge);
+    Object.assign(ts.history, { now: snapshot(ts, ts.history.now), key: null });
+    if (state.current === ts && !ts.entryOf.has(state.selectedId)) state.selectedId = null;
+}
+
+// An undo step from before a merge, with that merge applied to it.
+function rebased(ts, snap) {
+    if (snap.merges === ts.merges.length) return snap;
+    let rows = snap.rows;
+    for (const { base, theirs, choice } of ts.merges.slice(snap.merges)) rows = mergeRows(ts, base, rows, theirs, choice).rows;
+    const now = new Map(ts.history.now.rows.map((r) => [r._id, r]));
+    rows = rows.map((r) => { const o = now.get(r._id); return o && sameRow(o, r) ? o : r; });
+    return { ...snap, rows, merges: ts.merges.length };
+}
+
+function capLines(lines, max) {
+    return lines.length > max ? [...lines.slice(0, max), `…and ${lines.length - max} more lines`] : lines;
+}
+
+// ---------- Saving ----------
+
+let saving = false;
 async function saveCurrent() {
     const ts = state.current;
+    if (saving) return false;
     if (!ts.isDirty()) { toast("Nothing to save"); return false; }
-    const order = tierOrder(ts);
-    const lines = [...(order?.lines ?? []), ...describeChanges(ts)];
-    const shown = lines.length > 80 ? [...lines.slice(0, 80), `…and ${lines.length - 80} more lines`] : lines;
-    if (!(await confirmDialog(`Save data/${ts.tab}.json?`, shown.join("\n"), "Save"))) return false;
+    saving = true;
+    try {
+        let done;
+        do done = await trySave(ts); while (done === "again");
+        return done;
+    } catch (err) {
+        if (state.current === ts) { renderTable(); renderForm(); }
+        await confirmDialog("Couldn't save", err.message, "OK", { alertOnly: true });
+        return false;
+    } finally {
+        saving = false;
+    }
+}
+
+// Returns true (saved), false (you cancelled) or "again" (something changed while the dialog was up).
+async function trySave(ts) {
+    await settleAssess();
+    if (state.current !== ts) return false;
+    const stamp = () => JSON.stringify(ts.plainRows());
+    const before = stamp();
+    const fresh = await api("GET", `/api/tab/${ts.tab}`);
+    const next = fresh.hash === ts.hash ? ts : await mergeWithFile(ts, fresh);
+    if (!next) { toast("Not saved. Your edits are still here.", false, 4000); return false; }
+    const merging = next !== ts;
+
+    const finish = (message) => { renderTable(); renderForm(); toast(message, false, merging ? 4000 : undefined); return true; };
+    if (merging && !next.isDirty()) {
+        if (stamp() !== before) return "again";
+        applyMerge(ts, next);
+        return finish(next.merge.choice === "theirs"
+            ? `Loaded the file's version of data/${ts.tab}.json. Nothing left to save.`
+            : `Your changes were already in data/${ts.tab}.json. Loaded its latest version.`);
+    }
+
+    const order = tierOrder(next);
+    const mineLines = capLines([...(order?.lines ?? []), ...describeChanges(next)], 80);
+    const text = merging
+        ? ["The file changed since you opened it. Your changes will be merged into it.", "", "YOUR CHANGES", ...mineLines,
+            "", "ALREADY IN THE FILE (kept)", ...capLines(next.fileChanges, 60)]
+        : mineLines;
+    if (!(await confirmDialog(`${merging ? "Merge and save" : "Save"} data/${ts.tab}.json?`, text.join("\n"), merging ? "Merge and save" : "Save"))) return false;
+    if (merging) {
+        if (stamp() !== before) return "again";
+        applyMerge(ts, next);
+    }
     if (order) {
-        ts.rows.splice(0, ts.rows.length, ...order.entries.flatMap((e) => e.rows));
+        const at = new Map(ts.entries.map((e) => [e.head._id, e]));
+        ts.rows.splice(0, ts.rows.length, ...order.entries.flatMap((e) => at.get(e.head._id).rows));
         ts.regroup();
         record(ts, "put in tier order");
     }
     try {
         const res = await api("PUT", `/api/tab/${ts.tab}`, { rows: ts.plainRows(), hash: ts.hash });
         ts.hash = res.hash;
-        ts.resetBaseline();
-        renderTable();
-        renderForm();
-        toast(`Saved data/${ts.tab}.json${order ? ", in tier order" : ""}`);
-        return true;
     } catch (err) {
-        await confirmDialog("Couldn't save", err.message, "OK", true);
-        return false;
+        if (err.status === 409) return "again"; // changed again in the meantime: merge that too
+        throw err;
     }
+    ts.resetBaseline();
+    return finish(`Saved data/${ts.tab}.json${merging ? ", merged with the file's changes" : ""}${order ? ", in tier order" : ""}`);
 }
 
 async function rebuild() {
@@ -1013,7 +1408,7 @@ async function rebuild() {
         const res = await api("POST", "/api/build");
         // A failure keeps the dialog so the error can be read; success is just a message.
         if (res.ok) toast(rebuildSummary(res.output), false, 4000);
-        else await confirmDialog("Rebuild failed", res.output, "OK", true);
+        else await confirmDialog("Rebuild failed", res.output, "OK", { alertOnly: true });
         // A build can write bumped Versions back into data files; reload any clean tabs so the editor shows them.
         for (const [tab, ts] of state.loaded) {
             if (ts.isDirty()) continue;
@@ -1026,7 +1421,7 @@ async function rebuild() {
             }
         }
     } catch (err) {
-        await confirmDialog("Rebuild failed", err.message, "OK", true);
+        await confirmDialog("Rebuild failed", err.message, "OK", { alertOnly: true });
     } finally {
         $("#buildBtn").disabled = false;
         $("#buildBtn").textContent = "Rebuild sheet";
@@ -1053,10 +1448,22 @@ async function revertCurrent() {
 
 let assessTimer;
 let assessSeq = 0;
+let assessDue = null;     // edited entry whose rating is about to be worked out
+let assessRunning = null; // promise of the one being worked out
 function scheduleAssess(row) {
     clearTimeout(assessTimer);
     $("#ratingValue").textContent = "Assessing…";
-    assessTimer = setTimeout(() => runAssess(row, true), 300);
+    assessDue = row;
+    assessTimer = setTimeout(settleAssess, 300);
+}
+// Finishes the rating of the latest edit now, so a save includes it.
+function settleAssess() {
+    if (assessDue) {
+        clearTimeout(assessTimer);
+        assessRunning = runAssess(assessDue, true);
+        assessDue = null;
+    }
+    return assessRunning;
 }
 
 function withoutComputed(row) {
@@ -1153,7 +1560,7 @@ async function recalcAll() {
         toast(updated
             ? `${ts.tab}: ${plural(updated, "entry", "entries")} updated${bumped ? `, ${plural(bumped, "version", "versions")} bumped` : ""}. Not saved yet.`
             : `${ts.tab}: everything was already up to date`, false, 4000);
-        if (failed.length) await confirmDialog("Some entries couldn't be assessed", failed.join("\n"), "OK", true);
+        if (failed.length) await confirmDialog("Some entries couldn't be assessed", failed.join("\n"), "OK", { alertOnly: true });
     } catch (err) {
         toast(`Couldn't recalculate: ${err.message}`, true, 5000);
     } finally {
@@ -1210,15 +1617,19 @@ function showRating({ assessment, stored, note, version, error }) {
 
 // ---------- Dialog + toast ----------
 
-function confirmDialog(title, text, okText = "OK", alertOnly = false) {
+// Resolves to true (OK), "alt" (the optional third button) or false.
+function confirmDialog(title, text, okText = "OK", { alertOnly = false, cancel = "Cancel", alt = null } = {}) {
     const dlg = $("#dialog");
     $("#dialogTitle").textContent = title;
     $("#dialogText").textContent = text;
     $("#dialogOk").textContent = okText;
     $("#dialogCancel").hidden = alertOnly;
+    $("#dialogCancel").textContent = cancel;
+    $("#dialogAlt").hidden = !alt;
+    $("#dialogAlt").textContent = alt ?? "";
     dlg.returnValue = "";
     dlg.showModal();
-    return new Promise((resolve) => dlg.addEventListener("close", () => resolve(dlg.returnValue === "ok"), { once: true }));
+    return new Promise((resolve) => dlg.addEventListener("close", () => resolve(dlg.returnValue === "alt" ? "alt" : dlg.returnValue === "ok"), { once: true }));
 }
 
 let toastTimer;
