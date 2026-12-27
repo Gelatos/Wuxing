@@ -2461,7 +2461,7 @@
       "Title": "Brawling Fist",
       "Group": "TechAutoFilter",
       "Sub Group": "Athletics Styles",
-      "Description": "group:Style_BrawlingFist\nStraightforward brawling that knocks foes back and grabs them when they get close."
+      "Description": "group:Style_BrawlingFist\nStraightforward brawling that knocks foes back and smashes through whatever is in the way."
     },
     {
       "Name": "BreakingFist",

@@ -1,4 +1,23 @@
-var wuxCurrentVersion = "2.0.51";
+var wuxCurrentVersion = "2.0.53";
+
+// Exemplar's Swifts and the techniques over the damage cap changed, and Quick Grapple moved to
+// Grappler: brings the rows up to date.
+var upgrade_to_2_0_53 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.53");
+	WuxWorkerActions.UpdateAllFormeActions(attributeHandler);
+	attributeHandler.run();
+};
+
+// Everyone has one more hit's worth of HP and Will: the stats are worked out again.
+var upgrade_to_2_0_52 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.52");
+	attributeHandler.addFinishCallback(function () {
+		let statsHandler = new WorkerAttributeHandler();
+		WuxWorkerGeneral.UpdateStats(statsHandler);
+		statsHandler.run();
+	});
+	attributeHandler.run();
+};
 
 // Planted Chop joined Rooted Greatblade, and leftover dice became Potency: brings the rows up to
 // date.
@@ -983,6 +1002,12 @@ var versioning = function () {
 			case wuxCurrentVersion:
 				console.log(`Wuxing Sheet modified from 5th Edition OGL by Roll20 v${wuxCurrentVersion}`);
 				WuxWorkerActions.RemoveDuplicateTechniques().then(WuxWorkerActions.CheckPickFilters);
+				break;
+			case "2.0.52":
+				upgrade_to_2_0_53(v["version"]);
+				break;
+			case "2.0.51":
+				upgrade_to_2_0_52(v["version"]);
 				break;
 			case "2.0.50":
 				upgrade_to_2_0_51(v["version"]);

@@ -155,7 +155,7 @@
       "E_Type": "Status",
       "E_SubType": "Remove",
       "D_Effect": "Static",
-      "Assessment": "Weak 2",
+      "Assessment": "Weak",
       "Pts": "6 <10. <14\n7; 1"
     },
     {
@@ -462,7 +462,7 @@
       "E_Type": "Damage",
       "Formula": "Potency",
       "D_Effect": "Force",
-      "Assessment": "Weak 3",
+      "Assessment": "Weak",
       "Pts": "6 <10. <14\n8; 8"
     },
     {
@@ -490,7 +490,7 @@
       "E_Type": "Damage",
       "Formula": "Potency*2",
       "D_Effect": "Force",
-      "Assessment": "Weak 1",
+      "Assessment": "Weak",
       "Pts": "21 <25. <29\n21; 21"
     },
     {
@@ -515,7 +515,7 @@
       "Flavor": "The fuse keeps burning long after you've walked away, counting down to the inevitable.",
       "Core Defense": "Evasion",
       "D_Effect": "This technique does not trigger until 3 rounds have passed after it has been used at which point it explodes at the start of the 4th round.",
-      "Assessment": "Weak 2",
+      "Assessment": "Weak",
       "Pts": "21 <25. <29\n22; 0",
       "C.Pts": -20
     },
@@ -866,7 +866,7 @@
       "E_Type": "Status",
       "E_SubType": "Add",
       "D_Effect": "Encouraged",
-      "Assessment": "Weak 3",
+      "Assessment": "Weak",
       "Pts": "0 < 15 < 30\n9; 9",
       "Generated Groups": "TechFilterType_Utility"
     },
@@ -908,7 +908,7 @@
       "E_Type": "Surge",
       "E_SubType": "Heal",
       "Formula": 1,
-      "Assessment": "Average 1",
+      "Assessment": "Average",
       "Pts": "0 < 15 < 30\n13; 13",
       "Generated Groups": "TechFilterType_Utility; Trait_Heal"
     },
@@ -926,7 +926,7 @@
       "E_SubType": "Remove",
       "Formula": 1,
       "D_Effect": "Exhausted",
-      "Assessment": "Average 2",
+      "Assessment": "Average",
       "Pts": "0 < 15 < 30\n14; 14",
       "Generated Groups": "Trait_Cleanse:Stat_Exhausted; TechFilterType_Utility; Trait_Cleanse"
     },
@@ -943,7 +943,7 @@
       "E_Type": "Status",
       "E_SubType": "Add",
       "D_Effect": "Calmed",
-      "Assessment": "Strong 1",
+      "Assessment": "Strong",
       "Pts": "0 < 15 < 30\n22; 22",
       "Generated Groups": "TechFilterType_Utility"
     }

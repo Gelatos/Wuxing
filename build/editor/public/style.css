@@ -150,7 +150,6 @@ dialog menu { display: flex; justify-content: flex-end; gap: 8px; padding: 0; ma
 .r-weak      { --band: #e8f1fa; --stripe: #86acd9; }
 .r-average   { --band: #e3f1e0; --stripe: #5c9a55; }
 .r-strong    { --band: #fbf0c9; --stripe: #d4a52a; }
-.r-strong3   { --band: #fde0bf; --stripe: #e07b20; }
 .r-toostrong { --band: #f8d0ca; --stripe: #c0392b; }
 .r-invalid   { --band: #c0392b; --stripe: #7d1f15; }
 .r-unknown   { --band: #ebeae6; --stripe: #9a968e; }

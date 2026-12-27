@@ -59,7 +59,6 @@ function ratingClass(text) {
     const t = String(text ?? "").trim();
     if (/^invalid/i.test(t)) return "r-invalid";
     if (/^too strong/i.test(t)) return "r-toostrong";
-    if (/^strong 3/i.test(t)) return "r-strong3";
     if (/^strong/i.test(t)) return "r-strong";
     if (/^average/i.test(t)) return "r-average";
     if (/^weak/i.test(t)) return "r-weak";

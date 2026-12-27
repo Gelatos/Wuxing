@@ -338,7 +338,7 @@
       "E_Type": "Damage",
       "Formula": "Potency*2",
       "D_Effect": "Piercing",
-      "Assessment": "Strong 1",
+      "Assessment": "Strong",
       "Pts": "21 <25. <29\n27; 27"
     },
     {
@@ -369,7 +369,7 @@
       "E_Type": "Damage",
       "Formula": "Potency",
       "D_Effect": "Fire",
-      "Assessment": "Weak 3",
+      "Assessment": "Weak",
       "Pts": "41 <45. <49\n43; 13"
     },
     {
@@ -447,7 +447,7 @@
       "E_Type": "Boost",
       "Formula": 3,
       "D_Effect": "ConsumableSlots",
-      "Assessment": "Weak 3",
+      "Assessment": "Weak",
       "Pts": "0 < 15 < 30\n8; 8"
     },
     {
@@ -565,7 +565,7 @@
       "E_Type": "Terrain",
       "E_SubType": "Add",
       "D_Effect": "Light",
-      "Assessment": "Average 2",
+      "Assessment": "Average",
       "Pts": "1 <5. <9\n5; 5",
       "Version": "3.1",
       "Generated Groups": "TechFilterType_Utility; Trait_Terrain"
@@ -587,7 +587,7 @@
       "E_Type": "Terrain",
       "E_SubType": "Add",
       "D_Effect": "Light",
-      "Assessment": "Strong 2",
+      "Assessment": "Strong",
       "Pts": "1 <5. <9\n8; 8",
       "Version": "3.1",
       "Generated Groups": "TechFilterType_Utility; Trait_Terrain"
@@ -611,7 +611,7 @@
       "E_Type": "Terrain",
       "E_SubType": "Add",
       "D_Effect": "Light",
-      "Assessment": "Average 2",
+      "Assessment": "Average",
       "Pts": "3 <7. <11\n7; 7",
       "Version": "3.1",
       "Generated Groups": "TechFilterType_Utility; Trait_Terrain"
@@ -830,7 +830,7 @@
       "E_Type": "Boost",
       "Formula": 20,
       "D_Effect": "HP",
-      "Assessment": "Weak 1",
+      "Assessment": "Weak",
       "Pts": "0 < 15 < 30\n1; 3"
     },
     {
@@ -916,7 +916,7 @@
       "E_Type": "Status",
       "E_SubType": "Remove",
       "D_Effect": "Blinded",
-      "Assessment": "Strong 3",
+      "Assessment": "Strong",
       "Pts": "6 <10. <14\n14; 14"
     },
     {
@@ -963,7 +963,7 @@
       "E_Type": "Boost",
       "Formula": 2,
       "D_Effect": "EquipmentSlots",
-      "Assessment": "Average 2",
+      "Assessment": "Average",
       "Pts": "0 < 15 < 30\n16; 3"
     },
     {
@@ -988,7 +988,7 @@
       "E_Type": "Boost",
       "Formula": 4,
       "D_Effect": "EquipmentSlots",
-      "Assessment": "Average 1",
+      "Assessment": "Average",
       "Pts": "0 < 15 < 30\n10; 5"
     },
     {
@@ -1013,7 +1013,7 @@
       "E_Type": "Boost",
       "Formula": 1,
       "D_Effect": "EquipmentSlots",
-      "Assessment": "Strong 1",
+      "Assessment": "Strong",
       "Pts": "0 < 15 < 30\n21; 1"
     },
     {
@@ -1064,7 +1064,7 @@
       "E_Type": "Boost",
       "Formula": 20,
       "D_Effect": "HP",
-      "Assessment": "Weak 1",
+      "Assessment": "Weak",
       "Pts": "0 < 15 < 30\n1; 3"
     },
     {
@@ -1116,7 +1116,7 @@
       "E_Type": "Boost",
       "Formula": "20; CR*5",
       "D_Effect": "HP",
-      "Assessment": "Weak 1",
+      "Assessment": "Weak",
       "Pts": "0 < 15 < 30\n2; 4",
       "C.Pts": 2,
       "Notes": "The evasion penalty is negligable"
@@ -1199,7 +1199,7 @@
       "E_SubType": "Fly",
       "Formula": 3,
       "D_Effect": "in a straight line.",
-      "Assessment": "Weak 3",
+      "Assessment": "Weak",
       "Pts": "3 <7. <11\n5; 5"
     },
     {
@@ -1226,7 +1226,7 @@
       "E_SubType": "Fly",
       "Formula": 2,
       "D_Effect": "vertically upward. ",
-      "Assessment": "Weak 2",
+      "Assessment": "Weak",
       "Pts": "3 <7. <11\n4; 4"
     },
     {
@@ -1251,7 +1251,7 @@
       "E_Target": "Self",
       "E_Type": "Move",
       "Formula": "Cmb_MvDash",
-      "Assessment": "Weak 3",
+      "Assessment": "Weak",
       "Pts": "3 <7. <11\n5; 5"
     },
     {
@@ -1467,7 +1467,7 @@
       "E_Type": "Terrain",
       "E_SubType": "Add",
       "D_Effect": "Light",
-      "Assessment": "Average 3",
+      "Assessment": "Average",
       "Pts": "3 <7. <11\n8; 8"
     },
     {

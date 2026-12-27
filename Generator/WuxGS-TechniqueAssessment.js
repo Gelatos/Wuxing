@@ -13,7 +13,9 @@ class TechniqueAssessment {
         this.pointDifference = undefined;
         this.isInvalid = false;
         this.invalidReason = "";
-        this.damageCapWarnings = [];
+        this.cappedDamage = [];
+        this.hasDamageRider = false;
+        this.damageCapWarning = "";
 
         this.impactTraits = {};
         this.utilitySet = false;
@@ -117,22 +119,19 @@ class TechniqueAssessment {
         }
 
         // Against its budget, a technique may be 4 points under or over (6 for a Full or Social
-        // action) before it is Too Weak or Too Strong. Each point between is one rating: Weak 1 at
-        // 4 under up to Strong 3 at 4 over. With 6 points, the two outer ratings on each side
-        // cover two points each: Weak 1 is 6 or 5 under and Weak 2 is 4 or 3 under.
+        // action) before it is Too Weak or Too Strong. Within 1 point it is Average.
         if (this.pointDifference != undefined) {
-            let ratings = ["Weak 1", "Weak 2", "Weak 3", "Average 1", "Average 2", "Average 3", "Strong 1", "Strong 2", "Strong 3"];
             let difference = Math.round(this.pointDifference);
             if (difference <= -this.ratingRange) {
                 this.assessment = "Too Weak";
-            } else if (difference >= this.ratingRange) {
-                this.assessment = "Too Strong";
+            } else if (difference < -1) {
+                this.assessment = "Weak";
+            } else if (difference <= 1) {
+                this.assessment = "Average";
+            } else if (difference < this.ratingRange) {
+                this.assessment = "Strong";
             } else {
-                let steps = Math.abs(difference);
-                if (this.isFullAction() && steps > 2) {
-                    steps = Math.ceil(steps / 2) + 1;
-                }
-                this.assessment = ratings[4 + Math.sign(difference) * steps];
+                this.assessment = "Too Strong";
             }
             return;
         }
@@ -141,68 +140,71 @@ class TechniqueAssessment {
             this.assessment = "Too Weak";
         } else if (this.assessmentPercentage < 40) {
             this.assessment = "Weak";
-            if (this.assessmentPercentage > 32) {
-                this.assessment += " 3";
-            } else if (this.assessmentPercentage > 26) {
-                this.assessment += " 2";
-            } else {
-                this.assessment += " 1";
-            }
         } else if (this.assessmentPercentage < 60) {
             this.assessment = "Average";
-            if (this.assessmentPercentage > 52) {
-                this.assessment += " 3";
-            } else if (this.assessmentPercentage > 46) {
-                this.assessment += " 2";
-            } else {
-                this.assessment += " 1";
-            }
         } else if (this.assessmentPercentage < 80) {
             this.assessment = "Strong";
-            if (this.assessmentPercentage > 72) {
-                this.assessment += " 3";
-            } else if (this.assessmentPercentage > 66) {
-                this.assessment += " 2";
-            } else {
-                this.assessment += " 1";
-            }
         } else {
             this.assessment = "Too Strong";
         }
     }
 
-    // The most Potency one damage effect may deal, by the technique's Qi cost. A technique that costs
-    // a Boon has no cap.
+    // The most Potency a technique's HP damage may add up to, by its Qi cost. Set so one turn (two
+    // Quicks or one Full, plus 2x from Swifts and 2x from an ally's Tempo) can't drop a healthy
+    // character. That only needs 12x for a Full and 6x for a Quick, so a technique with a rider (bonus
+    // damage that needs a status or Burst) may reach those at any Qi cost. The rest climb to them.
+    // A Tempo stays at 4x and a Swift at 2x, rider or not. A technique that costs a Boon has no cap.
     getDamageCap() {
         if (this.technique.boon > 0) {
             return Infinity;
         }
-        let qi = parseInt(this.technique.en);
-        qi = isNaN(qi) ? 0 : qi;
-        if (this.isFullAction()) {
-            return qi < 2 ? 5 : Math.max(6, qi + 3);
+        if (this.technique.action == "Swift") {
+            return 2;
         }
-        return Math.max(3, qi + 1);
+        if (this.technique.action == "Tempo") {
+            return 4;
+        }
+        if (this.hasDamageRider) {
+            return this.isFullAction() ? 12 : 6;
+        }
+        let qi = parseInt(this.technique.en);
+        qi = isNaN(qi) ? 0 : Math.min(qi, 5);
+        if (this.isFullAction()) {
+            return [6, 6, 8, 9, 10, 12][qi];
+        }
+        return [4, 4, 4, 5, 6, 6][qi];
     }
 
-    // Notes a damage effect that deals more than the cap. Potency Dice and Edge count for their share
-    // of a full Potency, so 6 Potency Dice (24 points) count as 4 Potency.
-    checkDamageCap(effect, attributeHandler) {
-        if (effect.target == "Self") {
+    // Adds a damage effect to the total checked against the cap: every one that deals HP damage to a
+    // target (not Psyche, which hits Will), and bonus damage as if its condition is met (Burst Damage
+    // for all 3 ranks a character can hold). Potency Dice and Edge count for their share of a full
+    // Potency, so 6 Potency Dice (24 points) count as 4 Potency.
+    addCappedDamage(effect, attributeHandler) {
+        if (effect.target == "Self" || effect.effect == "Dmg_Psyche") {
             return;
         }
-        let potency = this.getDiceFormula(effect, attributeHandler).value / this.potencyPoints;
+        if (["Status", "Cond", "Burst Damage"].includes(effect.subType.split(":")[0])) {
+            this.hasDamageRider = true;
+        }
+        let ranks = effect.subType == "Burst Damage" ? 3 : 1;
+        this.cappedDamage.push(ranks * this.getDiceFormula(effect, attributeHandler).value / this.potencyPoints);
+    }
+
+    checkDamageCap() {
+        let format = value => `${Math.round(value * 10) / 10}`;
+        let total = this.cappedDamage.reduce((sum, value) => sum + value, 0);
         let cap = this.getDamageCap();
-        if (potency <= cap) {
+        if (total <= cap + 0.001) {
             return;
         }
-        let type = WuxDef.GetTitle(effect.effect);
-        this.damageCapWarnings.push(`Over the damage cap: ${type != "" ? type + " " : ""}damage is worth ${Math.round(potency * 10) / 10}x Potency, and the cap is ${cap}x.`);
+        let parts = this.cappedDamage.length > 1 ? ` (${this.cappedDamage.map(format).join(" + ")})` : "";
+        this.damageCapWarning = `Over the damage cap: all HP damage together is worth ${format(total)}x Potency${parts}, and the cap is ${cap}x.`;
     }
 
     printCellValues() {
         // The rating says so too, so it shows in the table and can be filtered for.
-        if (this.damageCapWarnings.length > 0 && !this.isInvalid) {
+        this.checkDamageCap();
+        if (this.damageCapWarning != "" && !this.isInvalid) {
             this.assessment += " (Over Cap)";
         }
         this.printAssessmentNote();
@@ -245,7 +247,7 @@ class TechniqueAssessment {
     }
 
     getAssessmentNote() {
-        let output = this.damageCapWarnings.map(warning => warning + "\n").join("");
+        let output = this.damageCapWarning != "" ? `${this.damageCapWarning}\n` : "";
         output += `Point ${this.pointsCalc != "" ? this.pointsCalc : " (Avg)"}: `;
         output += this.pointVarianceRange();
         output += `\nTotal Points: ${this.points}\n${this.pointsRubric}`;
@@ -656,14 +658,15 @@ class TechniqueAssessment {
     }
 
     getDamageAssessment(effect, attributeHandler) {
-        this.checkDamageCap(effect, attributeHandler);
+        this.addCappedDamage(effect, attributeHandler);
         let output = this.getDiceFormula(effect, attributeHandler);
         let subTypeParts = effect.subType.split(":");
         let subType = subTypeParts[0];
 
         let message;
         if (subType == "Burst Damage") {
-            output.value = Math.max(Math.floor(output.value * 0.25), 1);
+            // Dealt again for each rank of Burst, so it is worth half again what the damage is.
+            output.value = Math.floor(output.value * 1.5);
             message = `(Burst)`;
 
             if (effect.defense != "WillBreak") {
