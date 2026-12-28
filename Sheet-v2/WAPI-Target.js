@@ -239,7 +239,7 @@ class TokenTargetData extends TargetData {
         this.tokenId = this.token.get("_id");
     }
 
-    // Whether this token is a unique character, whose sheet holds its HP, Will, Surge, Vitality, EN
+    // Whether this token is a unique character, whose sheet holds its HP, Will, Surge, Vitality, Qi
     // and Move Charge. False for tokens without a sheet (structures) and for generic NPC sheets
     // (Full Name "GenericOverride"), where many tokens share one sheet and each token keeps its own
     // values on its bars, icons and note. This used to be "is bar 1 linked", which is only true
@@ -467,7 +467,8 @@ class TokenTargetData extends TargetData {
 
         let subAttributeHandler = new SandboxAttributeHandler(attributeHandler.characterId);
         if (value == true) {
-            this.addStatus(subAttributeHandler, "Stat_Injured", 1);
+            // It has no ranks: a second one is Dying instead (takeVitalityDamage).
+            this.setStatus(subAttributeHandler, "Stat_Injured", 0);
         }
         else {
             this.removeStatus(subAttributeHandler, "Stat_Injured");
@@ -786,19 +787,21 @@ class TokenTargetData extends TargetData {
     }
 
     setEnergyToStart(attributeHandler, resultsCallback) {
-        let startEnVar = WuxDef.GetVariable("StartEN");
-        attributeHandler.addMod(startEnVar);
+        let startQiVar = WuxDef.GetVariable("StartQi");
+        attributeHandler.addMod(startQiVar);
         resultsCallback = resultsCallback == undefined ? this.applyResultsToEnergy : resultsCallback;
 
-        this.modifyIconAttribute(attributeHandler, "status_yellow", startEnVar,
+        this.modifyIconAttribute(attributeHandler, "status_yellow", startQiVar,
             function (results, value, attributeHandler, tokenTargetData) {
                 results.max = 9;
-                return tokenTargetData.setModifierToAttribute(results, value, attributeHandler);
+                tokenTargetData.setModifierToAttribute(results, value, attributeHandler);
+                // Each Wound holds back 1 until it is pushed through (Wounds, WAPI-Combat.js).
+                results.newValue = Math.max(0, results.newValue - Wounds.GetCount(tokenTargetData));
             }, resultsCallback);
     }
 
     addStartRoundEnergy(attributeHandler, resultsCallback) {
-        // Every round start grants exactly 1 EN, independent of any stat.
+        // Every round start grants exactly 1 Qi, independent of any stat.
         this.addEnergy(attributeHandler, 1, resultsCallback);
     }
 
@@ -808,7 +811,7 @@ class TokenTargetData extends TargetData {
         }
         tokenTargetData.setEnergyIcon(results.newValue);
         if (tokenTargetData.combatDetails != undefined) {
-            tokenTargetData.combatDetails.onUpdateEN(attrHandler, results.newValue);
+            tokenTargetData.combatDetails.onUpdateQi(attrHandler, results.newValue);
             tokenTargetData.setCombatDetails(attrHandler);
         }
         return results;
@@ -1582,7 +1585,10 @@ class TokenTargetEffectsData {
             function (results, attrHandler, attributeVar, tokenTargetData) {
                 targetEffect.effectMessages.push(`${tokenTargetData.displayName} takes ${Format.ShowTooltip(`${damageRoll.total} ${damageRoll.damageType} damage`, damageRoll.getTooltip())}.`);
                 targetEffect.addMantleBrokenMessage(damageRoll);
-                if (results.newValue == 0) {
+                if (results.newValue == 0 && tokenTargetData.hasStatus(attrHandler, "Stat_Dying")) {
+                    targetEffect.effectMessages.push(`${tokenTargetData.displayName} is reduced to 0 HP while Dying. They die.`);
+                }
+                else if (results.newValue == 0) {
                     results.remainder += results.max;
                     if (results.remainder < 1) {
                         results.remainder = 1;
@@ -1590,6 +1596,9 @@ class TokenTargetEffectsData {
                     let newAttributeHandler = new SandboxAttributeHandler(tokenTargetData.charId);
                     targetEffect.takeVitalityDamage(targetEffect, newAttributeHandler, 1);
                     newAttributeHandler.run();
+                    if (Wounds.Add(tokenTargetData, 1) > 0) {
+                        targetEffect.effectMessages.push(`${tokenTargetData.displayName} gains a Wound (${Wounds.GetCount(tokenTargetData)} of ${WuxTechSections.MaxWounds}).`);
+                    }
                     results.newValue = results.remainder;
                 }
                 tokenTargetData.applyResultsToHp(results, attrHandler, attributeVar, tokenTargetData);
@@ -1611,7 +1620,17 @@ class TokenTargetEffectsData {
         this.tokenTargetData.addVitality(attributeHandler, -1 * damage,
             function (results, attrHandler, attributeVar, tokenTargetData) {
                 if (results.newValue <= 0) {
-                    tokenTargetData.setInjured(true, attrHandler);
+                    if (tokenTargetData.hasStatus(attrHandler, "Stat_Injured")) {
+                        let statusHandler = new SandboxAttributeHandler(tokenTargetData.charId);
+                        tokenTargetData.setStatus(statusHandler, "Stat_Dying", 0);
+                        statusHandler.run();
+                        targetEffect.effectMessages.push(`${tokenTargetData.displayName} was already Injured and is now Dying.`);
+                    }
+                    else {
+                        tokenTargetData.setInjured(true, attrHandler);
+                        targetEffect.effectMessages.push(`${tokenTargetData.displayName} is Injured.`);
+                        targetEffect.effectMessages = targetEffect.effectMessages.concat(Momentum.Gain(tokenTargetData));
+                    }
                 }
                 tokenTargetData.applyResultsVitality(results, attrHandler, attributeVar, tokenTargetData);
             });
@@ -1722,8 +1741,7 @@ class TokenTargetEffectsData {
     takeAngeredEffect(attributeHandler) {
         if (this.tokenTargetData.hasStatus(attributeHandler, "Stat_Angered")) {
             this.takeCastWillbreakEffect(attributeHandler);
-            let roll = new DamageRoll();
-            roll.addModToRoll(5 + (5 * this.tokenTargetData.combatDetails.getCr()));
+            let roll = this.rollOwnPotency(attributeHandler, 2);
             roll.setDamageType("Psyche");
             this.addDamageRoll(roll);
         }
@@ -1740,8 +1758,7 @@ class TokenTargetEffectsData {
     }
     takeDoubtEffect(attributeHandler) {
         if (this.tokenTargetData.hasStatus(attributeHandler, "Stat_Doubt")) {
-            let roll = new DamageRoll();
-            roll.addModToRoll(5 + (5 * this.tokenTargetData.combatDetails.getCr()));
+            let roll = this.rollOwnPotency(attributeHandler, 2);
             roll.setDamageType("Psyche");
             this.addDamageRoll(roll);
         }
@@ -1749,18 +1766,27 @@ class TokenTargetEffectsData {
     takeFrightenedEffect(attributeHandler) {
         if (this.tokenTargetData.hasStatus(attributeHandler, "Stat_Frightened")) {
             this.takeCastWillbreakEffect(attributeHandler);
-            let roll = new DamageRoll();
-            roll.addModToRoll(10 + (5 * this.tokenTargetData.combatDetails.getCr()));
+            let roll = this.rollOwnPotency(attributeHandler, 2);
             roll.setDamageType("Psyche");
             this.addDamageRoll(roll);
         }
     }
+    // The HP lost when a technique's cost breaks its user's own Will, and to Angered and Frightened.
     takeCastWillbreakEffect(attributeHandler) {
-        let roll = new DamageRoll();
-        roll.addModToRoll(5 + (5 * attributeHandler.parseInt(WuxDef.GetVariable("CR"))));
+        let roll = this.rollOwnPotency(attributeHandler, 2);
         roll.setDamageType(WuxDef.GetTitle("Dmg_Tension"));
         roll.setTraits("AP");
         this.addDamageRoll(roll);
+    }
+    // Damage a character deals to themself, from their own Potency. Injured follows the token, as in
+    // every other Potency roll (EdgeState).
+    rollOwnPotency(attributeHandler, multiplier) {
+        let edge = this.tokenTargetData.hasStatus(undefined, "Stat_Injured") ? 0 : EdgeState.pickFull(
+            attributeHandler.parseString(EdgeState.getFullVariable()), attributeHandler.parseString(WuxDef.GetVariable("Potency")));
+        let roll = new DamageRoll();
+        roll.rollDice(multiplier * attributeHandler.parseInt(WuxDef.GetVariable("PotencyDice")), 6);
+        roll.addModToRoll(multiplier * edge, WuxDef.GetTitle("Edge"));
+        return roll;
     }
 }
 
@@ -1880,7 +1906,8 @@ var TargetReference = TargetReference || (function () {
                 case "!txp":
                     commandAddExperience(msg, TokenReference.GetTokenTargetDataArray(msg), content);
                     break;
-                case "!ten":
+                case "!tqi":
+                case "!ten": // its old name, for macros
                     commandAddEnergy(msg, TokenReference.GetTokenTargetDataArray(msg), content);
                     break;
                 case "!tmovereset":
@@ -1908,6 +1935,9 @@ var TargetReference = TargetReference || (function () {
                     break;
                 case "!thealvit":
                     commandHealVitality(msg, TokenReference.GetTokenTargetDataArray(msg), content);
+                    break;
+                case "!twound":
+                    commandAddWounds(msg, TokenReference.GetTokenTargetDataArray(msg), content);
                     break;
                 case "!phealvit":
                     content = getTeamTargets(content);
@@ -2125,6 +2155,7 @@ var TargetReference = TargetReference || (function () {
                     }
                     healButtons.push(tokenOptionButton("+Surge", "thealsurge ?{How much surge to add?|1}"));
                     healButtons.push(tokenOptionButton("+Vitality", "thealvit ?{How much vitality to add?|1}"));
+                    healButtons.push(tokenOptionButton("Wounds", "twound ?{How many Wounds to add? Negative heals them|-1}"));
                     healButtons.push(tokenOptionButton("+Qi", "ten ?{How much qi to add?|1}"));
                     output += tokenOptionRow("Heal", healButtons);
                     effectButtons.push(tokenOptionButton("Condition", `tconditional ?{Choose your conditional|${conditionals}}`));
@@ -2332,7 +2363,7 @@ var TargetReference = TargetReference || (function () {
                 attributeHandler.run();
             });
 
-            sendTokenUpdateMessage(msg, targets, `: ${content} ${WuxDef.GetTitle("EN")}`);
+            sendTokenUpdateMessage(msg, targets, `: ${content} ${WuxDef.GetTitle("Qi")}`);
         },
 
         commandAddTrainingPoints = function (msg, targets, content) {
@@ -2440,6 +2471,17 @@ var TargetReference = TargetReference || (function () {
             });
 
             sendTokenUpdateMessage(msg, targets, `: ${content} Vitality`);
+        },
+
+        commandAddWounds = function (msg, targets, content) {
+            let value = parseInt(content);
+            if (isNaN(value)) {
+                return;
+            }
+            // Generic NPC tokens have none.
+            targets = targets.filter(tokenTargetData => tokenTargetData.isCharacter());
+            targets.forEach(tokenTargetData => Wounds.Add(tokenTargetData, value));
+            sendTokenUpdateMessage(msg, targets, `: ${value > 0 ? "+" : ""}${value} ${WuxDef.GetTitle("Cmb_Wounds")}`);
         },
 
         commandTargetConditional = function (msg, targets, content) {
@@ -3256,6 +3298,8 @@ var TokenReference = TokenReference || (function () {
             tokenTargetData.showTooltip(false);
             tokenTargetData.setEnergyIcon(false);
             tokenTargetData.setTurnIcon(false);
+            // Dying goes with the Injured it came from, or the next conflict would start with it.
+            tokenTargetData.removeStatusImmediate("Stat_Dying");
 
             let attributeHandler = new SandboxAttributeHandler(tokenTargetData.charId);
             tokenTargetData.refreshCombatDetails(attributeHandler);

@@ -329,7 +329,7 @@ var FocusEffects = FocusEffects || (function () {
             let effects = getCoveredEffects(charId);
             let paid = effects.filter(effect => effect.freeFrom == "");
             let names = paid.map(effect => effect.name).join(", ");
-            let qi = WuxDef.GetTitle("EN");
+            let qi = WuxDef.GetTitle("Qi");
             let messages = effects.filter(effect => effect.freeFrom != "").map(effect =>
                 `${tokenTargetData.displayName} keeps up ${effect.name} at no cost (${effect.freeFrom})`);
             if (paid.length == 0) {
@@ -365,6 +365,201 @@ var FocusEffects = FocusEffects || (function () {
         ClearFree: clearFree,
         EndForInjured: endForInjured,
         PayUpkeep: payUpkeep
+    };
+}());
+
+// Wounds, which outlast a conflict, and Push Through, which spends them for one. Each Wound a
+// character starts a conflict with takes 1 of their starting Qi (setEnergyToStart, WAPI-Target.js);
+// at Round Start they may push through one to get it back. Only unique characters have Wounds:
+// generic NPC tokens share a sheet.
+var Wounds = Wounds || (function () {
+    'use strict';
+
+    var
+        getNumber = function (charId, variable) {
+            return parseInt(getAttrByName(charId, variable)) || 0;
+        },
+        // Creates the attribute if the sheet has never stored it.
+        setNumber = function (charId, variable, value) {
+            let attribute = findObjs({_characterid: charId, _type: "attribute", name: variable}, {caseInsensitive: true})[0];
+            if (attribute == undefined) {
+                createObj("attribute", {_characterid: charId, name: variable, current: `${value}`});
+            }
+            else if (`${attribute.get("current")}` !== `${value}`) {
+                attribute.set("current", `${value}`);
+            }
+        },
+        clamp = function (value) {
+            return Math.max(0, Math.min(WuxTechSections.MaxWounds, value));
+        },
+
+        // How many the character has. The field on the sheet can be typed into.
+        getCount = function (tokenTargetData) {
+            return tokenTargetData.isCharacter() ? clamp(getNumber(tokenTargetData.charId, WuxDef.GetVariable("Cmb_Wounds"))) : 0;
+        },
+        // Returns how many were gained, or lost if negative.
+        add = function (tokenTargetData, value) {
+            if (!tokenTargetData.isCharacter() || isNaN(value)) {
+                return 0;
+            }
+            let count = getCount(tokenTargetData);
+            let newCount = clamp(count + value);
+            setNumber(tokenTargetData.charId, WuxDef.GetVariable("Cmb_Wounds"), newCount);
+            return newCount - count;
+        },
+
+        // A technique heals Wounds: once per day for each character, whoever uses it. A day ends
+        // with a full rest. Returns the line for the chat.
+        treat = function (tokenTargetData, value) {
+            let name = tokenTargetData.displayName;
+            if (getCount(tokenTargetData) == 0) {
+                return `${name} has no Wounds to heal`;
+            }
+            let treatedVar = WuxDef.GetVariable("Cmb_Wounds", "_treated");
+            if (getNumber(tokenTargetData.charId, treatedVar) == 1) {
+                return `${name} already had a Wound healed by a technique today`;
+            }
+            let healed = -1 * add(tokenTargetData, -1 * value);
+            setNumber(tokenTargetData.charId, treatedVar, 1);
+            return `${name} heals ${healed} ${healed == 1 ? "Wound" : WuxDef.GetTitle("Cmb_Wounds")} (${getCount(tokenTargetData)} left)`;
+        },
+        // A full rest: heals one, and techniques can heal another. Returns how many were healed.
+        rest = function (tokenTargetData) {
+            if (!tokenTargetData.isCharacter()) {
+                return 0;
+            }
+            setNumber(tokenTargetData.charId, WuxDef.GetVariable("Cmb_Wounds", "_treated"), 0);
+            return -1 * add(tokenTargetData, -1);
+        },
+
+        // How many can still be pushed through in this conflict.
+        getUnspent = function (charId) {
+            return getNumber(charId, WuxTechSections.GetPushVariable());
+        },
+        canPush = function (charId) {
+            return getNumber(charId, WuxTechSections.GetPushVariable("_ready")) == 1;
+        },
+        // As a round starts: offers Push Through to those with a Wound left. A conflict's first
+        // round counts the Wounds; those gained later wait for the next conflict.
+        startRound = function (tokenTargetData, isConflictStart) {
+            let charId = tokenTargetData.charId;
+            if (isConflictStart) {
+                setNumber(charId, WuxTechSections.GetPushVariable(), getCount(tokenTargetData));
+            }
+            setNumber(charId, WuxTechSections.GetPushVariable("_ready"), getUnspent(charId) > 0 ? 1 : 0);
+        },
+        // Round upkeep is over, or this round's push is used.
+        close = function (charId) {
+            setNumber(charId, WuxTechSections.GetPushVariable("_ready"), 0);
+        },
+        endConflict = function (charId) {
+            close(charId);
+            setNumber(charId, WuxTechSections.GetPushVariable(), 0);
+        },
+
+        // The HP is lost outright: no resistance or Mantle. Returns the lines for the chat.
+        pushThrough = function (tokenTargetData) {
+            let charId = tokenTargetData.charId;
+            if (!canPush(charId) || getUnspent(charId) <= 0) {
+                return [];
+            }
+            close(charId);
+            let name = tokenTargetData.displayName;
+            let qi = WuxDef.GetTitle("Qi");
+            let messages = [];
+            let attributeHandler = new SandboxAttributeHandler(charId);
+            attributeHandler.addMod([WuxDef.GetVariable("PotencyDice"), WuxDef.GetVariable("Potency"), EdgeState.getFullVariable()]);
+            attributeHandler.addGetAttrCallback(function (attrGetter) {
+                let roll = new TokenTargetEffectsData(tokenTargetData).rollOwnPotency(attrGetter, 2);
+                let loss = Format.ShowTooltip(`${roll.total} HP`, roll.getTooltip());
+                let isPushed = false;
+                let changeHandler = new SandboxAttributeHandler(charId);
+                tokenTargetData.addHp(changeHandler, -1 * roll.total, function (results, attrHandler, attributeVar, tokenData) {
+                    if (results.newValue <= 0) {
+                        messages.push(`${name} tries to Push Through a Wound, but losing ${loss} would reduce them to 0. Nothing happens`);
+                        return;
+                    }
+                    isPushed = true;
+                    tokenData.applyResultsToHp(results, attrHandler, attributeVar, tokenData);
+                });
+                changeHandler.run();
+                if (!isPushed) {
+                    return;
+                }
+                setNumber(charId, WuxTechSections.GetPushVariable(), getUnspent(charId) - 1);
+                let gainHandler = new SandboxAttributeHandler(charId);
+                tokenTargetData.refreshCombatDetails(gainHandler);
+                tokenTargetData.addEnergy(gainHandler, 1);
+                tokenTargetData.addStatus(gainHandler, "Stat_Distracted", 1);
+                gainHandler.run();
+                messages.push(`${name} Pushes Through a Wound`);
+                messages.push(`${name} gains 1 ${qi}, loses ${loss} and gains 1 rank of ${WuxDef.GetTitle("Stat_Distracted")}`);
+            });
+            attributeHandler.run();
+            return messages;
+        };
+
+    return {
+        GetCount: getCount,
+        Add: add,
+        Treat: treat,
+        Rest: rest,
+        CanPush: canPush,
+        StartRound: startRound,
+        Close: close,
+        EndConflict: endConflict,
+        PushThrough: pushThrough
+    };
+}());
+
+// Momentum: the first time each character becomes Injured in a conflict, everyone on the other
+// teams gains 1 Qi. It rewards spreading damage over finishing off the Injured.
+var Momentum = Momentum || (function () {
+    'use strict';
+
+    var
+        reset = function () {
+            state.WuxConflictManager.momentum = {};
+        },
+        // tokenTargetData: who just became Injured. Returns the lines for the chat.
+        gain = function (tokenTargetData) {
+            let conflict = state.WuxConflictManager;
+            if (conflict == undefined || !conflict.conflictType) {
+                return [];
+            }
+            // By token: generic NPCs share a sheet, and each counts.
+            let given = conflict.momentum = conflict.momentum || {};
+            let isInConflict = false;
+            let opponents = [];
+            let teamIndex = tokenTargetData.getTeamIndex();
+            TargetReference.IterateOverActiveTargetData(function (activeTargetData) {
+                if (activeTargetData.tokenId == tokenTargetData.tokenId) {
+                    isInConflict = true;
+                }
+                else if (activeTargetData.charId && activeTargetData.getTeamIndex() != teamIndex) {
+                    opponents.push(activeTargetData);
+                }
+            });
+            if (!isInConflict || given[tokenTargetData.tokenId]) {
+                return [];
+            }
+            given[tokenTargetData.tokenId] = true;
+            if (opponents.length == 0) {
+                return [];
+            }
+            opponents.forEach(function (opponent) {
+                let attributeHandler = new SandboxAttributeHandler(opponent.charId);
+                opponent.refreshCombatDetails(attributeHandler);
+                opponent.addEnergy(attributeHandler, 1);
+                attributeHandler.run();
+            });
+            return [`${WuxDef.GetTitle("System_Momentum")}! ${opponents.map(opponent => opponent.displayName).join(", ")} ` +
+                `${opponents.length == 1 ? "gains" : "gain"} 1 ${WuxDef.GetTitle("Qi")}`];
+        };
+
+    return {
+        Reset: reset,
+        Gain: gain
     };
 }());
 
@@ -408,6 +603,9 @@ var WuxConflictManager = WuxConflictManager || (function () {
                     break;
                 case "!endfocus":
                     commandEndFocus(content);
+                    break;
+                case "!pushthrough":
+                    commandPushThrough(content);
                     break;
                 case "!startturn":
                     commandStartTurn(msg);
@@ -453,6 +651,10 @@ var WuxConflictManager = WuxConflictManager || (function () {
         commandEndFocus = function (content) {
             let [charId, techniqueName] = content.split("$$").map(part => part.trim());
             endFocus(charId, techniqueName);
+        },
+        // content: the character's id, sent by the sheet's Push Through button.
+        commandPushThrough = function (content) {
+            pushThrough(content);
         },
         commandStartTurn = function (msg) {
             startTurn(msg);
@@ -565,6 +767,7 @@ var WuxConflictManager = WuxConflictManager || (function () {
                 Debug.LogError(`[startConflict] No Active Targets for Conflict`);
                 return;
             }
+            Momentum.Reset();
             setActiveTokensForConflict();
             startRound(true);
         },
@@ -575,6 +778,7 @@ var WuxConflictManager = WuxConflictManager || (function () {
                     setSheetInjured(tokenTargetData.charId, false);
                     setSheetUpkeep(tokenTargetData.charId, false);
                     FocusEffects.ClearFree(tokenTargetData.charId);
+                    Wounds.EndConflict(tokenTargetData.charId);
                     QiActions.Reset(tokenTargetData.charId);
                     setSheetFilter(tokenTargetData.charId, "All");
                     TokenReference.ResetTokenDisplay(tokenTargetData);
@@ -631,6 +835,7 @@ var WuxConflictManager = WuxConflictManager || (function () {
             state.WuxConflictManager.initiativeRolled = false;
             state.WuxConflictManager.isRoundUpdate = false;
             state.WuxConflictManager.conflictType = "";
+            Momentum.Reset();
             setDefaultTeams();
         },
 
@@ -729,9 +934,9 @@ var WuxConflictManager = WuxConflictManager || (function () {
             });
             return shownRows.filter(row => !unusableRows.includes(row)).map(row => names[row] || "");
         },
-        // Round Start techniques to use, or Focus Effects to choose between.
+        // Round Start techniques to use, Focus Effects to choose between, or a Wound to push through.
         hasRoundUpkeep = function (charId) {
-            return FocusEffects.HasEffects(charId) || hasRoundStartAction(charId);
+            return FocusEffects.HasEffects(charId) || Wounds.CanPush(charId) || hasRoundStartAction(charId);
         },
         // Marks who in the conflict has round upkeep, clearing everyone else. Returns their names.
         startUpkeep = function () {
@@ -764,6 +969,7 @@ var WuxConflictManager = WuxConflictManager || (function () {
                 return;
             }
             setSheetUpkeep(charId, false);
+            Wounds.Close(charId);
             if (!isSheetTurn(charId)) {
                 setSheetFilter(charId, "Off Turn");
             }
@@ -810,6 +1016,29 @@ var WuxConflictManager = WuxConflictManager || (function () {
                 finishUpkeep(charId);
             }
         },
+        // The character pushes through a Wound, once per round, before finishing their upkeep.
+        pushThrough = function (charId) {
+            if (charId == undefined || charId == "" || !state.WuxConflictManager.isRoundUpdate || !isSheetUpkeep(charId) || !Wounds.CanPush(charId)) {
+                // Also a second click before the button went away.
+                return;
+            }
+            let tokenTargetData;
+            TargetReference.IterateOverActiveTargetData(function (activeTargetData) {
+                if (tokenTargetData == undefined && activeTargetData.charId == charId) {
+                    tokenTargetData = activeTargetData;
+                }
+            });
+            if (tokenTargetData == undefined) {
+                return;
+            }
+            let systemMessage = new SystemInfoMessage(Wounds.PushThrough(tokenTargetData));
+            systemMessage.setSender("System");
+            WuxMessage.Send(systemMessage);
+            // With nothing left to choose or use, their round upkeep is done.
+            if (!hasRoundUpkeep(charId)) {
+                finishUpkeep(charId);
+            }
+        },
         sendTurnWarning = function (msg, text) {
             let warningMessage = new SystemInfoMessage(text);
             warningMessage.setSender("System");
@@ -830,6 +1059,7 @@ var WuxConflictManager = WuxConflictManager || (function () {
                 }
                 checked[charId] = true;
                 QiActions.Reset(charId);
+                Wounds.StartRound(tokenTargetData, startConflict);
                 FocusEffects.ClearFree(charId);
                 messages = messages.concat(FocusEffects.EndForInjured(tokenTargetData));
                 if (FocusEffects.HasEffects(charId)) {
@@ -847,6 +1077,10 @@ var WuxConflictManager = WuxConflictManager || (function () {
             }
             if (focusNames.length > 0) {
                 messages.push(`Round Upkeep: ${focusNames.join(", ")} must choose which Focus Effect to keep up`);
+            }
+            let woundNames = getUpkeepNames(Wounds.CanPush);
+            if (woundNames.length > 0) {
+                messages.push(`Round Upkeep: ${woundNames.join(", ")} may Push Through a Wound`);
             }
             if (upkeepNames.length == 0) {
                 messages.push("No one has Round Start actions");
@@ -884,8 +1118,8 @@ var WuxConflictManager = WuxConflictManager || (function () {
                     newAttributeHandler.run();
                 });
                 
-                // The first round of a conflict sets everyone's starting EN; every later
-                // round start grants exactly 1 EN.
+                // The first round of a conflict sets everyone's starting Qi; every later
+                // round start grants exactly 1 Qi.
                 if (startConflict) {
                     tokenTargetData.setEnergyToStart(attributeHandler);
                 }
@@ -977,7 +1211,7 @@ var WuxConflictManager = WuxConflictManager || (function () {
                 messages.push(`${tokenTargetData.displayName} is Injured and loses Focus.`);
             } else {
                 tokenTargetData.addEnergy(attrHandler, -1);
-                messages.push(`${tokenTargetData.displayName} spends 1 ${WuxDef.GetTitle("EN")} to maintain Focus.`);
+                messages.push(`${tokenTargetData.displayName} spends 1 ${WuxDef.GetTitle("Qi")} to maintain Focus.`);
             }
         },
         sendStartRoundMessage = function (messages) {
@@ -1010,6 +1244,7 @@ var WuxConflictManager = WuxConflictManager || (function () {
             state.WuxConflictManager.isRoundUpdate = false;
             TargetReference.IterateOverActiveTargetData(function (tokenTargetData) {
                 setSheetUpkeep(tokenTargetData.charId, false);
+                Wounds.Close(tokenTargetData.charId);
                 if (!isSheetTurn(tokenTargetData.charId)) {
                     setSheetFilter(tokenTargetData.charId, "Off Turn");
                 }
@@ -1355,9 +1590,9 @@ class TechniqueConsumptionResolver extends TechniqueResolverData {
         let techniqueData = new TechniqueResources();
         techniqueData.importSandboxJson(data);
         this.techniqueName = techniqueData.name;
-        Debug.Log(`${techniqueData.name} has a cost of ${techniqueData.en} EN and ${techniqueData.will} WILL`);
+        Debug.Log(`${techniqueData.name} has a cost of ${techniqueData.en} Qi and ${techniqueData.will} WILL`);
         if (techniqueData.en != 0) {
-            this.resources["EN"] = techniqueData.en;
+            this.resources["Qi"] = techniqueData.en;
         }
         if (techniqueData.will != 0) {
             this.resources["WILL"] = techniqueData.will;
@@ -1368,7 +1603,7 @@ class TechniqueConsumptionResolver extends TechniqueResolverData {
     
     // Only called from consumeResources - i.e. only once resource consumption
     // has actually succeeded, not up front when the command is first parsed -
-    // so a failed attempt (not enough EN/Will) never shows this line at all.
+    // so a failed attempt (not enough Qi/Will) never shows this line at all.
     addInitialMessage() {
         this.addMessage(`${this.senderTokenTargetData.displayName} uses ${this.techniqueName}`);
     }
@@ -1390,7 +1625,7 @@ class TechniqueConsumptionResolver extends TechniqueResolverData {
 
         this.iterateResources((resourceName, resourceValue) => {
             switch (resourceName) {
-                case "EN":
+                case "Qi":
                     this.checkConsumeEnergy(techniqueConsumptionResolver, attributeHandler, resourceName, resourceValue);
                     break;
                 case "WILL":
@@ -1884,7 +2119,7 @@ class TechniqueUseResolver extends TechniqueResolverData {
     static advantageRules() {
         const isSocial = resolver => resolver.technique.forms.indexOf("Social") >= 0;
         return [
-            {status: "Stat_Injured", side: "sender", amount: -1, perRank: true, when: resolver => resolver.technique.action != "Tempo"},
+            {status: "Stat_Injured", side: "sender", amount: -1, when: resolver => resolver.technique.action != "Tempo"},
             {status: "Stat_Impaired", side: "sender", amount: -1},
             {status: "Stat_Sickened", side: "sender", amount: -1},
             {status: "Stat_Soaked", side: "sender", amount: -1},
@@ -2141,7 +2376,7 @@ class TechniqueUseResolver extends TechniqueResolverData {
             case "WILL":
                 this.addWillEffect(techniqueEffect, attrGetters);
                 break;
-            case "EN":
+            case "Qi":
                 this.addEnergyEffect(techniqueEffect, attrGetters, attrSetters);
                 this.addMessage(techDisplayData.formatEffect(techniqueEffect));
                 break;
@@ -2150,6 +2385,10 @@ class TechniqueUseResolver extends TechniqueResolverData {
             case "Surge":
             case "Impatience":
                 this.addResourceEffect(techniqueEffect, attrGetters, attrSetters);
+                break;
+            case "Wounds":
+                this.addMessage(Wounds.Treat(this.getTargetTokenEffect(techniqueEffect).tokenTargetData,
+                    this.calculateFormula(techniqueEffect, attrGetters.sender).total));
                 break;
             case "Request":
                 this.addRequestCheck(techniqueEffect, attrGetters);

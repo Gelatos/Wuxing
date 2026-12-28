@@ -155,7 +155,7 @@ var WuxWorkerManual = WuxWorkerManual || (function () {
             }
             switch (definition.subGroup) {
                 case "CoreResource": return "Resource";
-                case "EnStat": return "Qi";
+                case "QiStat": return "Qi";
                 case "MoveStat": return "Movement";
                 case "CombatStat": return "Stat";
                 case "Skill": return "Stat";

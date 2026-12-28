@@ -1988,6 +1988,17 @@
       "Group": "Action"
     },
     {
+      "Name": "PushThrough",
+      "Title": "Push Through",
+      "Group": "Action",
+      "Description": "Push through the pain of one Wound to get back the Qi it took. You lose HP equal to 2 x your Potency and gain 1 rank of Distracted. If that would reduce you to 0 HP, nothing happens."
+    },
+    {
+      "Name": "WoundsLeft",
+      "Title": "Wounds left to push through",
+      "Group": "Action"
+    },
+    {
       "Name": "NoRoundStart",
       "Title": "You have no Round Start options",
       "Group": "Action"
@@ -2258,7 +2269,7 @@
       "Variable": "techresourcedata{0}{1}"
     },
     {
-      "Name": "TechEnCost",
+      "Name": "TechQiCost",
       "Group": "Untyped",
       "Variable": "techencost{0}{1}"
     },
@@ -3125,13 +3136,19 @@
       "Name": "HealthDamage",
       "Group": "System",
       "Sub Group": "SysEncounter",
-      "Description": "• If the character's Vitality is below 1, they immediately receive a rank in the Injured status. If the character already has the Injured Status they receive the Dying condition."
+      "Description": "• If the character's Vitality is below 1, they immediately receive the Injured status. If the character already has the Injured status they receive the Dying condition instead. If they are already Dying, they die."
     },
     {
       "Name": "HealthDamage",
       "Group": "System",
       "Sub Group": "SysEncounter",
       "Description": "• Restore an amount of HP equal to the character's maximum HP. "
+    },
+    {
+      "Name": "HealthDamage",
+      "Group": "System",
+      "Sub Group": "SysEncounter",
+      "Description": "• They gain a Wound, up to 3. "
     },
     {
       "Name": "WillDamage",
@@ -3144,7 +3161,7 @@
       "Name": "WillDamage",
       "Group": "System",
       "Sub Group": "SysEncounter",
-      "Description": "• Perform the Willbreak effects. All techniques that deal will damage will have a Willbreak effect. If you are reduced below 1 Will by using a technique that has Will as a cost, you will take an amount of HP damage equal to 5 + [5 x CR]."
+      "Description": "• Perform the Willbreak effects. All techniques that deal will damage will have a Willbreak effect. If you are reduced below 1 Will by using a technique that has Will as a cost, you will take HP damage equal to 2 x your Potency."
     },
     {
       "Name": "WillDamage",
@@ -3174,6 +3191,13 @@
       "Group": "System",
       "Sub Group": "SysEncounter",
       "Description": "When all characters on a Phase Team have the Injured status, they are considered Routed. Whenever a character on a routed team takes damage, the damage is multiplied by 10. "
+    },
+    {
+      "Name": "Momentum",
+      "Title": "Momentum",
+      "Group": "System",
+      "Sub Group": "SysEncounter",
+      "Description": "The first time each character becomes Injured in a conflict, every character on the opposing teams gains 1 Qi. A character who recovers and becomes Injured again doesn't give Momentum a second time."
     },
     {
       "Name": "NegotiationEncounters",

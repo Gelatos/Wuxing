@@ -29,7 +29,7 @@ const filled = (v) => v !== undefined && v !== "";
 // Assessed tabs always show the rating and points right after the name, so they're left out of
 // the column picker.
 const PINNED = ["Assessment", "Pts"];
-const PIN_LABELS = { "Action#2": "Action Type", "Action": "Action Type", "EN Cst": "EN" };
+const PIN_LABELS = { "Action#2": "Action Type", "Action": "Action Type", "EN Cst": "Qi" };
 
 // Tabs whose table headers open a filter menu. EFFECTS stands for the "Effects" count column,
 // which isn't a data column.
@@ -106,7 +106,7 @@ class TabState {
         this.resetBaseline();
         this.colTypes = inferTypes(this.columns, payload.rows);
         this.assessed = ASSESSED.includes(this.tab);
-        // Grouped tabs also pin the action type and EN cost next to the points (if the tab uses them).
+        // Grouped tabs also pin the action type and Qi cost next to the points (if the tab uses them).
         this.extraPinned = this.group ? [this.group.actionKey, "EN Cst"].filter((k) => payload.rows.some((r) => k in r)) : [];
         this.visible = loadVisibleColumns(this.tab, this.columns, payload.rows)
             .filter((c) => !(this.assessed && PINNED.includes(c)) && !this.alwaysShown(c));
@@ -167,6 +167,8 @@ class TabState {
         if (this.rows.some((r, i) => r._id !== this.originalOrder[i])) return true;
         return this.rows.some((r) => this.rowStatus(r) !== "");
     }
+    // The stored key, where it says more than the header: repeated headers are told apart by "#2".
+    keyHint(key) { return key.includes("#") && key !== this.headerText(key) ? key : ""; }
     headerText(key) { return key in this.headers ? (this.headers[key] || "(untitled)") : key; }
     plainRows() {
         return this.rows.map((r) => {
@@ -398,7 +400,7 @@ function firstCell(ts, row) {
 function renderTable() {
     const ts = state.current;
     ts.regroup();
-    const th = (k, label = ts.headerText(k), title = k) => {
+    const th = (k, label = ts.headerText(k), title = ts.keyHint(k) || ts.headerText(k)) => {
         if (!FILTERABLE.includes(ts.tab)) return `<th title="${esc(title)}">${esc(label)}</th>`;
         const on = ts.filters.has(k);
         return `<th class="filterable${on ? " filtered" : ""}"><button type="button" data-filter="${esc(k)}" title="${esc(title)} (click to filter)" aria-label="Filter ${esc(label)}${on ? " (active)" : ""}">${esc(label)}<span class="arrow" aria-hidden="true">▼</span></button></th>`;
@@ -473,7 +475,7 @@ function fieldHtml(ts, row, key, lists) {
     } else {
         input = `<textarea ${attrs} rows="1" spellcheck="false">${esc(v ?? "")}</textarea>`;
     }
-    return `<div class="field${changed}${ts.assessed && COMPUTED.includes(key) ? " computed" : ""}"><label><span>${esc(ts.headerText(key))}${key !== ts.headerText(key) ? ` <span class="muted">(${esc(key)})</span>` : ""}</span><span class="type">${typeNote}</span></label>${input}</div>`;
+    return `<div class="field${changed}${ts.assessed && COMPUTED.includes(key) ? " computed" : ""}"><label><span>${esc(ts.headerText(key))}${ts.keyHint(key) ? ` <span class="muted">(${esc(key)})</span>` : ""}</span><span class="type">${typeNote}</span></label>${input}</div>`;
 }
 
 function effectsHtml(ts, entry, showEmpty, lists) {

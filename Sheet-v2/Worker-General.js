@@ -25,7 +25,7 @@ var WuxWorkerGeneral = WuxWorkerGeneral || (function () {
             let vitalityDef = WuxDef.Get("Cmb_Vitality");
             let hpDef = WuxDef.Get("HP");
             let willDef = WuxDef.Get("WILL");
-            let startEnDef = WuxDef.Get("StartEN");
+            let startQiDef = WuxDef.Get("StartQi");
             let cmbHvDef = WuxDef.Get("Cmb_HV");
             let cmbMvDef = WuxDef.Get("Cmb_Mv");
             let cmbMvDashDef = WuxDef.Get("Cmb_MvDash");
@@ -43,7 +43,7 @@ var WuxWorkerGeneral = WuxWorkerGeneral || (function () {
             // Build-point-pool definitions (Skill/Job/Knowledge/Attribute/Perk/Technique)
             // all have formulas referencing CR (e.g. Technique's is "2;CR:_max"),
             // so they match the formulaMods=CR filter above and
-            // land in formulaDefinitions alongside true stat fields like HP/EN. Their
+            // land in formulaDefinitions alongside true stat fields like HP/Qi. Their
             // base slot isn't a plain formula output though - it's "remaining points"
             // (max minus spent), maintained separately by each definition's own
             // WuxWorkerBuild.updatePoints()/setPointsMax() (see refreshStats in
@@ -81,10 +81,10 @@ var WuxWorkerGeneral = WuxWorkerGeneral || (function () {
 
                 let crValue = attrHandler.parseInt(crVar);
 
-                // Starting EN: average 5, above/below at a difference of 1, great at 2.
-                let startEnValue = attrHandler.parseInt(startEnDef.getVariable());
-                let startEnEvaluation = Format.EvaluateAgainstAverage(startEnValue, 5, true, 1, 2);
-                attrHandler.addUpdate(startEnDef.getVariable(WuxDef._evaluation), Format.EvaluationToAttrValue(startEnEvaluation));
+                // Starting Qi: average 5, above/below at a difference of 1, great at 2.
+                let startQiValue = attrHandler.parseInt(startQiDef.getVariable());
+                let startQiEvaluation = Format.EvaluateAgainstAverage(startQiValue, 5, true, 1, 2);
+                attrHandler.addUpdate(startQiDef.getVariable(WuxDef._evaluation), Format.EvaluationToAttrValue(startQiEvaluation));
 
                 // Base Speed: average 4, above/below at a difference of 1, great at more than 3 (4).
                 let mvSpeedValue = attrHandler.parseInt(mvSpeedVar);

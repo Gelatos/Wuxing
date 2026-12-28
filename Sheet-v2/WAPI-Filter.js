@@ -137,15 +137,21 @@ var WuxTechSections = WuxTechSections || (function () {
         getFocusVariable = function (suffix) {
             return WuxDef.GetVariable("Action_FocusEffects", suffix);
         },
+        // The Push Through area (buildPushThrough, WuxGS-Base.js), which the API alone fills
+        // (Wounds, WAPI-Combat.js). suffix: left out, how many Wounds can still be pushed through
+        // this conflict; "_ready", whether one can be right now, "1" or "0".
+        getPushVariable = function (suffix) {
+            return WuxDef.GetVariable("Action_PushThrough", suffix);
+        },
         // The Swift and Aside techniques that give their user Qi for free, which the Actions page
         // also lists above the others (buildQiActions, WuxGS-Base.js).
         isQiAction = function (technique) {
-            if (!["Swift", "Aside"].includes(technique.action) || technique.getEN() > 0) {
+            if (!["Swift", "Aside"].includes(technique.action) || technique.getQi() > 0) {
                 return false;
             }
             let givesQi = false;
             technique.getEffects().iterate(function (effect) {
-                givesQi = givesQi || (effect.type === "EN" && effect.target === "Self");
+                givesQi = givesQi || (effect.type === "Qi" && effect.target === "Self");
             });
             return givesQi;
         },
@@ -182,6 +188,8 @@ var WuxTechSections = WuxTechSections || (function () {
         GetPickVariable: getPickVariable,
         GetFocusVariable: getFocusVariable,
         FocusEffectCount: 8,
+        GetPushVariable: getPushVariable,
+        MaxWounds: 3,
         IsQiAction: isQiAction,
         GetQiVariable: getQiVariable,
         QiActionCount: 6,

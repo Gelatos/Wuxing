@@ -16359,6 +16359,7 @@ div.wuxButton.wuxManualButton:hover span {
 
 .wuxTechFilter-flag[value="Round Start"] ~ .wuxTechSections:has(.wuxTechGroupRoundStart .repitem .wuxTechRow-flag:not([value="0"])) .wuxTechNoRoundStart,
 .wuxTechFilter-flag[value="Round Start"] ~ .wuxTechSections:has(.wuxTechGroupRoundStart .wuxBasicTech-flag:not([value="0"])) .wuxTechNoRoundStart,
+.wuxTechFilter-flag[value="Round Start"] ~ .wuxTechSections:has(.wuxPush-flag[value="1"]) .wuxTechNoRoundStart,
 .wuxTechFilter-flag[value="Limited"] ~ .wuxTechSections:has(.wuxTechStageLimited .repitem .wuxTechRow-flag:not([value="0"])) .wuxTechNoLimited,
 .wuxTechFilter-flag[value="Limited"] ~ .wuxTechSections:has(.wuxTechStageLimited .wuxBasicTech-flag:not([value="0"])) .wuxTechNoLimited
 {
@@ -16491,6 +16492,74 @@ div.wuxButton.wuxManualButton:hover span {
 .wuxTechFilter-flag[value="Styles"] ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag:not([value*="Style"]))
 {
     display: none;
+}
+
+/* Push Through (buildPushThrough, WuxGS-Base.js): with the Round Start filter, while there is a
+   Wound to push through. */
+.wuxTechSections .wuxPushArea
+{
+    display: none;
+}
+
+.wuxTechFilter-flag[value="Round Start"] ~ .wuxTechSections .wuxPush-flag[value="1"] + .wuxPushArea
+{
+    display: flex;
+    align-items: stretch;
+    margin: 0 0 12px;
+    box-sizing: border-box;
+    background: #241010;
+    border: 1px solid #7a2f28;
+    border-left: 6px solid #d8574a;
+    color: #f2ece3;
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.wuxPushArea .wuxPushText
+{
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 10px 14px 12px;
+}
+
+.wuxPushArea .wuxPushTitle
+{
+    color: #ffb3a6;
+    font-size: 16px;
+    font-weight: bold;
+    line-height: 22px;
+}
+
+.wuxPushArea .wuxPushCount
+{
+    margin-top: 4px;
+    color: #cfc3b2;
+    font-size: 13px;
+    line-height: 18px;
+}
+
+.wuxSheetBody .wuxStyledPage .wuxPushArea .wuxPushUse
+{
+    flex: 0 0 92px;
+    box-sizing: border-box;
+    height: auto;
+    min-height: 44px;
+    margin: 0;
+    padding: 0;
+    background: #d8574a;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    text-shadow: none;
+    color: #1d0806;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+.wuxSheetBody .wuxStyledPage .wuxPushArea .wuxPushUse:hover
+{
+    background: #f08476;
 }
 
 /* The Focus Effects area (buildFocusEffects, WuxGS-Base.js), only while there are any. */

@@ -1292,7 +1292,10 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                     }
                     handler.addUpdate(restBoonVar, "on");
 
-                    results[index] = { name: tokenTargetData.displayName, surgeMax: surgeMax };
+                    const healedWounds = Wounds.Rest(tokenTargetData);
+
+                    results[index] = { name: tokenTargetData.displayName, surgeMax: surgeMax,
+                        healedWounds: healedWounds, wounds: Wounds.GetCount(tokenTargetData) };
                     pending--;
 
                     if (pending === 0) {
@@ -1303,6 +1306,9 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                         ];
                         results.forEach(function (r) {
                             outputLines.push(`${isSingle ? "" : `${r.name}: `}Surge restored to ${r.surgeMax}`);
+                            if (r.healedWounds > 0) {
+                                outputLines.push(`${isSingle ? "" : `${r.name}: `}1 Wound healed (${r.wounds} left)`);
+                            }
                         });
                         outputLines.push("Exhaustion removed");
                         outputLines.push("Rest Boon granted");

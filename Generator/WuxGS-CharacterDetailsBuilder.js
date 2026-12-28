@@ -249,7 +249,7 @@ class CharacterStatisticsBuilder {
 
     printExpandedStats() {
         let contents = this.printHeader(WuxDef.GetTitle("Title_Conflict"));
-        contents += this.printFilteredSubGroupStats("EnStat", true);
+        contents += this.printFilteredSubGroupStats("QiStat", true);
         contents += this.printFilteredSubGroupStats("MoveStat", true);
         contents += this.printFilteredSubGroupStats("CombatStat", true);
         return contents;

@@ -485,7 +485,7 @@ var WuxWorkerAdvancement = WuxWorkerAdvancement || (function () {
 				let crValue = attrHandler.parseInt(crVariable);
 				let hpVar = WuxDef.GetVariable("HP", WuxDef._affinity);
 				let willVar = WuxDef.GetVariable("WILL", WuxDef._affinity);
-				let startEnVar = WuxDef.GetVariable("StartEN", WuxDef._affinity);
+				let startQiVar = WuxDef.GetVariable("StartQi", WuxDef._affinity);
 				let surgeVar = WuxDef.GetVariable("Surge", WuxDef._affinity);
 				let mvSpeedVar = WuxDef.GetVariable("Cmb_Mv", WuxDef._affinity);
 				let dashSpeedVar = WuxDef.GetVariable("Cmb_MvDash", WuxDef._affinity);
@@ -499,7 +499,7 @@ var WuxWorkerAdvancement = WuxWorkerAdvancement || (function () {
 				attrHandler.addUpdate(hpVar, 0);
 				attrHandler.addUpdate(willVar, 0);
 				attrHandler.addUpdate(hvVar, 0);
-				attrHandler.addUpdate(startEnVar, 0);
+				attrHandler.addUpdate(startQiVar, 0);
 				attrHandler.addUpdate(surgeVar, 0);
 				attrHandler.addUpdate(mvSpeedVar, 0);
 				attrHandler.addUpdate(dashSpeedVar, 0);
@@ -517,7 +517,7 @@ var WuxWorkerAdvancement = WuxWorkerAdvancement || (function () {
 						attrHandler.addUpdate(energyResVar, crValue * 3);
 						break;
 					case "Fire":
-						attrHandler.addUpdate(startEnVar, 2);
+						attrHandler.addUpdate(startQiVar, 2);
 						attrHandler.addUpdate(mvSpeedVar, 1);
 						attrHandler.addUpdate(dashSpeedVar, 2);
 						attrHandler.addUpdate(burnResVar, crValue * 3);
@@ -528,7 +528,7 @@ var WuxWorkerAdvancement = WuxWorkerAdvancement || (function () {
 						attrHandler.addUpdate(forceResVar, crValue * 3);
 						break;
 					case "Metal":
-						attrHandler.addUpdate(startEnVar, 1);
+						attrHandler.addUpdate(startQiVar, 1);
 						attrHandler.addUpdate(piercingResVar, crValue * 3);
 						break;
 					case "Water":

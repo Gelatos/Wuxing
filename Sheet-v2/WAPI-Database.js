@@ -1028,7 +1028,7 @@ class TechniqueData extends WuxDatabaseData {
     getName() {
         return this.name;
     }
-    getEN() {
+    getQi() {
         return this.en;
     }
     getEffects() {
@@ -1318,16 +1318,25 @@ class EdgeState {
 }
 
 class TechniqueEffect extends dbObj {
+    // Qi was once called EN. Technique rows and chat buttons made before the change still say so.
+    currentName(name) {
+        switch (name) {
+            case "EN": return "Qi";
+            case "StartEN": return "StartQi";
+        }
+        return name;
+    }
+
     importJson(json) {
         this.name = json.name;
         this.defense = json.defense;
         this.target = json.target;
-        this.type = json.type;
+        this.type = this.currentName(json.type);
         this.subType = json.subType;
         this.dVal = json.dVal;
         this.dType = json.dType;
         this.formula = new FormulaData(json.formula);
-        this.effect = json.effect;
+        this.effect = this.currentName(json.effect);
         this.traits = json.traits;
     }
 
@@ -1338,7 +1347,7 @@ class TechniqueEffect extends dbObj {
         i++;
         this.target = "" + dataArray[i];
         i++;
-        this.type = "" + dataArray[i];
+        this.type = this.currentName("" + dataArray[i]);
         i++;
         this.subType = "" + dataArray[i];
         i++;
@@ -1351,7 +1360,7 @@ class TechniqueEffect extends dbObj {
         i++;
         this.formula = new FormulaData("" + dataArray[i]);
         i++;
-        this.effect = "" + dataArray[i];
+        this.effect = this.currentName("" + dataArray[i]);
         switch(this.type) {
             case "Damage":
             case "HP":
@@ -2832,7 +2841,7 @@ class TechniqueDisplayData {
         this.sheetname = technique.sheetname;
         
         this.name = technique.getName();
-        this.enCost = technique.getEN();
+        this.enCost = technique.getQi();
         this.willCost = technique.willPower;
         this.fieldName = Format.ToFieldName(technique.name);
         this.trigger = technique.trigger;
@@ -3446,6 +3455,13 @@ class BaseTechniqueEffectDisplayData {
                 }
                 this.formatVitalityEffect(effect);
                 break;
+            case "Wounds":
+                if (this.effectType != "Wounds") {
+                    this.effectType = effect.type;
+                    this.addDefintionToEffectDescription(WuxDef.Get("Cmb_Wounds"));
+                }
+                this.formatWoundsEffect(effect);
+                break;
             case "Surge":
                 if (this.effectType != "Surge") {
                     this.effectType = effect.type;
@@ -3550,12 +3566,12 @@ class BaseTechniqueEffectDisplayData {
                 this.addMoveSubTypeDefinition(effect.subType);
                 this.formatMoveEffect(effect);
                 break;
-            case "EN":
-                if (this.effectType != "EN") {
+            case "Qi":
+                if (this.effectType != "Qi") {
                     this.effectType = effect.type;
-                    this.addDefintionToEffectDescription(WuxDef.Get("EN"));
+                    this.addDefintionToEffectDescription(WuxDef.Get("Qi"));
                 }
-                this.formatEnEffect(effect);
+                this.formatQiEffect(effect);
                 break;
             case "FreeFocus":
                 if (this.effectType != "FreeFocus") {
@@ -3690,6 +3706,13 @@ class BaseTechniqueEffectDisplayData {
             default:
                 this.effectDescription += `${this.formatTargetLose(effect)} ${this.formatCalcBonus(effect)} ${vitality}`;
         }
+    }
+
+    // Wounds are only ever healed by a technique (Wounds.Treat, WAPI-Combat.js).
+    formatWoundsEffect(effect) {
+        let count = this.formatCalcBonus(effect).trim();
+        let verb = effect.target == "Self" ? "heal" : "heals";
+        this.effectDescription += `${this.formatTarget(effect)} ${verb} ${count} ${count == "1" ? "Wound" : WuxDef.GetTitle("Cmb_Wounds")} (by technique, once per day for each character)`;
     }
 
     formatSurgeEffect(effect) {
@@ -3960,9 +3983,9 @@ class BaseTechniqueEffectDisplayData {
         }
     }
 
-    formatEnEffect(effect) {
+    formatQiEffect(effect) {
         let effectTotal = this.formatCalcBonus(effect);
-        this.effectDescription += `${this.formatTargetGain(effect)} ${effectTotal} ${WuxDef.GetTitle("EN")}`;
+        this.effectDescription += `${this.formatTargetGain(effect)} ${effectTotal} ${WuxDef.GetTitle("Qi")}`;
     }
 
     formatFreeFocusEffect() {
@@ -4219,6 +4242,9 @@ class TechniqueEffectDisplayUseData extends BaseTechniqueEffectDisplayData {
             case "Vitality":
                 this.formatVitalityEffect(effect);
                 break;
+            case "Wounds":
+                this.formatWoundsEffect(effect);
+                break;
             case "Surge":
                 this.formatSurgeEffect(effect);
                 break;
@@ -4248,8 +4274,8 @@ class TechniqueEffectDisplayUseData extends BaseTechniqueEffectDisplayData {
             case "BreakFocus":
                 this.formatBreakFocusEffect();
                 break;
-            case "EN":
-                this.formatEnEffect(effect);
+            case "Qi":
+                this.formatQiEffect(effect);
                 break;
             case "Desc":
                 this.formatDescriptionEffect(effect);
@@ -5957,7 +5983,7 @@ class CombatDetailsHandler {
     getWeaponDamage() {
         return this.combatDetails.weaponDamage;
     }
-    getEN() {
+    getQi() {
         return this.combatDetails.en;
     }
     getResistance(resistance) {
@@ -6118,7 +6144,7 @@ class CombatDetailsHandler {
         attrHandler.addUpdate(this.combatDetailsVar, JSON.stringify(this.combatDetails));
     }
 
-    onUpdateEN(attrHandler, value) {
+    onUpdateQi(attrHandler, value) {
         this.setData(attrHandler);
         this.combatDetails.en = value;
         attrHandler.addUpdate(this.combatDetailsVar, JSON.stringify(this.combatDetails));

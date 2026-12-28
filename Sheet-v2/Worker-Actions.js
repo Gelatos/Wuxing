@@ -1648,7 +1648,7 @@ class FormeTechniqueDatabase extends FormeTechniqueDatabaseBase {
             lines.push(`${displayData.targetType}, range ${displayData.range}`);
         }
         if (displayData.coreEffect != "") {
-            let qi = WuxDef.GetTitle("EN");
+            let qi = WuxDef.GetTitle("Qi");
             lines = lines.concat(displayData.getCoreEffects("\n").split("\n").filter(line => !new RegExp(`^You gain \\d+ ${qi}\\.?$`).test(line.trim())));
         }
         if (displayData.checkEffect != "") {

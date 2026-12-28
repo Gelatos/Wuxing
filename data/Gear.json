@@ -1,7 +1,7 @@
 {
   "tab": "Gear",
   "columns": ["Name","Group","Category","Bulk","Value","Traits","Description","ValMod","Skill","DC","Time","Components","Techniques","Version","Action","Generated Groups","Keywords","Impacts","EN Cst","Is Magic","Boon Cst","Limits","Skill#2","Adv?","Range","Target","Size","Requirement","ItemTraits","Trigger","Flavor","Core Defense","Defense","E_Target","E_Type","E_SubType","D_Val","D_Type","Formula","D_Effect","D_Traits","Assessment","Pts","C.Pts","Notes"],
-  "headers": {"Skill#2":"Skill"},
+  "headers": {"Skill#2":"Skill","EN Cst":"Qi Cst"},
   "rows": [
     {
       "Name": "Weapons"

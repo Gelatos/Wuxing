@@ -562,6 +562,9 @@ class TechniqueAssessment {
             case "Vitality":
                 this.getVitalityAssessment(effect, attributeHandler);
                 break;
+            case "Wounds":
+                this.getWoundsAssessment(effect, attributeHandler);
+                break;
             case "Surge":
                 this.getSurgeAssessment(effect, attributeHandler);
                 break;
@@ -595,8 +598,8 @@ class TechniqueAssessment {
             case "Move":
                 this.getMoveAssessment(effect, attributeHandler);
                 break;
-            case "EN":
-                this.getEnAssessment(effect, attributeHandler);
+            case "Qi":
+                this.getQiAssessment(effect, attributeHandler);
                 break;
             case "FreeFocus":
                 this.getFreeFocusAssessment(effect, attributeHandler);
@@ -633,7 +636,7 @@ class TechniqueAssessment {
             case "Def_Insight":
                 output.value = (effect.subType == "Penalty" ? 0 : 1) + Math.ceil(Math.abs(output.value) + Math.max(Math.ceil(Math.abs(output.value) * 0.75 - 1.5), 0)) * (effect.subType == "Penalty" ? -1 : 1);
                 break;
-            case "StartEN":
+            case "StartQi":
                 output.value = Math.ceil(output.value * 2);
                 break;
             case "Cmb_Mv":
@@ -889,6 +892,16 @@ class TechniqueAssessment {
         this.addTargetedPointsRubric(effect, output.value);
     }
 
+    // Healing a Wound is worth as much as healing Vitality.
+    getWoundsAssessment(effect, attributeHandler) {
+        let output = this.getDiceFormula(effect, attributeHandler);
+        output.value *= 21;
+        this.addImpactTrait("TechFilterType_Utility");
+        this.addImpactTrait("Trait_Heal");
+        this.addPointsRubric(output.value, `(Heal Wounds)`);
+        this.addTargetedPointsRubric(effect, output.value);
+    }
+
     getSurgeAssessment(effect, attributeHandler) {
         let output = this.getDiceFormula(effect, attributeHandler);
         output.value *= 10;
@@ -1135,16 +1148,16 @@ class TechniqueAssessment {
     }
 
     // Each Qi gained (or taken from a target) is worth 6 points, or nothing on a Tempo action.
-    getEnAssessment(effect, attributeHandler) {
+    getQiAssessment(effect, attributeHandler) {
         let output = this.getDiceFormula(effect, attributeHandler);
         output.value = this.technique.action == "Tempo" ? 0 : Math.abs(output.value) * 6;
-        let message = `(EN)`;
+        let message = `(Qi)`;
         let scale = this.effectScale;
         this.effectScale = 1;
         this.addPointsRubric(output.value, message);
         this.effectScale = scale;
         this.addImpactTrait("TechFilterType_Utility");
-        this.addImpactTrait(`Trait_EN`);
+        this.addImpactTrait(`Trait_Qi`);
     }
 
     getFreeFocusAssessment() {

@@ -1911,7 +1911,7 @@ class TechniqueDataAttributeHandler extends DatabaseItemAttributeHandler {
 		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
 			this.getVariable("TechAffinity"), technique.getSingleElement());
 		// Version is piggybacked onto TechName's max slot instead of its own attribute,
-		// to cut down the variable count per repeater row (same trick as TechEnCost/Will above).
+		// to cut down the variable count per repeater row (same trick as TechQiCost/Will above).
 		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
 			this.getVariable("TechName", WuxDef._max), technique.version);
 		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
@@ -1928,12 +1928,12 @@ class TechniqueDataAttributeHandler extends DatabaseItemAttributeHandler {
 		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
 			this.getVariable("TechLimit", WuxDef._max), displayData.rangeNote == "" ? 0 : displayData.rangeNote);
 		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
-			this.getVariable("TechEnCost"), displayData.enCost);
-		// Will cost is piggybacked onto TechEnCost's max slot (Roll20 allocates a max value
+			this.getVariable("TechQiCost"), displayData.enCost);
+		// Will cost is piggybacked onto TechQiCost's max slot (Roll20 allocates a max value
 		// for every attribute regardless of whether it's used) instead of its own attribute,
 		// to cut down the variable count per repeater row.
 		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
-			this.getVariable("TechEnCost", WuxDef._max), displayData.willCost);
+			this.getVariable("TechQiCost", WuxDef._max), displayData.willCost);
 		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
 			this.getVariable("TechTargetType"), displayData.targetType);
 		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
@@ -2048,9 +2048,9 @@ class TechniqueDataAttributeHandler extends DatabaseItemAttributeHandler {
 		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
 			this.getVariable("TechLimit", WuxDef._max), 0);
 		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
-			this.getVariable("TechEnCost"), 0);
+			this.getVariable("TechQiCost"), 0);
 		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
-			this.getVariable("TechEnCost", WuxDef._max), 0);
+			this.getVariable("TechQiCost", WuxDef._max), 0);
 		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
 			this.getVariable("TechTargetType"), 0);
 		// Target description is piggybacked onto TechTargetType's max slot.

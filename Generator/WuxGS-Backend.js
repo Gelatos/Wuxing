@@ -1446,7 +1446,7 @@ var PopupBuilder = PopupBuilder || (function () {
             let definitions = [WuxDef.Get("Potency"), WuxDef.Get("PotencyDice"), WuxDef.Get("Edge"), WuxDef.Get("Recall")]
                 .concat(defenseOrder.map(name => WuxDef.Get(name)))
                 .concat(WuxDef.Filter([new DatabaseFilterData("subGroup", "CoreResource")]))
-                .concat(WuxDef.Filter([new DatabaseFilterData("subGroup", "EnStat")]))
+                .concat(WuxDef.Filter([new DatabaseFilterData("subGroup", "QiStat")]))
                 .concat(WuxDef.Filter([new DatabaseFilterData("subGroup", "MoveStat")]))
                 .concat(WuxDef.Filter([new DatabaseFilterData("subGroup", "CombatStat")]))
                 .concat(WuxDef.Filter([new DatabaseFilterData("group", "Skill")]));

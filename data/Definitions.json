@@ -679,7 +679,7 @@
       "Description": "After completing a short rest, 1 surge is restored. After completing a full rest, all surge is restored."
     },
     {
-      "Name": "EN",
+      "Name": "Qi",
       "Title": "Qi",
       "Group": "General",
       "Description": "Qi is a resource that is spent when using powerful techniques. Usually you will generate some at the start of a combat. Some techniques can also generate Qi.",
@@ -689,10 +689,10 @@
       "Is Resourse": true
     },
     {
-      "Name": "StartEN",
+      "Name": "StartQi",
       "Title": "Resting Qi",
       "Group": "General",
-      "Sub Group": "EnStat",
+      "Sub Group": "QiStat",
       "Description": "This is the amount of Qi you have when you start a conflict.",
       "Variable": "starten",
       "Formula": 5,
@@ -747,6 +747,29 @@
       "Name": "Vitality",
       "Group": "Combat",
       "Description": "After completing a full rest, 1 vitality is healed."
+    },
+    {
+      "Name": "Wounds",
+      "Title": "Wounds",
+      "Group": "Combat",
+      "Description": "Whenever you are reduced to zero HP, you gain a Wound. You can have at most 3 Wounds.",
+      "Abbr": "Wounds",
+      "Variable": "wounds"
+    },
+    {
+      "Name": "Wounds",
+      "Group": "Combat",
+      "Description": "You start each conflict with 1 less Qi for each Wound you have. A Wound you gain during a conflict has no effect until the next one."
+    },
+    {
+      "Name": "Wounds",
+      "Group": "Combat",
+      "Description": "At Round Start you may Push Through one Wound: you gain 1 Qi, lose HP equal to 2 x your Potency and gain 1 rank of Distracted. Each Wound can be pushed through once per conflict. If the loss would reduce you to 0 HP, nothing happens."
+    },
+    {
+      "Name": "Wounds",
+      "Group": "Combat",
+      "Description": "Pushing through a Wound doesn't heal it. After completing a full rest, 1 Wound is healed. Techniques can also heal a Wound, but only once per day for each character, no matter who uses them."
     },
     {
       "Name": "HV",
@@ -1059,7 +1082,7 @@
       "Description": "This technique removes a status effect on the target."
     },
     {
-      "Name": "EN",
+      "Name": "Qi",
       "Title": "Qi Generation",
       "Group": "Trait",
       "Sub Group": "Support Keyword",

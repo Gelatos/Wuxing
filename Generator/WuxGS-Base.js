@@ -145,7 +145,7 @@ var DisplayCoreCharacterSheet = DisplayCoreCharacterSheet || (function () {
                                 <span class="wuxStatTileLabel">${def.getTitle()}</span>`, "wuxManualButton wuxStatTile");
                             return WuxSheetMain.Header(WuxDef.GetTitle("Title_DerivedStats"))
                                 + `<div class="wuxStatTiles">${["HP", "WILL"].map(name => resourceTile(WuxDef.Get(name))).join("")}</div>`
-                                + statTileGroup(WuxDef.GetTitle("Title_DerivedQi"), subGroupDefs("EnStat"))
+                                + statTileGroup(WuxDef.GetTitle("Title_DerivedQi"), subGroupDefs("QiStat"))
                                 + statTileGroup(WuxDef.GetTitle("Title_DerivedMovement"), subGroupDefs("MoveStat"))
                                 // Potency and its parts, then Regen and Recall (Lore).
                                 + potencyTiles()
@@ -313,7 +313,8 @@ var DisplayCoreCharacterSheet = DisplayCoreCharacterSheet || (function () {
                             let maxSpan = def => `<span name="${def.getAttribute(WuxDef._max)}"></span>`;
                             // CR is in the Advancement section, with Level.
                             let resourceItem = def => `<div class="wuxCharResourceItem">${WuxDefinition.BuildResourceField(def, def.getAttribute(), maxSpan(def))}</div>`;
-                            contents += `<div class="wuxCharResourceRow">${["Cmb_Vitality", "Surge"].map(name => resourceItem(WuxDef.Get(name))).join("")}</div>`;
+                            contents += `<div class="wuxCharResourceRow">${["Cmb_Vitality", "Surge"].map(name => resourceItem(WuxDef.Get(name))).join("")}
+                                <div class="wuxCharResourceItem">${WuxDefinition.BuildResourceField(WuxDef.Get("Cmb_Wounds"), WuxDef.GetAttribute("Cmb_Wounds"), WuxTechSections.MaxWounds)}</div></div>`;
 
                             return WuxSheetMain.Table.FlexTableGroup(contents);
                         },
@@ -1165,7 +1166,7 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                             ${hidden(getAttribute("_cost"), "", "1")}
                             <div class="wuxFocusLimit">${WuxDef.GetTitle("Action_FocusLimit")}: <span name="${getAttribute()}"></span> of <span name="${getAttribute("_limit")}"></span></div>
                             ${hidden(`attr_${WuxTechSections.GetUpkeepVariable()}`, "wuxFocusUpkeep-flag", "0")}
-                            <div class="wuxFocusUpkeep"><span class="wuxFocusUpkeepTitle">${upkeepDef.getTitle()}.</span> ${formatGuideText(upkeepDef.getDescription(" "))}<div class="wuxFocusCost">${WuxDef.GetTitle("Action_FocusCost")}: <span name="${getAttribute("_cost")}"></span> ${WuxDef.GetTitle("EN")}</div></div>
+                            <div class="wuxFocusUpkeep"><span class="wuxFocusUpkeepTitle">${upkeepDef.getTitle()}.</span> ${formatGuideText(upkeepDef.getDescription(" "))}<div class="wuxFocusCost">${WuxDef.GetTitle("Action_FocusCost")}: <span name="${getAttribute("_cost")}"></span> ${WuxDef.GetTitle("Qi")}</div></div>
                             <div class="wuxFocusEffects">${effects}</div>`;
                     let area = `${hidden(getAttribute(), "wuxFocus-flag", "0")}
                         <div class="wuxFocusArea">${inRoundStart ? contents : DisplayCoreCharacterSheet.Card(contents)}</div>`;
@@ -1248,6 +1249,7 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                         ${buildCallAssist()}
                         ${buildUpkeepButton()}
                         ${buildTurnButtons()}
+                        ${buildPushThrough()}
                         ${buildFocusEffects(true)}
                         ${["NoRoundStart", "NoLimited", "NoJob", "NoStyles", "NoPerks", "NoGear", "NoPickedJob", "NoPickedStyle"].map(name =>
                             `<div class="wuxTechNone wuxTech${name}">&#9888; ${WuxDef.Get(`Action_${name}`).getTitle()}</div>`).join("\n")}
@@ -1340,7 +1342,7 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                             ${flag(`_type${i}`, "wuxQiType-flag")}
                             ${flag(`_used${i}`, "wuxQiUsed-flag")}
                             <div class="wuxQiRow">
-                                <div class="wuxQiGain">+1 ${WuxDef.GetTitle("EN")}</div>
+                                <div class="wuxQiGain">+1 ${WuxDef.GetTitle("Qi")}</div>
                                 <div class="wuxQiText"><span class="wuxQiName" name="${getAttribute(`_name${i}`)}"></span>
                                     ${flag(`_need${i}`, "wuxQiShown-flag")}
                                     <span class="wuxQiNeed" name="${getAttribute(`_need${i}`)}"></span>
@@ -1370,6 +1372,20 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                 buildCallAssistReminder = function () {
                     let definition = WuxDef.Get("Action_CallAssistReminder");
                     return `<div class="wuxTechAssistReminder"><span class="wuxTechGuideTerm wuxTechGuideTermTempo">${definition.getTitle()}</span> ${formatGuideText(definition.getDescription(" "))}</div>`;
+                },
+
+                // Push Through, with the Round Start filter: only while the character has round
+                // upkeep and a Wound left to push through (Wounds, WAPI-Combat.js).
+                buildPushThrough = function () {
+                    let definition = WuxDef.Get("Action_PushThrough");
+                    let countAttribute = `attr_${WuxTechSections.GetPushVariable()}`;
+                    return `${WuxSheetMain.CustomInput("hidden", countAttribute, "", ` value="0"`)}
+                    ${WuxSheetMain.CustomInput("hidden", `attr_${WuxTechSections.GetPushVariable("_ready")}`, "wuxPush-flag", ` value="0"`)}
+                    <div class="wuxPushArea">
+                        <div class="wuxPushText"><div class="wuxPushTitle">${definition.getTitle()}</div>${definition.getDescription(" ")}
+                            <div class="wuxPushCount">${WuxDef.GetTitle("Action_WoundsLeft")}: <span name="${countAttribute}"></span></div></div>
+                        <button class="wuxPushUse" type="roll" value="!pushthrough @{character_id}"><span>+1 ${WuxDef.GetTitle("Qi")}</span></button>
+                    </div>`;
                 },
 
                 // The button below the Round Start filter's rules, while the API waits for the

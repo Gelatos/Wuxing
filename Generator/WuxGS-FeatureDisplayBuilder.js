@@ -262,8 +262,8 @@ class BaseTechniqueDisplayBuilder extends BaseFeatureDisplayBuilder {
     printCostField (contents) {
         return this.printCellField("wuxFeatCellCost", "Cost", contents);
     }
-    printEnCostField (contents) {
-        return `<span class="wuxFeatQi">${contents} ${WuxDef.GetTitle("EN")}</span>`;
+    printQiCostField (contents) {
+        return `<span class="wuxFeatQi">${contents} ${WuxDef.GetTitle("Qi")}</span>`;
     }
     printWillCostField (contents) {
         return `<span class="wuxFeatWill">${contents} Will</span>`;
@@ -391,7 +391,7 @@ class TechniqueDisplayBuilder extends BaseTechniqueDisplayBuilder {
     printCost() {
         let contents = "";
         if (this.displayData.enCost != "") {
-            contents += this.printEnCostField(this.printSpan(this.displayData.enCost));
+            contents += this.printQiCostField(this.printSpan(this.displayData.enCost));
         }
         if (this.displayData.willCost != "") {
             contents += this.printWillCostField(this.printSpan(this.displayData.willCost));
@@ -674,13 +674,13 @@ class TechniqueRepeaterDisplayBuilder extends BaseTechniqueDisplayBuilder {
             )
         );
     }
-    // Qi and Will (Will piggybacks on TechEnCost's max slot - see WJS-Service.js),
+    // Qi and Will (Will piggybacks on TechQiCost's max slot - see WJS-Service.js),
     // or "Free" when both are 0: the two flags in front of it must both read "0".
     printCost() {
-        let enField = this.getActionTypeAttribute("TechEnCost");
-        let willField = this.getActionTypeAttribute("TechEnCost", WuxDef._max);
+        let enField = this.getActionTypeAttribute("TechQiCost");
+        let willField = this.getActionTypeAttribute("TechQiCost", WuxDef._max);
         return this.printCostField(
-            `${WuxSheetMain.HiddenSpanField(enField, this.printEnCostField(this.printSpan(enField)))}
+            `${WuxSheetMain.HiddenSpanField(enField, this.printQiCostField(this.printSpan(enField)))}
             ${WuxSheetMain.HiddenSpanField(willField, this.printWillCostField(this.printSpan(willField)))}
             <input type="hidden" class="wuxFeatFreeA-flag" name="${enField}" value="0"><input type="hidden" class="wuxFeatFreeB-flag" name="${willField}" value="0"><span class="wuxFeatFreeText">Free</span>`);
     }

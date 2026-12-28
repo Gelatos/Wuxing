@@ -1,7 +1,7 @@
 {
   "tab": "Consumables",
   "columns": ["Name","Group","Category","Bulk","Value","Traits","Description","ValMod","Skill","DC","Time","Components","Techniques","Version","Action","Generated Groups","Keywords","Impacts","EN Cst","Is Magic","Boon Cst","Limits","Skill#2","Adv?","Range","Target","Size","Requirement","ItemTraits","Trigger","Flavor","Core Defense","Defense","E_Target","E_Type","E_SubType","D_Val","D_Type","Formula","D_Effect","D_Traits","Assessment","Pts","C.Pts","Notes"],
-  "headers": {"Skill#2":"Skill"},
+  "headers": {"Skill#2":"Skill","EN Cst":"Qi Cst"},
   "rows": [
     {
       "Name": "Recovery"
@@ -50,13 +50,13 @@
       "Components": "2 Goods_Water; 1 Goods_Astragalus",
       "Version": "2.6",
       "Action": "Quick",
-      "Generated Groups": "TechFilterType_Utility; Trait_EN; Dmg_Psyche; TechFilterType_Social",
+      "Generated Groups": "TechFilterType_Utility; Trait_Qi; Dmg_Psyche; TechFilterType_Social",
       "Range": "1",
       "Target": "Target or Self",
       "Size": 1,
       "Requirement": "The target must be willing to consume this item.",
       "Flavor": "One can and the fatigue lifts, replaced shortly after by a jittery hum.",
-      "E_Type": "EN",
+      "E_Type": "Qi",
       "Formula": 2,
       "Assessment": "Too Strong",
       "Pts": "6 <10. <14\n19; 12",

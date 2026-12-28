@@ -537,7 +537,7 @@ var upgrade_to_2_0_17 = function (currentVersion) {
 var REMOVED_STAT_BOOST_PERKS = [
 	{field: "increase_hp", stat: "HP"}, {field: "increase_will", stat: "WILL"},
 	{field: "increase_base_speed", stat: "Cmb_Mv"}, {field: "increase_dash_speed", stat: "Cmb_MvDash"},
-	{field: "increase_starting_en", stat: "StartEN"}, {field: "bonus_equipment_slots", stat: "EquipmentSlots"}
+	{field: "increase_starting_en", stat: "StartQi"}, {field: "bonus_equipment_slots", stat: "EquipmentSlots"}
 ];
 var upgrade_to_2_0_16 = function (currentVersion) {
 	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.16");
@@ -925,8 +925,8 @@ var upgrade_to_1_0_0 = function (currentVersion) {
 	attributeHandler.addUpdate(WuxDef.GetVariable("PageSet"), "Builder");
 	attributeHandler.addUpdate(WuxDef.GetVariable("PageSet_Core", WuxDef._tab), "Overview");
 	attributeHandler.addUpdate(WuxDef.GetVariable("PageSet_Advancement", WuxDef._tab), "Advancement");
-	attributeHandler.addUpdate(WuxDef.GetVariable("EN"), 0);
-	attributeHandler.addUpdate(WuxDef.GetVariable("EN", WuxDef._max), 9);
+	attributeHandler.addUpdate(WuxDef.GetVariable("Qi"), 0);
+	attributeHandler.addUpdate(WuxDef.GetVariable("Qi", WuxDef._max), 9);
 	attributeHandler.addUpdate(WuxDef.GetVariable("MvCharge"), 0);
 	attributeHandler.addUpdate(WuxDef.GetVariable("Page_Sidebar"), "on");
 
