@@ -409,7 +409,8 @@ var Wounds = Wounds || (function () {
         },
 
         // A technique heals Wounds: once per day for each character, whoever uses it. A day ends
-        // with a full rest. Returns the line for the chat.
+        // with a full rest. Returns the line for the chat. (A Hearty Meal heals one apart from
+        // this, with no limit: applyMealToToken, WAPI-Adventure.js.)
         treat = function (tokenTargetData, value) {
             let name = tokenTargetData.displayName;
             if (getCount(tokenTargetData) == 0) {
@@ -2553,8 +2554,8 @@ class TechniqueUseResolver extends TechniqueResolverData {
         return roll;
     }
 
-    // Status.json: "The next time you deal hp damage with an attack you add 3 + Character Rank to
-    // the damage." Only the first HP damage roll of a technique gets it - the status removal is
+    // Status.json: "The next time you deal hp damage with an attack you add 3 + your Edge to
+    // the damage." Edge is 0 while Injured (EdgeState), so it adds only the 3 then. Only the first HP damage roll of a technique gets it - the status removal is
     // queued until the end of the resolution, so without this flag every later damage effect in
     // the same technique would still see Empowered and add it again.
     applyEmpowered(roll, attrGetters, attrSetters) {
@@ -2565,7 +2566,7 @@ class TechniqueUseResolver extends TechniqueResolverData {
             return;
         }
         this.empoweredApplied = true;
-        roll.addModToRoll(attrGetters.sender.parseInt(WuxDef.GetVariable("CR")) + 3, "Empowered");
+        roll.addModToRoll(attrGetters.sender.parseInt(WuxDef.GetVariable("Edge")) + 3, "Empowered");
         this.senderTokenEffect.tokenTargetData.removeStatus(attrSetters.sender, "Stat_Empowered");
         roll.addNote(`Removed Empowered status.`);
     }

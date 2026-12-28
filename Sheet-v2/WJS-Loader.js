@@ -1,4 +1,13 @@
-var wuxCurrentVersion = "2.0.55";
+var wuxCurrentVersion = "2.0.56";
+
+// Empowered is now a preset status (Vigorous Meal gives it outside battle and the token takes it
+// when the battle starts), so every sheet stores it switched off; the API can only write
+// attributes a sheet has stored.
+var upgrade_to_2_0_56 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.56");
+	attributeHandler.addUpdate(WuxDef.GetVariable("Stat_Empowered"), "");
+	attributeHandler.run();
+};
 
 // The ranks of the old Bonus Vitality and Bonus Potency perks. They're no longer perks: an Epic
 // Character enters both under the sheet type (WuxEpicBonuses), straight into the stats' _perk
@@ -1059,6 +1068,9 @@ var versioning = function () {
 			case wuxCurrentVersion:
 				console.log(`Wuxing Sheet modified from 5th Edition OGL by Roll20 v${wuxCurrentVersion}`);
 				WuxWorkerActions.RemoveDuplicateTechniques().then(WuxWorkerActions.CheckPickFilters);
+				break;
+			case "2.0.55":
+				upgrade_to_2_0_56(v["version"]);
 				break;
 			case "2.0.54":
 				upgrade_to_2_0_55(v["version"]);

@@ -184,10 +184,11 @@
     {
       "Name": "Empowered",
       "Type": "Condition",
-      "Description": "The next time you deal hp damage with an attack you add 3 + Character Rank to the damage. ",
+      "Description": "The next time you deal hp damage with an attack you add 3 + your Edge to the damage. ",
       "Value": 5,
       "ends trigger": true,
       "beneficial effect": true,
+      "preset status": true,
       "canBeFiltered": true
     },
     {

@@ -600,7 +600,7 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
 
             attributeHandler.addFinishCallback(function (attrHandler) {
                 technique.effects.iterate(function (effect) {
-                    if (effect.target === "Surge" && effect.type === "Heal") {
+                    if (effect.type === "Surge" && effect.subType === "Heal") {
                         const base = parseInt(effect.dVal) || 0;
                         const bonus = effect.formula.getValue(attrHandler);
                         const healAmount = base + bonus;
@@ -612,7 +612,17 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                             const breakdown = bonus > 0 ? `${base} + ${bonus}` : `${base}`;
                             outputLines.push(`${tokenTargetData.displayName} gains ${Format.ShowTooltip(healAmount, breakdown)} Surge`);
                         }
-                    } else if (effect.target === "Status" && effect.type === "Add") {
+                    } else if (effect.type === "Wounds" && effect.subType === "Heal") {
+                        // No daily limit, and it leaves the techniques' once-a-day heal unused.
+                        const name = tokenTargetData.displayName;
+                        const healAmount = (parseInt(effect.dVal) || 0) + effect.formula.getValue(attrHandler);
+                        if (healAmount > 0) {
+                            const healed = -1 * Wounds.Add(tokenTargetData, -1 * healAmount);
+                            outputLines.push(healed > 0
+                                ? `${name} heals ${healed} ${healed == 1 ? "Wound" : WuxDef.GetTitle("Cmb_Wounds")} (${Wounds.GetCount(tokenTargetData)} left)`
+                                : `${name} has no Wounds to heal`);
+                        }
+                    } else if (effect.type === "Status" && effect.subType === "Add") {
                         const defName = Format.GetDefinitionName("Status", effect.effect);
                         const statusDef = WuxDef.Get(defName);
                         if (statusDef && statusDef.presetStatus) {
@@ -625,7 +635,7 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                                 outputLines.push(`${tokenTargetData.displayName} gains ${statusDef.getTitle()}`);
                             }
                         }
-                    } else if (effect.target === "Status" && effect.type === "Remove") {
+                    } else if (effect.type === "Status" && effect.subType === "Remove") {
                         const defName = Format.GetDefinitionName("Status", effect.effect);
                         const statusDef = WuxDef.Get(defName);
                         if (statusDef && statusDef.presetStatus) {
