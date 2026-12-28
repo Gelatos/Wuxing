@@ -230,8 +230,7 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                                 + perkSection("Ascensions", buildTakenBranchPerks("Ascensions"), "No ascensions taken yet. Take one with Learn Perks.")
                                 + perkSection("Awakenings", buildTakenBranchPerks("Awakenings"), "No awakenings taken yet. Take one with Learn Perks.")
                                 + perkSection("Skill Points", [buildSkillPointsTile()])
-                                + buildPerkTechniqueList()
-                                + buildCharacterPerks();
+                                + buildPerkTechniqueList();
                             return WuxSheetMain.PageCard(WuxDef.Get("Page_Perks"), contents, undefined, undefined, learnButton);
                         },
 
@@ -309,31 +308,6 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                             let techniques = WuxStyleSets.Describe(styleKey).split("\n").slice(1)
                                 .map(line => `<div class="wuxPerkTileListItem">${line}</div>`).join("");
                             return `<div class="wuxPerkTileList"><div class="wuxPerkTileListTitle">${perk.style} style</div>${techniques}</div>`;
-                        },
-
-                        // The GM-only Character Perks: ranks bought with Perk Points. They need
-                        // an Epic Character sheet (Title_IsPlayer 3); WuxWorkerPerks clears
-                        // them otherwise.
-                        buildCharacterPerks = function () {
-                            let tiles = [];
-                            WuxPerks.Iterate(function (perk) {
-                                if (perk.group !== "Character Perks") return;
-                                let perkInstance = new PerkData(perk);
-                                let perkDef = perkInstance.createDefinition(WuxDef.Get("Perk"));
-                                let max = perkInstance.maxRank.hasFormula()
-                                    ? `<span class="wuxPerkTileFieldNote">Max ${WuxSheetMain.Span(perkDef.getAttribute(WuxDef._max))}</span>` : "";
-                                let body = `<div class="wuxPerkTileField">
-                                    <span class="wuxPerkTileFieldLabel">Ranks</span>
-                                    ${WuxSheetMain.Input("number", perkDef.getAttribute(), "", "0")}
-                                    ${max}
-                                </div>`;
-                                tiles.push(perkTile(perk.name, perk.cost > 0 ? `${perkCost(perk.cost)} each` : "Free", (perk.descriptions || []).join(" "), body));
-                            });
-                            if (tiles.length === 0) {
-                                return "";
-                            }
-                            return `<input type="hidden" class="wuxIsPlayerSelection-flag" name="${WuxDef.GetAttribute("Title_IsPlayer")}" value="0">
-                                <div class="wuxIsPlayerSelection-Epic">${perkSection("Character Perks", tiles)}</div>`;
                         },
 
                         // Opens the Manual straight to each definition's own description

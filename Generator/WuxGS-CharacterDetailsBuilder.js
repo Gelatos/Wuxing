@@ -29,8 +29,8 @@ class CharacterBackgroundBuilder {
 
     backgroundBasics() {
         let isPlayerField = WuxSheet.PageDisplay("Origin", WuxDefinition.BuildSelect(WuxDef.Get("Title_IsPlayer"), WuxDef.GetAttribute("Title_IsPlayer"),
-                WuxDef.Filter([new DatabaseFilterData("group", "IsPlayer")]), false, true));
-
+                WuxDef.Filter([new DatabaseFilterData("group", "IsPlayer")]), false, true))
+            + WuxSheet.PageDisplay("Origin", this.epicBonusFields());
 
         let sheetNameField = `${WuxSheet.PageDisplay("Origin", WuxDefinition.BuildTextInput(WuxDef.Get("CharSheetName"), WuxDef.GetAttribute("CharSheetName"), undefined, true))}
                 ${WuxSheet.PageDisplay("Character", WuxDefinition.BuildTextInput(WuxDef.Get("SheetName"), WuxDef.GetAttribute("SheetName"), undefined, true))}`;
@@ -59,6 +59,16 @@ class CharacterBackgroundBuilder {
         ${ancestryFields}
         ${affinityField}
         ${quickDescriptionField}`);
+    }
+
+    // Bonus Vitality and Bonus Potency, under the sheet type, for Epic Characters only
+    // (Title_IsPlayer 3). Each writes the stat's own _perk bonus; WuxWorkerPerks clears
+    // them when the sheet stops being Epic (WuxEpicBonuses, WAPI-Database.js).
+    epicBonusFields() {
+        let fields = WuxEpicBonuses.Stats.map(bonus => WuxSheetMain.Table.FlexTableGroup(
+            WuxDefinition.BuildNumberInput(WuxDef.Get(bonus.title), WuxDef.GetAttribute(bonus.stat, WuxDef._perk), "0", true)));
+        return `<input type="hidden" class="wuxIsPlayerSelection-flag" name="${WuxDef.GetAttribute("Title_IsPlayer")}" value="0">
+            <div class="wuxIsPlayerSelection-Epic">${WuxSheetMain.MultiRowGroup(fields, WuxSheetMain.Table.FlexTable, 2)}</div>`;
     }
 
     backgroundBackstory() {

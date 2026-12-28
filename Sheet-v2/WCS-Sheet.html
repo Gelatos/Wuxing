@@ -1058,6 +1058,23 @@
 <option value="3">Epic Character</option>
 <option value="2">Generic</option>
 </select>
+</div><div class="wuxPage-Origin">
+<input type="hidden" class="wuxIsPlayerSelection-flag" name="attr_ttl-isplayer" value="0">
+            <div class="wuxIsPlayerSelection-Epic"><div class="wuxFlexTable">
+<div class="wuxFlexTableItemGroup">
+<div class="wuxHeader2"><div class="wuxButton wuxManualButton wuxHeaderManualButton">
+            <input type="checkbox" name="attr_ttl-epicvitality_moreinfo">
+            <span>Bonus Vitality<span class="wuxHeaderInfoIcon">i</span></span>
+            </div></div>
+<input type="number" class="wuxInput" name="attr_cmb-vitality_perk" value="0" />
+</div><div class="wuxFlexTableItemGroup">
+<div class="wuxHeader2"><div class="wuxButton wuxManualButton wuxHeaderManualButton">
+            <input type="checkbox" name="attr_ttl-epicpotency_moreinfo">
+            <span>Bonus Potency<span class="wuxHeaderInfoIcon">i</span></span>
+            </div></div>
+<input type="number" class="wuxInput" name="attr_edge_perk" value="0" />
+</div>
+</div></div>
 </div>
         <div class="wuxPage-Origin">
 <div class="wuxHeader2"><div class="wuxButton wuxManualButton wuxHeaderManualButton">
@@ -2386,30 +2403,7 @@ Will Break Effects
 <div class="wuxPerksEmpty wuxPerksEmptyShown">No perk techniques learned yet. Learn them with Learn Perks.</div>
 </div>
 
-                            </div><input type="hidden" class="wuxIsPlayerSelection-flag" name="attr_ttl-isplayer" value="0">
-                                <div class="wuxIsPlayerSelection-Epic"><div class="wuxStylesSection wuxPerksSection">
-                                <div class="wuxStylesSectionTitle">Character Perks</div>
-                                <div class="wuxStylesGrid"><div class="wuxPerkTile">
-                                <div class="wuxPerkTileHead"><span class="wuxPerkTileName">Bonus Vitality</span><span class="wuxPerkTileCost">Free</span></div>
-                                <div class="wuxPerkTileBlurb">Gain +1 Vitality per rank. Epic characters only.</div>
-                                <div class="wuxPerkTileField">
-                                    <span class="wuxPerkTileFieldLabel">Ranks</span>
-                                    <input type="number" class="wuxInput" name="attr_perk-bonus_vitality" value="" placeholder="0" />
-                                    <span class="wuxPerkTileFieldNote">Max <span name="attr_perk-bonus_vitality_max"></span></span>
-                                </div>
-                                
-                            </div><div class="wuxPerkTile">
-                                <div class="wuxPerkTileHead"><span class="wuxPerkTileName">Bonus Potency</span><span class="wuxPerkTileCost">Free</span></div>
-                                <div class="wuxPerkTileBlurb">Gain +1 Edge per rank, which raises your Potency. Epic characters only.</div>
-                                <div class="wuxPerkTileField">
-                                    <span class="wuxPerkTileFieldLabel">Ranks</span>
-                                    <input type="number" class="wuxInput" name="attr_perk-bonus_potency" value="" placeholder="0" />
-                                    <span class="wuxPerkTileFieldNote">Max <span name="attr_perk-bonus_potency_max"></span></span>
-                                </div>
-                                
                             </div></div>
-                                
-                            </div></div></div>
         </div>
         <input type="hidden" class="wuxSpendingWarning-flag" name="attr_forme-spendingwarning" value="0" />
             <div class="wuxSpendingWarning"><span class="wuxBeltWarningIcon">!</span><span class="wuxSpendingWarningText" name="attr_forme-spendingwarning"></span><div class="wuxSpendingWarningClose"><input type="checkbox" name="attr_forme-spendingwarning" value="0"><span>&#215;</span></div></div>
@@ -5014,7 +5008,7 @@ Vitality
                 <div class="wuxTooltipContent">
 <div class="wuxHeader2">Vitality</div>
 <span class="wuxDescription"><em>CoreResource</em></span>
-<span class="wuxDescription">Whenever you are reduced to zero HP, your HP restores to full and you lose one vitality. Unlike most resources, vitality can be reduced below 0.</span><span class="wuxDescription">Whenever vitality is lost check if it is below 1. If it is, you gain the Injured status. If the character already had the Injured status, they also gain the Dying and Unconscious statuses which may ultimately kill them.</span><span class="wuxDescription">Most characters will have a max vitality of 1. Player characters will usually start with 3 while special characters can have any amount.</span><span class="wuxDescription">After completing a full rest, 1 vitality is healed.</span>
+<span class="wuxDescription">Whenever you are reduced to zero HP, your HP restores to full and you lose one vitality. Unlike most resources, vitality can be reduced below 0.</span><span class="wuxDescription">Whenever vitality is lost check if it is below 1. If it is, you gain the Injured status. If the character already had the Injured status, they also gain the Dying and Unconscious statuses which may ultimately kill them.</span><span class="wuxDescription">Most characters, including player characters, have a max vitality of 1. Epic characters can have any amount.</span><span class="wuxDescription">After completing a full rest, 1 vitality is healed.</span>
 </div>
                 </span></div>
 <div class="wuxResourceField"><input type="number" class="wuxResourceInput" name="attr_cmb-vitality" placeholder="0"><span class="wuxResourceMax">/ <span class="wuxResourceMaxValue"><span name="attr_cmb-vitality_max"></span></span></span></div></div><div class="wuxCharResourceItem"><div class="wuxHeader2"><span class="wuxTooltip">
@@ -28993,7 +28987,7 @@ on("change:adv-ap_skill", function (eventinfo) {
 WuxWorkerPerks.SetJobSkillPerkPoints(eventinfo);
 
 });
-on("change:perk-bonus_vitality change:perk-bonus_potency change:perk-second_affinity change:perk-spirit_conduit change:perk-corrosion_magic change:perk-miasma_awakening change:perk-mana_magic change:perk-mana_overflow_awakening change:perk-mana_severing_awakening change:perk-light_magic change:perk-radiance_awakening change:perk-invisibility_awakening change:perk-enhancement_magic change:perk-kindling_life_awakening change:perk-shadow_magic change:perk-umbral_blasts_awakening change:perk-gravity_magic change:perk-gravity_flux_awakening change:perk-blood_magic change:perk-blood_surge_awakening change:perk-hemomancy_awakening change:perk-force_magic change:perk-telekinesis_awakening change:perk-time_magic change:perk-time_dilation_awakening change:perk-sound_magic change:perk-sound_sculpting_awakening change:perk-domain_awakening change:perk-shadow_awakening change:perk-hypnosis_awakening", function (eventinfo) {
+on("change:perk-second_affinity change:perk-spirit_conduit change:perk-corrosion_magic change:perk-miasma_awakening change:perk-mana_magic change:perk-mana_overflow_awakening change:perk-mana_severing_awakening change:perk-light_magic change:perk-radiance_awakening change:perk-invisibility_awakening change:perk-enhancement_magic change:perk-kindling_life_awakening change:perk-shadow_magic change:perk-umbral_blasts_awakening change:perk-gravity_magic change:perk-gravity_flux_awakening change:perk-blood_magic change:perk-blood_surge_awakening change:perk-hemomancy_awakening change:perk-force_magic change:perk-telekinesis_awakening change:perk-time_magic change:perk-time_dilation_awakening change:perk-sound_magic change:perk-sound_sculpting_awakening change:perk-domain_awakening change:perk-shadow_awakening change:perk-hypnosis_awakening", function (eventinfo) {
 WuxWorkerPerks.UpdateBuildPoints(eventinfo)
 });
 on("change:perk-second_affinity_affinity", function (eventinfo) {
@@ -29010,6 +29004,9 @@ WuxWorkerPerks.SetIsPlayer(eventinfo);
 WuxWorkerTraining.SetTrainingPoints();
 WuxWorkerActions.TriggerBuilderActionUpdate();
 
+});
+on("change:cmb-vitality_perk change:edge_perk", function (eventinfo) {
+WuxWorkerPerks.UpdateEpicBonus(eventinfo)
 });
 on("change:job-vanguard change:job-fighter change:job-labourer change:job-brawler change:job-warden change:job-sentinel change:job-athlete change:job-sniper change:job-rogue change:job-exemplar change:job-hunter change:job-operator change:job-warmage change:job-geomancer change:job-kineticist change:job-trooper change:job-strategist change:job-tactician change:job-bard change:job-spellwright change:job-healer change:job-medic change:job-preacher change:job-alchemist change:job-advocate change:job-courtier change:job-merchant change:job-diplomat", function (eventinfo) {
 WuxWorkerJobs.UpdateBuildPoints(eventinfo)
@@ -29858,8 +29855,8 @@ switch (eventinfo.sourceAttribute) { case "lng-minere_moreinfo": WuxWorkerManual
 on("change:forme-showfromnonelement_moreinfo change:forme-showlevelrestricted_moreinfo", function (eventinfo) {
 switch (eventinfo.sourceAttribute) { case "forme-showfromnonelement_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Forme_ShowFromNonElement"]); break; case "forme-showlevelrestricted_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Forme_ShowLevelRestricted"]); break; }
 });
-on("change:ttl-isplayer_moreinfo change:charsheetname_moreinfo change:sheetname_moreinfo change:full_name_moreinfo change:ancestry_moreinfo change:ethnicity_moreinfo change:quickdescription_moreinfo change:ttl_moreinfo change:age_moreinfo change:gender_moreinfo change:homeregion_moreinfo change:backstory_moreinfo change:adv-level_moreinfo change:adv-cr_moreinfo change:potency_moreinfo change:ttl-startingjin_moreinfo change:ttl-name_moreinfo change:ttl-familyname_moreinfo change:note-gengender_moreinfo change:note-genhomeregion_moreinfo change:note-genpersonality_moreinfo change:note-genmotivation_moreinfo change:soc-personality_moreinfo change:soc-motivation_moreinfo", function (eventinfo) {
-switch (eventinfo.sourceAttribute) { case "ttl-isplayer_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Title_IsPlayer"]); break; case "charsheetname_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["CharSheetName"]); break; case "sheetname_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["SheetName"]); break; case "full_name_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["FullName"]); break; case "ancestry_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Ancestry"]); break; case "ethnicity_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Ethnicity"]); break; case "quickdescription_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["QuickDescription"]); break; case "ttl_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Title"]); break; case "age_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Age"]); break; case "gender_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Gender"]); break; case "homeregion_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["HomeRegion"]); break; case "backstory_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Backstory"]); break; case "adv-level_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Level"]); break; case "adv-cr_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["CR"]); break; case "potency_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Potency"]); break; case "ttl-startingjin_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Title_StartingJin"]); break; case "ttl-name_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Title_Name"]); break; case "ttl-familyname_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Title_FamilyName"]); break; case "note-gengender_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Note_GenGender"]); break; case "note-genhomeregion_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Note_GenHomeRegion"]); break; case "note-genpersonality_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Note_GenPersonality"]); break; case "note-genmotivation_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Note_GenMotivation"]); break; case "soc-personality_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Soc_Personality"]); break; case "soc-motivation_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Soc_Motivation"]); break; }
+on("change:ttl-isplayer_moreinfo change:ttl-epicvitality_moreinfo change:ttl-epicpotency_moreinfo change:charsheetname_moreinfo change:sheetname_moreinfo change:full_name_moreinfo change:ancestry_moreinfo change:ethnicity_moreinfo change:quickdescription_moreinfo change:ttl_moreinfo change:age_moreinfo change:gender_moreinfo change:homeregion_moreinfo change:backstory_moreinfo change:adv-level_moreinfo change:adv-cr_moreinfo change:potency_moreinfo change:ttl-startingjin_moreinfo change:ttl-name_moreinfo change:ttl-familyname_moreinfo change:note-gengender_moreinfo change:note-genhomeregion_moreinfo change:note-genpersonality_moreinfo change:note-genmotivation_moreinfo change:soc-personality_moreinfo change:soc-motivation_moreinfo", function (eventinfo) {
+switch (eventinfo.sourceAttribute) { case "ttl-isplayer_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Title_IsPlayer"]); break; case "ttl-epicvitality_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Title_EpicVitality"]); break; case "ttl-epicpotency_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Title_EpicPotency"]); break; case "charsheetname_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["CharSheetName"]); break; case "sheetname_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["SheetName"]); break; case "full_name_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["FullName"]); break; case "ancestry_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Ancestry"]); break; case "ethnicity_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Ethnicity"]); break; case "quickdescription_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["QuickDescription"]); break; case "ttl_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Title"]); break; case "age_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Age"]); break; case "gender_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Gender"]); break; case "homeregion_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["HomeRegion"]); break; case "backstory_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Backstory"]); break; case "adv-level_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Level"]); break; case "adv-cr_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["CR"]); break; case "potency_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Potency"]); break; case "ttl-startingjin_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Title_StartingJin"]); break; case "ttl-name_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Title_Name"]); break; case "ttl-familyname_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Title_FamilyName"]); break; case "note-gengender_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Note_GenGender"]); break; case "note-genhomeregion_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Note_GenHomeRegion"]); break; case "note-genpersonality_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Note_GenPersonality"]); break; case "note-genmotivation_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Note_GenMotivation"]); break; case "soc-personality_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Soc_Personality"]); break; case "soc-motivation_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Soc_Motivation"]); break; }
 });
 on("change:affinity_moreinfo", function (eventinfo) {
 switch (eventinfo.sourceAttribute) { case "affinity_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Affinity", "Wood", "Fire", "Earth", "Metal", "Water"]); break; }

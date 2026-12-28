@@ -948,54 +948,41 @@ var WuxWorkerPerks = WuxWorkerPerks || (function () {
 				attributeHandler.addUpdate(WuxDef.GetVariable("FullName"), "GenericOverride");
 				attributeHandler.run();
 			}
-			if (newValue !== EpicValue) {
+			if (newValue !== WuxEpicBonuses.EpicValue) {
 				let attributeHandler = new WorkerAttributeHandler();
-				clearEpicPerks(attributeHandler);
+				clearEpicBonuses(attributeHandler);
 				attributeHandler.run();
 			}
 		},
 
-		// Title_IsPlayer's value for an Epic Character, the one sheet type that can take
-		// the GM-only Character Perks.
-		EpicValue = 3,
-
-		getEpicPerks = function () {
-			let perks = [];
-			WuxPerks.Iterate(function (perk) {
-				if (perk.group === "Character Perks") perks.push(perk);
+		// The stats' technique boosters, which pick up a changed _perk bonus.
+		refreshBoosters = function () {
+			let statsHandler = new WorkerAttributeHandler();
+			statsHandler.addMod([WuxDef.GetVariable("BoostStyleTech"), WuxDef.GetVariable("BoostGearTech"), WuxDef.GetVariable("BoostPerkTech")]);
+			statsHandler.addGetAttrCallback(function (attrHandler) {
+				WuxWorkerActionsService.SetTechniqueBoosters(attrHandler);
 			});
-			return perks;
+			statsHandler.run();
 		},
 
-		// Sets every Character Perk (and the stat bonus it gives) back to 0, for a sheet
-		// that isn't Epic, then refreshes the technique boosters like a perk change does.
-		clearEpicPerks = function (attributeHandler) {
-			let worker = new WuxPerkWorkerBuild();
-			let perkVars = getEpicPerks().map(perk => ({
-				perk: perk,
-				variable: new PerkData(perk).createDefinition(WuxDef.Get("Perk")).getVariable()
-			}));
-			attributeHandler.addMod([worker.attrMax, worker.attrBuildDraft]);
-			attributeHandler.addMod(perkVars.map(p => p.variable));
-			attributeHandler.addGetAttrCallback(function (attrHandler) {
-				worker.setBuildStatsDraft(attrHandler);
-				perkVars.forEach(function (p) {
-					attrHandler.addUpdate(p.variable, 0);
-					worker.updateBuildStats(attrHandler, p.variable, 0);
-					if (p.perk.statVariable && p.perk.statVariable !== "") {
-						attrHandler.addUpdate(WuxDef.Get(p.perk.statVariable).getVariable(WuxDef._perk), 0);
-					}
-				});
-				worker.updatePoints(attrHandler);
-			});
-			attributeHandler.addFinishCallback(function () {
-				let statsHandler = new WorkerAttributeHandler();
-				statsHandler.addMod([WuxDef.GetVariable("BoostStyleTech"), WuxDef.GetVariable("BoostGearTech"), WuxDef.GetVariable("BoostPerkTech")]);
-				statsHandler.addGetAttrCallback(function (attrHandler) {
-					WuxWorkerActionsService.SetTechniqueBoosters(attrHandler);
-				});
-				statsHandler.run();
-			});
+		// Bonus Vitality or Bonus Potency changed under the sheet type (Epic Characters
+		// only, WuxEpicBonuses): it must be a whole number of at least 0. Fixing it fires
+		// this again, and that pass works out the stats.
+		updateEpicBonus = function (eventinfo) {
+			let value = Math.max(0, parseInt(eventinfo.newValue) || 0);
+			if (String(value) !== String(eventinfo.newValue)) {
+				let attributeHandler = new WorkerAttributeHandler();
+				attributeHandler.addUpdate(eventinfo.sourceAttribute, value);
+				attributeHandler.run();
+				return;
+			}
+			refreshBoosters();
+		},
+
+		// Sets Bonus Vitality and Bonus Potency back to 0, for a sheet that isn't Epic.
+		// A bonus that changes fires updateEpicBonus, which works out the stats again.
+		clearEpicBonuses = function (attributeHandler) {
+			WuxEpicBonuses.GetVariables().forEach(variable => attributeHandler.addUpdate(variable, 0));
 		}
 
 	return {
@@ -1014,9 +1001,8 @@ var WuxWorkerPerks = WuxWorkerPerks || (function () {
 		GetTechniquePerk: getTechniquePerk,
 		AddBranchPerkMods: addBranchPerkMods,
 		ApplyBranchPerkChanges: applyBranchPerkChanges,
-		EpicValue: EpicValue,
-		GetEpicPerks: getEpicPerks,
-		ClearEpicPerks: clearEpicPerks
+		UpdateEpicBonus: updateEpicBonus,
+		ClearEpicBonuses: clearEpicBonuses
 	};
 }());
 

@@ -930,7 +930,19 @@
       "Name": "IsPlayer",
       "Title": "Type of Character Sheet",
       "Group": "Title",
-      "Description": "What kind of character this sheet is for. Heroic characters are player characters and gain Training and Perk Points. Non-player characters use common jobs. Epic characters are non-player characters who can also take the GM-only Character Perks. Generic sheets are shared by many tokens."
+      "Description": "What kind of character this sheet is for. Heroic characters are player characters and gain Training and Perk Points. Non-player characters use common jobs. Epic characters are non-player characters who can also have Bonus Vitality and Bonus Potency. Generic sheets are shared by many tokens."
+    },
+    {
+      "Name": "EpicVitality",
+      "Title": "Bonus Vitality",
+      "Group": "Title",
+      "Description": "Epic characters only. Adds this much to the character's max Vitality."
+    },
+    {
+      "Name": "EpicPotency",
+      "Title": "Bonus Potency",
+      "Group": "Title",
+      "Description": "Epic characters only. Adds this much to the character's Edge, which raises their Potency."
     },
     {
       "Name": "IsPlayer_No",

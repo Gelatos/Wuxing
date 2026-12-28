@@ -236,6 +236,7 @@ var AdvancementBackend = AdvancementBackend || (function () {
             output += listenerUpdateSecondAffinityBranch();
             output += listenerSeeAllPerkTechniques();
             output += listenerSetIsPlayer();
+            output += listenerUpdateEpicBonus();
             output += listenerUpdateJobBuildPoints();
             output += listenerSeeJobTechniques();
             output += listenerUpdateSkillBuildPoints();
@@ -314,6 +315,9 @@ var AdvancementBackend = AdvancementBackend || (function () {
         },
         listenerSetIsPlayer = function () {
             return WuxSheetBackend.OnChange([WuxDef.GetVariable("Title_IsPlayer")], `WuxWorkerPerks.SetIsPlayer(eventinfo);\nWuxWorkerTraining.SetTrainingPoints();\nWuxWorkerActions.TriggerBuilderActionUpdate();\n`, true);
+        },
+        listenerUpdateEpicBonus = function () {
+            return WuxSheetBackend.OnChange(WuxEpicBonuses.GetVariables(), `WuxWorkerPerks.UpdateEpicBonus(eventinfo)`, true);
         },
         listenerUpdateJobBuildPoints = function () {
             let groupVariableNames = WuxDef.GetGroupVariables(new DatabaseFilterData("group", "Job"));
@@ -1382,7 +1386,7 @@ var PopupBuilder = PopupBuilder || (function () {
         // WuxDef.Filter(...) the way Stat Summary's are below.
         listenerOpenManualForOrigin = function () {
             let originFieldNames = [
-                "Title_IsPlayer", "CharSheetName", "SheetName", "FullName", "Ancestry", "Ethnicity", "QuickDescription",
+                "Title_IsPlayer", "Title_EpicVitality", "Title_EpicPotency", "CharSheetName", "SheetName", "FullName", "Ancestry", "Ethnicity", "QuickDescription",
                 "Title", "Age", "Gender", "HomeRegion", "Backstory",
                 "Level", "CR", "Potency", "Title_StartingJin",
                 "Title_Name", "Title_FamilyName", "Note_GenGender", "Note_GenHomeRegion", "Note_GenPersonality", "Note_GenMotivation",

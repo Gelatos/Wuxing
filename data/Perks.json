@@ -3,24 +3,6 @@
   "columns": ["Name","Group","Cost","Increase","Max","Variable","Description","Style","Requires","Category","Techniques","Tab","Skill","Element"],
   "rows": [
     {
-      "Name": "Bonus Vitality",
-      "Group": "Character Perks",
-      "Cost": "0",
-      "Increase": "1",
-      "Max": "10",
-      "Variable": "Cmb_Vitality",
-      "Description": "Gain +1 Vitality per rank. Epic characters only."
-    },
-    {
-      "Name": "Bonus Potency",
-      "Group": "Character Perks",
-      "Cost": "0",
-      "Increase": "1",
-      "Max": "50",
-      "Variable": "Edge",
-      "Description": "Gain +1 Edge per rank, which raises your Potency. Epic characters only."
-    },
-    {
       "Name": "Second Affinity",
       "Group": "Branch Perks",
       "Cost": "1",

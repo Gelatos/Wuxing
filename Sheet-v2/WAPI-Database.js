@@ -5868,8 +5868,11 @@ class CombatDetails {
         output += `${this.defenses.printDefenses(this.cr)} - `;
         switch (this.displayStyle) {
             case "Battle":
-                output += this.printVitality();
-                output += `.${this.printSurges()}`;
+                // Only worth showing to those with Vitality to spare, mostly bosses.
+                if ((parseInt(this.maxvitality) || 0) >= 2) {
+                    output += `${this.printVitality()}.`;
+                }
+                output += this.printSurges();
                 output += ` Regen:${this.healvalue}`;
                 output += `;.Mv:${this.mvSpeed}`;
                 output += `;.Dash:${this.dashSpeed}`;
@@ -7484,5 +7487,29 @@ var WuxConversionFlags = WuxConversionFlags || (function () {
     return {
         IsConvertible: isConvertible,
         Write: write
+    };
+}());
+
+// The bonuses only an Epic Character (Title_IsPlayer 3) can have, entered under the sheet
+// type on the Origin page (CharacterBackgroundBuilder.epicBonusFields). Each field is the
+// stat's own _perk bonus; WuxWorkerPerks.ClearEpicBonuses zeroes them for any other sheet.
+var WuxEpicBonuses = WuxEpicBonuses || (function () {
+    'use strict';
+
+    var
+        epicValue = 3,
+        stats = [
+            {title: "Title_EpicVitality", stat: "Cmb_Vitality"},
+            {title: "Title_EpicPotency", stat: "Edge"}
+        ],
+
+        getVariables = function () {
+            return stats.map(bonus => WuxDef.GetVariable(bonus.stat, WuxDef._perk));
+        };
+
+    return {
+        EpicValue: epicValue,
+        Stats: stats,
+        GetVariables: getVariables
     };
 }());

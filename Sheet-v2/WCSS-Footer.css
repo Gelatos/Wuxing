@@ -8799,7 +8799,7 @@ div.wuxButton.wuxManualButton:hover span {
     Perks page (buildPerksPage, WuxGS-Advancement.js): the Styles page's layout
     (wuxStylesPage: section titles over grids of tiles). Learn Perks in the title bar,
     Perk Points on top; Awakenings, Skill Points, the learned perk
-    techniques, and the GM-only Character Perks below.
+    techniques below.
 ========================================*/
 .wuxPerksPage .wuxPerksTop
 {

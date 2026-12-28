@@ -759,7 +759,7 @@ var WuxWorkerGeneral = WuxWorkerGeneral || (function () {
                 {suffix: WuxDef._techset, section: "Set by Techniques", label: "Techniques", hasSources: true},
                 {suffix: WuxDef._affinity, section: "Affinity", label: "Affinity"},
                 {suffix: WuxDef._expertise, section: "Expertise", label: "Expertise"},
-                {suffix: WuxDef._perk, section: "Perks", label: "Perks"},
+                {suffix: WuxDef._perk, section: "Epic Bonus", label: "Epic Bonus"},
                 {suffix: WuxDef._tech, section: "Techniques", label: "Techniques", hasSources: true},
                 {suffix: WuxDef._gear, section: "Gear", label: "Gear", hasSources: true}
             ];

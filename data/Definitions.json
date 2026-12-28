@@ -741,7 +741,7 @@
     {
       "Name": "Vitality",
       "Group": "Combat",
-      "Description": "Most characters will have a max vitality of 1. Player characters will usually start with 3 while special characters can have any amount."
+      "Description": "Most characters, including player characters, have a max vitality of 1. Epic characters can have any amount."
     },
     {
       "Name": "Vitality",

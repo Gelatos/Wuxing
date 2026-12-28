@@ -1,4 +1,62 @@
-var wuxCurrentVersion = "2.0.53";
+var wuxCurrentVersion = "2.0.55";
+
+// The ranks of the old Bonus Vitality and Bonus Potency perks. They're no longer perks: an Epic
+// Character enters both under the sheet type (WuxEpicBonuses), straight into the stats' _perk
+// bonuses, which already hold what the ranks gave.
+var OLD_EPIC_PERK_VARIABLES = ["perk-bonus_vitality", "perk-bonus_potency"];
+
+// Bonus Vitality and Bonus Potency left the Perks page for fields under the sheet type. Their
+// bonuses stay as they are; the old ranks are cleared and taken off the perk build.
+var upgrade_to_2_0_55 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.55");
+	let worker = new WuxPerkWorkerBuild();
+	attributeHandler.addMod([worker.attrMax, worker.attrBuildDraft, worker.attrBuildFinal].concat(OLD_EPIC_PERK_VARIABLES));
+	attributeHandler.addGetAttrCallback(function (attrHandler) {
+		OLD_EPIC_PERK_VARIABLES.forEach(variable => attrHandler.addUpdate(variable, 0));
+		worker.setBuildStatsFinal(attrHandler);
+		OLD_EPIC_PERK_VARIABLES.forEach(variable => worker.removeBuildStat(variable));
+		worker.saveBuildStatsToFinal(attrHandler);
+		worker.setBuildStatsDraft(attrHandler);
+		OLD_EPIC_PERK_VARIABLES.forEach(variable => worker.removeBuildStat(variable));
+		worker.revertBuildStatsDraft(attrHandler);
+		worker.updatePoints(attrHandler);
+	});
+	attributeHandler.run();
+};
+
+// Vitality is for bosses now: a sheet with 2 that isn't an Epic Character goes down to 1. The
+// Bonus Vitality behind it is cleared too, or the next stat update would bring the 2 back.
+// Written directly instead of through UpdateStats, which refills HP, Will and Surge.
+var upgrade_to_2_0_54 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.54");
+	let isPlayerVar = WuxDef.GetVariable("Title_IsPlayer");
+	let vitalityDef = WuxDef.Get("Cmb_Vitality");
+	let maxVar = vitalityDef.getVariable(WuxDef._max);
+	let bonusVar = vitalityDef.getVariable(WuxDef._perk);
+	let perkVar = OLD_EPIC_PERK_VARIABLES[0];
+	let worker = new WuxPerkWorkerBuild();
+	let combatDetailsHandler = new CombatDetailsHandler(attributeHandler);
+	attributeHandler.addMod([isPlayerVar, vitalityDef.getVariable(), maxVar, bonusVar, perkVar, worker.attrMax, worker.attrBuildDraft]);
+	attributeHandler.addGetAttrCallback(function (attrHandler) {
+		if (attrHandler.parseInt(maxVar) !== 2 || attrHandler.parseInt(isPlayerVar) === WuxEpicBonuses.EpicValue) {
+			return;
+		}
+		// Someone already at 0 stays there.
+		let current = Math.min(attrHandler.parseInt(vitalityDef.getVariable()), 1);
+		attrHandler.addUpdate(vitalityDef.getVariable(), current);
+		attrHandler.addUpdate(maxVar, 1);
+		attrHandler.addUpdate(bonusVar, 0);
+		if (attrHandler.parseInt(perkVar) > 0) {
+			worker.setBuildStatsDraft(attrHandler);
+			attrHandler.addUpdate(perkVar, 0);
+			worker.updateBuildStats(attrHandler, perkVar, 0);
+			worker.updatePoints(attrHandler);
+		}
+		combatDetailsHandler.onUpdateVitality(attrHandler, current);
+		combatDetailsHandler.onUpdateMaxVitality(attrHandler, 1);
+	});
+	attributeHandler.run();
+};
 
 // Exemplar's Swifts and the techniques over the damage cap changed, and Quick Grapple moved to
 // Grappler: brings the rows up to date.
@@ -578,19 +636,18 @@ var upgrade_to_2_0_16 = function (currentVersion) {
 var upgrade_to_2_0_15 = function (currentVersion) {
 	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.15");
 	let isPlayerVar = WuxDef.GetVariable("Title_IsPlayer");
-	let perkVars = WuxWorkerPerks.GetEpicPerks().map(perk => new PerkData(perk).createDefinition(WuxDef.Get("Perk")).getVariable())
-		.concat(OLD_BONUS_JING_VARIABLE);
+	let perkVars = OLD_EPIC_PERK_VARIABLES.concat(OLD_BONUS_JING_VARIABLE);
 	attributeHandler.addMod([isPlayerVar].concat(perkVars));
 	attributeHandler.addGetAttrCallback(function (attrHandler) {
 		let isPlayer = attrHandler.parseInt(isPlayerVar);
 		let hasEpicPerk = perkVars.some(v => attrHandler.parseInt(v) > 0);
 		if (isPlayer === 1) {
 			let clearHandler = new WorkerAttributeHandler();
-			WuxWorkerPerks.ClearEpicPerks(clearHandler);
-			clearHandler.addUpdate(OLD_BONUS_JING_VARIABLE, 0);
+			WuxWorkerPerks.ClearEpicBonuses(clearHandler);
+			perkVars.forEach(variable => clearHandler.addUpdate(variable, 0));
 			attrHandler.addFinishCallback(function () { clearHandler.run(); });
 		} else if (isPlayer === 0 && hasEpicPerk) {
-			attrHandler.addUpdate(isPlayerVar, WuxWorkerPerks.EpicValue);
+			attrHandler.addUpdate(isPlayerVar, WuxEpicBonuses.EpicValue);
 		}
 	});
 	attributeHandler.run();
@@ -1002,6 +1059,12 @@ var versioning = function () {
 			case wuxCurrentVersion:
 				console.log(`Wuxing Sheet modified from 5th Edition OGL by Roll20 v${wuxCurrentVersion}`);
 				WuxWorkerActions.RemoveDuplicateTechniques().then(WuxWorkerActions.CheckPickFilters);
+				break;
+			case "2.0.54":
+				upgrade_to_2_0_55(v["version"]);
+				break;
+			case "2.0.53":
+				upgrade_to_2_0_54(v["version"]);
 				break;
 			case "2.0.52":
 				upgrade_to_2_0_53(v["version"]);
