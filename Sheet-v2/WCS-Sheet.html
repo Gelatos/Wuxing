@@ -682,7 +682,8 @@
             <span><span class="wuxStatTileNumber"><input type="hidden" class="wuxStatSummary-flag" name="attr_sen-insight_evaluation" value="0">
             <span class="wuxStatSummary-value" name="attr_sen-insight"></span></span>
                                 <span class="wuxStatTileLabel">Insight</span><span class="wuxStatTileSub">INT</span></span>
-            </div></div></div><div class="wuxCharCard"><div class="wuxHeader wuxCharCardTitle">Stats</div><div class="wuxStatTiles"><div class="wuxButton wuxManualButton wuxStatTile">
+            </div></div></div><div class="wuxCharCard"><div class="wuxHeader wuxCharCardTitle">Stats</div><div class="wuxStatTileGroupTitle">Survival</div>
+                                <div class="wuxStatTiles"><div class="wuxButton wuxManualButton wuxStatTile">
             <input type="checkbox" name="attr_gen-hp_moreinfo">
             <span><span class="wuxStatTileNumber"><span name="attr_gen-hp_max"></span></span>
                                 <span class="wuxStatTileLabel">Hit Points</span></span>
@@ -690,28 +691,20 @@
             <input type="checkbox" name="attr_gen-will_moreinfo">
             <span><span class="wuxStatTileNumber"><span name="attr_gen-will_max"></span></span>
                                 <span class="wuxStatTileLabel">Will</span></span>
-            </div></div><div class="wuxStatTileGroupTitle">Qi</div>
-                                <div class="wuxStatTiles"><div class="wuxButton wuxManualButton wuxStatTile">
-            <input type="checkbox" name="attr_gen-starten_moreinfo">
-            <span><span class="wuxStatTileNumber"><input type="hidden" class="wuxStatSummary-flag" name="attr_gen-starten_evaluation" value="0">
-            <span class="wuxStatSummary-value" name="attr_gen-starten"></span></span>
-                                <span class="wuxStatTileLabel">Resting Qi</span></span>
-            </div></div><div class="wuxStatTileGroupTitle">Movement</div>
-                                <div class="wuxStatTiles"><div class="wuxButton wuxManualButton wuxStatTile">
-            <input type="checkbox" name="attr_cmb-movespeed_moreinfo">
-            <span><span class="wuxStatTileNumber"><input type="hidden" class="wuxStatSummary-flag" name="attr_cmb-movespeed_evaluation" value="0">
-            <span class="wuxStatSummary-value" name="attr_cmb-movespeed"></span></span>
-                                <span class="wuxStatTileLabel">Base Speed</span></span>
+            </div><input type="hidden" class="wuxVitalityMax-flag" name="attr_cmb-vitality_max" value="0"><div class="wuxButton wuxManualButton wuxStatTile">
+            <input type="checkbox" name="attr_cmb-vitality_moreinfo">
+            <span><span class="wuxStatTileNumber"><span name="attr_cmb-vitality_max"></span></span>
+                                <span class="wuxStatTileLabel">Vitality</span></span>
             </div><div class="wuxButton wuxManualButton wuxStatTile">
-            <input type="checkbox" name="attr_cmb-movedash_moreinfo">
-            <span><span class="wuxStatTileNumber"><input type="hidden" class="wuxStatSummary-flag" name="attr_cmb-movedash_evaluation" value="0">
-            <span class="wuxStatSummary-value" name="attr_cmb-movedash"></span></span>
-                                <span class="wuxStatTileLabel">Dash Speed</span></span>
+            <input type="checkbox" name="attr_cmb-hv_moreinfo">
+            <span><span class="wuxStatTileNumber"><input type="hidden" class="wuxStatSummary-flag" name="attr_cmb-hv_evaluation" value="0">
+            <span class="wuxStatSummary-value" name="attr_cmb-hv"></span></span>
+                                <span class="wuxStatTileLabel">Regen Value</span></span>
             </div></div><div class="wuxStatTileGroupTitle">Potency</div>
                                 <input type="hidden" class="wuxEdgeInjured-flag" name="attr_edge_injured" value="0">
                                 <div class="wuxStatTiles"><div class="wuxButton wuxManualButton wuxStatTile wuxStatTileFull">
             <input type="checkbox" name="attr_potency_moreinfo">
-            <span><span class="wuxStatTileNumber"><span class="wuxStatTilePart" name="attr_potencydice"></span><span class="wuxStatTilePart">d6 + </span><span class="wuxStatTilePart" name="attr_edge"></span></span>
+            <span><span class="wuxStatTileNumber"><span class="wuxStatTilePart" name="attr_potencydice"></span><span class="wuxStatTilePart">d6+</span><span class="wuxStatTilePart" name="attr_edge"></span></span>
                                 <span class="wuxStatTileLabel">Potency</span></span>
             </div><div class="wuxButton wuxManualButton wuxStatTile wuxStatTileHalf">
             <input type="checkbox" name="attr_potencydice_moreinfo">
@@ -721,16 +714,22 @@
             <input type="checkbox" name="attr_edge_moreinfo">
             <span><span class="wuxStatTileNumber"><span class="wuxStatTilePart" name="attr_edge"></span></span>
                                 <span class="wuxStatTileLabel">Edge</span><span class="wuxStatTileSub wuxStatTileInjured">Injured</span></span>
-            </div></div><div class="wuxStatTiles"><div class="wuxButton wuxManualButton wuxStatTile">
-            <input type="checkbox" name="attr_cmb-hv_moreinfo">
-            <span><span class="wuxStatTileNumber"><input type="hidden" class="wuxStatSummary-flag" name="attr_cmb-hv_evaluation" value="0">
-            <span class="wuxStatSummary-value" name="attr_cmb-hv"></span></span>
-                                <span class="wuxStatTileLabel">Regen Value</span></span>
+            </div></div><div class="wuxStatTileGroupTitle">Qi and Movement</div>
+                                <div class="wuxStatTiles"><div class="wuxButton wuxManualButton wuxStatTile">
+            <input type="checkbox" name="attr_gen-starten_moreinfo">
+            <span><span class="wuxStatTileNumber"><input type="hidden" class="wuxStatSummary-flag" name="attr_gen-starten_evaluation" value="0">
+            <span class="wuxStatSummary-value" name="attr_gen-starten"></span></span>
+                                <span class="wuxStatTileLabel">Resting Qi</span></span>
             </div><div class="wuxButton wuxManualButton wuxStatTile">
-            <input type="checkbox" name="attr_gen-recall_moreinfo">
-            <span><span class="wuxStatTileNumber"><input type="hidden" class="wuxStatSummary-flag" name="attr_gen-recall_evaluation" value="0">
-            <span class="wuxStatSummary-value" name="attr_gen-recall"></span></span>
-                                <span class="wuxStatTileLabel">Recall</span></span>
+            <input type="checkbox" name="attr_cmb-movespeed_moreinfo">
+            <span><span class="wuxStatTileNumber"><input type="hidden" class="wuxStatSummary-flag" name="attr_cmb-movespeed_evaluation" value="0">
+            <span class="wuxStatSummary-value" name="attr_cmb-movespeed"></span></span>
+                                <span class="wuxStatTileLabel">Base Speed</span></span>
+            </div><div class="wuxButton wuxManualButton wuxStatTile">
+            <input type="checkbox" name="attr_cmb-movedash_moreinfo">
+            <span><span class="wuxStatTileNumber"><input type="hidden" class="wuxStatSummary-flag" name="attr_cmb-movedash_evaluation" value="0">
+            <span class="wuxStatSummary-value" name="attr_cmb-movedash"></span></span>
+                                <span class="wuxStatTileLabel">Dash Speed</span></span>
             </div></div></div></div></div>
             </div></div><div class="wuxPageSet-Core">
 <div class="wuxSidebarSection wuxSidebarChatSection">
@@ -977,7 +976,7 @@
                 <span class="wuxSidebarSwitchFace">Auto Equip Items</span>
             </label>
                 <div class="wuxSidebarSubLabel"><span>Actions</span></div>
-                <label class="wuxSidebarSwitch" title="If this is on, the Actions page leaves out techniques this character can't use right now, such as ones that need another affinity or different gear. If it is off, they are shown with the reason they can't be used. Techniques above your max CR or for another ancestry are always left out.">
+                <label class="wuxSidebarSwitch" title="If this is on, the Actions page leaves out techniques this character can't use right now, such as ones that need another affinity or different gear. The Job, Styles, Perks, and Gear filters still show them. If it is off, they are always shown with the reason they can't be used. Techniques above your max CR or for another ancestry are always left out.">
                 <input type="checkbox" name="attr_forme-hideunusabletechniques">
                 <span class="wuxSidebarSwitchFace">Hide Unusable Techniques</span>
             </label>
@@ -1554,7 +1553,7 @@
             <input type="checkbox" name="attr_potency_moreinfo">
             <span>Potency<span class="wuxHeaderInfoIcon">i</span></span>
             </div></div>
-<span class="wuxDescription"><span name="attr_potencydice"></span><span>d6 + </span><span name="attr_edge"></span></span><div class="wuxHeader2"><div class="wuxButton wuxManualButton wuxHeaderManualButton">
+<span class="wuxDescription"><span name="attr_potencydice"></span><span>d6+</span><span name="attr_edge"></span></span><div class="wuxHeader2"><div class="wuxButton wuxManualButton wuxHeaderManualButton">
             <input type="checkbox" name="attr_ttl-startingjin_moreinfo">
             <span>Starting Wealth<span class="wuxHeaderInfoIcon">i</span></span>
             </div></div>
@@ -1572,16 +1571,10 @@
             <div class="wuxHiddenField">
 <div class="wuxSlotSection wuxTrainingSlot"><span class="wuxSlotLabel"><span class="wuxTrainingIcon">&#9670;</span> Training</span><input type="hidden" class="wuxSlotStateFlag" name="attr_trn_error" value="0"><span class="wuxSlotData"><span name="attr_trn" value="0">0</span> / <span name="attr_trn_max">0</span></span></div>
 </div>
-</div></div><div class="wuxHeader2"><span class="wuxTooltip">
-                <span class="wuxTooltipText">
-Bonus Training Points
-</span>
-                <div class="wuxTooltipContent">
-<div class="wuxHeader2">Bonus Training Points</div>
-
-<span class="wuxDescription">Bonus Training Points are gained by converting PP - experience gained when practicing tasks. They add to the Training Points a heroic character gains from their level.</span><span class="wuxDescription">Whenever you gain 100 PP, you gain one bonus Training Point.</span>
-</div>
-                </span></div>
+</div></div><div class="wuxHeader2"><div class="wuxButton wuxManualButton wuxHeaderManualButton">
+            <input type="checkbox" name="attr_trn-bonustraining_moreinfo">
+            <span>Bonus Training Points<span class="wuxHeaderInfoIcon">i</span></span>
+            </div></div>
 <input type="text" class="wuxMaxWidth100" name="attr_trn-bonustraining" />
 </div></div><div class="wuxCharCard"><div class="wuxFlexTableItemGroup wuxMinWidth300">
 <div class="wuxHeader wuxCharCardTitle"><div class="wuxInfoButton"><input type="checkbox" name="attr_soc-influence_info" undefined><span>?</span></div>Influences</div>
@@ -4906,26 +4899,14 @@ Will Break Effects
 <div class="wuxMainContent">
         <div class="wuxMainContentScroll">
         <div class="wuxCharColumns"><div class="wuxCharColumn"><div class="wuxCharCard"><div class="wuxFlexTableItemGroup">
-<div class="wuxCharBasics"><div class="wuxHeader wuxCharCardTitle">Character Data</div><div class="wuxHeader2"><span class="wuxTooltip">
-                <span class="wuxTooltipText">
-Full Name
-</span>
-                <div class="wuxTooltipContent">
-<div class="wuxHeader2">Full Name</div>
-
-<span class="wuxDescription">A character's full name. This is for self referential use and is not used anywhere except on this character sheet page.</span>
-</div>
-                </span></div>
-<span class="wuxDescription"><span name="attr_full_name"></span></span><div class="wuxHeader2"><span class="wuxTooltip">
-                <span class="wuxTooltipText">
-Display Name
-</span>
-                <div class="wuxTooltipContent">
-<div class="wuxHeader2">Display Name</div>
-
-<span class="wuxDescription">This is the name that is displayed when your character speaks.</span>
-</div>
-                </span></div>
+<div class="wuxCharBasics"><div class="wuxHeader wuxCharCardTitle">Character Data</div><div class="wuxHeader2"><div class="wuxButton wuxManualButton wuxHeaderManualButton">
+            <input type="checkbox" name="attr_full_name_moreinfo">
+            <span>Full Name<span class="wuxHeaderInfoIcon">i</span></span>
+            </div></div>
+<span class="wuxDescription"><span name="attr_full_name"></span></span><div class="wuxHeader2"><div class="wuxButton wuxManualButton wuxHeaderManualButton">
+            <input type="checkbox" name="attr_display_name_moreinfo">
+            <span>Display Name<span class="wuxHeaderInfoIcon">i</span></span>
+            </div></div>
 <input type="text" class="undefined" name="attr_display_name" /></div>
 </div><div class="wuxFlexTableItemGroup">
 <div class="wuxHeader"><div class="wuxInfoButton"><input type="checkbox" name="attr_ttl-advancement_info" undefined><span>?</span></div>Advancement</div>
@@ -4940,37 +4921,19 @@ Display Name
 <div class="wuxMultiRow"><div class="wuxButton wuxWidth160 wuxPageButton wuxPagePrimaryButton">
             <input type="checkbox" name="attr_ttl-advancement">
             <span>Go to Advancement</span>
-            </div></div><div class="wuxHeader2"><span class="wuxTooltip">
-                <span class="wuxTooltipText">
-Character Level
-</span>
-                <div class="wuxTooltipContent">
-<div class="wuxHeader2">Character Level</div>
-
-<span class="wuxDescription">A trait that determines a character's general level of experience in the world. It increases as a character receives experience points (XP).</span>
-</div>
-                </span></div>
-<span class="wuxDescription"><span name="attr_adv-level"></span></span><div class="wuxCharResourceRow"><div class="wuxCharResourceItem"><div class="wuxHeader2"><span class="wuxTooltip">
-                <span class="wuxTooltipText">
-CR
-</span>
-                <div class="wuxTooltipContent">
-<div class="wuxHeader2">CR</div>
-
-<span class="wuxDescription">Your character rank applies to many of the values you record on your character sheet. This value limits the maximum tier of techniques a style can grant and also increases many statistics.</span><span class="wuxDescription">Usually, this value is equal to its maximum value. It may be reduced in special situations where power is restricted. For example, a character may have the experience of a higher leveled character but lacks the power. Alternatively they may simply be holding back or are depowered for whatever reason.</span>
-</div>
-                </span></div>
+            </div></div><div class="wuxHeader2"><div class="wuxButton wuxManualButton wuxHeaderManualButton">
+            <input type="checkbox" name="attr_adv-level_moreinfo">
+            <span>Character Level<span class="wuxHeaderInfoIcon">i</span></span>
+            </div></div>
+<span class="wuxDescription"><span name="attr_adv-level"></span></span><div class="wuxCharResourceRow"><div class="wuxCharResourceItem"><div class="wuxHeader2"><div class="wuxButton wuxManualButton wuxHeaderManualButton">
+            <input type="checkbox" name="attr_adv-cr_moreinfo">
+            <span>CR<span class="wuxHeaderInfoIcon">i</span></span>
+            </div></div>
 <div class="wuxResourceField"><input type="number" class="wuxResourceInput" name="attr_adv-cr" placeholder="0"><span class="wuxResourceMax">/ <span class="wuxResourceMaxValue"><span name="attr_adv-cr_max"></span></span></span></div></div></div><div class="wuxCharResourceRow">
-                                <div class="wuxCharResourceItem wuxCharResourceItemWide"><div class="wuxHeader2"><span class="wuxTooltip">
-                <span class="wuxTooltipText">
-Experience
-</span>
-                <div class="wuxTooltipContent">
-<div class="wuxHeader2">Experience</div>
-
-<span class="wuxDescription">Experience is a resource that is gained after completing challenges in a plot. When you gain enough experience you level up.</span>
-</div>
-                </span></div>
+                                <div class="wuxCharResourceItem wuxCharResourceItemWide"><div class="wuxHeader2"><div class="wuxButton wuxManualButton wuxHeaderManualButton">
+            <input type="checkbox" name="attr_adv-xp_moreinfo">
+            <span>Experience<span class="wuxHeaderInfoIcon">i</span></span>
+            </div></div>
 <div class="wuxResourceField"><input type="number" class="wuxResourceInput" name="attr_adv-xp" placeholder="0"><span class="wuxResourceMax">/ <span class="wuxResourceMaxValue">100</span> <span class="wuxResourceCaption">to level</span></span></div>
                                     <input type="hidden" class="wuxHiddenField-flag" name="attr_adv-xp_convert" value="0">
             <div class="wuxHiddenField">
@@ -4980,16 +4943,10 @@ Experience
             </div>
 </div>
 </div>
-                                <div class="wuxCharResourceItem wuxCharResourceItemWide"><div class="wuxHeader2"><span class="wuxTooltip">
-                <span class="wuxTooltipText">
-Training Points
-</span>
-                <div class="wuxTooltipContent">
-<div class="wuxHeader2">Training Points</div>
-
-<span class="wuxDescription">TP is gained when a character spends time learning new knowledge, styles, or techniques. This is usually gained by practicing a task during freetime at a rate of 1 per day. You may gain an additional TP if a character devotes an entire day to training. </span><span class="wuxDescription">Every 100 PP can be converted into one bonus Training Point.</span>
-</div>
-                </span></div>
+                                <div class="wuxCharResourceItem wuxCharResourceItemWide"><div class="wuxHeader2"><div class="wuxButton wuxManualButton wuxHeaderManualButton">
+            <input type="checkbox" name="attr_trn-pp_moreinfo">
+            <span>Training Points<span class="wuxHeaderInfoIcon">i</span></span>
+            </div></div>
 <div class="wuxResourceField"><input type="number" class="wuxResourceInput" name="attr_trn-pp" placeholder="0"><span class="wuxResourceMax">/ <span class="wuxResourceMaxValue">100</span> <span class="wuxResourceCaption">to TP</span></span></div>
                                     <input type="hidden" class="wuxHiddenField-flag" name="attr_trn-pp_convert" value="0">
             <div class="wuxHiddenField">
@@ -5001,128 +4958,106 @@ Training Points
 </div>
                             </div>
 </div></div><div class="wuxCharCard"><div class="wuxFlexTableItemGroup">
-<div class="wuxHeader wuxCharCardTitle">Resources</div><div class="wuxCharResourceRow"><div class="wuxCharResourceItem"><div class="wuxHeader2"><span class="wuxTooltip">
-                <span class="wuxTooltipText">
-Vitality
-</span>
-                <div class="wuxTooltipContent">
-<div class="wuxHeader2">Vitality</div>
-<span class="wuxDescription"><em>CoreResource</em></span>
-<span class="wuxDescription">Whenever you are reduced to zero HP, your HP restores to full and you lose one vitality. Unlike most resources, vitality can be reduced below 0.</span><span class="wuxDescription">Whenever vitality is lost check if it is below 1. If it is, you gain the Injured status. If the character already had the Injured status, they also gain the Dying and Unconscious statuses which may ultimately kill them.</span><span class="wuxDescription">Most characters, including player characters, have a max vitality of 1. Epic characters can have any amount.</span><span class="wuxDescription">After completing a full rest, 1 vitality is healed.</span>
-</div>
-                </span></div>
-<div class="wuxResourceField"><input type="number" class="wuxResourceInput" name="attr_cmb-vitality" placeholder="0"><span class="wuxResourceMax">/ <span class="wuxResourceMaxValue"><span name="attr_cmb-vitality_max"></span></span></span></div></div><div class="wuxCharResourceItem"><div class="wuxHeader2"><span class="wuxTooltip">
-                <span class="wuxTooltipText">
-Surge
-</span>
-                <div class="wuxTooltipContent">
-<div class="wuxHeader2">Surge</div>
-<span class="wuxDescription"><em>CoreResource</em></span>
-<span class="wuxDescription">Surge is a resource that allows a character to tap into their resolve to continue a fight. It is most often spent to restore their HP and Willpower.</span><span class="wuxDescription">Whenever a will break is caused, a Surge is consumed and the character's Willpower restores to full. If you cannot consume a Surge, your Willpower remains at 0. </span><span class="wuxDescription">After completing a short rest, 1 surge is restored. After completing a full rest, all surge is restored.</span>
-</div>
-                </span></div>
+<div class="wuxHeader wuxCharCardTitle">Resources</div><div class="wuxCharResourceRow"><div class="wuxCharResourceItem"><div class="wuxHeader2"><div class="wuxButton wuxManualButton wuxHeaderManualButton">
+            <input type="checkbox" name="attr_gen-surge_moreinfo">
+            <span>Surge<span class="wuxHeaderInfoIcon">i</span></span>
+            </div></div>
 <div class="wuxResourceField"><input type="number" class="wuxResourceInput" name="attr_gen-surge" placeholder="0"><span class="wuxResourceMax">/ <span class="wuxResourceMaxValue"><span name="attr_gen-surge_max"></span></span></span></div></div>
-                                <div class="wuxCharResourceItem"><div class="wuxHeader2"><span class="wuxTooltip">
-                <span class="wuxTooltipText">
-Wounds
-</span>
-                <div class="wuxTooltipContent">
-<div class="wuxHeader2">Wounds</div>
-
-<span class="wuxDescription">Whenever you are reduced to zero HP, you gain a Wound. You can have at most 3 Wounds.</span><span class="wuxDescription">You start each conflict with 1 less Qi for each Wound you have. A Wound you gain during a conflict has no effect until the next one.</span><span class="wuxDescription">At Round Start you may Push Through one Wound: you gain 1 Qi, lose HP equal to 2 x your Potency and gain 1 rank of Distracted. Each Wound can be pushed through once per conflict. If the loss would reduce you to 0 HP, nothing happens.</span><span class="wuxDescription">Pushing through a Wound doesn't heal it. After completing a full rest, 1 Wound is healed. Techniques can also heal a Wound, but only once per day for each character, no matter who uses them.</span>
-</div>
-                </span></div>
+                                <div class="wuxCharResourceItem"><div class="wuxHeader2"><div class="wuxButton wuxManualButton wuxHeaderManualButton">
+            <input type="checkbox" name="attr_cmb-wounds_moreinfo">
+            <span>Wounds<span class="wuxHeaderInfoIcon">i</span></span>
+            </div></div>
 <div class="wuxResourceField"><input type="number" class="wuxResourceInput" name="attr_cmb-wounds" placeholder="0"><span class="wuxResourceMax">/ <span class="wuxResourceMaxValue">3</span></span></div></div></div>
 </div><div class="wuxFlexTableItemGroup">
 <div class="wuxHeader">Status</div><div class="wuxFlexTable">
 <div class="wuxFlexTableItemGroup">
-<div class="wuxCharacterToggleRow">
+<div class="wuxCharacterToggleRow wuxSwitchRow">
                                         <label class="wuxSidebarSwitch" title="">
                 <input type="checkbox" name="attr_sts-exhausted">
                 <span class="wuxSidebarSwitchFace">Exhausted</span>
             </label>
-                                        <div class="wuxButton wuxRepeatingTechActionButton wuxMoreInfoButton">
-                            <input type="checkbox" name="attr_sts-exhausted_moreinfo">
-                            <span>More Info...</span>
-                            </div>
+                                        <div class="wuxButton wuxManualButton wuxHeaderManualButton wuxSwitchRowInfo">
+            <input type="checkbox" name="attr_sts-exhausted_moreinfo">
+            <span><span class="wuxHeaderInfoIcon">i</span></span>
+            </div>
                                         </div>
 </div>
 </div><div class="wuxFlexTable">
 <div class="wuxFlexTableItemGroup">
-<div class="wuxCharacterToggleRow">
+<div class="wuxCharacterToggleRow wuxSwitchRow">
                                         <label class="wuxSidebarSwitch" title="">
                 <input type="checkbox" name="attr_sts-empowered">
                 <span class="wuxSidebarSwitchFace">Empowered</span>
             </label>
-                                        <div class="wuxButton wuxRepeatingTechActionButton wuxMoreInfoButton">
-                            <input type="checkbox" name="attr_sts-empowered_moreinfo">
-                            <span>More Info...</span>
-                            </div>
+                                        <div class="wuxButton wuxManualButton wuxHeaderManualButton wuxSwitchRowInfo">
+            <input type="checkbox" name="attr_sts-empowered_moreinfo">
+            <span><span class="wuxHeaderInfoIcon">i</span></span>
+            </div>
                                         </div>
 </div>
 </div><div class="wuxFlexTable">
 <div class="wuxFlexTableItemGroup">
-<div class="wuxCharacterToggleRow">
+<div class="wuxCharacterToggleRow wuxSwitchRow">
                                         <label class="wuxSidebarSwitch" title="">
                 <input type="checkbox" name="attr_sts-calmed">
                 <span class="wuxSidebarSwitchFace">Calmed</span>
             </label>
-                                        <div class="wuxButton wuxRepeatingTechActionButton wuxMoreInfoButton">
-                            <input type="checkbox" name="attr_sts-calmed_moreinfo">
-                            <span>More Info...</span>
-                            </div>
+                                        <div class="wuxButton wuxManualButton wuxHeaderManualButton wuxSwitchRowInfo">
+            <input type="checkbox" name="attr_sts-calmed_moreinfo">
+            <span><span class="wuxHeaderInfoIcon">i</span></span>
+            </div>
                                         </div>
 </div>
 </div><div class="wuxFlexTable">
 <div class="wuxFlexTableItemGroup">
-<div class="wuxCharacterToggleRow">
+<div class="wuxCharacterToggleRow wuxSwitchRow">
                                         <label class="wuxSidebarSwitch" title="">
                 <input type="checkbox" name="attr_sts-encouraged">
                 <span class="wuxSidebarSwitchFace">Encouraged</span>
             </label>
-                                        <div class="wuxButton wuxRepeatingTechActionButton wuxMoreInfoButton">
-                            <input type="checkbox" name="attr_sts-encouraged_moreinfo">
-                            <span>More Info...</span>
-                            </div>
+                                        <div class="wuxButton wuxManualButton wuxHeaderManualButton wuxSwitchRowInfo">
+            <input type="checkbox" name="attr_sts-encouraged_moreinfo">
+            <span><span class="wuxHeaderInfoIcon">i</span></span>
+            </div>
                                         </div>
 </div>
 </div><div class="wuxFlexTable">
 <div class="wuxFlexTableItemGroup">
-<div class="wuxCharacterToggleRow">
+<div class="wuxCharacterToggleRow wuxSwitchRow">
                                         <label class="wuxSidebarSwitch" title="">
                 <input type="checkbox" name="attr_sts-persevering">
                 <span class="wuxSidebarSwitchFace">Persevering</span>
             </label>
-                                        <div class="wuxButton wuxRepeatingTechActionButton wuxMoreInfoButton">
-                            <input type="checkbox" name="attr_sts-persevering_moreinfo">
-                            <span>More Info...</span>
-                            </div>
+                                        <div class="wuxButton wuxManualButton wuxHeaderManualButton wuxSwitchRowInfo">
+            <input type="checkbox" name="attr_sts-persevering_moreinfo">
+            <span><span class="wuxHeaderInfoIcon">i</span></span>
+            </div>
                                         </div>
 </div>
 </div><div class="wuxHeader">Boons</div><div class="wuxFlexTable">
 <div class="wuxFlexTableItemGroup">
-<div class="wuxCharacterToggleRow">
+<div class="wuxCharacterToggleRow wuxSwitchRow">
                                         <label class="wuxBoonChip" title="A boon representing restfulness. This boon is usually gained after finishing a night's rest with at least 6 hours of sleep. This boon can only be gained once every 24 hours. This boon is lost after 24 hours without sleep.">
                 <input type="checkbox" name="attr_boon-rest">
                 <span class="wuxBoonChipFace"><span class="wuxBoonChipIcon">&#9790;</span>Rest</span>
             </label>
-                                        <div class="wuxButton wuxRepeatingTechActionButton wuxMoreInfoButton">
-                            <input type="checkbox" name="attr_boon-rest_moreinfo">
-                            <span>More Info...</span>
-                            </div>
+                                        <div class="wuxButton wuxManualButton wuxHeaderManualButton wuxSwitchRowInfo">
+            <input type="checkbox" name="attr_boon-rest_moreinfo">
+            <span><span class="wuxHeaderInfoIcon">i</span></span>
+            </div>
                                         </div>
 </div>
 </div><div class="wuxFlexTable">
 <div class="wuxFlexTableItemGroup">
-<div class="wuxCharacterToggleRow">
+<div class="wuxCharacterToggleRow wuxSwitchRow">
                                         <label class="wuxBoonChip" title="A boon for being well fed. This boon is usually gained not just by eating but rather after enjoying a satisfying, well-cooked meal. See the rules of cooking for more information. This boon can only be gained once every 6 hours. This boon is lost after 24 hours of not eating.">
                 <input type="checkbox" name="attr_boon-savor">
                 <span class="wuxBoonChipFace"><span class="wuxBoonChipIcon">&#9832;</span>Food</span>
             </label>
-                                        <div class="wuxButton wuxRepeatingTechActionButton wuxMoreInfoButton">
-                            <input type="checkbox" name="attr_boon-savor_moreinfo">
-                            <span>More Info...</span>
-                            </div>
+                                        <div class="wuxButton wuxManualButton wuxHeaderManualButton wuxSwitchRowInfo">
+            <input type="checkbox" name="attr_boon-savor_moreinfo">
+            <span><span class="wuxHeaderInfoIcon">i</span></span>
+            </div>
                                         </div>
 </div>
 </div>
@@ -5447,7 +5382,8 @@ Wounds
             <span><span class="wuxStatTileNumber"><input type="hidden" class="wuxStatSummary-flag" name="attr_sen-insight_evaluation" value="0">
             <span class="wuxStatSummary-value" name="attr_sen-insight"></span></span>
                                 <span class="wuxStatTileLabel">Insight</span><span class="wuxStatTileSub">INT</span></span>
-            </div></div></div><div class="wuxCharCard"><div class="wuxHeader wuxCharCardTitle">Stats</div><div class="wuxStatTiles"><div class="wuxButton wuxManualButton wuxStatTile">
+            </div></div></div><div class="wuxCharCard"><div class="wuxHeader wuxCharCardTitle">Stats</div><div class="wuxStatTileGroupTitle">Survival</div>
+                                <div class="wuxStatTiles"><div class="wuxButton wuxManualButton wuxStatTile">
             <input type="checkbox" name="attr_gen-hp_moreinfo">
             <span><span class="wuxStatTileNumber"><span name="attr_gen-hp_max"></span></span>
                                 <span class="wuxStatTileLabel">Hit Points</span></span>
@@ -5455,28 +5391,20 @@ Wounds
             <input type="checkbox" name="attr_gen-will_moreinfo">
             <span><span class="wuxStatTileNumber"><span name="attr_gen-will_max"></span></span>
                                 <span class="wuxStatTileLabel">Will</span></span>
-            </div></div><div class="wuxStatTileGroupTitle">Qi</div>
-                                <div class="wuxStatTiles"><div class="wuxButton wuxManualButton wuxStatTile">
-            <input type="checkbox" name="attr_gen-starten_moreinfo">
-            <span><span class="wuxStatTileNumber"><input type="hidden" class="wuxStatSummary-flag" name="attr_gen-starten_evaluation" value="0">
-            <span class="wuxStatSummary-value" name="attr_gen-starten"></span></span>
-                                <span class="wuxStatTileLabel">Resting Qi</span></span>
-            </div></div><div class="wuxStatTileGroupTitle">Movement</div>
-                                <div class="wuxStatTiles"><div class="wuxButton wuxManualButton wuxStatTile">
-            <input type="checkbox" name="attr_cmb-movespeed_moreinfo">
-            <span><span class="wuxStatTileNumber"><input type="hidden" class="wuxStatSummary-flag" name="attr_cmb-movespeed_evaluation" value="0">
-            <span class="wuxStatSummary-value" name="attr_cmb-movespeed"></span></span>
-                                <span class="wuxStatTileLabel">Base Speed</span></span>
+            </div><input type="hidden" class="wuxVitalityMax-flag" name="attr_cmb-vitality_max" value="0"><div class="wuxButton wuxManualButton wuxStatTile">
+            <input type="checkbox" name="attr_cmb-vitality_moreinfo">
+            <span><span class="wuxStatTileNumber"><span name="attr_cmb-vitality_max"></span></span>
+                                <span class="wuxStatTileLabel">Vitality</span></span>
             </div><div class="wuxButton wuxManualButton wuxStatTile">
-            <input type="checkbox" name="attr_cmb-movedash_moreinfo">
-            <span><span class="wuxStatTileNumber"><input type="hidden" class="wuxStatSummary-flag" name="attr_cmb-movedash_evaluation" value="0">
-            <span class="wuxStatSummary-value" name="attr_cmb-movedash"></span></span>
-                                <span class="wuxStatTileLabel">Dash Speed</span></span>
+            <input type="checkbox" name="attr_cmb-hv_moreinfo">
+            <span><span class="wuxStatTileNumber"><input type="hidden" class="wuxStatSummary-flag" name="attr_cmb-hv_evaluation" value="0">
+            <span class="wuxStatSummary-value" name="attr_cmb-hv"></span></span>
+                                <span class="wuxStatTileLabel">Regen Value</span></span>
             </div></div><div class="wuxStatTileGroupTitle">Potency</div>
                                 <input type="hidden" class="wuxEdgeInjured-flag" name="attr_edge_injured" value="0">
                                 <div class="wuxStatTiles"><div class="wuxButton wuxManualButton wuxStatTile wuxStatTileFull">
             <input type="checkbox" name="attr_potency_moreinfo">
-            <span><span class="wuxStatTileNumber"><span class="wuxStatTilePart" name="attr_potencydice"></span><span class="wuxStatTilePart">d6 + </span><span class="wuxStatTilePart" name="attr_edge"></span></span>
+            <span><span class="wuxStatTileNumber"><span class="wuxStatTilePart" name="attr_potencydice"></span><span class="wuxStatTilePart">d6+</span><span class="wuxStatTilePart" name="attr_edge"></span></span>
                                 <span class="wuxStatTileLabel">Potency</span></span>
             </div><div class="wuxButton wuxManualButton wuxStatTile wuxStatTileHalf">
             <input type="checkbox" name="attr_potencydice_moreinfo">
@@ -5486,16 +5414,22 @@ Wounds
             <input type="checkbox" name="attr_edge_moreinfo">
             <span><span class="wuxStatTileNumber"><span class="wuxStatTilePart" name="attr_edge"></span></span>
                                 <span class="wuxStatTileLabel">Edge</span><span class="wuxStatTileSub wuxStatTileInjured">Injured</span></span>
-            </div></div><div class="wuxStatTiles"><div class="wuxButton wuxManualButton wuxStatTile">
-            <input type="checkbox" name="attr_cmb-hv_moreinfo">
-            <span><span class="wuxStatTileNumber"><input type="hidden" class="wuxStatSummary-flag" name="attr_cmb-hv_evaluation" value="0">
-            <span class="wuxStatSummary-value" name="attr_cmb-hv"></span></span>
-                                <span class="wuxStatTileLabel">Regen Value</span></span>
+            </div></div><div class="wuxStatTileGroupTitle">Qi and Movement</div>
+                                <div class="wuxStatTiles"><div class="wuxButton wuxManualButton wuxStatTile">
+            <input type="checkbox" name="attr_gen-starten_moreinfo">
+            <span><span class="wuxStatTileNumber"><input type="hidden" class="wuxStatSummary-flag" name="attr_gen-starten_evaluation" value="0">
+            <span class="wuxStatSummary-value" name="attr_gen-starten"></span></span>
+                                <span class="wuxStatTileLabel">Resting Qi</span></span>
             </div><div class="wuxButton wuxManualButton wuxStatTile">
-            <input type="checkbox" name="attr_gen-recall_moreinfo">
-            <span><span class="wuxStatTileNumber"><input type="hidden" class="wuxStatSummary-flag" name="attr_gen-recall_evaluation" value="0">
-            <span class="wuxStatSummary-value" name="attr_gen-recall"></span></span>
-                                <span class="wuxStatTileLabel">Recall</span></span>
+            <input type="checkbox" name="attr_cmb-movespeed_moreinfo">
+            <span><span class="wuxStatTileNumber"><input type="hidden" class="wuxStatSummary-flag" name="attr_cmb-movespeed_evaluation" value="0">
+            <span class="wuxStatSummary-value" name="attr_cmb-movespeed"></span></span>
+                                <span class="wuxStatTileLabel">Base Speed</span></span>
+            </div><div class="wuxButton wuxManualButton wuxStatTile">
+            <input type="checkbox" name="attr_cmb-movedash_moreinfo">
+            <span><span class="wuxStatTileNumber"><input type="hidden" class="wuxStatSummary-flag" name="attr_cmb-movedash_evaluation" value="0">
+            <span class="wuxStatSummary-value" name="attr_cmb-movedash"></span></span>
+                                <span class="wuxStatTileLabel">Dash Speed</span></span>
             </div></div></div></div><div class="wuxCharColumn"><div class="wuxCharCard"><div class="wuxCharacterStatistics"><div class="wuxHeader wuxCharCardTitle">Skills</div><div class="wuxHeader wuxSkillGroupHeader">
             <span class="wuxSkillGroupTitle">Athletics Skills</span>
             <button class="wuxSmallButton wuxSkillGroupRoll" type="roll" value="!cskillgroupcheck @{sheetname}@@@Athletics"><span>Roll</span></button>
@@ -5844,7 +5778,18 @@ Wounds
         </div><div class="wuxHeader wuxSkillGroupHeader">
             <span class="wuxSkillGroupTitle">Knowledge</span>
             <button class="wuxSmallButton wuxSkillGroupRoll" type="roll" value="!cskillgroupcheck @{sheetname}@@@Lore"><span>Roll</span></button>
-        </div><input type="hidden" class="wuxHiddenField-flag" name="attr_lrc-academic_display" value="0">
+        </div><div class="wuxRow"><div class="wuxFlexTableItemGroup">
+            <div class="wuxButton wuxManualButton">
+            <input type="checkbox" name="attr_gen-recall_moreinfo">
+            <span>Recall</span>
+            </div>
+            <div class="wuxCharacterStatisticsStat">
+                <div class="wuxButton wuxManualButton">
+            <input type="checkbox" name="attr_gen-recall_moreinfovalue">
+            <span><span name="attr_gen-recall"></span></span>
+            </div>
+            </div>
+        </div></div><input type="hidden" class="wuxHiddenField-flag" name="attr_lrc-academic_display" value="0">
             <div class="wuxHiddenBlockField">
                 <div class="wuxHeader2">Academic Lore</div>
                 <div class="wuxFlexTable">
@@ -5861,9 +5806,10 @@ Wounds
 </div>
 <div class="wuxNoRepControl"><fieldset class="repeating_academicknowledge">
                 <div class="wuxFlexTableItemGroup">
+            <input type="hidden" class="wuxLoreRowType-flag" name="attr_lor-subtype" value="0">
             <div class="wuxButton wuxManualButton">
             <input type="checkbox" name="attr_lor-subtype_moreinfo">
-            <span><span name="attr_lor-subtype"></span></span>
+            <span><span class="wuxLoreRowType" name="attr_lor-subtype"></span><span class="wuxLoreRowCustom" name="attr_lor-name"></span><span class="wuxLoreRowUnset">Lore</span></span>
             </div>
             <div class="wuxCharacterStatisticsStat">
                 <span class="wuxLoreRankName" name="attr_lorerankname"></span>
@@ -5889,9 +5835,10 @@ Wounds
 </div>
 <div class="wuxNoRepControl"><fieldset class="repeating_professionknowledge">
                 <div class="wuxFlexTableItemGroup">
+            <input type="hidden" class="wuxLoreRowType-flag" name="attr_lor-subtype" value="0">
             <div class="wuxButton wuxManualButton">
             <input type="checkbox" name="attr_lor-subtype_moreinfo">
-            <span><span name="attr_lor-subtype"></span></span>
+            <span><span class="wuxLoreRowType" name="attr_lor-subtype"></span><span class="wuxLoreRowCustom" name="attr_lor-name"></span><span class="wuxLoreRowUnset">Lore</span></span>
             </div>
             <div class="wuxCharacterStatisticsStat">
                 <span class="wuxLoreRankName" name="attr_lorerankname"></span>
@@ -5917,9 +5864,10 @@ Wounds
 </div>
 <div class="wuxNoRepControl"><fieldset class="repeating_craftmanshipknowledge">
                 <div class="wuxFlexTableItemGroup">
+            <input type="hidden" class="wuxLoreRowType-flag" name="attr_lor-subtype" value="0">
             <div class="wuxButton wuxManualButton">
             <input type="checkbox" name="attr_lor-subtype_moreinfo">
-            <span><span name="attr_lor-subtype"></span></span>
+            <span><span class="wuxLoreRowType" name="attr_lor-subtype"></span><span class="wuxLoreRowCustom" name="attr_lor-name"></span><span class="wuxLoreRowUnset">Lore</span></span>
             </div>
             <div class="wuxCharacterStatisticsStat">
                 <span class="wuxLoreRankName" name="attr_lorerankname"></span>
@@ -5945,9 +5893,10 @@ Wounds
 </div>
 <div class="wuxNoRepControl"><fieldset class="repeating_geographyknowledge">
                 <div class="wuxFlexTableItemGroup">
+            <input type="hidden" class="wuxLoreRowType-flag" name="attr_lor-subtype" value="1">
             <div class="wuxButton wuxManualButton">
             <input type="checkbox" name="attr_lor-subtype_moreinfo">
-            <span><span name="attr_lor-subtype"></span></span>
+            <span><span class="wuxLoreRowType" name="attr_lor-subtype"></span><span class="wuxLoreRowCustom" name="attr_lor-name"></span><span class="wuxLoreRowUnset">Lore</span></span>
             </div>
             <div class="wuxCharacterStatisticsStat">
                 <span class="wuxLoreRankName" name="attr_lorerankname"></span>
@@ -5973,9 +5922,10 @@ Wounds
 </div>
 <div class="wuxNoRepControl"><fieldset class="repeating_historyknowledge">
                 <div class="wuxFlexTableItemGroup">
+            <input type="hidden" class="wuxLoreRowType-flag" name="attr_lor-subtype" value="1">
             <div class="wuxButton wuxManualButton">
             <input type="checkbox" name="attr_lor-subtype_moreinfo">
-            <span><span name="attr_lor-subtype"></span></span>
+            <span><span class="wuxLoreRowType" name="attr_lor-subtype"></span><span class="wuxLoreRowCustom" name="attr_lor-name"></span><span class="wuxLoreRowUnset">Lore</span></span>
             </div>
             <div class="wuxCharacterStatisticsStat">
                 <span class="wuxLoreRankName" name="attr_lorerankname"></span>
@@ -6001,9 +5951,10 @@ Wounds
 </div>
 <div class="wuxNoRepControl"><fieldset class="repeating_cultureknowledge">
                 <div class="wuxFlexTableItemGroup">
+            <input type="hidden" class="wuxLoreRowType-flag" name="attr_lor-subtype" value="1">
             <div class="wuxButton wuxManualButton">
             <input type="checkbox" name="attr_lor-subtype_moreinfo">
-            <span><span name="attr_lor-subtype"></span></span>
+            <span><span class="wuxLoreRowType" name="attr_lor-subtype"></span><span class="wuxLoreRowCustom" name="attr_lor-name"></span><span class="wuxLoreRowUnset">Lore</span></span>
             </div>
             <div class="wuxCharacterStatisticsStat">
                 <span class="wuxLoreRankName" name="attr_lorerankname"></span>
@@ -8800,7 +8751,7 @@ Will Break Effects
 
             </span><span>Technique Filters</span></div><input type="hidden" class="wuxHiddenField-flag" name="attr_techbasefilter_expand" value="0">
             <div class="wuxHiddenAuxField">
-<div class="wuxActionsFilterRow"><div class="wuxFlexTable">
+<div class="wuxActionsFilters"><div class="wuxActionsFilterRow"><div class="wuxFlexTable">
 <div class="wuxFlexTableItemGroup">
 <div class="wuxTechFilterPresetButton">
                             <input type="radio" class="" name="attr_act-formetechniquesFilterPreset" value="All" checked /><span>All</span>
@@ -8825,7 +8776,10 @@ Will Break Effects
 <div class="wuxTechFilterPresetButton">
                             <input type="radio" class="" name="attr_act-formetechniquesFilterPreset" value="Off Turn" /><span>Off Turn</span>
                         </div>
-</div><div class="wuxFlexTableItemGroup">
+</div>
+</div></div>
+<div class="wuxActionsFilterRow"><div class="wuxFlexTable">
+<div class="wuxFlexTableItemGroup">
 <div class="wuxTechFilterPresetButton">
                             <input type="radio" class="" name="attr_act-formetechniquesFilterPreset" value="Limited" /><span>Limited</span>
                         </div>
@@ -8846,7 +8800,7 @@ Will Break Effects
                             <input type="radio" class="" name="attr_act-formetechniquesFilterPreset" value="Gear" /><span>Gear</span>
                         </div>
 </div>
-</div></div>
+</div></div></div>
                         <div class="wuxActionsTools"><div class="wuxButton wuxPageButton wuxActionsTool wuxActionsToolShowEffects">
             <input type="checkbox" name="attr_forme-showalleffects">
             <span><span style="color:#4CAF50;">&#9662;</span> Show All Effects</span>
@@ -8870,7 +8824,6 @@ Will Break Effects
                     <input type="hidden" class="wuxTechStyle-flag" name="attr_act-stylefilter" value="0" />
 <input type="hidden" class="wuxTechJob-flag" name="attr_act-jobfilter" value="0" />
                     <input type="hidden" class="wuxTechUpkeep-flag" name="attr_act-finishupkeep_pending" value="0" />
-                    <input type="hidden" class="wuxTechInjured-flag" name="attr_act-freemove_injured" value="0" />
                     <input type="hidden" class="wuxTechFocus-flag" name="attr_act-focuseffects" value="0" />
                     <input type="hidden" class="" name="attr_act-basictechniques_anycunning" value="0" />
 <input type="hidden" class="" name="attr_act-basictechniques_anypersuade" value="0" />
@@ -9579,13 +9532,11 @@ Will Break Effects
                         <div class="wuxTechGuideStep"><span class="wuxTechGuideNumber">1</span><div class="wuxTechGuideText">Watch for the trigger on each <span class="wuxTechGuideTerm wuxTechGuideTermReaction">Reaction</span>. When it happens, you may use it. You can't use Reactions on your own turn.</div></div>
 <div class="wuxTechGuideStep"><span class="wuxTechGuideNumber">2</span><div class="wuxTechGuideText">When an ally calls your assist, you may use one <span class="wuxTechGuideTerm wuxTechGuideTermTempo">Tempo</span> action right away.</div></div>
                     </div>
-                        <div class="wuxTechRule wuxTechFreeMove wuxTechFreeMoveReady">
-                            <div class="wuxTechRuleFigure"><div class="wuxTechRuleNumber"><span name="attr_cmb-movespeed"></span></div>Base Speed</div>
-                            <div class="wuxTechRuleText"><div class="wuxTechRuleTitle">Free Move</div>This movement comes from your Base Speed. You may move up to <span name="attr_cmb-movespeed"></span> spaces, free, once per round. You lose it if you use anything other than a <span class="wuxTechGuideTerm wuxTechGuideTermSwift">Swift</span> action or a <span class="wuxTechGuideTerm wuxTechGuideTermReaction">Reaction</span> first.</div>
-                        </div><div class="wuxTechRule wuxTechFreeMove wuxTechFreeMoveInjured">
-                            <div class="wuxTechRuleFigure"><div class="wuxTechRuleNumber">0</div>Base Speed</div>
-                            <div class="wuxTechRuleText"><div class="wuxTechRuleTitle">No Free Move</div>You are Injured, so you can't use your Base Speed to Free Move this turn.</div>
-                        </div>
+                        <div class="wuxTechRule wuxTechFreeMove">
+                        <div class="wuxTechRuleFigure"><div class="wuxTechRuleNumber"><span name="attr_cmb-movespeed"></span></div>Base Speed</div>
+                        <div class="wuxTechRuleText"><div class="wuxTechRuleTitle">Free Move</div>This movement comes from your Base Speed. You may move up to <span name="attr_cmb-movespeed"></span> spaces, free, once per round.</div>
+                        <button class="wuxTechRuleUse" type="roll" value="&{template:technique} {{Displayname=@{display_name}}}{{Name=Free Move}}{{type-TurnStart=1}}{{action=TurnStart - 1/Round}}{{Range=Self}}{{RangeNote=only you}}{{Limits=1/Round}}{{Core0Data=You may Move up to &#91;&#91;&#64;{cmb-movespeed}&#93;&#93;&#40;Mv&#41; spaces}}{{Core0Tooltip=&#91;Move&#93;}}{{Core1Tooltip=When a character moves, that character can move into any adjacent space, as long as the space isn’t occupied by an obstruction and is one that they would be able to move in. For example, characters can&#39;t move straight up unless they can fly.}}{{Core2Tooltip=Each space you move consumes 1 space of your movement on conpletion of the move. When moving diagonally, you must consume 1 additional space of movement upon entering the space. You are unable to move any more spaces once you are at 0 movement.}}{{Core3Tooltip=Sometimes a character will be required to swim to enter a large body of liquid or climb when moving across a terrain vertically. These are special forms of movement done as part of any Move action.}}{{Core4Tooltip=When swimming or climbing you must consume 1 additional space of movement upon entering the space. A successful DC 10 Physique skill check may be required before entering a space if it is especially difficult to swim or climb.}}{{targetData=!utech Free Move-0$$&#64;{act-basictechniques_sheetname}}}{{selfUse=1}}"><span>Use</span></button>
+                    </div>
                         <input type="hidden" class="wuxQiSwift-flag" name="attr_act-qiactions_swift" value="0" />
                         <input type="hidden" class="wuxQiAside-flag" name="attr_act-qiactions_aside" value="0" />
                         <div class="wuxQiArea">
@@ -9680,6 +9631,7 @@ Will Break Effects
                         <div class="wuxTechRule wuxTechCallAssist">
                         <div class="wuxTechRuleFigure"><div class="wuxTechRuleNumber">1-3</div>spaces away</div>
                         <div class="wuxTechRuleText"><div class="wuxTechRuleTitle">Call an assist</div>Once per turn, as a <span class="wuxTechGuideTerm wuxTechGuideTermSwift">Swift</span> action, choose one ally within 1-3 spaces. They may use a <span class="wuxTechGuideTerm wuxTechGuideTermTempo">Tempo</span> action right away. It costs you no action points.</div>
+                        <button class="wuxTechRuleUse" type="roll" value="&{template:technique} {{Displayname=@{display_name}}}{{Name=Call Assist}}{{type-Swift=1}}{{action=Swift - 1/Turn}}{{Range=1-3}}{{RangeUnit=spaces}}{{RangeNote=adjacent ok}}{{Limits=1/Turn}}{{Target=One Target}}{{FlavorText=You call on an ally to take an action.}}{{Core0Data=The target may use a Tempo action}}{{targetData=!utech Call Assist-0$$&#64;{act-basictechniques_sheetname}}}"><span>Use</span></button>
                     </div>
                         <div class="wuxTechUpkeepBar"><button class="wuxTechTurnEndButton" type="roll" value="!finishupkeep @{character_id}"><span>Finish Round Upkeep</span></button></div>
                         <div class="wuxTechTurnBar">
@@ -11223,7 +11175,7 @@ Will Break Effects
             <div class="wuxFeatCard">
                 <div class="wuxFeatHead">
             <div class="wuxFeatTitleRow">
-                <div class="wuxFeatName"><input type="hidden" class="wuxFeatElement-flag" value="0"><button class="wuxFeatureHeaderNameButton wuxFeatNameHost" type="roll" value="&{template:technique} {{Displayname=@{display_name}}}{{Name=Distract}}{{type-Tempo=1}}{{action=Tempo}}{{Range=1-10}}{{RangeUnit=spaces}}{{RangeNote=adjacent ok}}{{Target=One Target}}{{Traits=This is a Social technique. }}{{FlavorText=Your words are designed to frustrate.}}{{Core0Data=You gain 1 Qi}}{{Core0Tooltip=&#91;Qi&#93;}}{{Core1Tooltip=Qi is a resource that is spent when using powerful techniques. Usually you will generate some at the start of a combat. Some techniques can also generate Qi.}}{{Def-Logic=1}}{{CheckTitle=&#91;&#91;&#64;{act-basictechniques_anycunning}&#93;&#93;&#40;Any Cunning&#41; check vs. Logic}}{{Check0Data=Target takes &#91;&#91;&#64;{potencydice}&#93;&#93;d6 + &#91;&#91;&#64;{potency}&#93;&#93;&#40;PT&#41; Will damage}}{{Check1Data=Target gains Distracted Status &#91;Rank 1&#93;}}{{Check0Tooltip=&#91;Skill Check vs. X&#93;}}{{Check1Tooltip=When you use this technique make a skill check by rolling 2d6 and adding it to your appropriate skill&#39;s value. If this total value is equal to or greater than the target&#39;s X defense you pass the check and all of the effects listed in this block occur.}}{{Check2Tooltip=}}{{Check3Tooltip=&#91;&#93;}}{{Check4Tooltip=}}{{Check5Tooltip=&#91;Distracted&#93;}}{{Check6Tooltip=Skill checks against you gain +1 Advantage per rank of the Distracted emotion.}}{{Willbreak0Data=Target gains 2 ranks in the Distracted Status}}{{Willbreak0Tooltip=&#91;Will Break&#93;}}{{Willbreak1Tooltip=When a character&#39;s Willpower depletes to zero they can suffer from a technique&#39;s will break effects. You can choose to not trigger a technique&#39;s will break effects. When a will break is triggered, the effects listed occur to the target and then their Willpower restores to full.}}{{Willbreak2Tooltip=}}{{Willbreak3Tooltip=&#91;Distracted&#93;}}{{Willbreak4Tooltip=Skill checks against you gain +1 Advantage per rank of the Distracted emotion.}}{{targetData=!utech Distract-0$$&#64;{act-basictechniques_sheetname}}}">
+                <div class="wuxFeatName"><input type="hidden" class="wuxFeatElement-flag" value="0"><button class="wuxFeatureHeaderNameButton wuxFeatNameHost" type="roll" value="&{template:technique} {{Displayname=@{display_name}}}{{Name=Distract}}{{type-Tempo=1}}{{action=Tempo}}{{Range=1-10}}{{RangeUnit=spaces}}{{RangeNote=adjacent ok}}{{Target=One Target}}{{Traits=This is a Social technique. }}{{FlavorText=Your words are designed to frustrate.}}{{Core0Data=You gain 1 Qi}}{{Core0Tooltip=&#91;Qi&#93;}}{{Core1Tooltip=Qi is a resource that is spent when using powerful techniques. Usually you will generate some at the start of a combat. Some techniques can also generate Qi.}}{{Def-Logic=1}}{{CheckTitle=&#91;&#91;&#64;{act-basictechniques_anycunning}&#93;&#93;&#40;Any Cunning&#41; check vs. Logic}}{{Check0Data=Target takes &#91;&#91;&#64;{potencydice}&#93;&#93;d6+&#91;&#91;&#64;{potency}&#93;&#93;&#40;PT&#41; Will damage}}{{Check1Data=Target gains Distracted Status &#91;Rank 1&#93;}}{{Check0Tooltip=&#91;Skill Check vs. X&#93;}}{{Check1Tooltip=When you use this technique make a skill check by rolling 2d6 and adding it to your appropriate skill&#39;s value. If this total value is equal to or greater than the target&#39;s X defense you pass the check and all of the effects listed in this block occur.}}{{Check2Tooltip=}}{{Check3Tooltip=&#91;&#93;}}{{Check4Tooltip=}}{{Check5Tooltip=&#91;Distracted&#93;}}{{Check6Tooltip=Skill checks against you gain +1 Advantage per rank of the Distracted emotion.}}{{Willbreak0Data=Target gains 2 ranks in the Distracted Status}}{{Willbreak0Tooltip=&#91;Will Break&#93;}}{{Willbreak1Tooltip=When a character&#39;s Willpower depletes to zero they can suffer from a technique&#39;s will break effects. You can choose to not trigger a technique&#39;s will break effects. When a will break is triggered, the effects listed occur to the target and then their Willpower restores to full.}}{{Willbreak2Tooltip=}}{{Willbreak3Tooltip=&#91;Distracted&#93;}}{{Willbreak4Tooltip=Skill checks against you gain +1 Advantage per rank of the Distracted emotion.}}{{targetData=!utech Distract-0$$&#64;{act-basictechniques_sheetname}}}">
             <span>Distract</span><span class="wuxFeatElement">&nbsp;<span class="wuxFeatElementIcon">&nbsp;</span></span>
         </button></div>
                 <div class="wuxFeatPills">
@@ -11309,7 +11261,7 @@ Will Break Effects
             <input type="checkbox" name="attr_tch-distract_moreinfo_check">
             <span><span name="attr_act-basictechniques_anycunning"></span>(Any Cunning) check vs. Logic</span>
             </div></div>
-            <div class="wuxFeatSectionText"><span>Target takes <span name="attr_potencydice"></span>d6 + <span name="attr_potency"></span>(PT) Will damage
+            <div class="wuxFeatSectionText"><span>Target takes <span name="attr_potencydice"></span>d6+<span name="attr_potency"></span>(PT) Will damage
 Target gains Distracted Status [Rank 1]</span></div>
         </div>
             
@@ -12030,7 +11982,7 @@ Hard cover is sufficient to Hide as long as it is large enough to totally concea
             <div class="wuxFeatCard">
                 <div class="wuxFeatHead">
             <div class="wuxFeatTitleRow">
-                <div class="wuxFeatName"><input type="hidden" class="wuxFeatElement-flag" value="0"><button class="wuxFeatureHeaderNameButton wuxFeatNameHost" type="roll" value="&{template:technique} {{Displayname=@{display_name}}}{{Name=Throw}}{{type-Quick=1}}{{action=Quick}}{{En=1}}{{Range=2-5}}{{RangeUnit=spaces}}{{RangeNote=not adjacent}}{{RangeFar=1}}{{Target=One Target}}{{Def-Evasion=1}}{{CheckTitle=&#91;&#91;&#64;{skl-physique}&#93;&#93;&#40;Physique&#41; check vs. Evasion}}{{Check0Data=Target takes &#91;&#91;&#40;&#64;{potencydice}&#42;2&#41;&#93;&#93;d6 + &#91;&#91;&#64;{potency}&#42;2&#93;&#93;&#40;PT&#41; Force damage}}{{Check0Tooltip=&#91;Skill Check vs. X&#93;}}{{Check1Tooltip=When you use this technique make a skill check by rolling 2d6 and adding it to your appropriate skill&#39;s value. If this total value is equal to or greater than the target&#39;s X defense you pass the check and all of the effects listed in this block occur.}}{{Check2Tooltip=}}{{Check3Tooltip=&#91;Damage&#93;}}{{Check4Tooltip=This technique deals damage to the target&#39;s HP or Willpower, decreasing their current value.}}{{consumeData=!ctech {&#37;&#37;name&#37;&#37;&&&#37;&#37;Throw&#37;&#37;,&#37;&#37;en&#37;&#37;&&&#37;&#37;1&#37;&#37;,&#37;&#37;will&#37;&#37;&&&#37;&#37;0&#37;&#37;,&#37;&#37;focus&#37;&#37;&&false,&#37;&#37;item&#37;&#37;&&&#37;&#37;&#37;&#37;}$$&#64;{act-basictechniques_sheetname}}}{{targetData=!utech Throw-0$$&#64;{act-basictechniques_sheetname}}}">
+                <div class="wuxFeatName"><input type="hidden" class="wuxFeatElement-flag" value="0"><button class="wuxFeatureHeaderNameButton wuxFeatNameHost" type="roll" value="&{template:technique} {{Displayname=@{display_name}}}{{Name=Throw}}{{type-Quick=1}}{{action=Quick}}{{En=1}}{{Range=2-5}}{{RangeUnit=spaces}}{{RangeNote=not adjacent}}{{RangeFar=1}}{{Target=One Target}}{{Def-Evasion=1}}{{CheckTitle=&#91;&#91;&#64;{skl-physique}&#93;&#93;&#40;Physique&#41; check vs. Evasion}}{{Check0Data=Target takes &#91;&#91;&#40;&#64;{potencydice}&#42;2&#41;&#93;&#93;d6+&#91;&#91;&#64;{potency}&#42;2&#93;&#93;&#40;PT&#41; Force damage}}{{Check0Tooltip=&#91;Skill Check vs. X&#93;}}{{Check1Tooltip=When you use this technique make a skill check by rolling 2d6 and adding it to your appropriate skill&#39;s value. If this total value is equal to or greater than the target&#39;s X defense you pass the check and all of the effects listed in this block occur.}}{{Check2Tooltip=}}{{Check3Tooltip=&#91;Damage&#93;}}{{Check4Tooltip=This technique deals damage to the target&#39;s HP or Willpower, decreasing their current value.}}{{consumeData=!ctech {&#37;&#37;name&#37;&#37;&&&#37;&#37;Throw&#37;&#37;,&#37;&#37;en&#37;&#37;&&&#37;&#37;1&#37;&#37;,&#37;&#37;will&#37;&#37;&&&#37;&#37;0&#37;&#37;,&#37;&#37;focus&#37;&#37;&&false,&#37;&#37;item&#37;&#37;&&&#37;&#37;&#37;&#37;}$$&#64;{act-basictechniques_sheetname}}}{{targetData=!utech Throw-0$$&#64;{act-basictechniques_sheetname}}}">
             <span>Throw</span><span class="wuxFeatElement">&nbsp;<span class="wuxFeatElementIcon">&nbsp;</span></span>
         </button></div>
                 <div class="wuxFeatPills">
@@ -12102,7 +12054,7 @@ Hard cover is sufficient to Hide as long as it is large enough to totally concea
             <input type="checkbox" name="attr_tch-throw_moreinfo_check">
             <span><span name="attr_skl-physique"></span>(Physique) check vs. Evasion</span>
             </div></div>
-            <div class="wuxFeatSectionText"><span>Target takes (<span name="attr_potencydice"></span>*2)d6 + <span name="attr_potency"></span>*2(PT) Force damage</span></div>
+            <div class="wuxFeatSectionText"><span>Target takes (<span name="attr_potencydice"></span>*2)d6+<span name="attr_potency"></span>*2(PT) Force damage</span></div>
         </div>
             
             
@@ -12491,7 +12443,7 @@ The spirit is considered Manifesting into a host. A spirit manifesting into a cr
             <div class="wuxFeatCard">
                 <div class="wuxFeatHead">
             <div class="wuxFeatTitleRow">
-                <div class="wuxFeatName"><input type="hidden" class="wuxFeatElement-flag" value="0"><button class="wuxFeatureHeaderNameButton wuxFeatNameHost" type="roll" value="&{template:technique} {{Displayname=@{display_name}}}{{Name=Grapple}}{{type-Full=1}}{{action=Full}}{{En=1}}{{Range=1}}{{RangeUnit=space}}{{RangeNote=adjacent only}}{{Target=One Target}}{{Traits=Target must be the same Size or smaller than you.}}{{FlavorText=You grab onto another after a violent strike.}}{{Def-Brace=1}}{{CheckTitle=&#91;&#91;&#64;{skl-physique}&#93;&#93;&#40;Physique&#41; check vs. Brace}}{{Check0Data=Target takes &#91;&#91;&#40;&#64;{potencydice}&#42;3&#41;&#93;&#93;d6 + &#91;&#91;&#64;{potency}&#42;3&#93;&#93;&#40;PT&#41; Force damage}}{{Check1Data=Target gains the Grappled Status}}{{Check0Tooltip=&#91;Skill Check vs. X&#93;}}{{Check1Tooltip=When you use this technique make a skill check by rolling 2d6 and adding it to your appropriate skill&#39;s value. If this total value is equal to or greater than the target&#39;s X defense you pass the check and all of the effects listed in this block occur.}}{{Check2Tooltip=}}{{Check3Tooltip=&#91;Damage&#93;}}{{Check4Tooltip=This technique deals damage to the target&#39;s HP or Willpower, decreasing their current value. If you fail to pass the skill check versus the target&#39;s defense, you then check if you pass against their evasion defense. If you pass you still deal half damage.}}{{Check5Tooltip=}}{{Check6Tooltip=&#91;Grappled&#93;}}{{Check7Tooltip=You cannot make any voluntary movements, although involuntary movements are unaffected. You move when the controlling character moves, mirroring their movement. A grapple automatically ends when either character breaks adjacency, such as if they are knocked back by another effect or if the controller chooses to end the grapple, which they can do at any time.}}{{consumeData=!ctech {&#37;&#37;name&#37;&#37;&&&#37;&#37;Grapple&#37;&#37;,&#37;&#37;en&#37;&#37;&&&#37;&#37;1&#37;&#37;,&#37;&#37;will&#37;&#37;&&&#37;&#37;0&#37;&#37;,&#37;&#37;focus&#37;&#37;&&false,&#37;&#37;item&#37;&#37;&&&#37;&#37;&#37;&#37;}$$&#64;{act-basictechniques_sheetname}}}{{targetData=!utech Grapple-0$$&#64;{act-basictechniques_sheetname}}}">
+                <div class="wuxFeatName"><input type="hidden" class="wuxFeatElement-flag" value="0"><button class="wuxFeatureHeaderNameButton wuxFeatNameHost" type="roll" value="&{template:technique} {{Displayname=@{display_name}}}{{Name=Grapple}}{{type-Full=1}}{{action=Full}}{{En=1}}{{Range=1}}{{RangeUnit=space}}{{RangeNote=adjacent only}}{{Target=One Target}}{{Traits=Target must be the same Size or smaller than you.}}{{FlavorText=You grab onto another after a violent strike.}}{{Def-Brace=1}}{{CheckTitle=&#91;&#91;&#64;{skl-physique}&#93;&#93;&#40;Physique&#41; check vs. Brace}}{{Check0Data=Target takes &#91;&#91;&#40;&#64;{potencydice}&#42;3&#41;&#93;&#93;d6+&#91;&#91;&#64;{potency}&#42;3&#93;&#93;&#40;PT&#41; Force damage}}{{Check1Data=Target gains the Grappled Status}}{{Check0Tooltip=&#91;Skill Check vs. X&#93;}}{{Check1Tooltip=When you use this technique make a skill check by rolling 2d6 and adding it to your appropriate skill&#39;s value. If this total value is equal to or greater than the target&#39;s X defense you pass the check and all of the effects listed in this block occur.}}{{Check2Tooltip=}}{{Check3Tooltip=&#91;Damage&#93;}}{{Check4Tooltip=This technique deals damage to the target&#39;s HP or Willpower, decreasing their current value. If you fail to pass the skill check versus the target&#39;s defense, you then check if you pass against their evasion defense. If you pass you still deal half damage.}}{{Check5Tooltip=}}{{Check6Tooltip=&#91;Grappled&#93;}}{{Check7Tooltip=You cannot make any voluntary movements, although involuntary movements are unaffected. You move when the controlling character moves, mirroring their movement. A grapple automatically ends when either character breaks adjacency, such as if they are knocked back by another effect or if the controller chooses to end the grapple, which they can do at any time.}}{{consumeData=!ctech {&#37;&#37;name&#37;&#37;&&&#37;&#37;Grapple&#37;&#37;,&#37;&#37;en&#37;&#37;&&&#37;&#37;1&#37;&#37;,&#37;&#37;will&#37;&#37;&&&#37;&#37;0&#37;&#37;,&#37;&#37;focus&#37;&#37;&&false,&#37;&#37;item&#37;&#37;&&&#37;&#37;&#37;&#37;}$$&#64;{act-basictechniques_sheetname}}}{{targetData=!utech Grapple-0$$&#64;{act-basictechniques_sheetname}}}">
             <span>Grapple</span><span class="wuxFeatElement">&nbsp;<span class="wuxFeatElementIcon">&nbsp;</span></span>
         </button></div>
                 <div class="wuxFeatPills">
@@ -12567,7 +12519,7 @@ The spirit is considered Manifesting into a host. A spirit manifesting into a cr
             <input type="checkbox" name="attr_tch-grapple_moreinfo_check">
             <span><span name="attr_skl-physique"></span>(Physique) check vs. Brace</span>
             </div></div>
-            <div class="wuxFeatSectionText"><span>Target takes (<span name="attr_potencydice"></span>*3)d6 + <span name="attr_potency"></span>*3(PT) Force damage
+            <div class="wuxFeatSectionText"><span>Target takes (<span name="attr_potencydice"></span>*3)d6+<span name="attr_potency"></span>*3(PT) Force damage
 Target gains the Grappled Status</span></div>
         </div>
             
@@ -12956,7 +12908,7 @@ Will Break Effects
             <div class="wuxFeatCard">
                 <div class="wuxFeatHead">
             <div class="wuxFeatTitleRow">
-                <div class="wuxFeatName"><input type="hidden" class="wuxFeatElement-flag" value="0"><button class="wuxFeatureHeaderNameButton wuxFeatNameHost" type="roll" value="&{template:technique} {{Displayname=@{display_name}}}{{Name=Bargain}}{{type-Social=1}}{{action=Social}}{{Range=1-10}}{{RangeUnit=spaces}}{{RangeNote=adjacent ok}}{{Target=One Target}}{{Traits=This is a Social technique. }}{{FlavorText=You make a request of someone, leveraging the favor you&#39;ve built.}}{{Core0Data=Target gains 1 Impatience}}{{Core1Data=Make a request check on the target with &#91;Target&#39;s Favor&#93;. When making your request, you may attempt to bargain at the same time by offering goods, services, or favors. You may also choose to threaten and offering them things they do not want at the risk of angering them. This may increase the results of your request check. }}{{Core0Tooltip=&#91;Impatience&#93;}}{{Core1Tooltip=Impatience measures a character&#39;s willingness to continue speaking on a subject. Once Impatience reaches 8, a character has a chance to end their involvement in a diplomatic request. And once it reaches 18 they may end their invovlement at their own will.}}{{Core2Tooltip=}}{{Core3Tooltip=&#91;Request Check&#93;}}{{Core4Tooltip=When making a request check restate what you want from this request. The nature of the request will set the difficulty class &#40;DC&#41; of the request check. }}{{Core5Tooltip=The request check then gets calculated. When adding favor you are capped to half of the DC of the request.}}{{Core6Tooltip=In addition to the values displayed here, you will also add 5 x the target&#39;s agreeable rank and you will subtract 5 x the target&#39;s oppositional rank. If the target has the Flustered condition you will also add 5 to your check.}}{{Core7Tooltip=Request DCs}}{{Core8Tooltip=}}{{Core9Tooltip=&#91;+1 Low&#93;}}{{Core10Tooltip=A low severity influence is usually notable in the short term and not important to who that character is. These influences can be long term goals but are also often fleeting desires from the moment they are formed. }}{{Core11Tooltip=}}{{Core12Tooltip=&#91;+2 Moderate&#93;}}{{Core13Tooltip=A moderate severity influence are typically formed long term and have a hold on the character&#39;s convictions and desires. These influences can sway decisions even when tangentially related to a situation. Moderate influences often dicate how the character lives their daily lives. These influences can usually be leveraged to persuade a character to work outside of their self interest and stick their neck out for a greater cause.}}{{Core14Tooltip=}}{{Core15Tooltip=&#91;+3 High&#93;}}{{Core16Tooltip=High severity influences are the most important beliefs, relationships, and goals of a character. These define who they are as a person, often guiding their behavior in all aspects of their lives. They can persuade a character to take great action that may even alter their own lives.}}{{Def-Insight=1}}{{CheckTitle=&#91;&#91;&#64;{act-basictechniques_anypersuade}&#93;&#93;&#40;Any Persuade&#41; check vs. Insight}}{{Check0Data=Make a request check on the target with 1d6 + &#91;&#91;&#64;{adv-cr}&#93;&#93;&#40;CR&#41;}}{{Check0Tooltip=&#91;Skill Check vs. X&#93;}}{{Check1Tooltip=When you use this technique make a skill check by rolling 2d6 and adding it to your appropriate skill&#39;s value. If this total value is equal to or greater than the target&#39;s X defense you pass the check and all of the effects listed in this block occur.}}{{Check2Tooltip=}}{{Check3Tooltip=&#91;Request Check&#93;}}{{Check4Tooltip=When making a request check restate what you want from this request. The nature of the request will set the difficulty class &#40;DC&#41; of the request check. }}{{Check5Tooltip=The request check then gets calculated. When adding favor you are capped to half of the DC of the request.}}{{Check6Tooltip=In addition to the values displayed here, you will also add 5 x the target&#39;s agreeable rank and you will subtract 5 x the target&#39;s oppositional rank. If the target has the Flustered condition you will also add 5 to your check.}}{{Check7Tooltip=Request DCs}}{{Check8Tooltip=}}{{Check9Tooltip=&#91;+1 Low&#93;}}{{Check10Tooltip=A low severity influence is usually notable in the short term and not important to who that character is. These influences can be long term goals but are also often fleeting desires from the moment they are formed. }}{{Check11Tooltip=}}{{Check12Tooltip=&#91;+2 Moderate&#93;}}{{Check13Tooltip=A moderate severity influence are typically formed long term and have a hold on the character&#39;s convictions and desires. These influences can sway decisions even when tangentially related to a situation. Moderate influences often dicate how the character lives their daily lives. These influences can usually be leveraged to persuade a character to work outside of their self interest and stick their neck out for a greater cause.}}{{Check14Tooltip=}}{{Check15Tooltip=&#91;+3 High&#93;}}{{Check16Tooltip=High severity influences are the most important beliefs, relationships, and goals of a character. These define who they are as a person, often guiding their behavior in all aspects of their lives. They can persuade a character to take great action that may even alter their own lives.}}{{targetData=!utech Bargain-0$$&#64;{act-basictechniques_sheetname}}}">
+                <div class="wuxFeatName"><input type="hidden" class="wuxFeatElement-flag" value="0"><button class="wuxFeatureHeaderNameButton wuxFeatNameHost" type="roll" value="&{template:technique} {{Displayname=@{display_name}}}{{Name=Bargain}}{{type-Social=1}}{{action=Social}}{{Range=1-10}}{{RangeUnit=spaces}}{{RangeNote=adjacent ok}}{{Target=One Target}}{{Traits=This is a Social technique. }}{{FlavorText=You make a request of someone, leveraging the favor you&#39;ve built.}}{{Core0Data=Target gains 1 Impatience}}{{Core1Data=Make a request check on the target with &#91;Target&#39;s Favor&#93;. When making your request, you may attempt to bargain at the same time by offering goods, services, or favors. You may also choose to threaten and offering them things they do not want at the risk of angering them. This may increase the results of your request check. }}{{Core0Tooltip=&#91;Impatience&#93;}}{{Core1Tooltip=Impatience measures a character&#39;s willingness to continue speaking on a subject. Once Impatience reaches 8, a character has a chance to end their involvement in a diplomatic request. And once it reaches 18 they may end their invovlement at their own will.}}{{Core2Tooltip=}}{{Core3Tooltip=&#91;Request Check&#93;}}{{Core4Tooltip=When making a request check restate what you want from this request. The nature of the request will set the difficulty class &#40;DC&#41; of the request check. }}{{Core5Tooltip=The request check then gets calculated. When adding favor you are capped to half of the DC of the request.}}{{Core6Tooltip=In addition to the values displayed here, you will also add 5 x the target&#39;s agreeable rank and you will subtract 5 x the target&#39;s oppositional rank. If the target has the Flustered condition you will also add 5 to your check.}}{{Core7Tooltip=Request DCs}}{{Core8Tooltip=}}{{Core9Tooltip=&#91;+1 Low&#93;}}{{Core10Tooltip=A low severity influence is usually notable in the short term and not important to who that character is. These influences can be long term goals but are also often fleeting desires from the moment they are formed. }}{{Core11Tooltip=}}{{Core12Tooltip=&#91;+2 Moderate&#93;}}{{Core13Tooltip=A moderate severity influence are typically formed long term and have a hold on the character&#39;s convictions and desires. These influences can sway decisions even when tangentially related to a situation. Moderate influences often dicate how the character lives their daily lives. These influences can usually be leveraged to persuade a character to work outside of their self interest and stick their neck out for a greater cause.}}{{Core14Tooltip=}}{{Core15Tooltip=&#91;+3 High&#93;}}{{Core16Tooltip=High severity influences are the most important beliefs, relationships, and goals of a character. These define who they are as a person, often guiding their behavior in all aspects of their lives. They can persuade a character to take great action that may even alter their own lives.}}{{Def-Insight=1}}{{CheckTitle=&#91;&#91;&#64;{act-basictechniques_anypersuade}&#93;&#93;&#40;Any Persuade&#41; check vs. Insight}}{{Check0Data=Make a request check on the target with 1d6+&#91;&#91;&#64;{adv-cr}&#93;&#93;&#40;CR&#41;}}{{Check0Tooltip=&#91;Skill Check vs. X&#93;}}{{Check1Tooltip=When you use this technique make a skill check by rolling 2d6 and adding it to your appropriate skill&#39;s value. If this total value is equal to or greater than the target&#39;s X defense you pass the check and all of the effects listed in this block occur.}}{{Check2Tooltip=}}{{Check3Tooltip=&#91;Request Check&#93;}}{{Check4Tooltip=When making a request check restate what you want from this request. The nature of the request will set the difficulty class &#40;DC&#41; of the request check. }}{{Check5Tooltip=The request check then gets calculated. When adding favor you are capped to half of the DC of the request.}}{{Check6Tooltip=In addition to the values displayed here, you will also add 5 x the target&#39;s agreeable rank and you will subtract 5 x the target&#39;s oppositional rank. If the target has the Flustered condition you will also add 5 to your check.}}{{Check7Tooltip=Request DCs}}{{Check8Tooltip=}}{{Check9Tooltip=&#91;+1 Low&#93;}}{{Check10Tooltip=A low severity influence is usually notable in the short term and not important to who that character is. These influences can be long term goals but are also often fleeting desires from the moment they are formed. }}{{Check11Tooltip=}}{{Check12Tooltip=&#91;+2 Moderate&#93;}}{{Check13Tooltip=A moderate severity influence are typically formed long term and have a hold on the character&#39;s convictions and desires. These influences can sway decisions even when tangentially related to a situation. Moderate influences often dicate how the character lives their daily lives. These influences can usually be leveraged to persuade a character to work outside of their self interest and stick their neck out for a greater cause.}}{{Check14Tooltip=}}{{Check15Tooltip=&#91;+3 High&#93;}}{{Check16Tooltip=High severity influences are the most important beliefs, relationships, and goals of a character. These define who they are as a person, often guiding their behavior in all aspects of their lives. They can persuade a character to take great action that may even alter their own lives.}}{{targetData=!utech Bargain-0$$&#64;{act-basictechniques_sheetname}}}">
             <span>Bargain</span><span class="wuxFeatElement">&nbsp;<span class="wuxFeatElementIcon">&nbsp;</span></span>
         </button></div>
                 <div class="wuxFeatPills">
@@ -13043,7 +12995,7 @@ Make a request check on the target with [Target's Favor]. When making your reque
             <input type="checkbox" name="attr_tch-bargain_moreinfo_check">
             <span><span name="attr_act-basictechniques_anypersuade"></span>(Any Persuade) check vs. Insight</span>
             </div></div>
-            <div class="wuxFeatSectionText"><span>Make a request check on the target with 1d6 + <span name="attr_adv-cr"></span>(CR)</span></div>
+            <div class="wuxFeatSectionText"><span>Make a request check on the target with 1d6+<span name="attr_adv-cr"></span>(CR)</span></div>
         </div>
             
             
@@ -13155,7 +13107,7 @@ Add your total Impatience to the following check.</span></div>
             <div class="wuxFeatCard">
                 <div class="wuxFeatHead">
             <div class="wuxFeatTitleRow">
-                <div class="wuxFeatName"><input type="hidden" class="wuxFeatElement-flag" value="0"><button class="wuxFeatureHeaderNameButton wuxFeatNameHost" type="roll" value="&{template:technique} {{Displayname=@{display_name}}}{{Name=Gain Favor}}{{type-Social=1}}{{action=Social}}{{En=2}}{{Range=1-10}}{{RangeUnit=spaces}}{{RangeNote=adjacent ok}}{{Target=One Target}}{{Traits=This is a Social technique. }}{{FlavorText=You try to win them over to your side by saying something they will approve of.}}{{Core0Data=Target gains 1 Impatience}}{{Core0Tooltip=&#91;Impatience&#93;}}{{Core1Tooltip=Impatience measures a character&#39;s willingness to continue speaking on a subject. Once Impatience reaches 8, a character has a chance to end their involvement in a diplomatic request. And once it reaches 18 they may end their invovlement at their own will.}}{{Def-Insight=1}}{{CheckTitle=&#91;&#91;&#64;{act-basictechniques_anypersuade}&#93;&#93;&#40;Any Persuade&#41; check vs. Insight}}{{Check0Data=Target takes &#91;&#91;&#40;&#64;{potencydice}&#42;4&#41;&#93;&#93;d6 + &#91;&#91;&#64;{potency}&#42;4&#93;&#93;&#40;PT&#41; Will damage}}{{Check0Tooltip=&#91;Skill Check vs. X&#93;}}{{Check1Tooltip=When you use this technique make a skill check by rolling 2d6 and adding it to your appropriate skill&#39;s value. If this total value is equal to or greater than the target&#39;s X defense you pass the check and all of the effects listed in this block occur.}}{{Check2Tooltip=}}{{Check3Tooltip=&#91;Damage&#93;}}{{Check4Tooltip=This technique deals damage to the target&#39;s HP or Willpower, decreasing their current value.}}{{Willbreak0Data=Target gains &#91;&#91;&#40;&#64;{potencydice}&#42;2&#41;&#93;&#93;d6 + &#91;&#91;&#64;{edge}&#93;&#93;&#40;Edge&#41; Favor}}{{Willbreak0Tooltip=&#91;Will Break&#93;}}{{Willbreak1Tooltip=When a character&#39;s Willpower depletes to zero they can suffer from a technique&#39;s will break effects. You can choose to not trigger a technique&#39;s will break effects. When a will break is triggered, the effects listed occur to the target and then their Willpower restores to full.}}{{Willbreak2Tooltip=}}{{Willbreak3Tooltip=&#91;Favor&#93;}}{{Willbreak4Tooltip=Favor is a measure of how much a character is agreeable to you during a diplomatic request. Favor is most often used as a bonus when making a request check.}}{{Willbreak5Tooltip=There is a cap to the amount of favor that can be added during a request check. This cap is equal to half of the DC of your request.}}{{consumeData=!ctech {&#37;&#37;name&#37;&#37;&&&#37;&#37;Gain Favor&#37;&#37;,&#37;&#37;en&#37;&#37;&&&#37;&#37;2&#37;&#37;,&#37;&#37;will&#37;&#37;&&&#37;&#37;0&#37;&#37;,&#37;&#37;focus&#37;&#37;&&false,&#37;&#37;item&#37;&#37;&&&#37;&#37;&#37;&#37;}$$&#64;{act-basictechniques_sheetname}}}{{targetData=!utech Gain Favor-0$$&#64;{act-basictechniques_sheetname}}}">
+                <div class="wuxFeatName"><input type="hidden" class="wuxFeatElement-flag" value="0"><button class="wuxFeatureHeaderNameButton wuxFeatNameHost" type="roll" value="&{template:technique} {{Displayname=@{display_name}}}{{Name=Gain Favor}}{{type-Social=1}}{{action=Social}}{{En=2}}{{Range=1-10}}{{RangeUnit=spaces}}{{RangeNote=adjacent ok}}{{Target=One Target}}{{Traits=This is a Social technique. }}{{FlavorText=You try to win them over to your side by saying something they will approve of.}}{{Core0Data=Target gains 1 Impatience}}{{Core0Tooltip=&#91;Impatience&#93;}}{{Core1Tooltip=Impatience measures a character&#39;s willingness to continue speaking on a subject. Once Impatience reaches 8, a character has a chance to end their involvement in a diplomatic request. And once it reaches 18 they may end their invovlement at their own will.}}{{Def-Insight=1}}{{CheckTitle=&#91;&#91;&#64;{act-basictechniques_anypersuade}&#93;&#93;&#40;Any Persuade&#41; check vs. Insight}}{{Check0Data=Target takes &#91;&#91;&#40;&#64;{potencydice}&#42;4&#41;&#93;&#93;d6+&#91;&#91;&#64;{potency}&#42;4&#93;&#93;&#40;PT&#41; Will damage}}{{Check0Tooltip=&#91;Skill Check vs. X&#93;}}{{Check1Tooltip=When you use this technique make a skill check by rolling 2d6 and adding it to your appropriate skill&#39;s value. If this total value is equal to or greater than the target&#39;s X defense you pass the check and all of the effects listed in this block occur.}}{{Check2Tooltip=}}{{Check3Tooltip=&#91;Damage&#93;}}{{Check4Tooltip=This technique deals damage to the target&#39;s HP or Willpower, decreasing their current value.}}{{Willbreak0Data=Target gains &#91;&#91;&#40;&#64;{potencydice}&#42;2&#41;&#93;&#93;d6+&#91;&#91;&#64;{edge}&#93;&#93;&#40;Edge&#41; Favor}}{{Willbreak0Tooltip=&#91;Will Break&#93;}}{{Willbreak1Tooltip=When a character&#39;s Willpower depletes to zero they can suffer from a technique&#39;s will break effects. You can choose to not trigger a technique&#39;s will break effects. When a will break is triggered, the effects listed occur to the target and then their Willpower restores to full.}}{{Willbreak2Tooltip=}}{{Willbreak3Tooltip=&#91;Favor&#93;}}{{Willbreak4Tooltip=Favor is a measure of how much a character is agreeable to you during a diplomatic request. Favor is most often used as a bonus when making a request check.}}{{Willbreak5Tooltip=There is a cap to the amount of favor that can be added during a request check. This cap is equal to half of the DC of your request.}}{{consumeData=!ctech {&#37;&#37;name&#37;&#37;&&&#37;&#37;Gain Favor&#37;&#37;,&#37;&#37;en&#37;&#37;&&&#37;&#37;2&#37;&#37;,&#37;&#37;will&#37;&#37;&&&#37;&#37;0&#37;&#37;,&#37;&#37;focus&#37;&#37;&&false,&#37;&#37;item&#37;&#37;&&&#37;&#37;&#37;&#37;}$$&#64;{act-basictechniques_sheetname}}}{{targetData=!utech Gain Favor-0$$&#64;{act-basictechniques_sheetname}}}">
             <span>Gain Favor</span><span class="wuxFeatElement">&nbsp;<span class="wuxFeatElementIcon">&nbsp;</span></span>
         </button></div>
                 <div class="wuxFeatPills">
@@ -13241,7 +13193,7 @@ Add your total Impatience to the following check.</span></div>
             <input type="checkbox" name="attr_tch-gain_favor_moreinfo_check">
             <span><span name="attr_act-basictechniques_anypersuade"></span>(Any Persuade) check vs. Insight</span>
             </div></div>
-            <div class="wuxFeatSectionText"><span>Target takes (<span name="attr_potencydice"></span>*4)d6 + <span name="attr_potency"></span>*4(PT) Will damage</span></div>
+            <div class="wuxFeatSectionText"><span>Target takes (<span name="attr_potencydice"></span>*4)d6+<span name="attr_potency"></span>*4(PT) Will damage</span></div>
         </div>
             
             <input type="hidden" class="wuxFeatSection-flag" value="WillBreak">
@@ -13250,7 +13202,7 @@ Add your total Impatience to the following check.</span></div>
             <input type="checkbox" name="attr_tch-gain_favor_moreinfo_willbreak">
             <span>Will Break Effects</span>
             </div></div>
-            <div class="wuxFeatSectionText"><span>Target gains (<span name="attr_potencydice"></span>*2)d6 + <span name="attr_edge"></span>(Edge) Favor</span></div>
+            <div class="wuxFeatSectionText"><span>Target gains (<span name="attr_potencydice"></span>*2)d6+<span name="attr_edge"></span>(Edge) Favor</span></div>
         </div>
 </div>
 
@@ -13264,7 +13216,7 @@ Add your total Impatience to the following check.</span></div>
             <div class="wuxFeatCard">
                 <div class="wuxFeatHead">
             <div class="wuxFeatTitleRow">
-                <div class="wuxFeatName"><input type="hidden" class="wuxFeatElement-flag" value="0"><button class="wuxFeatureHeaderNameButton wuxFeatNameHost" type="roll" value="&{template:technique} {{Displayname=@{display_name}}}{{Name=Influence}}{{type-Social=1}}{{action=Social}}{{En=2}}{{Range=1-10}}{{RangeUnit=spaces}}{{RangeNote=adjacent ok}}{{Target=One Target}}{{Traits=This is a Social technique. }}{{FlavorText=You try to convince another that a held conviction of theirs is more or less important.}}{{Core0Data=Target gains 1 Impatience}}{{Core0Tooltip=&#91;Impatience&#93;}}{{Core1Tooltip=Impatience measures a character&#39;s willingness to continue speaking on a subject. Once Impatience reaches 8, a character has a chance to end their involvement in a diplomatic request. And once it reaches 18 they may end their invovlement at their own will.}}{{Def-Resolve=1}}{{CheckTitle=&#91;&#91;&#64;{act-basictechniques_anypersuade}&#93;&#93;&#40;Any Persuade&#41; check vs. Resolve}}{{Check0Data=Target takes &#91;&#91;&#40;&#64;{potencydice}&#42;6&#41;&#93;&#93;d6 + &#91;&#91;&#64;{potency}&#42;6&#93;&#93;&#40;PT&#41; Will damage}}{{Check0Tooltip=&#91;Skill Check vs. X&#93;}}{{Check1Tooltip=When you use this technique make a skill check by rolling 2d6 and adding it to your appropriate skill&#39;s value. If this total value is equal to or greater than the target&#39;s X defense you pass the check and all of the effects listed in this block occur.}}{{Check2Tooltip=}}{{Check3Tooltip=&#91;&#93;}}{{Willbreak0Data=Raise or lower the severity of an influence on your target}}{{Willbreak0Tooltip=&#91;Will Break&#93;}}{{Willbreak1Tooltip=When a character&#39;s Willpower depletes to zero they can suffer from a technique&#39;s will break effects. You can choose to not trigger a technique&#39;s will break effects. When a will break is triggered, the effects listed occur to the target and then their Willpower restores to full.}}{{Willbreak2Tooltip=}}{{Willbreak3Tooltip=&#91;&#93;}}{{consumeData=!ctech {&#37;&#37;name&#37;&#37;&&&#37;&#37;Influence&#37;&#37;,&#37;&#37;en&#37;&#37;&&&#37;&#37;2&#37;&#37;,&#37;&#37;will&#37;&#37;&&&#37;&#37;0&#37;&#37;,&#37;&#37;focus&#37;&#37;&&false,&#37;&#37;item&#37;&#37;&&&#37;&#37;&#37;&#37;}$$&#64;{act-basictechniques_sheetname}}}{{targetData=!utech Influence-0$$&#64;{act-basictechniques_sheetname}}}">
+                <div class="wuxFeatName"><input type="hidden" class="wuxFeatElement-flag" value="0"><button class="wuxFeatureHeaderNameButton wuxFeatNameHost" type="roll" value="&{template:technique} {{Displayname=@{display_name}}}{{Name=Influence}}{{type-Social=1}}{{action=Social}}{{En=2}}{{Range=1-10}}{{RangeUnit=spaces}}{{RangeNote=adjacent ok}}{{Target=One Target}}{{Traits=This is a Social technique. }}{{FlavorText=You try to convince another that a held conviction of theirs is more or less important.}}{{Core0Data=Target gains 1 Impatience}}{{Core0Tooltip=&#91;Impatience&#93;}}{{Core1Tooltip=Impatience measures a character&#39;s willingness to continue speaking on a subject. Once Impatience reaches 8, a character has a chance to end their involvement in a diplomatic request. And once it reaches 18 they may end their invovlement at their own will.}}{{Def-Resolve=1}}{{CheckTitle=&#91;&#91;&#64;{act-basictechniques_anypersuade}&#93;&#93;&#40;Any Persuade&#41; check vs. Resolve}}{{Check0Data=Target takes &#91;&#91;&#40;&#64;{potencydice}&#42;6&#41;&#93;&#93;d6+&#91;&#91;&#64;{potency}&#42;6&#93;&#93;&#40;PT&#41; Will damage}}{{Check0Tooltip=&#91;Skill Check vs. X&#93;}}{{Check1Tooltip=When you use this technique make a skill check by rolling 2d6 and adding it to your appropriate skill&#39;s value. If this total value is equal to or greater than the target&#39;s X defense you pass the check and all of the effects listed in this block occur.}}{{Check2Tooltip=}}{{Check3Tooltip=&#91;&#93;}}{{Willbreak0Data=Raise or lower the severity of an influence on your target}}{{Willbreak0Tooltip=&#91;Will Break&#93;}}{{Willbreak1Tooltip=When a character&#39;s Willpower depletes to zero they can suffer from a technique&#39;s will break effects. You can choose to not trigger a technique&#39;s will break effects. When a will break is triggered, the effects listed occur to the target and then their Willpower restores to full.}}{{Willbreak2Tooltip=}}{{Willbreak3Tooltip=&#91;&#93;}}{{consumeData=!ctech {&#37;&#37;name&#37;&#37;&&&#37;&#37;Influence&#37;&#37;,&#37;&#37;en&#37;&#37;&&&#37;&#37;2&#37;&#37;,&#37;&#37;will&#37;&#37;&&&#37;&#37;0&#37;&#37;,&#37;&#37;focus&#37;&#37;&&false,&#37;&#37;item&#37;&#37;&&&#37;&#37;&#37;&#37;}$$&#64;{act-basictechniques_sheetname}}}{{targetData=!utech Influence-0$$&#64;{act-basictechniques_sheetname}}}">
             <span>Influence</span><span class="wuxFeatElement">&nbsp;<span class="wuxFeatElementIcon">&nbsp;</span></span>
         </button></div>
                 <div class="wuxFeatPills">
@@ -13350,7 +13302,7 @@ Add your total Impatience to the following check.</span></div>
             <input type="checkbox" name="attr_tch-influence_moreinfo_check">
             <span><span name="attr_act-basictechniques_anypersuade"></span>(Any Persuade) check vs. Resolve</span>
             </div></div>
-            <div class="wuxFeatSectionText"><span>Target takes (<span name="attr_potencydice"></span>*6)d6 + <span name="attr_potency"></span>*6(PT) Will damage</span></div>
+            <div class="wuxFeatSectionText"><span>Target takes (<span name="attr_potencydice"></span>*6)d6+<span name="attr_potency"></span>*6(PT) Will damage</span></div>
         </div>
             
             <input type="hidden" class="wuxFeatSection-flag" value="WillBreak">
@@ -18523,7 +18475,7 @@ Make a request check on the target with [Target's Favor] . When making your requ
             <input type="checkbox" name="attr_tch-bargain_moreinfo_check">
             <span>[Any Persuade] vs. Insight</span>
             </div></div>
-            <div class="wuxFeatSectionText"><span>Make a request check on the target with 1d6 + [CR] </span></div>
+            <div class="wuxFeatSectionText"><span>Make a request check on the target with 1d6+[CR] </span></div>
         </div>
             
             
@@ -18809,7 +18761,7 @@ Make a request check on the target with [Target's Favor] . When making your requ
             <input type="checkbox" name="attr_tch-bargain_moreinfo_check">
             <span>[Any Persuade] vs. Insight</span>
             </div></div>
-            <div class="wuxFeatSectionText"><span>Make a request check on the target with 1d6 + [CR] </span></div>
+            <div class="wuxFeatSectionText"><span>Make a request check on the target with 1d6+[CR] </span></div>
         </div>
             
             
@@ -19095,7 +19047,7 @@ Make a request check on the target with [Target's Favor] . When making your requ
             <input type="checkbox" name="attr_tch-bargain_moreinfo_check">
             <span>[Any Persuade] vs. Insight</span>
             </div></div>
-            <div class="wuxFeatSectionText"><span>Make a request check on the target with 1d6 + [CR] </span></div>
+            <div class="wuxFeatSectionText"><span>Make a request check on the target with 1d6+[CR] </span></div>
         </div>
             
             
@@ -27566,11 +27518,7 @@ Target gains the Grappled Status</span></div>
         </div>
                 <div class="wuxFeatureInfoDisplayBlock">
             
-            <input type="hidden" class="wuxFeatSection-flag" value="Traits">
-        <div class="wuxFeatSection">
-            <div class="wuxFeatSectionTitle"><span>Traits</span></div>
-            <div class="wuxFeatSectionText"><span>You must not have the Injured Status.</span></div>
-        </div>
+            
             <input type="hidden" class="wuxFeatSection-flag" value="Core">
         <div class="wuxFeatSection">
             <div class="wuxFeatSectionTitle"><div class="wuxButton wuxManualButton">
@@ -28023,7 +27971,7 @@ Make a request check on the target with [Target's Favor] . When making your requ
             <input type="checkbox" name="attr_tch-bargain_moreinfo_check">
             <span>[Any Persuade] vs. Insight</span>
             </div></div>
-            <div class="wuxFeatSectionText"><span>Make a request check on the target with 1d6 + [CR] </span></div>
+            <div class="wuxFeatSectionText"><span>Make a request check on the target with 1d6+[CR] </span></div>
         </div>
             
             
@@ -28932,6 +28880,9 @@ WuxWorkerKnowledges.UpdateBuildPoints(eventinfo)
 on("remove:repeating_academicknowledge remove:repeating_professionknowledge remove:repeating_craftmanshipknowledge remove:repeating_geographyknowledge remove:repeating_historyknowledge remove:repeating_cultureknowledge", function (eventinfo) {
 WuxWorkerKnowledges.RefreshBuildPoints(eventinfo)
 });
+on("change:repeating_academicknowledge:lor-subtype change:repeating_academicknowledge:lor-name change:repeating_professionknowledge:lor-subtype change:repeating_professionknowledge:lor-name change:repeating_craftmanshipknowledge:lor-subtype change:repeating_craftmanshipknowledge:lor-name change:repeating_geographyknowledge:lor-subtype change:repeating_geographyknowledge:lor-name change:repeating_historyknowledge:lor-subtype change:repeating_historyknowledge:lor-name change:repeating_cultureknowledge:lor-subtype change:repeating_cultureknowledge:lor-name", function (eventinfo) {
+WuxWorkerKnowledges.RefreshBuildPoints(eventinfo)
+});
 on("change:repeating_academicknowledge:lor-subtype change:repeating_professionknowledge:lor-subtype change:repeating_craftmanshipknowledge:lor-subtype change:repeating_geographyknowledge:lor-subtype change:repeating_historyknowledge:lor-subtype change:repeating_cultureknowledge:lor-subtype", function (eventinfo) {
 WuxWorkerKnowledges.SetLoreDescription(eventinfo)
 });
@@ -29525,6 +29476,9 @@ WuxWorkerActions.PickFilterOption(eventinfo, "Job")
 on("change:act-jobfilter_open", function (eventinfo) {
 WuxWorkerActions.CheckPickFilters()
 });
+on("change:act-formetechniquesFilterPreset", function (eventinfo) {
+WuxWorkerActions.OpenJobFilter(eventinfo)
+});
 on("change:forme-hideunusabletechniques", function (eventinfo) {
 WuxWorkerActions.RefreshShownTechniques()
 });
@@ -29871,11 +29825,14 @@ switch (eventinfo.sourceAttribute) { case "forme-showfromnonelement_moreinfo": W
 on("change:ttl-isplayer_moreinfo change:ttl-epicvitality_moreinfo change:ttl-epicpotency_moreinfo change:charsheetname_moreinfo change:sheetname_moreinfo change:full_name_moreinfo change:ancestry_moreinfo change:ethnicity_moreinfo change:quickdescription_moreinfo change:ttl_moreinfo change:age_moreinfo change:gender_moreinfo change:homeregion_moreinfo change:backstory_moreinfo change:adv-level_moreinfo change:adv-cr_moreinfo change:potency_moreinfo change:ttl-startingjin_moreinfo change:ttl-name_moreinfo change:ttl-familyname_moreinfo change:note-gengender_moreinfo change:note-genhomeregion_moreinfo change:note-genpersonality_moreinfo change:note-genmotivation_moreinfo change:soc-personality_moreinfo change:soc-motivation_moreinfo", function (eventinfo) {
 switch (eventinfo.sourceAttribute) { case "ttl-isplayer_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Title_IsPlayer"]); break; case "ttl-epicvitality_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Title_EpicVitality"]); break; case "ttl-epicpotency_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Title_EpicPotency"]); break; case "charsheetname_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["CharSheetName"]); break; case "sheetname_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["SheetName"]); break; case "full_name_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["FullName"]); break; case "ancestry_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Ancestry"]); break; case "ethnicity_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Ethnicity"]); break; case "quickdescription_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["QuickDescription"]); break; case "ttl_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Title"]); break; case "age_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Age"]); break; case "gender_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Gender"]); break; case "homeregion_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["HomeRegion"]); break; case "backstory_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Backstory"]); break; case "adv-level_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Level"]); break; case "adv-cr_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["CR"]); break; case "potency_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Potency"]); break; case "ttl-startingjin_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Title_StartingJin"]); break; case "ttl-name_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Title_Name"]); break; case "ttl-familyname_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Title_FamilyName"]); break; case "note-gengender_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Note_GenGender"]); break; case "note-genhomeregion_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Note_GenHomeRegion"]); break; case "note-genpersonality_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Note_GenPersonality"]); break; case "note-genmotivation_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Note_GenMotivation"]); break; case "soc-personality_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Soc_Personality"]); break; case "soc-motivation_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Soc_Motivation"]); break; }
 });
+on("change:display_name_moreinfo change:adv-xp_moreinfo change:trn-pp_moreinfo change:cmb-wounds_moreinfo change:trn-bonustraining_moreinfo", function (eventinfo) {
+switch (eventinfo.sourceAttribute) { case "display_name_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["DisplayName"]); break; case "adv-xp_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["XP"]); break; case "trn-pp_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["PP"]); break; case "cmb-wounds_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Cmb_Wounds"]); break; case "trn-bonustraining_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["BonusTraining"]); break; }
+});
 on("change:affinity_moreinfo", function (eventinfo) {
 switch (eventinfo.sourceAttribute) { case "affinity_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Affinity", "Wood", "Fire", "Earth", "Metal", "Water"]); break; }
 });
-on("change:atr-bod_moreinfo change:atr-cnv_moreinfo change:atr-prc_moreinfo change:atr-rsn_moreinfo change:atr-qck_moreinfo change:atr-int_moreinfo change:lrc-academic_moreinfo change:lrc-profession_moreinfo change:lrc-craftmanship_moreinfo change:lrc-geography_moreinfo change:lrc-history_moreinfo change:lrc-culture_moreinfo", function (eventinfo) {
-switch (eventinfo.sourceAttribute) { case "atr-bod_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Attr_BOD"]); break; case "atr-cnv_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Attr_CNV"]); break; case "atr-prc_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Attr_PRC"]); break; case "atr-rsn_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Attr_RSN"]); break; case "atr-qck_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Attr_QCK"]); break; case "atr-int_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Attr_INT"]); break; case "lrc-academic_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["LoreCat_Academic"]); break; case "lrc-profession_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["LoreCat_Profession"]); break; case "lrc-craftmanship_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["LoreCat_Craftmanship"]); break; case "lrc-geography_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["LoreCat_Geography"]); break; case "lrc-history_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["LoreCat_History"]); break; case "lrc-culture_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["LoreCat_Culture"]); break; }
+on("change:atr-bod_moreinfo change:atr-cnv_moreinfo change:atr-prc_moreinfo change:atr-rsn_moreinfo change:atr-qck_moreinfo change:atr-int_moreinfo", function (eventinfo) {
+switch (eventinfo.sourceAttribute) { case "atr-bod_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Attr_BOD"]); break; case "atr-cnv_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Attr_CNV"]); break; case "atr-prc_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Attr_PRC"]); break; case "atr-rsn_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Attr_RSN"]); break; case "atr-qck_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Attr_QCK"]); break; case "atr-int_moreinfo": WuxWorkerManual.OpenManualWithDefinitions(["Attr_INT"]); break; }
 });
 on("change:potency_moreinfo change:potency_moreinfovalue change:potencydice_moreinfo change:potencydice_moreinfovalue change:edge_moreinfo change:edge_moreinfovalue change:gen-recall_moreinfo change:gen-recall_moreinfovalue change:def-brace_moreinfo change:def-brace_moreinfovalue change:sen-resolve_moreinfo change:sen-resolve_moreinfovalue change:def-disruption_moreinfo change:def-disruption_moreinfovalue change:sen-logic_moreinfo change:sen-logic_moreinfovalue change:def-evasion_moreinfo change:def-evasion_moreinfovalue change:sen-insight_moreinfo change:sen-insight_moreinfovalue change:gen-hp_moreinfo change:gen-hp_moreinfovalue change:gen-will_moreinfo change:gen-will_moreinfovalue change:gen-surge_moreinfo change:gen-surge_moreinfovalue change:cmb-vitality_moreinfo change:cmb-vitality_moreinfovalue change:gen-starten_moreinfo change:gen-starten_moreinfovalue change:cmb-movespeed_moreinfo change:cmb-movespeed_moreinfovalue change:cmb-movedash_moreinfo change:cmb-movedash_moreinfovalue change:cmb-hv_moreinfo change:cmb-hv_moreinfovalue change:skl-aesthetics_moreinfo change:skl-aesthetics_moreinfovalue change:skl-agility_moreinfo change:skl-agility_moreinfovalue change:skl-aim_moreinfo change:skl-aim_moreinfovalue change:skl-alchemy_moreinfo change:skl-alchemy_moreinfovalue change:skl-analyze_moreinfo change:skl-analyze_moreinfovalue change:skl-charm_moreinfo change:skl-charm_moreinfovalue change:skl-cook_moreinfo change:skl-cook_moreinfovalue change:skl-demoralize_moreinfo change:skl-demoralize_moreinfovalue change:skl-energize_moreinfo change:skl-energize_moreinfovalue change:skl-engineer_moreinfo change:skl-engineer_moreinfovalue change:skl-empathy_moreinfo change:skl-empathy_moreinfovalue change:skl-flux_moreinfo change:skl-flux_moreinfovalue change:skl-glyphwork_moreinfo change:skl-glyphwork_moreinfovalue change:skl-inspire_moreinfo change:skl-inspire_moreinfovalue change:skl-martial_moreinfo change:skl-martial_moreinfovalue change:skl-materialize_moreinfo change:skl-materialize_moreinfovalue change:skl-medicine_moreinfo change:skl-medicine_moreinfovalue change:skl-misdirect_moreinfo change:skl-misdirect_moreinfovalue change:skl-musicianship_moreinfo change:skl-musicianship_moreinfovalue change:skl-notice_moreinfo change:skl-notice_moreinfovalue change:skl-physio_moreinfo change:skl-physio_moreinfovalue change:skl-physique_moreinfo change:skl-physique_moreinfovalue change:skl-pilot_moreinfo change:skl-pilot_moreinfovalue change:skl-rationalize_moreinfo change:skl-rationalize_moreinfovalue change:skl-resonance_moreinfo change:skl-resonance_moreinfovalue change:skl-tinker_moreinfo change:skl-tinker_moreinfovalue change:skl-transmute_moreinfo change:skl-transmute_moreinfovalue", function (eventinfo) {
 switch (eventinfo.sourceAttribute) { case "potency_moreinfo": case "potency_moreinfovalue": WuxWorkerGeneral.OpenStatMoreInfo(eventinfo, "Potency"); break; case "potencydice_moreinfo": case "potencydice_moreinfovalue": WuxWorkerGeneral.OpenStatMoreInfo(eventinfo, "PotencyDice"); break; case "edge_moreinfo": case "edge_moreinfovalue": WuxWorkerGeneral.OpenStatMoreInfo(eventinfo, "Edge"); break; case "gen-recall_moreinfo": case "gen-recall_moreinfovalue": WuxWorkerGeneral.OpenStatMoreInfo(eventinfo, "Recall"); break; case "def-brace_moreinfo": case "def-brace_moreinfovalue": WuxWorkerGeneral.OpenStatMoreInfo(eventinfo, "Def_Brace"); break; case "sen-resolve_moreinfo": case "sen-resolve_moreinfovalue": WuxWorkerGeneral.OpenStatMoreInfo(eventinfo, "Def_Resolve"); break; case "def-disruption_moreinfo": case "def-disruption_moreinfovalue": WuxWorkerGeneral.OpenStatMoreInfo(eventinfo, "Def_Warding"); break; case "sen-logic_moreinfo": case "sen-logic_moreinfovalue": WuxWorkerGeneral.OpenStatMoreInfo(eventinfo, "Def_Logic"); break; case "def-evasion_moreinfo": case "def-evasion_moreinfovalue": WuxWorkerGeneral.OpenStatMoreInfo(eventinfo, "Def_Evasion"); break; case "sen-insight_moreinfo": case "sen-insight_moreinfovalue": WuxWorkerGeneral.OpenStatMoreInfo(eventinfo, "Def_Insight"); break; case "gen-hp_moreinfo": case "gen-hp_moreinfovalue": WuxWorkerGeneral.OpenStatMoreInfo(eventinfo, "HP"); break; case "gen-will_moreinfo": case "gen-will_moreinfovalue": WuxWorkerGeneral.OpenStatMoreInfo(eventinfo, "WILL"); break; case "gen-surge_moreinfo": case "gen-surge_moreinfovalue": WuxWorkerGeneral.OpenStatMoreInfo(eventinfo, "Surge"); break; case "cmb-vitality_moreinfo": case "cmb-vitality_moreinfovalue": WuxWorkerGeneral.OpenStatMoreInfo(eventinfo, "Cmb_Vitality"); break; case "gen-starten_moreinfo": case "gen-starten_moreinfovalue": WuxWorkerGeneral.OpenStatMoreInfo(eventinfo, "StartQi"); break; case "cmb-movespeed_moreinfo": case "cmb-movespeed_moreinfovalue": WuxWorkerGeneral.OpenStatMoreInfo(eventinfo, "Cmb_Mv"); break; case "cmb-movedash_moreinfo": case "cmb-movedash_moreinfovalue": WuxWorkerGeneral.OpenStatMoreInfo(eventinfo, "Cmb_MvDash"); break; case "cmb-hv_moreinfo": case "cmb-hv_moreinfovalue": WuxWorkerGeneral.OpenStatMoreInfo(eventinfo, "Cmb_HV"); break; case "skl-aesthetics_moreinfo": case "skl-aesthetics_moreinfovalue": WuxWorkerGeneral.OpenStatMoreInfo(eventinfo, "Skill_Aesthetics"); break; case "skl-agility_moreinfo": case "skl-agility_moreinfovalue": WuxWorkerGeneral.OpenStatMoreInfo(eventinfo, "Skill_Agility"); break; case "skl-aim_moreinfo": case "skl-aim_moreinfovalue": WuxWorkerGeneral.OpenStatMoreInfo(eventinfo, "Skill_Aim"); break; case "skl-alchemy_moreinfo": case "skl-alchemy_moreinfovalue": WuxWorkerGeneral.OpenStatMoreInfo(eventinfo, "Skill_Alchemy"); break; case "skl-analyze_moreinfo": case "skl-analyze_moreinfovalue": WuxWorkerGeneral.OpenStatMoreInfo(eventinfo, "Skill_Analyze"); break; case "skl-charm_moreinfo": case "skl-charm_moreinfovalue": WuxWorkerGeneral.OpenStatMoreInfo(eventinfo, "Skill_Charm"); break; case "skl-cook_moreinfo": case "skl-cook_moreinfovalue": WuxWorkerGeneral.OpenStatMoreInfo(eventinfo, "Skill_Cook"); break; case "skl-demoralize_moreinfo": case "skl-demoralize_moreinfovalue": WuxWorkerGeneral.OpenStatMoreInfo(eventinfo, "Skill_Demoralize"); break; case "skl-energize_moreinfo": case "skl-energize_moreinfovalue": WuxWorkerGeneral.OpenStatMoreInfo(eventinfo, "Skill_Energize"); break; case "skl-engineer_moreinfo": case "skl-engineer_moreinfovalue": WuxWorkerGeneral.OpenStatMoreInfo(eventinfo, "Skill_Engineer"); break; case "skl-empathy_moreinfo": case "skl-empathy_moreinfovalue": WuxWorkerGeneral.OpenStatMoreInfo(eventinfo, "Skill_Empathy"); break; case "skl-flux_moreinfo": case "skl-flux_moreinfovalue": WuxWorkerGeneral.OpenStatMoreInfo(eventinfo, "Skill_Flux"); break; case "skl-glyphwork_moreinfo": case "skl-glyphwork_moreinfovalue": WuxWorkerGeneral.OpenStatMoreInfo(eventinfo, "Skill_Glyphwork"); break; case "skl-inspire_moreinfo": case "skl-inspire_moreinfovalue": WuxWorkerGeneral.OpenStatMoreInfo(eventinfo, "Skill_Inspire"); break; case "skl-martial_moreinfo": case "skl-martial_moreinfovalue": WuxWorkerGeneral.OpenStatMoreInfo(eventinfo, "Skill_Martial"); break; case "skl-materialize_moreinfo": case "skl-materialize_moreinfovalue": WuxWorkerGeneral.OpenStatMoreInfo(eventinfo, "Skill_Materialize"); break; case "skl-medicine_moreinfo": case "skl-medicine_moreinfovalue": WuxWorkerGeneral.OpenStatMoreInfo(eventinfo, "Skill_Medicine"); break; case "skl-misdirect_moreinfo": case "skl-misdirect_moreinfovalue": WuxWorkerGeneral.OpenStatMoreInfo(eventinfo, "Skill_Misdirect"); break; case "skl-musicianship_moreinfo": case "skl-musicianship_moreinfovalue": WuxWorkerGeneral.OpenStatMoreInfo(eventinfo, "Skill_Musicianship"); break; case "skl-notice_moreinfo": case "skl-notice_moreinfovalue": WuxWorkerGeneral.OpenStatMoreInfo(eventinfo, "Skill_Notice"); break; case "skl-physio_moreinfo": case "skl-physio_moreinfovalue": WuxWorkerGeneral.OpenStatMoreInfo(eventinfo, "Skill_Physio"); break; case "skl-physique_moreinfo": case "skl-physique_moreinfovalue": WuxWorkerGeneral.OpenStatMoreInfo(eventinfo, "Skill_Physique"); break; case "skl-pilot_moreinfo": case "skl-pilot_moreinfovalue": WuxWorkerGeneral.OpenStatMoreInfo(eventinfo, "Skill_Pilot"); break; case "skl-rationalize_moreinfo": case "skl-rationalize_moreinfovalue": WuxWorkerGeneral.OpenStatMoreInfo(eventinfo, "Skill_Rationalize"); break; case "skl-resonance_moreinfo": case "skl-resonance_moreinfovalue": WuxWorkerGeneral.OpenStatMoreInfo(eventinfo, "Skill_Resonance"); break; case "skl-tinker_moreinfo": case "skl-tinker_moreinfovalue": WuxWorkerGeneral.OpenStatMoreInfo(eventinfo, "Skill_Tinker"); break; case "skl-transmute_moreinfo": case "skl-transmute_moreinfovalue": WuxWorkerGeneral.OpenStatMoreInfo(eventinfo, "Skill_Transmute"); break;  }
@@ -29897,6 +29854,9 @@ WuxWorkerGeneral.OpenLoreMoreInfo(eventinfo, "RepeaterHistory")
 });
 on("change:repeating_cultureknowledge:lor-subtype_moreinfo", function (eventinfo) {
 WuxWorkerGeneral.OpenLoreMoreInfo(eventinfo, "RepeaterCulture")
+});
+on("change:lrc-academic_moreinfo change:lrc-profession_moreinfo change:lrc-craftmanship_moreinfo change:lrc-geography_moreinfo change:lrc-history_moreinfo change:lrc-culture_moreinfo", function (eventinfo) {
+switch (eventinfo.sourceAttribute) { case "lrc-academic_moreinfo": WuxWorkerGeneral.OpenGeneralLoreMoreInfo(eventinfo, "LoreCat_Academic"); break; case "lrc-profession_moreinfo": WuxWorkerGeneral.OpenGeneralLoreMoreInfo(eventinfo, "LoreCat_Profession"); break; case "lrc-craftmanship_moreinfo": WuxWorkerGeneral.OpenGeneralLoreMoreInfo(eventinfo, "LoreCat_Craftmanship"); break; case "lrc-geography_moreinfo": WuxWorkerGeneral.OpenGeneralLoreMoreInfo(eventinfo, "LoreCat_Geography"); break; case "lrc-history_moreinfo": WuxWorkerGeneral.OpenGeneralLoreMoreInfo(eventinfo, "LoreCat_History"); break; case "lrc-culture_moreinfo": WuxWorkerGeneral.OpenGeneralLoreMoreInfo(eventinfo, "LoreCat_Culture"); break; }
 });
 on("change:repeating_techpopupvalues:act-techactionname_moreinfo change:repeating_techpopupvalues:act-techtargettype_moreinfo change:repeating_techpopupvalues:act-techtraits_moreinfo change:repeating_techpopupvalues:act-techcoreeffect_moreinfo change:repeating_techpopupvalues:act-techcheckeffect_moreinfo change:repeating_techpopupvalues:act-techwillbreakeffect_moreinfo", function (eventinfo) {
 WuxWorkerActions.OpenTechniqueMoreInfo(eventinfo, "TechPopupValues")

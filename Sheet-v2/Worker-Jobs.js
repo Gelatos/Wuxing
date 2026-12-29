@@ -25,7 +25,7 @@ var WuxWorkerJobs = WuxWorkerJobs || (function () {
             // reads post-booster values instead of racing them.
             let attributeHandler = new WorkerAttributeHandler();
             let combatDetailsHandler = new CombatDetailsHandler(attributeHandler);
-            WuxWorkerGeneral.UpdateStats(attributeHandler, combatDetailsHandler);
+            WuxWorkerGeneral.UpdateStats(attributeHandler, combatDetailsHandler, true);
             WuxWorkerSkills.UpdateStats(attributeHandler);
             attributeHandler.run().then(() => {
                 WuxWorkerCharacterCreation.SetInnateDefense();

@@ -746,7 +746,7 @@
     {
       "Name": "Vitality",
       "Group": "Combat",
-      "Description": "After completing a full rest, 1 vitality is healed."
+      "Description": "Vitality recovers to full at the start of every battle."
     },
     {
       "Name": "Wounds",
@@ -779,7 +779,7 @@
       "Description": "This value is a standard amount of HP you recover from some healing abilities.",
       "Abbr": "Regen",
       "Variable": "hv",
-      "Formula": "15;CR*10;Attr_CNV",
+      "Formula": "36; CR*36; Attr_CNV",
       "Modifiers": "_tech;_gear;_affinity;_perk"
     },
     {

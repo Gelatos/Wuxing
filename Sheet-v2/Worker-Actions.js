@@ -383,6 +383,26 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
             });
             attributeHandler.run();
         },
+        // The Actions page's filter was changed: the Job filter always opens on the equipped
+        // job, or on All without one.
+        openJobFilter = function (eventinfo) {
+            if (eventinfo.newValue !== "Job") {
+                return;
+            }
+            let pickFilter = WuxTechSections.PickFilters.find(entry => entry.filterName === "Job");
+            let getVariable = suffix => WuxTechSections.GetPickVariable(pickFilter, suffix);
+            let jobSlotVariable = WuxDef.GetVariable("Forme_JobSlot");
+            let attributeHandler = new WorkerAttributeHandler();
+            attributeHandler.addMod([getVariable("_slots"), jobSlotVariable]);
+            attributeHandler.addGetAttrCallback(function (attrHandler) {
+                let jobName = attrHandler.parseString(jobSlotVariable);
+                let slot = (attrHandler.parseJSON(getVariable("_slots")) || {})[jobName];
+                attrHandler.addUpdate(getVariable(), slot || "0");
+                attrHandler.addUpdate(getVariable("_title"), slot != undefined ? jobName : WuxTechSections.PickFilterAll);
+                attrHandler.addUpdate(getVariable("_open"), "0");
+            });
+            attributeHandler.run();
+        },
         // An option of the Styles or Job filter's dropdown: shows that style's or job's
         // techniques alone, or all of them with All.
         pickFilterOption = function (eventinfo, filterName) {
@@ -725,6 +745,7 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
         SetCustomTechnique: setCustomTechnique,
         SetBasicTechniquesFolded: setBasicTechniquesFolded,
         PickFilterOption: pickFilterOption,
+        OpenJobFilter: openJobFilter,
         CheckPickFilters: checkPickFilters,
         OpenTurnFilter: openTurnFilter,
         ShowAllTechniqueEffects: showAllTechniqueEffects,
@@ -1101,18 +1122,24 @@ class FormeTechniqueDatabaseBase {
         return affinities.length > 0 && affinities.every(affinity => this.ancestryNames.includes(affinity))
             && !affinities.some(affinity => (this.userAffinities || []).includes(affinity));
     }
-    // Whether a technique shows: never above the character's max CR or for another
-    // ancestry, and with the Hide Unusable Techniques setting on, only the ones the
-    // character can use.
-    isShown(technique, unusableReasons) {
-        if (this.maxCr != undefined && (technique.tier > this.maxCr || this.isForOtherAncestry(technique))) {
-            return false;
-        }
-        return !this.hideUnusable || unusableReasons.length === 0;
+    // Whether a technique can show at all: never above the character's max CR or for another
+    // ancestry.
+    isAvailable(technique) {
+        return this.maxCr == undefined || (technique.tier <= this.maxCr && !this.isForOtherAncestry(technique));
     }
-    // Whether a row shows, what grants its technique, and why it can't be used.
+    // Whether the Hide Unusable Techniques setting hides it.
+    isHiddenAsUnusable(unusableReasons) {
+        return this.hideUnusable && unusableReasons.length > 0;
+    }
+    isShown(technique, unusableReasons) {
+        return this.isAvailable(technique) && !this.isHiddenAsUnusable(unusableReasons);
+    }
+    // Whether a row shows, what grants its technique, and why it can't be used. The Job, Styles,
+    // Perks and Gear filters ignore the Hide Unusable Techniques setting, so a row it hides is
+    // only marked "Unusable", and the stylesheet hides it from the other filters.
     setRowAvailability(techniqueAttributeHandler, techniqueData) {
-        techniqueAttributeHandler.setVisibilityAttribute(this.isShown(techniqueData.technique, techniqueData.unusableReasons), this.getSources(techniqueData));
+        let flags = this.getSources(techniqueData) + (this.isHiddenAsUnusable(techniqueData.unusableReasons) ? " Unusable" : "");
+        techniqueAttributeHandler.setVisibilityAttribute(this.isAvailable(techniqueData.technique), flags);
         techniqueAttributeHandler.setUnusableReason(techniqueData.unusableReasons.join(" "));
     }
     getSources(techniqueData) {

@@ -1021,6 +1021,8 @@ var WuxWorkerAttributes = WuxWorkerAttributes || (function () {
 			worker.changeWorkerAttribute(attributeHandler, eventinfo.sourceAttribute, eventinfo.newValue);
 			updateStats(attributeHandler);
 			WuxWorkerSkills.UpdateStats(attributeHandler);
+			// The lore totals add Recall, which comes from Reason.
+			WuxWorkerKnowledges.UpdateStats(attributeHandler);
 			WuxWorkerActions.TriggerBuilderActionUpdate();
 
 			// Defense/Sense values are formula-driven off attribute scores, but their
@@ -1116,6 +1118,15 @@ var WuxWorkerKnowledges = WuxWorkerKnowledges || (function () {
 		loreTierName = function (tier) {
 			let tierDef = tier > 0 ? WuxDef.Get(`LoreTier${tier}`) : undefined;
 			return tierDef != undefined ? tierDef.title.replace(/^\+\d+\s*/, "") : "";
+		},
+
+		// A lore row's name: its type, or the typed name of a custom one ("1", or nothing stored:
+		// a category with no types to pick never stores one). "0" is no type picked yet.
+		getLoreName = function (attrHandler, repeater, id) {
+			let subType = attrHandler.parseString(repeater.getFieldName(id, loreSubTypeVar));
+			return subType === "1" || subType === ""
+				? attrHandler.parseString(repeater.getFieldName(id, loreNameVar))
+				: subType;
 		},
 
 		addLoreRepeaters = function (attributeHandler) {
@@ -1232,10 +1243,7 @@ var WuxWorkerKnowledges = WuxWorkerKnowledges || (function () {
 						attrHandler.addUpdate(repeater.getFieldName(id, loreRankNameVar), loreTierName(tier));
 						attrHandler.addUpdate(repeater.getFieldName(id, loreTotalVar), tier > 0 ? tier + recallValue : "");
 						if (tier > 0) {
-							let subType = attrHandler.parseString(repeater.getFieldName(id, loreSubTypeVar));
-							let loreName = subType === "1"
-								? attrHandler.parseString(repeater.getFieldName(id, loreNameVar))
-								: subType;
+							let loreName = getLoreName(attrHandler, repeater, id);
 							if (loreName !== "" && loreName !== "0") {
 								skillPointValue = tier + crValue + recallValue;
 								loreCategories[categoryName][loreName] = skillPointValue;
@@ -1282,10 +1290,7 @@ var WuxWorkerKnowledges = WuxWorkerKnowledges || (function () {
 					repeater.iterate(function (id) {
 						let tier = attrHandler.parseInt(repeater.getFieldName(id, loreTierVar));
 						if (tier > 0) {
-							let subType = attrHandler.parseString(repeater.getFieldName(id, loreSubTypeVar));
-							let loreName = subType === "1"
-								? attrHandler.parseString(repeater.getFieldName(id, loreNameVar))
-								: subType;
+							let loreName = getLoreName(attrHandler, repeater, id);
 							if (loreName !== "" && loreName !== "0") {
 								loreWorker.buildStats.add(loreName, new WorkerBuildStat([loreName, tier.toString()]));
 							}
@@ -1385,6 +1390,7 @@ var WuxWorkerKnowledges = WuxWorkerKnowledges || (function () {
 		UpdateBuildPoints: updateBuildPoints,
 		RefreshStats: refreshStats,
 		UpdateStats: updateStats,
+		GetTierName: loreTierName,
 		SetLoreDescription: setLoreDescription,
 		RefreshBuildPoints: applyBuildPoints,
 		AddLoreSpecialization: addLoreSpecialization,

@@ -1118,18 +1118,14 @@ var WuxDefinition = WuxDefinition || (function () {
             ${WuxSheetMain.Info.DefaultContents(definition)}`;
         },
 
-        // useManualButton (optional, default falsy): every existing caller across
-        // the Overview page (WuxGS-Base.js) and the character-creation wizard
-        // (WuxGS-Advancement.js) omits this and keeps today's hover tooltip
-        // exactly as-is - only CharacterBackgroundBuilder (WuxGS-Character
-        // DetailsBuilder.js, the Details page's Origin tab) passes true, opening
-        // the Manual instead (same "wuxManualButton" markup printMoreInfoButton
+        // useManualButton: pass true, which every field on the sheet does; without it the
+        // title is an old hover tooltip. It opens the Manual (same "wuxManualButton" markup printMoreInfoButton
         // uses for techniques/items - WuxGS-FeatureDisplayBuilder.js). The
         // trigger is minted off the field's own definition via WuxDef._moreinfo,
         // same arbitrary-suffix piggyback used everywhere else this session -
         // dispatched by a generic listener (WuxGS-Backend.js's
-        // listenerOpenManualForDefinitions) rather than a per-field one, since
-        // Origin has over a dozen of these.
+        // listenerOpenManualForDefinitions), so a new field must be listed in
+        // listenerOpenManualForOrigin or listenerOpenManualForFields there.
         // definition.getAttribute(WuxDef._moreinfo) only produces a genuinely
         // separate attribute when the definition's own variable template has
         // {0}/{1} placeholders - several Origin fields (SheetName, FullName,
@@ -1191,7 +1187,7 @@ var WuxDefinition = WuxDefinition || (function () {
                 : `<input type="number" class="wuxResourceInput" name="${fieldName}" placeholder="0">`;
             let max = maxContent == undefined ? "" :
                 `<span class="wuxResourceMax">/ <span class="wuxResourceMaxValue">${maxContent}</span>${caption ? ` <span class="wuxResourceCaption">${caption}</span>` : ""}</span>`;
-            return buildHeader(definition) + "\n" +
+            return buildHeader(definition, true) + "\n" +
                 `<div class="wuxResourceField${readOnly ? " wuxResourceReadOnly" : ""}">${value}${max}</div>`;
         },
 

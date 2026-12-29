@@ -1246,6 +1246,15 @@ class PotencyRoll {
         }
         return base > 0 ? `${base}d${type}` : "";
     }
+
+    // Dice and what is added to them, unspaced so they read as one amount: "4d6+12(PT)". Dice
+    // that are named instead ("Potency Dice x 3") keep the spaces.
+    static joinDice(dice, bonus) {
+        if (dice == "" || bonus == "") {
+            return `${dice}${bonus}`;
+        }
+        return /d\d+$/.test(dice) ? `${dice}+${bonus}` : `${dice} + ${bonus}`;
+    }
 }
 
 // Edge, and what being Injured does to it. "edge" is the value in use (0 while Injured),
@@ -4145,10 +4154,7 @@ class TechniqueEffectDisplayData extends BaseTechniqueEffectDisplayData {
         if (formulaString == "0" && output != "") {
             formulaString = "";
         }
-        if (formulaString != "" && output != "") {
-            output += " + ";
-        }
-        return output + formulaString;
+        return PotencyRoll.joinDice(output, formulaString);
     }
 
     formatEffectDice(effect) {
@@ -4214,9 +4220,9 @@ class TechniqueEffectDisplayUseData extends BaseTechniqueEffectDisplayData {
         if (effect.formula.workers.length > 0 && this.senderAttributeHandler != undefined) {
             try {
                 let value = effect.formula.getValue(this.senderAttributeHandler);
-                rank = rank != "" ? `${rank} + ${value}` : `${value}`;
+                rank = PotencyRoll.joinDice(rank, `${value}`);
             } catch (e) {
-                rank = rank != "" ? `${rank} + ${effect.formula.getString()}` : effect.formula.getString();
+                rank = PotencyRoll.joinDice(rank, effect.formula.getString());
             }
             let source = this.getFormulaSource(effect);
             if (source != "") {
@@ -4358,10 +4364,7 @@ class TechniqueEffectDisplayUseData extends BaseTechniqueEffectDisplayData {
         } catch (e) {
             formulaString = `Something went wrong: ${e}`;
         }
-        if (formulaString != "" && output != "") {
-            output += " + ";
-        }
-        return output + formulaString;
+        return PotencyRoll.joinDice(output, formulaString);
     }
 
     formatEffectDice(effect) {

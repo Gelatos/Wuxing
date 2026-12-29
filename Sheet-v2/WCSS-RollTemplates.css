@@ -1108,36 +1108,6 @@
     vertical-align: top;
 }
 
-.sheet-rolltemplate-attackBox .sheet-formattedTextbox 
-{
-    padding: 4px 6px;
-
-    font-family: "Patrick Hand";
-    font-size: 12px;
-    line-height: 16px;
-    letter-spacing: 0.2ch;
-
-    display: inline-block;
-    border: 1px solid #333333;
-    border-radius: 3% 2% 5% 1% / 3% 1% 2% 4%;
-    background-color: #ffd6dd;
-    position: relative;
-}
-
-.sheet-rolltemplate-attackBox .sheet-formattedTextbox::before 
-{
-    content: '';
-    border: 1px solid #353535;
-    display: block;
-    width: 100%;
-    height: 100%;
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate3d(-50%, -50%, 0) scale(1.015) rotate(0.5deg);
-    border-radius: 1% 1% 2% 4% / 2% 6% 5% 4%;
-}
-
 .sheet-rolltemplate-graphBox .sheet-formattedTextbox 
 {
     width: 260px;
@@ -1187,7 +1157,8 @@
 
 .sheet-rolltemplate-infoBox .sheet-formattedTextbox,
 .sheet-rolltemplate-systemInfoBox .sheet-formattedTextbox,
-.sheet-rolltemplate-systemInfoAuxBox .sheet-formattedTextbox 
+.sheet-rolltemplate-systemInfoAuxBox .sheet-formattedTextbox,
+.sheet-rolltemplate-attackBox .sheet-formattedTextbox 
 {
     background: linear-gradient(to right, #86530f, #815822, #6e420a);
     padding: 3px;
@@ -1195,7 +1166,8 @@
     border-image: linear-gradient(45deg, #ffda11, #FCF6BA, #ffda11, #FBF5B7, #ffda11) 1;
 }
 .sheet-rolltemplate-systemInfoBox .sheet-formattedTextbox,
-.sheet-rolltemplate-systemInfoAuxBox .sheet-formattedTextbox 
+.sheet-rolltemplate-systemInfoAuxBox .sheet-formattedTextbox,
+.sheet-rolltemplate-attackBox .sheet-formattedTextbox 
 {
     background: #313235;
 }
@@ -1205,7 +1177,9 @@
 .sheet-rolltemplate-systemInfoBox .sheet-formattedTextbox::before,
 .sheet-rolltemplate-systemInfoBox .sheet-formattedTextbox::after,
 .sheet-rolltemplate-systemInfoAuxBox .sheet-formattedTextbox::before,
-.sheet-rolltemplate-systemInfoAuxBox .sheet-formattedTextbox::after
+.sheet-rolltemplate-systemInfoAuxBox .sheet-formattedTextbox::after,
+.sheet-rolltemplate-attackBox .sheet-formattedTextbox::before,
+.sheet-rolltemplate-attackBox .sheet-formattedTextbox::after
 {
     content: "";
     position: absolute;
@@ -1217,19 +1191,22 @@
 }
 .sheet-rolltemplate-infoBox .sheet-formattedTextbox::before,
 .sheet-rolltemplate-systemInfoBox .sheet-formattedTextbox::before,
-.sheet-rolltemplate-systemInfoAuxBox .sheet-formattedTextbox::before
+.sheet-rolltemplate-systemInfoAuxBox .sheet-formattedTextbox::before,
+.sheet-rolltemplate-attackBox .sheet-formattedTextbox::before
 {
     left: 3px;
 }
 .sheet-rolltemplate-infoBox .sheet-formattedTextbox::after,
 .sheet-rolltemplate-systemInfoBox .sheet-formattedTextbox::after,
-.sheet-rolltemplate-systemInfoAuxBox .sheet-formattedTextbox::after 
+.sheet-rolltemplate-systemInfoAuxBox .sheet-formattedTextbox::after,
+.sheet-rolltemplate-attackBox .sheet-formattedTextbox::after 
 {
     right: 3px;
 }
 .sheet-rolltemplate-infoBox .sheet-inner-border,
 .sheet-rolltemplate-systemInfoBox .sheet-inner-border,
-.sheet-rolltemplate-systemInfoAuxBox .sheet-inner-border
+.sheet-rolltemplate-systemInfoAuxBox .sheet-inner-border,
+.sheet-rolltemplate-attackBox .sheet-inner-border
 {
     position: relative;
     border: 2px solid #ddc957;
@@ -1241,7 +1218,9 @@
 .sheet-rolltemplate-systemInfoBox .sheet-inner-border::before,
 .sheet-rolltemplate-systemInfoBox .sheet-inner-border::after,
 .sheet-rolltemplate-systemInfoAuxBox .sheet-inner-border::before,
-.sheet-rolltemplate-systemInfoAuxBox .sheet-inner-border::after 
+.sheet-rolltemplate-systemInfoAuxBox .sheet-inner-border::after,
+.sheet-rolltemplate-attackBox .sheet-inner-border::before,
+.sheet-rolltemplate-attackBox .sheet-inner-border::after 
 {
     content: "";
     position: absolute;
@@ -1254,13 +1233,15 @@
 
 .sheet-rolltemplate-infoBox .sheet-inner-border::before,
 .sheet-rolltemplate-systemInfoBox .sheet-inner-border::before,
-.sheet-rolltemplate-systemInfoAuxBox .sheet-inner-border::before 
+.sheet-rolltemplate-systemInfoAuxBox .sheet-inner-border::before,
+.sheet-rolltemplate-attackBox .sheet-inner-border::before 
 {
     left: -2px;
 }
 .sheet-rolltemplate-infoBox .sheet-inner-border::after,
 .sheet-rolltemplate-systemInfoBox .sheet-inner-border::after,
-.sheet-rolltemplate-systemInfoAuxBox .sheet-inner-border::after
+.sheet-rolltemplate-systemInfoAuxBox .sheet-inner-border::after,
+.sheet-rolltemplate-attackBox .sheet-inner-border::after
 {
     right: -2px;
 }
@@ -1271,7 +1252,8 @@
 .sheet-rolltemplate-infoBox .sheet-wuxSubheader,
 .sheet-rolltemplate-infoBox .sheet-wuxDesc,
 .sheet-rolltemplate-systemInfoBox .sheet-wuxTitle,
-.sheet-rolltemplate-systemInfoAuxBox .sheet-wuxTitle
+.sheet-rolltemplate-systemInfoAuxBox .sheet-wuxTitle,
+.sheet-rolltemplate-attackBox .sheet-wuxTitle
 {
     margin: 0px;
     padding: 0px;
@@ -1322,7 +1304,9 @@
 
 .sheet-rolltemplate-systemInfoBox .sheet-wuxTitle,
 .sheet-rolltemplate-systemInfoBox .sheet-formattedTextbox,
-.sheet-rolltemplate-systemInfoAuxBox .sheet-formattedTextbox
+.sheet-rolltemplate-systemInfoAuxBox .sheet-formattedTextbox,
+.sheet-rolltemplate-attackBox .sheet-wuxTitle,
+.sheet-rolltemplate-attackBox .sheet-formattedTextbox
 {
     font-family: "Courier New", monospace;
     font-size: 13px;
@@ -1337,12 +1321,15 @@
 .sheet-rolltemplate-systemInfoBox .sheet-wuxTitle div,
 .sheet-rolltemplate-systemInfoBox .sheet-formattedTextbox div,
 .sheet-rolltemplate-systemInfoAuxBox .sheet-wuxTitle div,
-.sheet-rolltemplate-systemInfoAuxBox .sheet-formattedTextbox div
+.sheet-rolltemplate-systemInfoAuxBox .sheet-formattedTextbox div,
+.sheet-rolltemplate-attackBox .sheet-wuxTitle div,
+.sheet-rolltemplate-attackBox .sheet-formattedTextbox div
 {
     margin-bottom: 5px;
 }
 
-.sheet-rolltemplate-systemInfoBox .inlinerollresult
+.sheet-rolltemplate-systemInfoBox .inlinerollresult,
+.sheet-rolltemplate-attackBox .inlinerollresult
 {
     color: #e60aa0;
 }
@@ -1830,7 +1817,6 @@ Roll template modified roll button
 ============================= */
 .sheet-rolltemplate-infoBox .sheet-formattedTextbox a[href^="!"],
 /* .sheet-rolltemplate-systemInfoAuxBox .sheet-formattedTextbox a[href^="!"], */
-.sheet-rolltemplate-attackBox .sheet-formattedTextbox a[href^="!"],
 .sheet-rolltemplate-combatTracker .sheet-container a[href^="!"],
 .sheet-rolltemplate-ctmsg .sheet-chatsub .sheet-interactions a[href^="!"],
 .sheet-rolltemplate-ctinteract .sheet-chatsub a[href^="!"]
@@ -1899,17 +1885,39 @@ Roll template modified roll button
 .sheet-rolltemplate-systemInfoAuxBox a[href="#"],
 .sheet-rolltemplate-systemInfoAuxBox a[href="#"]:visited,
 .sheet-rolltemplate-systemInfoAuxBox a[href="#"]:hover,
-.sheet-rolltemplate-systemInfoAuxBox a[href="#"]:focus
+.sheet-rolltemplate-systemInfoAuxBox a[href="#"]:focus,
+.sheet-rolltemplate-attackBox a.showtip,
+.sheet-rolltemplate-attackBox a.showtip:visited,
+.sheet-rolltemplate-attackBox a.showtip:hover,
+.sheet-rolltemplate-attackBox a.showtip:focus,
+.sheet-rolltemplate-attackBox a[title],
+.sheet-rolltemplate-attackBox a[title]:visited,
+.sheet-rolltemplate-attackBox a[title]:hover,
+.sheet-rolltemplate-attackBox a[title]:focus,
+.sheet-rolltemplate-attackBox a[original-title],
+.sheet-rolltemplate-attackBox a[original-title]:visited,
+.sheet-rolltemplate-attackBox a[original-title]:hover,
+.sheet-rolltemplate-attackBox a[original-title]:focus,
+.sheet-rolltemplate-attackBox a[data-original-title],
+.sheet-rolltemplate-attackBox a[data-original-title]:visited,
+.sheet-rolltemplate-attackBox a[data-original-title]:hover,
+.sheet-rolltemplate-attackBox a[data-original-title]:focus,
+.sheet-rolltemplate-attackBox a[href="#"],
+.sheet-rolltemplate-attackBox a[href="#"]:visited,
+.sheet-rolltemplate-attackBox a[href="#"]:hover,
+.sheet-rolltemplate-attackBox a[href="#"]:focus
 {
     color: #ff9ed8 !important;
 }
 
 /* Technique results: the check line's "passed" / "failed" (TechniqueUseResolver.getCheckOutcome). */
-.sheet-rolltemplate-systemInfoBox .sheet-wuxPassed
+.sheet-rolltemplate-systemInfoBox .sheet-wuxPassed,
+.sheet-rolltemplate-attackBox .sheet-wuxPassed
 {
     color: #7ee07a;
 }
-.sheet-rolltemplate-systemInfoBox .sheet-wuxFailed
+.sheet-rolltemplate-systemInfoBox .sheet-wuxFailed,
+.sheet-rolltemplate-attackBox .sheet-wuxFailed
 {
     color: #ff7b72;
 }
@@ -1935,7 +1943,27 @@ Roll template modified roll button
 .sheet-rolltemplate-systemInfoBox a[href="#"],
 .sheet-rolltemplate-systemInfoBox a[href="#"]:visited,
 .sheet-rolltemplate-systemInfoBox a[href="#"]:hover,
-.sheet-rolltemplate-systemInfoBox a[href="#"]:focus
+.sheet-rolltemplate-systemInfoBox a[href="#"]:focus,
+.sheet-rolltemplate-attackBox a.showtip,
+.sheet-rolltemplate-attackBox a.showtip:visited,
+.sheet-rolltemplate-attackBox a.showtip:hover,
+.sheet-rolltemplate-attackBox a.showtip:focus,
+.sheet-rolltemplate-attackBox a[title],
+.sheet-rolltemplate-attackBox a[title]:visited,
+.sheet-rolltemplate-attackBox a[title]:hover,
+.sheet-rolltemplate-attackBox a[title]:focus,
+.sheet-rolltemplate-attackBox a[original-title],
+.sheet-rolltemplate-attackBox a[original-title]:visited,
+.sheet-rolltemplate-attackBox a[original-title]:hover,
+.sheet-rolltemplate-attackBox a[original-title]:focus,
+.sheet-rolltemplate-attackBox a[data-original-title],
+.sheet-rolltemplate-attackBox a[data-original-title]:visited,
+.sheet-rolltemplate-attackBox a[data-original-title]:hover,
+.sheet-rolltemplate-attackBox a[data-original-title]:focus,
+.sheet-rolltemplate-attackBox a[href="#"],
+.sheet-rolltemplate-attackBox a[href="#"]:visited,
+.sheet-rolltemplate-attackBox a[href="#"]:hover,
+.sheet-rolltemplate-attackBox a[href="#"]:focus
 {
     font-weight: bold !important;
     text-decoration: underline dotted !important;

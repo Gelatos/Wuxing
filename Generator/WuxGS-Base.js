@@ -83,7 +83,7 @@ var DisplayCoreCharacterSheet = DisplayCoreCharacterSheet || (function () {
                                 card(derivedTiles())
                             ], [
                                 // Knowledge is the last group of the Skills card.
-                                statCard(WuxSheetMain.Header(WuxDef.GetTitle("Skill")) + stats.printSkills() + stats.printKnowledges(false))
+                                statCard(WuxSheetMain.Header(WuxDef.GetTitle("Skill")) + stats.printSkills() + stats.printKnowledges())
                             ]]);
                         },
 
@@ -99,7 +99,7 @@ var DisplayCoreCharacterSheet = DisplayCoreCharacterSheet || (function () {
                         statTiles = function (header, tiles) {
                             return WuxSheetMain.Header(header) + `<div class="wuxStatTiles">${tiles.join("")}</div>`;
                         },
-                        // Potency as the sum of its two parts: a full-width tile, "2d6 + 4", over a
+                        // Potency as the sum of its two parts: a full-width tile, "2d6+4", over a
                         // tile each for Potency Dice and Edge. Edge is 0 and says why while the
                         // character is Injured (EdgeState, WAPI-Database.js).
                         potencyTiles = function () {
@@ -111,14 +111,14 @@ var DisplayCoreCharacterSheet = DisplayCoreCharacterSheet || (function () {
                                 <span class="wuxStatTileLabel">${def.getTitle()}</span>${sub || ""}`, `wuxManualButton wuxStatTile ${extraClass}`);
                             return `<div class="wuxStatTileGroupTitle">${WuxDef.GetTitle("Potency")}</div>
                                 <input type="hidden" class="wuxEdgeInjured-flag" name="attr_${EdgeState.getInjuredVariable()}" value="0">
-                                <div class="wuxStatTiles">${tile(WuxDef.Get("Potency"), `${part(diceDef, "d6 + ")}${part(edgeDef)}`, "wuxStatTileFull")}${
+                                <div class="wuxStatTiles">${tile(WuxDef.Get("Potency"), `${part(diceDef, "d6+")}${part(edgeDef)}`, "wuxStatTileFull")}${
                                 tile(diceDef, part(diceDef, "d6"), "wuxStatTileHalf")}${
                                 tile(edgeDef, part(edgeDef), "wuxStatTileHalf", `<span class="wuxStatTileSub wuxStatTileInjured">${WuxDef.GetTitle("Stat_Injured")}</span>`)}</div>`;
                         },
-                        // A titled run of tiles inside a card (Derived Stats' Qi, Movement...).
-                        statTileGroup = function (title, defs) {
+                        // A titled run of tiles inside a card (Derived Stats' Survival...).
+                        tileGroup = function (title, tiles) {
                             return `<div class="wuxStatTileGroupTitle">${title}</div>
-                                <div class="wuxStatTiles">${defs.map(def => statTile(def, def.getTitle())).join("")}</div>`;
+                                <div class="wuxStatTiles">${tiles.join("")}</div>`;
                         },
                         // Physical attributes (and the defenses they lead) on the first row, mental on the second.
                         attributeTiles = function () {
@@ -138,26 +138,31 @@ var DisplayCoreCharacterSheet = DisplayCoreCharacterSheet || (function () {
                         // the build, in small titled groups.
                         derivedTiles = function () {
                             let subGroupDefs = subGroup => WuxDef.Filter([new DatabaseFilterData("subGroup", subGroup)]);
-                            // HP and Will first, at their max (they're resources: the
-                            // plain value is what's left in a fight).
+                            // HP and Will show their max (they're resources: the plain value is
+                            // what's left in a fight).
                             let resourceTile = def => WuxSheetMain.Button(def.getAttribute(WuxDef._moreinfo),
                                 `<span class="wuxStatTileNumber"><span name="${def.getAttribute(WuxDef._max)}"></span></span>
                                 <span class="wuxStatTileLabel">${def.getTitle()}</span>`, "wuxManualButton wuxStatTile");
+                            // Vitality's max, only while it's 2 or more (wuxVitalityMax-flag,
+                            // WCSS-Base.css): everyone else has 1, which says nothing.
+                            let vitalityDef = WuxDef.Get("Cmb_Vitality");
+                            let vitalityTile = `<input type="hidden" class="wuxVitalityMax-flag" name="${vitalityDef.getAttribute(WuxDef._max)}" value="0">${resourceTile(vitalityDef)}`;
+                            let statTileOf = def => statTile(def, def.getTitle());
+                            // Survival: how long you last, and what a heal is worth. Then what you
+                            // deal, and what you start and move with. Recall is with Knowledge, in Skills.
                             return WuxSheetMain.Header(WuxDef.GetTitle("Title_DerivedStats"))
-                                + `<div class="wuxStatTiles">${["HP", "WILL"].map(name => resourceTile(WuxDef.Get(name))).join("")}</div>`
-                                + statTileGroup(WuxDef.GetTitle("Title_DerivedQi"), subGroupDefs("QiStat"))
-                                + statTileGroup(WuxDef.GetTitle("Title_DerivedMovement"), subGroupDefs("MoveStat"))
-                                // Potency and its parts, then Regen and Recall (Lore).
+                                + tileGroup(WuxDef.GetTitle("Title_DerivedSurvival"),
+                                    ["HP", "WILL"].map(name => resourceTile(WuxDef.Get(name))).concat([vitalityTile], subGroupDefs("CombatStat").map(statTileOf)))
                                 + potencyTiles()
-                                + `<div class="wuxStatTiles">${subGroupDefs("CombatStat").concat([WuxDef.Get("Recall")]).map(def => statTile(def, def.getTitle())).join("")}</div>`;
+                                + tileGroup(WuxDef.GetTitle("Title_DerivedMovement"), subGroupDefs("QiStat").concat(subGroupDefs("MoveStat")).map(statTileOf));
                         },
 
                         basics = function () {
                             let contents = WuxSheetMain.Header(WuxDef.GetTitle("Page_OverviewCharacter"));
                             contents += WuxDefinition.BuildText(WuxDef.Get("FullName"),
-                                WuxSheetMain.Span(WuxDef.GetAttribute("FullName")));
+                                WuxSheetMain.Span(WuxDef.GetAttribute("FullName")), true);
                             contents += WuxDefinition.BuildTextInput(WuxDef.Get("DisplayName"),
-                                WuxDef.GetAttribute("DisplayName"));
+                                WuxDef.GetAttribute("DisplayName"), undefined, true);
 
                             // The affinity is in Class Data (its Spirit or Elemental Affinity row).
 
@@ -252,7 +257,7 @@ var DisplayCoreCharacterSheet = DisplayCoreCharacterSheet || (function () {
                             contents += WuxSheetMain.MultiRow(WuxSheetMain.Button(titleDefinition.getAttribute(), `Go to ${titleDefinition.title}`, "wuxWidth160 wuxPageButton wuxPagePrimaryButton"));
 
                             let levelDefinition = WuxDef.Get("Level");
-                            contents += WuxDefinition.BuildText(levelDefinition, WuxSheetMain.Span(levelDefinition.getAttribute()));
+                            contents += WuxDefinition.BuildText(levelDefinition, WuxSheetMain.Span(levelDefinition.getAttribute()), true);
 
                             // CR sits with the character's level, between Level and Experience.
                             let crDefinition = WuxDef.Get("CR");
@@ -297,10 +302,9 @@ var DisplayCoreCharacterSheet = DisplayCoreCharacterSheet || (function () {
                         // page sidesteps the whole scrolling problem instead of solving
                         // it.
                         openManualButton = function (definition) {
-                            return `<div class="wuxButton wuxRepeatingTechActionButton wuxMoreInfoButton">
-                            <input type="checkbox" name="${definition.getAttribute(WuxDef._moreinfo)}">
-                            <span>More Info...</span>
-                            </div>`;
+                            // The "i" badge beside a switch, as on the Language page (wuxSwitchRowInfo).
+                            return WuxSheetMain.Button(definition.getAttribute(WuxDef._moreinfo),
+                                `<span class="wuxHeaderInfoIcon">i</span>`, "wuxManualButton wuxHeaderManualButton wuxSwitchRowInfo");
                         },
 
                         vitals = function () {
@@ -309,11 +313,11 @@ var DisplayCoreCharacterSheet = DisplayCoreCharacterSheet || (function () {
                             contents += WuxSheetMain.Header(`${titleDefinition.getTitle()}`);
 
                             // Compact value/max fields that wrap as many to a row as fit
-                            // (WCSS-Base.css, .wuxCharResourceItem). Potency is with Conflict Stats.
+                            // (WCSS-Base.css, .wuxCharResourceItem). Potency and Vitality are with Derived Stats.
                             let maxSpan = def => `<span name="${def.getAttribute(WuxDef._max)}"></span>`;
                             // CR is in the Advancement section, with Level.
                             let resourceItem = def => `<div class="wuxCharResourceItem">${WuxDefinition.BuildResourceField(def, def.getAttribute(), maxSpan(def))}</div>`;
-                            contents += `<div class="wuxCharResourceRow">${["Cmb_Vitality", "Surge"].map(name => resourceItem(WuxDef.Get(name))).join("")}
+                            contents += `<div class="wuxCharResourceRow">${resourceItem(WuxDef.Get("Surge"))}
                                 <div class="wuxCharResourceItem">${WuxDefinition.BuildResourceField(WuxDef.Get("Cmb_Wounds"), WuxDef.GetAttribute("Cmb_Wounds"), WuxTechSections.MaxWounds)}</div></div>`;
 
                             return WuxSheetMain.Table.FlexTableGroup(contents);
@@ -336,10 +340,9 @@ var DisplayCoreCharacterSheet = DisplayCoreCharacterSheet || (function () {
                                     // which uses StatusData.getDescriptions() to include
                                     // that same "ends when..." sentence automatically.
                                     // On/off switch row (same as the sidebar's settings
-                                    // switches), More Info beside it - one per row, so a
-                                    // card-width column never wraps More Info.
+                                    // switches), the "i" badge beside it.
                                     return WuxSheetMain.Table.FlexTableGroup(
-                                        `<div class="wuxCharacterToggleRow">
+                                        `<div class="wuxCharacterToggleRow wuxSwitchRow">
                                         ${WuxSheetSidebar.BuildSwitch(def.getAttribute(), def.getTitle(), def.shortDescription)}
                                         ${openManualButton(def)}
                                         </div>`);
@@ -354,7 +357,7 @@ var DisplayCoreCharacterSheet = DisplayCoreCharacterSheet || (function () {
                                 // Same gold boon switches as the sidebar's Checks & Boons.
                                 let boonItems = boonDefs.map(def =>
                                     WuxSheetMain.Table.FlexTableGroup(
-                                        `<div class="wuxCharacterToggleRow">
+                                        `<div class="wuxCharacterToggleRow wuxSwitchRow">
                                         ${WuxSheetSidebar.BuildBoonChip(def)}
                                         ${openManualButton(def)}
                                         </div>`));
@@ -1176,17 +1179,19 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                 },
 
                 // The filter buttons: a radio group whose value the stylesheet alone reads
-                // (WuxTechSections.FilterNames; WCSS-Footer.css, "Technique sections"), so
+                // (WuxTechSections.FilterRows; WCSS-Footer.css, "Technique sections"), so
                 // picking one shows and hides cards without a sheet worker running.
                 // "All" shows everything the character can use.
                 buildFilterButtons = function () {
                     let titleDef = WuxDef.Get("TechBaseFilter");
                     let filterField = WuxDef.GetAttribute("Action_FormeTechniques", "FilterPreset");
 
-                    let buttons = WuxTechSections.FilterNames.map(name => WuxSheetMain.Table.FlexTableGroup(
+                    let buildButton = name => WuxSheetMain.Table.FlexTableGroup(
                         `<div class="wuxTechFilterPresetButton">
                             ${WuxSheetMain.CustomInput("radio", filterField, "", ` value="${name}"${name == "All" ? " checked" : ""}`)}<span>${name}</span>
-                        </div>`));
+                        </div>`);
+                    let buttonRows = WuxTechSections.FilterRows.map(names =>
+                        `<div class="wuxActionsFilterRow">${WuxSheetMain.Table.FlexTable(names.map(buildButton).join(""))}</div>`).join("\n");
 
                     // Bulk-sets every technique card's own Show/Hide Effects toggle at once
                     // instead of clicking through each one - page buttons, with the same
@@ -1213,7 +1218,7 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                         WuxSheetMain.CollapsibleHeader(`<span>${titleDef.getTitle()}</span>`,
                             sectionExpandField, buildLoadFormeButton()));
                     let sectionContent = WuxSheetMain.HiddenAuxField(sectionExpandField,
-                        `<div class="wuxActionsFilterRow">${WuxSheetMain.Table.FlexTable(buttons.join(""))}</div>
+                        `<div class="wuxActionsFilters">${buttonRows}</div>
                         <div class="wuxActionsTools">${showHideAllEffectsButtons}
                         ${basicsButtons}</div>`);
 
@@ -1238,7 +1243,6 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                     ${WuxTechSections.PickFilters.map(pickFilter => WuxSheetMain.CustomInput("hidden",
                         `attr_${WuxTechSections.GetPickVariable(pickFilter)}`, pickFilter.flagClass, ` value="0"`)).join("\n")}
                     ${WuxSheetMain.CustomInput("hidden", `attr_${WuxTechSections.GetUpkeepVariable()}`, "wuxTechUpkeep-flag", ` value="0"`)}
-                    ${WuxSheetMain.CustomInput("hidden", `attr_${WuxTechSections.GetInjuredVariable()}`, "wuxTechInjured-flag", ` value="0"`)}
                     ${WuxSheetMain.CustomInput("hidden", `attr_${WuxTechSections.GetFocusVariable()}`, "wuxTechFocus-flag", ` value="0"`)}
                     ${buildBasicTechniqueFields(sections.map(data => data.basicCards).join("") + buildFreeMove())}
                     ${WuxTechSections.PickFilters.map(buildPickFilter).join("\n")}
@@ -1316,17 +1320,19 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                         ${steps.map((step, i) => `<div class="wuxTechGuideStep${i === buttonStep ? " wuxTechGuideButtonStep" : ""}"><span class="wuxTechGuideNumber">${i + 1}</span><div class="wuxTechGuideText">${formatGuideText(step)}</div></div>`).join("\n")}
                     </div>`;
                 },
-                // Free Move, with the Turn Start filter: the Base Speed it uses, or why there is none.
+                // Posts one of these rules to chat, as a technique card's name does. The button's
+                // ::after covers the whole panel, so a click anywhere on it counts (WCSS-Footer.css).
+                buildRuleUse = function (techniqueName) {
+                    return `<button class="wuxTechRuleUse" type="roll" value="${getBasicDisplayData(techniqueName).getSheetRollTemplate(true)}"><span>Use</span></button>`;
+                },
+                // Free Move, with the Turn Start filter, and the Base Speed it uses.
                 buildFreeMove = function () {
-                    let buildTile = (name, className, number) => {
-                        let definition = WuxDef.Get(name);
-                        return `<div class="wuxTechRule wuxTechFreeMove ${className}">
-                            <div class="wuxTechRuleFigure"><div class="wuxTechRuleNumber">${number}</div>${WuxDef.GetTitle("Cmb_Mv")}</div>
-                            <div class="wuxTechRuleText"><div class="wuxTechRuleTitle">${definition.getTitle()}</div>${formatGuideText(definition.getDescription(" "))}</div>
-                        </div>`;
-                    };
-                    return buildTile("Action_FreeMove", "wuxTechFreeMoveReady", formatGuideText("{BaseSpeed}"))
-                        + buildTile("Action_FreeMoveInjured", "wuxTechFreeMoveInjured", "0");
+                    let definition = WuxDef.Get("Action_FreeMove");
+                    return `<div class="wuxTechRule wuxTechFreeMove">
+                        <div class="wuxTechRuleFigure"><div class="wuxTechRuleNumber">${formatGuideText("{BaseSpeed}")}</div>${WuxDef.GetTitle("Cmb_Mv")}</div>
+                        <div class="wuxTechRuleText"><div class="wuxTechRuleTitle">${definition.getTitle()}</div>${formatGuideText(definition.getDescription(" "))}</div>
+                        ${buildRuleUse("Free Move")}
+                    </div>`;
                 },
                 // The free techniques that give Qi, so they aren't missed among the cards: the
                 // Swift ones with the Combat filter, the Aside ones with Social. The worker fills
@@ -1367,6 +1373,7 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                     return `<div class="wuxTechRule wuxTechCallAssist">
                         <div class="wuxTechRuleFigure"><div class="wuxTechRuleNumber">${formatGuideText("{AssistRange}")}</div>spaces away</div>
                         <div class="wuxTechRuleText"><div class="wuxTechRuleTitle">${definition.getTitle()}</div>${formatGuideText(definition.getDescription(" "))}</div>
+                        ${buildRuleUse("Call Assist")}
                     </div>`;
                 },
                 buildCallAssistReminder = function () {
@@ -1439,7 +1446,8 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                         : `<input type="hidden" class="wuxBasicTech-flag" value="1">`;
                     return `${flag}<div class="wuxBasicTech">${contents}</div>`;
                 },
-                buildBasicTechniqueCard = function (techniqueName) {
+                // A basic action's data with references to the sheet's stats, which its roll reads live.
+                getBasicDisplayData = function (techniqueName) {
                     let technique = WuxTechs.Get(techniqueName);
                     let referenceHandler = {
                         useAttributeReferences: true,
@@ -1451,7 +1459,10 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                     displayData.displayname = `@{${WuxDef.GetVariable("DisplayName")}}`;
                     displayData.technique.displayname = displayData.displayname;
                     displayData.sheetname = `@{${WuxTechSections.GetSheetNameVariable()}}`;
-                    let builder = new BasicTechniqueDisplayBuilder(displayData);
+                    return displayData;
+                },
+                buildBasicTechniqueCard = function (techniqueName) {
+                    let builder = new BasicTechniqueDisplayBuilder(getBasicDisplayData(techniqueName));
                     builder.setFeatureBonusClasses("wuxActionFeature");
                     return builder.print();
                 },
@@ -1476,7 +1487,8 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
 
                 // One action type: its basic actions, then the character's own techniques. A
                 // row's flag (TechActionType's max slot) is "0" while its technique is
-                // hidden, otherwise what grants it: "Job", "Style", "Perk", "Gear". The
+                // hidden, otherwise what grants it: "Job", "Style", "Perk", "Gear"; "Unusable"
+                // too when the Hide Unusable Techniques setting hides it outside those filters. The
                 // stylesheet hides the outer div when the filter leaves the section out, and
                 // the inner one when it has nothing to show.
                 buildTechniqueSection = function (section, basicCards) {

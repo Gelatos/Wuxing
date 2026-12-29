@@ -2282,10 +2282,9 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
     min-width: 0;
 }
 
-/* More Info stays on one line beside its switch. */
-.wuxStyledPage .wuxCharacterToggleRow .wuxMoreInfoButton {
-    flex: 0 0 auto;
-    white-space: nowrap;
+/* The switch row's own bottom margin (wuxSwitchRow) would space these out further. */
+.wuxStyledPage .wuxCharacterToggleRow.wuxSwitchRow {
+    margin-bottom: 0;
 }
 
 /* Inputs on the styled pages: a lighter slate than the panel, so they read as fields to
@@ -2604,9 +2603,31 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
 }
 
 .wuxCharacterSheet .wuxStyledPage .wuxCharCard .wuxStatTile .wuxStatTileNumber {
-    font-size: 18px;
+    font-size: 14px;
     font-weight: bold;
     line-height: 22px;
+}
+
+/* The better the rating, the bigger the number: 18, 16, 14 (average and unrated), 12, 11.
+   The colours are in WCSS-Specialized.css. Potency's own full-width tile stays large. */
+.wuxCharacterSheet .wuxStyledPage .wuxCharCard .wuxStatTile.wuxStatTileFull .wuxStatTileNumber {
+    font-size: 18px;
+}
+
+.wuxCharacterSheet .wuxStyledPage .wuxCharCard .wuxStatTile .wuxStatSummary-flag[value="2"] + .wuxStatSummary-value {
+    font-size: 18px;
+}
+
+.wuxCharacterSheet .wuxStyledPage .wuxCharCard .wuxStatTile .wuxStatSummary-flag[value="1"] + .wuxStatSummary-value {
+    font-size: 16px;
+}
+
+.wuxCharacterSheet .wuxStyledPage .wuxCharCard .wuxStatTile .wuxStatSummary-flag[value="n1"] + .wuxStatSummary-value {
+    font-size: 12px;
+}
+
+.wuxCharacterSheet .wuxStyledPage .wuxCharCard .wuxStatTile .wuxStatSummary-flag[value="n2"] + .wuxStatSummary-value {
+    font-size: 11px;
 }
 
 .wuxCharacterSheet .wuxStyledPage .wuxCharCard .wuxStatTile .wuxStatTileLabel {
@@ -2644,10 +2665,16 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
     display: block;
 }
 
-/* Titled groups of tiles (Derived Stats: Qi, Movement, Combat, Knowledge). Tiles keep a
-   third of the row each, so a group of one or two lines up with the full rows. */
+/* Vitality's tile shows only at a max of 2 or more. */
+.wuxCharacterSheet .wuxStyledPage .wuxCharCard .wuxVitalityMax-flag[value=""] + .wuxStatTile,
+.wuxCharacterSheet .wuxStyledPage .wuxCharCard .wuxVitalityMax-flag[value="0"] + .wuxStatTile,
+.wuxCharacterSheet .wuxStyledPage .wuxCharCard .wuxVitalityMax-flag[value="1"] + .wuxStatTile {
+    display: none;
+}
+
+/* Titled groups of tiles (Derived Stats: Survival, Potency, Qi and Movement). */
 .wuxStatTileGroupTitle {
-    margin: 2px 0 3px 2px;
+    margin: 8px 0 3px 2px;
 
     color: #dacaaf;
     font-size: 11px;
@@ -2682,6 +2709,32 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
     background: #211714;
 }
 
+/* The whole row is the click area: the name's button gives up its own position, so its
+   checkbox fills the row instead, over the value too. */
+.wuxCharacterSheet .wuxStyledPage .wuxCharCard .wuxCharacterStatistics .wuxFlexTableItemGroup {
+    position: relative;
+}
+
+.wuxCharacterSheet .wuxStyledPage .wuxCharCard .wuxCharacterStatistics .wuxFlexTableItemGroup .wuxManualButton {
+    position: static;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxCharacterStatistics .wuxFlexTableItemGroup .wuxManualButton input {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.wuxCharacterSheet .wuxStyledPage .wuxCharCard .wuxCharacterStatistics .wuxFlexTableItemGroup:hover .wuxManualButton span {
+    color: #cbb691;
+}
+
 /* A lore row's value: its tier's name, muted, before the total. */
 .wuxCharCard .wuxCharacterStatistics .wuxLoreRankName {
     margin-right: 6px;
@@ -2689,6 +2742,19 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
     color: #dacaaf;
     font-size: 11px;
     font-weight: normal;
+}
+
+/* A lore row's name: its type, or the typed name of a custom one (printLoreStat). */
+.wuxCharacterSheet .wuxStyledPage .wuxCharCard .wuxManualButton .wuxLoreRowCustom,
+.wuxCharacterSheet .wuxStyledPage .wuxCharCard .wuxManualButton .wuxLoreRowUnset,
+.wuxCharacterSheet .wuxStyledPage .wuxCharCard .wuxLoreRowType-flag[value="0"] ~ .wuxManualButton .wuxLoreRowType,
+.wuxCharacterSheet .wuxStyledPage .wuxCharCard .wuxLoreRowType-flag[value="1"] ~ .wuxManualButton .wuxLoreRowType {
+    display: none;
+}
+
+.wuxCharacterSheet .wuxStyledPage .wuxCharCard .wuxLoreRowType-flag[value="1"] ~ .wuxManualButton .wuxLoreRowCustom,
+.wuxCharacterSheet .wuxStyledPage .wuxCharCard .wuxLoreRowType-flag[value="0"] ~ .wuxManualButton .wuxLoreRowUnset {
+    display: inline;
 }
 
 /* Lore rows (a repeating section per category, and its General Lore row above it): one per

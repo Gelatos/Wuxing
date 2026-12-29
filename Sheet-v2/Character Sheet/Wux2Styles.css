@@ -2282,10 +2282,9 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
     min-width: 0;
 }
 
-/* More Info stays on one line beside its switch. */
-.wuxStyledPage .wuxCharacterToggleRow .wuxMoreInfoButton {
-    flex: 0 0 auto;
-    white-space: nowrap;
+/* The switch row's own bottom margin (wuxSwitchRow) would space these out further. */
+.wuxStyledPage .wuxCharacterToggleRow.wuxSwitchRow {
+    margin-bottom: 0;
 }
 
 /* Inputs on the styled pages: a lighter slate than the panel, so they read as fields to
@@ -2604,9 +2603,31 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
 }
 
 .wuxCharacterSheet .wuxStyledPage .wuxCharCard .wuxStatTile .wuxStatTileNumber {
-    font-size: 18px;
+    font-size: 14px;
     font-weight: bold;
     line-height: 22px;
+}
+
+/* The better the rating, the bigger the number: 18, 16, 14 (average and unrated), 12, 11.
+   The colours are in WCSS-Specialized.css. Potency's own full-width tile stays large. */
+.wuxCharacterSheet .wuxStyledPage .wuxCharCard .wuxStatTile.wuxStatTileFull .wuxStatTileNumber {
+    font-size: 18px;
+}
+
+.wuxCharacterSheet .wuxStyledPage .wuxCharCard .wuxStatTile .wuxStatSummary-flag[value="2"] + .wuxStatSummary-value {
+    font-size: 18px;
+}
+
+.wuxCharacterSheet .wuxStyledPage .wuxCharCard .wuxStatTile .wuxStatSummary-flag[value="1"] + .wuxStatSummary-value {
+    font-size: 16px;
+}
+
+.wuxCharacterSheet .wuxStyledPage .wuxCharCard .wuxStatTile .wuxStatSummary-flag[value="n1"] + .wuxStatSummary-value {
+    font-size: 12px;
+}
+
+.wuxCharacterSheet .wuxStyledPage .wuxCharCard .wuxStatTile .wuxStatSummary-flag[value="n2"] + .wuxStatSummary-value {
+    font-size: 11px;
 }
 
 .wuxCharacterSheet .wuxStyledPage .wuxCharCard .wuxStatTile .wuxStatTileLabel {
@@ -2644,10 +2665,16 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
     display: block;
 }
 
-/* Titled groups of tiles (Derived Stats: Qi, Movement, Combat, Knowledge). Tiles keep a
-   third of the row each, so a group of one or two lines up with the full rows. */
+/* Vitality's tile shows only at a max of 2 or more. */
+.wuxCharacterSheet .wuxStyledPage .wuxCharCard .wuxVitalityMax-flag[value=""] + .wuxStatTile,
+.wuxCharacterSheet .wuxStyledPage .wuxCharCard .wuxVitalityMax-flag[value="0"] + .wuxStatTile,
+.wuxCharacterSheet .wuxStyledPage .wuxCharCard .wuxVitalityMax-flag[value="1"] + .wuxStatTile {
+    display: none;
+}
+
+/* Titled groups of tiles (Derived Stats: Survival, Potency, Qi and Movement). */
 .wuxStatTileGroupTitle {
-    margin: 2px 0 3px 2px;
+    margin: 8px 0 3px 2px;
 
     color: #dacaaf;
     font-size: 11px;
@@ -2682,6 +2709,32 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
     background: #211714;
 }
 
+/* The whole row is the click area: the name's button gives up its own position, so its
+   checkbox fills the row instead, over the value too. */
+.wuxCharacterSheet .wuxStyledPage .wuxCharCard .wuxCharacterStatistics .wuxFlexTableItemGroup {
+    position: relative;
+}
+
+.wuxCharacterSheet .wuxStyledPage .wuxCharCard .wuxCharacterStatistics .wuxFlexTableItemGroup .wuxManualButton {
+    position: static;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxCharacterStatistics .wuxFlexTableItemGroup .wuxManualButton input {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.wuxCharacterSheet .wuxStyledPage .wuxCharCard .wuxCharacterStatistics .wuxFlexTableItemGroup:hover .wuxManualButton span {
+    color: #cbb691;
+}
+
 /* A lore row's value: its tier's name, muted, before the total. */
 .wuxCharCard .wuxCharacterStatistics .wuxLoreRankName {
     margin-right: 6px;
@@ -2689,6 +2742,19 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
     color: #dacaaf;
     font-size: 11px;
     font-weight: normal;
+}
+
+/* A lore row's name: its type, or the typed name of a custom one (printLoreStat). */
+.wuxCharacterSheet .wuxStyledPage .wuxCharCard .wuxManualButton .wuxLoreRowCustom,
+.wuxCharacterSheet .wuxStyledPage .wuxCharCard .wuxManualButton .wuxLoreRowUnset,
+.wuxCharacterSheet .wuxStyledPage .wuxCharCard .wuxLoreRowType-flag[value="0"] ~ .wuxManualButton .wuxLoreRowType,
+.wuxCharacterSheet .wuxStyledPage .wuxCharCard .wuxLoreRowType-flag[value="1"] ~ .wuxManualButton .wuxLoreRowType {
+    display: none;
+}
+
+.wuxCharacterSheet .wuxStyledPage .wuxCharCard .wuxLoreRowType-flag[value="1"] ~ .wuxManualButton .wuxLoreRowCustom,
+.wuxCharacterSheet .wuxStyledPage .wuxCharCard .wuxLoreRowType-flag[value="0"] ~ .wuxManualButton .wuxLoreRowUnset {
+    display: inline;
 }
 
 /* Lore rows (a repeating section per category, and its General Lore row above it): one per
@@ -8909,36 +8975,6 @@ input[type=hidden].wuxTabButton.wuxTabGroup[value="Scene-Character"] ~ div.wuxJb
     vertical-align: top;
 }
 
-.sheet-rolltemplate-attackBox .sheet-formattedTextbox 
-{
-    padding: 4px 6px;
-
-    font-family: "Patrick Hand";
-    font-size: 12px;
-    line-height: 16px;
-    letter-spacing: 0.2ch;
-
-    display: inline-block;
-    border: 1px solid #333333;
-    border-radius: 3% 2% 5% 1% / 3% 1% 2% 4%;
-    background-color: #ffd6dd;
-    position: relative;
-}
-
-.sheet-rolltemplate-attackBox .sheet-formattedTextbox::before 
-{
-    content: '';
-    border: 1px solid #353535;
-    display: block;
-    width: 100%;
-    height: 100%;
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate3d(-50%, -50%, 0) scale(1.015) rotate(0.5deg);
-    border-radius: 1% 1% 2% 4% / 2% 6% 5% 4%;
-}
-
 .sheet-rolltemplate-graphBox .sheet-formattedTextbox 
 {
     width: 260px;
@@ -8988,7 +9024,8 @@ input[type=hidden].wuxTabButton.wuxTabGroup[value="Scene-Character"] ~ div.wuxJb
 
 .sheet-rolltemplate-infoBox .sheet-formattedTextbox,
 .sheet-rolltemplate-systemInfoBox .sheet-formattedTextbox,
-.sheet-rolltemplate-systemInfoAuxBox .sheet-formattedTextbox 
+.sheet-rolltemplate-systemInfoAuxBox .sheet-formattedTextbox,
+.sheet-rolltemplate-attackBox .sheet-formattedTextbox 
 {
     background: linear-gradient(to right, #86530f, #815822, #6e420a);
     padding: 3px;
@@ -8996,7 +9033,8 @@ input[type=hidden].wuxTabButton.wuxTabGroup[value="Scene-Character"] ~ div.wuxJb
     border-image: linear-gradient(45deg, #ffda11, #FCF6BA, #ffda11, #FBF5B7, #ffda11) 1;
 }
 .sheet-rolltemplate-systemInfoBox .sheet-formattedTextbox,
-.sheet-rolltemplate-systemInfoAuxBox .sheet-formattedTextbox 
+.sheet-rolltemplate-systemInfoAuxBox .sheet-formattedTextbox,
+.sheet-rolltemplate-attackBox .sheet-formattedTextbox 
 {
     background: #313235;
 }
@@ -9006,7 +9044,9 @@ input[type=hidden].wuxTabButton.wuxTabGroup[value="Scene-Character"] ~ div.wuxJb
 .sheet-rolltemplate-systemInfoBox .sheet-formattedTextbox::before,
 .sheet-rolltemplate-systemInfoBox .sheet-formattedTextbox::after,
 .sheet-rolltemplate-systemInfoAuxBox .sheet-formattedTextbox::before,
-.sheet-rolltemplate-systemInfoAuxBox .sheet-formattedTextbox::after
+.sheet-rolltemplate-systemInfoAuxBox .sheet-formattedTextbox::after,
+.sheet-rolltemplate-attackBox .sheet-formattedTextbox::before,
+.sheet-rolltemplate-attackBox .sheet-formattedTextbox::after
 {
     content: "";
     position: absolute;
@@ -9018,19 +9058,22 @@ input[type=hidden].wuxTabButton.wuxTabGroup[value="Scene-Character"] ~ div.wuxJb
 }
 .sheet-rolltemplate-infoBox .sheet-formattedTextbox::before,
 .sheet-rolltemplate-systemInfoBox .sheet-formattedTextbox::before,
-.sheet-rolltemplate-systemInfoAuxBox .sheet-formattedTextbox::before
+.sheet-rolltemplate-systemInfoAuxBox .sheet-formattedTextbox::before,
+.sheet-rolltemplate-attackBox .sheet-formattedTextbox::before
 {
     left: 3px;
 }
 .sheet-rolltemplate-infoBox .sheet-formattedTextbox::after,
 .sheet-rolltemplate-systemInfoBox .sheet-formattedTextbox::after,
-.sheet-rolltemplate-systemInfoAuxBox .sheet-formattedTextbox::after 
+.sheet-rolltemplate-systemInfoAuxBox .sheet-formattedTextbox::after,
+.sheet-rolltemplate-attackBox .sheet-formattedTextbox::after 
 {
     right: 3px;
 }
 .sheet-rolltemplate-infoBox .sheet-inner-border,
 .sheet-rolltemplate-systemInfoBox .sheet-inner-border,
-.sheet-rolltemplate-systemInfoAuxBox .sheet-inner-border
+.sheet-rolltemplate-systemInfoAuxBox .sheet-inner-border,
+.sheet-rolltemplate-attackBox .sheet-inner-border
 {
     position: relative;
     border: 2px solid #ddc957;
@@ -9042,7 +9085,9 @@ input[type=hidden].wuxTabButton.wuxTabGroup[value="Scene-Character"] ~ div.wuxJb
 .sheet-rolltemplate-systemInfoBox .sheet-inner-border::before,
 .sheet-rolltemplate-systemInfoBox .sheet-inner-border::after,
 .sheet-rolltemplate-systemInfoAuxBox .sheet-inner-border::before,
-.sheet-rolltemplate-systemInfoAuxBox .sheet-inner-border::after 
+.sheet-rolltemplate-systemInfoAuxBox .sheet-inner-border::after,
+.sheet-rolltemplate-attackBox .sheet-inner-border::before,
+.sheet-rolltemplate-attackBox .sheet-inner-border::after 
 {
     content: "";
     position: absolute;
@@ -9055,13 +9100,15 @@ input[type=hidden].wuxTabButton.wuxTabGroup[value="Scene-Character"] ~ div.wuxJb
 
 .sheet-rolltemplate-infoBox .sheet-inner-border::before,
 .sheet-rolltemplate-systemInfoBox .sheet-inner-border::before,
-.sheet-rolltemplate-systemInfoAuxBox .sheet-inner-border::before 
+.sheet-rolltemplate-systemInfoAuxBox .sheet-inner-border::before,
+.sheet-rolltemplate-attackBox .sheet-inner-border::before 
 {
     left: -2px;
 }
 .sheet-rolltemplate-infoBox .sheet-inner-border::after,
 .sheet-rolltemplate-systemInfoBox .sheet-inner-border::after,
-.sheet-rolltemplate-systemInfoAuxBox .sheet-inner-border::after
+.sheet-rolltemplate-systemInfoAuxBox .sheet-inner-border::after,
+.sheet-rolltemplate-attackBox .sheet-inner-border::after
 {
     right: -2px;
 }
@@ -9072,7 +9119,8 @@ input[type=hidden].wuxTabButton.wuxTabGroup[value="Scene-Character"] ~ div.wuxJb
 .sheet-rolltemplate-infoBox .sheet-wuxSubheader,
 .sheet-rolltemplate-infoBox .sheet-wuxDesc,
 .sheet-rolltemplate-systemInfoBox .sheet-wuxTitle,
-.sheet-rolltemplate-systemInfoAuxBox .sheet-wuxTitle
+.sheet-rolltemplate-systemInfoAuxBox .sheet-wuxTitle,
+.sheet-rolltemplate-attackBox .sheet-wuxTitle
 {
     margin: 0px;
     padding: 0px;
@@ -9123,7 +9171,9 @@ input[type=hidden].wuxTabButton.wuxTabGroup[value="Scene-Character"] ~ div.wuxJb
 
 .sheet-rolltemplate-systemInfoBox .sheet-wuxTitle,
 .sheet-rolltemplate-systemInfoBox .sheet-formattedTextbox,
-.sheet-rolltemplate-systemInfoAuxBox .sheet-formattedTextbox
+.sheet-rolltemplate-systemInfoAuxBox .sheet-formattedTextbox,
+.sheet-rolltemplate-attackBox .sheet-wuxTitle,
+.sheet-rolltemplate-attackBox .sheet-formattedTextbox
 {
     font-family: "Courier New", monospace;
     font-size: 13px;
@@ -9138,12 +9188,15 @@ input[type=hidden].wuxTabButton.wuxTabGroup[value="Scene-Character"] ~ div.wuxJb
 .sheet-rolltemplate-systemInfoBox .sheet-wuxTitle div,
 .sheet-rolltemplate-systemInfoBox .sheet-formattedTextbox div,
 .sheet-rolltemplate-systemInfoAuxBox .sheet-wuxTitle div,
-.sheet-rolltemplate-systemInfoAuxBox .sheet-formattedTextbox div
+.sheet-rolltemplate-systemInfoAuxBox .sheet-formattedTextbox div,
+.sheet-rolltemplate-attackBox .sheet-wuxTitle div,
+.sheet-rolltemplate-attackBox .sheet-formattedTextbox div
 {
     margin-bottom: 5px;
 }
 
-.sheet-rolltemplate-systemInfoBox .inlinerollresult
+.sheet-rolltemplate-systemInfoBox .inlinerollresult,
+.sheet-rolltemplate-attackBox .inlinerollresult
 {
     color: #e60aa0;
 }
@@ -9631,7 +9684,6 @@ Roll template modified roll button
 ============================= */
 .sheet-rolltemplate-infoBox .sheet-formattedTextbox a[href^="!"],
 /* .sheet-rolltemplate-systemInfoAuxBox .sheet-formattedTextbox a[href^="!"], */
-.sheet-rolltemplate-attackBox .sheet-formattedTextbox a[href^="!"],
 .sheet-rolltemplate-combatTracker .sheet-container a[href^="!"],
 .sheet-rolltemplate-ctmsg .sheet-chatsub .sheet-interactions a[href^="!"],
 .sheet-rolltemplate-ctinteract .sheet-chatsub a[href^="!"]
@@ -9700,17 +9752,39 @@ Roll template modified roll button
 .sheet-rolltemplate-systemInfoAuxBox a[href="#"],
 .sheet-rolltemplate-systemInfoAuxBox a[href="#"]:visited,
 .sheet-rolltemplate-systemInfoAuxBox a[href="#"]:hover,
-.sheet-rolltemplate-systemInfoAuxBox a[href="#"]:focus
+.sheet-rolltemplate-systemInfoAuxBox a[href="#"]:focus,
+.sheet-rolltemplate-attackBox a.showtip,
+.sheet-rolltemplate-attackBox a.showtip:visited,
+.sheet-rolltemplate-attackBox a.showtip:hover,
+.sheet-rolltemplate-attackBox a.showtip:focus,
+.sheet-rolltemplate-attackBox a[title],
+.sheet-rolltemplate-attackBox a[title]:visited,
+.sheet-rolltemplate-attackBox a[title]:hover,
+.sheet-rolltemplate-attackBox a[title]:focus,
+.sheet-rolltemplate-attackBox a[original-title],
+.sheet-rolltemplate-attackBox a[original-title]:visited,
+.sheet-rolltemplate-attackBox a[original-title]:hover,
+.sheet-rolltemplate-attackBox a[original-title]:focus,
+.sheet-rolltemplate-attackBox a[data-original-title],
+.sheet-rolltemplate-attackBox a[data-original-title]:visited,
+.sheet-rolltemplate-attackBox a[data-original-title]:hover,
+.sheet-rolltemplate-attackBox a[data-original-title]:focus,
+.sheet-rolltemplate-attackBox a[href="#"],
+.sheet-rolltemplate-attackBox a[href="#"]:visited,
+.sheet-rolltemplate-attackBox a[href="#"]:hover,
+.sheet-rolltemplate-attackBox a[href="#"]:focus
 {
     color: #ff9ed8 !important;
 }
 
 /* Technique results: the check line's "passed" / "failed" (TechniqueUseResolver.getCheckOutcome). */
-.sheet-rolltemplate-systemInfoBox .sheet-wuxPassed
+.sheet-rolltemplate-systemInfoBox .sheet-wuxPassed,
+.sheet-rolltemplate-attackBox .sheet-wuxPassed
 {
     color: #7ee07a;
 }
-.sheet-rolltemplate-systemInfoBox .sheet-wuxFailed
+.sheet-rolltemplate-systemInfoBox .sheet-wuxFailed,
+.sheet-rolltemplate-attackBox .sheet-wuxFailed
 {
     color: #ff7b72;
 }
@@ -9736,7 +9810,27 @@ Roll template modified roll button
 .sheet-rolltemplate-systemInfoBox a[href="#"],
 .sheet-rolltemplate-systemInfoBox a[href="#"]:visited,
 .sheet-rolltemplate-systemInfoBox a[href="#"]:hover,
-.sheet-rolltemplate-systemInfoBox a[href="#"]:focus
+.sheet-rolltemplate-systemInfoBox a[href="#"]:focus,
+.sheet-rolltemplate-attackBox a.showtip,
+.sheet-rolltemplate-attackBox a.showtip:visited,
+.sheet-rolltemplate-attackBox a.showtip:hover,
+.sheet-rolltemplate-attackBox a.showtip:focus,
+.sheet-rolltemplate-attackBox a[title],
+.sheet-rolltemplate-attackBox a[title]:visited,
+.sheet-rolltemplate-attackBox a[title]:hover,
+.sheet-rolltemplate-attackBox a[title]:focus,
+.sheet-rolltemplate-attackBox a[original-title],
+.sheet-rolltemplate-attackBox a[original-title]:visited,
+.sheet-rolltemplate-attackBox a[original-title]:hover,
+.sheet-rolltemplate-attackBox a[original-title]:focus,
+.sheet-rolltemplate-attackBox a[data-original-title],
+.sheet-rolltemplate-attackBox a[data-original-title]:visited,
+.sheet-rolltemplate-attackBox a[data-original-title]:hover,
+.sheet-rolltemplate-attackBox a[data-original-title]:focus,
+.sheet-rolltemplate-attackBox a[href="#"],
+.sheet-rolltemplate-attackBox a[href="#"]:visited,
+.sheet-rolltemplate-attackBox a[href="#"]:hover,
+.sheet-rolltemplate-attackBox a[href="#"]:focus
 {
     font-weight: bold !important;
     text-decoration: underline dotted !important;
@@ -13807,9 +13901,20 @@ div.wuxButton.wuxManualButton:hover span {
     background-color: #ffbf3a;
 }
 
+/* Swift's edge is a band of slashes instead of a flat bar: a thin line on its right, then a fade
+   that darkens it down the card, over a repeating tile of two slashes. The chat card's, below,
+   is the same. */
 .wuxFeatAccent-flag[value^="Swift"] + .wuxFeatCard
 {
-    border-left-color: #ffdf29;
+    padding-left: 14px;
+    border-left-width: 0;
+    background-image:
+        linear-gradient(to right, #ffdf29, #ffdf29),
+        linear-gradient(to bottom, rgba(20, 10, 8, 0) 0%, rgba(20, 10, 8, 0) 25%, #140a08 96%),
+        linear-gradient(to bottom right, #ffdf29 0%, #ffdf29 25%, #3a1210 25%, #3a1210 50%, #ffdf29 50%, #ffdf29 75%, #3a1210 75%, #3a1210 100%);
+    background-position: 13px 0, 0 0, 0 0;
+    background-size: 1px 100%, 13px 100%, 13px 18px;
+    background-repeat: no-repeat, no-repeat, repeat-y;
 }
 
 .wuxFeatChip-flag[value^="Swift"] + .wuxFeatChip
@@ -13819,7 +13924,15 @@ div.wuxButton.wuxManualButton:hover span {
 
 .sheet-rolltemplate-technique .sheet-wuxFeatAccent-Swift
 {
-    border-left-color: #ffdf29;
+    padding-left: 14px;
+    border-left-width: 0;
+    background-image:
+        linear-gradient(to right, #ffdf29, #ffdf29),
+        linear-gradient(to bottom, rgba(20, 10, 8, 0) 0%, rgba(20, 10, 8, 0) 25%, #140a08 96%),
+        linear-gradient(to bottom right, #ffdf29 0%, #ffdf29 25%, #3a1210 25%, #3a1210 50%, #ffdf29 50%, #ffdf29 75%, #3a1210 75%, #3a1210 100%);
+    background-position: 13px 0, 0 0, 0 0;
+    background-size: 1px 100%, 13px 100%, 13px 18px;
+    background-repeat: no-repeat, no-repeat, repeat-y;
 }
 
 .sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatChip-Swift
@@ -13907,9 +14020,19 @@ div.wuxButton.wuxManualButton:hover span {
     background-color: #b98cff;
 }
 
+/* Tempo's edge is a thick line and a thin one, under a fade like Swift's. No repeating pattern:
+   one was tried and was distracting. The chat card's, below, is the same. */
 .wuxFeatAccent-flag[value^="Tempo"] + .wuxFeatCard
 {
-    border-left-color: #fb93e7;
+    padding-left: 10px;
+    border-left-width: 0;
+    background-image:
+        linear-gradient(to bottom, rgba(20, 10, 8, 0) 0%, rgba(20, 10, 8, 0) 25%, #140a08 96%),
+        linear-gradient(to right, #fb93e7, #fb93e7),
+        linear-gradient(to right, #fb93e7, #fb93e7);
+    background-position: 0 0, 0 0, 7px 0;
+    background-size: 9px 100%, 4px 100%, 2px 100%;
+    background-repeat: no-repeat;
 }
 
 .wuxFeatChip-flag[value^="Tempo"] + .wuxFeatChip
@@ -13919,7 +14042,15 @@ div.wuxButton.wuxManualButton:hover span {
 
 .sheet-rolltemplate-technique .sheet-wuxFeatAccent-Tempo
 {
-    border-left-color: #fb93e7;
+    padding-left: 10px;
+    border-left-width: 0;
+    background-image:
+        linear-gradient(to bottom, rgba(20, 10, 8, 0) 0%, rgba(20, 10, 8, 0) 25%, #140a08 96%),
+        linear-gradient(to right, #fb93e7, #fb93e7),
+        linear-gradient(to right, #fb93e7, #fb93e7);
+    background-position: 0 0, 0 0, 7px 0;
+    background-size: 9px 100%, 4px 100%, 2px 100%;
+    background-repeat: no-repeat;
 }
 
 .sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatChip-Tempo
@@ -13927,9 +14058,19 @@ div.wuxButton.wuxManualButton:hover span {
     background-color: #fb93e7;
 }
 
+/* Reaction's edge is a solid bar under a fade like Swift's, with one slanted cut near the top.
+   The chat card's, below, is the same. */
 .wuxFeatAccent-flag[value^="Reaction"] + .wuxFeatCard
 {
-    border-left-color: #ff8f8f;
+    padding-left: 11px;
+    border-left-width: 0;
+    background-image:
+        linear-gradient(to bottom right, rgba(20, 10, 8, 0) 0%, rgba(20, 10, 8, 0) 38%, #140a08 38%, #140a08 62%, rgba(20, 10, 8, 0) 62%),
+        linear-gradient(to bottom, rgba(20, 10, 8, 0) 0%, rgba(20, 10, 8, 0) 25%, #140a08 96%),
+        linear-gradient(to right, #ff8f8f, #ff8f8f);
+    background-position: 0 24px, 0 0, 0 0;
+    background-size: 10px 20px, 10px 100%, 10px 100%;
+    background-repeat: no-repeat;
 }
 
 .wuxFeatChip-flag[value^="Reaction"] + .wuxFeatChip
@@ -13939,7 +14080,15 @@ div.wuxButton.wuxManualButton:hover span {
 
 .sheet-rolltemplate-technique .sheet-wuxFeatAccent-Reaction
 {
-    border-left-color: #ff8f8f;
+    padding-left: 11px;
+    border-left-width: 0;
+    background-image:
+        linear-gradient(to bottom right, rgba(20, 10, 8, 0) 0%, rgba(20, 10, 8, 0) 38%, #140a08 38%, #140a08 62%, rgba(20, 10, 8, 0) 62%),
+        linear-gradient(to bottom, rgba(20, 10, 8, 0) 0%, rgba(20, 10, 8, 0) 25%, #140a08 96%),
+        linear-gradient(to right, #ff8f8f, #ff8f8f);
+    background-position: 0 24px, 0 0, 0 0;
+    background-size: 10px 20px, 10px 100%, 10px 100%;
+    background-repeat: no-repeat;
 }
 
 .sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatChip-Reaction
@@ -15801,7 +15950,7 @@ div.wuxButton.wuxManualButton:hover span {
 
 /*========================================
     Actions page (DisplayActionSheet, WuxGS-Base.js): cards in the styled pages'
-    look, with the technique filters as a row of pills.
+    look, with the technique filters as two rows of pills: phases, then kinds.
 ========================================*/
 
 .wuxActionsPage .wuxActionsFilterRow
@@ -15810,6 +15959,11 @@ div.wuxButton.wuxManualButton:hover span {
     flex-wrap: wrap;
     align-items: center;
     gap: 4px;
+    margin: 0 0 6px;
+}
+
+.wuxActionsPage .wuxActionsFilters
+{
     margin: 4px 0 8px;
 }
 
@@ -15893,14 +16047,15 @@ div.wuxButton.wuxManualButton:hover span {
     Technique sections (Actions page, buildTechniqueSections in WuxGS-Base.js): one
     per action type, with its basic actions (printed into the sheet) ahead of the
     character's own techniques.
-    The filters (WuxTechSections.FilterNames, WAPI-Filter.js) are these rules alone:
+    The filters (WuxTechSections.FilterRows, WAPI-Filter.js) are these rules alone:
     .wuxTechFilter-flag holds the chosen one, in front of .wuxTechSections. Any other
     value there shows everything, like "All".
     .wuxTechGroup is hidden when the filter leaves the section out, .wuxTechSection
     inside it when the section has nothing to show, so neither overrules the other.
 ========================================*/
 /* A section shows when one of its rows or basic actions does. Their flag is "0" while
-   the technique is hidden; a row's otherwise says what grants it. */
+   the technique is hidden; a row's otherwise says what grants it, and "Unusable" too when the
+   Hide Unusable Techniques setting hides it. Job, Styles, Perks and Gear show those anyway. */
 .wuxTechSection
 {
     display: none;
@@ -15908,12 +16063,17 @@ div.wuxButton.wuxManualButton:hover span {
 }
 
 .wuxTechSection:has(.wuxBasicTech-flag:not([value="0"])),
-.wuxTechSection:has(.repitem .wuxTechRow-flag:not([value="0"]))
+.wuxTechSection:has(.repitem .wuxTechRow-flag:not([value="0"]):not([value~="Unusable"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechSections .wuxTechSection:has(.repitem .wuxTechRow-flag[value~="Unusable"]),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechSections .wuxTechSection:has(.repitem .wuxTechRow-flag[value~="Unusable"]),
+.wuxTechFilter-flag[value="Perks"] ~ .wuxTechSections .wuxTechSection:has(.repitem .wuxTechRow-flag[value~="Unusable"]),
+.wuxTechFilter-flag[value="Gear"] ~ .wuxTechSections .wuxTechSection:has(.repitem .wuxTechRow-flag[value~="Unusable"])
 {
     display: block;
 }
 
-.wuxTechSection .repcontainer > .repitem:has(.wuxTechRow-flag[value="0"])
+.wuxTechSection .repcontainer > .repitem:has(.wuxTechRow-flag[value="0"]),
+.wuxTechFilter-flag:not([value="Job"]):not([value="Styles"]):not([value="Perks"]):not([value="Gear"]) ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag[value~="Unusable"])
 {
     display: none;
 }
@@ -16075,25 +16235,9 @@ div.wuxButton.wuxManualButton:hover span {
 
 .wuxTechFilter-flag[value="Combat"] ~ .wuxTechSections .wuxTechCallAssist,
 .wuxTechFilter-flag[value="Social"] ~ .wuxTechSections .wuxTechCallAssist,
-.wuxTechFilter-flag[value="Turn Start"] ~ .wuxTechSections .wuxTechFreeMoveReady
+.wuxTechFilter-flag[value="Turn Start"] ~ .wuxTechSections .wuxTechFreeMove
 {
     display: flex;
-}
-
-/* .wuxTechInjured-flag is "1" when the turn started with the character Injured. */
-.wuxTechInjured-flag[value="1"] ~ .wuxTechSections .wuxTechRule.wuxTechFreeMove.wuxTechFreeMoveReady
-{
-    display: none;
-}
-
-.wuxTechInjured-flag[value="1"] ~ .wuxTechSections .wuxTechFreeMoveInjured
-{
-    display: flex;
-}
-
-.wuxTechFilter-flag:not([value="Turn Start"]) ~ .wuxTechSections .wuxTechFreeMove.wuxTechFreeMoveInjured
-{
-    display: none;
 }
 
 .wuxTechRule .wuxTechRuleFigure
@@ -16138,17 +16282,79 @@ div.wuxButton.wuxManualButton:hover span {
     color: #ffbf3a;
 }
 
-.wuxTechRule.wuxTechFreeMoveInjured
+/* Roll20 puts a die in front of every roll button's text. A new kind of roll button needs a
+   line here, unless it is a wuxButton or wuxSmallButton (WCSS-Base.css). */
+.wuxTechRuleUse::before,
+.wuxQiUse::before,
+.wuxPushUse::before,
+.wuxFocusUse::before,
+.wuxFocusEnd::before,
+.wuxFocusFree::before,
+.wuxTechTurnEndButton::before,
+.wuxPhaseButton::before
 {
-    background: #1c1714;
-    border-color: #6b5f55;
-    color: #ff8f8f;
+    display: none !important;
+    content: "" !important;
 }
 
-.wuxTechFreeMoveInjured .wuxTechRuleNumber,
-.wuxTechFreeMoveInjured .wuxTechRuleTitle
+/* Their Use button (buildRuleUse, WuxGS-Base.js). Its ::after covers the panel, so all of it
+   can be clicked. */
+.wuxTechSections .wuxTechRule
 {
-    color: #a89c8e;
+    position: relative;
+}
+
+.wuxTechRule .wuxTechRuleText
+{
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.wuxSheetBody .wuxStyledPage .wuxTechRule .wuxTechRuleUse
+{
+    position: static;
+    flex: 0 0 76px;
+    box-sizing: border-box;
+    height: auto;
+    min-height: 44px;
+    margin: 0 0 0 14px;
+    padding: 0;
+    background: #fb93e7;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    text-shadow: none;
+    color: #26141f;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+.wuxSheetBody .wuxStyledPage .wuxTechRule .wuxTechRuleUse::after
+{
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    cursor: pointer;
+}
+
+.wuxSheetBody .wuxStyledPage .wuxTechRule:hover .wuxTechRuleUse
+{
+    background: #fdc4f1;
+}
+
+.wuxSheetBody .wuxStyledPage .wuxTechRule.wuxTechFreeMove .wuxTechRuleUse
+{
+    background: #ffbf3a;
+    color: #2a1f0c;
+}
+
+.wuxSheetBody .wuxStyledPage .wuxTechRule.wuxTechFreeMove:hover .wuxTechRuleUse
+{
+    background: #ffd88a;
 }
 
 /* The free Swift and Aside techniques that give Qi (buildQiActions, WuxGS-Base.js): Swift ones
@@ -16357,10 +16563,10 @@ div.wuxButton.wuxManualButton:hover span {
     display: block;
 }
 
-.wuxTechFilter-flag[value="Round Start"] ~ .wuxTechSections:has(.wuxTechGroupRoundStart .repitem .wuxTechRow-flag:not([value="0"])) .wuxTechNoRoundStart,
+.wuxTechFilter-flag[value="Round Start"] ~ .wuxTechSections:has(.wuxTechGroupRoundStart .repitem .wuxTechRow-flag:not([value="0"]):not([value~="Unusable"])) .wuxTechNoRoundStart,
 .wuxTechFilter-flag[value="Round Start"] ~ .wuxTechSections:has(.wuxTechGroupRoundStart .wuxBasicTech-flag:not([value="0"])) .wuxTechNoRoundStart,
 .wuxTechFilter-flag[value="Round Start"] ~ .wuxTechSections:has(.wuxPush-flag[value="1"]) .wuxTechNoRoundStart,
-.wuxTechFilter-flag[value="Limited"] ~ .wuxTechSections:has(.wuxTechStageLimited .repitem .wuxTechRow-flag:not([value="0"])) .wuxTechNoLimited,
+.wuxTechFilter-flag[value="Limited"] ~ .wuxTechSections:has(.wuxTechStageLimited .repitem .wuxTechRow-flag:not([value="0"]):not([value~="Unusable"])) .wuxTechNoLimited,
 .wuxTechFilter-flag[value="Limited"] ~ .wuxTechSections:has(.wuxTechStageLimited .wuxBasicTech-flag:not([value="0"])) .wuxTechNoLimited
 {
     display: none;
@@ -17403,7 +17609,11 @@ div.wuxButton.wuxManualButton:hover span {
     display: none;
 }
 
-.wuxTechSection:has(.repitem .wuxTechRow-flag:not([value="0"])) .wuxLearnedTechBar
+.wuxTechSection:has(.repitem .wuxTechRow-flag:not([value="0"]):not([value~="Unusable"])) .wuxLearnedTechBar,
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechSections .wuxTechSection:has(.repitem .wuxTechRow-flag[value~="Unusable"]) .wuxLearnedTechBar,
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechSections .wuxTechSection:has(.repitem .wuxTechRow-flag[value~="Unusable"]) .wuxLearnedTechBar,
+.wuxTechFilter-flag[value="Perks"] ~ .wuxTechSections .wuxTechSection:has(.repitem .wuxTechRow-flag[value~="Unusable"]) .wuxLearnedTechBar,
+.wuxTechFilter-flag[value="Gear"] ~ .wuxTechSections .wuxTechSection:has(.repitem .wuxTechRow-flag[value~="Unusable"]) .wuxLearnedTechBar
 {
     display: flex;
 }
@@ -20787,6 +20997,14 @@ div.wuxButton.wuxManualButton:hover span {
     color: #1a1210;
 }
 
+/* The whole title takes the click; the checkbox's default margin left a dead rim. */
+.wuxCharacterSheet .wuxHeader2 .wuxHeaderManualButton input
+{
+    width: 100%;
+    height: 100%;
+    margin: 0;
+}
+
 .wuxHeader2 .wuxButton.wuxHeaderManualButton:hover .wuxHeaderInfoIcon
 {
     background-color: #f2d68a;
@@ -22916,7 +23134,8 @@ div.wuxButton.wuxManualButton:hover span {
 
 .sheet-rolltemplate-infoBox .sheet-formattedTextbox,
 .sheet-rolltemplate-systemInfoBox .sheet-formattedTextbox,
-.sheet-rolltemplate-systemInfoAuxBox .sheet-formattedTextbox {
+.sheet-rolltemplate-systemInfoAuxBox .sheet-formattedTextbox,
+.sheet-rolltemplate-attackBox .sheet-formattedTextbox {
     background: #0e0908;
     border: 1px solid #a67a37;
     border-image: none;
@@ -22929,13 +23148,16 @@ div.wuxButton.wuxManualButton:hover span {
 .sheet-rolltemplate-systemInfoBox .sheet-formattedTextbox::before,
 .sheet-rolltemplate-systemInfoBox .sheet-formattedTextbox::after,
 .sheet-rolltemplate-systemInfoAuxBox .sheet-formattedTextbox::before,
-.sheet-rolltemplate-systemInfoAuxBox .sheet-formattedTextbox::after {
+.sheet-rolltemplate-systemInfoAuxBox .sheet-formattedTextbox::after,
+.sheet-rolltemplate-attackBox .sheet-formattedTextbox::before,
+.sheet-rolltemplate-attackBox .sheet-formattedTextbox::after {
     display: none;
 }
 
 .sheet-rolltemplate-infoBox .sheet-inner-border,
 .sheet-rolltemplate-systemInfoBox .sheet-inner-border,
-.sheet-rolltemplate-systemInfoAuxBox .sheet-inner-border {
+.sheet-rolltemplate-systemInfoAuxBox .sheet-inner-border,
+.sheet-rolltemplate-attackBox .sheet-inner-border {
     background-color: #0e0908;
     background-image:
         linear-gradient(to right, #d9b25e, #d9b25e),
@@ -22959,12 +23181,15 @@ div.wuxButton.wuxManualButton:hover span {
 .sheet-rolltemplate-systemInfoBox .sheet-inner-border::before,
 .sheet-rolltemplate-systemInfoBox .sheet-inner-border::after,
 .sheet-rolltemplate-systemInfoAuxBox .sheet-inner-border::before,
-.sheet-rolltemplate-systemInfoAuxBox .sheet-inner-border::after {
+.sheet-rolltemplate-systemInfoAuxBox .sheet-inner-border::after,
+.sheet-rolltemplate-attackBox .sheet-inner-border::before,
+.sheet-rolltemplate-attackBox .sheet-inner-border::after {
     display: none;
 }
 
 .sheet-rolltemplate-systemInfoBox .sheet-wuxTitle,
-.sheet-rolltemplate-systemInfoAuxBox .sheet-wuxTitle {
+.sheet-rolltemplate-systemInfoAuxBox .sheet-wuxTitle,
+.sheet-rolltemplate-attackBox .sheet-wuxTitle {
     background: transparent;
     color: #f3e6cc;
     font-family: Helvetica, Arial, sans-serif;
@@ -22974,7 +23199,8 @@ div.wuxButton.wuxManualButton:hover span {
 }
 
 .sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxOptTitle,
-.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle b {
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle b,
+.sheet-rolltemplate-attackBox .sheet-wuxTitle b {
     font-family: "Noto Serif TC", "Source Serif Pro", Georgia, serif;
     color: #f0cd7f;
     font-size: 14px;
@@ -22994,7 +23220,8 @@ div.wuxButton.wuxManualButton:hover span {
 }
 
 .sheet-rolltemplate-systemInfoBox .sheet-formattedTextbox a[href^="!"],
-.sheet-rolltemplate-systemInfoAuxBox .sheet-formattedTextbox a[href^="!"] {
+.sheet-rolltemplate-systemInfoAuxBox .sheet-formattedTextbox a[href^="!"],
+.sheet-rolltemplate-attackBox .sheet-formattedTextbox a[href^="!"] {
     background-color: #d9b25e;
     color: #2a120c;
     border: 1px solid #8a6a22;
@@ -23132,17 +23359,6 @@ div.wuxButton.wuxManualButton:hover span {
 .sheet-rolltemplate-historyBox .sheet-vertical-decoration {
     opacity: .35;
     filter: invert(1);
-}
-
-.sheet-rolltemplate-attackBox .sheet-formattedTextbox {
-    background-color: #f3cfc0;
-    color: #4a1210;
-    border: 1px solid #8d1f19;
-    border-radius: 0;
-}
-
-.sheet-rolltemplate-attackBox .sheet-formattedTextbox::before {
-    display: none;
 }
 
 .sheet-rolltemplate-quest h1 {
@@ -23621,4 +23837,20 @@ div.wuxButton.wuxManualButton:hover span {
 .sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatureUseBlock {
     border-top-color: #5c4020;
     background-color: #0e0908;
+}
+
+/* !a: the !s box in red, for announcements that need an answer. */
+.sheet-rolltemplate-attackBox .sheet-formattedTextbox {
+    background: #5c0f0b;
+    border: 1px solid #e0b45c;
+}
+
+.sheet-rolltemplate-attackBox .sheet-inner-border {
+    background-color: #6e130e;
+    border: 1px solid #c4453a;
+}
+
+.sheet-rolltemplate-attackBox .sheet-wuxTitle {
+    color: #fff3df;
+    font-weight: bold;
 }

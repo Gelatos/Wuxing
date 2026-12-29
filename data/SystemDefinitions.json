@@ -246,7 +246,7 @@
     {
       "Name": "OverviewCharacter",
       "Group": "Page",
-      "Description": "You can enter the Advancement section from here to update or change character statistics and level up your character. You can also update core resources on your character such as Vitality, boons, or status effects."
+      "Description": "You can enter the Advancement section from here to update or change character statistics and level up your character. You can also update core resources on your character such as Surge, boons, or status effects."
     },
     {
       "Name": "OverviewResources",
@@ -576,13 +576,13 @@
       "Group": "Title"
     },
     {
-      "Name": "DerivedQi",
-      "Title": "Qi",
+      "Name": "DerivedSurvival",
+      "Title": "Survival",
       "Group": "Title"
     },
     {
       "Name": "DerivedMovement",
-      "Title": "Movement",
+      "Title": "Qi and Movement",
       "Group": "Title"
     },
     {
@@ -1703,7 +1703,7 @@
       "Name": "HideUnusableTechniques",
       "Title": "Hide Unusable Techniques",
       "Group": "Forme",
-      "Description": "If this is on, the Actions page leaves out techniques this character can't use right now, such as ones that need another affinity or different gear. If it is off, they are shown with the reason they can't be used. Techniques above your max CR or for another ancestry are always left out."
+      "Description": "If this is on, the Actions page leaves out techniques this character can't use right now, such as ones that need another affinity or different gear. The Job, Styles, Perks, and Gear filters still show them. If it is off, they are always shown with the reason they can't be used. Techniques above your max CR or for another ancestry are always left out."
     },
     {
       "Name": "AllowOverspending",
@@ -1949,13 +1949,7 @@
       "Name": "FreeMove",
       "Title": "Free Move",
       "Group": "Action",
-      "Description": "This movement comes from your Base Speed. You may move up to {BaseSpeed} spaces, free, once per round. You lose it if you use anything other than a {Swift} action or a {Reaction} first."
-    },
-    {
-      "Name": "FreeMoveInjured",
-      "Title": "No Free Move",
-      "Group": "Action",
-      "Description": "You are Injured, so you can't use your Base Speed to Free Move this turn."
+      "Description": "This movement comes from your Base Speed. You may move up to {BaseSpeed} spaces, free, once per round."
     },
     {
       "Name": "StyleFilter",

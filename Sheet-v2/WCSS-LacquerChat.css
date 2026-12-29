@@ -61,7 +61,8 @@
 
 .sheet-rolltemplate-infoBox .sheet-formattedTextbox,
 .sheet-rolltemplate-systemInfoBox .sheet-formattedTextbox,
-.sheet-rolltemplate-systemInfoAuxBox .sheet-formattedTextbox {
+.sheet-rolltemplate-systemInfoAuxBox .sheet-formattedTextbox,
+.sheet-rolltemplate-attackBox .sheet-formattedTextbox {
     background: #0e0908;
     border: 1px solid #a67a37;
     border-image: none;
@@ -74,13 +75,16 @@
 .sheet-rolltemplate-systemInfoBox .sheet-formattedTextbox::before,
 .sheet-rolltemplate-systemInfoBox .sheet-formattedTextbox::after,
 .sheet-rolltemplate-systemInfoAuxBox .sheet-formattedTextbox::before,
-.sheet-rolltemplate-systemInfoAuxBox .sheet-formattedTextbox::after {
+.sheet-rolltemplate-systemInfoAuxBox .sheet-formattedTextbox::after,
+.sheet-rolltemplate-attackBox .sheet-formattedTextbox::before,
+.sheet-rolltemplate-attackBox .sheet-formattedTextbox::after {
     display: none;
 }
 
 .sheet-rolltemplate-infoBox .sheet-inner-border,
 .sheet-rolltemplate-systemInfoBox .sheet-inner-border,
-.sheet-rolltemplate-systemInfoAuxBox .sheet-inner-border {
+.sheet-rolltemplate-systemInfoAuxBox .sheet-inner-border,
+.sheet-rolltemplate-attackBox .sheet-inner-border {
     background-color: #0e0908;
     background-image:
         linear-gradient(to right, #d9b25e, #d9b25e),
@@ -104,12 +108,15 @@
 .sheet-rolltemplate-systemInfoBox .sheet-inner-border::before,
 .sheet-rolltemplate-systemInfoBox .sheet-inner-border::after,
 .sheet-rolltemplate-systemInfoAuxBox .sheet-inner-border::before,
-.sheet-rolltemplate-systemInfoAuxBox .sheet-inner-border::after {
+.sheet-rolltemplate-systemInfoAuxBox .sheet-inner-border::after,
+.sheet-rolltemplate-attackBox .sheet-inner-border::before,
+.sheet-rolltemplate-attackBox .sheet-inner-border::after {
     display: none;
 }
 
 .sheet-rolltemplate-systemInfoBox .sheet-wuxTitle,
-.sheet-rolltemplate-systemInfoAuxBox .sheet-wuxTitle {
+.sheet-rolltemplate-systemInfoAuxBox .sheet-wuxTitle,
+.sheet-rolltemplate-attackBox .sheet-wuxTitle {
     background: transparent;
     color: #f3e6cc;
     font-family: Helvetica, Arial, sans-serif;
@@ -119,7 +126,8 @@
 }
 
 .sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxOptTitle,
-.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle b {
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle b,
+.sheet-rolltemplate-attackBox .sheet-wuxTitle b {
     font-family: "Noto Serif TC", "Source Serif Pro", Georgia, serif;
     color: #f0cd7f;
     font-size: 14px;
@@ -139,7 +147,8 @@
 }
 
 .sheet-rolltemplate-systemInfoBox .sheet-formattedTextbox a[href^="!"],
-.sheet-rolltemplate-systemInfoAuxBox .sheet-formattedTextbox a[href^="!"] {
+.sheet-rolltemplate-systemInfoAuxBox .sheet-formattedTextbox a[href^="!"],
+.sheet-rolltemplate-attackBox .sheet-formattedTextbox a[href^="!"] {
     background-color: #d9b25e;
     color: #2a120c;
     border: 1px solid #8a6a22;
@@ -277,17 +286,6 @@
 .sheet-rolltemplate-historyBox .sheet-vertical-decoration {
     opacity: .35;
     filter: invert(1);
-}
-
-.sheet-rolltemplate-attackBox .sheet-formattedTextbox {
-    background-color: #f3cfc0;
-    color: #4a1210;
-    border: 1px solid #8d1f19;
-    border-radius: 0;
-}
-
-.sheet-rolltemplate-attackBox .sheet-formattedTextbox::before {
-    display: none;
 }
 
 .sheet-rolltemplate-quest h1 {
@@ -766,4 +764,20 @@
 .sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatureUseBlock {
     border-top-color: #5c4020;
     background-color: #0e0908;
+}
+
+/* !a: the !s box in red, for announcements that need an answer. */
+.sheet-rolltemplate-attackBox .sheet-formattedTextbox {
+    background: #5c0f0b;
+    border: 1px solid #e0b45c;
+}
+
+.sheet-rolltemplate-attackBox .sheet-inner-border {
+    background-color: #6e130e;
+    border: 1px solid #c4453a;
+}
+
+.sheet-rolltemplate-attackBox .sheet-wuxTitle {
+    color: #fff3df;
+    font-weight: bold;
 }

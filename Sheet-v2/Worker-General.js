@@ -2,7 +2,30 @@ var WuxWorkerGeneral = WuxWorkerGeneral || (function () {
     'use strict';
 
     var
-        updateStats = function (attributeHandler, combatDetailsHandler) {
+        // How Regen Value, max HP and max Will compare with the average job at this Character Rank
+        // (the colour they show in). Call rateHealthMods first. The averages follow the stats'
+        // formulas and the role boosts to them (data/), so they change together.
+        rateHealthMods = function (attributeHandler) {
+            attributeHandler.addMod([WuxDef.GetVariable("CR"), WuxDef.GetVariable("Cmb_HV"),
+                WuxDef.GetVariable("HP", WuxDef._max), WuxDef.GetVariable("WILL", WuxDef._max)]);
+        },
+        rateHealth = function (attrHandler) {
+            let ranks = 1 + attrHandler.parseInt(WuxDef.GetVariable("CR"));
+            let rate = function (definition, valueVar, average, aboveThreshold, greatThreshold) {
+                let evaluation = Format.EvaluateAgainstAverage(attrHandler.parseInt(valueVar),
+                    average * ranks, true, aboveThreshold * ranks, greatThreshold * ranks);
+                attrHandler.addUpdate(definition.getVariable(WuxDef._evaluation), Format.EvaluationToAttrValue(evaluation));
+            };
+            let regenDef = WuxDef.Get("Cmb_HV");
+            let hpDef = WuxDef.Get("HP");
+            let willDef = WuxDef.Get("WILL");
+            rate(regenDef, regenDef.getVariable(), 36, 4, 10);
+            rate(hpDef, hpDef.getVariable(WuxDef._max), 72, 8, 14);
+            rate(willDef, willDef.getVariable(WuxDef._max), 46, 5, 8);
+        },
+        // keepHp: a job change leaves current HP as it is and only works out its maximum
+        // again. Every other caller refills HP along with the other resources.
+        updateStats = function (attributeHandler, combatDetailsHandler, keepHp) {
             Debug.Log("Update General Stats");
             let formulaDefinitions = WuxDef.Filter(new DatabaseFilterData("formulaMods", "CR"));
             
@@ -24,13 +47,12 @@ var WuxWorkerGeneral = WuxWorkerGeneral || (function () {
             let surgeDef = WuxDef.Get("Surge");
             let vitalityDef = WuxDef.Get("Cmb_Vitality");
             let hpDef = WuxDef.Get("HP");
-            let willDef = WuxDef.Get("WILL");
             let startQiDef = WuxDef.Get("StartQi");
-            let cmbHvDef = WuxDef.Get("Cmb_HV");
             let cmbMvDef = WuxDef.Get("Cmb_Mv");
             let cmbMvDashDef = WuxDef.Get("Cmb_MvDash");
             let crVar = WuxDef.GetVariable("CR");
-            attributeHandler.addMod([healValueVar, mvSpeedVar, mvDashVar, crVar,
+            rateHealthMods(attributeHandler);
+            attributeHandler.addMod([healValueVar, mvSpeedVar, mvDashVar, crVar, hpDef.getVariable(),
                 surgeDef.getVariable(), surgeDef.getVariable(WuxDef._max),
                 vitalityDef.getVariable(), vitalityDef.getVariable(WuxDef._max)]);
 
@@ -56,6 +78,8 @@ var WuxWorkerGeneral = WuxWorkerGeneral || (function () {
             // whole class of definition, so it's extended here to name-match all of them.
             let buildPointPoolNames = ["Skill", "Job", "Knowledge", "Attribute", "Perk", "Technique"];
             attributeHandler.addGetAttrCallback(function (attrHandler) {
+                // A sheet that never stored HP still gets its full amount.
+                let hpStays = keepHp && attrHandler.parseString(hpDef.getVariable()) !== "";
                 for (let i = 0; i < formulaDefinitions.length; i++) {
                     if (formulaDefinitions[i].group === perkDefName) { continue; }
                     if (buildPointPoolNames.includes(formulaDefinitions[i].name)) { continue; }
@@ -70,7 +94,9 @@ var WuxWorkerGeneral = WuxWorkerGeneral || (function () {
                     // at all rather than the wrong kind of formula.
                     if (!formulaDefinitions[i].formula.hasFormula()) { continue; }
                     if (formulaDefinitions[i].isResource) {
-                        attrHandler.addUpdate(formulaDefinitions[i].getVariable(), formulaDefinitions[i].formula.getValue(attrHandler));
+                        if (!(hpStays && formulaDefinitions[i].name === hpDef.name)) {
+                            attrHandler.addUpdate(formulaDefinitions[i].getVariable(), formulaDefinitions[i].formula.getValue(attrHandler));
+                        }
                         attrHandler.addUpdate(formulaDefinitions[i].getVariable(WuxDef._max), formulaDefinitions[i].formula.getValue(attrHandler));
                     } else {
                         attrHandler.addUpdate(formulaDefinitions[i].getVariable(), formulaDefinitions[i].formula.getValue(attrHandler));
@@ -78,8 +104,6 @@ var WuxWorkerGeneral = WuxWorkerGeneral || (function () {
                 }
 
                 EdgeState.updateStats(attrHandler);
-
-                let crValue = attrHandler.parseInt(crVar);
 
                 // Starting Qi: average 5, above/below at a difference of 1, great at 2.
                 let startQiValue = attrHandler.parseInt(startQiDef.getVariable());
@@ -95,20 +119,7 @@ var WuxWorkerGeneral = WuxWorkerGeneral || (function () {
                 attrHandler.addUpdate(cmbMvDashDef.getVariable(WuxDef._evaluation),
                     Format.EvaluationToAttrValue(Format.EvaluateAgainstAverage(attrHandler.parseInt(mvDashVar), 2, true, 1, 4)));
 
-                // Regen Value: average 15 + CR*10, above/below at a difference of 10, great at 30.
-                let healValue = attrHandler.parseInt(healValueVar);
-                let healEvaluation = Format.EvaluateAgainstAverage(healValue, 15 + crValue * 10, true, 5 + crValue * 5, 5 + crValue * 10);
-                attrHandler.addUpdate(cmbHvDef.getVariable(WuxDef._evaluation), Format.EvaluationToAttrValue(healEvaluation));
-
-                // HP: average 35 + CR*30, above/below at a difference of 10 + CR*10, great at 15 + CR*20.
-                let hpValue = attrHandler.parseInt(hpDef.getVariable());
-                let hpEvaluation = Format.EvaluateAgainstAverage(hpValue, 25 + crValue * 25, true, crValue * 10, 10 + crValue * 20);
-                attrHandler.addUpdate(hpDef.getVariable(WuxDef._evaluation), Format.EvaluationToAttrValue(hpEvaluation));
-
-                // Willpower: average 25 + CR*15, above/below at a difference of 5 + CR*5, great at 10 + CR*10.
-                let willValue = attrHandler.parseInt(willDef.getVariable());
-                let willEvaluation = Format.EvaluateAgainstAverage(willValue, 25 + crValue * 15, true, 5 + crValue * 5, 10 + crValue * 10);
-                attrHandler.addUpdate(willDef.getVariable(WuxDef._evaluation), Format.EvaluationToAttrValue(willEvaluation));
+                rateHealth(attrHandler);
 
                 // Surge: average 3, above/below at a difference of 1, great at 2.
                 let surgeValue = attrHandler.parseInt(surgeDef.getVariable());
@@ -776,10 +787,13 @@ var WuxWorkerGeneral = WuxWorkerGeneral || (function () {
             let value = worker.value;
             let notes = [];
             if (worker.definitionName.length > 0) {
-                let titles = worker.definitionName.map(name => WuxDef.GetTitle(name).trim());
-                let values = worker.variableName.map(variable => attrHandler.parseInt(variable));
+                // A skill with one attribute has a blank second one.
+                let named = worker.definitionName.map((name, i) => i).filter(i => worker.definitionName[i] != "");
+                let titles = named.map(i => WuxDef.GetTitle(worker.definitionName[i]).trim());
+                let values = named.map(i => attrHandler.parseInt(worker.variableName[i]));
                 label = titles[0];
-                value = values[0];
+                // With two slots the formula never goes below 0, even with one of them blank.
+                value = worker.variableName.length > 1 ? Math.max(0, values[0]) : values[0];
                 if (values.length > 1) {
                     label = `Highest of ${titles.join(" or ")}`;
                     value = Math.max(0, ...values);
@@ -839,7 +853,7 @@ var WuxWorkerGeneral = WuxWorkerGeneral || (function () {
                 let edge = attrHandler.parseInt(WuxDef.GetVariable("Edge"));
                 return {
                     lines: [{label: WuxDef.GetTitle("PotencyDice"), amount: dice}, {label: WuxDef.GetTitle("Edge"), amount: signed(edge)}],
-                    total: `${dice} + ${edge}`
+                    total: `${dice}+${edge}`
                 };
             }
 
@@ -917,6 +931,47 @@ var WuxWorkerGeneral = WuxWorkerGeneral || (function () {
             });
             attributeHandler.run();
         },
+        // What a lore's calculation reads: everything Recall is worked out from.
+        addLoreCalculationMods = function (attributeHandler) {
+            let recallDef = WuxDef.Get("Recall");
+            attributeHandler.addFormulaMods(recallDef);
+            attributeHandler.addMod(getStatBonusTypes().filter(bonus => bonus.hasSources)
+                .map(bonus => recallDef.getVariable(bonus.suffix, WuxDef._info)));
+        },
+
+        // A lore's check total: Recall, then its tier (0 for a General Lore, which is Recall
+        // alone). The same sum as WuxWorkerKnowledges.UpdateStats (WJS-Advancement.js).
+        getLoreCalculation = function (attrHandler, tier) {
+            let recall = getStatCalculation(WuxDef.Get("Recall"), attrHandler);
+            let lines = [{section: WuxDef.GetTitle("Recall")}].concat(recall.lines);
+            if (tier > 0) {
+                lines.push({section: "Trained"});
+                lines.push({label: WuxWorkerKnowledges.GetTierName(tier), amount: signed(tier)});
+            }
+            return {lines: lines, total: recall.total + tier};
+        },
+
+        // A category's General Lore (printKnowledges): its description, and its calculation
+        // once the character has it.
+        openGeneralLoreMoreInfo = function (eventinfo, definitionName) {
+            if (eventinfo.newValue !== "on") { return; }
+            let definition = WuxDef.Get(definitionName);
+            let rankVar = definition.getVariable(WuxDef._rank);
+            let attributeHandler = new WorkerAttributeHandler();
+            attributeHandler.addMod(rankVar);
+            addLoreCalculationMods(attributeHandler);
+            attributeHandler.addUpdate(eventinfo.sourceAttribute, "0");
+            attributeHandler.addFinishCallback(function (attrHandler) {
+                let hasLore = attrHandler.parseString(rankVar) === "on" || attrHandler.parseInt(rankVar) > 0;
+                WuxWorkerManual.OpenManualWithContent([{
+                    title: definition.getTitle(),
+                    subGroup: WuxWorkerManual.GetKind(definition),
+                    description: definition.descriptions.filter(d => d !== "").join("\n\n")
+                }, hasLore ? getLoreCalculation(attrHandler, 0) : undefined]);
+            });
+            attributeHandler.run();
+        },
+
         // Character Details page's Lore entries (printLoreStat,
         // Generator/WuxGS-CharacterDetailsBuilder.js) - the character's own
         // free-text Lore_SubType/Lore_Description, not a WuxDef description,
@@ -931,13 +986,20 @@ var WuxWorkerGeneral = WuxWorkerGeneral || (function () {
             let rowId = repeater.getIdFromFieldName(eventinfo.sourceAttribute);
             let subTypeVar = repeater.getFieldName(rowId, WuxDef.Get("Lore_SubType").getVariable());
             let descVar = repeater.getFieldName(rowId, WuxDef.Get("Lore_Description").getVariable());
+            let nameVar = repeater.getFieldName(rowId, WuxDef.GetVariable("Lore_Name"));
+            let tierVar = repeater.getFieldName(rowId, WuxDef.GetVariable("Lore_Tier"));
             let attributeHandler = new WorkerAttributeHandler();
-            attributeHandler.addMod([subTypeVar, descVar]);
+            attributeHandler.addMod([subTypeVar, descVar, nameVar, tierVar]);
+            addLoreCalculationMods(attributeHandler);
             attributeHandler.addUpdate(eventinfo.sourceAttribute, "0");
             attributeHandler.addFinishCallback(function (attrHandler) {
+                // "1" is a custom lore: its own name, typed in.
                 let subType = attrHandler.parseString(subTypeVar);
-                let description = attrHandler.parseString(descVar);
-                WuxWorkerManual.OpenManualWithContent([{ title: subType, subGroup: "Lore", description: description }]);
+                let title = ["", "0", "1"].includes(subType) ? attrHandler.parseString(nameVar) : subType;
+                let tier = attrHandler.parseInt(tierVar);
+                WuxWorkerManual.OpenManualWithContent([
+                    {title: ["", "0"].includes(title) ? WuxDef.GetTitle("Page_Lore") : title, subGroup: "Lore", description: attrHandler.parseString(descVar)},
+                    tier > 0 ? getLoreCalculation(attrHandler, tier) : undefined]);
             });
             attributeHandler.run();
         }
@@ -945,6 +1007,8 @@ var WuxWorkerGeneral = WuxWorkerGeneral || (function () {
     return {
         UpdatePerkMaxRanks: updatePerkMaxRanks,
         UpdateStats: updateStats,
+        RateHealthMods: rateHealthMods,
+        RateHealth: rateHealth,
         UpdateDisplayName: updateDisplayName,
         UpdateCharacterSheetName: updateCharacterSheetName,
         UpdateSheetName: updateSheetName,
@@ -965,6 +1029,7 @@ var WuxWorkerGeneral = WuxWorkerGeneral || (function () {
         CloseSubMenu: closeSubMenu,
         ClosePopup: closePopup,
         OpenStatMoreInfo: openStatMoreInfo,
+        OpenGeneralLoreMoreInfo: openGeneralLoreMoreInfo,
         OpenLoreMoreInfo: openLoreMoreInfo
     };
 }());

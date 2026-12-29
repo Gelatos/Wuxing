@@ -28,10 +28,14 @@ var WuxTechSections = WuxTechSections || (function () {
         {key: "Other", stages: []}
     ];
 
-    // The filter buttons, which are also the values stored for the chosen filter. They
+    // The filter buttons, a row of phases above a row of kinds of technique. Their names are
+    // also the values stored for the chosen filter. They
     // are applied entirely by the stylesheet (WCSS-Footer.css, "Technique sections"),
     // so a new or renamed filter needs its rule there too.
-    const filterNames = ["All", "Round Start", "Turn Start", "Combat", "Social", "Off Turn", "Limited", "Job", "Styles", "Perks", "Gear"];
+    const filterRows = [
+        ["All", "Round Start", "Turn Start", "Combat", "Social", "Off Turn"],
+        ["Limited", "Job", "Styles", "Perks", "Gear"]
+    ];
 
     // Basic techniques that the Actions page explains as rules of the turn instead of showing a
     // card (buildCallAssist and buildFreeMove, WuxGS-Base.js).
@@ -114,11 +118,6 @@ var WuxTechSections = WuxTechSections || (function () {
         getUpkeepVariable = function () {
             return WuxDef.GetVariable("Action_FinishUpkeep", "_pending");
         },
-        // Whether the character's turn started with them Injured, set by the API
-        // (setSheetInjured, WAPI-Combat.js): "1" or "0".
-        getInjuredVariable = function () {
-            return WuxDef.GetVariable("Action_FreeMove", "_injured");
-        },
         // One of the pickFilters' attributes. suffix: left out, the chosen one's slot, or "0"
         // for All; "_title", what the closed dropdown says; "_open"; "_slots", the slot of each
         // learned style or job; "_name<n>", the title of the nth one listed, or "0"; "_pick<n>",
@@ -170,7 +169,7 @@ var WuxTechSections = WuxTechSections || (function () {
 
     return {
         Sections: sections,
-        FilterNames: filterNames,
+        FilterRows: filterRows,
         GetRepeaterId: getRepeaterId,
         GetRepeaterIds: getRepeaterIds,
         GetStageClasses: getStageClasses,
@@ -184,7 +183,6 @@ var WuxTechSections = WuxTechSections || (function () {
         GetBasicFoldButtonVariable: getBasicFoldButtonVariable,
         GetTurnVariable: getTurnVariable,
         GetUpkeepVariable: getUpkeepVariable,
-        GetInjuredVariable: getInjuredVariable,
         GetPickVariable: getPickVariable,
         GetFocusVariable: getFocusVariable,
         FocusEffectCount: 8,

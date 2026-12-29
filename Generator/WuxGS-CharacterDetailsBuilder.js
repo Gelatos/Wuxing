@@ -93,9 +93,9 @@ class CharacterBackgroundBuilder {
         return WuxSheet.PageDisplay("Origin", contents);
     }
     
-    // "2d6 + 4": Potency Dice and Edge.
+    // "2d6+4": Potency Dice and Edge.
     potencyDisplay() {
-        return `${WuxSheetMain.Span(WuxDef.GetAttribute("PotencyDice"))}<span>d6 + </span>${WuxSheetMain.Span(WuxDef.GetAttribute("Edge"))}`;
+        return `${WuxSheetMain.Span(WuxDef.GetAttribute("PotencyDice"))}<span>d6+</span>${WuxSheetMain.Span(WuxDef.GetAttribute("Edge"))}`;
     }
 
     buildAdvancementData() {
@@ -213,7 +213,7 @@ class CharacterStatisticsBuilder {
         // variant to read.
         let resourceContents = `<div class="wuxRow">
         ${this.printStatDisplay(potencyDef, potencyDef.abbreviation,
-            `${WuxSheetMain.Span(WuxDef.GetAttribute("PotencyDice"))}<span>d6 + </span>${WuxSheetMain.Span(WuxDef.GetAttribute("Edge"))}`)}
+            `${WuxSheetMain.Span(WuxDef.GetAttribute("PotencyDice"))}<span>d6+</span>${WuxSheetMain.Span(WuxDef.GetAttribute("Edge"))}`)}
         </div>`;
         for (let definition of filteredStats) {
             resourceContents += `<div class="wuxRow">
@@ -345,9 +345,16 @@ class ExtendedCharacterStatisticsBuilder extends CharacterStatisticsBuilder {
     // The value shows the tier's name (Skilled, Professional, Expert) and the check total,
     // tier + Recall, like the skills' totals. Both are written per row by
     // WuxWorkerKnowledges.UpdateStats (WJS-Advancement.js).
-    printLoreStat(nameAttr) {
+    // The name is the lore's type, or what the player typed when that is "1" (custom), or just
+    // "Lore" before one is picked ("0"); wuxLoreRowType-flag, WCSS-Base.css, shows the right one.
+    // defaultType: as on the Knowledge page (buildSubLoreRepeater, WuxGS-Advancement.js), "1" for
+    // a category with no types to pick, whose rows never store one.
+    printLoreStat(defaultType) {
+        let typeAttr = WuxDef.GetAttribute("Lore_SubType");
+        let name = `<span class="wuxLoreRowType" name="${typeAttr}"></span><span class="wuxLoreRowCustom" name="${WuxDef.GetAttribute("Lore_Name")}"></span><span class="wuxLoreRowUnset">${WuxDef.GetTitle("Page_Lore")}</span>`;
         return `<div class="wuxFlexTableItemGroup">
-            ${WuxSheetMain.Button(WuxDef.Get("Lore_SubType").getAttribute(WuxDef._moreinfo), `<span name="${nameAttr}"></span>`, "wuxManualButton")}
+            <input type="hidden" class="wuxLoreRowType-flag" name="${typeAttr}" value="${defaultType}">
+            ${WuxSheetMain.Button(WuxDef.Get("Lore_SubType").getAttribute(WuxDef._moreinfo), name, "wuxManualButton")}
             <div class="wuxCharacterStatisticsStat">
                 <span class="wuxLoreRankName" name="${WuxDef.GetAttribute("LoreRankName")}"></span>
                 ${WuxSheetMain.Span(WuxDef.GetAttribute("LoreTotal"))}
@@ -355,8 +362,8 @@ class ExtendedCharacterStatisticsBuilder extends CharacterStatisticsBuilder {
         </div>`;
     }
 
-    // includeRecall: false on the Character page, where Recall is one of the Derived Stats.
-    printKnowledges(includeRecall = true) {
+    // Recall heads the list: every Lore check adds it.
+    printKnowledges() {
         const loreRepeaterIds = [
             "RepeaterAcademic", "RepeaterProfession", "RepeaterCraftmanship",
             "RepeaterGeography", "RepeaterHistory", "RepeaterCulture"
@@ -366,9 +373,7 @@ class ExtendedCharacterStatisticsBuilder extends CharacterStatisticsBuilder {
         let generalLoreTitle = WuxDef.GetTitle("Title_GeneralLore");
         let loreCategoryDef = WuxDef.Get("Title_LoreCategory");
         let contents = this.printSkillGroupHeader(WuxDef.GetTitle("Page_Knowledge"), "Lore");
-        if (includeRecall) {
-            contents += WuxSheetMain.Row(this.printStat(recallDef, recallDef.getTitle(), recallDef.getAttribute()));
-        }
+        contents += WuxSheetMain.Row(this.printStat(recallDef, recallDef.getTitle(), recallDef.getAttribute()));
 
         for (let i = 0; i < loreCategoryDefinitions.length; i++) {
             let categoryDef = loreCategoryDefinitions[i];
@@ -385,8 +390,9 @@ class ExtendedCharacterStatisticsBuilder extends CharacterStatisticsBuilder {
                     ${WuxSheetMain.Span(categoryDef.getAttribute("_loretotal"))}
                 </div></div>`);
 
+            let hasTypes = WuxDef.Filter([new DatabaseFilterData("group", "Lore"), new DatabaseFilterData("subGroup", categoryDef.getTitle())]).length > 0;
             categoryContents += `<div class="wuxNoRepControl"><fieldset class="${repeaterDef.getVariable()}">
-                ${this.printLoreStat(WuxDef.GetAttribute("Lore_SubType"))}
+                ${this.printLoreStat(hasTypes ? "0" : "1")}
             </fieldset></div>`;
 
             contents += `<input type="hidden" class="wuxHiddenField-flag" name="${categoryDef.getAttribute("_display")}" value="0">

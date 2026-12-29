@@ -135,13 +135,12 @@
     {
       "Action": "Free Move",
       "TechSet": "Basic",
-      "Version": "3.3",
+      "Version": "3.4",
       "Tier": "1",
       "Action#2": "TurnStart",
       "Generated Groups": "TechFilterType_Utility; Trait_Move; TechFilterType_Combat",
       "Limits": "1/Round",
       "Target": "Self",
-      "Requirement": "You must not have the Injured Status.",
       "E_Target": "Self",
       "E_Type": "Move",
       "Formula": "Cmb_Mv",
@@ -1692,7 +1691,7 @@
     {
       "Action": "Vanguard Sub-Role",
       "TechSet": "Vanguard; Fighter; Trooper; Spellwright",
-      "Version": "3.4",
+      "Version": "3.5",
       "Tier": "1",
       "Action#2": "Boost",
       "E_Type": "Boost",
@@ -1725,21 +1724,21 @@
     {
       "Action": "Vanguard Sub-Role",
       "E_Type": "Boost",
-      "Formula": "5; CR*5",
+      "Formula": "4; CR*4",
       "D_Effect": "Cmb_HV",
       "Pts": "4; (Regen Value)"
     },
     {
       "Action": "Athlete Role",
       "TechSet": "Athlete; Sniper; Rogue; Exemplar; Hunter",
-      "Version": "3.5",
+      "Version": "3.6",
       "Tier": "1",
       "Action#2": "Boost",
       "E_Type": "Boost",
       "Formula": "15; CR*15",
       "D_Effect": "HP",
       "Assessment": "Strong",
-      "Pts": "0 < 15 < 30\n25; 5"
+      "Pts": "0 < 15 < 30\n29; 5"
     },
     {
       "Action": "Athlete Role",
@@ -1779,21 +1778,21 @@
     {
       "Action": "Athlete Role",
       "E_Type": "Boost",
-      "Formula": "5; CR*5",
+      "Formula": "10; CR*10",
       "D_Effect": "Cmb_HV",
-      "Pts": "4; (Regen Value)"
+      "Pts": "8; (Regen Value)"
     },
     {
       "Action": "Athlete Sub-Role",
       "TechSet": "Athlete; Sniper; Exemplar; Brawler; Kineticist",
-      "Version": "3.6",
+      "Version": "3.7",
       "Tier": "1",
       "Action#2": "Boost",
       "E_Type": "Boost",
       "Formula": "7; CR*7",
       "D_Effect": "HP",
       "Assessment": "Average",
-      "Pts": "0 < 15 < 30\n18; 3"
+      "Pts": "0 < 15 < 30\n19; 3"
     },
     {
       "Action": "Athlete Sub-Role",
@@ -1826,9 +1825,9 @@
     {
       "Action": "Athlete Sub-Role",
       "E_Type": "Boost",
-      "Formula": "CR*5",
+      "Formula": "4; CR*4",
       "D_Effect": "Cmb_HV",
-      "Pts": "3; (Regen Value)"
+      "Pts": "4; (Regen Value)"
     },
     {
       "Action": "Operator Role",

@@ -469,13 +469,6 @@ class SimpleMessage extends ChatMessage {
     }
 }
 
-class AttackMessage extends SimpleMessage {
-    createEmpty() {
-        super.createEmpty();
-        this.template = "attackBox";
-    }
-}
-
 class ResponseMessage extends SimpleMessage {
     createEmpty() {
         super.createEmpty();
@@ -554,6 +547,13 @@ class InfoMessage extends SimpleMessage {
         }
         
         return `{{message=${this.message}}}${options}`;
+    }
+}
+
+class AttackMessage extends InfoMessage {
+    createEmpty() {
+        super.createEmpty();
+        this.template = "attackBox";
     }
 }
 

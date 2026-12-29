@@ -956,6 +956,20 @@ class TokenTargetData extends TargetData {
                 tokenTargetData.addModifierToAttribute, resultsCallback);
         }
     }
+    // Vitality is full at the start of every battle. Generic NPC tokens get theirs with the rest of
+    // their token note (importTokenNoteReferenceData).
+    refillVitality(attrHandler) {
+        if (!this.isCharacter()) {
+            return;
+        }
+        let vitalityVar = WuxDef.GetVariable("Cmb_Vitality");
+        let max = attrHandler.parseInt(vitalityVar, 0, true);
+        if (max <= 0) {
+            return;
+        }
+        attrHandler.addUpdate(vitalityVar, max, false);
+        this.combatDetails.onUpdateVitality(attrHandler, max);
+    }
     // Real characters: the sheet only. Generic NPC tokens: the token note only.
     applyResultsVitality(results, attrHandler, attributeVar, tokenTargetData) {
         if (tokenTargetData.isCharacter()) {
@@ -3241,6 +3255,7 @@ var TokenReference = TokenReference || (function () {
                 }
 
                 tokenTargetData.combatDetails.onUpdateDisplayStyle(attrHandler, "Battle");
+                tokenTargetData.refillVitality(attrHandler);
 
                 let tokenNoteReference = tokenTargetData.getNoteReference();
                 let presetStatusDefs = WuxDef.Filter([new DatabaseFilterData("group", "Status")]).filter(def => def.presetStatus);

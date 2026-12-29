@@ -1,4 +1,44 @@
-var wuxCurrentVersion = "2.0.56";
+var wuxCurrentVersion = "2.0.62";
+
+// Regen Value, HP and Will are rated against the averages of the new, larger stats.
+var upgrade_to_2_0_62 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.62");
+	WuxWorkerGeneral.RateHealthMods(attributeHandler);
+	attributeHandler.addGetAttrCallback(WuxWorkerGeneral.RateHealth);
+	attributeHandler.run();
+};
+
+// Regen Value grew with HP, and so did the role boosts to it. Updating the rows works out every
+// boosted stat again, and unlike UpdateStats doesn't refill HP, Will and Surge.
+var upgrade_to_2_0_61 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.61");
+	WuxWorkerActions.UpdateAllFormeActions(attributeHandler);
+	attributeHandler.run();
+};
+
+// Rows that Hide Unusable Techniques hides are marked "Unusable", so the Job, Styles, Perks and
+// Gear filters can show them.
+var upgrade_to_2_0_60 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.60");
+	WuxWorkerActions.UpdateVisibilityOfFormeActions(attributeHandler);
+	attributeHandler.run();
+};
+
+// Potency is written without spaces, "4d6+12(PT)". No technique has a new data version for it, so
+// every row is rebuilt.
+var upgrade_to_2_0_59 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.59");
+	WuxWorkerActions.UpdateAllFormeActions(attributeHandler, {value: true});
+	attributeHandler.run();
+};
+
+// Changing Reason moved Recall but not the lore totals that add it, and a lore named after its
+// tier was picked never counted; brings both up to date. 2.0.57 did the first, so it comes here too.
+var upgrade_to_2_0_58 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.58");
+	WuxWorkerKnowledges.UpdateStats(attributeHandler);
+	attributeHandler.run();
+};
 
 // Empowered is now a preset status (Vigorous Meal gives it outside battle and the token takes it
 // when the battle starts), so every sheet stores it switched off; the API can only write
@@ -1068,6 +1108,22 @@ var versioning = function () {
 			case wuxCurrentVersion:
 				console.log(`Wuxing Sheet modified from 5th Edition OGL by Roll20 v${wuxCurrentVersion}`);
 				WuxWorkerActions.RemoveDuplicateTechniques().then(WuxWorkerActions.CheckPickFilters);
+				break;
+			case "2.0.61":
+				upgrade_to_2_0_62(v["version"]);
+				break;
+			case "2.0.60":
+				upgrade_to_2_0_61(v["version"]);
+				break;
+			case "2.0.59":
+				upgrade_to_2_0_60(v["version"]);
+				break;
+			case "2.0.58":
+				upgrade_to_2_0_59(v["version"]);
+				break;
+			case "2.0.57":
+			case "2.0.56":
+				upgrade_to_2_0_58(v["version"]);
 				break;
 			case "2.0.55":
 				upgrade_to_2_0_56(v["version"]);

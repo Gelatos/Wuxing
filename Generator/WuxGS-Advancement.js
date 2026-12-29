@@ -258,7 +258,7 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                         },
 
                         buildBonusTrainingInput = function () {
-                            return WuxDefinition.BuildTextInput(WuxDef.Get("BonusTraining"), WuxDef.GetAttribute("BonusTraining"), "wuxMaxWidth100");
+                            return WuxDefinition.BuildTextInput(WuxDef.Get("BonusTraining"), WuxDef.GetAttribute("BonusTraining"), "wuxMaxWidth100", true);
                         },
 
                         buildTrainingPointsOnly = function () {

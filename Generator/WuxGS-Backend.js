@@ -128,6 +128,7 @@ var TrainingBackend = TrainingBackend || (function () {
             output += listenerSetTrainingPoints();
             output += listenerUpdateKnowledgeBuildPoints();
             output += listenerRemoveLoreSpecialization();
+            output += listenerUpdateLoreName();
             output += listenerUpdateLoreDescription();
             output += listenerAddLoreSpecialization();
             output += listenerDeleteLoreSpecialization();
@@ -159,6 +160,18 @@ var TrainingBackend = TrainingBackend || (function () {
             let output = `WuxWorkerKnowledges.UpdateBuildPoints(eventinfo)`;
 
             return WuxSheetBackend.OnChange(groupVariableNames, output, true);
+        },
+
+        // A lore counts (its row on the Character page, Lore rolls) once it has a name, which can
+        // be picked or typed after its tier.
+        listenerUpdateLoreName = function () {
+            const loreRepeaterIds = [
+                "RepeaterAcademic", "RepeaterProfession", "RepeaterCraftmanship",
+                "RepeaterGeography", "RepeaterHistory", "RepeaterCulture"
+            ];
+            let groupVariableNames = loreRepeaterIds.flatMap(id => ["Lore_SubType", "Lore_Name"]
+                .map(name => `${WuxDef.GetVariable(id)}:${WuxDef.GetVariable(name)}`));
+            return WuxSheetBackend.OnChange(groupVariableNames, `WuxWorkerKnowledges.RefreshBuildPoints(eventinfo)`, true);
         },
 
         listenerRemoveLoreSpecialization = function () {
@@ -891,6 +904,7 @@ var ActionBuilder = ActionBuilder || (function () {
             output += listenerBasicTechniqueFoldButtons();
             output += listenerNextTurnStep();
             output += listenerPickFilters();
+            output += listenerJobFilter();
             output += listenerHideUnusableTechniques();
             output += listenerClearSpendingWarning();
             output += listenerAncestryTechniques();
@@ -957,7 +971,8 @@ var ActionBuilder = ActionBuilder || (function () {
             return output;
         },
         // Style browsing only: the Techniques section's own filters are applied by the
-        // stylesheet (WuxTechSections.FilterNames) and need no listener.
+        // stylesheet (WuxTechSections.FilterRows) and need no listener, except to pick the
+        // Job filter's job (listenerJobFilter).
         listenerRecommendedStyles = function () {
             return WuxSheetBackend.OnChange([WuxDef.GetVariable("Forme_RecommendedStyles")],
                 `WuxWorkerInspectPopup.OpenRecommendedStylesInspection()`, true);
@@ -1018,6 +1033,11 @@ var ActionBuilder = ActionBuilder || (function () {
                     + WuxSheetBackend.OnChange([WuxTechSections.GetPickVariable(pickFilter, "_open")], `WuxWorkerActions.CheckPickFilters()`, false);
             }).join("");
         },
+        // The Job filter always opens on the equipped job.
+        listenerJobFilter = function () {
+            return WuxSheetBackend.OnChange([WuxDef.GetVariable("Action_FormeTechniques", "FilterPreset")],
+                `WuxWorkerActions.OpenJobFilter(eventinfo)`, true);
+        },
         // The sidebar's Settings switch (buildSettingsSection, WuxGS-MainSheet.js).
         listenerHideUnusableTechniques = function () {
             return WuxSheetBackend.OnChange([WuxDef.GetVariable("Forme_HideUnusableTechniques")], `WuxWorkerActions.RefreshShownTechniques()`, false);
@@ -1067,10 +1087,12 @@ var PopupBuilder = PopupBuilder || (function () {
             output += listenerOpenManualForLanguages();
             output += listenerOpenManualForStyleFilterOptions();
             output += listenerOpenManualForOrigin();
+            output += listenerOpenManualForFields();
             output += listenerOpenManualForAffinity();
             output += listenerOpenManualForStatSummary();
             output += listenerOpenStatMoreInfo();
             output += listenerOpenLoreMoreInfo();
+            output += listenerOpenGeneralLoreMoreInfo();
             output += listenerOpenTechniqueMoreInfo();
             output += listenerOpenTechniqueFixedMoreInfo();
             output += listenerOpenItemMoreInfo();
@@ -1401,6 +1423,12 @@ var PopupBuilder = PopupBuilder || (function () {
             // open more than just its own definition.
             return listenerOpenManualForDefinitions(definitions, true);
         },
+        // The Character page's and Training card's field titles (buildHeader, WuxGS-MainSheet.js)
+        // that no other listener covers: Full Name, Level and CR share Origin's above, and
+        // Vitality and Surge have listenerOpenStatMoreInfo.
+        listenerOpenManualForFields = function () {
+            return listenerOpenManualForDefinitions(["DisplayName", "XP", "PP", "Cmb_Wounds", "BonusTraining"].map(name => WuxDef.Get(name)), true);
+        },
         // Affinity's own More Info button (CharacterBackgroundBuilder's
         // affinityField, WuxGS-CharacterDetailsBuilder.js) - opens its own
         // description plus every element's (Wood/Fire/Earth/Metal/Water), not
@@ -1421,22 +1449,29 @@ var PopupBuilder = PopupBuilder || (function () {
         // WuxGS-Advancement.js): the same fields, so one listener covers both.
         // Character Details page's Stat Summary tab (CharacterStatisticsBuilder/
         // ExtendedCharacterStatisticsBuilder, same file) - Attributes
-        // (printSetStat) and Lore category headers (printKnowledges) have only
-        // a label, no value-side breakdown, so they're the only Stat Summary
-        // labels still dispatched through the plain single-definition path.
+        // (printSetStat) have only a label, no value-side breakdown, so they're
+        // the only Stat Summary labels still dispatched through the plain
+        // single-definition path.
         // Everything printStat renders (Potency/Recall/Defenses/CoreResource/
         // En-Move-CombatStat/Skills) moves to listenerOpenStatMoreInfo below,
         // since those labels now open the same combined view their value-side
         // breakdown does.
         listenerOpenManualForStatSummary = function () {
             let attributeOrder = ["Attr_BOD", "Attr_CNV", "Attr_PRC", "Attr_RSN", "Attr_QCK", "Attr_INT"];
-            let definitions = attributeOrder.map(name => WuxDef.Get(name))
-                .concat(WuxDef.Filter(new DatabaseFilterData("group", "LoreCategory")));
-            return listenerOpenManualForDefinitions(definitions);
+            return listenerOpenManualForDefinitions(attributeOrder.map(name => WuxDef.Get(name)));
+        },
+        // Each lore category's General Lore row (printKnowledges): its description and its
+        // calculation.
+        listenerOpenGeneralLoreMoreInfo = function () {
+            let definitions = WuxDef.Filter(new DatabaseFilterData("group", "LoreCategory"));
+            let cases = definitions.map(def =>
+                `case "${def.getVariable(WuxDef._moreinfo)}": WuxWorkerGeneral.OpenGeneralLoreMoreInfo(eventinfo, "${def.name}"); break;`).join(" ");
+            return WuxSheetBackend.OnChange(definitions.map(def => def.getVariable(WuxDef._moreinfo)),
+                `switch (eventinfo.sourceAttribute) { ${cases} }`, true);
         },
         // Stat Summary's label AND value-side triggers for every stat printStat
         // renders (Potency/Recall/Defenses/CoreResource/En-Move-CombatStat/
-        // Skills - Attributes and Lore headers have no breakdown and stay on
+        // Skills - Attributes have no breakdown and stay on
         // listenerOpenManualForStatSummary above). Both triggers on a given
         // stat now open the same combined view - the stat's own description
         // followed by its live calculation breakdown - rather than the label

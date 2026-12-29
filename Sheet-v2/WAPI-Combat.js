@@ -776,7 +776,6 @@ var WuxConflictManager = WuxConflictManager || (function () {
             TargetReference.IterateOverActiveTargetData(function (tokenTargetData) {
                 if (tokenTargetData != undefined) {
                     setSheetTurn(tokenTargetData.charId, false);
-                    setSheetInjured(tokenTargetData.charId, false);
                     setSheetUpkeep(tokenTargetData.charId, false);
                     FocusEffects.ClearFree(tokenTargetData.charId);
                     Wounds.EndConflict(tokenTargetData.charId);
@@ -854,7 +853,7 @@ var WuxConflictManager = WuxConflictManager || (function () {
                 attribute.set("current", newValue);
             }
         },
-        // Picks one of the Actions page's filters (WuxTechSections.FilterNames, WAPI-Filter.js)
+        // Picks one of the Actions page's filters (WuxTechSections.FilterRows, WAPI-Filter.js)
         // on the character's sheet, unless its Keep My Action Filter setting is on.
         setSheetFilter = function (charId, filterName) {
             if (getAttrByName(charId, WuxDef.GetVariable("Forme_KeepActionFilter")) === "on") {
@@ -872,12 +871,6 @@ var WuxConflictManager = WuxConflictManager || (function () {
         isSheetTurn = function (charId) {
             let turnFilter = getAttrByName(charId, WuxDef.GetVariable("Action_EndTurn", "_turn"));
             return turnFilter === "Combat" || turnFilter === "Social";
-        },
-
-        // Whether the character started their turn Injured, which takes away their Free Move
-        // (buildFreeMove, WuxGS-Base.js). Set as each turn starts, cleared with the conflict.
-        setSheetInjured = function (charId, isInjured) {
-            setSheetAttribute(charId, WuxDef.GetVariable("Action_FreeMove", "_injured"), isInjured ? "1" : "0");
         },
 
         // round upkeep
@@ -1073,20 +1066,28 @@ var WuxConflictManager = WuxConflictManager || (function () {
             messages = messages.concat(setStartRoundTokens(startConflict, upkeepNames.length > 0 ? "Round Start" : "Off Turn"));
             let actionNames = getUpkeepNames(hasRoundStartAction);
             let focusNames = getUpkeepNames(FocusEffects.HasEffects);
-            if (actionNames.length > 0) {
-                messages.push(`Round Upkeep: ${actionNames.join(", ")} may have Round Start actions`);
-            }
-            if (focusNames.length > 0) {
-                messages.push(`Round Upkeep: ${focusNames.join(", ")} must choose which Focus Effect to keep up`);
-            }
             let woundNames = getUpkeepNames(Wounds.CanPush);
-            if (woundNames.length > 0) {
-                messages.push(`Round Upkeep: ${woundNames.join(", ")} may Push Through a Wound`);
+            // What the round is waiting on, kept apart from what just happened: one line per
+            // instruction, with each character's lines together.
+            let upkeepMessages = [];
+            Array.from(new Set(upkeepNames)).forEach(function (name) {
+                if (actionNames.includes(name)) {
+                    upkeepMessages.push(`${name} may have Round Start actions`);
+                }
+                if (focusNames.includes(name)) {
+                    upkeepMessages.push(`${name} must choose which Focus Effect to keep up`);
+                }
+                if (woundNames.includes(name)) {
+                    upkeepMessages.push(`${name} may Push Through a Wound`);
+                }
+            });
+            if (upkeepMessages.length > 0) {
+                upkeepMessages.unshift("Round Upkeep:");
             }
             if (upkeepNames.length == 0) {
-                messages.push("No one has Round Start actions");
+                upkeepMessages.push("No one has Round Start actions");
             }
-            sendStartRoundMessage(messages);
+            sendStartRoundMessage(messages, upkeepMessages);
         },
         
         setStartRoundTokens = function (startConflict, filterName) {
@@ -1130,12 +1131,7 @@ var WuxConflictManager = WuxConflictManager || (function () {
 
                 switch (state.WuxConflictManager.conflictType) {
                     case "Battle":
-                        if (tokenTargetData.getInjured()) {
-                            tokenTargetData.setMoveCharge(attributeHandler, 0);
-                        }
-                        else {
-                            tokenTargetData.addRun(attributeHandler);
-                        }
+                        tokenTargetData.addRun(attributeHandler);
                         break;
                     case "Social":
                         tokenTargetData.addImpatience(attributeHandler, 1);
@@ -1215,15 +1211,35 @@ var WuxConflictManager = WuxConflictManager || (function () {
                 messages.push(`${tokenTargetData.displayName} spends 1 ${WuxDef.GetTitle("Qi")} to maintain Focus.`);
             }
         },
-        sendStartRoundMessage = function (messages) {
-            state.WuxConflictManager.activeTeamIndex = state.WuxConflictManager.startRoundTeamIndex;
-            // With round upkeep to wait for, endRoundUpdate announces the phase.
-            if (!state.WuxConflictManager.isRoundUpdate) {
-                messages.push(getPhaseStartMessage());
+        sendSystemMessage = function (messages) {
+            if (messages.length == 0) {
+                return;
             }
             let systemMessage = new SystemInfoMessage(messages);
             systemMessage.setSender("System");
             WuxMessage.Send(systemMessage);
+        },
+        sendUpkeepMessage = function (messages) {
+            if (messages.length == 0) {
+                return;
+            }
+            let upkeepMessage = new AttackMessage(messages);
+            upkeepMessage.setSender("System");
+            WuxMessage.Send(upkeepMessage);
+        },
+        sendStartRoundMessage = function (messages, upkeepMessages) {
+            state.WuxConflictManager.activeTeamIndex = state.WuxConflictManager.startRoundTeamIndex;
+            // With round upkeep to wait for, endRoundUpdate announces the phase.
+            if (!state.WuxConflictManager.isRoundUpdate) {
+                upkeepMessages.push(getPhaseStartMessage());
+            }
+            sendSystemMessage(messages);
+            // The upkeep players still have to act on stands out in the red !a box.
+            if (state.WuxConflictManager.isRoundUpdate) {
+                sendUpkeepMessage(upkeepMessages);
+            } else {
+                sendSystemMessage(upkeepMessages);
+            }
         },
 
         // Whoever hasn't finished their round upkeep keeps up every Focus Effect they still have.
@@ -1250,9 +1266,8 @@ var WuxConflictManager = WuxConflictManager || (function () {
                     setSheetFilter(tokenTargetData.charId, "Off Turn");
                 }
             });
-            let systemMessage = new SystemInfoMessage(messages.concat([`Round ${state.WuxConflictManager.round} Upkeep Is Over`, getPhaseStartMessage()]));
-            systemMessage.setSender("System");
-            WuxMessage.Send(systemMessage);
+            sendSystemMessage(messages);
+            sendSystemMessage([`Round ${state.WuxConflictManager.round} Upkeep Is Over`, getPhaseStartMessage()]);
         },
 
         // start turn
@@ -1269,7 +1284,6 @@ var WuxConflictManager = WuxConflictManager || (function () {
             let messages = targets.map(function (tokenTargetData) {
                 setSheetTurn(tokenTargetData.charId, true);
                 QiActions.StartTurn(tokenTargetData.charId);
-                setSheetInjured(tokenTargetData.charId, tokenTargetData.hasStatus(undefined, "Stat_Injured"));
                 setSheetFilter(tokenTargetData.charId, "Turn Start");
                 return `${tokenTargetData.displayName} Starts Turn`;
             });
@@ -1360,10 +1374,8 @@ var WuxConflictManager = WuxConflictManager || (function () {
             return messages;
         },
         sendEndTurnMessage = function (messages) {
-            messages.push(getPhaseStartMessage());
-            let systemMessage = new SystemInfoMessage(messages);
-            systemMessage.setSender("System");
-            WuxMessage.Send(systemMessage);
+            sendSystemMessage(messages);
+            sendSystemMessage([getPhaseStartMessage()]);
         },
         getPhaseStartMessage = function () {
             let team = state.WuxConflictManager.teams[state.WuxConflictManager.activeTeamIndex];

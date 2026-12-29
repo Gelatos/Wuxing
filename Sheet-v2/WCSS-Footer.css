@@ -3623,9 +3623,20 @@ div.wuxButton.wuxManualButton:hover span {
     background-color: #ffbf3a;
 }
 
+/* Swift's edge is a band of slashes instead of a flat bar: a thin line on its right, then a fade
+   that darkens it down the card, over a repeating tile of two slashes. The chat card's, below,
+   is the same. */
 .wuxFeatAccent-flag[value^="Swift"] + .wuxFeatCard
 {
-    border-left-color: #ffdf29;
+    padding-left: 14px;
+    border-left-width: 0;
+    background-image:
+        linear-gradient(to right, #ffdf29, #ffdf29),
+        linear-gradient(to bottom, rgba(20, 10, 8, 0) 0%, rgba(20, 10, 8, 0) 25%, #140a08 96%),
+        linear-gradient(to bottom right, #ffdf29 0%, #ffdf29 25%, #3a1210 25%, #3a1210 50%, #ffdf29 50%, #ffdf29 75%, #3a1210 75%, #3a1210 100%);
+    background-position: 13px 0, 0 0, 0 0;
+    background-size: 1px 100%, 13px 100%, 13px 18px;
+    background-repeat: no-repeat, no-repeat, repeat-y;
 }
 
 .wuxFeatChip-flag[value^="Swift"] + .wuxFeatChip
@@ -3635,7 +3646,15 @@ div.wuxButton.wuxManualButton:hover span {
 
 .sheet-rolltemplate-technique .sheet-wuxFeatAccent-Swift
 {
-    border-left-color: #ffdf29;
+    padding-left: 14px;
+    border-left-width: 0;
+    background-image:
+        linear-gradient(to right, #ffdf29, #ffdf29),
+        linear-gradient(to bottom, rgba(20, 10, 8, 0) 0%, rgba(20, 10, 8, 0) 25%, #140a08 96%),
+        linear-gradient(to bottom right, #ffdf29 0%, #ffdf29 25%, #3a1210 25%, #3a1210 50%, #ffdf29 50%, #ffdf29 75%, #3a1210 75%, #3a1210 100%);
+    background-position: 13px 0, 0 0, 0 0;
+    background-size: 1px 100%, 13px 100%, 13px 18px;
+    background-repeat: no-repeat, no-repeat, repeat-y;
 }
 
 .sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatChip-Swift
@@ -3723,9 +3742,19 @@ div.wuxButton.wuxManualButton:hover span {
     background-color: #b98cff;
 }
 
+/* Tempo's edge is a thick line and a thin one, under a fade like Swift's. No repeating pattern:
+   one was tried and was distracting. The chat card's, below, is the same. */
 .wuxFeatAccent-flag[value^="Tempo"] + .wuxFeatCard
 {
-    border-left-color: #fb93e7;
+    padding-left: 10px;
+    border-left-width: 0;
+    background-image:
+        linear-gradient(to bottom, rgba(20, 10, 8, 0) 0%, rgba(20, 10, 8, 0) 25%, #140a08 96%),
+        linear-gradient(to right, #fb93e7, #fb93e7),
+        linear-gradient(to right, #fb93e7, #fb93e7);
+    background-position: 0 0, 0 0, 7px 0;
+    background-size: 9px 100%, 4px 100%, 2px 100%;
+    background-repeat: no-repeat;
 }
 
 .wuxFeatChip-flag[value^="Tempo"] + .wuxFeatChip
@@ -3735,7 +3764,15 @@ div.wuxButton.wuxManualButton:hover span {
 
 .sheet-rolltemplate-technique .sheet-wuxFeatAccent-Tempo
 {
-    border-left-color: #fb93e7;
+    padding-left: 10px;
+    border-left-width: 0;
+    background-image:
+        linear-gradient(to bottom, rgba(20, 10, 8, 0) 0%, rgba(20, 10, 8, 0) 25%, #140a08 96%),
+        linear-gradient(to right, #fb93e7, #fb93e7),
+        linear-gradient(to right, #fb93e7, #fb93e7);
+    background-position: 0 0, 0 0, 7px 0;
+    background-size: 9px 100%, 4px 100%, 2px 100%;
+    background-repeat: no-repeat;
 }
 
 .sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatChip-Tempo
@@ -3743,9 +3780,19 @@ div.wuxButton.wuxManualButton:hover span {
     background-color: #fb93e7;
 }
 
+/* Reaction's edge is a solid bar under a fade like Swift's, with one slanted cut near the top.
+   The chat card's, below, is the same. */
 .wuxFeatAccent-flag[value^="Reaction"] + .wuxFeatCard
 {
-    border-left-color: #ff8f8f;
+    padding-left: 11px;
+    border-left-width: 0;
+    background-image:
+        linear-gradient(to bottom right, rgba(20, 10, 8, 0) 0%, rgba(20, 10, 8, 0) 38%, #140a08 38%, #140a08 62%, rgba(20, 10, 8, 0) 62%),
+        linear-gradient(to bottom, rgba(20, 10, 8, 0) 0%, rgba(20, 10, 8, 0) 25%, #140a08 96%),
+        linear-gradient(to right, #ff8f8f, #ff8f8f);
+    background-position: 0 24px, 0 0, 0 0;
+    background-size: 10px 20px, 10px 100%, 10px 100%;
+    background-repeat: no-repeat;
 }
 
 .wuxFeatChip-flag[value^="Reaction"] + .wuxFeatChip
@@ -3755,7 +3802,15 @@ div.wuxButton.wuxManualButton:hover span {
 
 .sheet-rolltemplate-technique .sheet-wuxFeatAccent-Reaction
 {
-    border-left-color: #ff8f8f;
+    padding-left: 11px;
+    border-left-width: 0;
+    background-image:
+        linear-gradient(to bottom right, rgba(20, 10, 8, 0) 0%, rgba(20, 10, 8, 0) 38%, #140a08 38%, #140a08 62%, rgba(20, 10, 8, 0) 62%),
+        linear-gradient(to bottom, rgba(20, 10, 8, 0) 0%, rgba(20, 10, 8, 0) 25%, #140a08 96%),
+        linear-gradient(to right, #ff8f8f, #ff8f8f);
+    background-position: 0 24px, 0 0, 0 0;
+    background-size: 10px 20px, 10px 100%, 10px 100%;
+    background-repeat: no-repeat;
 }
 
 .sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatChip-Reaction
@@ -5617,7 +5672,7 @@ div.wuxButton.wuxManualButton:hover span {
 
 /*========================================
     Actions page (DisplayActionSheet, WuxGS-Base.js): cards in the styled pages'
-    look, with the technique filters as a row of pills.
+    look, with the technique filters as two rows of pills: phases, then kinds.
 ========================================*/
 
 .wuxActionsPage .wuxActionsFilterRow
@@ -5626,6 +5681,11 @@ div.wuxButton.wuxManualButton:hover span {
     flex-wrap: wrap;
     align-items: center;
     gap: 4px;
+    margin: 0 0 6px;
+}
+
+.wuxActionsPage .wuxActionsFilters
+{
     margin: 4px 0 8px;
 }
 
@@ -5709,14 +5769,15 @@ div.wuxButton.wuxManualButton:hover span {
     Technique sections (Actions page, buildTechniqueSections in WuxGS-Base.js): one
     per action type, with its basic actions (printed into the sheet) ahead of the
     character's own techniques.
-    The filters (WuxTechSections.FilterNames, WAPI-Filter.js) are these rules alone:
+    The filters (WuxTechSections.FilterRows, WAPI-Filter.js) are these rules alone:
     .wuxTechFilter-flag holds the chosen one, in front of .wuxTechSections. Any other
     value there shows everything, like "All".
     .wuxTechGroup is hidden when the filter leaves the section out, .wuxTechSection
     inside it when the section has nothing to show, so neither overrules the other.
 ========================================*/
 /* A section shows when one of its rows or basic actions does. Their flag is "0" while
-   the technique is hidden; a row's otherwise says what grants it. */
+   the technique is hidden; a row's otherwise says what grants it, and "Unusable" too when the
+   Hide Unusable Techniques setting hides it. Job, Styles, Perks and Gear show those anyway. */
 .wuxTechSection
 {
     display: none;
@@ -5724,12 +5785,17 @@ div.wuxButton.wuxManualButton:hover span {
 }
 
 .wuxTechSection:has(.wuxBasicTech-flag:not([value="0"])),
-.wuxTechSection:has(.repitem .wuxTechRow-flag:not([value="0"]))
+.wuxTechSection:has(.repitem .wuxTechRow-flag:not([value="0"]):not([value~="Unusable"])),
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechSections .wuxTechSection:has(.repitem .wuxTechRow-flag[value~="Unusable"]),
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechSections .wuxTechSection:has(.repitem .wuxTechRow-flag[value~="Unusable"]),
+.wuxTechFilter-flag[value="Perks"] ~ .wuxTechSections .wuxTechSection:has(.repitem .wuxTechRow-flag[value~="Unusable"]),
+.wuxTechFilter-flag[value="Gear"] ~ .wuxTechSections .wuxTechSection:has(.repitem .wuxTechRow-flag[value~="Unusable"])
 {
     display: block;
 }
 
-.wuxTechSection .repcontainer > .repitem:has(.wuxTechRow-flag[value="0"])
+.wuxTechSection .repcontainer > .repitem:has(.wuxTechRow-flag[value="0"]),
+.wuxTechFilter-flag:not([value="Job"]):not([value="Styles"]):not([value="Perks"]):not([value="Gear"]) ~ .wuxTechSections .repcontainer > .repitem:has(.wuxTechRow-flag[value~="Unusable"])
 {
     display: none;
 }
@@ -5891,25 +5957,9 @@ div.wuxButton.wuxManualButton:hover span {
 
 .wuxTechFilter-flag[value="Combat"] ~ .wuxTechSections .wuxTechCallAssist,
 .wuxTechFilter-flag[value="Social"] ~ .wuxTechSections .wuxTechCallAssist,
-.wuxTechFilter-flag[value="Turn Start"] ~ .wuxTechSections .wuxTechFreeMoveReady
+.wuxTechFilter-flag[value="Turn Start"] ~ .wuxTechSections .wuxTechFreeMove
 {
     display: flex;
-}
-
-/* .wuxTechInjured-flag is "1" when the turn started with the character Injured. */
-.wuxTechInjured-flag[value="1"] ~ .wuxTechSections .wuxTechRule.wuxTechFreeMove.wuxTechFreeMoveReady
-{
-    display: none;
-}
-
-.wuxTechInjured-flag[value="1"] ~ .wuxTechSections .wuxTechFreeMoveInjured
-{
-    display: flex;
-}
-
-.wuxTechFilter-flag:not([value="Turn Start"]) ~ .wuxTechSections .wuxTechFreeMove.wuxTechFreeMoveInjured
-{
-    display: none;
 }
 
 .wuxTechRule .wuxTechRuleFigure
@@ -5954,17 +6004,79 @@ div.wuxButton.wuxManualButton:hover span {
     color: #ffbf3a;
 }
 
-.wuxTechRule.wuxTechFreeMoveInjured
+/* Roll20 puts a die in front of every roll button's text. A new kind of roll button needs a
+   line here, unless it is a wuxButton or wuxSmallButton (WCSS-Base.css). */
+.wuxTechRuleUse::before,
+.wuxQiUse::before,
+.wuxPushUse::before,
+.wuxFocusUse::before,
+.wuxFocusEnd::before,
+.wuxFocusFree::before,
+.wuxTechTurnEndButton::before,
+.wuxPhaseButton::before
 {
-    background: #1c1714;
-    border-color: #6b5f55;
-    color: #ff8f8f;
+    display: none !important;
+    content: "" !important;
 }
 
-.wuxTechFreeMoveInjured .wuxTechRuleNumber,
-.wuxTechFreeMoveInjured .wuxTechRuleTitle
+/* Their Use button (buildRuleUse, WuxGS-Base.js). Its ::after covers the panel, so all of it
+   can be clicked. */
+.wuxTechSections .wuxTechRule
 {
-    color: #a89c8e;
+    position: relative;
+}
+
+.wuxTechRule .wuxTechRuleText
+{
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.wuxSheetBody .wuxStyledPage .wuxTechRule .wuxTechRuleUse
+{
+    position: static;
+    flex: 0 0 76px;
+    box-sizing: border-box;
+    height: auto;
+    min-height: 44px;
+    margin: 0 0 0 14px;
+    padding: 0;
+    background: #fb93e7;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    text-shadow: none;
+    color: #26141f;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+.wuxSheetBody .wuxStyledPage .wuxTechRule .wuxTechRuleUse::after
+{
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    cursor: pointer;
+}
+
+.wuxSheetBody .wuxStyledPage .wuxTechRule:hover .wuxTechRuleUse
+{
+    background: #fdc4f1;
+}
+
+.wuxSheetBody .wuxStyledPage .wuxTechRule.wuxTechFreeMove .wuxTechRuleUse
+{
+    background: #ffbf3a;
+    color: #2a1f0c;
+}
+
+.wuxSheetBody .wuxStyledPage .wuxTechRule.wuxTechFreeMove:hover .wuxTechRuleUse
+{
+    background: #ffd88a;
 }
 
 /* The free Swift and Aside techniques that give Qi (buildQiActions, WuxGS-Base.js): Swift ones
@@ -6173,10 +6285,10 @@ div.wuxButton.wuxManualButton:hover span {
     display: block;
 }
 
-.wuxTechFilter-flag[value="Round Start"] ~ .wuxTechSections:has(.wuxTechGroupRoundStart .repitem .wuxTechRow-flag:not([value="0"])) .wuxTechNoRoundStart,
+.wuxTechFilter-flag[value="Round Start"] ~ .wuxTechSections:has(.wuxTechGroupRoundStart .repitem .wuxTechRow-flag:not([value="0"]):not([value~="Unusable"])) .wuxTechNoRoundStart,
 .wuxTechFilter-flag[value="Round Start"] ~ .wuxTechSections:has(.wuxTechGroupRoundStart .wuxBasicTech-flag:not([value="0"])) .wuxTechNoRoundStart,
 .wuxTechFilter-flag[value="Round Start"] ~ .wuxTechSections:has(.wuxPush-flag[value="1"]) .wuxTechNoRoundStart,
-.wuxTechFilter-flag[value="Limited"] ~ .wuxTechSections:has(.wuxTechStageLimited .repitem .wuxTechRow-flag:not([value="0"])) .wuxTechNoLimited,
+.wuxTechFilter-flag[value="Limited"] ~ .wuxTechSections:has(.wuxTechStageLimited .repitem .wuxTechRow-flag:not([value="0"]):not([value~="Unusable"])) .wuxTechNoLimited,
 .wuxTechFilter-flag[value="Limited"] ~ .wuxTechSections:has(.wuxTechStageLimited .wuxBasicTech-flag:not([value="0"])) .wuxTechNoLimited
 {
     display: none;
@@ -7219,7 +7331,11 @@ div.wuxButton.wuxManualButton:hover span {
     display: none;
 }
 
-.wuxTechSection:has(.repitem .wuxTechRow-flag:not([value="0"])) .wuxLearnedTechBar
+.wuxTechSection:has(.repitem .wuxTechRow-flag:not([value="0"]):not([value~="Unusable"])) .wuxLearnedTechBar,
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechSections .wuxTechSection:has(.repitem .wuxTechRow-flag[value~="Unusable"]) .wuxLearnedTechBar,
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechSections .wuxTechSection:has(.repitem .wuxTechRow-flag[value~="Unusable"]) .wuxLearnedTechBar,
+.wuxTechFilter-flag[value="Perks"] ~ .wuxTechSections .wuxTechSection:has(.repitem .wuxTechRow-flag[value~="Unusable"]) .wuxLearnedTechBar,
+.wuxTechFilter-flag[value="Gear"] ~ .wuxTechSections .wuxTechSection:has(.repitem .wuxTechRow-flag[value~="Unusable"]) .wuxLearnedTechBar
 {
     display: flex;
 }
@@ -10601,6 +10717,14 @@ div.wuxButton.wuxManualButton:hover span {
     text-transform: none;
     vertical-align: 1px;
     color: #1a1210;
+}
+
+/* The whole title takes the click; the checkbox's default margin left a dead rim. */
+.wuxCharacterSheet .wuxHeader2 .wuxHeaderManualButton input
+{
+    width: 100%;
+    height: 100%;
+    margin: 0;
 }
 
 .wuxHeader2 .wuxButton.wuxHeaderManualButton:hover .wuxHeaderInfoIcon
