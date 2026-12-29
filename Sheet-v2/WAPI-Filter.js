@@ -34,7 +34,7 @@ var WuxTechSections = WuxTechSections || (function () {
     // so a new or renamed filter needs its rule there too.
     const filterRows = [
         ["All", "Round Start", "Turn Start", "Combat", "Social", "Off Turn"],
-        ["Limited", "Job", "Styles", "Perks", "Gear"]
+        ["Limited", "Job", "Styles", "Perks", "Gear", "Consumables"]
     ];
 
     // Basic techniques that the Actions page explains as rules of the turn instead of showing a

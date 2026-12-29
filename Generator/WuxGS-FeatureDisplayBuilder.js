@@ -481,13 +481,9 @@ class TechniqueDisplayBuilderUsableWithCount extends TechniqueDisplayBuilderUsab
         this.countAttribute = countAttribute;
     }
     printName() {
-        // wuxHiddenSingleCount-flag mirrors the count attribute's own value so
-        // the adjacent-sibling CSS rule (WCSS-Footer.css) can hide the count
-        // span specifically when it's exactly "1" - "1 Longbow"/"1 Heal Gel"
-        // is redundant, only 2+ needs the prefix.
+        // A consumable always shows how many are left, even its last one.
         let countInput = this.countAttribute
-            ? `<input type="hidden" class="wuxHiddenSingleCount-flag" name="${this.countAttribute}" value="0">
-               <span class="wuxFeatureHeaderNameCount">&times;<span name="${this.countAttribute}">0</span></span>`
+            ? `<span class="wuxFeatureHeaderNameCount">&times;<span name="${this.countAttribute}">0</span></span>`
             : "";
         let contents = `${countInput}${this.printUseButton(this.displayData.getSheetRollTemplate(true), this.printSpan(this.displayData.name))}`;
         return this.printNameField(contents);
@@ -975,9 +971,11 @@ class ItemRepeaterDisplayBuilder extends BaseItemDisplayBuilder {
             <span class="wuxFeatQtyHint">owned</span>
         </div>`;
     }
-    // The item's group colours the card's left edge and its chip.
+    // The item's group colours the card's left edge and its chip. A consumable's edge takes the
+    // colour of its technique's action type instead, from the flag in front.
     printAccentFlag() {
-        return `<input type="hidden" class="wuxFeatAccent-flag" name="${this.getActionTypeAttribute("ItemGroup")}" value="0">`;
+        return `<input type="hidden" class="wuxFeatItemAction-flag" name="${WuxDef.Get("Action").getAttribute(`-${WuxDef.GetVariable("TechDisplayType")}`)}" value="0">
+        <input type="hidden" class="wuxFeatAccent-flag" name="${this.getActionTypeAttribute("ItemGroup")}" value="0">`;
     }
     printName() {
         let countInput = this.countAttribute

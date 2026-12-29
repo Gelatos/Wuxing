@@ -413,6 +413,7 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
             displayData.technique.displayname = displayData.displayname;
             displayData.sheetname = `@{${WuxDef.GetVariable("SheetName")}}`;
             displayData.itemName = item.name;
+            displayData.itemGroup = item.group;
             beltUseRolls[itemName] = displayData.getRollTemplate(true);
         }
         return beltUseRolls[itemName];

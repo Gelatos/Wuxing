@@ -2805,6 +2805,8 @@ class TechniqueDisplayData {
         this.flavorText = "";
         this.isOnEnter = false;
         this.itemName = "";
+        // A consumable's kind, for its card's side bar.
+        this.itemGroup = "";
 
         this.actionType = ""
         // The action type as the card's chip shows it: "TurnStart" reads "Turn Start".
@@ -3252,6 +3254,9 @@ class TechniqueDisplayData {
     
     generateRollTemplate(addTechnique) {
         let output = `{{Name=${this.name}}}{{type-${this.actionType}=1}}{{action=${this.actionName}}}`;
+        if (this.itemGroup != "") {
+            output += `{{item-${this.itemGroup}=1}}`;
+        }
         if (this.enCost != "") {
             output += `{{En=${this.enCost}}}`;
         }

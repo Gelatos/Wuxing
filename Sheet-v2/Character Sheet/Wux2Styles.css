@@ -13319,6 +13319,14 @@ div.wuxButton.wuxManualButton:hover span {
     background-color: #140e0c;
 }
 
+/* Room for "Free" on one line on the narrowest cards. */
+.wuxFeatCard .wuxFeatStrip > .wuxFeatCellCost,
+.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatStrip > .sheet-wuxFeatCellCost
+{
+    min-width: 30px;
+    box-sizing: content-box;
+}
+
 /* Range and Target: the whole cell opens the Manual, as the effect blocks do (see
    .wuxFeatSection below). Their label button isn't positioned, so its hidden
    checkbox covers the cell; a hovered cell gets a light outline. */
@@ -14216,9 +14224,72 @@ div.wuxButton.wuxManualButton:hover span {
     background-color: #ffae83;
 }
 
-.wuxFeatAccent-flag[value^="Recovery"] + .wuxFeatCard
+/* Consumables: a thin fading line with three dose marks near the top. The colour is the card's
+   background, and dark layers cover all of it but the line and the marks, so each action type
+   below only sets the colour (Quick is the first). A shop card gets the type from the flag in
+   front of its group; the chat card has a wrapper around its accent (WCS-RollTemplates.html). */
+.wuxConsumable .wuxFeatAccent-flag + .wuxFeatCard,
+.wuxFeatAccent-flag[value^="Recovery"] + .wuxFeatCard,
+.wuxFeatAccent-flag[value^="Tonic"] + .wuxFeatCard,
+.wuxFeatAccent-flag[value^="Bomb"] + .wuxFeatCard,
+.sheet-rolltemplate-technique .sheet-wuxFeatConsumable .sheet-wuxFeatAccent
 {
-    border-left-color: #faff61;
+    padding-left: 13px;
+    border-left-width: 0;
+    background-color: #22e3c6;
+    background-image:
+        linear-gradient(to right, #140a08, #140a08),
+        linear-gradient(to right, #140a08, #140a08),
+        linear-gradient(to bottom, #140a08 12px, rgba(20, 10, 8, 0) 12px, rgba(20, 10, 8, 0) 14px, #140a08 14px, #140a08 24px, rgba(20, 10, 8, 0) 24px, rgba(20, 10, 8, 0) 26px, #140a08 26px, #140a08 36px, rgba(20, 10, 8, 0) 36px, rgba(20, 10, 8, 0) 38px, #140a08 38px),
+        linear-gradient(to bottom, rgba(20, 10, 8, 0) 0%, rgba(20, 10, 8, 0) 25%, #140a08 96%);
+    background-position: 12px 0, 9px 24px, 4px 0, 0 0;
+    background-size: 100% 100%, 3px 2px, 8px 100%, 4px 100%;
+    background-repeat: no-repeat;
+}
+
+.wuxConsumable .wuxFeatAccent-flag[value^="Full"] + .wuxFeatCard,
+.wuxFeatItemAction-flag[value^="Full"] + .wuxFeatAccent-flag[value^="Recovery"] + .wuxFeatCard,
+.wuxFeatItemAction-flag[value^="Full"] + .wuxFeatAccent-flag[value^="Tonic"] + .wuxFeatCard,
+.wuxFeatItemAction-flag[value^="Full"] + .wuxFeatAccent-flag[value^="Bomb"] + .wuxFeatCard,
+.sheet-rolltemplate-technique .sheet-wuxFeatConsumable .sheet-wuxFeatAccent-Full
+{
+    background-color: #3fd23a;
+}
+
+.wuxConsumable .wuxFeatAccent-flag[value^="Swift"] + .wuxFeatCard,
+.wuxFeatItemAction-flag[value^="Swift"] + .wuxFeatAccent-flag[value^="Recovery"] + .wuxFeatCard,
+.wuxFeatItemAction-flag[value^="Swift"] + .wuxFeatAccent-flag[value^="Tonic"] + .wuxFeatCard,
+.wuxFeatItemAction-flag[value^="Swift"] + .wuxFeatAccent-flag[value^="Bomb"] + .wuxFeatCard,
+.sheet-rolltemplate-technique .sheet-wuxFeatConsumable .sheet-wuxFeatAccent-Swift
+{
+    background-color: #ffdf29;
+}
+
+.wuxConsumable .wuxFeatAccent-flag[value^="Tempo"] + .wuxFeatCard,
+.wuxFeatItemAction-flag[value^="Tempo"] + .wuxFeatAccent-flag[value^="Recovery"] + .wuxFeatCard,
+.wuxFeatItemAction-flag[value^="Tempo"] + .wuxFeatAccent-flag[value^="Tonic"] + .wuxFeatCard,
+.wuxFeatItemAction-flag[value^="Tempo"] + .wuxFeatAccent-flag[value^="Bomb"] + .wuxFeatCard,
+.sheet-rolltemplate-technique .sheet-wuxFeatConsumable .sheet-wuxFeatAccent-Tempo
+{
+    background-color: #fb93e7;
+}
+
+.wuxConsumable .wuxFeatAccent-flag[value^="Aside"] + .wuxFeatCard,
+.wuxFeatItemAction-flag[value^="Aside"] + .wuxFeatAccent-flag[value^="Recovery"] + .wuxFeatCard,
+.wuxFeatItemAction-flag[value^="Aside"] + .wuxFeatAccent-flag[value^="Tonic"] + .wuxFeatCard,
+.wuxFeatItemAction-flag[value^="Aside"] + .wuxFeatAccent-flag[value^="Bomb"] + .wuxFeatCard,
+.sheet-rolltemplate-technique .sheet-wuxFeatConsumable .sheet-wuxFeatAccent-Aside
+{
+    background-color: #d4b8ff;
+}
+
+.wuxConsumable .wuxFeatAccent-flag[value^="Reaction"] + .wuxFeatCard,
+.wuxFeatItemAction-flag[value^="Reaction"] + .wuxFeatAccent-flag[value^="Recovery"] + .wuxFeatCard,
+.wuxFeatItemAction-flag[value^="Reaction"] + .wuxFeatAccent-flag[value^="Tonic"] + .wuxFeatCard,
+.wuxFeatItemAction-flag[value^="Reaction"] + .wuxFeatAccent-flag[value^="Bomb"] + .wuxFeatCard,
+.sheet-rolltemplate-technique .sheet-wuxFeatConsumable .sheet-wuxFeatAccent-Reaction
+{
+    background-color: #ff8f8f;
 }
 
 .wuxFeatChip-flag[value^="Recovery"] + .wuxFeatChip
@@ -14226,19 +14297,9 @@ div.wuxButton.wuxManualButton:hover span {
     background-color: #faff61;
 }
 
-.wuxFeatAccent-flag[value^="Tonic"] + .wuxFeatCard
-{
-    border-left-color: #8eff61;
-}
-
 .wuxFeatChip-flag[value^="Tonic"] + .wuxFeatChip
 {
     background-color: #8eff61;
-}
-
-.wuxFeatAccent-flag[value^="Bomb"] + .wuxFeatCard
-{
-    border-left-color: #ffbb61;
 }
 
 .wuxFeatChip-flag[value^="Bomb"] + .wuxFeatChip
@@ -16046,14 +16107,14 @@ div.wuxButton.wuxManualButton:hover span {
 /*========================================
     Technique sections (Actions page, buildTechniqueSections in WuxGS-Base.js): one
     per action type, with its basic actions (printed into the sheet) ahead of the
-    character's own techniques.
+    character's own techniques, and the consumables on their belt between the two.
     The filters (WuxTechSections.FilterRows, WAPI-Filter.js) are these rules alone:
     .wuxTechFilter-flag holds the chosen one, in front of .wuxTechSections. Any other
     value there shows everything, like "All".
     .wuxTechGroup is hidden when the filter leaves the section out, .wuxTechSection
     inside it when the section has nothing to show, so neither overrules the other.
 ========================================*/
-/* A section shows when one of its rows or basic actions does. Their flag is "0" while
+/* A section shows when one of its rows, basic actions or consumables does. Their flag is "0" while
    the technique is hidden; a row's otherwise says what grants it, and "Unusable" too when the
    Hide Unusable Techniques setting hides it. Job, Styles, Perks and Gear show those anyway. */
 .wuxTechSection
@@ -16063,6 +16124,7 @@ div.wuxButton.wuxManualButton:hover span {
 }
 
 .wuxTechSection:has(.wuxBasicTech-flag:not([value="0"])),
+.wuxTechSection:has(.wuxConsumable-flag:not([value="0"])),
 .wuxTechSection:has(.repitem .wuxTechRow-flag:not([value="0"]):not([value~="Unusable"])),
 .wuxTechFilter-flag[value="Job"] ~ .wuxTechSections .wuxTechSection:has(.repitem .wuxTechRow-flag[value~="Unusable"]),
 .wuxTechFilter-flag[value="Styles"] ~ .wuxTechSections .wuxTechSection:has(.repitem .wuxTechRow-flag[value~="Unusable"]),
@@ -16566,6 +16628,8 @@ div.wuxButton.wuxManualButton:hover span {
 .wuxTechFilter-flag[value="Round Start"] ~ .wuxTechSections:has(.wuxTechGroupRoundStart .repitem .wuxTechRow-flag:not([value="0"]):not([value~="Unusable"])) .wuxTechNoRoundStart,
 .wuxTechFilter-flag[value="Round Start"] ~ .wuxTechSections:has(.wuxTechGroupRoundStart .wuxBasicTech-flag:not([value="0"])) .wuxTechNoRoundStart,
 .wuxTechFilter-flag[value="Round Start"] ~ .wuxTechSections:has(.wuxPush-flag[value="1"]) .wuxTechNoRoundStart,
+.wuxTechFilter-flag[value="Round Start"] ~ .wuxTechSections:has(.wuxTechGroupRoundStart .wuxConsumable-flag:not([value="0"])) .wuxTechNoRoundStart,
+.wuxTechFilter-flag[value="Limited"] ~ .wuxTechSections:has(.wuxTechStageLimited .wuxConsumable-flag:not([value="0"])) .wuxTechNoLimited,
 .wuxTechFilter-flag[value="Limited"] ~ .wuxTechSections:has(.wuxTechStageLimited .repitem .wuxTechRow-flag:not([value="0"]):not([value~="Unusable"])) .wuxTechNoLimited,
 .wuxTechFilter-flag[value="Limited"] ~ .wuxTechSections:has(.wuxTechStageLimited .wuxBasicTech-flag:not([value="0"])) .wuxTechNoLimited
 {
@@ -16576,7 +16640,8 @@ div.wuxButton.wuxManualButton:hover span {
 .wuxTechFilter-flag[value="Job"] ~ .wuxTechSections:not(:has(.repitem .wuxTechRow-flag[value*="Job"])) .wuxTechNoJob,
 .wuxTechFilter-flag[value="Styles"] ~ .wuxTechSections:not(:has(.repitem .wuxTechRow-flag[value*="Style"])) .wuxTechNoStyles,
 .wuxTechFilter-flag[value="Perks"] ~ .wuxTechSections:not(:has(.repitem .wuxTechRow-flag[value*="Perk"])) .wuxTechNoPerks,
-.wuxTechFilter-flag[value="Gear"] ~ .wuxTechSections:not(:has(.repitem .wuxTechRow-flag[value*="Gear"])) .wuxTechNoGear
+.wuxTechFilter-flag[value="Gear"] ~ .wuxTechSections:not(:has(.repitem .wuxTechRow-flag[value*="Gear"])):not(:has(.wuxConsumable-flag:not([value="0"]))) .wuxTechNoGear,
+.wuxTechFilter-flag[value="Consumables"] ~ .wuxTechSections:not(:has(.wuxConsumable-flag:not([value="0"]))) .wuxTechNoConsumables
 {
     display: block;
 }
@@ -16667,7 +16732,8 @@ div.wuxButton.wuxManualButton:hover span {
     display: block;
 }
 
-/* Job, Styles, Perks and Gear: only the rows one of them grants, and no basic actions. */
+/* Job, Styles, Perks and Gear: only the rows one of them grants, and no basic actions. Gear
+   has the consumables too; the others hide those below, after the rule that shows them. */
 .wuxTechFilter-flag[value="Job"] ~ .wuxTechSections .wuxBasicTechs,
 .wuxTechFilter-flag[value="Job"] ~ .wuxTechSections .wuxTechGroup,
 .wuxTechFilter-flag[value="Styles"] ~ .wuxTechSections .wuxBasicTechs,
@@ -17316,7 +17382,8 @@ div.wuxButton.wuxManualButton:hover span {
     display: none;
 }
 
-.wuxTechFilter-flag[value="Gear"] ~ .wuxTechSections .wuxTechGroup:has(.repitem .wuxTechRow-flag[value*="Gear"])
+.wuxTechFilter-flag[value="Gear"] ~ .wuxTechSections .wuxTechGroup:has(.repitem .wuxTechRow-flag[value*="Gear"]),
+.wuxTechFilter-flag[value="Gear"] ~ .wuxTechSections .wuxTechGroup:has(.wuxConsumable-flag:not([value="0"]))
 {
     display: block;
 }
@@ -17603,6 +17670,42 @@ div.wuxButton.wuxManualButton:hover span {
     display: block;
 }
 
+/* A section's consumables under their own bar, while any of them is on the belt. */
+.wuxTechSection .wuxConsumables
+{
+    display: none;
+    margin-bottom: 8px;
+}
+
+.wuxTechSection .wuxConsumables:has(.wuxConsumable-flag:not([value="0"]))
+{
+    display: block;
+}
+
+.wuxTechFilter-flag[value="Job"] ~ .wuxTechSections .wuxConsumables,
+.wuxTechFilter-flag[value="Styles"] ~ .wuxTechSections .wuxConsumables,
+.wuxTechFilter-flag[value="Perks"] ~ .wuxTechSections .wuxConsumables
+{
+    display: none;
+}
+
+.wuxTechSection .wuxConsumables .wuxLearnedTechBar
+{
+    display: flex;
+}
+
+.wuxConsumables .wuxConsumable
+{
+    flex: 0 0 auto;
+    width: 240px;
+    box-sizing: border-box;
+}
+
+.wuxConsumable-flag[value="0"] + .wuxConsumable
+{
+    display: none;
+}
+
 /* The bar over a section's own techniques, shown when one of them is. */
 .wuxTechSection .wuxLearnedTechBar
 {
@@ -17616,6 +17719,21 @@ div.wuxButton.wuxManualButton:hover span {
 .wuxTechFilter-flag[value="Gear"] ~ .wuxTechSections .wuxTechSection:has(.repitem .wuxTechRow-flag[value~="Unusable"]) .wuxLearnedTechBar
 {
     display: flex;
+}
+
+/* With the Gear filter, a section can be there for its consumables alone. */
+.wuxTechFilter-flag[value="Gear"] ~ .wuxTechSections .wuxTechSection:not(:has(.repitem .wuxTechRow-flag[value*="Gear"])) > .wuxLearnedTechBar
+{
+    display: none;
+}
+
+/* The Consumables filter: only those, in the sections that have any. */
+.wuxTechFilter-flag[value="Consumables"] ~ .wuxTechSections .wuxBasicTechs,
+.wuxTechFilter-flag[value="Consumables"] ~ .wuxTechSections .wuxTechGroup:not(:has(.wuxConsumable-flag:not([value="0"]))),
+.wuxTechFilter-flag[value="Consumables"] ~ .wuxTechSections .wuxTechGroup .wuxTechSection > .wuxLearnedTechBar,
+.wuxTechFilter-flag[value="Consumables"] ~ .wuxTechSections .wuxTechGroup .wuxTechSection .repcontainer > .repitem
+{
+    display: none;
 }
 
 .wuxBasicTechs .wuxBasicTechBar

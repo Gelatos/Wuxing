@@ -2035,6 +2035,11 @@
       "Group": "Action"
     },
     {
+      "Name": "NoConsumables",
+      "Title": "You have no Consumables on your belt",
+      "Group": "Action"
+    },
+    {
       "Name": "NoPickedJob",
       "Title": "You have no techniques to show from this job",
       "Group": "Action"

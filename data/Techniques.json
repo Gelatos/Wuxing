@@ -2779,22 +2779,6 @@
       "Pts": "4; (Add Hindered)"
     },
     {
-      "Action": "Swiftstep",
-      "TechSet": "Brawler",
-      "Version": "3.2",
-      "Tier": "2",
-      "Action#2": "Swift",
-      "Generated Groups": "TechFilterType_Utility; Trait_Move-Special; TechFilterType_Combat",
-      "Limits": "1/Turn",
-      "Target": "Self",
-      "E_Target": "Self",
-      "E_Type": "Move",
-      "E_SubType": "FreeMove",
-      "Formula": "Cmb_MvDash",
-      "Assessment": "Weak",
-      "Pts": "7 <11. <15\n8; 8"
-    },
-    {
       "Action": "Follow-Up Strike",
       "TechSet": "Brawler",
       "Version": "2.3",
@@ -2828,8 +2812,8 @@
     {
       "Action": "Swiftleap",
       "TechSet": "Brawler",
-      "Version": "3.3",
-      "Tier": "3",
+      "Version": "3.4",
+      "Tier": "2",
       "Action#2": "Swift",
       "Generated Groups": "TechFilterType_Utility; Trait_Move; TechFilterType_Combat",
       "Limits": "1/Round",
@@ -2840,12 +2824,12 @@
       "Formula": "Cmb_MvDash",
       "D_Effect": "1",
       "Assessment": "Weak",
-      "Pts": "8 <12. <16\n8; 8"
+      "Pts": "7 <11. <15\n8; 8"
     },
     {
-      "Action": "Free Step",
+      "Action": "Qi Step",
       "TechSet": "Brawler",
-      "Version": "3.2",
+      "Version": "3.0",
       "Tier": "3",
       "Action#2": "Swift",
       "Generated Groups": "TechFilterType_Utility; Trait_Qi; Trait_Move-Special; TechFilterType_Combat",
@@ -2859,7 +2843,7 @@
       "Pts": "8 <12. <16\n14; 6"
     },
     {
-      "Action": "Free Step",
+      "Action": "Qi Step",
       "E_Target": "Self",
       "E_Type": "Move",
       "E_SubType": "FreeMove",
@@ -2907,6 +2891,41 @@
       "Pts": "5 <9. <13\n0; 0"
     },
     {
+      "Action": "Heave",
+      "TechSet": "Labourer",
+      "Version": "3.0",
+      "Tier": "1",
+      "Action#2": "Tempo",
+      "Skill": "Physique",
+      "Range": "1",
+      "Target": "Target",
+      "Size": "1",
+      "Flavor": "You get your shoulder under them and shove, the same way you'd shift a stuck cart.",
+      "Core Defense": "Brace",
+      "E_Target": "Self",
+      "E_Type": "Qi",
+      "Formula": "1",
+      "Assessment": "Average",
+      "Pts": "6 <10. <14\n11; 0",
+      "Generated Groups": "TechFilterType_Utility; Trait_Qi; Dmg_Force; Trait_ForceMove; TechFilterType_Combat"
+    },
+    {
+      "Action": "Heave",
+      "Defense": "Core",
+      "E_Type": "Damage",
+      "Formula": "Potency",
+      "D_Effect": "Force",
+      "Pts": "6; (HP)"
+    },
+    {
+      "Action": "Heave",
+      "Defense": "Core",
+      "E_Type": "Move",
+      "E_SubType": "Pushed",
+      "Formula": "2",
+      "Pts": "5; (Pushed)"
+    },
+    {
       "Action": "Long Haul",
       "TechSet": "Labourer",
       "Version": "2.1",
@@ -2934,6 +2953,32 @@
       "D_Effect": "Encouraged",
       "Assessment": "Weak",
       "Pts": "7 <11. <15\n9; 9"
+    },
+    {
+      "Action": "Grit Teeth",
+      "TechSet": "Labourer",
+      "Version": "3.1",
+      "Tier": "2",
+      "Action#2": "Reaction",
+      "Limits": "1/Round",
+      "Target": "Self",
+      "Trigger": "You take damage.",
+      "Flavor": "You've had worse days at work.",
+      "E_Type": "HP",
+      "E_SubType": "Heal",
+      "Formula": "Edge",
+      "Assessment": "Strong",
+      "Pts": "7 <11. <15\n14; 6",
+      "Generated Groups": "TechFilterType_Utility; Trait_Heal; Stat_Shielded",
+      "E_Target": "Self"
+    },
+    {
+      "Action": "Grit Teeth",
+      "E_Type": "Status",
+      "E_SubType": "Add",
+      "D_Effect": "Shielded",
+      "Pts": "8; (Add Shielded)",
+      "E_Target": "Self"
     },
     {
       "Action": "Efficient Gathering",
@@ -2972,38 +3017,31 @@
       "Pts": "6; (Heal HP)"
     },
     {
-      "Action": "Excess Labour",
+      "Action": "Break Bread",
       "TechSet": "Labourer",
-      "Version": "2.1",
-      "Tier": "3",
-      "Action#2": "Passive",
-      "Flavor": "Where others falter, you find a reserve of energy that keeps you going.",
-      "D_Effect": "While you have the exhausted status, you are always considered to have 1 fewer rank for the purposes of its penalties.",
-      "Assessment": "???",
-      "Pts": "0 < 15 < 30\n0; 0"
-    },
-    {
-      "Action": "Empowering Meal",
-      "TechSet": "Labourer",
-      "Version": "3.3",
+      "Version": "3.0",
       "Tier": "4",
       "Action#2": "Swift",
-      "Generated Groups": "TechFilterType_Utility; Trait_Heal; Stat_Empowered",
-      "Limits": "1/Round",
-      "Target": "Self",
-      "Requirement": "You must have eaten some food this turn.",
+      "EN Cst": "3",
+      "Boon Cst": "1",
+      "Limits": "1/Conflict",
+      "Range": "1",
+      "Target": "Targets",
+      "Size": "3",
+      "Flavor": "You pass around what you've got, and for a moment the fight feels a long way off.",
       "E_Type": "HP",
       "E_SubType": "Heal",
-      "Formula": "Edge",
-      "Assessment": "Weak",
-      "Pts": "10 <14. <18\n12; 6"
+      "Formula": "Potency",
+      "Assessment": "Average",
+      "Pts": "44 <48. <52\n47; 34",
+      "Generated Groups": "TechFilterType_Utility; Trait_Heal; Stat_Shielded"
     },
     {
-      "Action": "Empowering Meal",
+      "Action": "Break Bread",
       "E_Type": "Status",
       "E_SubType": "Add",
-      "D_Effect": "Empowered",
-      "Pts": "6; (Add Empowered)"
+      "D_Effect": "Shielded",
+      "Pts": "13; (Add Shielded) + 5(3 Targets)"
     },
     {
       "Action": "Savior",

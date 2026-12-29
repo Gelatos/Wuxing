@@ -11,6 +11,7 @@
              "Chat card" section. Keep the markup in step with the sheet's. The action type opens exactly one accent
              wrapper (and one defense wrapper around the check section) below. -->
         <div class="wuxFeatCard">
+        {{#item-Recovery}}<div class="wuxFeatConsumable">{{/item-Recovery}}{{#item-Tonic}}<div class="wuxFeatConsumable">{{/item-Tonic}}{{#item-Bomb}}<div class="wuxFeatConsumable">{{/item-Bomb}}
         {{#type-Quick}}<div class="wuxFeatAccent wuxFeatAccent-Quick">{{/type-Quick}}{{#type-Full}}<div class="wuxFeatAccent wuxFeatAccent-Full">{{/type-Full}}{{#type-Social}}<div class="wuxFeatAccent wuxFeatAccent-Social">{{/type-Social}}{{#type-Reaction}}<div class="wuxFeatAccent wuxFeatAccent-Reaction">{{/type-Reaction}}{{#type-RoundStart}}<div class="wuxFeatAccent wuxFeatAccent-RoundStart">{{/type-RoundStart}}{{#type-TurnStart}}<div class="wuxFeatAccent wuxFeatAccent-TurnStart">{{/type-TurnStart}}{{#type-Swift}}<div class="wuxFeatAccent wuxFeatAccent-Swift">{{/type-Swift}}{{#type-Aside}}<div class="wuxFeatAccent wuxFeatAccent-Aside">{{/type-Aside}}{{#type-Passive}}<div class="wuxFeatAccent wuxFeatAccent-Passive">{{/type-Passive}}{{#type-Boost}}<div class="wuxFeatAccent wuxFeatAccent-Boost">{{/type-Boost}}{{#type-Tempo}}<div class="wuxFeatAccent wuxFeatAccent-Tempo">{{/type-Tempo}}{{#type-Brief}}<div class="wuxFeatAccent wuxFeatAccent-Brief">{{/type-Brief}}{{#type-Short}}<div class="wuxFeatAccent wuxFeatAccent-Short">{{/type-Short}}{{#type-Long}}<div class="wuxFeatAccent wuxFeatAccent-Long">{{/type-Long}}
             <div class="wuxFeatHead">
                 <div class="wuxFeatTitleRow">
@@ -50,7 +51,7 @@
                         <div class="wuxFeatCellMain">{{Target}}</div>
                     </div>
                     {{/Target}}
-                    <div class="wuxFeatCell">
+                    <div class="wuxFeatCell wuxFeatCellCost">
                         <div class="wuxFeatCellLabel">Cost</div>
                         <div class="wuxFeatCellMain">
                             {{#En}}<span class="wuxFeatQi">{{En}} Qi</span>{{/En}}
@@ -198,6 +199,7 @@
             </div>
         </div>
         {{#type-Quick}}</div>{{/type-Quick}}{{#type-Full}}</div>{{/type-Full}}{{#type-Social}}</div>{{/type-Social}}{{#type-Reaction}}</div>{{/type-Reaction}}{{#type-RoundStart}}</div>{{/type-RoundStart}}{{#type-TurnStart}}</div>{{/type-TurnStart}}{{#type-Swift}}</div>{{/type-Swift}}{{#type-Aside}}</div>{{/type-Aside}}{{#type-Passive}}</div>{{/type-Passive}}{{#type-Boost}}</div>{{/type-Boost}}{{#type-Tempo}}</div>{{/type-Tempo}}{{#type-Brief}}</div>{{/type-Brief}}{{#type-Short}}</div>{{/type-Short}}{{#type-Long}}</div>{{/type-Long}}
+        {{#item-Recovery}}</div>{{/item-Recovery}}{{#item-Tonic}}</div>{{/item-Tonic}}{{#item-Bomb}}</div>{{/item-Bomb}}
         </div>
 	</rolltemplate>
 

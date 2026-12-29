@@ -1129,8 +1129,8 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                     return WuxSheetMain.Build(contents);
                 },
 
-                // The Techniques card (filters and the technique cards), then the
-                // Consumables and Custom Techniques cards.
+                // The Techniques card (filters and the technique cards), then the Custom
+                // Techniques card.
                 buildFormeActions = function () {
                     let sectionDef = WuxDef.Get("Title_Techniques");
                     let card = DisplayCoreCharacterSheet.Card;
@@ -1138,7 +1138,6 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                         ${card(`${WuxSheetMain.Header(sectionDef.getTitle())}
                             ${buildFilterButtons()}
                             ${buildTechniqueSections()}`)}
-                        ${buildInstantConsumablesSection()}
                         ${repeatingCustomTechniquesSection()}`;
                 },
 
@@ -1225,18 +1224,22 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                     return sectionHeader + sectionContent;
                 },
 
-                // One section per action type: its basic actions, then the character's own
-                // techniques. The flag in front holds the chosen filter for the stylesheet; it
+                // One section per action type: its basic actions, the consumables on the
+                // character's belt, then their own techniques. The flag in front holds the chosen filter for the stylesheet; it
                 // sits outside the filters' own collapsible part so that hiding the buttons
                 // keeps the choice.
                 buildTechniqueSections = function () {
                     let filterField = WuxDef.GetAttribute("Action_FormeTechniques", "FilterPreset");
+                    let consumables = getConsumables();
                     let sections = WuxTechSections.Sections.map(section => {
                         let repeaterId = WuxTechSections.GetRepeaterId(section.key);
                         let basicCards = WuxTechSections.GetBasicTechniques()
                             .filter(technique => WuxTechSections.GetRepeaterId(technique.action) === repeaterId)
                             .map(buildBasicTechnique).join("\n");
-                        return {section: section, basicCards: basicCards};
+                        let consumableCards = consumables
+                            .filter(item => WuxTechSections.GetRepeaterId(item.technique.action) === repeaterId)
+                            .map(buildConsumable).join("\n");
+                        return {section: section, basicCards: basicCards, consumableCards: consumableCards};
                     });
                     return `${WuxSheetMain.CustomInput("hidden", filterField, "wuxTechFilter-flag", ` value="All"`)}
                     ${WuxSheetMain.CustomInput("hidden", `attr_${WuxTechSections.GetTurnVariable()}`, "wuxTechTurn-flag", ` value="0"`)}
@@ -1255,9 +1258,9 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                         ${buildTurnButtons()}
                         ${buildPushThrough()}
                         ${buildFocusEffects(true)}
-                        ${["NoRoundStart", "NoLimited", "NoJob", "NoStyles", "NoPerks", "NoGear", "NoPickedJob", "NoPickedStyle"].map(name =>
+                        ${["NoRoundStart", "NoLimited", "NoJob", "NoStyles", "NoPerks", "NoGear", "NoConsumables", "NoPickedJob", "NoPickedStyle"].map(name =>
                             `<div class="wuxTechNone wuxTech${name}">&#9888; ${WuxDef.Get(`Action_${name}`).getTitle()}</div>`).join("\n")}
-                        ${sections.map(data => buildTechniqueSection(data.section, data.basicCards)).join("\n")}
+                        ${sections.map(data => buildTechniqueSection(data.section, data.basicCards, data.consumableCards)).join("\n")}
                     </div>`;
                 },
 
@@ -1485,13 +1488,13 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                     </div>`;
                 },
 
-                // One action type: its basic actions, then the character's own techniques. A
-                // row's flag (TechActionType's max slot) is "0" while its technique is
+                // One action type: its basic actions, the character's consumables, then their
+                // own techniques. A row's flag (TechActionType's max slot) is "0" while its technique is
                 // hidden, otherwise what grants it: "Job", "Style", "Perk", "Gear"; "Unusable"
                 // too when the Hide Unusable Techniques setting hides it outside those filters. The
                 // stylesheet hides the outer div when the filter leaves the section out, and
                 // the inner one when it has nothing to show.
-                buildTechniqueSection = function (section, basicCards) {
+                buildTechniqueSection = function (section, basicCards, consumableCards) {
                     let repeaterDefinition = WuxDef.Get(WuxTechSections.GetRepeaterId(section.key));
                     let row = `${WuxSheetMain.CustomInput("hidden", getActionTypeAttribute("TechActionType", WuxDef._max), "wuxTechRow-flag", ` value="0"`)}
                         ${printFormTechniqueFullActionDisplay()}`;
@@ -1502,44 +1505,39 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                             ? TechniqueDisplayBuilder.PrintActionPoints(` wuxActionPoints${section.actionPoints}`) : ""}</div>
                         ${repeaterDefinition.getDescription() != "" ? `<div class="wuxTechAbout">${repeaterDefinition.getDescription(" ")}</div>` : ""}
                         ${basicCards != "" ? buildBasicTechniqueFold(section, basicCards) : ""}
+                        ${consumableCards != "" ? `<div class="wuxConsumables">
+                            <div class="wuxLearnedTechBar">${WuxDef.GetTitle("Title_InstantConsumables")}</div>
+                            <div class="wuxBasicTechGrid">${consumableCards}</div>
+                        </div>` : ""}
                         <div class="wuxLearnedTechBar">${WuxDef.Get("Action_LearnedTechniques").getTitle()}</div>
                         ${buildRepeater(repeaterDefinition.getVariable(), row, "wuxFormeTechRepeater")}
                     </div></div>`;
                 },
 
-                buildItemTechniqueDisplay = function (item) {
-                    if (item == undefined || !item.hasTechnique) {
-                        return "";
-                    }
+                // Every consumable with a technique, by kind, as the shop lists them.
+                getConsumables = function () {
+                    return WuxDef.Filter([new DatabaseFilterData("group", "ConsuType")]).flatMap(consuType =>
+                        WuxItems.Filter(new DatabaseFilterData("group", consuType.descriptions[0].split(":")[1])))
+                        .filter(item => item != undefined && item.hasTechnique);
+                },
+                // One consumable's card, printed here like a basic action's. Its flag is how many
+                // are on the belt (Worker-Gear.js), so the stylesheet shows it while there are any.
+                buildConsumable = function (item) {
                     let displayData = new TechniqueDisplayData(item.technique);
                     displayData.displayname = `@{${WuxDef.GetVariable("DisplayName")}}`;
                     displayData.technique.displayname = displayData.displayname;
                     displayData.sheetname = `@{${WuxDef.GetVariable("SheetName")}}`;
                     displayData.itemName = item.name;
+                    displayData.itemGroup = item.group;
                     let countMod = item.technique.fieldName.replace(/_/g, "");
                     let countAttribute = WuxDef.GetAttribute("ItemCount", countMod);
                     let techDisplayDataBuilder = new TechniqueDisplayBuilderUsableWithCount(displayData);
                     techDisplayDataBuilder.setFeatureBonusClasses("wuxActionFeature");
                     techDisplayDataBuilder.setCountAttribute(countAttribute);
-                    return WuxSheetMain.HiddenField(countAttribute, techDisplayDataBuilder.print());
+                    return `${WuxSheetMain.CustomInput("hidden", countAttribute, "wuxConsumable-flag", ` value="0"`)}
+                        <div class="wuxConsumable">${techDisplayDataBuilder.print()}</div>`;
                 },
 
-                buildInstantConsumablesSection = function () {
-                    let consuTypes = WuxDef.Filter([new DatabaseFilterData("group", "ConsuType")]);
-                    let output = "";
-                    for (let i = 0; i < consuTypes.length; i++) {
-                        let itemKeys = WuxItems.Filter(new DatabaseFilterData("group", consuTypes[i].descriptions[0].split(":")[1]));
-                        for (let j = 0; j < itemKeys.length; j++) {
-                            output += buildItemTechniqueDisplay(itemKeys[j]);
-                        }
-                    }
-                    if (output == "") {
-                        return "";
-                    }
-                    let sectionDef = WuxDef.Get("Title_InstantConsumables");
-                    return DisplayCoreCharacterSheet.Card(`${WuxSheetMain.Header(sectionDef.getTitle())}
-                    <div class="wuxFlexTable">${output}</div>`);
-                },
                 repeatingCustomTechniquesSection = function () {
                     let repeatingDef = WuxDef.Get("RepeatingCustomTech");
                     let setDataTechniqueAttr = WuxDef.GetAttribute("Action_SetData");

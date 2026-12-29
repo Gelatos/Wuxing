@@ -1,4 +1,19 @@
-var wuxCurrentVersion = "2.0.62";
+var wuxCurrentVersion = "2.0.64";
+
+// The Labourer gained Heave, Grit Teeth and Break Bread, and lost Empowering Meal and Excess
+// Labour: brings the rows up to date.
+var upgrade_to_2_0_64 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.64");
+	WuxWorkerActions.UpdateAllFormeActions(attributeHandler);
+	attributeHandler.run();
+};
+
+// The belt's stored Use rolls name the consumable's kind, for the side bar of its chat card.
+var upgrade_to_2_0_63 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.63");
+	WuxWorkerGear.RefreshBelt(attributeHandler);
+	attributeHandler.run();
+};
 
 // Regen Value, HP and Will are rated against the averages of the new, larger stats.
 var upgrade_to_2_0_62 = function (currentVersion) {
@@ -1108,6 +1123,12 @@ var versioning = function () {
 			case wuxCurrentVersion:
 				console.log(`Wuxing Sheet modified from 5th Edition OGL by Roll20 v${wuxCurrentVersion}`);
 				WuxWorkerActions.RemoveDuplicateTechniques().then(WuxWorkerActions.CheckPickFilters);
+				break;
+			case "2.0.63":
+				upgrade_to_2_0_64(v["version"]);
+				break;
+			case "2.0.62":
+				upgrade_to_2_0_63(v["version"]);
 				break;
 			case "2.0.61":
 				upgrade_to_2_0_62(v["version"]);
