@@ -116,7 +116,7 @@ var BuilderBackend = BuilderBackend || (function () {
     }
 }())
 
-// Training Points (Convert To TP, the bonus) and the Knowledge page's languages and lores.
+// Training Points (the bonus) and the Knowledge page's languages and lores.
 var TrainingBackend = TrainingBackend || (function () {
     'use strict';
 
@@ -124,7 +124,6 @@ var TrainingBackend = TrainingBackend || (function () {
         print = function () {
             let output = "";
 
-            output += listenerConvertPp();
             output += listenerSetTrainingPoints();
             output += listenerUpdateKnowledgeBuildPoints();
             output += listenerRemoveLoreSpecialization();
@@ -134,12 +133,6 @@ var TrainingBackend = TrainingBackend || (function () {
             output += listenerDeleteLoreSpecialization();
             return output;
 
-        },
-        listenerConvertPp = function () {
-            let groupVariableNames = [WuxDef.GetVariable("Title_TrainingConversion")];
-            let output = `WuxWorkerTraining.ConvertPp();\n`;
-
-            return WuxSheetBackend.OnChange(groupVariableNames, output, true);
         },
         listenerSetTrainingPoints = function () {
             let groupVariableNames = [WuxDef.GetVariable("BonusTraining")];
@@ -241,7 +234,6 @@ var AdvancementBackend = AdvancementBackend || (function () {
             output += listenerGoToPageSet();
             output += listenerFinishButton();
             output += listenerExitButton();
-            output += listenerConvertXp();
             output += listenerConversionFlags();
             output += listenerSetLevel();
             output += listenerSetAdvancementJobSkillPerkPoints();
@@ -275,13 +267,7 @@ var AdvancementBackend = AdvancementBackend || (function () {
 
             return WuxSheetBackend.OnChange(groupVariableNames, output, true);
         },
-        listenerConvertXp = function () {
-            let groupVariableNames = [WuxDef.GetVariable("Title_AdvancementConversion")];
-            let output = `WuxWorkerAdvancement.ConvertXp();\n`;
-
-            return WuxSheetBackend.OnChange(groupVariableNames, output, true);
-        },
-        // XP or PP edited: the Character page's Convert buttons show once there's enough.
+        // XP or PP edited: the Character page's Advancement button changes once there's enough.
         listenerConversionFlags = function () {
             let groupVariableNames = [WuxDef.GetVariable("XP"), WuxDef.GetVariable("PP")];
             let output = `WuxWorkerAdvancement.UpdateConversionFlag(eventinfo);\n`;

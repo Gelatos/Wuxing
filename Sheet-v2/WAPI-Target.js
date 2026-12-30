@@ -513,7 +513,7 @@ class TokenTargetData extends TargetData {
             this.addModifierToAttributeNoCap,
             function (results, attrHandler, attributeVar) {
                 attrHandler.addUpdate(attributeVar, results.newValue, false);
-                // XP and PP: the Character page's Convert buttons show once there's enough.
+                // XP and PP: the Character page's Advancement button changes once there's enough.
                 WuxConversionFlags.Write(attrHandler, modDefinitionName, results.newValue);
             }
         );

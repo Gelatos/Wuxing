@@ -813,6 +813,7 @@ input[type=hidden].wuxPageSet-Flag[value="Core"] ~ .wuxSheetBody .wuxNavTabs-Cor
    keeps the same width and font size, so switching pages doesn't shift the row. */
 
 input[type=hidden].wuxPage-Flag[value="Origin"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Origin span,
+input[type=hidden].wuxPage-Flag[value="Advancement"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Advancement span,
 input[type=hidden].wuxPage-Flag[value="Perks"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Perks span,
 input[type=hidden].wuxPage-Flag[value="Jobs"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Jobs span,
 input[type=hidden].wuxPage-Flag[value="Attributes"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Attributes span,
@@ -866,18 +867,31 @@ select.wuxNavDropdown {
     }
 
     /* Finish/Wealth (.wuxStickySideTab) was capped at calc(100% - 210px) to leave room for the
-       header text - with the title/character name back, give the buttons priority over that
-       text instead of splitting the width: an opaque background plus stacking above the
-       header's own text means the buttons stay fully legible regardless of whatever the title
-       text does around them. Descendant selector (not just .wuxStickySideTab) for higher
-       specificity than the plain base rule in WCSS-Specialized.css, regardless of file
-       concatenation order. */
+       header text. The title sits on its own row below them here (clear: both, further down),
+       so they can use the full width. Descendant selector for higher specificity than the
+       plain base rule in WCSS-Specialized.css, regardless of file concatenation order. */
     .wuxSectionBlock .wuxStickySideTab {
         position: relative;
         z-index: 2;
         max-width: 100%;
-        background: #110c0a;
     }
+}
+
+/* Character Creation has the most tabs, so its dropdown takes over sooner. */
+@media (max-width: 760px) {
+    .wuxNavTabs-Builder .wuxTabButtonRow {
+        display: none;
+    }
+
+    .wuxNavTabs-Builder select.wuxNavDropdown {
+        display: block;
+        flex: 1 1 auto;
+    }
+}
+
+/* "Skills and Styles" needs more room than the other tabs. */
+.wuxNavRow .wuxTabButtonValue-Styles {
+    min-width: 122px;
 }
 
 .wuxTabButton input[type=radio],
@@ -3197,17 +3211,39 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
     min-width: 70px;
 }
 
-/* Finish beside the title commits the build: the lit gold of the active tab. */
-.wuxCharacterSheet .wuxFloatHeader .wuxStickySideTab .wuxTabButtonValue-Finish span {
-    padding: 0 14px;
-    color: #241a05;
-    background: linear-gradient(to bottom, #f2d68a 0%, #d4ac4f 100%);
-    border-color: #8a6a22;
+/* Finish beside the title commits the build: the jade ribbon of the Character page's Level Up
+   button (Advancement button, WCSS-Footer.css), in the header's size. Its checkbox stays checked
+   after a build is finished, so that state looks the same. */
+.wuxCharacterSheet .wuxFloatHeader .wuxStickySideTab .wuxTabButtonValue-Finish {
+    min-width: 96px;
 }
 
-.wuxCharacterSheet .wuxFloatHeader .wuxStickySideTab .wuxTabButtonValue-Finish input:hover + span {
-    color: #241a05;
-    background: linear-gradient(to bottom, #f7e2a3 0%, #ddb862 100%);
+.wuxCharacterSheet .wuxFloatHeader .wuxStickySideTab .wuxTabButtonValue-Finish input + span,
+.wuxCharacterSheet .wuxFloatHeader .wuxStickySideTab .wuxTabButtonValue-Finish input:checked + span {
+    padding: 0 18px;
+    color: #ffffff;
+    font-size: 13px;
+    line-height: 24px;
+    background:
+        linear-gradient(to bottom right, transparent 49%, #2f9c69 51%) left top / 9px 12px no-repeat,
+        linear-gradient(to top right, transparent 49%, #2f9c69 51%) left bottom / 9px 12px no-repeat,
+        linear-gradient(to bottom left, transparent 49%, #2f9c69 51%) right top / 9px 12px no-repeat,
+        linear-gradient(to top left, transparent 49%, #2f9c69 51%) right bottom / 9px 12px no-repeat,
+        linear-gradient(#2f9c69, #2f9c69) center / calc(100% - 18px) 100% no-repeat;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.wuxCharacterSheet .wuxFloatHeader .wuxStickySideTab .wuxTabButtonValue-Finish input:hover + span,
+.wuxCharacterSheet .wuxFloatHeader .wuxStickySideTab .wuxTabButtonValue-Finish input:checked:hover + span {
+    color: #ffffff;
+    background:
+        linear-gradient(to bottom right, transparent 49%, #3bb57c 51%) left top / 9px 12px no-repeat,
+        linear-gradient(to top right, transparent 49%, #3bb57c 51%) left bottom / 9px 12px no-repeat,
+        linear-gradient(to bottom left, transparent 49%, #3bb57c 51%) right top / 9px 12px no-repeat,
+        linear-gradient(to top left, transparent 49%, #3bb57c 51%) right bottom / 9px 12px no-repeat,
+        linear-gradient(#3bb57c, #3bb57c) center / calc(100% - 18px) 100% no-repeat;
 }
 
 /* Sidebar toggle and Manual: ink like the tabs, the same height and corners; the toggle
@@ -4179,6 +4215,7 @@ input[type=hidden].wuxInteractiveExpandingContent-flag[value="on"] + .wuxInterac
    Local: wuxPageDisplay-Flag + .wuxPageDisplay-X siblings, for self-contained switches
    (notebook page type, filter popup display type). */
 .wuxPage-Origin,
+.wuxPage-Advancement,
 .wuxPage-Perks,
 .wuxPage-Jobs,
 .wuxPage-Attributes,
@@ -4206,6 +4243,7 @@ input[type=hidden].wuxInteractiveExpandingContent-flag[value="on"] + .wuxInterac
 }
 
 input[type=hidden].wuxPage-Flag[value="Origin"] ~ .wuxSheetBody .wuxPage-Origin,
+input[type=hidden].wuxPage-Flag[value="Advancement"] ~ .wuxSheetBody .wuxPage-Advancement,
 input[type=hidden].wuxPage-Flag[value="Perks"] ~ .wuxSheetBody .wuxPage-Perks,
 input[type=hidden].wuxPage-Flag[value="Jobs"] ~ .wuxSheetBody .wuxPage-Jobs,
 input[type=hidden].wuxPage-Flag[value="Attributes"] ~ .wuxSheetBody .wuxPage-Attributes,
@@ -17246,10 +17284,10 @@ div.wuxButton.wuxManualButton:hover span {
 
 /* Character Creation's footer (buildMainFooter, WuxGS-MainSheet.js): Next Section or Finish,
    sharing the phase buttons' look below. The right side stays clear of the Roll20 mobile
-   app's own button in the corner. */
+   app's own button in the corner, and the left matches it so the button is centred. */
 .wuxCharacterSheet .wuxSheetBody .wuxMainFooter.wuxBuildFooter
 {
-    padding: 5px 85px 5px 10px;
+    padding: 5px 85px;
 }
 
 /* The same buttons in the footer bar (buildPhaseFooter, WuxGS-MainSheet.js), whatever the page
@@ -17267,7 +17305,17 @@ div.wuxButton.wuxManualButton:hover span {
     display: flex;
     gap: 8px;
     /* Clear of the Roll20 mobile app's own button in the corner, like the creation footer. */
-    padding: 5px 85px 5px 10px;
+    padding: 5px 85px;
+}
+
+/* A narrow window needs the left side's room for the longer labels (Finish Round Upkeep). */
+@media (max-width: 760px)
+{
+    .wuxCharacterSheet .wuxSheetBody .wuxPhaseTurn-flag:not([value="0"]) ~ .wuxMainFooter.wuxPhaseFooter,
+    .wuxCharacterSheet .wuxSheetBody .wuxPhaseUpkeep-flag[value="1"] ~ .wuxMainFooter.wuxPhaseFooter
+    {
+        padding-left: 10px;
+    }
 }
 
 .wuxCharacterSheet .wuxSheetBody .wuxPhaseUpkeep-flag[value="1"] ~ .wuxPhaseFooter .wuxPhaseFinishUpkeep,
@@ -17314,6 +17362,30 @@ div.wuxButton.wuxManualButton:hover span {
 .wuxCharacterSheet .wuxSheetBody .wuxBuildFooter .wuxPhaseButton:hover
 {
     background: linear-gradient(to bottom, #f7e2a3 0%, #ddb862 100%);
+}
+
+/* Finish: the jade ribbon, like the header's Finish (WCSS-Base.css). */
+.wuxCharacterSheet .wuxSheetBody .wuxBuildFooter .wuxPhaseButton.wuxBuildFinish
+{
+    background:
+        linear-gradient(to bottom right, transparent 49%, #2f9c69 51%) left top / 12px 15px no-repeat,
+        linear-gradient(to top right, transparent 49%, #2f9c69 51%) left bottom / 12px 15px no-repeat,
+        linear-gradient(to bottom left, transparent 49%, #2f9c69 51%) right top / 12px 15px no-repeat,
+        linear-gradient(to top left, transparent 49%, #2f9c69 51%) right bottom / 12px 15px no-repeat,
+        linear-gradient(#2f9c69, #2f9c69) center / calc(100% - 24px) 100% no-repeat;
+    border: 0;
+    color: #ffffff;
+    line-height: 30px;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxBuildFooter .wuxPhaseButton.wuxBuildFinish:hover
+{
+    background:
+        linear-gradient(to bottom right, transparent 49%, #3bb57c 51%) left top / 12px 15px no-repeat,
+        linear-gradient(to top right, transparent 49%, #3bb57c 51%) left bottom / 12px 15px no-repeat,
+        linear-gradient(to bottom left, transparent 49%, #3bb57c 51%) right top / 12px 15px no-repeat,
+        linear-gradient(to top left, transparent 49%, #3bb57c 51%) right bottom / 12px 15px no-repeat,
+        linear-gradient(#3bb57c, #3bb57c) center / calc(100% - 24px) 100% no-repeat;
 }
 
 /* Invisible, over the whole button. */
@@ -22684,6 +22756,404 @@ div.wuxButton.wuxManualButton:hover span {
 .wuxCustomTechButtons .wuxCustomTechDelete
 {
     margin-left: auto;
+}
+
+/*========================================
+    Advancement button (Character page, advanceButton in WuxGS-Base.js)
+========================================*/
+/* One button at the foot of the Advancement card. Its flags come before it: a heroic
+   character with enough PP for a Training Point, and enough XP for a level (which wins when
+   both are). Either gives it another label and the prominent look below. */
+.wuxAdvance
+{
+    margin-top: 12px;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxAdvance .wuxButton.wuxPageButton.wuxAdvanceButton
+{
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxAdvance .wuxAdvanceButton .wuxAdvanceLabel
+{
+    display: none;
+    width: 100%;
+    text-align: center;
+}
+
+/* The button's own label wrapper: full width, so the label is centred. The checkbox laid over
+   it takes clicks anywhere on the button. */
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxAdvance .wuxAdvanceButton span
+{
+    left: 0;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    text-align: center;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxAdvance .wuxAdvanceButton input
+{
+    width: 100%;
+    height: 100%;
+    margin: 0;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxAdvance .wuxAdvanceLabel.wuxAdvanceLabelGo,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxAdvancePlayer-flag[value="1"] ~ .wuxAdvanceTraining-flag[value="1"] ~ .wuxAdvance .wuxAdvanceLabel.wuxAdvanceLabelTraining,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxAdvanceLevel-flag[value="1"] ~ .wuxAdvance .wuxAdvanceLabel.wuxAdvanceLabelLevel
+{
+    display: block;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxAdvancePlayer-flag[value="1"] ~ .wuxAdvanceTraining-flag[value="1"] ~ .wuxAdvance .wuxAdvanceLabel.wuxAdvanceLabelGo,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxAdvanceLevel-flag[value="1"] ~ .wuxAdvance .wuxAdvanceLabel.wuxAdvanceLabelGo,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxAdvancePlayer-flag[value="1"] ~ .wuxAdvanceTraining-flag[value="1"] ~ .wuxAdvanceLevel-flag[value="1"] ~ .wuxAdvance .wuxAdvanceLabel.wuxAdvanceLabelTraining
+{
+    display: none;
+}
+
+/* Something to claim: a jade ribbon, its pointed ends drawn by the four corner gradients
+   (each half the button's height). */
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxAdvancePlayer-flag[value="1"] ~ .wuxAdvanceTraining-flag[value="1"] ~ .wuxAdvance .wuxButton.wuxPageButton.wuxAdvanceButton,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxAdvanceLevel-flag[value="1"] ~ .wuxAdvance .wuxButton.wuxPageButton.wuxAdvanceButton
+{
+    height: 38px;
+    background:
+        linear-gradient(to bottom right, transparent 49%, #2f9c69 51%) left top / 14px 19px no-repeat,
+        linear-gradient(to top right, transparent 49%, #2f9c69 51%) left bottom / 14px 19px no-repeat,
+        linear-gradient(to bottom left, transparent 49%, #2f9c69 51%) right top / 14px 19px no-repeat,
+        linear-gradient(to top left, transparent 49%, #2f9c69 51%) right bottom / 14px 19px no-repeat,
+        linear-gradient(#2f9c69, #2f9c69) center / calc(100% - 28px) 100% no-repeat;
+    border: 0;
+    box-shadow: none;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxAdvancePlayer-flag[value="1"] ~ .wuxAdvanceTraining-flag[value="1"] ~ .wuxAdvance .wuxButton.wuxPageButton.wuxAdvanceButton:hover,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxAdvanceLevel-flag[value="1"] ~ .wuxAdvance .wuxButton.wuxPageButton.wuxAdvanceButton:hover
+{
+    background:
+        linear-gradient(to bottom right, transparent 49%, #3bb57c 51%) left top / 14px 19px no-repeat,
+        linear-gradient(to top right, transparent 49%, #3bb57c 51%) left bottom / 14px 19px no-repeat,
+        linear-gradient(to bottom left, transparent 49%, #3bb57c 51%) right top / 14px 19px no-repeat,
+        linear-gradient(to top left, transparent 49%, #3bb57c 51%) right bottom / 14px 19px no-repeat,
+        linear-gradient(#3bb57c, #3bb57c) center / calc(100% - 28px) 100% no-repeat;
+    box-shadow: none;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxAdvancePlayer-flag[value="1"] ~ .wuxAdvanceTraining-flag[value="1"] ~ .wuxAdvance .wuxAdvanceButton span,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxAdvanceLevel-flag[value="1"] ~ .wuxAdvance .wuxAdvanceButton span
+{
+    height: 38px;
+    color: #ffffff;
+    font-family: "Noto Serif TC", "Source Serif Pro", Georgia, serif;
+    font-size: 16px;
+    line-height: 38px;
+}
+
+/* Points left to spend: a quiet line, and only under the plain button. */
+.wuxAdvanceNote
+{
+    display: none;
+    margin-top: 5px;
+    color: #a8967c;
+    font-size: 11px;
+    line-height: 14px;
+    text-align: center;
+}
+
+.wuxAdvancePoints-flag[value="1"] ~ .wuxAdvance .wuxAdvanceNote
+{
+    display: block;
+}
+
+.wuxAdvancePlayer-flag[value="1"] ~ .wuxAdvanceTraining-flag[value="1"] ~ .wuxAdvance .wuxAdvanceNote,
+.wuxAdvanceLevel-flag[value="1"] ~ .wuxAdvance .wuxAdvanceNote
+{
+    display: none;
+}
+
+/*========================================
+    Advancement summary (buildSummary, WuxGS-Advancement.js)
+========================================*/
+/* A tile per kind of point. With points left its name and count are lit; once they're spent
+   the whole tile is dimmed, but still leads to its page. Advancement hides spent ones instead. */
+.wuxAdvSummaryLine
+{
+    display: none;
+    margin: 2px 0 10px;
+    font-size: 13px;
+    line-height: 18px;
+    color: #ddcfb6;
+}
+
+.wuxAdvSummaryLine.wuxAdvSummarySpent
+{
+    display: block;
+}
+
+.wuxAdvancePoints-flag[value="1"] ~ .wuxAdvSummaryLine.wuxAdvSummaryLeft
+{
+    display: block;
+}
+
+.wuxAdvancePoints-flag[value="1"] ~ .wuxAdvSummaryLine.wuxAdvSummarySpent
+{
+    display: none;
+}
+
+.wuxAdvTiles
+{
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 8px;
+}
+
+.wuxAdvTile
+{
+    position: relative;
+    min-height: 92px;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    background: #1a1210;
+    border: 1px solid #3d2917;
+    border-left: 3px solid #3d2917;
+}
+
+/* A kind of point the character never has (Perk and Training Points, unless heroic). */
+.wuxCharacterSheet .wuxSheetBody .wuxAdvTileHas-flag[value="0"] + .wuxAdvTile-flag + .wuxAdvTile,
+input[type=hidden].wuxPageSet-Flag[value="Advancement"] ~ .wuxSheetBody .wuxAdvTile-flag[value="0"] + .wuxAdvTile,
+input[type=hidden].wuxPageSet-Flag[value="Advancement"] ~ .wuxSheetBody .wuxAdvTile-flag[value="2"] + .wuxAdvTile
+{
+    display: none;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxAdvTile .wuxAdvTileLink
+{
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 2;
+}
+
+.wuxAdvTileFace
+{
+    opacity: 0.6;
+}
+
+.wuxAdvTileHead
+{
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.wuxAdvTileName
+{
+    font-family: "Noto Serif TC", "Source Serif Pro", Georgia, serif;
+    font-size: 15px;
+    font-weight: bold;
+    color: #ddcfb6;
+}
+
+.wuxAdvTileCount
+{
+    flex: 0 0 auto;
+    font-size: 20px;
+    font-weight: bold;
+    color: #ddcfb6;
+}
+
+.wuxAdvTileMax
+{
+    font-size: 12px;
+    font-weight: normal;
+    color: #a8967c;
+}
+
+.wuxAdvTileText
+{
+    margin: 4px 0 6px;
+    font-size: 12px;
+    line-height: 16px;
+    color: #ddcfb6;
+}
+
+.wuxAdvTileNote
+{
+    margin: 0 0 6px;
+    font-size: 11px;
+    line-height: 14px;
+    color: #f0b45a;
+}
+
+.wuxAdvTileGo
+{
+    font-size: 12px;
+    font-weight: bold;
+    color: #dcb86a;
+}
+
+/* Points left. */
+.wuxAdvTile-flag[value="1"] + .wuxAdvTile
+{
+    background: #231714;
+    border-color: #5d4023;
+    border-left-color: #2f9c69;
+}
+
+.wuxAdvTile-flag[value="1"] + .wuxAdvTile .wuxAdvTileFace,
+.wuxAdvTile-flag[value="-1"] + .wuxAdvTile .wuxAdvTileFace,
+.wuxAdvTile-flag[value="2"] + .wuxAdvTile .wuxAdvTileFace
+{
+    opacity: 1;
+}
+
+.wuxAdvTile-flag[value="1"] + .wuxAdvTile .wuxAdvTileName
+{
+    color: #f0cd7f;
+}
+
+.wuxAdvTile-flag[value="1"] + .wuxAdvTile .wuxAdvTileCount
+{
+    color: #7fdcae;
+}
+
+/* Over, and drawing Training Points. */
+.wuxAdvTile-flag[value="-1"] + .wuxAdvTile
+{
+    border-left-color: #c0392b;
+}
+
+.wuxAdvTile-flag[value="-1"] + .wuxAdvTile .wuxAdvTileCount
+{
+    color: #f08476;
+}
+
+.wuxAdvTile-flag[value="2"] + .wuxAdvTile
+{
+    border-left-color: #f0b45a;
+}
+
+/* Training Points have no page of their own, so the tile has a link to each page that uses
+   them. */
+.wuxAdvTileUses
+{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 14px;
+}
+
+.wuxAdvTileUse
+{
+    position: relative;
+    font-size: 12px;
+    font-weight: bold;
+    line-height: 18px;
+    color: #dcb86a;
+}
+
+.wuxAdvTileUse:hover
+{
+    color: #ffe9b8;
+    text-decoration: underline;
+}
+
+.wuxAdvTile-flag[value="1"] + .wuxAdvTile.wuxAdvTileTraining
+{
+    border-left-color: #f0b45a;
+}
+
+.wuxAdvTile-flag[value="1"] + .wuxAdvTile.wuxAdvTileTraining .wuxAdvTileCount
+{
+    color: #f0b45a;
+}
+
+.wuxAdvTileLink:hover + .wuxAdvTileFace
+{
+    opacity: 1;
+}
+
+.wuxAdvTileLink:hover + .wuxAdvTileFace .wuxAdvTileGo
+{
+    color: #ffe9b8;
+    text-decoration: underline;
+}
+
+/*========================================
+    Advancement gains popup (printAdvanceGainsOverlay, WuxGS-Base.js)
+========================================*/
+/* The Buy popup's box, a little taller. Scrolls inside a short window. */
+.wuxBuyBox.wuxGainsBox
+{
+    top: 50%;
+    max-width: 340px;
+    max-height: 92%;
+    overflow-y: auto;
+}
+
+.wuxGainsBox .wuxBuyHead
+{
+    font-size: 20px;
+    line-height: 24px;
+    text-align: center;
+}
+
+.wuxGainsBox .wuxGainsSubtitle
+{
+    margin-top: 2px;
+    font-size: 14px;
+    line-height: 18px;
+    color: #ffe9b8;
+}
+
+.wuxGainsHeading
+{
+    margin: 10px 0 4px;
+    font-family: "Noto Serif TC", "Source Serif Pro", Georgia, serif;
+    font-size: 15px;
+    font-weight: bold;
+    line-height: 20px;
+    color: #6b1511;
+}
+
+.wuxGainsBox .wuxBuyLine
+{
+    min-height: 25px;
+}
+
+.wuxGainsLabel
+{
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 13px;
+    color: #3b2f1c;
+}
+
+.wuxGainsBox .wuxBuyFigure
+{
+    color: #1f6b47;
+}
+
+.wuxGainsNote
+{
+    margin-top: 8px;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 12px;
+    line-height: 17px;
+    color: #4a3d28;
+}
+
+.wuxGainsBox .wuxBuyButtons
+{
+    justify-content: center;
 }
 
 

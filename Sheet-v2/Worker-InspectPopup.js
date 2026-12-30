@@ -1297,8 +1297,9 @@ TechniqueInspectPopupAttributeHandler.prototype.writeJobSelection = function (en
     // counter's Training state as the Jobs page would show it (WuxTrainingPool).
     let points = view.points - addNames.length + forgetNames.length;
     let trainingMax = WuxTrainingPool.GetMax(this.attrHandler);
-    let trainingLeft = trainingMax - WuxTrainingPool.GetUsedByOthers(this.attrHandler, "Job") - Math.max(0, -points);
-    let poolState = WuxTrainingPool.GetPoolState(points, trainingLeft, trainingMax);
+    let trainingLeft = trainingMax - WuxTrainingPool.GetUsedByOthers(this.attrHandler, "Job")
+        - WuxTrainingPool.GetTrainingUse("Job", points);
+    let poolState = WuxTrainingPool.GetPoolState("Job", points, trainingLeft, trainingMax);
     this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_JobView", "pts"), `${Math.max(0, points)}`);
     this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_JobView", "error"), poolState.error);
     this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_JobView", "tpnote"), poolState.note);

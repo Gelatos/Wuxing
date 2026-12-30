@@ -45,7 +45,7 @@
       "Name": "Jobs",
       "Title": "Jobs",
       "Group": "Page",
-      "Description": "A job represents what a character does. When learning a job you immediately gain a set of techniques that help perform these roles. On this page you can spend a job point by selecting one of these jobs. "
+      "Description": "A job represents what a character does. When learning a job you immediately gain a set of techniques that help perform these roles. On this page you can spend a job point by selecting one of these jobs. Heroic characters can go past that: each further job costs two Training Points."
     },
     {
       "Name": "Jobs",
@@ -493,7 +493,18 @@
     {
       "Name": "Advancement",
       "Group": "Page",
-      "Description": "Heroic characters gain a Training Point every level, and bonus Training Points from PP. They are spent on the Jobs, Styles and Knowledge pages: once a section runs out of its own points, the next ones come from Training Points. Look for the amber diamond - a section's counter turns amber while it is using Training Points, and the Add or Learn button says how many a choice will use."
+      "Description": "Heroic characters gain a Training Point every level, and bonus Training Points from PP. They are spent on the Jobs, Styles and Knowledge pages: once a section runs out of its own points, the next ones come from Training Points. A job costs two Training Points; a style or knowledge point costs one. Look for the amber diamond - a section's counter turns amber while it is using Training Points, and the Add or Learn button says how many a choice will use."
+    },
+    {
+      "Name": "AdvancementSummary",
+      "Title": "Points to Spend",
+      "Group": "Page",
+      "Description": "Every kind of point your character has, how many are left, and the page where you spend them. Select one to go there."
+    },
+    {
+      "Name": "AdvancementSummary",
+      "Group": "Page",
+      "Description": "Press Finish at the top of the sheet when you are done. You don't have to spend everything now: points you leave are still here the next time you enter Advancement."
     },
     {
       "Name": "Perks",
@@ -610,19 +621,7 @@
     {
       "Name": "Advancement",
       "Group": "Title",
-      "Description": "In this section you can see your current level and track their experience. When you are ready, you may also access the advancement menu which will allow you to spend gained build points from leveling up."
-    },
-    {
-      "Name": "AdvancementConversion",
-      "Title": "Conversion",
-      "Group": "Title",
-      "Description": "Experience Points are used to grant levels to your character. You can convert experience points (XP) into levels by using the convert to levels button below."
-    },
-    {
-      "Name": "TrainingConversion",
-      "Title": "Training Points",
-      "Group": "Title",
-      "Description": "PP is used to gain Training Points for your character. You can convert PP into Training Points by using the convert to TP button below."
+      "Description": "In this section you can see your current level and track their experience. The button at the bottom opens the advancement menu, where you spend the points you have gained. When you have enough experience for a level or enough training for a Training Point, the button changes to tell you, and pressing it claims what you have earned."
     },
     {
       "Name": "ShowTechnique",
@@ -864,7 +863,7 @@
       "Name": "JobsByDifficulty",
       "Title": "Jobs",
       "Group": "Title",
-      "Description": "A job represents what a character does. When learning a job you immediately gain a set of techniques that help perform these roles. On this page you can spend a job point by selecting one of these jobs. "
+      "Description": "A job represents what a character does. When learning a job you immediately gain a set of techniques that help perform these roles. On this page you can spend a job point by selecting one of these jobs. Heroic characters can go past that: each further job costs two Training Points."
     },
     {
       "Name": "JobsByDifficulty",
@@ -1100,6 +1099,12 @@
       "Title": "Untake Skill",
       "Group": "Popup",
       "Description": "Untaking this skill also removes every style and awakening that needs it. Their points are refunded."
+    },
+    {
+      "Name": "AdvanceGains",
+      "Title": "Level Up",
+      "Group": "Popup",
+      "Description": "The popup on entering Advancement with a new level or Training Point: whether it is open, then its title and each thing gained."
     },
     {
       "Name": "BuyItem",

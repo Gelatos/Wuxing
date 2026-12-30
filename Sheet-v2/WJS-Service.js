@@ -374,7 +374,8 @@ class WorkerRepeatingSectionHandler extends RepeatingSectionHandler {
 
 // Training Points (TP): one pool a heroic character (Title_IsPlayer "1") shares between
 // Job, Style (Technique) and Knowledge points. Each of those spends its own points
-// first; whatever it spends past its own max comes out of Training. Nothing is
+// first; whatever it spends past its own max comes out of Training: 1 Training Point for
+// each point, or 2 for a job (pointCosts). Nothing is
 // converted by hand: how much each draws is worked out from its remaining points
 // (job/tch/knw = max - spent, negative once it draws Training) every time any of
 // them changes, so un-spending always gives Training back first.
@@ -393,6 +394,8 @@ var WuxTrainingPool = WuxTrainingPool || (function () {
 
 	const poolIds = ["Job", "Technique", "Knowledge"];
 	const heroicValue = "1";
+	// Training Points for each point past the pool's own max.
+	const pointCosts = {Job: 2, Technique: 1, Knowledge: 1};
 
 	var
 		isPool = function (definitionName) {
@@ -418,9 +421,13 @@ var WuxTrainingPool = WuxTrainingPool || (function () {
 			return Math.max(0, attrHandler.parseInt(WuxDef.GetVariable("Level")) + attrHandler.parseInt(WuxDef.GetVariable("BonusTraining")));
 		},
 
-		// How many Training Points a pool draws: how far its remaining points are below 0.
+		// How many Training Points a pool draws with `remaining` of its own points left: its
+		// cost for each point below 0.
+		getTrainingUse = function (poolId, remaining) {
+			return Math.max(0, -remaining) * pointCosts[poolId];
+		},
 		getPoolUse = function (attrHandler, poolId) {
-			return Math.max(0, -attrHandler.parseInt(WuxDef.GetVariable(poolId)));
+			return getTrainingUse(poolId, attrHandler.parseInt(WuxDef.GetVariable(poolId)));
 		},
 
 		// Training Points used by every pool but the one named (to preview a change
@@ -433,20 +440,22 @@ var WuxTrainingPool = WuxTrainingPool || (function () {
 		// A pool's counter state and note for `remaining` of its own points left
 		// (negative when drawing Training) and `trainingLeft` Training Points left
 		// after every pool's use (negative when over).
-		getPoolState = function (remaining, trainingLeft, trainingMax) {
-			let use = Math.max(0, -remaining);
+		getPoolState = function (poolId, remaining, trainingLeft, trainingMax) {
+			let use = getTrainingUse(poolId, remaining);
+			let cost = pointCosts[poolId];
+			let next = cost > 1 ? `ext ${poolId.toLowerCase()} uses ${cost} Training` : "ext point uses Training";
 			if (remaining > 0) {
 				return {error: "1", note: "0"};
 			}
 			if (remaining == 0) {
-				return {error: "0", note: trainingLeft > 0 ? "Next point uses Training" : "0"};
+				return {error: "0", note: trainingLeft > 0 ? `N${next}` : "0"};
 			}
 			if (trainingLeft >= 0) {
-				return {error: "2", note: trainingLeft > 0 ? `Using ${use} Training · next point uses Training`
+				return {error: "2", note: trainingLeft > 0 ? `Using ${use} Training · n${next}`
 						: `Using ${use} Training · none left`};
 			}
 			if (trainingMax <= 0) {
-				return {error: "-1", note: `Over by ${use}`};
+				return {error: "-1", note: `Over by ${-remaining}`};
 			}
 			return {error: "-1", note: `Training short by ${Math.min(use, -trainingLeft)}`};
 		},
@@ -466,10 +475,10 @@ var WuxTrainingPool = WuxTrainingPool || (function () {
 			poolIds.forEach(function (poolId) {
 				let definition = WuxDef.Get(poolId);
 				let remaining = attrHandler.parseInt(definition.getVariable());
-				let state = getPoolState(remaining, trainingLeft, trainingMax);
+				let state = getPoolState(poolId, remaining, trainingLeft, trainingMax);
 				attrHandler.addUpdate(definition.getVariable("_shown"), Math.max(0, remaining));
 				attrHandler.addUpdate(definition.getVariable(WuxDef._error), state.error);
-				attrHandler.addUpdate(definition.getVariable("_tpuse"), Math.max(0, -remaining));
+				attrHandler.addUpdate(definition.getVariable("_tpuse"), getTrainingUse(poolId, remaining));
 				attrHandler.addUpdate(definition.getVariable("_tpnote"), state.note);
 			});
 		},
@@ -480,15 +489,15 @@ var WuxTrainingPool = WuxTrainingPool || (function () {
 		// "-1" short, "0" none).
 		getSelectionCost = function (attrHandler, poolId, remainingBefore, remainingAfter) {
 			let trainingMax = getMax(attrHandler);
-			let useBefore = Math.max(0, -remainingBefore);
-			let useAfter = Math.max(0, -remainingAfter);
+			let useBefore = getTrainingUse(poolId, remainingBefore);
+			let useAfter = getTrainingUse(poolId, remainingAfter);
 			let cost = useAfter - useBefore;
 			if (cost <= 0) {
 				return {note: "0", state: "0"};
 			}
 			let trainingLeft = trainingMax - getUsedByOthers(attrHandler, poolId) - useAfter;
 			if (trainingLeft < 0) {
-				return {note: trainingMax > 0 ? `Not enough Training (short by ${Math.min(cost, -trainingLeft)})` : `Over by ${cost}`, state: "-1"};
+				return {note: trainingMax > 0 ? `Not enough Training (short by ${Math.min(cost, -trainingLeft)})` : `Over by ${cost / pointCosts[poolId]}`, state: "-1"};
 			}
 			return {note: `Uses ${cost} Training Point${cost > 1 ? "s" : ""}`, state: "2"};
 		}
@@ -499,6 +508,7 @@ var WuxTrainingPool = WuxTrainingPool || (function () {
 		IsHeroic: isHeroic,
 		GetMax: getMax,
 		GetUsedByOthers: getUsedByOthers,
+		GetTrainingUse: getTrainingUse,
 		GetPoolState: getPoolState,
 		GetSelectionCost: getSelectionCost,
 		Refresh: refresh
@@ -540,10 +550,17 @@ var WuxSpendingLimit = WuxSpendingLimit || (function () {
 			if (remainingAfter >= remainingBefore || isAllowed(attrHandler)) {
 				return undefined;
 			}
-			let training = WuxTrainingPool.IsPool(poolId)
+			let isPool = WuxTrainingPool.IsPool(poolId);
+			let training = isPool
 				? Math.max(0, WuxTrainingPool.GetMax(attrHandler) - WuxTrainingPool.GetUsedByOthers(attrHandler, poolId)) : 0;
-			if (remainingAfter + training >= 0) {
+			let useAfter = isPool ? WuxTrainingPool.GetTrainingUse(poolId, remainingAfter) : Math.max(0, -remainingAfter);
+			if (useAfter <= training) {
 				return undefined;
+			}
+			// A job takes more than one Training Point, so its cost is told in those.
+			if (poolId == "Job" && WuxTrainingPool.GetMax(attrHandler) > 0) {
+				let useBefore = WuxTrainingPool.GetTrainingUse(poolId, remainingBefore);
+				return {name: "Training Points", cost: useAfter - useBefore, left: Math.max(0, training - useBefore)};
 			}
 			return {name: pointNames[poolId], cost: remainingBefore - remainingAfter, left: Math.max(0, remainingBefore + training)};
 		},
@@ -949,54 +966,6 @@ class WuxAdvancementWorkerBuild extends WuxWorkerBuild {
 		});
 	}
 
-	convertXp(attributeHandler) {
-		let worker = this;
-		let xpDefinition = WuxDef.Get("XP");
-		let crDefinition = WuxDef.Get("CR");
-		attributeHandler.addMod(xpDefinition.getVariable());
-		attributeHandler.addMod(WuxDef.GetVariable("Level"));
-		attributeHandler.addMod(worker.attrBuildDraft);
-		attributeHandler.addMod(worker.attrBuildFinal);
-		attributeHandler.addMod(crDefinition.getVariable());
-		attributeHandler.addMod(crDefinition.getVariable(WuxDef._max));
-
-		let combatDetailsHandler = new CombatDetailsHandler(attributeHandler);
-		let manager = new WuxWorkerBuildManager(["Skill", "Job", "Technique", "Attribute", "Perk"]);
-		manager.setupAttributeHandlerForPointUpdate(attributeHandler);
-
-		attributeHandler.addGetAttrCallback(function (attrHandler) {
-			let level = attrHandler.parseInt(WuxDef.GetVariable("Level"));
-			let xp = attrHandler.parseInt(xpDefinition.getVariable());
-			let xpNeeded = xpDefinition.formula.getValue(attrHandler);
-
-			worker.setBuildStatsDraft(attrHandler);
-
-			while (xp >= xpNeeded) {
-				level++;
-				xp -= xpNeeded;
-			}
-			attrHandler.addUpdate(xpDefinition.getVariable(), xp);
-			WuxConversionFlags.Write(attrHandler, "XP", xp);
-			attrHandler.addUpdate(WuxDef.GetVariable("Level"), level);
-
-			let cr = worker.getCharacterRank(level);
-			if (cr != attrHandler.parseInt(crDefinition.getVariable(WuxDef._max))) {
-				if (attrHandler.parseInt(crDefinition.getVariable()) == attrHandler.parseInt(crDefinition.getVariable(WuxDef._max))) {
-					attrHandler.addUpdate(crDefinition.getVariable(), cr);
-					combatDetailsHandler.onUpdateCR(attrHandler, cr);
-				}
-				attrHandler.addUpdate(crDefinition.getVariable(WuxDef._max), cr);
-			}
-
-			worker.updateBuildStats(attrHandler, xpDefinition.getVariable(), xp);
-			worker.updateBuildStats(attrHandler, WuxDef.GetVariable("Level"), level);
-			worker.setPointsMax(attrHandler);
-			worker.updatePoints(attrHandler);
-			manager.setAttributeHandlerPoints(attrHandler);
-		});
-		WuxWorkerGeneral.UpdatePerkMaxRanks(attributeHandler);
-	}
-
 	getCharacterRank(level) {
 		let cr = 1;
 		let incrementer = 4;
@@ -1062,6 +1031,8 @@ class WuxTrainingWorkerBuild extends WuxWorkerBuild {
 		});
 	}
 
+	// PP becomes bonus Training Points (BonusTraining) for as long as there's enough. Only a
+	// heroic character has Training Points; any other keeps its PP.
 	convertPp(attributeHandler) {
 		let worker = this;
 		let ppDefinition = WuxDef.Get("PP");
@@ -1075,11 +1046,12 @@ class WuxTrainingWorkerBuild extends WuxWorkerBuild {
 		manager.setupAttributeHandlerForPointUpdate(attributeHandler);
 
 		attributeHandler.addGetAttrCallback(function (attrHandler) {
-			worker.setBuildStatsFinal(attrHandler);
-
 			let trainingPoints = attrHandler.parseInt(bonusTrainingVariable);
 			let pp = attrHandler.parseInt(ppDefinition.getVariable());
 			let xpNeeded = ppDefinition.formula.getValue(attrHandler);
+			if (pp < xpNeeded || !WuxTrainingPool.IsHeroic(attrHandler)) {
+				return;
+			}
 
 			worker.setBuildStatsDraft(attrHandler);
 

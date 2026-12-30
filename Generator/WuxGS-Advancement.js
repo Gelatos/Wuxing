@@ -170,11 +170,76 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
     var
         print = function (sheetsDb) {
             let output = "";
+            output += printSummary();
             output += printPerks(sheetsDb);
             output += printJobs(sheetsDb);
             output += printAttributes();
             output += printKnowledge(sheetsDb);
             return output;
+        },
+
+        // Advancement's first page and Character Creation's last: what's left to spend and where.
+        printSummary = function () {
+            return WuxSheet.PageDisplay("Advancement", `<div class="wuxStyledPage">${WuxSheetMain.Build(buildSummary())}</div>`);
+        },
+
+        // One tile per kind of point: how many are left, what they buy, and the page they're
+        // spent on. The whole tile is a radio on Page, like the tabs, so it needs no worker.
+        // Its flag is the counter's own state (_error: "1" points left, "0" spent, "2" using
+        // Training Points, "-1" over): Advancement hides the kinds that are spent, Character
+        // Creation dims them. Perk and Training Points only show for characters that have them.
+        // Each flag and tile sits straight in the grid, so a hidden tile leaves no gap.
+        // "Advancement summary", WCSS-Footer.css.
+        buildSummary = function () {
+            let pageAttr = WuxDef.GetAttribute("Page");
+            let tile = function (data) {
+                let count = `<span class="wuxAdvTileCount"><span name="${data.left}">0</span><span class="wuxAdvTileMax"> / <span name="${data.max}">0</span></span></span>`;
+                let note = data.note ? WuxSheetMain.HiddenField(data.note, `<div class="wuxAdvTileNote"><span name="${data.note}"></span></div>`) : "";
+                let link = (page, title) => `<div class="wuxAdvTileUse"><input type="radio" class="wuxAdvTileLink" name="${pageAttr}" value="${page}"><span>${title || page}</span></div>`;
+                return `<input type="hidden" class="wuxAdvTileHas-flag" name="${data.max}" value="1">
+                    <input type="hidden" class="wuxAdvTile-flag" name="${data.state}" value="0">
+                    <div class="wuxAdvTile${data.className ? ` ${data.className}` : ""}">
+                        ${data.page ? `<input type="radio" class="wuxAdvTileLink" name="${pageAttr}" value="${data.page}">` : ""}
+                        <div class="wuxAdvTileFace">
+                            <div class="wuxAdvTileHead"><span class="wuxAdvTileName">${data.title}</span>${count}</div>
+                            <div class="wuxAdvTileText">${data.text}</div>
+                            ${note}
+                            ${data.links ? `<div class="wuxAdvTileUses">${data.links.map(entry => link(entry[0], entry[1])).join("")}</div>` : ""}
+                            ${data.page ? `<div class="wuxAdvTileGo">Go to ${data.pageTitle || data.page} <span class="wuxAdvTileArrow">&#9656;</span></div>` : ""}
+                        </div>
+                    </div>`;
+            };
+            let points = (name, values) => {
+                let definition = WuxDef.Get(name);
+                return tile(Object.assign({state: definition.getAttribute(WuxDef._error), left: definition.getAttribute(), max: definition.getAttribute(WuxDef._max)}, values));
+            };
+            // Job, Style and Knowledge Points draw Training Points once they run out
+            // (WuxTrainingPool), so their own count never shows below 0.
+            let poolPoints = (name, values) => points(name, Object.assign({
+                left: WuxDef.GetAttribute(name, "_shown"), note: WuxDef.GetAttribute(name, "_tpnote")}, values));
+            let knowledgeDef = WuxDef.Get("Knowledge");
+            let stylesTitle = WuxDef.GetTitle("Page_Styles");
+
+            let pointFlags = [WuxDef.GetAttribute("Knowledge", "_langerror")].concat(["Attribute", "Skill", "Job", "Technique", "Knowledge", "Perk", "Training"]
+                .map(name => WuxDef.GetAttribute(name, WuxDef._error)))
+                .map(attribute => `<input type="hidden" class="wuxAdvancePoints-flag" name="${attribute}" value="0">`).join("");
+            let contents = `${pointFlags}
+                <div class="wuxAdvSummaryLine wuxAdvSummaryLeft">You have points left. Select one to spend it.</div>
+                <div class="wuxAdvSummaryLine wuxAdvSummarySpent">All your points are spent. Press Finish to keep your choices.</div>
+                <div class="wuxAdvTiles">
+                ${[["Advancement", "Attributes"], ["Builder", "Origin"]].map(([pageSet, page]) => points("Attribute", {title: "Attribute Points",
+                    text: "Raise your attributes, which your skills and defenses build on.", page: page, className: `wuxPageSet-${pageSet}`})).join("")}
+                ${poolPoints("Job", {title: "Job Points", text: "Learn another job and its techniques.", page: "Jobs"})}
+                ${points("Skill", {title: "Skill Points", text: "Train in more skills, which also open up their styles.", page: "Styles", pageTitle: stylesTitle})}
+                ${poolPoints("Technique", {title: "Style Points", text: "Learn styles for the skills you have trained.", page: "Styles", pageTitle: stylesTitle})}
+                ${poolPoints("Knowledge", {title: "Knowledge Points", text: "Learn languages and lores, or raise a lore's rank.", page: "Knowledge"})}
+                ${tile({title: "Language Point", text: "Learn one language for free.", page: "Knowledge",
+                    state: knowledgeDef.getAttribute("_langerror"), left: knowledgeDef.getAttribute("_lang"), max: knowledgeDef.getAttribute("_langmax")})}
+                ${points("Perk", {title: "Perk Points", text: "Take perks, awakenings and ascensions.", page: "Perks"})}
+                ${points("Training", {title: `<span class="wuxTrainingIcon">&#9670;</span> Training Points`, className: "wuxAdvTileTraining", links: [["Jobs"], ["Styles", stylesTitle], ["Knowledge"]],
+                    text: "Extra points for jobs, styles and knowledge. They are used for you once that kind of point runs out. A job costs two."})}
+                </div>`;
+            return WuxSheetMain.PageCard(WuxDef.Get("Page_AdvancementSummary"), contents);
         },
 
         // Perks: in both Character Creation and Advancement.
@@ -186,7 +251,7 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
             return WuxSheet.PageDisplay("Jobs", `<div class="wuxStyledPage">${MainContentData.PrintJobs(sheetsDb.job)}</div>`);
         },
 
-        // Advancement's first page. Character Creation has the same card on Origin
+        // Character Creation has the same card on Origin
         // (AttributesCard); skills are only on the Styles page.
         printAttributes = function () {
             return WuxSheet.PageDisplay("Attributes", `<div class="wuxStyledPage">${MainContentData.PrintAttributes()}</div>`);

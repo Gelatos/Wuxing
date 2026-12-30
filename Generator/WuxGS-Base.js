@@ -254,8 +254,6 @@ var DisplayCoreCharacterSheet = DisplayCoreCharacterSheet || (function () {
                             let titleDefinition = WuxDef.Get("Title_Advancement");
                             contents += WuxDefinition.InfoHeader(titleDefinition);
 
-                            contents += WuxSheetMain.MultiRow(WuxSheetMain.Button(titleDefinition.getAttribute(), `Go to ${titleDefinition.title}`, "wuxWidth160 wuxPageButton wuxPagePrimaryButton"));
-
                             let levelDefinition = WuxDef.Get("Level");
                             contents += WuxDefinition.BuildText(levelDefinition, WuxSheetMain.Span(levelDefinition.getAttribute()), true);
 
@@ -267,19 +265,38 @@ var DisplayCoreCharacterSheet = DisplayCoreCharacterSheet || (function () {
                             let xpDefinition = WuxDef.Get("XP");
                             let ppDefinition = WuxDef.Get("PP");
                             // Same compact fields as Resources, a little wider for the caption.
-                            // Each Convert button shows only once there's enough to convert
-                            // (WuxConversionFlags: the XP or PP _convert flag).
-                            let convertButton = (definition, titleName, label) => WuxSheetMain.HiddenField(
-                                definition.getAttribute("_convert"),
-                                WuxSheetMain.Button(WuxDef.GetAttribute(titleName), label, "wuxPageButton wuxCharConvertButton"));
                             contents += `<div class="wuxCharResourceRow">
-                                <div class="wuxCharResourceItem wuxCharResourceItemWide">${WuxDefinition.BuildResourceField(xpDefinition, xpDefinition.getAttribute(), xpDefinition.formula.getValue(), "to level")}
-                                    ${convertButton(xpDefinition, "Title_AdvancementConversion", "Convert To Levels")}</div>
-                                <div class="wuxCharResourceItem wuxCharResourceItemWide">${WuxDefinition.BuildResourceField(ppDefinition, ppDefinition.getAttribute(), ppDefinition.formula.getValue(), "to TP")}
-                                    ${convertButton(ppDefinition, "Title_TrainingConversion", "Convert To TP")}</div>
+                                <div class="wuxCharResourceItem wuxCharResourceItemWide">${WuxDefinition.BuildResourceField(xpDefinition, xpDefinition.getAttribute(), xpDefinition.formula.getValue(), "to level")}</div>
+                                <div class="wuxCharResourceItem wuxCharResourceItemWide">${WuxDefinition.BuildResourceField(ppDefinition, ppDefinition.getAttribute(), ppDefinition.formula.getValue(), "to TP")}</div>
                             </div>`;
+                            contents += advanceButton(titleDefinition);
 
                             return WuxSheetMain.Table.FlexTableGroup(contents);
+                        },
+
+                        // The way into Advancement, last in the card. One button with three labels, picked
+                        // by the flags before it ("Advancement button", WCSS-Footer.css): Level Up
+                        // once there's enough XP for a level, Spend Training Points once a
+                        // heroic character has enough PP for one, else Go to Advancement. Going in
+                        // takes the levels and points (WuxWorkerAdvancement.GoToPageSet), which
+                        // puts the flags (WuxConversionFlags) back to "0". Under the plain
+                        // button, a quiet note while any kind of point is left to spend.
+                        advanceButton = function (titleDefinition) {
+                            let flag = (className, attribute) => `<input type="hidden" class="${className}" name="${attribute}" value="0">`;
+                            let label = (state, text) => `<span class="wuxAdvanceLabel wuxAdvanceLabel${state}">${text}</span>`;
+                            let pointFlags = ["Attribute", "Skill", "Job", "Technique", "Knowledge", "Perk", "Training"]
+                                .map(name => flag("wuxAdvancePoints-flag", WuxDef.GetAttribute(name, WuxDef._error))).join("")
+                                + flag("wuxAdvancePoints-flag", WuxDef.GetAttribute("Knowledge", "_langerror"));
+                            return `${pointFlags}
+                                ${flag("wuxAdvancePlayer-flag", WuxDef.GetAttribute("Title_IsPlayer"))}
+                                ${flag("wuxAdvanceTraining-flag", WuxDef.GetAttribute("PP", "_convert"))}
+                                ${flag("wuxAdvanceLevel-flag", WuxDef.GetAttribute("XP", "_convert"))}
+                                <div class="wuxAdvance">
+                                ${WuxSheetMain.Button(titleDefinition.getAttribute(),
+                                    label("Go", `Go to ${titleDefinition.title}`) + label("Training", "Spend Training Points") + label("Level", "Level Up"),
+                                    "wuxPageButton wuxPagePrimaryButton wuxAdvanceButton")}
+                                <div class="wuxAdvanceNote">You have points left to spend</div>
+                                </div>`;
                         },
 
                         // Opens the Manual straight to its reserved "More Info" page
@@ -2262,7 +2279,7 @@ var DisplayPopups = DisplayPopups || (function () {
         print = function (sheetsDb) {
             let output = "";
             output += printInspectionPopup(sheetsDb != undefined ? sheetsDb.job : undefined);
-            return printBasePopupSheet(output) + printManualPopupOverlay() + printSkillConfirmOverlay() + printCreationConfirmOverlay() + printBuyItemOverlay()
+            return printBasePopupSheet(output) + printManualPopupOverlay() + printSkillConfirmOverlay() + printCreationConfirmOverlay() + printBuyItemOverlay() + printAdvanceGainsOverlay()
                 + WuxCharacterSheetBuilders.PrintInfluencePopupOverlay(WuxDef.Get("Soc_Personality"), "PersonalityType")
                 + WuxCharacterSheetBuilders.PrintInfluencePopupOverlay(WuxDef.Get("Soc_Motivation"), "MotivationType");
         },
@@ -2407,6 +2424,48 @@ var DisplayPopups = DisplayPopups || (function () {
                                 WuxSheetMain.Button(buyDef.getAttribute("accept"), "Confirm", "wuxBuyConfirm"),
                                 `<div class="wuxButton wuxBuyConfirm wuxBuyConfirmOff"><span>Not enough Jin</span></div>`)}
                         </div>
+                    </div>
+                </div>
+            </div>`;
+            return WuxSheetMain.PopupField(activeAttr, contents);
+        },
+
+        // What a level up or a new Training Point gave, shown on entering Advancement
+        // (WuxWorkerAdvancement.GoToPageSet). The Buy popup's look. Continue closes it (the same
+        // field as the flag). The worker writes the title (_max), the line under it (_info)
+        // and each line's text ("0" hides the line): the points gained, then what the new
+        // Character Rank (its own heading, "cr") raised.
+        printAdvanceGainsOverlay = function () {
+            let gainsDef = WuxDef.Get("Popup_AdvanceGains");
+            let activeAttr = gainsDef.getAttribute();
+            let line = (slot, label, className) => WuxSheetMain.HiddenField(gainsDef.getAttribute(slot),
+                `<div class="wuxBuyLine${className ? ` ${className}` : ""}"><span class="wuxGainsLabel">${label}</span><span class="wuxBuyFigure" name="${gainsDef.getAttribute(slot)}"></span></div>`);
+            let text = (slot, className) => WuxSheetMain.HiddenField(gainsDef.getAttribute(slot),
+                `<div class="${className}"><span name="${gainsDef.getAttribute(slot)}"></span></div>`);
+            let training = `<span class="wuxTrainingIcon">&#9670;</span> Training Points`;
+            let contents = `<div class="wuxPopupOverlay wuxBuyOverlay wuxGainsOverlay">
+                <div class="wuxBuyBox wuxGainsBox">
+                    <div class="wuxBuyHead"><span name="${gainsDef.getAttribute(WuxDef._max)}"></span>${text(WuxDef._info, "wuxGainsSubtitle")}</div>
+                    <div class="wuxBuyBody">
+                        ${WuxSheetMain.HiddenField(gainsDef.getAttribute("points"), `<div class="wuxGainsHeading">Points to spend</div>`)}
+                        ${line("training", training, "wuxGainsTraining")}
+                        ${line("perk", "Perk Points")}
+                        ${line("attribute", "Attribute Points")}
+                        ${line("skill", "Skill Points")}
+                        ${line("job", "Job Points")}
+                        ${line("technique", "Style Points")}
+                        ${line("knowledge", "Knowledge Points")}
+                        ${WuxSheetMain.HiddenField(gainsDef.getAttribute("cr"), `<div class="wuxGainsHeading">Character Rank <span name="${gainsDef.getAttribute("cr")}"></span></div>`)}
+                        ${line("hp", "Max HP")}
+                        ${line("will", "Max Will")}
+                        ${line("regen", "Regen Value")}
+                        ${line("potency", "Potency")}
+                        ${line("defenses", "All defenses")}
+                        ${line("skills", "Trained skills and lores")}
+                        ${line("checks", "Initiative and Recall")}
+                        ${text("techniques", "wuxGainsNote")}
+                        ${text("nothing", "wuxGainsNote")}
+                        <div class="wuxBuyButtons">${WuxSheetMain.Button(activeAttr, "Continue", "wuxBuyConfirm")}</div>
                     </div>
                 </div>
             </div>`;

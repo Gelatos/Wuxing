@@ -12,6 +12,7 @@
    Local: wuxPageDisplay-Flag + .wuxPageDisplay-X siblings, for self-contained switches
    (notebook page type, filter popup display type). */
 .wuxPage-Origin,
+.wuxPage-Advancement,
 .wuxPage-Perks,
 .wuxPage-Jobs,
 .wuxPage-Attributes,
@@ -39,6 +40,7 @@
 }
 
 input[type=hidden].wuxPage-Flag[value="Origin"] ~ .wuxSheetBody .wuxPage-Origin,
+input[type=hidden].wuxPage-Flag[value="Advancement"] ~ .wuxSheetBody .wuxPage-Advancement,
 input[type=hidden].wuxPage-Flag[value="Perks"] ~ .wuxSheetBody .wuxPage-Perks,
 input[type=hidden].wuxPage-Flag[value="Jobs"] ~ .wuxSheetBody .wuxPage-Jobs,
 input[type=hidden].wuxPage-Flag[value="Attributes"] ~ .wuxSheetBody .wuxPage-Attributes,

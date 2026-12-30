@@ -77,7 +77,7 @@ var WuxWorkerCharacterCreation = WuxWorkerCharacterCreation || (function () {
 			}
 		},
 		goToNextSection = function () {
-			const sectionOrder = ["Origin", "Jobs", "Styles", "Knowledge", "Gear", "Perks"];
+			const sectionOrder = ["Origin", "Jobs", "Styles", "Knowledge", "Gear", "Perks", "Advancement"];
 			let pageVar = WuxDef.GetVariable("Page");
 			let attributeHandler = new WorkerAttributeHandler();
 			attributeHandler.addMod(pageVar);
@@ -198,7 +198,7 @@ var WuxWorkerCharacterCreation = WuxWorkerCharacterCreation || (function () {
 				updateDefenseStat(attrHandler, wardingDef, crValue);
 				updateDefenseStat(attrHandler, evasionDef, crValue);
 			});
-			attributeHandler.run();
+			return attributeHandler.run();
 		},
 		setInnateSense = function () {
 			Debug.Log("Setting Innate Sense");
@@ -237,7 +237,7 @@ var WuxWorkerCharacterCreation = WuxWorkerCharacterCreation || (function () {
 				updateDefenseStat(attrHandler, senseInsightDef, crValue);
 				updateDefenseStat(attrHandler, senseLogicDef, crValue);
 			});
-			attributeHandler.run();
+			return attributeHandler.run();
 		},
 		updateDefenseStat = function (attrHandler, definition, crValue) {
 			// Average = 7 (base) + CR + 1 (job + attribute) = 8 + CR.
@@ -280,14 +280,6 @@ var WuxWorkerTraining = WuxWorkerTraining || (function () {
 	'use strict';
 
 	var
-		// PP becomes bonus Training Points (BonusTraining).
-		convertPp = function () {
-			Debug.Log("Converting PP to Training Points");
-			let attributeHandler = new WorkerAttributeHandler();
-			let worker = new WuxTrainingWorkerBuild();
-			worker.convertPp(attributeHandler);
-			attributeHandler.run();
-		},
 		// Level, BonusTraining or the character type changed: Training's max, and with
 		// it every Job/Style/Knowledge counter's Training state (WuxTrainingPool).
 		setTrainingPoints = function () {
@@ -298,7 +290,6 @@ var WuxWorkerTraining = WuxWorkerTraining || (function () {
 		}
 
 	return {
-		ConvertPp: convertPp,
 		SetTrainingPoints: setTrainingPoints
 	};
 }());
@@ -307,22 +298,35 @@ var WuxWorkerAdvancement = WuxWorkerAdvancement || (function () {
 	'use strict';
 
 	var
-		goToPageSet = function () {
+		// Opens Advancement on its Summary page. Going in also takes any level the XP is enough
+		// for and any Training Point the PP is enough for, and a popup says what they gave
+		// (Popup_AdvanceGains). Both are kept whether the player finishes or exits.
+		goToPageSet = async function () {
 			Debug.Log("Go to Advancement Page");
+			let characterId = getActiveCharacterId();
+			let before = await readGainStats();
+			setActiveCharacterId(characterId);
+			if (before.levelUps > 0) {
+				// While the sheet is still on its normal pages: the technique rows, and the
+				// stats their boosts add to, only follow the level there.
+				await takeLevelUps(before);
+				setActiveCharacterId(characterId);
+			}
+
 			let attributeHandler = new WorkerAttributeHandler();
-			// Advancement has no page of its own any more: it opens on Attributes.
-			attributeHandler.addUpdate(WuxDef.GetVariable("Page"), "Attributes");
+			attributeHandler.addUpdate(WuxDef.GetVariable("Page"), "Advancement");
 			attributeHandler.addUpdate(WuxDef.GetVariable("PageSet"), "Advancement");
 			attributeHandler.addUpdate(WuxDef.GetVariable("PageSet_Advancement"), "Advancement");
 
-			attributeHandler.addMod([WuxDef.GetVariable("XP"), WuxDef.GetVariable("CR")]);
+			attributeHandler.addMod([WuxDef.GetVariable("XP"), WuxDef.GetVariable("Level"), WuxDef.GetVariable("CR")]);
 			let worker = new WuxAdvancementWorkerBuild();
+			new WuxTrainingWorkerBuild().convertPp(attributeHandler);
 			attributeHandler.addMod(worker.attrMax);
 			attributeHandler.addMod(worker.attrBuildFinal);
 
 			attributeHandler.addGetAttrCallback(function (attrHandler) {
 				worker.setBuildStatsFinal(attrHandler);
-				worker.updateMaxBuildStats(attrHandler, WuxDef.GetVariable("XP"), attrHandler.parseInt(WuxDef.GetVariable("XP")));
+				["XP", "Level"].forEach(name => worker.updateMaxBuildStats(attrHandler, WuxDef.GetVariable(name), attrHandler.parseInt(WuxDef.GetVariable(name))));
 				worker.revertBuildStatsDraft(attrHandler);
 			});
 
@@ -333,7 +337,103 @@ var WuxWorkerAdvancement = WuxWorkerAdvancement || (function () {
 			WuxWorkerStyles.RefreshStats(attributeHandler);
 			WuxWorkerKnowledges.RefreshStats(attributeHandler);
 
-			attributeHandler.run();
+			// Last, so it sees everything above; the popup opens in the same write as the page.
+			addGainStatMods(attributeHandler);
+			attributeHandler.addGetAttrCallback(function (attrHandler) {
+				writeGains(attrHandler, before, getGainStats(attrHandler));
+			});
+
+			await attributeHandler.run();
+		},
+		takeLevelUps = async function (stats) {
+			let characterId = getActiveCharacterId();
+			let attributeHandler = new WorkerAttributeHandler();
+			attributeHandler.addUpdate(WuxDef.GetVariable("XP"), stats.xpLeft);
+			WuxConversionFlags.Write(attributeHandler, "XP", stats.xpLeft);
+			await attributeHandler.run();
+			setActiveCharacterId(characterId);
+			await setLevelDirect(stats.level + stats.levelUps);
+		},
+
+		// What the popup compares, before and after. Points are worked out from their formulas:
+		// a sheet that never opened a page may not have its totals stored.
+		gainPoints = ["Attribute", "Skill", "Job", "Technique", "Knowledge", "Perk"],
+		gainDefenses = ["Def_Brace", "Def_Warding", "Def_Evasion", "Def_Resolve", "Def_Insight", "Def_Logic"],
+		addGainStatMods = function (attributeHandler) {
+			gainPoints.forEach(name => attributeHandler.addFormulaMods(WuxDef.Get(name)));
+			EdgeState.addMods(attributeHandler);
+			attributeHandler.addMod(["XP", "Level", "BonusTraining", "Title_IsPlayer", "CR", "Cmb_HV", "PotencyDice"].concat(gainDefenses)
+				.map(name => WuxDef.GetVariable(name)));
+			attributeHandler.addMod(["CR", "HP", "WILL"].map(name => WuxDef.GetVariable(name, WuxDef._max)));
+		},
+		getGainStats = function (attrHandler) {
+			let points = {};
+			gainPoints.forEach(name => {
+				points[name] = name == "Perk" && !WuxTrainingPool.IsHeroic(attrHandler) ? 0 : WuxDef.Get(name).formula.getValue(attrHandler);
+			});
+			points.Training = WuxTrainingPool.GetMax(attrHandler);
+			let xp = attrHandler.parseInt(WuxDef.GetVariable("XP"));
+			let xpNeeded = parseInt(WuxDef.Get("XP").formula.getValue(attrHandler)) || 0;
+			let levelUps = xpNeeded > 0 ? Math.max(0, Math.floor(xp / xpNeeded)) : 0;
+			return {
+				level: attrHandler.parseInt(WuxDef.GetVariable("Level")),
+				levelUps: levelUps,
+				xpLeft: xp - levelUps * xpNeeded,
+				maxCr: attrHandler.parseInt(WuxDef.GetVariable("CR", WuxDef._max)),
+				cr: attrHandler.parseInt(WuxDef.GetVariable("CR")),
+				points: points,
+				hp: attrHandler.parseInt(WuxDef.GetVariable("HP", WuxDef._max)),
+				will: attrHandler.parseInt(WuxDef.GetVariable("WILL", WuxDef._max)),
+				regen: attrHandler.parseInt(WuxDef.GetVariable("Cmb_HV")),
+				potency: `${attrHandler.parseInt(WuxDef.GetVariable("PotencyDice"))}d6+${attrHandler.parseInt(EdgeState.getFullVariable())}`,
+				defenses: gainDefenses.map(name => attrHandler.parseInt(WuxDef.GetVariable(name)))
+			};
+		},
+		readGainStats = async function () {
+			let attributeHandler = new WorkerAttributeHandler();
+			let stats;
+			addGainStatMods(attributeHandler);
+			attributeHandler.addGetAttrCallback(function (attrHandler) {
+				stats = getGainStats(attrHandler);
+			});
+			await attributeHandler.run();
+			return stats;
+		},
+		// Fills in the popup's lines ("0" hides one) and opens it if there's a new level or
+		// Training Point.
+		writeGains = function (attrHandler, before, after) {
+			let gainsDef = WuxDef.Get("Popup_AdvanceGains");
+			let write = (slot, value) => attrHandler.addUpdate(gainsDef.getVariable(slot), value);
+			let isLevelUp = after.level > before.level;
+			let trainingGained = after.points.Training - before.points.Training;
+			if (!isLevelUp && trainingGained <= 0) {
+				attrHandler.addUpdate(gainsDef.getVariable(), "0");
+				return;
+			}
+			let change = (from, to) => from === to ? "0" : `${from} \u2192 ${to}`;
+			let gain = amount => amount > 0 ? `+${amount}` : "0";
+
+			write(WuxDef._max, isLevelUp ? gainsDef.getTitle() : `Training Point${trainingGained > 1 ? "s" : ""} Gained`);
+			write(WuxDef._info, isLevelUp ? `Level ${change(before.level, after.level)}` : "0");
+			let hasPoints = false;
+			gainPoints.concat("Training").forEach(name => {
+				let amount = after.points[name] - before.points[name];
+				hasPoints = hasPoints || amount > 0;
+				write(name.toLowerCase(), gain(amount));
+			});
+			write("points", hasPoints ? "1" : "0");
+
+			let hasNewRank = after.maxCr > before.maxCr;
+			write("cr", hasNewRank ? change(before.maxCr, after.maxCr) : "0");
+			// Stats follow the CR the character plays at, which can be set below its highest.
+			let hasNewStats = hasNewRank && after.cr > before.cr;
+			["hp", "will", "regen", "potency"].forEach(name => write(name, hasNewStats ? change(before[name], after[name]) : "0"));
+			write("defenses", hasNewStats ? gain(Math.min(...after.defenses.map((value, index) => value - before.defenses[index]))) : "0");
+			["skills", "checks"].forEach(name => write(name, hasNewStats ? gain(after.cr - before.cr) : "0"));
+			write("techniques", hasNewRank && WuxTechs.Filter(new DatabaseFilterData("tier", after.maxCr)).length > 0
+				? `You can now use the CR ${after.maxCr} techniques of your jobs and styles.` : "0");
+			write("nothing", hasPoints || hasNewRank ? "0" : "No new points at this level. The next ones come with your next Character Rank.");
+			attrHandler.addUpdate(gainsDef.getVariable(), "on");
 		},
 		finishBuild = function () {
 			Debug.Log("Finish Advancement Build");
@@ -404,6 +504,11 @@ var WuxWorkerAdvancement = WuxWorkerAdvancement || (function () {
 				WuxWorkerStyles.UpdateStats(attributeHandler);
 				WuxWorkerActions.UpdateAllFormeActions(attributeHandler);
 				updateStats(attributeHandler);
+				// The points left are the ones from before the discarded choices again.
+				WuxWorkerAttributes.RefreshStats(attributeHandler);
+				WuxWorkerSkills.RefreshStats(attributeHandler);
+				WuxWorkerJobs.RefreshStats(attributeHandler);
+				WuxWorkerStyles.RefreshStats(attributeHandler);
 				WuxWorkerPerks.RefreshStats(attributeHandler);
 	
 				leavePageVariables(attributeHandler);
@@ -420,7 +525,7 @@ var WuxWorkerAdvancement = WuxWorkerAdvancement || (function () {
 			attributeHandler.addUpdate(WuxDef.GetVariable("Core", WuxDef._tab), "Overview");
 		},
 
-		// XP or PP was edited on the sheet: show or hide its Convert button.
+		// XP or PP was edited on the sheet: the Advancement button's state.
 		updateConversionFlag = function (eventinfo) {
 			let definitionName = eventinfo.sourceAttribute == WuxDef.GetVariable("PP") ? "PP" : "XP";
 			let attributeHandler = new WorkerAttributeHandler();
@@ -428,18 +533,12 @@ var WuxWorkerAdvancement = WuxWorkerAdvancement || (function () {
 			attributeHandler.run();
 		},
 
-		convertXp = function () {
-			Debug.Log("Converting XP to Level");
-			let attributeHandler = new WorkerAttributeHandler();
-			let worker = new WuxAdvancementWorkerBuild();
-			worker.convertXp(attributeHandler);
-			attributeHandler.run();
-		},
 		setLevel = function (eventinfo) {
 			return setLevelDirect(eventinfo.newValue);
 		},
 		setLevelDirect = async function (level) {
 			Debug.Log("Setting Level");
+			let characterId = getActiveCharacterId();
 			let fieldName = WuxDef.GetVariable("Level");
 			let attributeHandler = new WorkerAttributeHandler();
 			let advWorker = new WuxAdvancementWorkerBuild();
@@ -457,11 +556,14 @@ var WuxWorkerAdvancement = WuxWorkerAdvancement || (function () {
 			let pageSetVariable = WuxDef.GetVariable("PageSet");
 			attributeHandler.addMod(pageSetVariable);
 			await attributeHandler.run();
+			setActiveCharacterId(characterId);
 
 			// Defense/Sense stats run through their own handler, so they must wait
 			// until the CR write above is persisted before reading it fresh.
-			WuxWorkerCharacterCreation.SetInnateDefense();
-			WuxWorkerCharacterCreation.SetInnateSense();
+			await WuxWorkerCharacterCreation.SetInnateDefense();
+			setActiveCharacterId(characterId);
+			await WuxWorkerCharacterCreation.SetInnateSense();
+			setActiveCharacterId(characterId);
 
 			// Technique rows show stats that follow CR (Potency etc.), so update them now
 			// that the new stats are saved - rows whose stats didn't change are skipped.
@@ -571,7 +673,6 @@ var WuxWorkerAdvancement = WuxWorkerAdvancement || (function () {
 		GoToPageSet: goToPageSet,
 		FinishBuild: finishBuild,
 		ExitBuild: exitBuild,
-		ConvertXp: convertXp,
 		UpdateConversionFlag: updateConversionFlag,
 		SetLevel: setLevel,
 		SetLevelDirect: setLevelDirect,

@@ -175,7 +175,7 @@
       "Name": "Training",
       "Title": "Training Points",
       "Group": "Type",
-      "Description": "Training Points are extra build points for heroic characters. A heroic character has Training Points equal to their level, plus any bonus Training Points converted from PP. They are spent for you: once your Job, Style or Knowledge points run out, the next points in those sections come from Training Points, and removing a choice gives Training Points back first.",
+      "Description": "Training Points are extra build points for heroic characters. A heroic character has Training Points equal to their level, plus any bonus Training Points converted from PP. They are spent for you: once your Job, Style or Knowledge points run out, the next points in those sections come from Training Points, and removing a choice gives Training Points back first. A job costs two Training Points; a style or knowledge point costs one.",
       "Abbr": "Trn",
       "Variable": "trn",
       "Is Resourse": true

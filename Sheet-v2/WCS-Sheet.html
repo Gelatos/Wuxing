@@ -11,6 +11,9 @@
             </div><div class="wuxManualOpenButton">
             <input type="checkbox" name="attr_popup-manualopen"><span>?</span>
             </div><div class="wuxNavTabs wuxNavTabs-Builder"><div class="wuxTabButtonRow">
+<div class="wuxTabButton wuxTabButtonValue-Advancement">
+            <input type="radio" class="wuxTabButton " name="attr_pag" value="Advancement"><span>Summary</span>
+            </div>
 <div class="wuxTabButton wuxTabButtonValue-Perks">
             <input type="radio" class="wuxTabButton " name="attr_pag" value="Perks"><span>Perks</span>
             </div>
@@ -34,7 +37,8 @@
 <option value="Styles">Skills and Styles</option>
 <option value="Knowledge">Knowledge</option>
 <option value="Gear">Gear</option>
-<option value="Perks">Perks</option></select></div>
+<option value="Perks">Perks</option>
+<option value="Advancement">Summary</option></select></div>
 <div class="wuxNavTabs wuxNavTabs-Advancement"><div class="wuxTabButtonRow">
 <div class="wuxTabButton wuxTabButtonValue-Perks">
             <input type="radio" class="wuxTabButton " name="attr_pag" value="Perks"><span>Perks</span>
@@ -51,7 +55,11 @@
 <div class="wuxTabButton wuxTabButtonValue-Attributes">
             <input type="radio" class="wuxTabButton " name="attr_pag" value="Attributes"><span>Attributes</span>
             </div>
-</div><select class="wuxInput wuxNavDropdown" name="attr_pag"><option value="Attributes">Attributes</option>
+<div class="wuxTabButton wuxTabButtonValue-Advancement">
+            <input type="radio" class="wuxTabButton " name="attr_pag" value="Advancement"><span>Summary</span>
+            </div>
+</div><select class="wuxInput wuxNavDropdown" name="attr_pag"><option value="Advancement">Summary</option>
+<option value="Attributes">Attributes</option>
 <option value="Jobs">Jobs</option>
 <option value="Styles">Skills and Styles</option>
 <option value="Knowledge">Knowledge</option>
@@ -1563,7 +1571,7 @@
 <div class="wuxInfoContent">
 <div class="wuxHeader2">Advancement</div>
 
-<span class="wuxDescription">As a character adventures, learns, and grows, they become more experienced in the world. Advancement tracks this progress through the character's level and experience. </span><span class="wuxDescription">Heroic characters gain a Training Point every level, and bonus Training Points from PP. They are spent on the Jobs, Styles and Knowledge pages: once a section runs out of its own points, the next ones come from Training Points. Look for the amber diamond - a section's counter turns amber while it is using Training Points, and the Add or Learn button says how many a choice will use.</span>
+<span class="wuxDescription">As a character adventures, learns, and grows, they become more experienced in the world. Advancement tracks this progress through the character's level and experience. </span><span class="wuxDescription">Heroic characters gain a Training Point every level, and bonus Training Points from PP. They are spent on the Jobs, Styles and Knowledge pages: once a section runs out of its own points, the next ones come from Training Points. A job costs two Training Points; a style or knowledge point costs one. Look for the amber diamond - a section's counter turns amber while it is using Training Points, and the Add or Learn button says how many a choice will use.</span>
 </div>
 </div>
 <div class="wuxFlexTableItemGroup">
@@ -1813,7 +1821,198 @@
 </div>
             <div class="wuxPage-Perks">
 <div class="wuxMainFooter wuxBuildFooter">
-            <div class="wuxPhaseButton"><input type="checkbox" name="attr_pgs-character_creator_finish" value="Finish"><span>Finish</span></div>
+            <div class="wuxPhaseButton"><input type="checkbox" name="attr_ttl-nextsection" value="Next Section"><span>Next Section</span></div>
+            </div>
+</div>
+            <div class="wuxPage-Advancement">
+<div class="wuxMainFooter wuxBuildFooter">
+            <div class="wuxPhaseButton wuxBuildFinish"><input type="checkbox" name="attr_pgs-character_creator_finish" value="Finish"><span>Finish</span></div>
+            </div>
+</div>
+</div>
+        <div class="wuxPageSet-Core">
+<input type="hidden" class="wuxPhaseFilter-flag" name="attr_act-formetechniquesFilterPreset" value="All" />
+            <input type="hidden" class="wuxPhaseTurn-flag" name="attr_act-endturn_turn" value="0" />
+            <input type="hidden" class="wuxPhaseUpkeep-flag" name="attr_act-finishupkeep_pending" value="0" />
+            <div class="wuxMainFooter wuxPhaseFooter">
+            <button class="wuxPhaseButton wuxPhaseFinishUpkeep" type="roll" value="!finishupkeep @{character_id}"><span>Finish Round Upkeep</span></button>
+            <div class="wuxPhaseButton wuxPhaseNextStep"><input type="checkbox" name="attr_act-nextstep"><span class="wuxPhaseStep wuxPhaseStepCombat">Next Step: Combat &#9656;</span><span class="wuxPhaseStep wuxPhaseStepSocial">Next Step: Social &#9656;</span></div>
+            <button class="wuxPhaseButton wuxPhaseEndTurn" type="roll" value="!endturn @{character_id}"><span>End Turn</span></button>
+            </div>
+</div>
+        </div></div>
+</div><div class="wuxPage-Advancement">
+<div class="wuxStyledPage"><div class="wuxMainContent">
+        <div class="wuxMainContentScroll">
+        <div class="wuxCharCard wuxCharCardFull"><div class="wuxHeader wuxCharCardTitle"><div class="wuxInfoButton"><input type="checkbox" name="attr_pag-advancementsummary_info" undefined><span>?</span></div><span>Points to Spend</span></div><input type="hidden" class="wuxHiddenField-flag" name="attr_pag-advancementsummary_info" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxInfoContent">
+<div class="wuxHeader2">Points to Spend</div>
+
+<span class="wuxDescription">Every kind of point your character has, how many are left, and the page where you spend them. Select one to go there.</span><span class="wuxDescription">Press Finish at the top of the sheet when you are done. You don't have to spend everything now: points you leave are still here the next time you enter Advancement.</span>
+</div>
+</div>
+<input type="hidden" class="wuxAdvancePoints-flag" name="attr_knw_langerror" value="0"><input type="hidden" class="wuxAdvancePoints-flag" name="attr_atr_error" value="0"><input type="hidden" class="wuxAdvancePoints-flag" name="attr_skl_error" value="0"><input type="hidden" class="wuxAdvancePoints-flag" name="attr_job_error" value="0"><input type="hidden" class="wuxAdvancePoints-flag" name="attr_tch_error" value="0"><input type="hidden" class="wuxAdvancePoints-flag" name="attr_knw_error" value="0"><input type="hidden" class="wuxAdvancePoints-flag" name="attr_perk_error" value="0"><input type="hidden" class="wuxAdvancePoints-flag" name="attr_trn_error" value="0">
+                <div class="wuxAdvSummaryLine wuxAdvSummaryLeft">You have points left. Select one to spend it.</div>
+                <div class="wuxAdvSummaryLine wuxAdvSummarySpent">All your points are spent. Press Finish to keep your choices.</div>
+                <div class="wuxAdvTiles">
+                <input type="hidden" class="wuxAdvTileHas-flag" name="attr_atr_max" value="1">
+                    <input type="hidden" class="wuxAdvTile-flag" name="attr_atr_error" value="0">
+                    <div class="wuxAdvTile wuxPageSet-Advancement">
+                        <input type="radio" class="wuxAdvTileLink" name="attr_pag" value="Attributes">
+                        <div class="wuxAdvTileFace">
+                            <div class="wuxAdvTileHead"><span class="wuxAdvTileName">Attribute Points</span><span class="wuxAdvTileCount"><span name="attr_atr">0</span><span class="wuxAdvTileMax"> / <span name="attr_atr_max">0</span></span></span></div>
+                            <div class="wuxAdvTileText">Raise your attributes, which your skills and defenses build on.</div>
+                            
+                            
+                            <div class="wuxAdvTileGo">Go to Attributes <span class="wuxAdvTileArrow">&#9656;</span></div>
+                        </div>
+                    </div><input type="hidden" class="wuxAdvTileHas-flag" name="attr_atr_max" value="1">
+                    <input type="hidden" class="wuxAdvTile-flag" name="attr_atr_error" value="0">
+                    <div class="wuxAdvTile wuxPageSet-Builder">
+                        <input type="radio" class="wuxAdvTileLink" name="attr_pag" value="Origin">
+                        <div class="wuxAdvTileFace">
+                            <div class="wuxAdvTileHead"><span class="wuxAdvTileName">Attribute Points</span><span class="wuxAdvTileCount"><span name="attr_atr">0</span><span class="wuxAdvTileMax"> / <span name="attr_atr_max">0</span></span></span></div>
+                            <div class="wuxAdvTileText">Raise your attributes, which your skills and defenses build on.</div>
+                            
+                            
+                            <div class="wuxAdvTileGo">Go to Origin <span class="wuxAdvTileArrow">&#9656;</span></div>
+                        </div>
+                    </div>
+                <input type="hidden" class="wuxAdvTileHas-flag" name="attr_job_max" value="1">
+                    <input type="hidden" class="wuxAdvTile-flag" name="attr_job_error" value="0">
+                    <div class="wuxAdvTile">
+                        <input type="radio" class="wuxAdvTileLink" name="attr_pag" value="Jobs">
+                        <div class="wuxAdvTileFace">
+                            <div class="wuxAdvTileHead"><span class="wuxAdvTileName">Job Points</span><span class="wuxAdvTileCount"><span name="attr_job_shown">0</span><span class="wuxAdvTileMax"> / <span name="attr_job_max">0</span></span></span></div>
+                            <div class="wuxAdvTileText">Learn another job and its techniques.</div>
+                            <input type="hidden" class="wuxHiddenField-flag" name="attr_job_tpnote" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxAdvTileNote"><span name="attr_job_tpnote"></span></div>
+</div>
+
+                            
+                            <div class="wuxAdvTileGo">Go to Jobs <span class="wuxAdvTileArrow">&#9656;</span></div>
+                        </div>
+                    </div>
+                <input type="hidden" class="wuxAdvTileHas-flag" name="attr_skl_max" value="1">
+                    <input type="hidden" class="wuxAdvTile-flag" name="attr_skl_error" value="0">
+                    <div class="wuxAdvTile">
+                        <input type="radio" class="wuxAdvTileLink" name="attr_pag" value="Styles">
+                        <div class="wuxAdvTileFace">
+                            <div class="wuxAdvTileHead"><span class="wuxAdvTileName">Skill Points</span><span class="wuxAdvTileCount"><span name="attr_skl">0</span><span class="wuxAdvTileMax"> / <span name="attr_skl_max">0</span></span></span></div>
+                            <div class="wuxAdvTileText">Train in more skills, which also open up their styles.</div>
+                            
+                            
+                            <div class="wuxAdvTileGo">Go to Skills and Styles <span class="wuxAdvTileArrow">&#9656;</span></div>
+                        </div>
+                    </div>
+                <input type="hidden" class="wuxAdvTileHas-flag" name="attr_tch_max" value="1">
+                    <input type="hidden" class="wuxAdvTile-flag" name="attr_tch_error" value="0">
+                    <div class="wuxAdvTile">
+                        <input type="radio" class="wuxAdvTileLink" name="attr_pag" value="Styles">
+                        <div class="wuxAdvTileFace">
+                            <div class="wuxAdvTileHead"><span class="wuxAdvTileName">Style Points</span><span class="wuxAdvTileCount"><span name="attr_tch_shown">0</span><span class="wuxAdvTileMax"> / <span name="attr_tch_max">0</span></span></span></div>
+                            <div class="wuxAdvTileText">Learn styles for the skills you have trained.</div>
+                            <input type="hidden" class="wuxHiddenField-flag" name="attr_tch_tpnote" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxAdvTileNote"><span name="attr_tch_tpnote"></span></div>
+</div>
+
+                            
+                            <div class="wuxAdvTileGo">Go to Skills and Styles <span class="wuxAdvTileArrow">&#9656;</span></div>
+                        </div>
+                    </div>
+                <input type="hidden" class="wuxAdvTileHas-flag" name="attr_knw_max" value="1">
+                    <input type="hidden" class="wuxAdvTile-flag" name="attr_knw_error" value="0">
+                    <div class="wuxAdvTile">
+                        <input type="radio" class="wuxAdvTileLink" name="attr_pag" value="Knowledge">
+                        <div class="wuxAdvTileFace">
+                            <div class="wuxAdvTileHead"><span class="wuxAdvTileName">Knowledge Points</span><span class="wuxAdvTileCount"><span name="attr_knw_shown">0</span><span class="wuxAdvTileMax"> / <span name="attr_knw_max">0</span></span></span></div>
+                            <div class="wuxAdvTileText">Learn languages and lores, or raise a lore's rank.</div>
+                            <input type="hidden" class="wuxHiddenField-flag" name="attr_knw_tpnote" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxAdvTileNote"><span name="attr_knw_tpnote"></span></div>
+</div>
+
+                            
+                            <div class="wuxAdvTileGo">Go to Knowledge <span class="wuxAdvTileArrow">&#9656;</span></div>
+                        </div>
+                    </div>
+                <input type="hidden" class="wuxAdvTileHas-flag" name="attr_knw_langmax" value="1">
+                    <input type="hidden" class="wuxAdvTile-flag" name="attr_knw_langerror" value="0">
+                    <div class="wuxAdvTile">
+                        <input type="radio" class="wuxAdvTileLink" name="attr_pag" value="Knowledge">
+                        <div class="wuxAdvTileFace">
+                            <div class="wuxAdvTileHead"><span class="wuxAdvTileName">Language Point</span><span class="wuxAdvTileCount"><span name="attr_knw_lang">0</span><span class="wuxAdvTileMax"> / <span name="attr_knw_langmax">0</span></span></span></div>
+                            <div class="wuxAdvTileText">Learn one language for free.</div>
+                            
+                            
+                            <div class="wuxAdvTileGo">Go to Knowledge <span class="wuxAdvTileArrow">&#9656;</span></div>
+                        </div>
+                    </div>
+                <input type="hidden" class="wuxAdvTileHas-flag" name="attr_perk_max" value="1">
+                    <input type="hidden" class="wuxAdvTile-flag" name="attr_perk_error" value="0">
+                    <div class="wuxAdvTile">
+                        <input type="radio" class="wuxAdvTileLink" name="attr_pag" value="Perks">
+                        <div class="wuxAdvTileFace">
+                            <div class="wuxAdvTileHead"><span class="wuxAdvTileName">Perk Points</span><span class="wuxAdvTileCount"><span name="attr_perk">0</span><span class="wuxAdvTileMax"> / <span name="attr_perk_max">0</span></span></span></div>
+                            <div class="wuxAdvTileText">Take perks, awakenings and ascensions.</div>
+                            
+                            
+                            <div class="wuxAdvTileGo">Go to Perks <span class="wuxAdvTileArrow">&#9656;</span></div>
+                        </div>
+                    </div>
+                <input type="hidden" class="wuxAdvTileHas-flag" name="attr_trn_max" value="1">
+                    <input type="hidden" class="wuxAdvTile-flag" name="attr_trn_error" value="0">
+                    <div class="wuxAdvTile wuxAdvTileTraining">
+                        
+                        <div class="wuxAdvTileFace">
+                            <div class="wuxAdvTileHead"><span class="wuxAdvTileName"><span class="wuxTrainingIcon">&#9670;</span> Training Points</span><span class="wuxAdvTileCount"><span name="attr_trn">0</span><span class="wuxAdvTileMax"> / <span name="attr_trn_max">0</span></span></span></div>
+                            <div class="wuxAdvTileText">Extra points for jobs, styles and knowledge. They are used for you once that kind of point runs out. A job costs two.</div>
+                            
+                            <div class="wuxAdvTileUses"><div class="wuxAdvTileUse"><input type="radio" class="wuxAdvTileLink" name="attr_pag" value="Jobs"><span>Jobs</span></div><div class="wuxAdvTileUse"><input type="radio" class="wuxAdvTileLink" name="attr_pag" value="Styles"><span>Skills and Styles</span></div><div class="wuxAdvTileUse"><input type="radio" class="wuxAdvTileLink" name="attr_pag" value="Knowledge"><span>Knowledge</span></div></div>
+                            
+                        </div>
+                    </div>
+                </div></div>
+        </div>
+        <input type="hidden" class="wuxSpendingWarning-flag" name="attr_forme-spendingwarning" value="0" />
+            <div class="wuxSpendingWarning"><span class="wuxBeltWarningIcon">!</span><span class="wuxSpendingWarningText" name="attr_forme-spendingwarning"></span><div class="wuxSpendingWarningClose"><input type="checkbox" name="attr_forme-spendingwarning" value="0"><span>&#215;</span></div></div>
+        <div class="wuxPageSet-Builder">
+<div class="wuxPage-Origin">
+<div class="wuxMainFooter wuxBuildFooter">
+            <div class="wuxPhaseButton"><input type="checkbox" name="attr_ttl-nextsection" value="Next Section"><span>Next Section</span></div>
+            </div>
+</div>
+            <div class="wuxPage-Jobs">
+<div class="wuxMainFooter wuxBuildFooter">
+            <div class="wuxPhaseButton"><input type="checkbox" name="attr_ttl-nextsection" value="Next Section"><span>Next Section</span></div>
+            </div>
+</div>
+            <div class="wuxPage-Knowledge">
+<div class="wuxMainFooter wuxBuildFooter">
+            <div class="wuxPhaseButton"><input type="checkbox" name="attr_ttl-nextsection" value="Next Section"><span>Next Section</span></div>
+            </div>
+</div>
+            <div class="wuxPage-Gear">
+<div class="wuxMainFooter wuxBuildFooter">
+            <div class="wuxPhaseButton"><input type="checkbox" name="attr_ttl-nextsection" value="Next Section"><span>Next Section</span></div>
+            </div>
+</div>
+            <div class="wuxPage-StylesData">
+<div class="wuxMainFooter wuxBuildFooter">
+            <div class="wuxPhaseButton"><input type="checkbox" name="attr_ttl-nextsection" value="Next Section"><span>Next Section</span></div>
+            </div>
+</div>
+            <div class="wuxPage-Perks">
+<div class="wuxMainFooter wuxBuildFooter">
+            <div class="wuxPhaseButton"><input type="checkbox" name="attr_ttl-nextsection" value="Next Section"><span>Next Section</span></div>
+            </div>
+</div>
+            <div class="wuxPage-Advancement">
+<div class="wuxMainFooter wuxBuildFooter">
+            <div class="wuxPhaseButton wuxBuildFinish"><input type="checkbox" name="attr_pgs-character_creator_finish" value="Finish"><span>Finish</span></div>
             </div>
 </div>
 </div>
@@ -2404,7 +2603,12 @@ Will Break Effects
 </div>
             <div class="wuxPage-Perks">
 <div class="wuxMainFooter wuxBuildFooter">
-            <div class="wuxPhaseButton"><input type="checkbox" name="attr_pgs-character_creator_finish" value="Finish"><span>Finish</span></div>
+            <div class="wuxPhaseButton"><input type="checkbox" name="attr_ttl-nextsection" value="Next Section"><span>Next Section</span></div>
+            </div>
+</div>
+            <div class="wuxPage-Advancement">
+<div class="wuxMainFooter wuxBuildFooter">
+            <div class="wuxPhaseButton wuxBuildFinish"><input type="checkbox" name="attr_pgs-character_creator_finish" value="Finish"><span>Finish</span></div>
             </div>
 </div>
 </div>
@@ -2427,7 +2631,7 @@ Will Break Effects
 <div class="wuxInfoContent">
 <div class="wuxHeader2">Jobs</div>
 
-<span class="wuxDescription">A job represents what a character does. When learning a job you immediately gain a set of techniques that help perform these roles. On this page you can spend a job point by selecting one of these jobs. </span><span class="wuxDescription">A character is capable of learning multiple jobs but only one can ever be active at one time. If you learn multiple jobs you are abile to swap between them by spending energy.</span><span class="wuxDescription">Every Job has a list of Roles to describe broadly their capabilities.</span><div class="wuxDescription"><strong>Vanguard.</strong> Fontline attackers with strong defenses and sustain options to ensure they stay in the fight.</div><div class="wuxDescription"><strong>Athlete.</strong> Highly mobile, these characters have a lot of freedom to maneuver their team in battle.</div><div class="wuxDescription"><strong>Operator.</strong> An area control specialist that limits the options of foes and excel in battlefield control.</div><div class="wuxDescription"><strong>Strategist.</strong> Support specialists that grant buffs and additional actions to their team.</div><div class="wuxDescription"><strong>Healer.</strong> Damage reduction specialists that can remove debilitating status effects.</div><div class="wuxDescription"><strong>Advocate.</strong> Experts at negotiations and specialists in social combat.</div>
+<span class="wuxDescription">A job represents what a character does. When learning a job you immediately gain a set of techniques that help perform these roles. On this page you can spend a job point by selecting one of these jobs. Heroic characters can go past that: each further job costs two Training Points.</span><span class="wuxDescription">A character is capable of learning multiple jobs but only one can ever be active at one time. If you learn multiple jobs you are abile to swap between them by spending energy.</span><span class="wuxDescription">Every Job has a list of Roles to describe broadly their capabilities.</span><div class="wuxDescription"><strong>Vanguard.</strong> Fontline attackers with strong defenses and sustain options to ensure they stay in the fight.</div><div class="wuxDescription"><strong>Athlete.</strong> Highly mobile, these characters have a lot of freedom to maneuver their team in battle.</div><div class="wuxDescription"><strong>Operator.</strong> An area control specialist that limits the options of foes and excel in battlefield control.</div><div class="wuxDescription"><strong>Strategist.</strong> Support specialists that grant buffs and additional actions to their team.</div><div class="wuxDescription"><strong>Healer.</strong> Damage reduction specialists that can remove debilitating status effects.</div><div class="wuxDescription"><strong>Advocate.</strong> Experts at negotiations and specialists in social combat.</div>
 </div>
 </div>
 <div class="wuxPoolPoints"><div class="wuxPoolChips"><div class="wuxSlotSection wuxPoolSlot"><span class="wuxSlotLabel">Job Pts</span><input type="hidden" class="wuxSlotStateFlag" name="attr_job_error" value="0"><span class="wuxSlotData"><span name="attr_job_shown" value="0">0</span> / <span name="attr_job_max">0</span></span></div><input type="hidden" class="wuxHiddenField-flag" name="attr_trn_max" value="0">
@@ -4032,7 +4236,12 @@ Will Break Effects
 </div>
             <div class="wuxPage-Perks">
 <div class="wuxMainFooter wuxBuildFooter">
-            <div class="wuxPhaseButton"><input type="checkbox" name="attr_pgs-character_creator_finish" value="Finish"><span>Finish</span></div>
+            <div class="wuxPhaseButton"><input type="checkbox" name="attr_ttl-nextsection" value="Next Section"><span>Next Section</span></div>
+            </div>
+</div>
+            <div class="wuxPage-Advancement">
+<div class="wuxMainFooter wuxBuildFooter">
+            <div class="wuxPhaseButton wuxBuildFinish"><input type="checkbox" name="attr_pgs-character_creator_finish" value="Finish"><span>Finish</span></div>
             </div>
 </div>
 </div>
@@ -4175,7 +4384,12 @@ Will Break Effects
 </div>
             <div class="wuxPage-Perks">
 <div class="wuxMainFooter wuxBuildFooter">
-            <div class="wuxPhaseButton"><input type="checkbox" name="attr_pgs-character_creator_finish" value="Finish"><span>Finish</span></div>
+            <div class="wuxPhaseButton"><input type="checkbox" name="attr_ttl-nextsection" value="Next Section"><span>Next Section</span></div>
+            </div>
+</div>
+            <div class="wuxPage-Advancement">
+<div class="wuxMainFooter wuxBuildFooter">
+            <div class="wuxPhaseButton wuxBuildFinish"><input type="checkbox" name="attr_pgs-character_creator_finish" value="Finish"><span>Finish</span></div>
             </div>
 </div>
 </div>
@@ -4855,7 +5069,12 @@ Will Break Effects
 </div>
             <div class="wuxPage-Perks">
 <div class="wuxMainFooter wuxBuildFooter">
-            <div class="wuxPhaseButton"><input type="checkbox" name="attr_pgs-character_creator_finish" value="Finish"><span>Finish</span></div>
+            <div class="wuxPhaseButton"><input type="checkbox" name="attr_ttl-nextsection" value="Next Section"><span>Next Section</span></div>
+            </div>
+</div>
+            <div class="wuxPage-Advancement">
+<div class="wuxMainFooter wuxBuildFooter">
+            <div class="wuxPhaseButton wuxBuildFinish"><input type="checkbox" name="attr_pgs-character_creator_finish" value="Finish"><span>Finish</span></div>
             </div>
 </div>
 </div>
@@ -4891,13 +5110,10 @@ Will Break Effects
 <div class="wuxInfoContent">
 <div class="wuxHeader2">Advancement</div>
 
-<span class="wuxDescription">As a character adventures, learns, and grows, they become more experienced in the world. Advancement tracks this progress through the character's level and experience. </span><span class="wuxDescription">In this section you can see your current level and track their experience. When you are ready, you may also access the advancement menu which will allow you to spend gained build points from leveling up.</span>
+<span class="wuxDescription">As a character adventures, learns, and grows, they become more experienced in the world. Advancement tracks this progress through the character's level and experience. </span><span class="wuxDescription">In this section you can see your current level and track their experience. The button at the bottom opens the advancement menu, where you spend the points you have gained. When you have enough experience for a level or enough training for a Training Point, the button changes to tell you, and pressing it claims what you have earned.</span>
 </div>
 </div>
-<div class="wuxMultiRow"><div class="wuxButton wuxWidth160 wuxPageButton wuxPagePrimaryButton">
-            <input type="checkbox" name="attr_ttl-advancement">
-            <span>Go to Advancement</span>
-            </div></div><div class="wuxHeader2"><div class="wuxButton wuxManualButton wuxHeaderManualButton">
+<div class="wuxHeader2"><div class="wuxButton wuxManualButton wuxHeaderManualButton">
             <input type="checkbox" name="attr_adv-level_moreinfo">
             <span>Character Level<span class="wuxHeaderInfoIcon">i</span></span>
             </div></div>
@@ -4910,29 +5126,23 @@ Will Break Effects
             <input type="checkbox" name="attr_adv-xp_moreinfo">
             <span>Experience<span class="wuxHeaderInfoIcon">i</span></span>
             </div></div>
-<div class="wuxResourceField"><input type="number" class="wuxResourceInput" name="attr_adv-xp" placeholder="0"><span class="wuxResourceMax">/ <span class="wuxResourceMaxValue">100</span> <span class="wuxResourceCaption">to level</span></span></div>
-                                    <input type="hidden" class="wuxHiddenField-flag" name="attr_adv-xp_convert" value="0">
-            <div class="wuxHiddenField">
-<div class="wuxButton wuxPageButton wuxCharConvertButton">
-            <input type="checkbox" name="attr_ttl-advancementconversion">
-            <span>Convert To Levels</span>
-            </div>
-</div>
-</div>
+<div class="wuxResourceField"><input type="number" class="wuxResourceInput" name="attr_adv-xp" placeholder="0"><span class="wuxResourceMax">/ <span class="wuxResourceMaxValue">100</span> <span class="wuxResourceCaption">to level</span></span></div></div>
                                 <div class="wuxCharResourceItem wuxCharResourceItemWide"><div class="wuxHeader2"><div class="wuxButton wuxManualButton wuxHeaderManualButton">
             <input type="checkbox" name="attr_trn-pp_moreinfo">
             <span>Training Points<span class="wuxHeaderInfoIcon">i</span></span>
             </div></div>
-<div class="wuxResourceField"><input type="number" class="wuxResourceInput" name="attr_trn-pp" placeholder="0"><span class="wuxResourceMax">/ <span class="wuxResourceMaxValue">100</span> <span class="wuxResourceCaption">to TP</span></span></div>
-                                    <input type="hidden" class="wuxHiddenField-flag" name="attr_trn-pp_convert" value="0">
-            <div class="wuxHiddenField">
-<div class="wuxButton wuxPageButton wuxCharConvertButton">
-            <input type="checkbox" name="attr_ttl-trainingconversion">
-            <span>Convert To TP</span>
+<div class="wuxResourceField"><input type="number" class="wuxResourceInput" name="attr_trn-pp" placeholder="0"><span class="wuxResourceMax">/ <span class="wuxResourceMaxValue">100</span> <span class="wuxResourceCaption">to TP</span></span></div></div>
+                            </div><input type="hidden" class="wuxAdvancePoints-flag" name="attr_atr_error" value="0"><input type="hidden" class="wuxAdvancePoints-flag" name="attr_skl_error" value="0"><input type="hidden" class="wuxAdvancePoints-flag" name="attr_job_error" value="0"><input type="hidden" class="wuxAdvancePoints-flag" name="attr_tch_error" value="0"><input type="hidden" class="wuxAdvancePoints-flag" name="attr_knw_error" value="0"><input type="hidden" class="wuxAdvancePoints-flag" name="attr_perk_error" value="0"><input type="hidden" class="wuxAdvancePoints-flag" name="attr_trn_error" value="0"><input type="hidden" class="wuxAdvancePoints-flag" name="attr_knw_langerror" value="0">
+                                <input type="hidden" class="wuxAdvancePlayer-flag" name="attr_ttl-isplayer" value="0">
+                                <input type="hidden" class="wuxAdvanceTraining-flag" name="attr_trn-pp_convert" value="0">
+                                <input type="hidden" class="wuxAdvanceLevel-flag" name="attr_adv-xp_convert" value="0">
+                                <div class="wuxAdvance">
+                                <div class="wuxButton wuxPageButton wuxPagePrimaryButton wuxAdvanceButton">
+            <input type="checkbox" name="attr_ttl-advancement">
+            <span><span class="wuxAdvanceLabel wuxAdvanceLabelGo">Go to Advancement</span><span class="wuxAdvanceLabel wuxAdvanceLabelTraining">Spend Training Points</span><span class="wuxAdvanceLabel wuxAdvanceLabelLevel">Level Up</span></span>
             </div>
-</div>
-</div>
-                            </div>
+                                <div class="wuxAdvanceNote">You have points left to spend</div>
+                                </div>
 </div></div><div class="wuxCharCard"><div class="wuxFlexTableItemGroup">
 <div class="wuxHeader wuxCharCardTitle">Resources</div><div class="wuxCharResourceRow"><div class="wuxCharResourceItem"><div class="wuxHeader2"><div class="wuxButton wuxManualButton wuxHeaderManualButton">
             <input type="checkbox" name="attr_gen-surge_moreinfo">
@@ -5971,7 +6181,12 @@ Will Break Effects
 </div>
             <div class="wuxPage-Perks">
 <div class="wuxMainFooter wuxBuildFooter">
-            <div class="wuxPhaseButton"><input type="checkbox" name="attr_pgs-character_creator_finish" value="Finish"><span>Finish</span></div>
+            <div class="wuxPhaseButton"><input type="checkbox" name="attr_ttl-nextsection" value="Next Section"><span>Next Section</span></div>
+            </div>
+</div>
+            <div class="wuxPage-Advancement">
+<div class="wuxMainFooter wuxBuildFooter">
+            <div class="wuxPhaseButton wuxBuildFinish"><input type="checkbox" name="attr_pgs-character_creator_finish" value="Finish"><span>Finish</span></div>
             </div>
 </div>
 </div>
@@ -6299,7 +6514,12 @@ Will Break Effects
 </div>
             <div class="wuxPage-Perks">
 <div class="wuxMainFooter wuxBuildFooter">
-            <div class="wuxPhaseButton"><input type="checkbox" name="attr_pgs-character_creator_finish" value="Finish"><span>Finish</span></div>
+            <div class="wuxPhaseButton"><input type="checkbox" name="attr_ttl-nextsection" value="Next Section"><span>Next Section</span></div>
+            </div>
+</div>
+            <div class="wuxPage-Advancement">
+<div class="wuxMainFooter wuxBuildFooter">
+            <div class="wuxPhaseButton wuxBuildFinish"><input type="checkbox" name="attr_pgs-character_creator_finish" value="Finish"><span>Finish</span></div>
             </div>
 </div>
 </div>
@@ -6886,7 +7106,12 @@ Will Break Effects
 </div>
             <div class="wuxPage-Perks">
 <div class="wuxMainFooter wuxBuildFooter">
-            <div class="wuxPhaseButton"><input type="checkbox" name="attr_pgs-character_creator_finish" value="Finish"><span>Finish</span></div>
+            <div class="wuxPhaseButton"><input type="checkbox" name="attr_ttl-nextsection" value="Next Section"><span>Next Section</span></div>
+            </div>
+</div>
+            <div class="wuxPage-Advancement">
+<div class="wuxMainFooter wuxBuildFooter">
+            <div class="wuxPhaseButton wuxBuildFinish"><input type="checkbox" name="attr_pgs-character_creator_finish" value="Finish"><span>Finish</span></div>
             </div>
 </div>
 </div>
@@ -8513,7 +8738,12 @@ Will Break Effects
 </div>
             <div class="wuxPage-Perks">
 <div class="wuxMainFooter wuxBuildFooter">
-            <div class="wuxPhaseButton"><input type="checkbox" name="attr_pgs-character_creator_finish" value="Finish"><span>Finish</span></div>
+            <div class="wuxPhaseButton"><input type="checkbox" name="attr_ttl-nextsection" value="Next Section"><span>Next Section</span></div>
+            </div>
+</div>
+            <div class="wuxPage-Advancement">
+<div class="wuxMainFooter wuxBuildFooter">
+            <div class="wuxPhaseButton wuxBuildFinish"><input type="checkbox" name="attr_pgs-character_creator_finish" value="Finish"><span>Finish</span></div>
             </div>
 </div>
 </div>
@@ -16506,7 +16736,12 @@ Will Break Effects
 </div>
             <div class="wuxPage-Perks">
 <div class="wuxMainFooter wuxBuildFooter">
-            <div class="wuxPhaseButton"><input type="checkbox" name="attr_pgs-character_creator_finish" value="Finish"><span>Finish</span></div>
+            <div class="wuxPhaseButton"><input type="checkbox" name="attr_ttl-nextsection" value="Next Section"><span>Next Section</span></div>
+            </div>
+</div>
+            <div class="wuxPage-Advancement">
+<div class="wuxMainFooter wuxBuildFooter">
+            <div class="wuxPhaseButton wuxBuildFinish"><input type="checkbox" name="attr_pgs-character_creator_finish" value="Finish"><span>Finish</span></div>
             </div>
 </div>
 </div>
@@ -19763,7 +19998,12 @@ Target gains Distracted Status [Rank 1]</span></div>
 </div>
             <div class="wuxPage-Perks">
 <div class="wuxMainFooter wuxBuildFooter">
-            <div class="wuxPhaseButton"><input type="checkbox" name="attr_pgs-character_creator_finish" value="Finish"><span>Finish</span></div>
+            <div class="wuxPhaseButton"><input type="checkbox" name="attr_ttl-nextsection" value="Next Section"><span>Next Section</span></div>
+            </div>
+</div>
+            <div class="wuxPage-Advancement">
+<div class="wuxMainFooter wuxBuildFooter">
+            <div class="wuxPhaseButton wuxBuildFinish"><input type="checkbox" name="attr_pgs-character_creator_finish" value="Finish"><span>Finish</span></div>
             </div>
 </div>
 </div>
@@ -28438,6 +28678,114 @@ All of the character's defenses and senses are considered to be 0.</div></div><d
                 </div>
             </div>
 </div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-advancegains" value="0">
+            <div class="wuxHiddenField wuxPopupFade">
+<div class="wuxPopupOverlay wuxBuyOverlay wuxGainsOverlay">
+                <div class="wuxBuyBox wuxGainsBox">
+                    <div class="wuxBuyHead"><span name="attr_popup-advancegains_max"></span><input type="hidden" class="wuxHiddenField-flag" name="attr_popup-advancegains_info" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxGainsSubtitle"><span name="attr_popup-advancegains_info"></span></div>
+</div>
+</div>
+                    <div class="wuxBuyBody">
+                        <input type="hidden" class="wuxHiddenField-flag" name="attr_popup-advancegainspoints" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxGainsHeading">Points to spend</div>
+</div>
+
+                        <input type="hidden" class="wuxHiddenField-flag" name="attr_popup-advancegainstraining" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxBuyLine wuxGainsTraining"><span class="wuxGainsLabel"><span class="wuxTrainingIcon">&#9670;</span> Training Points</span><span class="wuxBuyFigure" name="attr_popup-advancegainstraining"></span></div>
+</div>
+
+                        <input type="hidden" class="wuxHiddenField-flag" name="attr_popup-advancegainsperk" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxBuyLine"><span class="wuxGainsLabel">Perk Points</span><span class="wuxBuyFigure" name="attr_popup-advancegainsperk"></span></div>
+</div>
+
+                        <input type="hidden" class="wuxHiddenField-flag" name="attr_popup-advancegainsattribute" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxBuyLine"><span class="wuxGainsLabel">Attribute Points</span><span class="wuxBuyFigure" name="attr_popup-advancegainsattribute"></span></div>
+</div>
+
+                        <input type="hidden" class="wuxHiddenField-flag" name="attr_popup-advancegainsskill" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxBuyLine"><span class="wuxGainsLabel">Skill Points</span><span class="wuxBuyFigure" name="attr_popup-advancegainsskill"></span></div>
+</div>
+
+                        <input type="hidden" class="wuxHiddenField-flag" name="attr_popup-advancegainsjob" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxBuyLine"><span class="wuxGainsLabel">Job Points</span><span class="wuxBuyFigure" name="attr_popup-advancegainsjob"></span></div>
+</div>
+
+                        <input type="hidden" class="wuxHiddenField-flag" name="attr_popup-advancegainstechnique" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxBuyLine"><span class="wuxGainsLabel">Style Points</span><span class="wuxBuyFigure" name="attr_popup-advancegainstechnique"></span></div>
+</div>
+
+                        <input type="hidden" class="wuxHiddenField-flag" name="attr_popup-advancegainsknowledge" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxBuyLine"><span class="wuxGainsLabel">Knowledge Points</span><span class="wuxBuyFigure" name="attr_popup-advancegainsknowledge"></span></div>
+</div>
+
+                        <input type="hidden" class="wuxHiddenField-flag" name="attr_popup-advancegainscr" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxGainsHeading">Character Rank <span name="attr_popup-advancegainscr"></span></div>
+</div>
+
+                        <input type="hidden" class="wuxHiddenField-flag" name="attr_popup-advancegainshp" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxBuyLine"><span class="wuxGainsLabel">Max HP</span><span class="wuxBuyFigure" name="attr_popup-advancegainshp"></span></div>
+</div>
+
+                        <input type="hidden" class="wuxHiddenField-flag" name="attr_popup-advancegainswill" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxBuyLine"><span class="wuxGainsLabel">Max Will</span><span class="wuxBuyFigure" name="attr_popup-advancegainswill"></span></div>
+</div>
+
+                        <input type="hidden" class="wuxHiddenField-flag" name="attr_popup-advancegainsregen" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxBuyLine"><span class="wuxGainsLabel">Regen Value</span><span class="wuxBuyFigure" name="attr_popup-advancegainsregen"></span></div>
+</div>
+
+                        <input type="hidden" class="wuxHiddenField-flag" name="attr_popup-advancegainspotency" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxBuyLine"><span class="wuxGainsLabel">Potency</span><span class="wuxBuyFigure" name="attr_popup-advancegainspotency"></span></div>
+</div>
+
+                        <input type="hidden" class="wuxHiddenField-flag" name="attr_popup-advancegainsdefenses" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxBuyLine"><span class="wuxGainsLabel">All defenses</span><span class="wuxBuyFigure" name="attr_popup-advancegainsdefenses"></span></div>
+</div>
+
+                        <input type="hidden" class="wuxHiddenField-flag" name="attr_popup-advancegainsskills" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxBuyLine"><span class="wuxGainsLabel">Trained skills and lores</span><span class="wuxBuyFigure" name="attr_popup-advancegainsskills"></span></div>
+</div>
+
+                        <input type="hidden" class="wuxHiddenField-flag" name="attr_popup-advancegainschecks" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxBuyLine"><span class="wuxGainsLabel">Initiative and Recall</span><span class="wuxBuyFigure" name="attr_popup-advancegainschecks"></span></div>
+</div>
+
+                        <input type="hidden" class="wuxHiddenField-flag" name="attr_popup-advancegainstechniques" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxGainsNote"><span name="attr_popup-advancegainstechniques"></span></div>
+</div>
+
+                        <input type="hidden" class="wuxHiddenField-flag" name="attr_popup-advancegainsnothing" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxGainsNote"><span name="attr_popup-advancegainsnothing"></span></div>
+</div>
+
+                        <div class="wuxBuyButtons"><div class="wuxButton wuxBuyConfirm">
+            <input type="checkbox" name="attr_popup-advancegains">
+            <span>Continue</span>
+            </div></div>
+                    </div>
+                </div>
+            </div>
+</div>
 <input type="hidden" class="wuxHiddenField-flag" name="attr_soc-personality_choose" value="0">
             <div class="wuxHiddenField wuxPopupFade">
 <div class="wuxPopupOverlay wuxManualPopupOverlay">
@@ -28715,10 +29063,6 @@ WuxWorkerStyles.UpdateBuildPoints(eventinfo, 1)
 on("", function (eventinfo) {
 WuxWorkerStyles.SeeTechniques(eventinfo)
 });
-on("change:ttl-trainingconversion", function (eventinfo) {
-WuxWorkerTraining.ConvertPp();
-
-});
 on("change:trn-bonustraining", function (eventinfo) {
 WuxWorkerTraining.SetTrainingPoints();
 
@@ -28781,10 +29125,6 @@ WuxWorkerAdvancement.FinishBuild();
 });
 on("change:pgs-advancement_exit", function (eventinfo) {
 WuxWorkerAdvancement.ExitBuild();
-
-});
-on("change:ttl-advancementconversion", function (eventinfo) {
-WuxWorkerAdvancement.ConvertXp();
 
 });
 on("change:adv-xp change:trn-pp", function (eventinfo) {

@@ -1,4 +1,13 @@
-var wuxCurrentVersion = "2.0.69";
+var wuxCurrentVersion = "2.0.70";
+
+// A job past the character's own Job Points costs two Training Points instead of one: works out
+// again how many are used and left.
+var upgrade_to_2_0_70 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.70");
+	attributeHandler.addMod(WuxTrainingPool.GetMods());
+	attributeHandler.addGetAttrCallback(WuxTrainingPool.Refresh);
+	attributeHandler.run();
+};
 
 // Dust Ice, Dust Area Ice and Cleansing Spring had the wrong Requirement: brings their rows up to
 // date.
@@ -1164,6 +1173,9 @@ var versioning = function () {
 			case wuxCurrentVersion:
 				console.log(`Wuxing Sheet modified from 5th Edition OGL by Roll20 v${wuxCurrentVersion}`);
 				WuxWorkerActions.RemoveDuplicateTechniques().then(WuxWorkerActions.CheckPickFilters);
+				break;
+			case "2.0.69":
+				upgrade_to_2_0_70(v["version"]);
 				break;
 			case "2.0.68":
 				upgrade_to_2_0_69(v["version"]);

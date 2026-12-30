@@ -150,21 +150,22 @@ var WuxSheetMain = WuxSheetMain || (function () {
         },
 
         // Character Creation's footer: on to the next page, or Finish on the last one. The same
-        // full-width gold bar as the phase footer's buttons (wuxPhaseButton).
+        // full-width gold bar as the phase footer's buttons (wuxPhaseButton); Finish is a jade ribbon.
         buildMainFooter = function () {
-            let footer = (fieldName, title) => `<div class="wuxMainFooter wuxBuildFooter">
-            <div class="wuxPhaseButton"><input type="checkbox" name="${fieldName}" value="${title}"><span>${title}</span></div>
+            let footer = (fieldName, title, className) => `<div class="wuxMainFooter wuxBuildFooter">
+            <div class="wuxPhaseButton${className ? ` ${className}` : ""}"><input type="checkbox" name="${fieldName}" value="${title}"><span>${title}</span></div>
             </div>`;
             let nextSectionDef = WuxDef.Get("Title_NextSection");
             let nextSectionButton = footer(nextSectionDef.getAttribute(), nextSectionDef.getTitle());
-            let finishButton = footer(`${WuxDef.GetAttribute("PageSet_Character Creator")}${WuxDef._finish}`, "Finish");
+            let finishButton = footer(`${WuxDef.GetAttribute("PageSet_Character Creator")}${WuxDef._finish}`, "Finish", "wuxBuildFinish");
 
             return `${WuxSheet.PageDisplay("Origin", nextSectionButton)}
             ${WuxSheet.PageDisplay("Jobs", nextSectionButton)}
             ${WuxSheet.PageDisplay("Knowledge", nextSectionButton)}
             ${WuxSheet.PageDisplay("Gear", nextSectionButton)}
             ${WuxSheet.PageDisplay("StylesData", nextSectionButton)}
-            ${WuxSheet.PageDisplay("Perks", finishButton)}`;
+            ${WuxSheet.PageDisplay("Perks", nextSectionButton)}
+            ${WuxSheet.PageDisplay("Advancement", finishButton)}`;
         },
 
         tab = function (contents) {
@@ -1664,12 +1665,13 @@ var WuxSheetNavigation = WuxSheetNavigation || (function () {
     // covers every page.
     const tabSets = {
         // Listed right-to-left: .wuxTabButtonRow is row-reverse.
-        Builder: ["Perks", "Gear", "Knowledge", "Styles", "Jobs", "Origin"],
-        Advancement: ["Perks", "Knowledge", "Styles", "Jobs", "Attributes"],
+        Builder: ["Advancement", "Perks", "Gear", "Knowledge", "Styles", "Jobs", "Origin"],
+        Advancement: ["Perks", "Knowledge", "Styles", "Jobs", "Attributes", "Advancement"],
         Core: ["Actions", "Gear", "Character"]
     };
     // Tabs whose shown name isn't their Page value.
     const tabTitles = {
+        Advancement: "Summary",
         Styles: WuxDef.GetTitle("Page_Styles")
     };
     const titles = {

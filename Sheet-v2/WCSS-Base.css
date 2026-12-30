@@ -813,6 +813,7 @@ input[type=hidden].wuxPageSet-Flag[value="Core"] ~ .wuxSheetBody .wuxNavTabs-Cor
    keeps the same width and font size, so switching pages doesn't shift the row. */
 
 input[type=hidden].wuxPage-Flag[value="Origin"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Origin span,
+input[type=hidden].wuxPage-Flag[value="Advancement"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Advancement span,
 input[type=hidden].wuxPage-Flag[value="Perks"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Perks span,
 input[type=hidden].wuxPage-Flag[value="Jobs"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Jobs span,
 input[type=hidden].wuxPage-Flag[value="Attributes"] ~ .wuxSheetBody .wuxFloatHeader .wuxTabButtonValue-Attributes span,
@@ -866,18 +867,31 @@ select.wuxNavDropdown {
     }
 
     /* Finish/Wealth (.wuxStickySideTab) was capped at calc(100% - 210px) to leave room for the
-       header text - with the title/character name back, give the buttons priority over that
-       text instead of splitting the width: an opaque background plus stacking above the
-       header's own text means the buttons stay fully legible regardless of whatever the title
-       text does around them. Descendant selector (not just .wuxStickySideTab) for higher
-       specificity than the plain base rule in WCSS-Specialized.css, regardless of file
-       concatenation order. */
+       header text. The title sits on its own row below them here (clear: both, further down),
+       so they can use the full width. Descendant selector for higher specificity than the
+       plain base rule in WCSS-Specialized.css, regardless of file concatenation order. */
     .wuxSectionBlock .wuxStickySideTab {
         position: relative;
         z-index: 2;
         max-width: 100%;
-        background: #110c0a;
     }
+}
+
+/* Character Creation has the most tabs, so its dropdown takes over sooner. */
+@media (max-width: 760px) {
+    .wuxNavTabs-Builder .wuxTabButtonRow {
+        display: none;
+    }
+
+    .wuxNavTabs-Builder select.wuxNavDropdown {
+        display: block;
+        flex: 1 1 auto;
+    }
+}
+
+/* "Skills and Styles" needs more room than the other tabs. */
+.wuxNavRow .wuxTabButtonValue-Styles {
+    min-width: 122px;
 }
 
 .wuxTabButton input[type=radio],
@@ -3197,17 +3211,39 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
     min-width: 70px;
 }
 
-/* Finish beside the title commits the build: the lit gold of the active tab. */
-.wuxCharacterSheet .wuxFloatHeader .wuxStickySideTab .wuxTabButtonValue-Finish span {
-    padding: 0 14px;
-    color: #241a05;
-    background: linear-gradient(to bottom, #f2d68a 0%, #d4ac4f 100%);
-    border-color: #8a6a22;
+/* Finish beside the title commits the build: the jade ribbon of the Character page's Level Up
+   button (Advancement button, WCSS-Footer.css), in the header's size. Its checkbox stays checked
+   after a build is finished, so that state looks the same. */
+.wuxCharacterSheet .wuxFloatHeader .wuxStickySideTab .wuxTabButtonValue-Finish {
+    min-width: 96px;
 }
 
-.wuxCharacterSheet .wuxFloatHeader .wuxStickySideTab .wuxTabButtonValue-Finish input:hover + span {
-    color: #241a05;
-    background: linear-gradient(to bottom, #f7e2a3 0%, #ddb862 100%);
+.wuxCharacterSheet .wuxFloatHeader .wuxStickySideTab .wuxTabButtonValue-Finish input + span,
+.wuxCharacterSheet .wuxFloatHeader .wuxStickySideTab .wuxTabButtonValue-Finish input:checked + span {
+    padding: 0 18px;
+    color: #ffffff;
+    font-size: 13px;
+    line-height: 24px;
+    background:
+        linear-gradient(to bottom right, transparent 49%, #2f9c69 51%) left top / 9px 12px no-repeat,
+        linear-gradient(to top right, transparent 49%, #2f9c69 51%) left bottom / 9px 12px no-repeat,
+        linear-gradient(to bottom left, transparent 49%, #2f9c69 51%) right top / 9px 12px no-repeat,
+        linear-gradient(to top left, transparent 49%, #2f9c69 51%) right bottom / 9px 12px no-repeat,
+        linear-gradient(#2f9c69, #2f9c69) center / calc(100% - 18px) 100% no-repeat;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.wuxCharacterSheet .wuxFloatHeader .wuxStickySideTab .wuxTabButtonValue-Finish input:hover + span,
+.wuxCharacterSheet .wuxFloatHeader .wuxStickySideTab .wuxTabButtonValue-Finish input:checked:hover + span {
+    color: #ffffff;
+    background:
+        linear-gradient(to bottom right, transparent 49%, #3bb57c 51%) left top / 9px 12px no-repeat,
+        linear-gradient(to top right, transparent 49%, #3bb57c 51%) left bottom / 9px 12px no-repeat,
+        linear-gradient(to bottom left, transparent 49%, #3bb57c 51%) right top / 9px 12px no-repeat,
+        linear-gradient(to top left, transparent 49%, #3bb57c 51%) right bottom / 9px 12px no-repeat,
+        linear-gradient(#3bb57c, #3bb57c) center / calc(100% - 18px) 100% no-repeat;
 }
 
 /* Sidebar toggle and Manual: ink like the tabs, the same height and corners; the toggle

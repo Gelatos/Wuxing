@@ -7452,7 +7452,7 @@ class WuxingHumanCharacterGenerator {
 
 // "Enough to convert" flags for XP (to levels) and PP (to bonus Training Points): "1"
 // once the value reaches what one conversion needs, "0" below it. The Character page
-// shows each Convert button only while its flag is "1". Shared by the sheet (its own
+// Advancement button reads Level Up or Spend Training Points while one is "1". Shared by the sheet (its own
 // edits and conversions, WJS-Advancement.js) and the API (XP and PP awards,
 // TokenTargetData.addModNoCap), since API writes don't trigger sheet workers.
 var WuxConversionFlags = WuxConversionFlags || (function () {
