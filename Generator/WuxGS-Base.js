@@ -33,11 +33,12 @@ var DisplayCoreCharacterSheet = DisplayCoreCharacterSheet || (function () {
         },
         // Fixed columns instead of a flow: each list is one column, kept together, so a card
         // never moves to another column as the sheet narrows. The columns wrap (two, then one
-        // across) and don't stretch past a card's comfortable width.
+        // across); side by side they stop at a card's comfortable width, and one alone on its row
+        // fills it.
         // wideColumns (optional): indexes of columns that take twice the share and no max width.
         cardColumns = function (columnList, wideColumns) {
             wideColumns = wideColumns || [];
-            return `<div class="wuxCharColumns">${columnList.map((column, index) =>
+            return `<div class="wuxCharColumns${wideColumns.length > 0 ? " wuxCharColumnsUncapped" : ""}">${columnList.map((column, index) =>
                 `<div class="wuxCharColumn${wideColumns.includes(index) ? " wuxCharColumnWide" : ""}">${column.join("")}</div>`).join("")}</div>`;
         },
 

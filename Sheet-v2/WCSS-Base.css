@@ -2533,8 +2533,10 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
 }
 
 /* Sheet tab: three fixed columns (DisplayCoreCharacterSheet cardColumns) that wrap to two
-   and then one; a wrapped column keeps a column's width rather than filling the row. */
+   and then one; a column alone on its row fills it. The row is capped, not the columns, so
+   three side by side stay at most 420px each. */
 .wuxCharColumns {
+    max-width: 1290px;
     display: flex;
     flex-flow: row wrap;
     align-items: flex-start;
@@ -2544,7 +2546,6 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
 .wuxCharColumn {
     flex: 1 1 250px;
     min-width: 0;
-    max-width: 420px;
     margin-right: 10px;
 }
 
@@ -2846,6 +2847,22 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
 .wuxCharColumns .wuxCharColumnWide {
     flex: 2 1 320px;
     max-width: none;
+}
+
+.wuxCharColumns.wuxCharColumnsUncapped {
+    max-width: none;
+}
+
+/* Beside a wide column the others keep a column's width. In a window this wide they always
+   are beside it; in a smaller one they may drop below it, and then fill the row. */
+@media (min-width: 1000px) {
+    .wuxCharColumnsUncapped .wuxCharColumn {
+        max-width: 420px;
+    }
+
+    .wuxCharColumnsUncapped .wuxCharColumn.wuxCharColumnWide {
+        max-width: none;
+    }
 }
 
 /* Notebook name fills its row beside its Open button. */
