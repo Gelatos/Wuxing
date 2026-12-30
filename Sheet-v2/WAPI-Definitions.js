@@ -4041,7 +4041,7 @@ var WuxDef = WuxDef || (function() {
 "variable":"ttl-backgroundgenerator{0}{1}","title":"Background Generator","subGroup":"","abbreviation":"","baseFormula":"","modifiers":"","formula":{"formulaString":"","workers":[]},
 "linkedGroups":[],
 "isResource":""},
-"Title_StatSummary":{"name":"Title_StatSummary","fieldName":"statsummary","group":"Title","descriptions":["This displays a summary of all of your character's core stats. You can hover over each stat to get details of where it is used or over their value to get a detailed breakdown of how that stat is calculated.","Each stat may appear colored. These colors represent how close to the average the stat is.","Blue represents above average, Orange is a below average stat, and White is a stat around average."],
+"Title_StatSummary":{"name":"Title_StatSummary","fieldName":"statsummary","group":"Title","descriptions":["This displays a summary of all of your character's core stats. You can hover over each stat to get details of where it is used or over their value to get a detailed breakdown of how that stat is calculated.","A stat's color shows how it compares to the average. White is around average, and a faded number is below average.","Green is above average. The deeper the green and the longer the bar beneath it, the better the stat."],
 "variable":"ttl-statsummary{0}{1}","title":"Stat Summary","subGroup":"","abbreviation":"","baseFormula":"","modifiers":"","formula":{"formulaString":"","workers":[]},
 "linkedGroups":[],
 "isResource":""},

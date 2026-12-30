@@ -1141,6 +1141,13 @@ var WuxWorkerAttributes = WuxWorkerAttributes || (function () {
 			});
 		},
 		
+		// An attribute's rating: average is 1 (rating 0) and below it is one step a point. Only
+		// Good (+2) and Great (+3) are above, so they take the middle and top of the four good
+		// steps (Format.EvaluateAgainstAverage).
+		rateAttribute = function (value) {
+			let diff = value - 1;
+			return Format.EvaluationToAttrValue(diff > 0 ? Math.min(4, diff * 2) : diff);
+		},
 		updateStats = function (attributeHandler) {
 			let attributeDefinitions = WuxDef.Filter(new DatabaseFilterData("group", "Attribute"));
 			let formulaDefinitions = [];
@@ -1168,12 +1175,11 @@ var WuxWorkerAttributes = WuxWorkerAttributes || (function () {
 					}
 				}
 
-				// Average attribute value is 1; evaluation is shifted down by 1 so 0 lines up
-				// with the Stat Summary's "average" color bucket.
+				// See rateAttribute.
 				for (let i = 0; i < attributeDefinitions.length; i++) {
 					let attributeValue = attrHandler.parseInt(attributeDefinitions[i].getVariable());
 					let evaluationVar = attributeDefinitions[i].getVariable(WuxDef._evaluation);
-					attrHandler.addUpdate(evaluationVar, Format.EvaluationToAttrValue(attributeValue - 1));
+					attrHandler.addUpdate(evaluationVar, rateAttribute(attributeValue));
 				}
 			});
 		}
@@ -1181,6 +1187,7 @@ var WuxWorkerAttributes = WuxWorkerAttributes || (function () {
 	return {
 		UpdateBuildPoints: updateBuildPoints,
 		RefreshStats: refreshStats,
+		RateAttribute: rateAttribute,
 		UpdateStats: updateStats
 	};
 }());

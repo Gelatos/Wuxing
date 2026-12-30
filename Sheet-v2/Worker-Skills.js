@@ -100,6 +100,18 @@ var WuxWorkerSkills = WuxWorkerSkills || (function () {
         },
         socialSkillSubGroups = ["Persuade", "Cunning"],
 
+        // A skill's rating. Average is 1 + CR; above it are the four good steps. Skills never read
+        // as below average: from there down it is "a1" to "a3" by the skill's own number (an
+        // untrained skill is its attribute, 0 to 3), or "0" with nothing in it. The rating sets
+        // the length of the skill's bar (WCSS-Base.css, "Stat rating meter").
+        rateSkill = function (value, crValue) {
+            let evaluation = Format.EvaluateAgainstAverage(value, 1 + crValue, false);
+            if (evaluation > 0) {
+                return Format.EvaluationToAttrValue(evaluation);
+            }
+            return value > 0 ? `a${Math.min(3, value)}` : "0";
+        },
+
         updateStats = function (attributeHandler) {
             let skillDefinitions = WuxDef.Filter(new DatabaseFilterData("group", "Skill"));
             for (let i = 0; i < skillDefinitions.length; i++) {
@@ -112,7 +124,6 @@ var WuxWorkerSkills = WuxWorkerSkills || (function () {
                 let skillExpertiseDef = WuxDef.Get("SkillExpertise");
                 let crValue = attrHandler.parseInt(WuxDef.GetVariable("CR"));
                 let trainingBonus = 2 + crValue;
-                let averageSkillValue = 1 + crValue;
 
                 skillDefinitions.forEach(skillDefinition => {
                     let skillPointValueNoCr = skillDefinition.formula.getValue(attrHandler);
@@ -135,10 +146,7 @@ var WuxWorkerSkills = WuxWorkerSkills || (function () {
                     }
                     attrHandler.addUpdate(skillDefinition.getVariable(WuxDef._max), skillPointValueNoCr);
                     attrHandler.addUpdate(skillDefinition.getVariable(), skillPointValue);
-                    // Skills never read as below average - anything under average still shows as average.
-                    let skillEvaluation = Format.EvaluateAgainstAverage(skillPointValue, averageSkillValue, false);
-                    let skillEvaluationVar = skillDefinition.getVariable(WuxDef._evaluation);
-                    attrHandler.addUpdate(skillEvaluationVar, Format.EvaluationToAttrValue(skillEvaluation));
+                    attrHandler.addUpdate(skillDefinition.getVariable(WuxDef._evaluation), rateSkill(skillPointValue, crValue));
                 });
             });
         },
@@ -227,6 +235,7 @@ var WuxWorkerSkills = WuxWorkerSkills || (function () {
         AddUntakeMods: addUntakeMods,
         UntakeSkill: untakeSkill,
         RefreshStats: refreshStats,
+        RateSkill: rateSkill,
         UpdateStats: updateStats,
         UpdateKeySkills: updateKeySkills,
         GetKeySkillTitles: getKeySkillTitles

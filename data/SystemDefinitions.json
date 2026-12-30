@@ -569,12 +569,12 @@
     {
       "Name": "StatSummary",
       "Group": "Title",
-      "Description": "Each stat may appear colored. These colors represent how close to the average the stat is."
+      "Description": "A stat's color shows how it compares to the average. White is around average, and a faded number is below average."
     },
     {
       "Name": "StatSummary",
       "Group": "Title",
-      "Description": "Blue represents above average, Orange is a below average stat, and White is a stat around average."
+      "Description": "Green is above average. The deeper the green and the longer the bar beneath it, the better the stat."
     },
     {
       "Name": "Conflict",

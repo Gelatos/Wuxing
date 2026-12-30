@@ -693,11 +693,13 @@
             </div></div></div><div class="wuxCharCard"><div class="wuxHeader wuxCharCardTitle">Stats</div><div class="wuxStatTileGroupTitle">Survival</div>
                                 <div class="wuxStatTiles"><div class="wuxButton wuxManualButton wuxStatTile">
             <input type="checkbox" name="attr_gen-hp_moreinfo">
-            <span><span class="wuxStatTileNumber"><span name="attr_gen-hp_max"></span></span>
+            <span><span class="wuxStatTileNumber"><input type="hidden" class="wuxStatSummary-flag" name="attr_gen-hp_evaluation" value="0">
+            <span class="wuxStatSummary-value" name="attr_gen-hp_max"></span></span>
                                 <span class="wuxStatTileLabel">Hit Points</span></span>
             </div><div class="wuxButton wuxManualButton wuxStatTile">
             <input type="checkbox" name="attr_gen-will_moreinfo">
-            <span><span class="wuxStatTileNumber"><span name="attr_gen-will_max"></span></span>
+            <span><span class="wuxStatTileNumber"><input type="hidden" class="wuxStatSummary-flag" name="attr_gen-will_evaluation" value="0">
+            <span class="wuxStatSummary-value" name="attr_gen-will_max"></span></span>
                                 <span class="wuxStatTileLabel">Will</span></span>
             </div><input type="hidden" class="wuxVitalityMax-flag" name="attr_cmb-vitality_max" value="0"><div class="wuxButton wuxManualButton wuxStatTile">
             <input type="checkbox" name="attr_cmb-vitality_moreinfo">
@@ -5571,11 +5573,13 @@ Will Break Effects
             </div></div></div><div class="wuxCharCard"><div class="wuxHeader wuxCharCardTitle">Stats</div><div class="wuxStatTileGroupTitle">Survival</div>
                                 <div class="wuxStatTiles"><div class="wuxButton wuxManualButton wuxStatTile">
             <input type="checkbox" name="attr_gen-hp_moreinfo">
-            <span><span class="wuxStatTileNumber"><span name="attr_gen-hp_max"></span></span>
+            <span><span class="wuxStatTileNumber"><input type="hidden" class="wuxStatSummary-flag" name="attr_gen-hp_evaluation" value="0">
+            <span class="wuxStatSummary-value" name="attr_gen-hp_max"></span></span>
                                 <span class="wuxStatTileLabel">Hit Points</span></span>
             </div><div class="wuxButton wuxManualButton wuxStatTile">
             <input type="checkbox" name="attr_gen-will_moreinfo">
-            <span><span class="wuxStatTileNumber"><span name="attr_gen-will_max"></span></span>
+            <span><span class="wuxStatTileNumber"><input type="hidden" class="wuxStatSummary-flag" name="attr_gen-will_evaluation" value="0">
+            <span class="wuxStatSummary-value" name="attr_gen-will_max"></span></span>
                                 <span class="wuxStatTileLabel">Will</span></span>
             </div><input type="hidden" class="wuxVitalityMax-flag" name="attr_cmb-vitality_max" value="0"><div class="wuxButton wuxManualButton wuxStatTile">
             <input type="checkbox" name="attr_cmb-vitality_moreinfo">
@@ -5618,7 +5622,7 @@ Will Break Effects
                                 <span class="wuxStatTileLabel">Dash Speed</span></span>
             </div></div></div></div><div class="wuxCharColumn"><div class="wuxCharCard"><div class="wuxCharacterStatistics"><div class="wuxHeader wuxCharCardTitle">Skills</div><div class="wuxHeader wuxSkillGroupHeader">
             <span class="wuxSkillGroupTitle">Athletics Skills</span>
-            <button class="wuxSmallButton wuxSkillGroupRoll" type="roll" value="!cskillgroupcheck @{sheetname}@@@Athletics"><span>Roll</span></button>
+            <button class="wuxSmallButton wuxSkillGroupRoll" type="roll" value="!cskillgroupcheck @{sheetname}@@@Athletics"><span>Roll Athletics</span></button>
         </div><div class="wuxFlexTableItemGroup">
             <div class="wuxButton wuxManualButton">
             <input type="checkbox" name="attr_skl-agility_moreinfo">
@@ -5669,7 +5673,7 @@ Will Break Effects
             </div>
         </div><div class="wuxHeader wuxSkillGroupHeader">
             <span class="wuxSkillGroupTitle">Magic Skills</span>
-            <button class="wuxSmallButton wuxSkillGroupRoll" type="roll" value="!cskillgroupcheck @{sheetname}@@@Magic"><span>Roll</span></button>
+            <button class="wuxSmallButton wuxSkillGroupRoll" type="roll" value="!cskillgroupcheck @{sheetname}@@@Magic"><span>Roll Magic</span></button>
         </div><div class="wuxFlexTableItemGroup">
             <div class="wuxButton wuxManualButton">
             <input type="checkbox" name="attr_skl-energize_moreinfo">
@@ -5732,7 +5736,7 @@ Will Break Effects
             </div>
         </div><div class="wuxHeader wuxSkillGroupHeader">
             <span class="wuxSkillGroupTitle">Persuade Skills</span>
-            <button class="wuxSmallButton wuxSkillGroupRoll" type="roll" value="!cskillgroupcheck @{sheetname}@@@Persuade"><span>Roll</span></button>
+            <button class="wuxSmallButton wuxSkillGroupRoll" type="roll" value="!cskillgroupcheck @{sheetname}@@@Persuade"><span>Roll Persuade</span></button>
         </div><div class="wuxFlexTableItemGroup">
             <div class="wuxButton wuxManualButton">
             <input type="checkbox" name="attr_skl-charm_moreinfo">
@@ -5771,7 +5775,7 @@ Will Break Effects
             </div>
         </div><div class="wuxHeader wuxSkillGroupHeader">
             <span class="wuxSkillGroupTitle">Cunning Skills</span>
-            <button class="wuxSmallButton wuxSkillGroupRoll" type="roll" value="!cskillgroupcheck @{sheetname}@@@Cunning"><span>Roll</span></button>
+            <button class="wuxSmallButton wuxSkillGroupRoll" type="roll" value="!cskillgroupcheck @{sheetname}@@@Cunning"><span>Roll Cunning</span></button>
         </div><div class="wuxFlexTableItemGroup">
             <div class="wuxButton wuxManualButton">
             <input type="checkbox" name="attr_skl-demoralize_moreinfo">
@@ -5798,7 +5802,7 @@ Will Break Effects
             </div>
         </div><div class="wuxHeader wuxSkillGroupHeader">
             <span class="wuxSkillGroupTitle">Craft Skills</span>
-            <button class="wuxSmallButton wuxSkillGroupRoll" type="roll" value="!cskillgroupcheck @{sheetname}@@@Craft"><span>Roll</span></button>
+            <button class="wuxSmallButton wuxSkillGroupRoll" type="roll" value="!cskillgroupcheck @{sheetname}@@@Craft"><span>Roll Craft</span></button>
         </div><div class="wuxFlexTableItemGroup">
             <div class="wuxButton wuxManualButton">
             <input type="checkbox" name="attr_skl-aesthetics_moreinfo">
@@ -5849,7 +5853,7 @@ Will Break Effects
             </div>
         </div><div class="wuxHeader wuxSkillGroupHeader">
             <span class="wuxSkillGroupTitle">Device Skills</span>
-            <button class="wuxSmallButton wuxSkillGroupRoll" type="roll" value="!cskillgroupcheck @{sheetname}@@@Device"><span>Roll</span></button>
+            <button class="wuxSmallButton wuxSkillGroupRoll" type="roll" value="!cskillgroupcheck @{sheetname}@@@Device"><span>Roll Device</span></button>
         </div><div class="wuxFlexTableItemGroup">
             <div class="wuxButton wuxManualButton">
             <input type="checkbox" name="attr_skl-glyphwork_moreinfo">
@@ -5912,7 +5916,7 @@ Will Break Effects
             </div>
         </div><div class="wuxHeader wuxSkillGroupHeader">
             <span class="wuxSkillGroupTitle">Perception Skills</span>
-            <button class="wuxSmallButton wuxSkillGroupRoll" type="roll" value="!cskillgroupcheck @{sheetname}@@@Perception"><span>Roll</span></button>
+            <button class="wuxSmallButton wuxSkillGroupRoll" type="roll" value="!cskillgroupcheck @{sheetname}@@@Perception"><span>Roll Perception</span></button>
         </div><div class="wuxFlexTableItemGroup">
             <div class="wuxButton wuxManualButton">
             <input type="checkbox" name="attr_skl-analyze_moreinfo">
@@ -5963,7 +5967,7 @@ Will Break Effects
             </div>
         </div><div class="wuxHeader wuxSkillGroupHeader">
             <span class="wuxSkillGroupTitle">Knowledge</span>
-            <button class="wuxSmallButton wuxSkillGroupRoll" type="roll" value="!cskillgroupcheck @{sheetname}@@@Lore"><span>Roll</span></button>
+            <button class="wuxSmallButton wuxSkillGroupRoll" type="roll" value="!cskillgroupcheck @{sheetname}@@@Lore"><span>Roll Knowledge</span></button>
         </div><div class="wuxRow"><div class="wuxFlexTableItemGroup">
             <div class="wuxButton wuxManualButton">
             <input type="checkbox" name="attr_gen-recall_moreinfo">
@@ -16868,7 +16872,8 @@ Will Break Effects
                     <div class="wuxStyleSkillHead">
                         <div class="wuxStyleSkillTake" title="Take this skill"><input type="checkbox" name="attr_skl-agility_rank"><span class="wuxStyleSkillTakeBox"></span><span class="wuxStyleSkillName">Agility</span></div>
                         <span class="wuxStyleSkillAttrs">PRC/QCK</span>
-                        <span class="wuxStyleSkillBonus" name="attr_skl-agility">0</span>
+                        <span class="wuxStyleSkillBonus"><input type="hidden" class="wuxStatSummary-flag" name="attr_skl-agility_evaluation" value="0">
+            <span class="wuxStatSummary-value" name="attr_skl-agility"></span></span>
                     </div>
                     <div class="wuxStyleSkillRanks wuxSwitchRow">
                 <label class="wuxSidebarSwitch wuxStyleExpertiseSwitch">
@@ -16986,7 +16991,8 @@ Will Break Effects
                     <div class="wuxStyleSkillHead">
                         <div class="wuxStyleSkillTake" title="Take this skill"><input type="checkbox" name="attr_skl-aim_rank"><span class="wuxStyleSkillTakeBox"></span><span class="wuxStyleSkillName">Aim</span></div>
                         <span class="wuxStyleSkillAttrs">PRC</span>
-                        <span class="wuxStyleSkillBonus" name="attr_skl-aim">0</span>
+                        <span class="wuxStyleSkillBonus"><input type="hidden" class="wuxStatSummary-flag" name="attr_skl-aim_evaluation" value="0">
+            <span class="wuxStatSummary-value" name="attr_skl-aim"></span></span>
                     </div>
                     <div class="wuxStyleSkillRanks wuxSwitchRow">
                 <label class="wuxSidebarSwitch wuxStyleExpertiseSwitch">
@@ -17139,7 +17145,8 @@ Will Break Effects
                     <div class="wuxStyleSkillHead">
                         <div class="wuxStyleSkillTake" title="Take this skill"><input type="checkbox" name="attr_skl-martial_rank"><span class="wuxStyleSkillTakeBox"></span><span class="wuxStyleSkillName">Martial</span></div>
                         <span class="wuxStyleSkillAttrs">BOD/PRC</span>
-                        <span class="wuxStyleSkillBonus" name="attr_skl-martial">0</span>
+                        <span class="wuxStyleSkillBonus"><input type="hidden" class="wuxStatSummary-flag" name="attr_skl-martial_evaluation" value="0">
+            <span class="wuxStatSummary-value" name="attr_skl-martial"></span></span>
                     </div>
                     <div class="wuxStyleSkillRanks wuxSwitchRow">
                 <label class="wuxSidebarSwitch wuxStyleExpertiseSwitch">
@@ -17390,7 +17397,8 @@ Will Break Effects
                     <div class="wuxStyleSkillHead">
                         <div class="wuxStyleSkillTake" title="Take this skill"><input type="checkbox" name="attr_skl-physique_rank"><span class="wuxStyleSkillTakeBox"></span><span class="wuxStyleSkillName">Physique</span></div>
                         <span class="wuxStyleSkillAttrs">BOD</span>
-                        <span class="wuxStyleSkillBonus" name="attr_skl-physique">0</span>
+                        <span class="wuxStyleSkillBonus"><input type="hidden" class="wuxStatSummary-flag" name="attr_skl-physique_evaluation" value="0">
+            <span class="wuxStatSummary-value" name="attr_skl-physique"></span></span>
                     </div>
                     <div class="wuxStyleSkillRanks wuxSwitchRow">
                 <label class="wuxSidebarSwitch wuxStyleExpertiseSwitch">
@@ -17704,7 +17712,8 @@ Target gains the Grappled Status</span></div>
                     <div class="wuxStyleSkillHead">
                         <div class="wuxStyleSkillTake" title="Take this skill"><input type="checkbox" name="attr_skl-energize_rank"><span class="wuxStyleSkillTakeBox"></span><span class="wuxStyleSkillName">Energize</span></div>
                         <span class="wuxStyleSkillAttrs">BOD/CNV</span>
-                        <span class="wuxStyleSkillBonus" name="attr_skl-energize">0</span>
+                        <span class="wuxStyleSkillBonus"><input type="hidden" class="wuxStatSummary-flag" name="attr_skl-energize_evaluation" value="0">
+            <span class="wuxStatSummary-value" name="attr_skl-energize"></span></span>
                     </div>
                     <div class="wuxStyleSkillRanks wuxSwitchRow">
                 <label class="wuxSidebarSwitch wuxStyleExpertiseSwitch">
@@ -17829,7 +17838,8 @@ Target gains the Grappled Status</span></div>
                     <div class="wuxStyleSkillHead">
                         <div class="wuxStyleSkillTake" title="Take this skill"><input type="checkbox" name="attr_skl-flux_rank"><span class="wuxStyleSkillTakeBox"></span><span class="wuxStyleSkillName">Flux</span></div>
                         <span class="wuxStyleSkillAttrs">PRC</span>
-                        <span class="wuxStyleSkillBonus" name="attr_skl-flux">0</span>
+                        <span class="wuxStyleSkillBonus"><input type="hidden" class="wuxStatSummary-flag" name="attr_skl-flux_evaluation" value="0">
+            <span class="wuxStatSummary-value" name="attr_skl-flux"></span></span>
                     </div>
                     <div class="wuxStyleSkillRanks wuxSwitchRow">
                 <label class="wuxSidebarSwitch wuxStyleExpertiseSwitch">
@@ -17926,7 +17936,8 @@ Target gains the Grappled Status</span></div>
                     <div class="wuxStyleSkillHead">
                         <div class="wuxStyleSkillTake" title="Take this skill"><input type="checkbox" name="attr_skl-materialize_rank"><span class="wuxStyleSkillTakeBox"></span><span class="wuxStyleSkillName">Materialize</span></div>
                         <span class="wuxStyleSkillAttrs">BOD/CNV</span>
-                        <span class="wuxStyleSkillBonus" name="attr_skl-materialize">0</span>
+                        <span class="wuxStyleSkillBonus"><input type="hidden" class="wuxStatSummary-flag" name="attr_skl-materialize_evaluation" value="0">
+            <span class="wuxStatSummary-value" name="attr_skl-materialize"></span></span>
                     </div>
                     <div class="wuxStyleSkillRanks wuxSwitchRow">
                 <label class="wuxSidebarSwitch wuxStyleExpertiseSwitch">
@@ -18058,7 +18069,8 @@ Target gains the Grappled Status</span></div>
                     <div class="wuxStyleSkillHead">
                         <div class="wuxStyleSkillTake" title="Take this skill"><input type="checkbox" name="attr_skl-physio_rank"><span class="wuxStyleSkillTakeBox"></span><span class="wuxStyleSkillName">Physio</span></div>
                         <span class="wuxStyleSkillAttrs">QCK/INT</span>
-                        <span class="wuxStyleSkillBonus" name="attr_skl-physio">0</span>
+                        <span class="wuxStyleSkillBonus"><input type="hidden" class="wuxStatSummary-flag" name="attr_skl-physio_evaluation" value="0">
+            <span class="wuxStatSummary-value" name="attr_skl-physio"></span></span>
                     </div>
                     <div class="wuxStyleSkillRanks wuxSwitchRow">
                 <label class="wuxSidebarSwitch wuxStyleExpertiseSwitch">
@@ -18204,7 +18216,8 @@ Target gains the Grappled Status</span></div>
                     <div class="wuxStyleSkillHead">
                         <div class="wuxStyleSkillTake" title="Take this skill"><input type="checkbox" name="attr_skl-transmute_rank"><span class="wuxStyleSkillTakeBox"></span><span class="wuxStyleSkillName">Transmute</span></div>
                         <span class="wuxStyleSkillAttrs">PRC/RSN</span>
-                        <span class="wuxStyleSkillBonus" name="attr_skl-transmute">0</span>
+                        <span class="wuxStyleSkillBonus"><input type="hidden" class="wuxStatSummary-flag" name="attr_skl-transmute_evaluation" value="0">
+            <span class="wuxStatSummary-value" name="attr_skl-transmute"></span></span>
                     </div>
                     <div class="wuxStyleSkillRanks wuxSwitchRow">
                 <label class="wuxSidebarSwitch wuxStyleExpertiseSwitch">
@@ -18360,7 +18373,8 @@ Target gains the Grappled Status</span></div>
                     <div class="wuxStyleSkillHead">
                         <div class="wuxStyleSkillTake" title="Take this skill"><input type="checkbox" name="attr_skl-charm_rank"><span class="wuxStyleSkillTakeBox"></span><span class="wuxStyleSkillName">Charm</span></div>
                         <span class="wuxStyleSkillAttrs">INT</span>
-                        <span class="wuxStyleSkillBonus" name="attr_skl-charm">0</span>
+                        <span class="wuxStyleSkillBonus"><input type="hidden" class="wuxStatSummary-flag" name="attr_skl-charm_evaluation" value="0">
+            <span class="wuxStatSummary-value" name="attr_skl-charm"></span></span>
                     </div>
                     <div class="wuxStyleSkillRanks wuxSwitchRow">
                 <label class="wuxSidebarSwitch wuxStyleExpertiseSwitch">
@@ -18646,7 +18660,8 @@ Make a request check on the target with [Target's Favor] . When making your requ
                     <div class="wuxStyleSkillHead">
                         <div class="wuxStyleSkillTake" title="Take this skill"><input type="checkbox" name="attr_skl-inspire_rank"><span class="wuxStyleSkillTakeBox"></span><span class="wuxStyleSkillName">Inspire</span></div>
                         <span class="wuxStyleSkillAttrs">CNV</span>
-                        <span class="wuxStyleSkillBonus" name="attr_skl-inspire">0</span>
+                        <span class="wuxStyleSkillBonus"><input type="hidden" class="wuxStatSummary-flag" name="attr_skl-inspire_evaluation" value="0">
+            <span class="wuxStatSummary-value" name="attr_skl-inspire"></span></span>
                     </div>
                     <div class="wuxStyleSkillRanks wuxSwitchRow">
                 <label class="wuxSidebarSwitch wuxStyleExpertiseSwitch">
@@ -18932,7 +18947,8 @@ Make a request check on the target with [Target's Favor] . When making your requ
                     <div class="wuxStyleSkillHead">
                         <div class="wuxStyleSkillTake" title="Take this skill"><input type="checkbox" name="attr_skl-rationalize_rank"><span class="wuxStyleSkillTakeBox"></span><span class="wuxStyleSkillName">Rationalize</span></div>
                         <span class="wuxStyleSkillAttrs">RSN</span>
-                        <span class="wuxStyleSkillBonus" name="attr_skl-rationalize">0</span>
+                        <span class="wuxStyleSkillBonus"><input type="hidden" class="wuxStatSummary-flag" name="attr_skl-rationalize_evaluation" value="0">
+            <span class="wuxStatSummary-value" name="attr_skl-rationalize"></span></span>
                     </div>
                     <div class="wuxStyleSkillRanks wuxSwitchRow">
                 <label class="wuxSidebarSwitch wuxStyleExpertiseSwitch">
@@ -19221,7 +19237,8 @@ Make a request check on the target with [Target's Favor] . When making your requ
                     <div class="wuxStyleSkillHead">
                         <div class="wuxStyleSkillTake" title="Take this skill"><input type="checkbox" name="attr_skl-demoralize_rank"><span class="wuxStyleSkillTakeBox"></span><span class="wuxStyleSkillName">Demoralize</span></div>
                         <span class="wuxStyleSkillAttrs">CNV</span>
-                        <span class="wuxStyleSkillBonus" name="attr_skl-demoralize">0</span>
+                        <span class="wuxStyleSkillBonus"><input type="hidden" class="wuxStatSummary-flag" name="attr_skl-demoralize_evaluation" value="0">
+            <span class="wuxStatSummary-value" name="attr_skl-demoralize"></span></span>
                     </div>
                     <div class="wuxStyleSkillRanks wuxSwitchRow">
                 <label class="wuxSidebarSwitch wuxStyleExpertiseSwitch">
@@ -19368,7 +19385,8 @@ Target gains Distracted Status [Rank 1]</span></div>
                     <div class="wuxStyleSkillHead">
                         <div class="wuxStyleSkillTake" title="Take this skill"><input type="checkbox" name="attr_skl-misdirect_rank"><span class="wuxStyleSkillTakeBox"></span><span class="wuxStyleSkillName">Misdirect</span></div>
                         <span class="wuxStyleSkillAttrs">INT/RSN</span>
-                        <span class="wuxStyleSkillBonus" name="attr_skl-misdirect">0</span>
+                        <span class="wuxStyleSkillBonus"><input type="hidden" class="wuxStatSummary-flag" name="attr_skl-misdirect_evaluation" value="0">
+            <span class="wuxStatSummary-value" name="attr_skl-misdirect"></span></span>
                     </div>
                     <div class="wuxStyleSkillRanks wuxSwitchRow">
                 <label class="wuxSidebarSwitch wuxStyleExpertiseSwitch">
@@ -19518,7 +19536,8 @@ Target gains Distracted Status [Rank 1]</span></div>
                     <div class="wuxStyleSkillHead">
                         <div class="wuxStyleSkillTake" title="Take this skill"><input type="checkbox" name="attr_skl-aesthetics_rank"><span class="wuxStyleSkillTakeBox"></span><span class="wuxStyleSkillName">Aesthetics</span></div>
                         <span class="wuxStyleSkillAttrs">INT</span>
-                        <span class="wuxStyleSkillBonus" name="attr_skl-aesthetics">0</span>
+                        <span class="wuxStyleSkillBonus"><input type="hidden" class="wuxStatSummary-flag" name="attr_skl-aesthetics_evaluation" value="0">
+            <span class="wuxStatSummary-value" name="attr_skl-aesthetics"></span></span>
                     </div>
                     <div class="wuxStyleSkillRanks wuxSwitchRow">
                 <label class="wuxSidebarSwitch wuxStyleExpertiseSwitch">
@@ -19547,7 +19566,8 @@ Target gains Distracted Status [Rank 1]</span></div>
                     <div class="wuxStyleSkillHead">
                         <div class="wuxStyleSkillTake" title="Take this skill"><input type="checkbox" name="attr_skl-alchemy_rank"><span class="wuxStyleSkillTakeBox"></span><span class="wuxStyleSkillName">Alchemy</span></div>
                         <span class="wuxStyleSkillAttrs">RSN</span>
-                        <span class="wuxStyleSkillBonus" name="attr_skl-alchemy">0</span>
+                        <span class="wuxStyleSkillBonus"><input type="hidden" class="wuxStatSummary-flag" name="attr_skl-alchemy_evaluation" value="0">
+            <span class="wuxStatSummary-value" name="attr_skl-alchemy"></span></span>
                     </div>
                     <div class="wuxStyleSkillRanks wuxSwitchRow">
                 <label class="wuxSidebarSwitch wuxStyleExpertiseSwitch">
@@ -19576,7 +19596,8 @@ Target gains Distracted Status [Rank 1]</span></div>
                     <div class="wuxStyleSkillHead">
                         <div class="wuxStyleSkillTake" title="Take this skill"><input type="checkbox" name="attr_skl-cook_rank"><span class="wuxStyleSkillTakeBox"></span><span class="wuxStyleSkillName">Cook</span></div>
                         <span class="wuxStyleSkillAttrs">QCK/CNV</span>
-                        <span class="wuxStyleSkillBonus" name="attr_skl-cook">0</span>
+                        <span class="wuxStyleSkillBonus"><input type="hidden" class="wuxStatSummary-flag" name="attr_skl-cook_evaluation" value="0">
+            <span class="wuxStatSummary-value" name="attr_skl-cook"></span></span>
                     </div>
                     <div class="wuxStyleSkillRanks wuxSwitchRow">
                 <label class="wuxSidebarSwitch wuxStyleExpertiseSwitch">
@@ -19605,7 +19626,8 @@ Target gains Distracted Status [Rank 1]</span></div>
                     <div class="wuxStyleSkillHead">
                         <div class="wuxStyleSkillTake" title="Take this skill"><input type="checkbox" name="attr_skl-engineer_rank"><span class="wuxStyleSkillTakeBox"></span><span class="wuxStyleSkillName">Engineer</span></div>
                         <span class="wuxStyleSkillAttrs">RSN</span>
-                        <span class="wuxStyleSkillBonus" name="attr_skl-engineer">0</span>
+                        <span class="wuxStyleSkillBonus"><input type="hidden" class="wuxStatSummary-flag" name="attr_skl-engineer_evaluation" value="0">
+            <span class="wuxStatSummary-value" name="attr_skl-engineer"></span></span>
                     </div>
                     <div class="wuxStyleSkillRanks wuxSwitchRow">
                 <label class="wuxSidebarSwitch wuxStyleExpertiseSwitch">
@@ -19637,7 +19659,8 @@ Target gains Distracted Status [Rank 1]</span></div>
                     <div class="wuxStyleSkillHead">
                         <div class="wuxStyleSkillTake" title="Take this skill"><input type="checkbox" name="attr_skl-glyphwork_rank"><span class="wuxStyleSkillTakeBox"></span><span class="wuxStyleSkillName">Glyphwork</span></div>
                         <span class="wuxStyleSkillAttrs">QCK/RSN</span>
-                        <span class="wuxStyleSkillBonus" name="attr_skl-glyphwork">0</span>
+                        <span class="wuxStyleSkillBonus"><input type="hidden" class="wuxStatSummary-flag" name="attr_skl-glyphwork_evaluation" value="0">
+            <span class="wuxStatSummary-value" name="attr_skl-glyphwork"></span></span>
                     </div>
                     <div class="wuxStyleSkillRanks wuxSwitchRow">
                 <label class="wuxSidebarSwitch wuxStyleExpertiseSwitch">
@@ -19666,7 +19689,8 @@ Target gains Distracted Status [Rank 1]</span></div>
                     <div class="wuxStyleSkillHead">
                         <div class="wuxStyleSkillTake" title="Take this skill"><input type="checkbox" name="attr_skl-medicine_rank"><span class="wuxStyleSkillTakeBox"></span><span class="wuxStyleSkillName">Medicine</span></div>
                         <span class="wuxStyleSkillAttrs">QCK/INT</span>
-                        <span class="wuxStyleSkillBonus" name="attr_skl-medicine">0</span>
+                        <span class="wuxStyleSkillBonus"><input type="hidden" class="wuxStatSummary-flag" name="attr_skl-medicine_evaluation" value="0">
+            <span class="wuxStatSummary-value" name="attr_skl-medicine"></span></span>
                     </div>
                     <div class="wuxStyleSkillRanks wuxSwitchRow">
                 <label class="wuxSidebarSwitch wuxStyleExpertiseSwitch">
@@ -19695,7 +19719,8 @@ Target gains Distracted Status [Rank 1]</span></div>
                     <div class="wuxStyleSkillHead">
                         <div class="wuxStyleSkillTake" title="Take this skill"><input type="checkbox" name="attr_skl-musicianship_rank"><span class="wuxStyleSkillTakeBox"></span><span class="wuxStyleSkillName">Musicianship</span></div>
                         <span class="wuxStyleSkillAttrs">PRC</span>
-                        <span class="wuxStyleSkillBonus" name="attr_skl-musicianship">0</span>
+                        <span class="wuxStyleSkillBonus"><input type="hidden" class="wuxStatSummary-flag" name="attr_skl-musicianship_evaluation" value="0">
+            <span class="wuxStatSummary-value" name="attr_skl-musicianship"></span></span>
                     </div>
                     <div class="wuxStyleSkillRanks wuxSwitchRow">
                 <label class="wuxSidebarSwitch wuxStyleExpertiseSwitch">
@@ -19724,7 +19749,8 @@ Target gains Distracted Status [Rank 1]</span></div>
                     <div class="wuxStyleSkillHead">
                         <div class="wuxStyleSkillTake" title="Take this skill"><input type="checkbox" name="attr_skl-pilot_rank"><span class="wuxStyleSkillTakeBox"></span><span class="wuxStyleSkillName">Pilot</span></div>
                         <span class="wuxStyleSkillAttrs">BOD/CNV</span>
-                        <span class="wuxStyleSkillBonus" name="attr_skl-pilot">0</span>
+                        <span class="wuxStyleSkillBonus"><input type="hidden" class="wuxStatSummary-flag" name="attr_skl-pilot_evaluation" value="0">
+            <span class="wuxStatSummary-value" name="attr_skl-pilot"></span></span>
                     </div>
                     <div class="wuxStyleSkillRanks wuxSwitchRow">
                 <label class="wuxSidebarSwitch wuxStyleExpertiseSwitch">
@@ -19753,7 +19779,8 @@ Target gains Distracted Status [Rank 1]</span></div>
                     <div class="wuxStyleSkillHead">
                         <div class="wuxStyleSkillTake" title="Take this skill"><input type="checkbox" name="attr_skl-tinker_rank"><span class="wuxStyleSkillTakeBox"></span><span class="wuxStyleSkillName">Tinker</span></div>
                         <span class="wuxStyleSkillAttrs">PRC/QCK</span>
-                        <span class="wuxStyleSkillBonus" name="attr_skl-tinker">0</span>
+                        <span class="wuxStyleSkillBonus"><input type="hidden" class="wuxStatSummary-flag" name="attr_skl-tinker_evaluation" value="0">
+            <span class="wuxStatSummary-value" name="attr_skl-tinker"></span></span>
                     </div>
                     <div class="wuxStyleSkillRanks wuxSwitchRow">
                 <label class="wuxSidebarSwitch wuxStyleExpertiseSwitch">
@@ -19785,7 +19812,8 @@ Target gains Distracted Status [Rank 1]</span></div>
                     <div class="wuxStyleSkillHead">
                         <div class="wuxStyleSkillTake" title="Take this skill"><input type="checkbox" name="attr_skl-analyze_rank"><span class="wuxStyleSkillTakeBox"></span><span class="wuxStyleSkillName">Analyze</span></div>
                         <span class="wuxStyleSkillAttrs">RSN</span>
-                        <span class="wuxStyleSkillBonus" name="attr_skl-analyze">0</span>
+                        <span class="wuxStyleSkillBonus"><input type="hidden" class="wuxStatSummary-flag" name="attr_skl-analyze_evaluation" value="0">
+            <span class="wuxStatSummary-value" name="attr_skl-analyze"></span></span>
                     </div>
                     <div class="wuxStyleSkillRanks wuxSwitchRow">
                 <label class="wuxSidebarSwitch wuxStyleExpertiseSwitch">
@@ -19814,7 +19842,8 @@ Target gains Distracted Status [Rank 1]</span></div>
                     <div class="wuxStyleSkillHead">
                         <div class="wuxStyleSkillTake" title="Take this skill"><input type="checkbox" name="attr_skl-empathy_rank"><span class="wuxStyleSkillTakeBox"></span><span class="wuxStyleSkillName">Empathy</span></div>
                         <span class="wuxStyleSkillAttrs">INT</span>
-                        <span class="wuxStyleSkillBonus" name="attr_skl-empathy">0</span>
+                        <span class="wuxStyleSkillBonus"><input type="hidden" class="wuxStatSummary-flag" name="attr_skl-empathy_evaluation" value="0">
+            <span class="wuxStatSummary-value" name="attr_skl-empathy"></span></span>
                     </div>
                     <div class="wuxStyleSkillRanks wuxSwitchRow">
                 <label class="wuxSidebarSwitch wuxStyleExpertiseSwitch">
@@ -19843,7 +19872,8 @@ Target gains Distracted Status [Rank 1]</span></div>
                     <div class="wuxStyleSkillHead">
                         <div class="wuxStyleSkillTake" title="Take this skill"><input type="checkbox" name="attr_skl-notice_rank"><span class="wuxStyleSkillTakeBox"></span><span class="wuxStyleSkillName">Notice</span></div>
                         <span class="wuxStyleSkillAttrs">INT</span>
-                        <span class="wuxStyleSkillBonus" name="attr_skl-notice">0</span>
+                        <span class="wuxStyleSkillBonus"><input type="hidden" class="wuxStatSummary-flag" name="attr_skl-notice_evaluation" value="0">
+            <span class="wuxStatSummary-value" name="attr_skl-notice"></span></span>
                     </div>
                     <div class="wuxStyleSkillRanks wuxSwitchRow">
                 <label class="wuxSidebarSwitch wuxStyleExpertiseSwitch">
@@ -19935,7 +19965,8 @@ Target gains Distracted Status [Rank 1]</span></div>
                     <div class="wuxStyleSkillHead">
                         <div class="wuxStyleSkillTake" title="Take this skill"><input type="checkbox" name="attr_skl-resonance_rank"><span class="wuxStyleSkillTakeBox"></span><span class="wuxStyleSkillName">Resonance</span></div>
                         <span class="wuxStyleSkillAttrs">BOD/CNV</span>
-                        <span class="wuxStyleSkillBonus" name="attr_skl-resonance">0</span>
+                        <span class="wuxStyleSkillBonus"><input type="hidden" class="wuxStatSummary-flag" name="attr_skl-resonance_evaluation" value="0">
+            <span class="wuxStatSummary-value" name="attr_skl-resonance"></span></span>
                     </div>
                     <div class="wuxStyleSkillRanks wuxSwitchRow">
                 <label class="wuxSidebarSwitch wuxStyleExpertiseSwitch">

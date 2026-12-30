@@ -2427,8 +2427,10 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
 }
 
 /* Skill group headers (CharacterStatisticsBuilder printSkillGroupHeader): the title on
-   the left, that group's Roll button on the right. */
+   the left, that group's Roll button on the right. Capped, so on a wide card the button
+   stays near its title; the buttons still line up from group to group. */
 .wuxCharCard .wuxSkillGroupHeader {
+    max-width: 240px;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -2452,16 +2454,19 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
     color: #dcb86a;
 }
 
-/* A small chip in Roll Skill's orange (.wuxSidebarPrimaryButton). wuxSmallButton is kept
+/* A small chip in Roll Skill's orange (.wuxSidebarPrimaryButton), one width for every group:
+   wide enough for "Roll Perception". wuxSmallButton is kept
    only for its roll-button groundwork (no Roll20 die glyph); its look is overridden here. */
 .wuxCharacterSheet .wuxCharCard .wuxSkillGroupHeader .wuxSkillGroupRoll {
     position: relative;
     left: 0;
     flex: 0 0 auto;
     height: 16px;
+    width: 122px;
     min-width: 0;
+    box-sizing: border-box;
     margin: 0 4px 0 0;
-    padding: 0 10px;
+    padding: 0;
 
     background: linear-gradient(to bottom, #e3c687 0%, #d3a543 100%);
     border: 1px solid #916e22;
@@ -2483,8 +2488,10 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
     font-size: 10px;
     font-weight: bold;
     line-height: 14px;
-    letter-spacing: 1px;
+    letter-spacing: 0.5px;
+    text-align: center;
     text-transform: uppercase;
+    white-space: nowrap;
 }
 
 /*========================================
@@ -2618,31 +2625,15 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
 }
 
 .wuxCharacterSheet .wuxStyledPage .wuxCharCard .wuxStatTile .wuxStatTileNumber {
-    font-size: 14px;
+    font-size: 16px;
     font-weight: bold;
     line-height: 22px;
 }
 
-/* The better the rating, the bigger the number: 18, 16, 14 (average and unrated), 12, 11.
-   The colours are in WCSS-Specialized.css. Potency's own full-width tile stays large. */
+/* Every rated number is one size; its colour (WCSS-Specialized.css) and meter show the
+   rating. Potency's own full-width tile is larger. */
 .wuxCharacterSheet .wuxStyledPage .wuxCharCard .wuxStatTile.wuxStatTileFull .wuxStatTileNumber {
     font-size: 18px;
-}
-
-.wuxCharacterSheet .wuxStyledPage .wuxCharCard .wuxStatTile .wuxStatSummary-flag[value="2"] + .wuxStatSummary-value {
-    font-size: 18px;
-}
-
-.wuxCharacterSheet .wuxStyledPage .wuxCharCard .wuxStatTile .wuxStatSummary-flag[value="1"] + .wuxStatSummary-value {
-    font-size: 16px;
-}
-
-.wuxCharacterSheet .wuxStyledPage .wuxCharCard .wuxStatTile .wuxStatSummary-flag[value="n1"] + .wuxStatSummary-value {
-    font-size: 12px;
-}
-
-.wuxCharacterSheet .wuxStyledPage .wuxCharCard .wuxStatTile .wuxStatSummary-flag[value="n2"] + .wuxStatSummary-value {
-    font-size: 11px;
 }
 
 .wuxCharacterSheet .wuxStyledPage .wuxCharCard .wuxStatTile .wuxStatTileLabel {
@@ -2699,11 +2690,29 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
 /*========================================
     Character page lists (skills, knowledge)
 ========================================*/
-/* Name on the left, value on the right, a faint rule under each row, two columns where
-   the card is wide enough. No dotted underline on the names: the row lights up on hover
+/* Name on the left, value on the right, a faint rule under each row, in even columns, as many
+   as the card has room for: a row left over on a line of its own keeps its column's width. No dotted underline on the names: the row lights up on hover
    instead, which is what says it opens More Info. */
 .wuxStyledPage .wuxCharCard .wuxManualButton span {
     text-decoration: none;
+}
+
+.wuxStyledPage .wuxCharCard .wuxCharacterStatistics {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+}
+
+.wuxStyledPage .wuxCharCard .wuxCharacterStatistics .wuxHeader,
+.wuxStyledPage .wuxCharCard .wuxCharacterStatistics .wuxHiddenBlockField {
+    grid-column: 1 / -1;
+}
+
+/* Recall's row: one column, like a skill. */
+.wuxStyledPage .wuxCharCard .wuxCharacterStatistics .wuxRow {
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: 0;
 }
 
 .wuxStyledPage .wuxCharCard .wuxCharacterStatistics .wuxFlexTableItemGroup {
@@ -2801,6 +2810,98 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
     float: none;
     white-space: nowrap;
     font-weight: bold;
+}
+
+/*========================================
+    Stat rating meter
+========================================*/
+/* A jade bar along the bottom edge of a stat's tile or row: faded and 40% long for average,
+   15% longer for each of the four steps above it. Below average has none.
+   An average skill's bar goes by its number instead (rateSkill, Worker-Skills.js): 14%, 27% or
+   40% for 1, 2 or 3, and none at 0. It is drawn by the
+   number, whose own wrappers give up their position so the bar spans the whole tile or row. */
+.wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxStatTile {
+    position: relative;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxStatTile span,
+.wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxCharacterStatistics .wuxFlexTableItemGroup .wuxManualButton span {
+    position: static;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxStatTile .wuxStatSummary-flag[value="0"] + .wuxStatSummary-value::after,
+.wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxStatTile .wuxStatSummary-flag[value="1"] + .wuxStatSummary-value::after,
+.wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxStatTile .wuxStatSummary-flag[value="2"] + .wuxStatSummary-value::after,
+.wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxStatTile .wuxStatSummary-flag[value="3"] + .wuxStatSummary-value::after,
+.wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxStatTile .wuxStatSummary-flag[value="4"] + .wuxStatSummary-value::after,
+.wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxCharacterStatistics .wuxStatSummary-flag[value="a1"] + .wuxStatSummary-value::after,
+.wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxCharacterStatistics .wuxStatSummary-flag[value="a2"] + .wuxStatSummary-value::after,
+.wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxCharacterStatistics .wuxStatSummary-flag[value="a3"] + .wuxStatSummary-value::after,
+.wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxCharacterStatistics .wuxStatSummary-flag[value="1"] + .wuxStatSummary-value::after,
+.wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxCharacterStatistics .wuxStatSummary-flag[value="2"] + .wuxStatSummary-value::after,
+.wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxCharacterStatistics .wuxStatSummary-flag[value="3"] + .wuxStatSummary-value::after,
+.wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxCharacterStatistics .wuxStatSummary-flag[value="4"] + .wuxStatSummary-value::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    width: 40%;
+    height: 2px;
+
+    background: #2b453a;
+    pointer-events: none;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxStatTile .wuxStatSummary-flag[value="0"] + .wuxStatSummary-value::after,
+.wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxStatTile .wuxStatSummary-flag[value="1"] + .wuxStatSummary-value::after,
+.wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxStatTile .wuxStatSummary-flag[value="2"] + .wuxStatSummary-value::after,
+.wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxStatTile .wuxStatSummary-flag[value="3"] + .wuxStatSummary-value::after,
+.wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxStatTile .wuxStatSummary-flag[value="4"] + .wuxStatSummary-value::after {
+    left: -1px;
+    bottom: -2px;
+    height: 3px;
+    max-width: none;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxCharacterStatistics .wuxStatSummary-flag[value="a1"] + .wuxStatSummary-value::after {
+    width: 14%;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxCharacterStatistics .wuxStatSummary-flag[value="a2"] + .wuxStatSummary-value::after {
+    width: 27%;
+}
+
+/* Lighter than in a row, or it would look like a gap in the tile's brown edge. */
+.wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxStatTile .wuxStatSummary-flag[value="0"] + .wuxStatSummary-value::after {
+    background: #3a6051;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxStatTile .wuxStatSummary-flag[value="1"] + .wuxStatSummary-value::after,
+.wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxCharacterStatistics .wuxStatSummary-flag[value="1"] + .wuxStatSummary-value::after {
+    width: 55%;
+    background: #3f7a60;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxStatTile .wuxStatSummary-flag[value="2"] + .wuxStatSummary-value::after,
+.wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxCharacterStatistics .wuxStatSummary-flag[value="2"] + .wuxStatSummary-value::after {
+    width: 70%;
+    background: #3f9670;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxStatTile .wuxStatSummary-flag[value="3"] + .wuxStatSummary-value::after,
+.wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxCharacterStatistics .wuxStatSummary-flag[value="3"] + .wuxStatSummary-value::after {
+    width: 85%;
+    background: #3bae7b;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxStatTile .wuxStatSummary-flag[value="4"] + .wuxStatSummary-value::after,
+.wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxCharacterStatistics .wuxStatSummary-flag[value="4"] + .wuxStatSummary-value::after {
+    width: 100%;
+    background: #35c787;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxStatTile .wuxStatSummary-flag[value="4"] + .wuxStatSummary-value::after {
+    width: calc(100% + 2px);
 }
 
 /*========================================
@@ -4600,26 +4701,37 @@ input[type=hidden].wuxIsPlayerSelection-flag[value="3"] + .wuxIsPlayerSelection-
     Stat Summary Evaluation Coloring
 ========================================*/
 
+/* A stat's rating against the average (Format.EvaluateAgainstAverage): white is average,
+   four steps above it climb from pale to full jade (gold blended into the frames), and below fades back. Average and above also get a
+   bar (WCSS-Base.css, "Stat rating meter"). */
 input[type=hidden].wuxStatSummary-flag[value="n2"] + .wuxStatSummary-value
 {
-    color: #d6ab4e;
-    font-size: 11px;
+    color: #857460;
 }
 
 input[type=hidden].wuxStatSummary-flag[value="n1"] + .wuxStatSummary-value
 {
-    color: #ffdc00;
+    color: #a08c72;
 }
 
 input[type=hidden].wuxStatSummary-flag[value="1"] + .wuxStatSummary-value
 {
-    color: #02f1d7;
+    color: #c4e3d3;
 }
 
 input[type=hidden].wuxStatSummary-flag[value="2"] + .wuxStatSummary-value
 {
-    color: #4781ff;
-    font-size: 14px;
+    color: #96d6b6;
+}
+
+input[type=hidden].wuxStatSummary-flag[value="3"] + .wuxStatSummary-value
+{
+    color: #62c795;
+}
+
+input[type=hidden].wuxStatSummary-flag[value="4"] + .wuxStatSummary-value
+{
+    color: #35bd80;
 }
 
 .wuxCharacterStatistics
@@ -18200,7 +18312,7 @@ div.wuxButton.wuxManualButton:hover span {
 .wuxStyledPage .wuxAttributeTile .wuxAttributePick
 {
     position: relative;
-    height: 60px;
+    height: 67px;
 }
 
 /* The picked rank; +0 unless the flag says otherwise. */
@@ -18233,7 +18345,8 @@ div.wuxButton.wuxManualButton:hover span {
 .wuxStyledPage .wuxAttributeTile .wuxAttributeBonus
 {
     display: block;
-    height: 32px;
+    position: relative;
+    height: 39px;
     font-family: Georgia, serif;
     font-size: 24px;
     font-weight: bold;
@@ -18241,14 +18354,58 @@ div.wuxButton.wuxManualButton:hover span {
     color: #f6d88f;
 }
 
+/* Graded like the stats on the Character page (rateAttribute, WJS-Advancement.js): the same
+   number colours (WCSS-Specialized.css) and bar (WCSS-Base.css, "Stat rating meter"), here
+   between the bonus and the rank's name. */
+.wuxStyledPage .wuxAttributeTile .wuxAttributeRank1 .wuxAttributeBonus
+{
+    color: #f7f3ee;
+}
+
+.wuxStyledPage .wuxAttributeTile .wuxAttributeRank2 .wuxAttributeBonus
+{
+    color: #96d6b6;
+}
+
+.wuxStyledPage .wuxAttributeTile .wuxAttributeRank3 .wuxAttributeBonus
+{
+    color: #35bd80;
+}
+
 .wuxStyledPage .wuxAttributeTile .wuxAttributeRank0 .wuxAttributeBonus
 {
-    color: #a8987a;
+    color: #a08c72;
 }
 
 .wuxStyledPage .wuxAttributeTile .wuxAttributeRank-1 .wuxAttributeBonus
 {
-    color: #e88a7c;
+    color: #857460;
+}
+
+.wuxStyledPage .wuxAttributeTile .wuxAttributeRank1 .wuxAttributeBonus::after,
+.wuxStyledPage .wuxAttributeTile .wuxAttributeRank2 .wuxAttributeBonus::after,
+.wuxStyledPage .wuxAttributeTile .wuxAttributeRank3 .wuxAttributeBonus::after
+{
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 40%;
+    height: 3px;
+    background: #3a6051;
+    pointer-events: none;
+}
+
+.wuxStyledPage .wuxAttributeTile .wuxAttributeRank2 .wuxAttributeBonus::after
+{
+    width: 70%;
+    background: #3f9670;
+}
+
+.wuxStyledPage .wuxAttributeTile .wuxAttributeRank3 .wuxAttributeBonus::after
+{
+    width: 100%;
+    background: #35c787;
 }
 
 /* The arrow is the two small gradients. */
@@ -18315,12 +18472,12 @@ div.wuxButton.wuxManualButton:hover span {
 
 .wuxStyledPage.wuxSidebarStatSummary .wuxAttributeTile .wuxAttributePick
 {
-    height: 48px;
+    height: 53px;
 }
 
 .wuxStyledPage.wuxSidebarStatSummary .wuxAttributeTile .wuxAttributeBonus
 {
-    height: 24px;
+    height: 29px;
     font-size: 19px;
     line-height: 21px;
 }
@@ -19577,6 +19734,65 @@ div.wuxButton.wuxManualButton:hover span {
 .wuxStylesPage .wuxStyleSkillTaken-flag[value="on"] + .wuxStyleSkillInner .wuxStyleSkillBonus
 {
     color: #f7f3ee;
+}
+
+/* The skill's rating: its number's jade (WCSS-Specialized.css) and the same bar as on the
+   Character page (WCSS-Base.css, "Stat rating meter"), here under the whole heading. */
+.wuxStylesPage .wuxStyleSkillHead
+{
+    position: relative;
+}
+
+.wuxStylesPage .wuxStyleSkillHead .wuxStyleSkillBonus .wuxStatSummary-flag[value="a1"] + .wuxStatSummary-value::after,
+.wuxStylesPage .wuxStyleSkillHead .wuxStyleSkillBonus .wuxStatSummary-flag[value="a2"] + .wuxStatSummary-value::after,
+.wuxStylesPage .wuxStyleSkillHead .wuxStyleSkillBonus .wuxStatSummary-flag[value="a3"] + .wuxStatSummary-value::after,
+.wuxStylesPage .wuxStyleSkillHead .wuxStyleSkillBonus .wuxStatSummary-flag[value="1"] + .wuxStatSummary-value::after,
+.wuxStylesPage .wuxStyleSkillHead .wuxStyleSkillBonus .wuxStatSummary-flag[value="2"] + .wuxStatSummary-value::after,
+.wuxStylesPage .wuxStyleSkillHead .wuxStyleSkillBonus .wuxStatSummary-flag[value="3"] + .wuxStatSummary-value::after,
+.wuxStylesPage .wuxStyleSkillHead .wuxStyleSkillBonus .wuxStatSummary-flag[value="4"] + .wuxStatSummary-value::after
+{
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -4px;
+    width: 40%;
+    height: 2px;
+    background: #2b453a;
+    pointer-events: none;
+}
+
+.wuxStylesPage .wuxStyleSkillHead .wuxStyleSkillBonus .wuxStatSummary-flag[value="a1"] + .wuxStatSummary-value::after
+{
+    width: 14%;
+}
+
+.wuxStylesPage .wuxStyleSkillHead .wuxStyleSkillBonus .wuxStatSummary-flag[value="a2"] + .wuxStatSummary-value::after
+{
+    width: 27%;
+}
+
+.wuxStylesPage .wuxStyleSkillHead .wuxStyleSkillBonus .wuxStatSummary-flag[value="1"] + .wuxStatSummary-value::after
+{
+    width: 55%;
+    background: #3f7a60;
+}
+
+.wuxStylesPage .wuxStyleSkillHead .wuxStyleSkillBonus .wuxStatSummary-flag[value="2"] + .wuxStatSummary-value::after
+{
+    width: 70%;
+    background: #3f9670;
+}
+
+.wuxStylesPage .wuxStyleSkillHead .wuxStyleSkillBonus .wuxStatSummary-flag[value="3"] + .wuxStatSummary-value::after
+{
+    width: 85%;
+    background: #3bae7b;
+}
+
+.wuxStylesPage .wuxStyleSkillHead .wuxStyleSkillBonus .wuxStatSummary-flag[value="4"] + .wuxStatSummary-value::after
+{
+    width: 100%;
+    background: #35c787;
 }
 
 /* Expertise, only once the skill is taken: the sheet's switch row with its "i" badge
@@ -23287,7 +23503,7 @@ input[type=hidden].wuxPageSet-Flag[value="Advancement"] ~ .wuxSheetBody .wuxAdvT
 .wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxStatTile {
     background: #1a1210;
     border: 1px solid #6b4a26;
-    border-bottom: 2px solid #a67a37;
+    border-bottom: 2px solid #6b4a26;
     border-radius: 0;
 }
 

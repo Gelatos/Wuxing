@@ -6234,6 +6234,10 @@ class AttributeHandler {
     }
 
     addUpdate(attr, value) {
+        // A definition without a variable has nowhere to be stored (see parseInt).
+        if (attr === "") {
+            return;
+        }
         if (value == undefined) {
             Debug.LogError(`[AttributeHandler][addUpdate] Tried to add undefined value for ${attr}. This is not allowed.`);
             return;
@@ -6287,6 +6291,11 @@ class AttributeHandler {
 
     parseInt(fieldName, defaultValue) {
         defaultValue = this.validateDefaultValue(defaultValue, 0);
+        // A one-attribute skill's formula names a blank second attribute ("Attr_BOD%"). A sheet can
+        // have a value stored under the blank name, which used to count as that attribute.
+        if (fieldName === "") {
+            return defaultValue;
+        }
         let output = this.databaseParseInt(fieldName);
         if (output == undefined || isNaN(output) || output == "") {
             output = defaultValue;
@@ -7211,8 +7220,10 @@ var Format = Format || (function () {
             return /^[aeiou]/i.test(word) ? "an" : "a";
         },
 
-        // Buckets a value against an average into the Stat Summary's 5-point evaluation scale:
-        // -2 greatly below, -1 below, 0 average, 1 above, 2 greatly above.
+        // Buckets a value against an average into the Stat Summary's evaluation scale:
+        // -2 greatly below, -1 below, 0 average, then four steps above: 1 at aboveThreshold,
+        // 3 at greatThreshold, 2 halfway between them and 4 as far again past great.
+        // A skill (1/3) goes up one step per point.
         // aboveThreshold/greatThreshold default to 2/4 (Attributes/Defenses/Skills); pass explicit
         // values for stats with their own thresholds (e.g. Armor uses CR/CR*2).
         // Pass allowBelowAverage = false to clamp negative results to 0 (e.g. Skills should never read as below average).
@@ -7229,10 +7240,9 @@ var Format = Format || (function () {
                 evaluation = -2;
             } else if (diff <= -aboveThreshold) {
                 evaluation = -1;
-            } else if (diff >= greatThreshold) {
-                evaluation = 2;
             } else if (diff >= aboveThreshold) {
-                evaluation = 1;
+                let halfStep = (greatThreshold - aboveThreshold) / 2;
+                evaluation = halfStep > 0 ? Math.min(4, 1 + Math.floor((diff - aboveThreshold) / halfStep)) : 4;
             } else {
                 evaluation = 0;
             }

@@ -16250,6 +16250,10 @@ class AttributeHandler {
     }
 
     addUpdate(attr, value) {
+        // A definition without a variable has nowhere to be stored (see parseInt).
+        if (attr === "") {
+            return;
+        }
         if (value == undefined) {
             Debug.LogError(`[AttributeHandler][addUpdate] Tried to add undefined value for ${attr}. This is not allowed.`);
             return;
@@ -16303,6 +16307,11 @@ class AttributeHandler {
 
     parseInt(fieldName, defaultValue) {
         defaultValue = this.validateDefaultValue(defaultValue, 0);
+        // A one-attribute skill's formula names a blank second attribute ("Attr_BOD%"). A sheet can
+        // have a value stored under the blank name, which used to count as that attribute.
+        if (fieldName === "") {
+            return defaultValue;
+        }
         let output = this.databaseParseInt(fieldName);
         if (output == undefined || isNaN(output) || output == "") {
             output = defaultValue;
@@ -17227,8 +17236,10 @@ var Format = Format || (function () {
             return /^[aeiou]/i.test(word) ? "an" : "a";
         },
 
-        // Buckets a value against an average into the Stat Summary's 5-point evaluation scale:
-        // -2 greatly below, -1 below, 0 average, 1 above, 2 greatly above.
+        // Buckets a value against an average into the Stat Summary's evaluation scale:
+        // -2 greatly below, -1 below, 0 average, then four steps above: 1 at aboveThreshold,
+        // 3 at greatThreshold, 2 halfway between them and 4 as far again past great.
+        // A skill (1/3) goes up one step per point.
         // aboveThreshold/greatThreshold default to 2/4 (Attributes/Defenses/Skills); pass explicit
         // values for stats with their own thresholds (e.g. Armor uses CR/CR*2).
         // Pass allowBelowAverage = false to clamp negative results to 0 (e.g. Skills should never read as below average).
@@ -17245,10 +17256,9 @@ var Format = Format || (function () {
                 evaluation = -2;
             } else if (diff <= -aboveThreshold) {
                 evaluation = -1;
-            } else if (diff >= greatThreshold) {
-                evaluation = 2;
             } else if (diff >= aboveThreshold) {
-                evaluation = 1;
+                let halfStep = (greatThreshold - aboveThreshold) / 2;
+                evaluation = halfStep > 0 ? Math.min(4, 1 + Math.floor((diff - aboveThreshold) / halfStep)) : 4;
             } else {
                 evaluation = 0;
             }
@@ -21564,7 +21574,7 @@ var WuxDef = WuxDef || (function() {
 "variable":"ttl-backgroundgenerator{0}{1}","title":"Background Generator","subGroup":"","abbreviation":"","baseFormula":"","modifiers":"","formula":{"formulaString":"","workers":[]},
 "linkedGroups":[],
 "isResource":""},
-"Title_StatSummary":{"name":"Title_StatSummary","fieldName":"statsummary","group":"Title","descriptions":["This displays a summary of all of your character's core stats. You can hover over each stat to get details of where it is used or over their value to get a detailed breakdown of how that stat is calculated.","Each stat may appear colored. These colors represent how close to the average the stat is.","Blue represents above average, Orange is a below average stat, and White is a stat around average."],
+"Title_StatSummary":{"name":"Title_StatSummary","fieldName":"statsummary","group":"Title","descriptions":["This displays a summary of all of your character's core stats. You can hover over each stat to get details of where it is used or over their value to get a detailed breakdown of how that stat is calculated.","A stat's color shows how it compares to the average. White is around average, and a faded number is below average.","Green is above average. The deeper the green and the longer the bar beneath it, the better the stat."],
 "variable":"ttl-statsummary{0}{1}","title":"Stat Summary","subGroup":"","abbreviation":"","baseFormula":"","modifiers":"","formula":{"formulaString":"","workers":[]},
 "linkedGroups":[],
 "isResource":""},

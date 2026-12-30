@@ -372,7 +372,7 @@ class ExtendedCharacterStatisticsBuilder extends CharacterStatisticsBuilder {
         let recallDef = WuxDef.Get("Recall");
         let generalLoreTitle = WuxDef.GetTitle("Title_GeneralLore");
         let loreCategoryDef = WuxDef.Get("Title_LoreCategory");
-        let contents = this.printSkillGroupHeader(WuxDef.GetTitle("Page_Knowledge"), "Lore");
+        let contents = this.printSkillGroupHeader(WuxDef.GetTitle("Page_Knowledge"), "Lore", WuxDef.GetTitle("Page_Knowledge"));
         contents += WuxSheetMain.Row(this.printStat(recallDef, recallDef.getTitle(), recallDef.getAttribute()));
 
         for (let i = 0; i < loreCategoryDefinitions.length; i++) {
@@ -409,11 +409,12 @@ class ExtendedCharacterStatisticsBuilder extends CharacterStatisticsBuilder {
     // A skill group's header with its own Roll button, which rolls that group straight
     // away - no skill group or advantage prompt (the sidebar's Roll Skill still asks both).
     // groupName is the group's title, as !cskillgroupcheck expects ("Lore" for knowledge).
-    printSkillGroupHeader(title, groupName, extraClass) {
+    // The button says "Roll" and rollName, or groupName if that's left out.
+    printSkillGroupHeader(title, groupName, rollName, extraClass) {
         let rollValue = `!cskillgroupcheck @{${WuxDef.GetVariable("SheetName")}}@@@${groupName}`;
         return `<div class="wuxHeader wuxSkillGroupHeader${extraClass ? ` ${extraClass}` : ""}">
             <span class="wuxSkillGroupTitle">${title}</span>
-            <button class="wuxSmallButton wuxSkillGroupRoll" type="roll" value="${rollValue}"><span>Roll</span></button>
+            <button class="wuxSmallButton wuxSkillGroupRoll" type="roll" value="${rollValue}"><span>Roll ${rollName || groupName}</span></button>
         </div>`;
     }
 

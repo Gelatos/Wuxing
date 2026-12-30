@@ -140,9 +140,12 @@ var DisplayCoreCharacterSheet = DisplayCoreCharacterSheet || (function () {
                         derivedTiles = function () {
                             let subGroupDefs = subGroup => WuxDef.Filter([new DatabaseFilterData("subGroup", subGroup)]);
                             // HP and Will show their max (they're resources: the plain value is
-                            // what's left in a fight).
-                            let resourceTile = def => WuxSheetMain.Button(def.getAttribute(WuxDef._moreinfo),
-                                `<span class="wuxStatTileNumber"><span name="${def.getAttribute(WuxDef._max)}"></span></span>
+                            // what's left in a fight). rated: with its rating (rateHealth,
+                            // Worker-General.js), which HP and Will have.
+                            let resourceTile = (def, rated) => WuxSheetMain.Button(def.getAttribute(WuxDef._moreinfo),
+                                `<span class="wuxStatTileNumber">${rated
+                                    ? WuxSheetMain.EvaluatedSpan(def.getAttribute(WuxDef._max), def.getAttribute(WuxDef._evaluation))
+                                    : `<span name="${def.getAttribute(WuxDef._max)}"></span>`}</span>
                                 <span class="wuxStatTileLabel">${def.getTitle()}</span>`, "wuxManualButton wuxStatTile");
                             // Vitality's max, only while it's 2 or more (wuxVitalityMax-flag,
                             // WCSS-Base.css): everyone else has 1, which says nothing.
@@ -153,7 +156,7 @@ var DisplayCoreCharacterSheet = DisplayCoreCharacterSheet || (function () {
                             // deal, and what you start and move with. Recall is with Knowledge, in Skills.
                             return WuxSheetMain.Header(WuxDef.GetTitle("Title_DerivedStats"))
                                 + tileGroup(WuxDef.GetTitle("Title_DerivedSurvival"),
-                                    ["HP", "WILL"].map(name => resourceTile(WuxDef.Get(name))).concat([vitalityTile], subGroupDefs("CombatStat").map(statTileOf)))
+                                    ["HP", "WILL"].map(name => resourceTile(WuxDef.Get(name), true)).concat([vitalityTile], subGroupDefs("CombatStat").map(statTileOf)))
                                 + potencyTiles()
                                 + tileGroup(WuxDef.GetTitle("Title_DerivedMovement"), subGroupDefs("QiStat").concat(subGroupDefs("MoveStat")).map(statTileOf));
                         },
@@ -2118,7 +2121,7 @@ var DisplayStylesPage = DisplayStylesPage || (function () {
                     <div class="wuxStyleSkillHead">
                         <div class="wuxStyleSkillTake" title="Take this skill"><input type="checkbox" name="${rankAttr}"><span class="wuxStyleSkillTakeBox"></span><span class="wuxStyleSkillName">${skillDefinition.getTitle()}</span></div>
                         <span class="wuxStyleSkillAttrs">${attributes}</span>
-                        <span class="wuxStyleSkillBonus" name="${skillDefinition.getAttribute()}">0</span>
+                        <span class="wuxStyleSkillBonus">${WuxSheetMain.EvaluatedSpan(skillDefinition.getAttribute(), skillDefinition.getAttribute(WuxDef._evaluation))}</span>
                     </div>
                     ${buildExpertiseRow(skillDefinition)}
                     <div class="wuxStyleSkillBlurb">${blurb}</div>

@@ -380,26 +380,37 @@ input[type=hidden].wuxIsPlayerSelection-flag[value="3"] + .wuxIsPlayerSelection-
     Stat Summary Evaluation Coloring
 ========================================*/
 
+/* A stat's rating against the average (Format.EvaluateAgainstAverage): white is average,
+   four steps above it climb from pale to full jade (gold blended into the frames), and below fades back. Average and above also get a
+   bar (WCSS-Base.css, "Stat rating meter"). */
 input[type=hidden].wuxStatSummary-flag[value="n2"] + .wuxStatSummary-value
 {
-    color: #d6ab4e;
-    font-size: 11px;
+    color: #857460;
 }
 
 input[type=hidden].wuxStatSummary-flag[value="n1"] + .wuxStatSummary-value
 {
-    color: #ffdc00;
+    color: #a08c72;
 }
 
 input[type=hidden].wuxStatSummary-flag[value="1"] + .wuxStatSummary-value
 {
-    color: #02f1d7;
+    color: #c4e3d3;
 }
 
 input[type=hidden].wuxStatSummary-flag[value="2"] + .wuxStatSummary-value
 {
-    color: #4781ff;
-    font-size: 14px;
+    color: #96d6b6;
+}
+
+input[type=hidden].wuxStatSummary-flag[value="3"] + .wuxStatSummary-value
+{
+    color: #62c795;
+}
+
+input[type=hidden].wuxStatSummary-flag[value="4"] + .wuxStatSummary-value
+{
+    color: #35bd80;
 }
 
 .wuxCharacterStatistics

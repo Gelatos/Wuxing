@@ -8063,7 +8063,7 @@ div.wuxButton.wuxManualButton:hover span {
 .wuxStyledPage .wuxAttributeTile .wuxAttributePick
 {
     position: relative;
-    height: 60px;
+    height: 67px;
 }
 
 /* The picked rank; +0 unless the flag says otherwise. */
@@ -8096,7 +8096,8 @@ div.wuxButton.wuxManualButton:hover span {
 .wuxStyledPage .wuxAttributeTile .wuxAttributeBonus
 {
     display: block;
-    height: 32px;
+    position: relative;
+    height: 39px;
     font-family: Georgia, serif;
     font-size: 24px;
     font-weight: bold;
@@ -8104,14 +8105,58 @@ div.wuxButton.wuxManualButton:hover span {
     color: #f6d88f;
 }
 
+/* Graded like the stats on the Character page (rateAttribute, WJS-Advancement.js): the same
+   number colours (WCSS-Specialized.css) and bar (WCSS-Base.css, "Stat rating meter"), here
+   between the bonus and the rank's name. */
+.wuxStyledPage .wuxAttributeTile .wuxAttributeRank1 .wuxAttributeBonus
+{
+    color: #f7f3ee;
+}
+
+.wuxStyledPage .wuxAttributeTile .wuxAttributeRank2 .wuxAttributeBonus
+{
+    color: #96d6b6;
+}
+
+.wuxStyledPage .wuxAttributeTile .wuxAttributeRank3 .wuxAttributeBonus
+{
+    color: #35bd80;
+}
+
 .wuxStyledPage .wuxAttributeTile .wuxAttributeRank0 .wuxAttributeBonus
 {
-    color: #a8987a;
+    color: #a08c72;
 }
 
 .wuxStyledPage .wuxAttributeTile .wuxAttributeRank-1 .wuxAttributeBonus
 {
-    color: #e88a7c;
+    color: #857460;
+}
+
+.wuxStyledPage .wuxAttributeTile .wuxAttributeRank1 .wuxAttributeBonus::after,
+.wuxStyledPage .wuxAttributeTile .wuxAttributeRank2 .wuxAttributeBonus::after,
+.wuxStyledPage .wuxAttributeTile .wuxAttributeRank3 .wuxAttributeBonus::after
+{
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 40%;
+    height: 3px;
+    background: #3a6051;
+    pointer-events: none;
+}
+
+.wuxStyledPage .wuxAttributeTile .wuxAttributeRank2 .wuxAttributeBonus::after
+{
+    width: 70%;
+    background: #3f9670;
+}
+
+.wuxStyledPage .wuxAttributeTile .wuxAttributeRank3 .wuxAttributeBonus::after
+{
+    width: 100%;
+    background: #35c787;
 }
 
 /* The arrow is the two small gradients. */
@@ -8178,12 +8223,12 @@ div.wuxButton.wuxManualButton:hover span {
 
 .wuxStyledPage.wuxSidebarStatSummary .wuxAttributeTile .wuxAttributePick
 {
-    height: 48px;
+    height: 53px;
 }
 
 .wuxStyledPage.wuxSidebarStatSummary .wuxAttributeTile .wuxAttributeBonus
 {
-    height: 24px;
+    height: 29px;
     font-size: 19px;
     line-height: 21px;
 }
@@ -9440,6 +9485,65 @@ div.wuxButton.wuxManualButton:hover span {
 .wuxStylesPage .wuxStyleSkillTaken-flag[value="on"] + .wuxStyleSkillInner .wuxStyleSkillBonus
 {
     color: #f7f3ee;
+}
+
+/* The skill's rating: its number's jade (WCSS-Specialized.css) and the same bar as on the
+   Character page (WCSS-Base.css, "Stat rating meter"), here under the whole heading. */
+.wuxStylesPage .wuxStyleSkillHead
+{
+    position: relative;
+}
+
+.wuxStylesPage .wuxStyleSkillHead .wuxStyleSkillBonus .wuxStatSummary-flag[value="a1"] + .wuxStatSummary-value::after,
+.wuxStylesPage .wuxStyleSkillHead .wuxStyleSkillBonus .wuxStatSummary-flag[value="a2"] + .wuxStatSummary-value::after,
+.wuxStylesPage .wuxStyleSkillHead .wuxStyleSkillBonus .wuxStatSummary-flag[value="a3"] + .wuxStatSummary-value::after,
+.wuxStylesPage .wuxStyleSkillHead .wuxStyleSkillBonus .wuxStatSummary-flag[value="1"] + .wuxStatSummary-value::after,
+.wuxStylesPage .wuxStyleSkillHead .wuxStyleSkillBonus .wuxStatSummary-flag[value="2"] + .wuxStatSummary-value::after,
+.wuxStylesPage .wuxStyleSkillHead .wuxStyleSkillBonus .wuxStatSummary-flag[value="3"] + .wuxStatSummary-value::after,
+.wuxStylesPage .wuxStyleSkillHead .wuxStyleSkillBonus .wuxStatSummary-flag[value="4"] + .wuxStatSummary-value::after
+{
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -4px;
+    width: 40%;
+    height: 2px;
+    background: #2b453a;
+    pointer-events: none;
+}
+
+.wuxStylesPage .wuxStyleSkillHead .wuxStyleSkillBonus .wuxStatSummary-flag[value="a1"] + .wuxStatSummary-value::after
+{
+    width: 14%;
+}
+
+.wuxStylesPage .wuxStyleSkillHead .wuxStyleSkillBonus .wuxStatSummary-flag[value="a2"] + .wuxStatSummary-value::after
+{
+    width: 27%;
+}
+
+.wuxStylesPage .wuxStyleSkillHead .wuxStyleSkillBonus .wuxStatSummary-flag[value="1"] + .wuxStatSummary-value::after
+{
+    width: 55%;
+    background: #3f7a60;
+}
+
+.wuxStylesPage .wuxStyleSkillHead .wuxStyleSkillBonus .wuxStatSummary-flag[value="2"] + .wuxStatSummary-value::after
+{
+    width: 70%;
+    background: #3f9670;
+}
+
+.wuxStylesPage .wuxStyleSkillHead .wuxStyleSkillBonus .wuxStatSummary-flag[value="3"] + .wuxStatSummary-value::after
+{
+    width: 85%;
+    background: #3bae7b;
+}
+
+.wuxStylesPage .wuxStyleSkillHead .wuxStyleSkillBonus .wuxStatSummary-flag[value="4"] + .wuxStatSummary-value::after
+{
+    width: 100%;
+    background: #35c787;
 }
 
 /* Expertise, only once the skill is taken: the sheet's switch row with its "i" badge

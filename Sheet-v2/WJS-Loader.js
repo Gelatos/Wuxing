@@ -1,4 +1,49 @@
-var wuxCurrentVersion = "2.0.70";
+var wuxCurrentVersion = "2.0.72";
+
+// Average skills are rated by their own number (WuxWorkerSkills.RateSkill), so their bars differ.
+var upgrade_to_2_0_72 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.72");
+	let skills = WuxDef.Filter(new DatabaseFilterData("group", "Skill"));
+	let crVar = WuxDef.GetVariable("CR");
+	attributeHandler.addMod([crVar].concat(skills.map(definition => definition.getVariable())));
+	attributeHandler.addGetAttrCallback(function (attrHandler) {
+		let crValue = attrHandler.parseInt(crVar);
+		skills.forEach(definition => attrHandler.addUpdate(definition.getVariable(WuxDef._evaluation),
+			WuxWorkerSkills.RateSkill(attrHandler.parseInt(definition.getVariable()), crValue)));
+	});
+	attributeHandler.run();
+};
+
+// Above average has four ratings instead of two (Format.EvaluateAgainstAverage): rates every
+// stat the Character page rates again. Only the ratings are written, so nothing is refilled.
+// Skills are worked out again too: a value stored under a blank name had raised the ones with a
+// single attribute.
+var upgrade_to_2_0_71 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.71");
+	let group = name => WuxDef.Filter(new DatabaseFilterData("group", name));
+	let attributes = group("Attribute");
+	let defenses = group("Defense").concat(group("Sense")).filter(definition => definition.formula.hasFormula());
+	// Averages and thresholds as in WuxWorkerGeneral's updateStats.
+	let others = [["StartQi", 5, 2], ["Cmb_Mv", 4, 4], ["Cmb_MvDash", 2, 4]]
+		.map(([name, average, great]) => ({definition: WuxDef.Get(name), average: average, great: great}));
+	let all = attributes.concat(defenses, others.map(other => other.definition));
+
+	WuxWorkerGeneral.RateHealthMods(attributeHandler);
+	attributeHandler.addMod(all.map(definition => definition.getVariable()));
+	attributeHandler.addGetAttrCallback(function (attrHandler) {
+		let crValue = attrHandler.parseInt(WuxDef.GetVariable("CR"));
+		let write = (definition, rating) => attrHandler.addUpdate(definition.getVariable(WuxDef._evaluation), rating);
+		let rate = (definition, average, great) => write(definition, Format.EvaluationToAttrValue(
+			Format.EvaluateAgainstAverage(attrHandler.parseInt(definition.getVariable()), average, true, 1, great)));
+
+		attributes.forEach(definition => write(definition, WuxWorkerAttributes.RateAttribute(attrHandler.parseInt(definition.getVariable()))));
+		defenses.forEach(definition => rate(definition, 8 + crValue, 3));
+		others.forEach(other => rate(other.definition, other.average, other.great));
+		WuxWorkerGeneral.RateHealth(attrHandler);
+	});
+	WuxWorkerSkills.UpdateStats(attributeHandler);
+	attributeHandler.run();
+};
 
 // A job past the character's own Job Points costs two Training Points instead of one: works out
 // again how many are used and left.
@@ -1173,6 +1218,12 @@ var versioning = function () {
 			case wuxCurrentVersion:
 				console.log(`Wuxing Sheet modified from 5th Edition OGL by Roll20 v${wuxCurrentVersion}`);
 				WuxWorkerActions.RemoveDuplicateTechniques().then(WuxWorkerActions.CheckPickFilters);
+				break;
+			case "2.0.71":
+				upgrade_to_2_0_72(v["version"]);
+				break;
+			case "2.0.70":
+				upgrade_to_2_0_71(v["version"]);
 				break;
 			case "2.0.69":
 				upgrade_to_2_0_70(v["version"]);
