@@ -303,46 +303,19 @@ var DisplayCoreCharacterSheet = DisplayCoreCharacterSheet || (function () {
                                 </div>`;
                         },
 
-                        // Opens the Manual straight to its reserved "More Info" page
-                        // (Worker-Manual.js's OpenManualWithDefinitions, via the
-                        // WuxGS-Backend.js listener bound to this same attribute),
-                        // showing ONLY this one status's own writeup - sidebar-free,
-                        // nothing else on the page to scroll past. Reuses the
-                        // definition's own _moreinfo attribute rather than a new one -
-                        // still a single momentary per-definition trigger, just wired to
-                        // a different action.
-                        //
-                        // This replaced an earlier attempt to jump to
-                        // GuideCat_StatusEffects and land on the specific entry via a
-                        // same-page fragment anchor - confirmed in practice that browsers
-                        // only ever run ONE of "follow href" or "activate the other
-                        // nested/associated control" per click, never both, regardless of
-                        // which one is nested inside which, and a pure :target-driven CSS
-                        // reveal isn't tied to Popup_PopupActive so Exit could never
-                        // clear it. Showing just the requested definition(s) on their own
-                        // page sidesteps the whole scrolling problem instead of solving
-                        // it.
-                        openManualButton = function (definition) {
-                            // The "i" badge beside a switch, as on the Language page (wuxSwitchRowInfo).
-                            return WuxSheetMain.Button(definition.getAttribute(WuxDef._moreinfo),
-                                `<span class="wuxHeaderInfoIcon">i</span>`, "wuxManualButton wuxHeaderManualButton wuxSwitchRowInfo");
-                        },
-
                         vitals = function () {
                             let contents = "";
                             let titleDefinition = WuxDef.Get("Page_OverviewResources");
                             contents += WuxSheetMain.Header(`${titleDefinition.getTitle()}`);
 
-                            // Compact value/max fields that wrap as many to a row as fit
-                            // (WCSS-Base.css, .wuxCharResourceItem). Potency and Vitality are with Derived Stats.
-                            let maxSpan = def => `<span name="${def.getAttribute(WuxDef._max)}"></span>`;
-                            // CR is in the Advancement section, with Level.
-                            let resourceItem = def => `<div class="wuxCharResourceItem">${WuxDefinition.BuildResourceField(def, def.getAttribute(), maxSpan(def))}</div>`;
-                            contents += `<div class="wuxCharResourceRow">${resourceItem(WuxDef.Get("Surge"))}
-                                <div class="wuxCharResourceItem">${WuxDefinition.BuildResourceField(WuxDef.Get("Cmb_Wounds"), WuxDef.GetAttribute("Cmb_Wounds"), WuxTechSections.MaxWounds)}</div></div>`;
+                            // Potency and Vitality are with Derived Stats; CR is in the Advancement section.
+                            contents += WuxDefinition.BuildSurgeAndWounds();
 
                             return WuxSheetMain.Table.FlexTableGroup(contents);
                         },
+
+                        // Preset statuses that are bad to have: their lamp is red instead of jade.
+                        harmfulStatuses = ["Stat_Exhausted"],
 
                         conditions = function () {
                             let contents = "";
@@ -350,39 +323,16 @@ var DisplayCoreCharacterSheet = DisplayCoreCharacterSheet || (function () {
                             if (presetStatusDefs.length > 0) {
                                 let statusSectionDef = WuxDef.Get("Page_OverviewStatus");
                                 contents += WuxSheetMain.Header(statusSectionDef.getTitle());
-                                let statusItems = presetStatusDefs.map(def => {
-                                    if (def.hasRanks) {
-                                        return WuxSheetMain.Table.FlexTableGroup(
-                                            WuxDefinition.BuildNumberLabelInput(def, def.getAttribute(), def.shortDescription));
-                                    }
-                                    // Ends on round start/trigger notes dropped from here -
-                                    // now covered by the Manual's own richer description
-                                    // (ManualPopup.getTopics, Generator/WuxGS-Base.js),
-                                    // which uses StatusData.getDescriptions() to include
-                                    // that same "ends when..." sentence automatically.
-                                    // On/off switch row (same as the sidebar's settings
-                                    // switches), the "i" badge beside it.
-                                    return WuxSheetMain.Table.FlexTableGroup(
-                                        `<div class="wuxCharacterToggleRow wuxSwitchRow">
-                                        ${WuxSheetSidebar.BuildSwitch(def.getAttribute(), def.getTitle(), def.shortDescription)}
-                                        ${openManualButton(def)}
-                                        </div>`);
-                                });
-                                contents += WuxSheetMain.MultiRowGroup(statusItems, WuxSheetMain.Table.FlexTable, 1);
+                                contents += presetStatusDefs.filter(def => def.hasRanks).map(def =>
+                                    WuxDefinition.BuildNumberLabelInput(def, def.getAttribute(), def.shortDescription)).join("");
+                                contents += WuxDefinition.BuildLampTiles(presetStatusDefs.filter(def => !def.hasRanks),
+                                    def => harmfulStatuses.includes(def.name) ? "wuxLampTileHarm" : "wuxLampTileGood");
                             }
 
                             let boonDefs = WuxDef.Filter([new DatabaseFilterData("group", "Boon")]);
                             if (boonDefs.length > 0) {
-                                let boonSectionDef = WuxDef.Get("Title_Boon");
-                                contents += WuxSheetMain.Header(boonSectionDef.getTitle());
-                                // Same gold boon switches as the sidebar's Checks & Boons.
-                                let boonItems = boonDefs.map(def =>
-                                    WuxSheetMain.Table.FlexTableGroup(
-                                        `<div class="wuxCharacterToggleRow wuxSwitchRow">
-                                        ${WuxSheetSidebar.BuildBoonChip(def)}
-                                        ${openManualButton(def)}
-                                        </div>`));
-                                contents += WuxSheetMain.MultiRowGroup(boonItems, WuxSheetMain.Table.FlexTable, 1);
+                                contents += WuxSheetMain.Header(WuxDef.Get("Title_Boon").getTitle());
+                                contents += WuxDefinition.BuildBoonTiles();
                             }
 
                             return WuxSheetMain.Table.FlexTableGroup(contents);

@@ -1192,6 +1192,53 @@ var WuxDefinition = WuxDefinition || (function () {
                 `<div class="wuxResourceField${readOnly ? " wuxResourceReadOnly" : ""}">${value}${max}</div>`;
         },
 
+        // A small resource as a bar of blocks (WCSS-Base.css, "Resource bars"): click a block to
+        // fill up to it, or the last filled block to empty it. Each block holds two see-through
+        // radios, "fill to here" and, on top of it while this is the last filled block, "one less".
+        // In a bar that is best empty (wuxResourceBarHarm) the first block empties it from any value.
+        buildResourceBar = function (definition, fieldName, max, colorClass) {
+            let title = definition.getTitle();
+            let option = (value, className) => `<input type="radio" class="${className}" name="${fieldName}" value="${value}" title="Set ${title} to ${value}">`;
+            let blocks = "";
+            for (let i = 1; i <= max; i++) {
+                blocks += `<div class="wuxResourceBlock wuxResourceBlock${i}"><span class="wuxResourceBlockNumber">${i}</span>${option(i, "wuxResourceBlockFill")}${option(i - 1, "wuxResourceBlockLess")}</div>`;
+            }
+            return buildHeader(definition, true) + "\n" +
+                `<input type="hidden" class="wuxResourceBar-flag" name="${fieldName}" value="0">
+                <div class="wuxResourceBar ${colorClass}">${blocks}</div>`;
+        },
+
+        // Surge and Wounds side by side: the Character page's Resources card and the sidebar.
+        // Everyone's Surge max is 3 (its formula in Definitions.json). If something ever raises
+        // it, the bar needs another block.
+        buildSurgeAndWounds = function () {
+            let surgeDef = WuxDef.Get("Surge");
+            let woundsDef = WuxDef.Get("Cmb_Wounds");
+            return `<div class="wuxResourceBars">
+                <div>${buildResourceBar(surgeDef, surgeDef.getAttribute(), 3, "wuxResourceBarGood")}</div>
+                <div>${buildResourceBar(woundsDef, woundsDef.getAttribute(), WuxTechSections.MaxWounds, "wuxResourceBarHarm")}</div></div>`;
+        },
+
+        // On/off tiles (WCSS-Base.css, "Lamp tiles"): click one to light it, or its "i" badge to
+        // read about it in the Manual. getColorClass(definition) picks the lit color.
+        // The badge opens a Manual page with just this definition (OpenManualWithDefinitions,
+        // Worker-Manual.js). A link that jumps to it inside the full Manual doesn't work: a click
+        // follows a link or presses a button, never both.
+        buildLampTiles = function (definitions, getColorClass) {
+            let escape = text => (text || "").replace(/"/g, "&quot;");
+            return `<div class="wuxLampTiles">${definitions.map(def =>
+                `<div class="wuxLampTile wuxSwitchRow ${getColorClass(def)}">
+                <input type="checkbox" class="wuxLampTileInput" name="${def.getAttribute()}" title="${escape(def.shortDescription)}">
+                <span class="wuxLampTileFace">${def.getTitle()}</span>
+                ${WuxSheetMain.Button(def.getAttribute(WuxDef._moreinfo), `<span class="wuxHeaderInfoIcon">i</span>`,
+                    "wuxManualButton wuxHeaderManualButton wuxSwitchRowInfo")}
+                </div>`).join("")}</div>`;
+        },
+
+        buildBoonTiles = function () {
+            return buildLampTiles(WuxDef.Filter([new DatabaseFilterData("group", "Boon")]), () => "wuxLampTileBoon");
+        },
+
         // extraContent (optional) - see buildTextInput's own comment above, same shape.
         buildSelect = function (definition, fieldName, definitionGroup, showEmpty, useManualButton, extraContent) {
             let select = WuxSheetMain.Select(fieldName, definitionGroup, showEmpty);
@@ -1231,6 +1278,9 @@ var WuxDefinition = WuxDefinition || (function () {
         BuildNumberInput: buildNumberInput,
         BuildNumberLabelInput: buildNumberLabelInput,
         BuildResourceField: buildResourceField,
+        BuildSurgeAndWounds: buildSurgeAndWounds,
+        BuildLampTiles: buildLampTiles,
+        BuildBoonTiles: buildBoonTiles,
         BuildSelect: buildSelect
     }
 }());
@@ -1381,31 +1431,9 @@ var WuxSheetSidebar = WuxSheetSidebar || (function () {
             </div>`;
         },
 
-        // Small muted label splitting one section into parts (e.g. "Boons" under Roll Skill).
+        // Small muted label splitting one section into parts (e.g. "Boons" under Resources).
         sidebarSubLabel = function (label) {
             return `<div class="wuxSidebarSubLabel"><span>${label}</span></div>`;
-        },
-
-        // One boon as a row with an on/off switch (drawn by CSS): a label wrapping the boon's
-        // own checkbox, so clicking anywhere on the row toggles it. The checkbox keeps its plain default value ("on"),
-        // which is what the loader and WAPI-Adventure.js already read and write.
-        boonIcons = {
-            Boon_Rest: "&#9790;",
-            Boon_Savor: "&#9832;"
-        },
-        buildBoonChip = function (boonDef) {
-            let icon = boonIcons[boonDef.name] || "&#10022;";
-            let tooltip = (boonDef.descriptions && boonDef.descriptions.length > 0 ? boonDef.descriptions.join(" ") : "")
-                .replace(/"/g, "&quot;");
-            return `<label class="wuxBoonChip" title="${tooltip}">
-                <input type="checkbox" name="${boonDef.getAttribute()}">
-                <span class="wuxBoonChipFace"><span class="wuxBoonChipIcon">${icon}</span>${boonDef.title}</span>
-            </label>`;
-        },
-
-        buildBoonChips = function () {
-            let boonsDefs = WuxDef.Filter([new DatabaseFilterData("group", "Boon")]);
-            return `<div class="wuxBoonChips">${boonsDefs.map(def => buildBoonChip(def)).join("")}</div>`;
         },
 
         // One known language as a radio chip. Each chip stays wrapped in its language's own
@@ -1512,18 +1540,19 @@ var WuxSheetSidebar = WuxSheetSidebar || (function () {
             return `<button class="wuxButton wuxSizePercent${extraClass ? ` ${extraClass}` : ""}" type="roll" value="${rollSkillValue}"><span>Roll Skill</span></button>`;
         },
 
-        // Checks + Boons in one section: the Roll Skill button, then the boon toggles.
-        // Keeps the Check definition's attribute for its open/closed state.
-        buildRollSkillButton = function () {
-            let titleDefinition = WuxDef.Get("Check");
-            let contents = `${buildRollSkillButtonBare("wuxSidebarPrimaryButton")}
-                ${sidebarSubLabel(WuxDef.Get("Title_Boon").getTitle())}
-                ${buildBoonChips()}`;
-            return sidebarSection("Checks &amp; Boons", titleDefinition.getAttribute(), contents, "wuxSidebarCheckSection");
+        // Roll Skill, above the sections so it can't be folded away.
+        buildRollSkillTop = function () {
+            return `<div class="wuxSidebarRollSkill">${buildRollSkillButtonBare("wuxSidebarPrimaryButton")}</div>`;
         },
 
-        buildBoonSection = function () {
-            return buildBoonChips();
+        // Resources: Surge, Wounds and the boons, as on the Character page's card. Keeps the Check
+        // definition's attribute for its open/closed state (it used to be Checks & Boons).
+        buildResourcesSection = function () {
+            let contents = `<div class="wuxStyledPage wuxSidebarResources">${WuxDefinition.BuildSurgeAndWounds()}
+                ${sidebarSubLabel(WuxDef.Get("Title_Boon").getTitle())}
+                ${WuxDefinition.BuildBoonTiles()}</div>`;
+            return sidebarSection(WuxDef.Get("Page_OverviewResources").getTitle(), WuxDef.Get("Check").getAttribute(), contents,
+                "wuxSidebarResourcesSection");
         },
 
         sidebarButton = function (definition, title) {
@@ -1544,7 +1573,7 @@ var WuxSheetSidebar = WuxSheetSidebar || (function () {
         },
 
         // Currency: the character's Jin, editable here on every main sheet tab (it used
-        // to be a card on the Gear page). Open by default, like Checks & Boons.
+        // to be a card on the Gear page). Open by default, like Resources.
         buildCurrencySection = function () {
             let jinDef = WuxDef.Get("Jin");
             let titleDefinition = WuxDef.Get("Title_Currency");
@@ -1573,11 +1602,11 @@ var WuxSheetSidebar = WuxSheetSidebar || (function () {
         buildAll = function () {
             let contents = "";
 
-            // Checks & Boons: normal play only (PageSet=="Core"), always the very first
-            // thing in the sidebar.
-            contents += WuxSheet.PageSetDisplay("Core", buildRollSkillButton());
+            // Roll Skill, then Resources: normal play only (PageSet=="Core"), always the very
+            // first things in the sidebar.
+            contents += WuxSheet.PageSetDisplay("Core", buildRollSkillTop() + buildResourcesSection());
 
-            // Currency: normal play only, right under Checks & Boons.
+            // Currency: normal play only, right under Resources.
             contents += WuxSheet.PageSetDisplay("Core", buildCurrencySection());
 
             // Points widgets for the current build page (keyed on Page, not PageSet).
@@ -1636,12 +1665,9 @@ var WuxSheetSidebar = WuxSheetSidebar || (function () {
         CollapsibleHeader: collapsibleHeader,
         CollapsibleSubheader: collapsibleSubheader,
         BuildPointsSection: buildPointsSection,
-        BuildBoonSection: buildBoonSection,
         BuildChatSection: buildChatSection,
         BuildLanguageSection: buildLanguageSection,
-        BuildRollSkillButton: buildRollSkillButton,
         BuildRollSkillButtonBare: buildRollSkillButtonBare,
-        BuildBoonChip: buildBoonChip,
         BuildSwitch: sidebarSwitch,
         BuildTechDebugSection: buildTechDebugSection,
         BuildGearDebugSection: buildGearDebugSection,

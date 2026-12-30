@@ -128,25 +128,45 @@
         </label>
         <div class="wuxTab">
 <div class="wuxFloatSidebarContents"><div class="wuxPageSet-Core">
-<div class="wuxSidebarSection wuxSidebarCheckSection">
+<div class="wuxSidebarRollSkill"><button class="wuxButton wuxSizePercent wuxSidebarPrimaryButton" type="roll" value="!cskillgroupcheck @{sheetname}@@@?{Choose a Skill Group to Roll|Athletics|Magic|Persuade|Cunning|Craft|Device|Perception|Lore};?{Advantage|0}"><span>Roll Skill</span></button></div><div class="wuxSidebarSection wuxSidebarResourcesSection">
             <div class="wuxSidebarSectionHeader">
                 <input type="checkbox" class="wuxSidebarSectionToggle" name="attr_check">
                 <input type="hidden" class="wuxSidebarSectionCaret-flag" name="attr_check">
                 <span class="wuxSidebarSectionCaret wuxSidebarSectionCaretOpen">&#9662;</span>
                 <input type="hidden" class="wuxSidebarSectionCaret-flag" name="attr_check">
                 <span class="wuxSidebarSectionCaret wuxSidebarSectionCaretClosed">&#9656;</span>
-                <span class="wuxSidebarSectionTitle">Checks &amp; Boons</span>
+                <span class="wuxSidebarSectionTitle">Resources</span>
             </div>
             <input type="hidden" class="wuxSidebarSectionBody-flag" name="attr_check">
-            <div class="wuxSidebarSectionBody"><button class="wuxButton wuxSizePercent wuxSidebarPrimaryButton" type="roll" value="!cskillgroupcheck @{sheetname}@@@?{Choose a Skill Group to Roll|Athletics|Magic|Persuade|Cunning|Craft|Device|Perception|Lore};?{Advantage|0}"><span>Roll Skill</span></button>
+            <div class="wuxSidebarSectionBody"><div class="wuxStyledPage wuxSidebarResources"><div class="wuxResourceBars">
+                <div><div class="wuxHeader2"><div class="wuxButton wuxManualButton wuxHeaderManualButton">
+            <input type="checkbox" name="attr_gen-surge_moreinfo">
+            <span>Surge<span class="wuxHeaderInfoIcon">i</span></span>
+            </div></div>
+<input type="hidden" class="wuxResourceBar-flag" name="attr_gen-surge" value="0">
+                <div class="wuxResourceBar wuxResourceBarGood"><div class="wuxResourceBlock wuxResourceBlock1"><span class="wuxResourceBlockNumber">1</span><input type="radio" class="wuxResourceBlockFill" name="attr_gen-surge" value="1" title="Set Surge to 1"><input type="radio" class="wuxResourceBlockLess" name="attr_gen-surge" value="0" title="Set Surge to 0"></div><div class="wuxResourceBlock wuxResourceBlock2"><span class="wuxResourceBlockNumber">2</span><input type="radio" class="wuxResourceBlockFill" name="attr_gen-surge" value="2" title="Set Surge to 2"><input type="radio" class="wuxResourceBlockLess" name="attr_gen-surge" value="1" title="Set Surge to 1"></div><div class="wuxResourceBlock wuxResourceBlock3"><span class="wuxResourceBlockNumber">3</span><input type="radio" class="wuxResourceBlockFill" name="attr_gen-surge" value="3" title="Set Surge to 3"><input type="radio" class="wuxResourceBlockLess" name="attr_gen-surge" value="2" title="Set Surge to 2"></div></div></div>
+                <div><div class="wuxHeader2"><div class="wuxButton wuxManualButton wuxHeaderManualButton">
+            <input type="checkbox" name="attr_cmb-wounds_moreinfo">
+            <span>Wounds<span class="wuxHeaderInfoIcon">i</span></span>
+            </div></div>
+<input type="hidden" class="wuxResourceBar-flag" name="attr_cmb-wounds" value="0">
+                <div class="wuxResourceBar wuxResourceBarHarm"><div class="wuxResourceBlock wuxResourceBlock1"><span class="wuxResourceBlockNumber">1</span><input type="radio" class="wuxResourceBlockFill" name="attr_cmb-wounds" value="1" title="Set Wounds to 1"><input type="radio" class="wuxResourceBlockLess" name="attr_cmb-wounds" value="0" title="Set Wounds to 0"></div><div class="wuxResourceBlock wuxResourceBlock2"><span class="wuxResourceBlockNumber">2</span><input type="radio" class="wuxResourceBlockFill" name="attr_cmb-wounds" value="2" title="Set Wounds to 2"><input type="radio" class="wuxResourceBlockLess" name="attr_cmb-wounds" value="1" title="Set Wounds to 1"></div><div class="wuxResourceBlock wuxResourceBlock3"><span class="wuxResourceBlockNumber">3</span><input type="radio" class="wuxResourceBlockFill" name="attr_cmb-wounds" value="3" title="Set Wounds to 3"><input type="radio" class="wuxResourceBlockLess" name="attr_cmb-wounds" value="2" title="Set Wounds to 2"></div></div></div></div>
                 <div class="wuxSidebarSubLabel"><span>Boons</span></div>
-                <div class="wuxBoonChips"><label class="wuxBoonChip" title="A boon representing restfulness. This boon is usually gained after finishing a night's rest with at least 6 hours of sleep. This boon can only be gained once every 24 hours. This boon is lost after 24 hours without sleep.">
-                <input type="checkbox" name="attr_boon-rest">
-                <span class="wuxBoonChipFace"><span class="wuxBoonChipIcon">&#9790;</span>Rest</span>
-            </label><label class="wuxBoonChip" title="A boon for being well fed. This boon is usually gained not just by eating but rather after enjoying a satisfying, well-cooked meal. See the rules of cooking for more information. This boon can only be gained once every 6 hours. This boon is lost after 24 hours of not eating.">
-                <input type="checkbox" name="attr_boon-savor">
-                <span class="wuxBoonChipFace"><span class="wuxBoonChipIcon">&#9832;</span>Food</span>
-            </label></div></div>
+                <div class="wuxLampTiles"><div class="wuxLampTile wuxSwitchRow wuxLampTileBoon">
+                <input type="checkbox" class="wuxLampTileInput" name="attr_boon-rest" title="">
+                <span class="wuxLampTileFace">Rest</span>
+                <div class="wuxButton wuxManualButton wuxHeaderManualButton wuxSwitchRowInfo">
+            <input type="checkbox" name="attr_boon-rest_moreinfo">
+            <span><span class="wuxHeaderInfoIcon">i</span></span>
+            </div>
+                </div><div class="wuxLampTile wuxSwitchRow wuxLampTileBoon">
+                <input type="checkbox" class="wuxLampTileInput" name="attr_boon-savor" title="">
+                <span class="wuxLampTileFace">Food</span>
+                <div class="wuxButton wuxManualButton wuxHeaderManualButton wuxSwitchRowInfo">
+            <input type="checkbox" name="attr_boon-savor_moreinfo">
+            <span><span class="wuxHeaderInfoIcon">i</span></span>
+            </div>
+                </div></div></div></div>
             </div>
 </div><div class="wuxPageSet-Core">
 <div class="wuxSidebarSection wuxSidebarCurrencySection">
@@ -5146,109 +5166,70 @@ Will Break Effects
                                 <div class="wuxAdvanceNote">You have points left to spend</div>
                                 </div>
 </div></div><div class="wuxCharCard"><div class="wuxFlexTableItemGroup">
-<div class="wuxHeader wuxCharCardTitle">Resources</div><div class="wuxCharResourceRow"><div class="wuxCharResourceItem"><div class="wuxHeader2"><div class="wuxButton wuxManualButton wuxHeaderManualButton">
+<div class="wuxHeader wuxCharCardTitle">Resources</div><div class="wuxResourceBars">
+                <div><div class="wuxHeader2"><div class="wuxButton wuxManualButton wuxHeaderManualButton">
             <input type="checkbox" name="attr_gen-surge_moreinfo">
             <span>Surge<span class="wuxHeaderInfoIcon">i</span></span>
             </div></div>
-<div class="wuxResourceField"><input type="number" class="wuxResourceInput" name="attr_gen-surge" placeholder="0"><span class="wuxResourceMax">/ <span class="wuxResourceMaxValue"><span name="attr_gen-surge_max"></span></span></span></div></div>
-                                <div class="wuxCharResourceItem"><div class="wuxHeader2"><div class="wuxButton wuxManualButton wuxHeaderManualButton">
+<input type="hidden" class="wuxResourceBar-flag" name="attr_gen-surge" value="0">
+                <div class="wuxResourceBar wuxResourceBarGood"><div class="wuxResourceBlock wuxResourceBlock1"><span class="wuxResourceBlockNumber">1</span><input type="radio" class="wuxResourceBlockFill" name="attr_gen-surge" value="1" title="Set Surge to 1"><input type="radio" class="wuxResourceBlockLess" name="attr_gen-surge" value="0" title="Set Surge to 0"></div><div class="wuxResourceBlock wuxResourceBlock2"><span class="wuxResourceBlockNumber">2</span><input type="radio" class="wuxResourceBlockFill" name="attr_gen-surge" value="2" title="Set Surge to 2"><input type="radio" class="wuxResourceBlockLess" name="attr_gen-surge" value="1" title="Set Surge to 1"></div><div class="wuxResourceBlock wuxResourceBlock3"><span class="wuxResourceBlockNumber">3</span><input type="radio" class="wuxResourceBlockFill" name="attr_gen-surge" value="3" title="Set Surge to 3"><input type="radio" class="wuxResourceBlockLess" name="attr_gen-surge" value="2" title="Set Surge to 2"></div></div></div>
+                <div><div class="wuxHeader2"><div class="wuxButton wuxManualButton wuxHeaderManualButton">
             <input type="checkbox" name="attr_cmb-wounds_moreinfo">
             <span>Wounds<span class="wuxHeaderInfoIcon">i</span></span>
             </div></div>
-<div class="wuxResourceField"><input type="number" class="wuxResourceInput" name="attr_cmb-wounds" placeholder="0"><span class="wuxResourceMax">/ <span class="wuxResourceMaxValue">3</span></span></div></div></div>
+<input type="hidden" class="wuxResourceBar-flag" name="attr_cmb-wounds" value="0">
+                <div class="wuxResourceBar wuxResourceBarHarm"><div class="wuxResourceBlock wuxResourceBlock1"><span class="wuxResourceBlockNumber">1</span><input type="radio" class="wuxResourceBlockFill" name="attr_cmb-wounds" value="1" title="Set Wounds to 1"><input type="radio" class="wuxResourceBlockLess" name="attr_cmb-wounds" value="0" title="Set Wounds to 0"></div><div class="wuxResourceBlock wuxResourceBlock2"><span class="wuxResourceBlockNumber">2</span><input type="radio" class="wuxResourceBlockFill" name="attr_cmb-wounds" value="2" title="Set Wounds to 2"><input type="radio" class="wuxResourceBlockLess" name="attr_cmb-wounds" value="1" title="Set Wounds to 1"></div><div class="wuxResourceBlock wuxResourceBlock3"><span class="wuxResourceBlockNumber">3</span><input type="radio" class="wuxResourceBlockFill" name="attr_cmb-wounds" value="3" title="Set Wounds to 3"><input type="radio" class="wuxResourceBlockLess" name="attr_cmb-wounds" value="2" title="Set Wounds to 2"></div></div></div></div>
 </div><div class="wuxFlexTableItemGroup">
-<div class="wuxHeader">Status</div><div class="wuxFlexTable">
-<div class="wuxFlexTableItemGroup">
-<div class="wuxCharacterToggleRow wuxSwitchRow">
-                                        <label class="wuxSidebarSwitch" title="">
-                <input type="checkbox" name="attr_sts-exhausted">
-                <span class="wuxSidebarSwitchFace">Exhausted</span>
-            </label>
-                                        <div class="wuxButton wuxManualButton wuxHeaderManualButton wuxSwitchRowInfo">
+<div class="wuxHeader">Status</div><div class="wuxLampTiles"><div class="wuxLampTile wuxSwitchRow wuxLampTileHarm">
+                <input type="checkbox" class="wuxLampTileInput" name="attr_sts-exhausted" title="">
+                <span class="wuxLampTileFace">Exhausted</span>
+                <div class="wuxButton wuxManualButton wuxHeaderManualButton wuxSwitchRowInfo">
             <input type="checkbox" name="attr_sts-exhausted_moreinfo">
             <span><span class="wuxHeaderInfoIcon">i</span></span>
             </div>
-                                        </div>
-</div>
-</div><div class="wuxFlexTable">
-<div class="wuxFlexTableItemGroup">
-<div class="wuxCharacterToggleRow wuxSwitchRow">
-                                        <label class="wuxSidebarSwitch" title="">
-                <input type="checkbox" name="attr_sts-empowered">
-                <span class="wuxSidebarSwitchFace">Empowered</span>
-            </label>
-                                        <div class="wuxButton wuxManualButton wuxHeaderManualButton wuxSwitchRowInfo">
+                </div><div class="wuxLampTile wuxSwitchRow wuxLampTileGood">
+                <input type="checkbox" class="wuxLampTileInput" name="attr_sts-empowered" title="">
+                <span class="wuxLampTileFace">Empowered</span>
+                <div class="wuxButton wuxManualButton wuxHeaderManualButton wuxSwitchRowInfo">
             <input type="checkbox" name="attr_sts-empowered_moreinfo">
             <span><span class="wuxHeaderInfoIcon">i</span></span>
             </div>
-                                        </div>
-</div>
-</div><div class="wuxFlexTable">
-<div class="wuxFlexTableItemGroup">
-<div class="wuxCharacterToggleRow wuxSwitchRow">
-                                        <label class="wuxSidebarSwitch" title="">
-                <input type="checkbox" name="attr_sts-calmed">
-                <span class="wuxSidebarSwitchFace">Calmed</span>
-            </label>
-                                        <div class="wuxButton wuxManualButton wuxHeaderManualButton wuxSwitchRowInfo">
+                </div><div class="wuxLampTile wuxSwitchRow wuxLampTileGood">
+                <input type="checkbox" class="wuxLampTileInput" name="attr_sts-calmed" title="">
+                <span class="wuxLampTileFace">Calmed</span>
+                <div class="wuxButton wuxManualButton wuxHeaderManualButton wuxSwitchRowInfo">
             <input type="checkbox" name="attr_sts-calmed_moreinfo">
             <span><span class="wuxHeaderInfoIcon">i</span></span>
             </div>
-                                        </div>
-</div>
-</div><div class="wuxFlexTable">
-<div class="wuxFlexTableItemGroup">
-<div class="wuxCharacterToggleRow wuxSwitchRow">
-                                        <label class="wuxSidebarSwitch" title="">
-                <input type="checkbox" name="attr_sts-encouraged">
-                <span class="wuxSidebarSwitchFace">Encouraged</span>
-            </label>
-                                        <div class="wuxButton wuxManualButton wuxHeaderManualButton wuxSwitchRowInfo">
+                </div><div class="wuxLampTile wuxSwitchRow wuxLampTileGood">
+                <input type="checkbox" class="wuxLampTileInput" name="attr_sts-encouraged" title="">
+                <span class="wuxLampTileFace">Encouraged</span>
+                <div class="wuxButton wuxManualButton wuxHeaderManualButton wuxSwitchRowInfo">
             <input type="checkbox" name="attr_sts-encouraged_moreinfo">
             <span><span class="wuxHeaderInfoIcon">i</span></span>
             </div>
-                                        </div>
-</div>
-</div><div class="wuxFlexTable">
-<div class="wuxFlexTableItemGroup">
-<div class="wuxCharacterToggleRow wuxSwitchRow">
-                                        <label class="wuxSidebarSwitch" title="">
-                <input type="checkbox" name="attr_sts-persevering">
-                <span class="wuxSidebarSwitchFace">Persevering</span>
-            </label>
-                                        <div class="wuxButton wuxManualButton wuxHeaderManualButton wuxSwitchRowInfo">
+                </div><div class="wuxLampTile wuxSwitchRow wuxLampTileGood">
+                <input type="checkbox" class="wuxLampTileInput" name="attr_sts-persevering" title="">
+                <span class="wuxLampTileFace">Persevering</span>
+                <div class="wuxButton wuxManualButton wuxHeaderManualButton wuxSwitchRowInfo">
             <input type="checkbox" name="attr_sts-persevering_moreinfo">
             <span><span class="wuxHeaderInfoIcon">i</span></span>
             </div>
-                                        </div>
-</div>
-</div><div class="wuxHeader">Boons</div><div class="wuxFlexTable">
-<div class="wuxFlexTableItemGroup">
-<div class="wuxCharacterToggleRow wuxSwitchRow">
-                                        <label class="wuxBoonChip" title="A boon representing restfulness. This boon is usually gained after finishing a night's rest with at least 6 hours of sleep. This boon can only be gained once every 24 hours. This boon is lost after 24 hours without sleep.">
-                <input type="checkbox" name="attr_boon-rest">
-                <span class="wuxBoonChipFace"><span class="wuxBoonChipIcon">&#9790;</span>Rest</span>
-            </label>
-                                        <div class="wuxButton wuxManualButton wuxHeaderManualButton wuxSwitchRowInfo">
+                </div></div><div class="wuxHeader">Boons</div><div class="wuxLampTiles"><div class="wuxLampTile wuxSwitchRow wuxLampTileBoon">
+                <input type="checkbox" class="wuxLampTileInput" name="attr_boon-rest" title="">
+                <span class="wuxLampTileFace">Rest</span>
+                <div class="wuxButton wuxManualButton wuxHeaderManualButton wuxSwitchRowInfo">
             <input type="checkbox" name="attr_boon-rest_moreinfo">
             <span><span class="wuxHeaderInfoIcon">i</span></span>
             </div>
-                                        </div>
-</div>
-</div><div class="wuxFlexTable">
-<div class="wuxFlexTableItemGroup">
-<div class="wuxCharacterToggleRow wuxSwitchRow">
-                                        <label class="wuxBoonChip" title="A boon for being well fed. This boon is usually gained not just by eating but rather after enjoying a satisfying, well-cooked meal. See the rules of cooking for more information. This boon can only be gained once every 6 hours. This boon is lost after 24 hours of not eating.">
-                <input type="checkbox" name="attr_boon-savor">
-                <span class="wuxBoonChipFace"><span class="wuxBoonChipIcon">&#9832;</span>Food</span>
-            </label>
-                                        <div class="wuxButton wuxManualButton wuxHeaderManualButton wuxSwitchRowInfo">
+                </div><div class="wuxLampTile wuxSwitchRow wuxLampTileBoon">
+                <input type="checkbox" class="wuxLampTileInput" name="attr_boon-savor" title="">
+                <span class="wuxLampTileFace">Food</span>
+                <div class="wuxButton wuxManualButton wuxHeaderManualButton wuxSwitchRowInfo">
             <input type="checkbox" name="attr_boon-savor_moreinfo">
             <span><span class="wuxHeaderInfoIcon">i</span></span>
             </div>
-                                        </div>
-</div>
-</div>
+                </div></div>
 </div></div></div><div class="wuxCharColumn"><div class="wuxCharCard"><div class="wuxFlexTableItemGroup">
 <div class="wuxHeader wuxCharCardTitle">Class Data</div><div class="wuxCharSwap">
                                 

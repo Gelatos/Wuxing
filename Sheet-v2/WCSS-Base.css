@@ -1684,6 +1684,31 @@ input[type=hidden].wuxSidebarSectionBody-flag[value="on"] + .wuxSidebarSectionBo
     background: #241916;
 }
 
+/* Resources: a layer of its own, so its click areas stay below any open dropdown. */
+.wuxFloatSidebar .wuxSidebarResources {
+    position: relative;
+    z-index: 0;
+}
+
+.wuxFloatSidebar .wuxSidebarResources .wuxResourceBars,
+.wuxFloatSidebar .wuxSidebarResources .wuxLampTiles {
+    margin-bottom: 4px;
+}
+
+/* The "i" badge already says the names can be clicked. */
+.wuxCharacterSheet .wuxFloatSidebar .wuxSidebarResources .wuxButton.wuxManualButton span {
+    text-decoration: none;
+}
+
+.wuxStyledPage.wuxSidebarResources .wuxLampTiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Roll Skill sits above the sections. */
+.wuxFloatSidebar .wuxSidebarRollSkill {
+    margin: 0 0 12px 0;
+}
+
 /* Roll Skill: the sidebar's primary action. */
 .wuxFloatSidebar button[type=roll].wuxButton.wuxSidebarPrimaryButton,
 .wuxStyledPage button[type=roll].wuxButton.wuxSidebarPrimaryButton {
@@ -1745,20 +1770,10 @@ input[type=hidden].wuxSidebarSectionBody-flag[value="on"] + .wuxSidebarSectionBo
     line-height: 22px;
 }
 
-/* Boons: one row each with an on/off switch on the right. The boon's checkbox covers the
-   whole row, invisible, so clicking anywhere on it flips the switch. The switch is drawn in
-   the face's ::after (the track) and ::before (the knob, positioned over the track's right
-   end): knob left when off, right and on a gold track when on. */
-.wuxFloatSidebar .wuxBoonChips {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-}
-
-.wuxFloatSidebar .wuxBoonChip,
+/* Language and chat type chips: the radio covers the whole chip, invisible, so clicking
+   anywhere on it picks it. */
 .wuxFloatSidebar .wuxLanguageChip,
-.wuxFloatSidebar .wuxChatTypeChip,
-.wuxStyledPage .wuxBoonChip {
+.wuxFloatSidebar .wuxChatTypeChip {
     position: relative;
     display: block;
     margin: 0;
@@ -1766,10 +1781,8 @@ input[type=hidden].wuxSidebarSectionBody-flag[value="on"] + .wuxSidebarSectionBo
     cursor: pointer;
 }
 
-.wuxFloatSidebar .wuxBoonChip input[type=checkbox],
 .wuxFloatSidebar .wuxLanguageChip input[type=radio],
-.wuxFloatSidebar .wuxChatTypeChip input[type=radio],
-.wuxStyledPage .wuxBoonChip input[type=checkbox] {
+.wuxFloatSidebar .wuxChatTypeChip input[type=radio] {
     position: absolute;
     top: 0;
     left: 0;
@@ -1779,73 +1792,6 @@ input[type=hidden].wuxSidebarSectionBody-flag[value="on"] + .wuxSidebarSectionBo
     opacity: 0;
     cursor: pointer;
     z-index: 1;
-}
-
-.wuxFloatSidebar .wuxBoonChipFace,
-.wuxStyledPage .wuxBoonChipFace {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    height: 24px;
-    padding: 0 4px 0 8px;
-
-    color: #ddcfb6;
-    font-size: 11px;
-
-    background: rgba(0, 0, 0, 0.25);
-    border-radius: 3px;
-}
-
-.wuxFloatSidebar .wuxBoonChipFace::after,
-.wuxStyledPage .wuxBoonChipFace::after {
-    content: "";
-    width: 30px;
-    height: 16px;
-    margin-left: auto;
-
-    background: #3b2a24;
-    border-radius: 8px;
-}
-
-.wuxFloatSidebar .wuxBoonChipFace::before,
-.wuxStyledPage .wuxBoonChipFace::before {
-    content: "";
-    position: absolute;
-    top: 6px;
-    right: 22px;
-    width: 12px;
-    height: 12px;
-
-    background: #ece4d6;
-    border-radius: 50%;
-}
-
-.wuxFloatSidebar .wuxBoonChipIcon,
-.wuxStyledPage .wuxBoonChipIcon {
-    font-size: 13px;
-}
-
-.wuxFloatSidebar .wuxBoonChip:hover .wuxBoonChipFace,
-.wuxStyledPage .wuxBoonChip:hover .wuxBoonChipFace {
-    background: rgba(255, 255, 255, 0.06);
-}
-
-.wuxFloatSidebar .wuxBoonChip input[type=checkbox]:checked + .wuxBoonChipFace,
-.wuxStyledPage .wuxBoonChip input[type=checkbox]:checked + .wuxBoonChipFace {
-    color: #f6dc9a;
-    font-weight: bold;
-}
-
-.wuxFloatSidebar .wuxBoonChip input[type=checkbox]:checked + .wuxBoonChipFace::after,
-.wuxStyledPage .wuxBoonChip input[type=checkbox]:checked + .wuxBoonChipFace::after {
-    background: #d9a94a;
-}
-
-.wuxFloatSidebar .wuxBoonChip input[type=checkbox]:checked + .wuxBoonChipFace::before,
-.wuxStyledPage .wuxBoonChip input[type=checkbox]:checked + .wuxBoonChipFace::before {
-    right: 8px;
-    background: #ffffff;
 }
 
 /* Languages: one radio chip per known language. Unknown languages stay hidden by their
@@ -2283,22 +2229,227 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
     margin-bottom: 6px;
 }
 
-/* Status / boon row: the switch takes the space, More Info sits at its right. */
-.wuxStyledPage .wuxCharacterToggleRow {
+/*========================================
+    Resource bars
+========================================*/
+
+/* Surge and Wounds (buildResourceBar, WuxGS-MainSheet.js): a block per point, filled up to the
+   value. The see-through "less" radio only covers the last filled block, and
+   the first one in a bar that is best empty (Wounds). */
+.wuxStyledPage .wuxResourceBars {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    max-width: 340px;
+    margin-bottom: 10px;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxResourceBar {
     display: flex;
-    align-items: center;
-    margin: 2px 4px 2px 0;
+    gap: 4px;
+    margin-top: 4px;
 }
 
-.wuxStyledPage .wuxCharacterToggleRow .wuxSidebarSwitch,
-.wuxStyledPage .wuxCharacterToggleRow .wuxBoonChip {
-    flex: 1;
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxResourceBlock {
+    position: relative;
+    box-sizing: border-box;
+    flex: 1 1 0;
     min-width: 0;
+    height: 16px;
+
+    background: #15100e;
+    border: 1px solid #4d3420;
 }
 
-/* The switch row's own bottom margin (wuxSwitchRow) would space these out further. */
-.wuxStyledPage .wuxCharacterToggleRow.wuxSwitchRow {
-    margin-bottom: 0;
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxResourceBlock .wuxResourceBlockNumber {
+    display: block;
+
+    color: #a8987a;
+    font-size: 11px;
+    font-weight: bold;
+    line-height: 14px;
+    text-align: center;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxResourceBlock:hover {
+    border-color: #a67a37;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxResourceBlock .wuxResourceBlockFill,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxResourceBlock .wuxResourceBlockLess {
+    position: absolute;
+    top: -4px;
+    left: -3px;
+    z-index: 1;
+    box-sizing: border-box;
+    width: calc(100% + 6px);
+    height: 22px;
+    margin: 0;
+    padding: 0;
+    /* The browser's own radio is round, and its corners don't take clicks. */
+    -webkit-appearance: none;
+    appearance: none;
+    border-radius: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxResourceBlock .wuxResourceBlockLess {
+    display: none;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxResourceBar-flag[value="1"] + .wuxResourceBar .wuxResourceBlock1 .wuxResourceBlockLess,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxResourceBar-flag[value="2"] + .wuxResourceBarHarm .wuxResourceBlock1 .wuxResourceBlockLess,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxResourceBar-flag[value="3"] + .wuxResourceBarHarm .wuxResourceBlock1 .wuxResourceBlockLess,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxResourceBar-flag[value="2"] + .wuxResourceBar .wuxResourceBlock2 .wuxResourceBlockLess,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxResourceBar-flag[value="3"] + .wuxResourceBar .wuxResourceBlock3 .wuxResourceBlockLess {
+    z-index: 2;
+    display: block;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxResourceBar-flag[value="1"] + .wuxResourceBarGood .wuxResourceBlock1,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxResourceBar-flag[value="2"] + .wuxResourceBarGood .wuxResourceBlock1,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxResourceBar-flag[value="2"] + .wuxResourceBarGood .wuxResourceBlock2,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxResourceBar-flag[value="3"] + .wuxResourceBarGood .wuxResourceBlock1,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxResourceBar-flag[value="3"] + .wuxResourceBarGood .wuxResourceBlock2,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxResourceBar-flag[value="3"] + .wuxResourceBarGood .wuxResourceBlock3 {
+    background: #35bd80;
+    border-color: #35bd80;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxResourceBar-flag[value="1"] + .wuxResourceBarHarm .wuxResourceBlock1,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxResourceBar-flag[value="2"] + .wuxResourceBarHarm .wuxResourceBlock1,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxResourceBar-flag[value="2"] + .wuxResourceBarHarm .wuxResourceBlock2,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxResourceBar-flag[value="3"] + .wuxResourceBarHarm .wuxResourceBlock1,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxResourceBar-flag[value="3"] + .wuxResourceBarHarm .wuxResourceBlock2,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxResourceBar-flag[value="3"] + .wuxResourceBarHarm .wuxResourceBlock3 {
+    background: #d0604e;
+    border-color: #d0604e;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxResourceBar-flag[value="1"] + .wuxResourceBar .wuxResourceBlock1 .wuxResourceBlockNumber,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxResourceBar-flag[value="2"] + .wuxResourceBar .wuxResourceBlock1 .wuxResourceBlockNumber,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxResourceBar-flag[value="2"] + .wuxResourceBar .wuxResourceBlock2 .wuxResourceBlockNumber,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxResourceBar-flag[value="3"] + .wuxResourceBar .wuxResourceBlock1 .wuxResourceBlockNumber,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxResourceBar-flag[value="3"] + .wuxResourceBar .wuxResourceBlock2 .wuxResourceBlockNumber,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxResourceBar-flag[value="3"] + .wuxResourceBar .wuxResourceBlock3 .wuxResourceBlockNumber {
+    color: #120c0a;
+}
+
+/*========================================
+    Lamp tiles
+========================================*/
+
+/* Status and Boons (buildLampTiles, WuxGS-MainSheet.js): on/off tiles, as many to a row as fit (110px keeps
+   two to a row in the narrowest card). The
+   see-through checkbox covers the tile; when it is on, the lamp and the edge light up. */
+.wuxStyledPage .wuxLampTiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 6px;
+    margin: 2px 0 10px;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxLampTile {
+    position: relative;
+    display: block;
+    min-width: 0;
+    height: 28px;
+    margin: 0;
+    padding: 0;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxLampTile .wuxLampTileInput {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxLampTile .wuxLampTileFace {
+    position: relative;
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    height: 28px;
+    padding: 0 20px 0 18px;
+    overflow: hidden;
+
+    color: #a8987a;
+    font-size: 12px;
+    font-weight: bold;
+    line-height: 26px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    background: #15100e;
+    border: 1px solid #3d2917;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxLampTile .wuxLampTileFace::before {
+    content: "";
+    position: absolute;
+    top: 9px;
+    left: 6px;
+    box-sizing: border-box;
+    width: 8px;
+    height: 8px;
+
+    border: 1px solid #6b5636;
+    border-radius: 50%;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxLampTile:hover .wuxLampTileFace {
+    border-color: #a67a37;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxLampTile .wuxButton.wuxManualButton.wuxSwitchRowInfo {
+    position: absolute;
+    top: 2px;
+    right: -2px;
+    z-index: 2;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxLampTileGood .wuxLampTileInput:checked + .wuxLampTileFace {
+    color: #f7f3ee;
+    background: #12271d;
+    border-color: #35bd80;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxLampTileGood .wuxLampTileInput:checked + .wuxLampTileFace::before {
+    background: #35bd80;
+    border-color: #35bd80;
+    box-shadow: 0 0 6px #35bd80;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxLampTileHarm .wuxLampTileInput:checked + .wuxLampTileFace {
+    color: #f7f3ee;
+    background: #2c1512;
+    border-color: #d0604e;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxLampTileHarm .wuxLampTileInput:checked + .wuxLampTileFace::before {
+    background: #d0604e;
+    border-color: #d0604e;
+    box-shadow: 0 0 6px #d0604e;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxLampTileBoon .wuxLampTileInput:checked + .wuxLampTileFace {
+    color: #f7f3ee;
+    background: #2d2110;
+    border-color: #e2b85c;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxLampTileBoon .wuxLampTileInput:checked + .wuxLampTileFace::before {
+    background: #e2b85c;
+    border-color: #e2b85c;
+    box-shadow: 0 0 6px #e2b85c;
 }
 
 /* Inputs on the styled pages: a lighter slate than the panel, so they read as fields to
