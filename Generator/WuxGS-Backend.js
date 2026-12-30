@@ -599,8 +599,11 @@ var FormeBuilder = FormeBuilder || (function () {
             return output;
         },
         listenerJobSelect = function () {
-            return `${WuxSheetBackend.OnChange([WuxDef.GetVariable("Forme_SelectJob")],
-                `WuxWorkerJobs.EquipJobFromEvent(eventinfo)`, true)}`;
+            // The Change Job popup: the Job row that opens it, its jobs and its confirm button.
+            let swapDef = WuxDef.Get("Popup_JobSwap");
+            return WuxSheetBackend.OnChange([swapDef.getVariable("_open")], `WuxWorkerJobs.OpenJobSwap()`, true)
+                + WuxSheetBackend.OnChange([swapDef.getVariable("_pick")], `WuxWorkerJobs.PickJobSwap(eventinfo)`, true)
+                + WuxSheetBackend.OnChange([swapDef.getVariable("_accept")], `WuxWorkerJobs.ConfirmJobSwap()`, true);
         },
         listenerDeleteListStyle = function () {
             return `${WuxSheetBackend.OnChange(

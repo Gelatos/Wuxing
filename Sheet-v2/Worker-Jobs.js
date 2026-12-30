@@ -201,13 +201,121 @@ var WuxWorkerJobs = WuxWorkerJobs || (function () {
             });
         },
     
-        equipJobFromEvent = function (eventinfo) {
-            let jobName = eventinfo.newValue;
-            // Closes the job dropdown (swapRow, WuxGS-Base.js).
-            setAttrs({ [WuxDef.GetVariable("Title_ClassData", "dropjob")]: "0" }, { silent: true });
+        equipJobByName = function (jobName) {
             let attributeHandler = new WorkerAttributeHandler();
             equipJob(attributeHandler, jobName);
             WuxWorkerActions.UpdateJobActionsFromMenu(attributeHandler, jobName, refreshStatEvaluations);
+            return attributeHandler.run();
+        },
+
+        // The Change Job popup (Popup_JobSwap, printJobSwapOverlay in WuxGS-Base.js).
+        swapVar = function (suffix) {
+            return WuxDef.GetVariable("Popup_JobSwap", suffix);
+        },
+
+        // Works out the character's stats with each job they know, the way equipping it would,
+        // then opens the popup on their current job. Nothing but the popup's own fields is
+        // written. The results are kept in "_data", so picking a job in the popup only shows them.
+        openJobSwap = async function () {
+            let characterId = getActiveCharacterId();
+            let jobSlotVariable = WuxDef.GetVariable("Forme_JobSlot");
+            let jobDefs = WuxDef.Filter([new DatabaseFilterData("group", "Job")]);
+            let learned = [];
+            let boosters = {};
+            let perkBoosters = [];
+            let current = "";
+
+            // Which boosts each job gives has to be known before the stats they use can be read.
+            let techniqueHandler = new WorkerAttributeHandler();
+            let formeTech = new FormeTechniqueDatabase(techniqueHandler, true);
+            techniqueHandler.addMod(jobDefs.map(definition => definition.getVariable()));
+            techniqueHandler.addGetAttrCallback(function (attrHandler) {
+                current = attrHandler.parseString(jobSlotVariable);
+                learned = jobDefs.filter(definition => !["", "0"].includes(attrHandler.parseString(definition.getVariable())))
+                    .map(definition => definition.getTitle());
+                if (!learned.includes(current)) {
+                    current = "";
+                }
+                perkBoosters = attrHandler.parseJSON(WuxDef.GetVariable("BoostPerkTech"));
+                formeTech.setupPostGetAttr(attrHandler);
+                learned.forEach(jobName => boosters[jobName] = formeTech.getBoostersWithJob(attrHandler, jobName));
+            });
+            if (!await techniqueHandler.run()) {
+                return;
+            }
+            setActiveCharacterId(characterId);
+
+            let stats = WuxJobSwap.GetStats();
+            let modifierDefs = WuxWorkerActionsService.GetModifierDefs();
+            let attributeHandler = new WorkerAttributeHandler();
+            attributeHandler.addMod(stats.map(WuxJobSwap.GetStatVariable));
+            learned.forEach(jobName => WuxWorkerActionsService.AddBoosterMods(attributeHandler, modifierDefs,
+                boosters[jobName].tech, boosters[jobName].gear, perkBoosters));
+            attributeHandler.addGetAttrCallback(function (attrHandler) {
+                let readStats = handler => stats.map(name => handler.parseInt(WuxJobSwap.GetStatVariable(name)));
+                let data = {current: current, now: readStats(attrHandler), jobs: {}};
+                learned.forEach(jobName => {
+                    let copy = WuxWorkerActionsService.CopyForPreview(attrHandler);
+                    WuxWorkerActionsService.ApplyBoosters(copy, modifierDefs, boosters[jobName].tech, boosters[jobName].gear, perkBoosters);
+                    data.jobs[jobName] = jobName === current ? data.now : readStats(copy);
+                });
+                attrHandler.addUpdate(swapVar("_data"), JSON.stringify(data));
+                attrHandler.addUpdate(swapVar("_count"), `${Math.min(learned.length, 2)}`);
+                writeJobSwap(attrHandler, data, current !== "" ? current : learned[0]);
+                attrHandler.addUpdate(swapVar(), "on");
+            });
+            await attributeHandler.run();
+        },
+        // Shows one job in the popup: its stats against the ones the character has now.
+        writeJobSwap = function (attrHandler, data, jobName) {
+            let picked = jobName != undefined && data.jobs[jobName] != undefined ? data.jobs[jobName] : data.now;
+            let jobDef = jobName != undefined ? WuxDef.Get(Format.GetDefinitionName("Job", jobName)) : undefined;
+            attrHandler.addUpdate(swapVar("_pick"), jobName || "0");
+            attrHandler.addUpdate(swapVar("_state"), jobName == undefined ? "0" : jobName === data.current ? "current" : "new");
+            attrHandler.addUpdate(swapVar(WuxDef._info), jobDef != undefined && jobDef.descriptions.length > 0 ? jobDef.descriptions[0] : "0");
+            let hasChange = false;
+            WuxJobSwap.GetStats().forEach((name, index) => {
+                let difference = picked[index] - data.now[index];
+                let write = (part, value) => attrHandler.addUpdate(swapVar(WuxJobSwap.GetStatSuffix(name, part)), value);
+                write("old", data.now[index]);
+                write("new", picked[index]);
+                write("diff", difference > 0 ? `+${difference}` : `${difference}`);
+                write("dir", difference > 0 ? "up" : difference < 0 ? "down" : "0");
+                hasChange = hasChange || difference !== 0;
+            });
+            attrHandler.addUpdate(swapVar("_same"), jobName != undefined && jobName !== data.current && !hasChange ? "1" : "0");
+        },
+        pickJobSwap = function (eventinfo) {
+            let attributeHandler = new WorkerAttributeHandler();
+            attributeHandler.addMod(swapVar("_data"));
+            attributeHandler.addGetAttrCallback(function (attrHandler) {
+                let data = attrHandler.parseJSON(swapVar("_data"));
+                if (data.jobs != undefined && data.jobs[eventinfo.newValue] != undefined) {
+                    writeJobSwap(attrHandler, data, eventinfo.newValue);
+                }
+            });
+            attributeHandler.run();
+        },
+        // Closes the popup and equips the job picked in it.
+        confirmJobSwap = function () {
+            let jobName = "";
+            let attributeHandler = new WorkerAttributeHandler();
+            attributeHandler.addMod([swapVar(), swapVar("_pick"), swapVar("_data")]);
+            attributeHandler.addGetAttrCallback(function (attrHandler) {
+                let data = attrHandler.parseJSON(swapVar("_data"));
+                let picked = attrHandler.parseString(swapVar("_pick"));
+                // A second click finds the popup already closed.
+                if (attrHandler.parseString(swapVar()) === "on" && data.jobs != undefined
+                    && data.jobs[picked] != undefined && picked !== data.current) {
+                    jobName = picked;
+                }
+                attrHandler.addUpdate(swapVar(), "0");
+            });
+            attributeHandler.addFinishCallback(function () {
+                if (jobName !== "") {
+                    return equipJobByName(jobName);
+                }
+            });
             attributeHandler.run();
         };
 
@@ -217,7 +325,9 @@ var WuxWorkerJobs = WuxWorkerJobs || (function () {
         UpdateStats: updateStats,
         SeeTechniques: seeTechniques,
         ApplyJobSelection: applyJobSelection,
-        EquipJobFromEvent: equipJobFromEvent
+        OpenJobSwap: openJobSwap,
+        PickJobSwap: pickJobSwap,
+        ConfirmJobSwap: confirmJobSwap
     };
 }());
 

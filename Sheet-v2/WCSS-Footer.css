@@ -5522,6 +5522,13 @@ div.wuxButton.wuxManualButton:hover span {
     max-width: 760px;
 }
 
+/* "You have not contributed any ingredients": gone once one of this character's
+   ingredient rows is showing (a row shows while its own hidden field is not "0"). */
+.wuxCookMine:has(.repitem .wuxHiddenField-flag:not([value="0"])) + .wuxCookMineNone
+{
+    display: none;
+}
+
 .wuxCookIngredient
 {
     display: flex;
@@ -7675,12 +7682,6 @@ div.wuxButton.wuxManualButton:hover span {
     font-weight: bold;
 }
 
-/* The empty note, shown only when no job is equipped (below). */
-.wuxStyledPage .wuxCharSwap .wuxCharSwapJobNone
-{
-    display: none;
-}
-
 /* The click toggle: an invisible checkbox over the closed face, above the list (its
    z-index 30 holds the chips' own buttons). Open, it still covers the top entry (the
    current one), so clicking that closes the list. */
@@ -7698,33 +7699,19 @@ div.wuxButton.wuxManualButton:hover span {
     cursor: pointer;
 }
 
-/* The jobs as a click dropdown. Closed, it shows only the
-   equipped job (or "No job equipped") with a caret; clicking it (its wuxCharSwapToggle
-   checkbox, laid over the face) opens every job the character has over the cards
-   below, the equipped one first, and clicking the face again or picking one closes it. The list is always
-   placed over the same spot, so opening it never moves what's under the pointer. */
-.wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapChips,
-.wuxStyledPage .wuxCharSwap .wuxCharSwapJobRow .wuxCharSwapChips
+/* A click dropdown (the spirits). Closed, it shows only the current entry with a caret;
+   clicking it (its wuxCharSwapToggle checkbox, laid over the face) opens the list over the
+   cards below, the current one first, and clicking the face again or picking one closes it.
+   The list is always placed over the same spot, so opening it never moves what's under the
+   pointer. */
+.wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapChips
 {
     position: relative;
     display: block;
     height: 26px;
 }
 
-/* Each row's dropdown in its own layer, the jobs' above the spirits', so the open job
-   list covers the Spirit bar below it (both lists are z-index 30 inside). */
-.wuxStyledPage .wuxCharSwap .wuxCharSwapJobRow .wuxCharSwapChips
-{
-    z-index: 2;
-}
-
-.wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapChips
-{
-    z-index: 1;
-}
-
-.wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpiritList,
-.wuxStyledPage .wuxCharSwap .wuxCharSwapJobRow .wuxCharSwapJobList
+.wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapSpiritList
 {
     position: absolute;
     top: 0;
@@ -7738,8 +7725,7 @@ div.wuxButton.wuxManualButton:hover span {
     border-radius: 13px;
 }
 
-.wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapToggle:checked + .wuxCharSwapSpiritList,
-.wuxStyledPage .wuxCharSwap .wuxCharSwapJobRow .wuxCharSwapToggle:checked + .wuxCharSwapJobList
+.wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapToggle:checked + .wuxCharSwapSpiritList
 {
     padding: 4px;
     margin: -4px;
@@ -7749,57 +7735,52 @@ div.wuxButton.wuxManualButton:hover span {
     box-shadow: 0 6px 14px rgba(0, 0, 0, 0.5);
 }
 
-/* Closed: every job but the equipped one hidden. */
-.wuxStyledPage .wuxCharSwap .wuxCharSwapJobRow .wuxCharSwapJobList .wuxHiddenField-flag:not([value="0"]) + .wuxHiddenInlineField
-{
-    display: none;
-}
-
-.wuxStyledPage .wuxCharSwap .wuxCharSwapJobRow .wuxCharSwapJobList .wuxHiddenField-flag:not([value="0"]) + .wuxHiddenInlineField:has(.wuxJobSelection-flag[value="on"]),
-.wuxStyledPage .wuxCharSwap .wuxCharSwapJobRow .wuxCharSwapToggle:checked + .wuxCharSwapJobList .wuxHiddenField-flag:not([value="0"]) + .wuxHiddenInlineField
-{
-    display: block;
-}
-
-.wuxStyledPage .wuxCharSwap .wuxCharSwapJobRow .wuxCharSwapJobList .wuxHiddenInlineField:has(.wuxJobSelection-flag[value="on"])
-{
-    order: -1;
-}
-
-.wuxStyledPage .wuxCharSwap .wuxCharSwapJobRow .wuxButton.wuxCharSwapChip
+/* The job: the equipped one's name, or that there is none. A click opens the Change Job
+   popup (jobFace, WuxGS-Base.js). */
+.wuxStyledPage .wuxCharSwap .wuxCharSwapJobRow .wuxButton.wuxCharSwapJobOpen
 {
     display: block;
     width: 100%;
     box-sizing: border-box;
 }
 
-/* On the span: every button's own span is centered (WCSS-Base.css). */
-.wuxStyledPage .wuxCharSwap .wuxCharSwapJobRow .wuxButton.wuxCharSwapChip span
+.wuxStyledPage .wuxCharSwap .wuxButton.wuxCharSwapJobOpen > span
 {
+    display: flex;
+    align-items: center;
     text-align: left;
 }
 
-/* The caret on the closed face (the equipped job, or the empty note). */
-.wuxStyledPage .wuxCharSwap .wuxCharSwapJobRow .wuxCharSwapToggle:not(:checked) + .wuxCharSwapJobList .wuxJobSelection-flag[value="on"] + .wuxButton.wuxCharSwapChip span::after,
-.wuxStyledPage .wuxCharSwap .wuxCharSwapJobRow .wuxCharSwapJobNone::after
+.wuxStyledPage .wuxCharSwap .wuxButton.wuxCharSwapJobOpen span span
 {
-    content: "▾";
-    float: right;
-    margin-left: 8px;
+    padding: 0;
 }
 
-.wuxStyledPage .wuxCharSwap .wuxCharSwapJobRow .wuxCharSwapJobList:not(:has(.wuxJobSelection-flag[value="on"])) .wuxCharSwapJobNone
+.wuxStyledPage .wuxCharSwap .wuxCharSwapJobOpen .wuxCharSwapJobName
 {
-    display: block;
-    order: -2;
-    box-sizing: border-box;
-    padding: 0 22px;
-    border: 1px dashed #412d28;
-    border-radius: 12px;
-    font-family: Helvetica, Arial, sans-serif;
-    font-size: 12px;
-    line-height: 22px;
+    display: none;
+}
+
+.wuxStyledPage .wuxCharSwap .wuxCharSwapJobOpen .wuxJobSelection-flag[value="on"] + .wuxCharSwapJobName
+{
+    display: inline;
+    font-weight: bold;
+}
+
+.wuxStyledPage .wuxCharSwap .wuxButton.wuxCharSwapJobOpen span .wuxCharSwapJobNone
+{
     color: #d1bd9c;
+}
+
+.wuxStyledPage .wuxCharSwap .wuxCharSwapJobOpen .wuxJobSelection-flag[value="on"] ~ .wuxCharSwapJobNone
+{
+    display: none;
+}
+
+.wuxStyledPage .wuxCharSwap .wuxButton.wuxCharSwapJobOpen span .wuxCharSwapJobChange
+{
+    margin-left: auto;
+    color: #71B9DE;
 }
 
 /* The spirit dropdown (spiritPicks, WuxGS-Base.js): buttons picked out by the Affinity value. Closed, only the current spirit shows
@@ -13145,4 +13126,220 @@ input[type=hidden].wuxPageSet-Flag[value="Advancement"] ~ .wuxSheetBody .wuxAdvT
 .wuxGainsBox .wuxBuyButtons
 {
     justify-content: center;
+}
+
+/* The Change Job popup (printJobSwapOverlay, WuxGS-Base.js): the character's jobs beside
+   what the picked one does to their stats, one above the other when there's no room. */
+.wuxBuyBox.wuxGainsBox.wuxJobSwapBox
+{
+    max-width: 580px;
+}
+
+.wuxJobSwapColumns
+{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+}
+
+/* Two jobs to a row once the list has the whole width. */
+.wuxJobSwapJobs
+{
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    align-content: start;
+    gap: 5px;
+    flex: 1 1 170px;
+    min-width: 0;
+    padding-top: 4px;
+}
+
+.wuxJobSwapJobs .wuxGainsNote
+{
+    grid-column: 1 / -1;
+    margin-top: 2px;
+}
+
+.wuxJobSwapStats
+{
+    flex: 2 1 270px;
+    min-width: 0;
+}
+
+.wuxJobSwapJob
+{
+    position: relative;
+}
+
+.wuxCharacterSheet .wuxJobSwapBox .wuxJobSwapAccept span span
+{
+    padding: 0;
+}
+
+.wuxCharacterSheet .wuxJobSwapBox .wuxJobSwapInput
+{
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 2;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    /* The browser's own radio is round, and its corners don't take clicks. */
+    -webkit-appearance: none;
+    appearance: none;
+    border-radius: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.wuxJobSwapFace
+{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 8px;
+    padding: 5px 10px;
+    border: 1px solid #cdbf9f;
+    background: #fbf6ea;
+    font-family: Helvetica, Arial, sans-serif;
+    color: #3b2f1c;
+}
+
+.wuxJobSwapInput:hover + .wuxJobSwapFace
+{
+    border-color: #8a7550;
+}
+
+.wuxJobSwapInput:checked + .wuxJobSwapFace
+{
+    border-color: #6b1511;
+    background: #e5d6b4;
+    box-shadow: inset 3px 0 0 #6b1511;
+}
+
+.wuxJobSwapName
+{
+    font-size: 13px;
+    font-weight: bold;
+    line-height: 18px;
+}
+
+.wuxJobSwapEquipped
+{
+    display: none;
+    font-size: 11px;
+    line-height: 18px;
+    color: #6b1511;
+}
+
+.wuxJobSwapEquipped-flag[value="on"] + .wuxJobSwapEquipped
+{
+    display: inline;
+}
+
+.wuxJobSwapRole
+{
+    flex: 1 0 100%;
+    font-size: 11px;
+    line-height: 15px;
+    color: #69552f;
+}
+
+/* How many jobs they know: "0", "1", or "2" for more. */
+.wuxJobSwapNoJobs,
+.wuxJobSwapOneJob,
+.wuxJobSwapCount-flag[value="0"] + .wuxJobSwapColumns .wuxJobSwapStats
+{
+    display: none;
+}
+
+.wuxJobSwapCount-flag[value="0"] + .wuxJobSwapColumns .wuxJobSwapNoJobs,
+.wuxJobSwapCount-flag[value="1"] + .wuxJobSwapColumns .wuxJobSwapOneJob
+{
+    display: block;
+}
+
+.wuxJobSwapInfo
+{
+    margin: 4px 0 2px;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 12px;
+    line-height: 17px;
+    color: #4a3d28;
+}
+
+.wuxJobSwapBox .wuxJobSwapLine
+{
+    min-height: 22px;
+}
+
+/* The value now, the new one, then the difference. Only the new one while nothing changes. */
+.wuxJobSwapFigures
+{
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 13px;
+    line-height: 20px;
+    color: #69552f;
+}
+
+.wuxJobSwapNew
+{
+    min-width: 26px;
+    text-align: right;
+}
+
+.wuxJobSwapDiff
+{
+    min-width: 32px;
+    font-weight: bold;
+    text-align: right;
+}
+
+.wuxJobSwapDir-flag[value="0"] + .wuxJobSwapLine .wuxJobSwapOld
+{
+    display: none;
+}
+
+.wuxJobSwapDir-flag[value="0"] + .wuxJobSwapLine .wuxJobSwapDiff
+{
+    visibility: hidden;
+}
+
+.wuxJobSwapDir-flag[value="up"] + .wuxJobSwapLine .wuxJobSwapNew,
+.wuxJobSwapDir-flag[value="up"] + .wuxJobSwapLine .wuxJobSwapDiff
+{
+    font-weight: bold;
+    color: #1f6b47;
+}
+
+.wuxJobSwapDir-flag[value="down"] + .wuxJobSwapLine .wuxJobSwapNew,
+.wuxJobSwapDir-flag[value="down"] + .wuxJobSwapLine .wuxJobSwapDiff
+{
+    font-weight: bold;
+    color: #a3271c;
+}
+
+/* The buttons stay in view while the rest scrolls. */
+.wuxJobSwapFoot
+{
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    margin: 8px -14px -14px;
+    padding: 1px 14px 14px;
+    border-top: 1px solid #d8c8a6;
+    background: #f3ecdd;
+}
+
+.wuxCharacterSheet .wuxJobSwapBox .wuxJobSwapState-flag:not([value="new"]) + .wuxBuyButtons .wuxJobSwapAccept,
+.wuxCharacterSheet .wuxJobSwapBox .wuxJobSwapState-flag:not([value="current"]) + .wuxBuyButtons .wuxJobSwapCurrent
+{
+    display: none;
 }

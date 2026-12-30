@@ -577,7 +577,9 @@ class TokenTargetData extends TargetData {
             toolTip += statusHandler.printStatusSummary();
             // Only the text: whether the tooltip shows is set by Prep, conflict end and !ttooltip.
             this.setTooltip(toolTip);
-        } else {
+        } else if (!TokenTargetData.preparedType()) {
+            // Not during a conflict or its setup: a token being set up for one has no style yet when its
+            // starting Qi rebuilds the tooltip, which would switch it off for good.
             this.setTooltip("");
             this.showTooltip(false);
         }
@@ -644,10 +646,16 @@ class TokenTargetData extends TargetData {
         };
     }
 
+    // The type tokens are set up for: the running conflict's, else the one being set up.
+    static preparedType() {
+        let conflict = state.WuxConflictManager;
+        return conflict == undefined ? "" : conflict.conflictType || conflict.setupType || "";
+    }
+
     // The bar showing this resource right now, or 0 when no bar shows it (no conflict, the other
     // conflict type, or a token not set up for the conflict).
     getResourceBar(resourceName) {
-        let conflictType = state.WuxConflictManager == undefined ? "" : state.WuxConflictManager.conflictType;
+        let conflictType = TokenTargetData.preparedType();
         let bar = TokenTargetData.trackedResources()[resourceName].bars[conflictType];
         if (bar == undefined || !this.validateToken()) {
             return 0;
@@ -704,13 +712,13 @@ class TokenTargetData extends TargetData {
     }
 
     getFavor() {
-        if (state.WuxConflictManager.conflictType == "Social") {
+        if (TokenTargetData.preparedType() == "Social") {
             return this.getBarValue(3);
         }
         return 0;
     }
     getMaxFavor() {
-        if (state.WuxConflictManager.conflictType == "Social") {
+        if (TokenTargetData.preparedType() == "Social") {
             return this.getBarMax(3);
         }
         return 0;
@@ -1004,11 +1012,6 @@ class TokenTargetData extends TargetData {
         this.modifyStatus(attributeHandler, statusDefinitionName, "set", rank);
     }
 
-    showAddStatusList(statusType) {
-        let statusObject = new StatusHandler();
-        return statusObject.printAddStatusPage(this, statusType);
-    }
-    
     addStatus(attributeHandler, statusDefinitionName, rank) {
         this.modifyStatus(attributeHandler, statusDefinitionName, "add", rank);
     }
@@ -1035,7 +1038,7 @@ class TokenTargetData extends TargetData {
         EdgeState.setSheet(this.charId, tokenNoteReference.statusHandler.hasStatus("Stat_Injured") ? true : false);
     }
 
-    removeAllStatus(attributeHandler) {
+    removeAllStatus(attributeHandler, keptNames) {
         let tokenTargetData = this;
         FocusEffects.Clear(this.charId);
         tokenTargetData.refreshCombatDetails(attributeHandler);
@@ -1043,7 +1046,7 @@ class TokenTargetData extends TargetData {
         attributeHandler.addGetAttrCallback(function (attrHandler) {
             let tokenNoteReference = tokenTargetData.getNoteReference();
             let wasInjured = tokenNoteReference.statusHandler.hasStatus("Stat_Injured");
-            tokenNoteReference.statusHandler.removeAllStatus();
+            tokenNoteReference.statusHandler.removeAllStatus(keptNames);
             tokenTargetData.saveNoteReference(tokenNoteReference);
             if (wasInjured) {
                 tokenTargetData.updateSheetEdge(tokenNoteReference);
@@ -1890,10 +1893,31 @@ var TargetReference = TargetReference || (function () {
                     commandClearActiveTargets();
                     break;
                 case "!tokenoptions":
-                    commandShowTokenOptions(msg, content);
+                    commandShowTokenOptions(msg);
                     break;
+                case "!conflictoptions":
+                    commandShowConflictOptions(msg);
+                    break;
+                // !partyoptions is its old name, kept for existing macros.
+                case "!adventureoptions":
                 case "!partyoptions":
-                    commandShowPartyOptions(msg);
+                    commandShowAdventureOptions(msg);
+                    break;
+                case "!conflictadd":
+                    commandConflictAdd(msg, TokenReference.GetTokenTargetDataArray(msg), content, false);
+                    break;
+                case "!conflictjoin":
+                    commandConflictAdd(msg, TokenReference.GetTokenTargetDataArray(msg), content, true);
+                    break;
+                case "!conflictremove":
+                    commandConflictRemove(msg, TokenReference.GetTokenTargetDataArray(msg));
+                    break;
+                case "!conflictclear":
+                    if (!state.WuxConflictManager.conflictType) {
+                        resetPreparedTokens();
+                    }
+                    clearActiveTargetData();
+                    commandShowConflictOptions(msg);
                     break;
                 case "!mcheckstatus":
                     content = getMessageTarget(content);
@@ -1962,10 +1986,6 @@ var TargetReference = TargetReference || (function () {
                     break;
                 case "!tresetsocial":
                     commandResetSocial(msg, TokenReference.GetTokenTargetDataArray(msg));
-                    break;
-                case "!maddstatuslist":
-                    content = getMessageTarget(content);
-                    commandAddStatusList(msg, content.targets, content.content);
                     break;
                 case "!maddstatus":
                     content = getMessageTarget(content);
@@ -2039,6 +2059,10 @@ var TargetReference = TargetReference || (function () {
             let outputMessage = [];
             outputMessage.push(`Ally Team: ${getTargetListNames(allyTeam, true)}`);
             outputMessage.push(`Enemy Team: ${getTargetListNames(enemyTeam, true)}`);
+            let otherTeam = getActiveTargetsOnTeam(2);
+            if (otherTeam.length > 0) {
+                outputMessage.push(`Other Team: ${getTargetListNames(otherTeam, true)}`);
+            }
 
             let messageObject = new SystemInfoMessage(outputMessage);
             messageObject.setSender("System");
@@ -2046,6 +2070,8 @@ var TargetReference = TargetReference || (function () {
         },
 
         commandAddCharacter = function (msg, targets, teamIndex) {
+            teamIndex = getValidTeamIndex(teamIndex);
+            nameUnnamedGenerics(targets);
             _.each(targets, function (tokenTargetData) {
                 tokenTargetData.setTeamIndex(teamIndex);
                 addToActiveCharacters(tokenTargetData);
@@ -2113,153 +2139,308 @@ var TargetReference = TargetReference || (function () {
             return output;
         },
 
-        // !tokenoptions [more] - whispers the sender a card of buttons for the selected token(s).
-        // Rows depend on the conflict phase; "more" shows the rarely used Combat and Rewards rows.
-        commandShowTokenOptions = function (msg, content) {
+        // !tokenoptions - whispers the sender a card of buttons for the selected token(s), laid out
+        // by importance: the main actions large, then the sections used during play, and the
+        // rarely used ones as links under Manage.
+        commandShowTokenOptions = function (msg) {
             let sender = msg.who;
             let isGM = playerIsGM(msg.playerid);
             let conflictType = state.WuxConflictManager.conflictType;
-            let teamIndex = isGM ? "?{Set team index|0}" : "0";
+            let inConflict = conflictType == "Battle" || conflictType == "Social";
             let output = tokenOptionHeader("Token Options", getConflictPhaseText());
 
-            if (String(content).trim().toLowerCase() == "more") {
-                let combatButtons = [tokenOptionButton("Add", `taddtoconflict ${teamIndex}`)];
-                if (isGM) {
-                    combatButtons.push(tokenOptionButton("Remove", "actrem"));
-                }
-                output += tokenOptionRow("Combat", combatButtons);
-                if (isGM) {
-                    output += tokenOptionRow("Rewards", [
-                        tokenOptionButton("Give TP", `tpp ?{Amount of TP|0}`),
-                        tokenOptionButton("Give XP", `txp ?{Amount of XP|0}`)
-                    ]);
-                }
-                output += tokenOptionRow("", [tokenOptionButton("‹ Back", "tokenoptions")]);
-                sendTokenOptionsCard(output, sender);
-                return;
-            }
-
-            let tokenButtons = [tokenOptionButton("Tooltip Show/Hide", "ttooltip")];
-            if (isGM) {
-                tokenButtons.push(tokenOptionButton("Update", "tharddetails"));
-                tokenButtons.push(tokenOptionButton("Reset", "treset"));
-            }
-            if (conflictType == "Battle" || conflictType == "Social") {
-                tokenButtons.push(tokenOptionButton("Prep", `tconflictstate ${conflictType}@${teamIndex}`));
-            } else {
-                tokenButtons.push(tokenOptionButton("Prep Battle", `tconflictstate Battle@${teamIndex}`));
-                tokenButtons.push(tokenOptionButton("Prep Social", `tconflictstate Social@${teamIndex}`));
-            }
-            output += tokenOptionRow("Token", tokenButtons);
-
-            if (conflictType == "Battle" || conflictType == "Social") {
-                output += tokenOptionRow("Turn", [
-                    tokenOptionButton("Start Turn", "startturn"),
-                    tokenOptionButton("End Turn", "endturn")
+            // Main actions: the turn during a conflict. Organizing one is the GM's !conflictoptions;
+            // players can still get their own tokens ready and join as Allies.
+            if (inConflict) {
+                output += tokenOptionGrid(2, [
+                    tokenOptionButton("▶ Start Turn", "startturn", "primary"),
+                    tokenOptionButton("■ End Turn", "endturn", "primary")
+                ]);
+            } else if (!isGM) {
+                output += tokenOptionGrid(2, [
+                    tokenOptionButton("Prep Battle", `tconflictstate Battle@0`, "primary"),
+                    tokenOptionButton("Prep Social", `tconflictstate Social@0`, "primary")
                 ]);
             }
 
-            let nameButtons = [tokenOptionButton("Show/Hide", "tshownames toggle")];
-            if (isGM) {
-                nameButtons.push(tokenOptionButton("Generate", "tgenname"));
-            }
-            output += tokenOptionRow("Names", nameButtons);
-
             let conditionals = `Aflame|Angered|Bleeding|Frightened|Willbreak Cast`;
             let effectButtons = [];
+            if (inConflict) {
+                effectButtons.push(tokenOptionButton("Condition", `tconditional ?{Choose your conditional|${conditionals}}`));
+            }
+            effectButtons.push(tokenOptionButton("Advantage", `tsetadv ?{Set Advantage value. Negative values become disadvantage|1}`));
+
             switch (conflictType) {
                 case "Battle":
                     let healButtons = [];
                     if (isGM) {
                         healButtons.push(tokenOptionButton("Full", "tfullheal"));
                     }
-                    healButtons.push(tokenOptionButton("+Surge", "thealsurge ?{How much surge to add?|1}"));
-                    healButtons.push(tokenOptionButton("+Vitality", "thealvit ?{How much vitality to add?|1}"));
+                    healButtons.push(tokenOptionButton("Surge", "thealsurge ?{How much surge to add?|1}"));
+                    healButtons.push(tokenOptionButton("Vitality", "thealvit ?{How much vitality to add?|1}"));
                     healButtons.push(tokenOptionButton("Wounds", "twound ?{How many Wounds to add? Negative heals them|-1}"));
-                    healButtons.push(tokenOptionButton("+Qi", "ten ?{How much qi to add?|1}"));
-                    output += tokenOptionRow("Heal", healButtons);
-                    effectButtons.push(tokenOptionButton("Condition", `tconditional ?{Choose your conditional|${conditionals}}`));
+                    healButtons.push(tokenOptionButton("Qi", "ten ?{How much qi to add?|1}"));
+                    output += tokenOptionSection("Heal") + tokenOptionGrid(3, healButtons);
                     break;
                 case "Social":
                     let requestTypes = WuxDef.Filter([new DatabaseFilterData("group", "RequestType")]);
                     let requestList = requestTypes.map(function (requestType) { return requestType.getTitle(); }).join("|");
                     let socialButtons = [];
-                    if (isGM) {
-                        socialButtons.push(tokenOptionButton("Reset", "tresetSocial"));
-                    }
-                    socialButtons.push(tokenOptionButton("+Qi", "ten ?{How much qi to add?|1}"));
+                    socialButtons.push(tokenOptionButton("Qi", "ten ?{How much qi to add?|1}"));
                     socialButtons.push(tokenOptionButton("Request", `tss ?{Set the difficulty of the request|${requestList}}`));
                     socialButtons.push(tokenOptionButton("Influence", "tinfluence ?{Set the influence level of the character|0}"));
-                    output += tokenOptionRow("Social", socialButtons);
-                    effectButtons.push(tokenOptionButton("Condition", `tconditional ?{Choose your conditional|${conditionals}}`));
+                    if (isGM) {
+                        socialButtons.push(tokenOptionButton("Reset Social", "tresetSocial", "danger"));
+                    }
+                    output += tokenOptionSection("Social") + tokenOptionGrid(3, socialButtons);
                     break;
             }
-            effectButtons.push(tokenOptionButton("Advantage", `tsetadv ?{Set Advantage value. Negative values become disadvantage|1}`));
-            output += tokenOptionRow("Effects", effectButtons);
-            output += tokenOptionRow("", [tokenOptionButton("More ›", "tokenoptions more")]);
+            output += tokenOptionSection("Effects") + tokenOptionGrid(2, effectButtons);
+
+            let tokenLinks = [];
+            if (inConflict && !isGM) {
+                tokenLinks.push(tokenOptionLink("Prep", `tconflictstate ${conflictType}@0`));
+            }
+            if (isGM) {
+                tokenLinks.push(tokenOptionLink("Update", "tharddetails"));
+                tokenLinks.push(tokenOptionLink("Reset", "treset", "danger"));
+            }
+            tokenLinks.push(tokenOptionLink("Tooltip", "ttooltip"));
+            let nameLinks = [tokenOptionLink("Show/Hide", "tshownames toggle")];
+            if (isGM) {
+                nameLinks.push(tokenOptionLink("Generate", "tgenname"));
+            }
+            output += tokenOptionSection("Manage");
+            output += tokenOptionLinks("Token", tokenLinks);
+            output += tokenOptionLinks("Names", nameLinks);
+            if (!isGM) {
+                output += tokenOptionLinks("Combat", [tokenOptionLink("Add", "taddtoconflict 0")]);
+            }
+            if (isGM) {
+                output += tokenOptionLinks("Rewards", [
+                    tokenOptionLink("Give TP", `tpp ?{Amount of TP|0}`),
+                    tokenOptionLink("Give XP", `txp ?{Amount of XP|0}`)
+                ]);
+            }
 
             sendTokenOptionsCard(output, sender);
         },
 
-        // !partyoptions - whispers the sender the conflict and adventure buttons. Everything is
-        // always shown; the button for the next conflict step is highlighted.
-        commandShowPartyOptions = function (msg) {
-            let sender = msg.who;
+        // !conflictoptions - whispers the sender the card that organizes a conflict, laid out like
+        // !tokenoptions. Before one: pick its type, add the selected tokens to teams, start it.
+        // During one: its next step, the teams, and ending it.
+        commandShowConflictOptions = function (msg) {
+            sendConflictOptions(msg.who, playerIsGM(msg.playerid));
+        },
+
+        // The GM's card, whoever set off what is showing it.
+        showConflictOptionsToGM = function () {
+            sendConflictOptions("GM", true);
+        },
+
+        sendConflictOptions = function (sender, isGM) {
             let conflict = state.WuxConflictManager;
             let inConflict = conflict.conflictType == "Battle" || conflict.conflictType == "Social";
             let nextStep = !inConflict ? "" : (!conflict.initiativeRolled ? "rollinit" : (conflict.isRoundUpdate ? "endroundupdate" : "startround"));
+            let types = ["Battle", "Social"];
 
-            let output = tokenOptionHeader("Party Options", getConflictPhaseText());
-            output += tokenOptionRow("Party", [
-                tokenOptionButton("Check", "actcheck"),
-                tokenOptionButton("Clear All", "actclr")
-            ]);
-            output += tokenOptionRow("Start", [
-                tokenOptionButton("Battle", "cmbstartbattle"),
-                tokenOptionButton("Social", "cmbstartsocial")
-            ]);
-            output += tokenOptionRow("Turns", [
-                tokenOptionButton("Roll Init", "rollinit", nextStep == "rollinit"),
-                tokenOptionButton("End Upkeep", "endroundupdate", nextStep == "endroundupdate"),
-                tokenOptionButton("Next Round", "startround", nextStep == "startround")
-            ]);
-            output += tokenOptionRow("Finish", [
-                tokenOptionButton("Conflict XP", "conflictxp"),
-                tokenOptionButton("End", "endcombat")
-            ]);
+            let output = tokenOptionHeader("Conflict Options", getConflictPhaseText());
+            if (inConflict) {
+                let turnSteps = [["End Upkeep", "endroundupdate"], ["Next Round", "startround"]];
+                if (isGM) {
+                    turnSteps.unshift(["Roll Init", "rollinit"]);
+                }
+                let next = turnSteps.find(step => step[1] == nextStep);
+                if (next != undefined) {
+                    output += tokenOptionGrid(1, [tokenOptionButton(`${next[0]} ▶`, next[1], "primary")]);
+                }
+                let otherSteps = turnSteps.filter(step => step[1] != nextStep)
+                    .map(step => tokenOptionButton(step[0], step[1]));
+                output += tokenOptionGrid(otherSteps.length, otherSteps);
+                output += tokenOptionGrid(2, [
+                    tokenOptionButton("Conflict XP", "conflictxp"),
+                    tokenOptionButton("End Conflict", "endcombat", "danger")
+                ]);
+                if (isGM) {
+                    output += tokenOptionSection("Teams") + getConflictTeams(true);
+                }
+            } else {
+                output += tokenOptionSection("1 · Type") + tokenOptionGrid(2, types.map(
+                    type => tokenOptionButton(type, `cmbsettype ${type}`, conflict.setupType == type ? "primary" : undefined)));
+                if (isGM) {
+                    output += tokenOptionSection("2 · Teams") + getConflictTeams(false);
+                }
+                let startButtons = [tokenOptionButton(
+                    `Start ${conflict.setupType || "Conflict"} ▶`, "cmbstart", conflict.setupType ? "primary" : undefined)];
+                if (isGM) {
+                    startButtons.unshift(tokenOptionButton(`${conflict.healOnStart ? "☑" : "☐"} Full heal for battle`, "cmbhealonstart", conflict.healOnStart ? "on" : undefined));
+                }
+                if (isGM && (conflict.setupType || hasActiveTargets())) {
+                    startButtons.push(tokenOptionButton("Cancel", "cmbcancel", "danger"));
+                }
+                output += tokenOptionSection("3 · Start") + tokenOptionGrid(1, startButtons);
+            }
 
-            if (playerIsGM(msg.playerid)) {
+            let manageLinks = "";
+            if (inConflict) {
+                manageLinks += tokenOptionLinks("Restart as", types.map(type => tokenOptionLink(type, `cmbstart ${type}`)));
+            }
+            if (!isGM) {
+                manageLinks += tokenOptionLinks("Teams", [
+                    tokenOptionLink("Check", "actcheck"),
+                    tokenOptionLink("Clear All", "actclr", "danger")
+                ]);
+            }
+            if (manageLinks) {
+                output += tokenOptionSection("Manage") + manageLinks;
+            }
+
+            sendTokenOptionsCard(output, sender);
+        },
+
+        // !adventureoptions - whispers the sender what the party does outside a conflict. Players
+        // get the ones anyone may use. Everything about a conflict is on !conflictoptions, and
+        // foraging is on the Exploration Options that Explore brings up.
+        commandShowAdventureOptions = function (msg) {
+            let sender = msg.who;
+            let isGM = playerIsGM(msg.playerid);
+            let location = (state.WuxAdventureState || {}).currentLocation || "";
+
+            let output = tokenOptionHeader("Adventure Options", location || "No location set");
+
+            if (isGM) {
+                output += tokenOptionSection("Checks") + tokenOptionGrid(3, [
+                    tokenOptionButton("Notice", "tnotice"),
+                    tokenOptionButton("Empathy", "tempathy"),
+                    tokenOptionButton("Lore", "tskillgroupcheck Lore")
+                ]);
+            }
+
+            output += tokenOptionSection("Journey");
+            if (isGM) {
                 const locationTypes = WuxDef.Filter(new DatabaseFilterData("group", "LocationType"));
                 const locationOptions = locationTypes.map(function (lt) { return lt.title; }).join("|");
-                let adventureButtons = [
-                    tokenOptionButton("Options", `adventureoptions ?{Choose Location|${locationOptions}}|||?{Water Source|No Water|Freshwater|Saltwater}|||?{Item Density|Normal|Plentiful|Scarce|Barren}`),
+                output += tokenOptionGrid(2, [
+                    tokenOptionButton("Explore", `explorationoptions ?{Choose Location|${locationOptions}}|||?{Water Source|No Water|Freshwater|Saltwater}|||?{Item Density|Normal|Plentiful|Scarce|Barren}`, "primary"),
                     tokenOptionButton("Rest", "rest")
-                ];
+                ]);
+            }
+            output += tokenOptionLinks("Area", [
+                tokenOptionLink("Current Area", "explorationoptions"),
+                tokenOptionLink("Materials", "seematerials")
+            ]);
+            if (isGM) {
+                output += tokenOptionLinks("Harmony", [
+                    tokenOptionLink("Passion", "passion"),
+                    tokenOptionLink("Hungry", "wenthungry"),
+                    tokenOptionLink("No Sleep", "nosleep")
+                ]);
+                output += tokenOptionLinks("Rewards", [
+                    tokenOptionLink("Give TP", `tpp ?{Amount of TP|0}`),
+                    tokenOptionLink("Give XP", `txp ?{Amount of XP|0}`)
+                ]);
+            }
+
+            output += tokenOptionSection("Cook");
+            let cookLinks = [tokenOptionLink("View Pot", "viewcooking")];
+            if (isGM) {
+                output += tokenOptionGrid(2, [
+                    tokenOptionButton("Start Cooking", "startcooking"),
+                    tokenOptionButton("End Cooking", "endcooking", "danger")
+                ]);
                 const meals = WuxItems.Filter([new DatabaseFilterData("group", "Meal")]);
                 if (meals.length > 0) {
                     const mealOptions = meals.map(function (m) { return m.name; }).join("|");
-                    adventureButtons.push(tokenOptionButton("Give Meal", `givemeal ?{Choose Meal|${mealOptions}}|||?{Savoury?|No|Yes,savoury}`));
+                    cookLinks.unshift(tokenOptionLink("Meal", `givemeal ?{Choose Meal|${mealOptions}}|||?{Savoury?|No|Yes,savoury}`));
                 }
-                output += tokenOptionRow("Adventure", adventureButtons);
-                output += tokenOptionRow("Harmony", [
-                    tokenOptionButton("Passion", "passion"),
-                    tokenOptionButton("Went Hungry", "wenthungry"),
-                    tokenOptionButton("No Sleep", "nosleep")
-                ]);
-                output += tokenOptionRow("Cooking", [
-                    tokenOptionButton("Start", "startcooking"),
-                    tokenOptionButton("Cook", "cook"),
-                    tokenOptionButton("End", "endcooking")
+            }
+            output += tokenOptionLinks("More", cookLinks);
+
+            // Whoever has locked in can be let back in to change their ingredients.
+            const cooking = state.WuxCookingEvent || {};
+            const lockedCooks = cooking.active
+                ? Object.values(cooking.tokens).filter(function (cook) { return cook.lockedIn; })
+                : [];
+            if (isGM && lockedCooks.length > 0) {
+                output += tokenOptionLinks("Unlock", lockedCooks.map(function (cook) {
+                    return tokenOptionLink(cook.displayName || cook.charName, `unlockingredients ${cook.charId}`);
+                }));
+            }
+
+            if (!isGM) {
+                output += tokenOptionSection("Manage") + tokenOptionLinks("Conflict", [
+                    tokenOptionLink("Conflict Options", "conflictoptions")
                 ]);
             }
 
             sendTokenOptionsCard(output, sender);
+        },
+
+        getTeamStyle = function (teamIndex) {
+            return ["ally", "foe", "other"][teamIndex];
+        },
+
+        // The buttons that add the selected tokens to a team, and who is on each team. In a running
+        // conflict, adding also sets the token up for it; the "No reset" links join it as it is.
+        getConflictTeams = function (inConflict) {
+            let teams = state.WuxConflictManager.teams;
+            let output = `<div class="sheet-wuxOptNote">Select tokens, then add them to a team</div>`;
+            output += tokenOptionTeamRow("Add", teams.map(
+                (team, index) => tokenOptionButton(team.name, `conflictadd ${index}`, getTeamStyle(index))));
+            teams.forEach(function (team, index) {
+                let counts = new Map();
+                getActiveTargetsOnTeam(index).forEach(function (tokenTargetData) {
+                    let name = tokenTargetData.displayName;
+                    counts.set(name, (counts.get(name) || 0) + 1);
+                });
+                let names = Array.from(counts, ([name, count]) => count > 1 ? `${name} ×${count}` : name).join(", ");
+                output += `<div class="sheet-wuxOptRoster"><span class="sheet-wuxOptRosterTeam sheet-wuxOpt${["Ally", "Foe", "Other"][index]}">${team.name}</span><span>${names || "—"}</span></div>`;
+            });
+            if (inConflict) {
+                output += tokenOptionLinks("No reset", teams.map(
+                    (team, index) => tokenOptionLink(team.name, `conflictjoin ${index}`, getTeamStyle(index))));
+            }
+            output += tokenOptionLinks("Tokens", [
+                tokenOptionLink("Remove", "conflictremove", "danger"),
+                tokenOptionLink("Clear All", "conflictclear", "danger")
+            ]);
+            return output;
+        },
+
+        // The selected tokens join a team and are set up for the conflict's type straight away,
+        // unless keepToken. With no type chosen yet, choosing one sets them up.
+        commandConflictAdd = function (msg, targets, content, keepToken) {
+            if (targets.length == 0) {
+                let warningMessage = new SystemInfoMessage("Select the tokens to add first.");
+                warningMessage.setSender("System");
+                WuxMessage.SendToSenderAndGM(warningMessage, msg);
+                return;
+            }
+            let conflictType = TokenTargetData.preparedType();
+            let teamIndex = getValidTeamIndex(content);
+            if (conflictType && !keepToken) {
+                setTokensForConflict(targets, conflictType, teamIndex, true);
+            } else {
+                addTokensToTeam(targets, teamIndex);
+            }
+            commandShowConflictOptions(msg);
+        },
+
+        commandConflictRemove = function (msg, targets) {
+            _.each(targets, function (tokenTargetData) {
+                // Before the start, taking a token out also undoes its setup.
+                if (!state.WuxConflictManager.conflictType && getPreparedTokens()[tokenTargetData.tokenId]) {
+                    undoPreparedToken(tokenTargetData);
+                }
+                removeActiveTargetData(tokenTargetData.tokenId);
+            });
+            commandShowConflictOptions(msg);
         },
 
         getConflictPhaseText = function () {
             let conflict = state.WuxConflictManager;
             if (conflict.conflictType != "Battle" && conflict.conflictType != "Social") {
-                return "No conflict";
+                return conflict.setupType ? `Setting up ${conflict.setupType}` : "No conflict";
             }
             return `${conflict.conflictType} · Round ${conflict.round}`;
         },
@@ -2272,9 +2453,12 @@ var TargetReference = TargetReference || (function () {
 
         commandCheckStatus = function (msg, targets) {
             _.each(targets, function (tokenTargetData) {
-                let outputMessage;
+                // Reads everything the tooltip is built from; nothing is written.
+                let attributeHandler = new SandboxAttributeHandler(tokenTargetData.charId);
+                tokenTargetData.refreshCombatDetails(attributeHandler);
+                let outputMessage = tokenTargetData.combatDetails.combatDetails.printStatCard(tokenTargetData.displayName);
                 let tokenNoteReference = tokenTargetData.getNoteReference();
-                outputMessage = tokenNoteReference.statusHandler.getStatusDetailsMessage(tokenTargetData, "All", true);
+                outputMessage += tokenNoteReference.statusHandler.getStatusDetailsMessage(tokenTargetData, "All", true);
                 
                 let messageObject = new SystemInfoMessage(outputMessage);
                 messageObject.setSender("System");
@@ -2286,27 +2470,177 @@ var TargetReference = TargetReference || (function () {
             return `<div class="sheet-wuxOptHeader"><span class="sheet-wuxOptTitle">${title}</span><span class="sheet-wuxOptPhase">${phase}</span></div>`;
         },
 
-        tokenOptionRow = function (label, buttons) {
-            return `<div class="sheet-wuxOptRow"><span class="sheet-wuxOptLabel">${label}</span><span class="sheet-wuxOptButtons">${buttons.join("")}</span></div>`;
+        tokenOptionSection = function (title) {
+            return `<div class="sheet-wuxCardSection"><span class="sheet-wuxCardSectionTitle">${title}</span></div>`;
         },
 
-        tokenOptionButton = function (name, message, isNextStep) {
-            let rowClass = isNextStep == true ? "sheet-wuxInlineRow sheet-wuxOptNext" : "sheet-wuxInlineRow";
-            return `<span class="${rowClass}">[${name}](!${message})</span> `;
+        // Buttons of equal width, the given number (1 to 3) to a row.
+        tokenOptionGrid = function (columns, buttons) {
+            return `<div class="sheet-wuxOptGrid sheet-wuxOptGrid${columns}">${buttons.join("")}</div>`;
+        },
+
+        // A labeled line with one button for each team.
+        tokenOptionTeamRow = function (label, buttons) {
+            return `<div class="sheet-wuxOptTeams"><span class="sheet-wuxOptTeamLabel">${label}</span>${buttons.join("")}</div>`;
+        },
+
+        // style (optional): "primary" for a main action, "danger" for one that undoes things, "on"
+        // for a setting that is switched on, or a team's color ("ally", "foe", "other").
+        getTokenOptionStyle = function (style) {
+            let styleClasses = {
+                primary: " sheet-wuxOptPrimary", danger: " sheet-wuxOptDanger", on: " sheet-wuxOptOn",
+                ally: " sheet-wuxOptAlly", foe: " sheet-wuxOptFoe", other: " sheet-wuxOptOther"
+            };
+            return styleClasses[style] || "";
+        },
+
+        tokenOptionButton = function (name, message, style) {
+            return `<span class="sheet-wuxOptBtn${getTokenOptionStyle(style)}">[${name}](!${message})</span>`;
+        },
+
+        // A labeled line of small text links, for what is rarely used.
+        tokenOptionLinks = function (label, links) {
+            return `<div class="sheet-wuxOptLinks"><span class="sheet-wuxOptLabel">${label}</span>${links.join("")}</div>`;
+        },
+
+        tokenOptionLink = function (name, message, style) {
+            return `<span class="sheet-wuxOptLink${getTokenOptionStyle(style)}">[${name}](!${message})</span>`;
+        },
+
+        // 0 Ally, 1 Enemy, 2 Other; anything else counts as Ally.
+        getValidTeamIndex = function (value) {
+            let teamIndex = parseInt(value);
+            return state.WuxConflictManager.teams[teamIndex] != undefined ? teamIndex : 0;
+        },
+
+        // Which type each token in the conflict has been set up for, by token id. Kept apart from
+        // the token data, which outlives the conflict.
+        getPreparedTokens = function () {
+            let activeCharacters = state.TargetReference.activeCharacters;
+            activeCharacters.prepared = activeCharacters.prepared || {};
+            return activeCharacters.prepared;
+        },
+
+        // Sets a token up for the conflict type. canHeal: the GM's full heal for battle applies.
+        prepareToken = function (tokenTargetData, conflictType, canHeal) {
+            let prepared = getPreparedTokens();
+            let previousType = prepared[tokenTargetData.tokenId];
+            // Before a token's first setup, so that setup can then add the statuses a meal or
+            // rest has queued on the sheet for this battle.
+            if (canHeal && previousType == undefined && isFullHealOn(conflictType)) {
+                let attributeHandler = new SandboxAttributeHandler(tokenTargetData.charId);
+                clearStatuses(tokenTargetData, attributeHandler, []);
+                attributeHandler.run();
+            }
+            // The third bar is only the social one's.
+            if (previousType == "Social" && conflictType != "Social") {
+                tokenTargetData.setBar(3, undefined, true, true);
+            }
+            let attributeHandler = new SandboxAttributeHandler(tokenTargetData.charId);
+            TokenReference.SetTokenForConflict(conflictType, tokenTargetData, attributeHandler);
+            attributeHandler.run();
+            prepared[tokenTargetData.tokenId] = conflictType;
+            if (canHeal) {
+                healForBattle(tokenTargetData);
+            }
+        },
+
+        isFullHealOn = function (conflictType) {
+            return !!state.WuxConflictManager.healOnStart && conflictType == "Battle";
+        },
+
+        clearStatuses = function (tokenTargetData, attributeHandler, keptNames) {
+            tokenTargetData.removeAllStatus(attributeHandler, keptNames);
+            if (tokenTargetData.getInjured()) {
+                tokenTargetData.setInjured(false, attributeHandler);
+            }
+        },
+
+        getPresetStatuses = function () {
+            return WuxDef.Filter([new DatabaseFilterData("group", "Status")]).filter(def => def.presetStatus);
+        },
+
+        // With full heal on, for a token set up for battle: HP and Will to full and its statuses
+        // removed, all but those queued for this battle. Its Vitality is refilled by the setup
+        // itself; Surges and Wounds are left as they are.
+        healForBattle = function (tokenTargetData) {
+            if (!isFullHealOn(getPreparedTokens()[tokenTargetData.tokenId])) {
+                return;
+            }
+            let attributeHandler = new SandboxAttributeHandler(tokenTargetData.charId);
+            tokenTargetData.setHpToFull(attributeHandler);
+            tokenTargetData.setWillToFull(attributeHandler);
+            clearStatuses(tokenTargetData, attributeHandler, getPresetStatuses().map(def => def.name));
+            attributeHandler.run();
+        },
+
+        // Undoing a setup hands the queued statuses back to the sheet, for the next battle.
+        // Exhausted and ranked ones were never taken off it.
+        returnQueuedStatuses = function (tokenTargetData) {
+            let statusHandler = tokenTargetData.getNoteReference().statusHandler;
+            let queued = getPresetStatuses().filter(
+                def => !def.hasRanks && def.name != "Stat_Exhausted" && statusHandler.hasStatus(def.name));
+            if (queued.length == 0) {
+                return;
+            }
+            let attributeHandler = new SandboxAttributeHandler(tokenTargetData.charId);
+            queued.forEach(function (def) {
+                attributeHandler.addUpdate(def.getVariable(), "on");
+                tokenTargetData.removeStatus(attributeHandler, def.name);
+            });
+            attributeHandler.run();
+        },
+
+        undoPreparedToken = function (tokenTargetData) {
+            returnQueuedStatuses(tokenTargetData);
+            TokenReference.ResetTokenDisplay(tokenTargetData);
+        },
+
+        // Sets up whoever in the conflict isn't yet set up for this type, or everyone with isForced.
+        prepareActiveTokens = function (conflictType, isForced) {
+            iterateOverActiveTargetData(function (tokenTargetData) {
+                if (isForced || getPreparedTokens()[tokenTargetData.tokenId] !== conflictType) {
+                    prepareToken(tokenTargetData, conflictType, true);
+                }
+            });
+        },
+
+        healPreparedTokens = function () {
+            iterateOverActiveTargetData(healForBattle);
+        },
+
+        resetPreparedTokens = function () {
+            iterateOverActiveTargetData(function (tokenTargetData) {
+                if (getPreparedTokens()[tokenTargetData.tokenId]) {
+                    undoPreparedToken(tokenTargetData);
+                }
+            });
+        },
+
+        addTokensToTeam = function (targets, teamIndex) {
+            nameUnnamedGenerics(targets);
+            _.each(targets, function (tokenTargetData) {
+                tokenTargetData.setTeamIndex(teamIndex);
+                addToActiveCharacters(tokenTargetData);
+            });
+        },
+
+        setTokensForConflict = function (targets, conflictType, teamIndex, canHeal) {
+            nameUnnamedGenerics(targets);
+            _.each(targets, function (tokenTargetData) {
+                tokenTargetData.setTeamIndex(teamIndex);
+                addToActiveCharacters(tokenTargetData);
+                prepareToken(tokenTargetData, conflictType, canHeal);
+            });
         },
 
         commandSetConflictState = function (msg, targets, content) {
             let contentSplit = content.split("@");
             let conflictState = contentSplit[0];
-            let teamIndex = contentSplit.length > 1 && !isNaN(parseInt(contentSplit[1])) ? parseInt(contentSplit[1]) : 0;
+            let teamIndex = getValidTeamIndex(contentSplit[1]);
 
-            _.each(targets, function (tokenTargetData) {
-                let attributeHandler = new SandboxAttributeHandler(tokenTargetData.charId);
-                tokenTargetData.setTeamIndex(teamIndex);
-                addToActiveCharacters(tokenTargetData);
-                TokenReference.SetTokenForConflict(conflictState, tokenTargetData, attributeHandler);
-                attributeHandler.run();
-            });
+            // Players use this too, so it never heals in the middle of a fight.
+            setTokensForConflict(targets, conflictState, teamIndex, !state.WuxConflictManager.conflictType);
 
             sendTokenUpdateMessage(msg, targets, ` set to ${conflictState} state as ${state.WuxConflictManager.teams[teamIndex].name} unit(s)`);
         },
@@ -2314,12 +2648,9 @@ var TargetReference = TargetReference || (function () {
         // Adds a token to a team and to the active conflict without running battle/social
         // setup — for tokens that are already prepped and shouldn't have their bars/statuses reset.
         commandAddToConflict = function (msg, targets, content) {
-            let teamIndex = !isNaN(parseInt(content)) ? parseInt(content) : 0;
+            let teamIndex = getValidTeamIndex(content);
 
-            _.each(targets, function (tokenTargetData) {
-                tokenTargetData.setTeamIndex(teamIndex);
-                addToActiveCharacters(tokenTargetData);
-            });
+            addTokensToTeam(targets, teamIndex);
 
             sendTokenUpdateMessage(msg, targets, ` added to conflict as ${state.WuxConflictManager.teams[teamIndex].name} unit(s) without resetting their token`);
         },
@@ -2568,16 +2899,6 @@ var TargetReference = TargetReference || (function () {
             });
 
             sendTokenUpdateMessage(msg, targets, `: social data reset`);
-        },
-
-        commandAddStatusList = function (msg, targets, content) {
-            _.each(targets, function (tokenTargetData) {
-                let outputMessage = tokenTargetData.showAddStatusList(content);
-
-                let messageObject = new SystemInfoMessage(outputMessage);
-                messageObject.setSender("System");
-                WuxMessage.SendToSender(messageObject, msg);
-            });
         },
 
         commandAddStatus = function (msg, targets, content) {
@@ -2879,31 +3200,61 @@ var TargetReference = TargetReference || (function () {
         },
 
         commandGenerateName = function (msg, targets) {
+            let outputMessage = [];
+            _.each(targets, function (tokenTargetData) {
+                generateTokenName(tokenTargetData, outputMessage);
+            });
+            sendGeneratedNames(outputMessage);
+        },
+
+        // A new first name for the token, from its sheet's ancestry, gender and home region (any
+        // left blank are picked at random). Adds the GM's line about them to outputMessage.
+        generateTokenName = function (tokenTargetData, outputMessage) {
             let raceVar = WuxDef.GetVariable("Ethnicity");
             let genderVar = WuxDef.GetVariable("Gender");
             let homeRegionVar = WuxDef.GetVariable("HomeRegion");
             let sheetNameVar = WuxDef.GetVariable("SheetName");
-            let outputMessage = [];
+            let attributeHandler = new SandboxAttributeHandler(tokenTargetData.charId);
 
-            _.each(targets, function (tokenTargetData) {
-                let attributeHandler = new SandboxAttributeHandler(tokenTargetData.charId);
+            attributeHandler.addMod([raceVar, genderVar, homeRegionVar, sheetNameVar]);
+            attributeHandler.addFinishCallback(function (attrHandler) {
+                let generator = new WuxingHumanCharacterGenerator();
+                generator.character.ancestry = attrHandler.parseString(raceVar);
+                generator.character.gender = attrHandler.parseString(genderVar);
+                generator.character.homeRegion = attrHandler.parseString(homeRegionVar);
+                generator.generateCharacter();
+                tokenTargetData.token.set("name", generator.character.firstName);
+                tokenTargetData.displayName = generator.character.firstName;
 
-                attributeHandler.addMod([raceVar, genderVar, homeRegionVar, sheetNameVar]);
-                attributeHandler.addFinishCallback(function (attrHandler) {
-                    let generator = new WuxingHumanCharacterGenerator();
-                    generator.character.ancestry = attrHandler.parseString(raceVar);
-                    generator.character.gender = attrHandler.parseString(genderVar);
-                    generator.character.homeRegion = attrHandler.parseString(homeRegionVar);
-                    generator.generateCharacter();
-                    tokenTargetData.token.set("name", generator.character.firstName);
-                    tokenTargetData.displayName = generator.character.firstName;
-
-                    outputMessage.push(`${attrHandler.parseString(sheetNameVar)} Name: ${generator.character.fullName}. ` +
-                        `\They have a ${generator.character.motivation} Motivation and a ${generator.character.personality} Personality.`);
-                });
-                attributeHandler.run();
+                outputMessage.push(`${attrHandler.parseString(sheetNameVar)} Name: ${generator.character.fullName}. ` +
+                    `They have a ${generator.character.motivation} Motivation and a ${generator.character.personality} Personality.`);
             });
+            attributeHandler.run();
+        },
 
+        // Tokens of a generic NPC sheet share it, so one without a name of its own is given one
+        // as it joins a conflict.
+        nameUnnamedGenerics = function (targets) {
+            let outputMessage = [];
+            _.each(targets, function (tokenTargetData) {
+                if (!tokenTargetData.charId || tokenTargetData.isCharacter() || !tokenTargetData.validateToken()) {
+                    return;
+                }
+                let tokenName = tokenTargetData.token.get("name") || "";
+                if (tokenName.trim() == "") {
+                    generateTokenName(tokenTargetData, outputMessage);
+                } else {
+                    // A generic's cached name doesn't follow a rename made on the map.
+                    tokenTargetData.displayName = tokenName;
+                }
+            });
+            sendGeneratedNames(outputMessage);
+        },
+
+        sendGeneratedNames = function (outputMessage) {
+            if (outputMessage.length == 0) {
+                return;
+            }
             let messageObject = new SystemInfoMessage(outputMessage);
             messageObject.setSender("System");
             WuxMessage.Send(messageObject, "GM");
@@ -3057,6 +3408,7 @@ var TargetReference = TargetReference || (function () {
                 let targetData = state.TargetReference.activeCharacters.targetData[tokenId];
                 delete state.TargetReference.activeCharacters.nameDatabase[targetData.charName];
                 delete state.TargetReference.activeCharacters.targetData[tokenId];
+                delete getPreparedTokens()[tokenId];
             }
         },
 
@@ -3124,6 +3476,20 @@ var TargetReference = TargetReference || (function () {
     return {
         CheckInstall: checkInstall,
         HandleInput: handleInput,
+        // The pieces of an option card, for cards built outside this module.
+        OptionCard: {
+            Header: tokenOptionHeader,
+            Section: tokenOptionSection,
+            Grid: tokenOptionGrid,
+            Button: tokenOptionButton,
+            Links: tokenOptionLinks,
+            Link: tokenOptionLink
+        },
+        ShowConflictOptions: commandShowConflictOptions,
+        ShowConflictOptionsToGM: showConflictOptionsToGM,
+        ResetPreparedTokens: resetPreparedTokens,
+        PrepareActiveTokens: prepareActiveTokens,
+        HealPreparedTokens: healPreparedTokens,
         HasActiveTargets: hasActiveTargets,
         GetActiveTargetsOnTeam: getActiveTargetsOnTeam,
         IterateOverActiveTargetData: iterateOverActiveTargetData,
@@ -3322,6 +3688,7 @@ var TokenReference = TokenReference || (function () {
                 tokenTargetData.saveNoteReference(tokenNoteReference);
 
                 tokenTargetData.setCombatDetails(attrHandler, tokenNoteReference);
+                tokenTargetData.showTooltip(true);
             });
         },
         setTokenForSocialBattle = function (tokenTargetData, attributeHandler) {
@@ -3348,6 +3715,7 @@ var TokenReference = TokenReference || (function () {
 
                 tokenTargetData.combatDetails.onUpdateDisplayStyle(attrHandler, "Social");
                 tokenTargetData.setCombatDetails(attrHandler);
+                tokenTargetData.showTooltip(true);
             });
         },
         resetTokenDisplay = function (tokenTargetData) {

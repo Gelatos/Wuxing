@@ -1691,17 +1691,13 @@ input[type=hidden].wuxSidebarSectionBody-flag[value="on"] + .wuxSidebarSectionBo
 }
 
 .wuxFloatSidebar .wuxSidebarResources .wuxResourceBars,
-.wuxFloatSidebar .wuxSidebarResources .wuxLampTiles {
+.wuxFloatSidebar .wuxSidebarResources .wuxHarmonyPath {
     margin-bottom: 4px;
 }
 
 /* The "i" badge already says the names can be clicked. */
 .wuxCharacterSheet .wuxFloatSidebar .wuxSidebarResources .wuxButton.wuxManualButton span {
     text-decoration: none;
-}
-
-.wuxStyledPage.wuxSidebarResources .wuxLampTiles {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 /* Roll Skill sits above the sections. */
@@ -2340,7 +2336,7 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
     Lamp tiles
 ========================================*/
 
-/* Status and Harmony (buildLampTiles, WuxGS-MainSheet.js): on/off tiles, as many to a row as fit (110px keeps
+/* Status (buildLampTiles, WuxGS-MainSheet.js): on/off tiles, as many to a row as fit (110px keeps
    two to a row in the narrowest card). The
    see-through checkbox covers the tile; when it is on, the lamp and the edge light up. */
 .wuxStyledPage .wuxLampTiles {
@@ -2440,35 +2436,305 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
     box-shadow: 0 0 6px #d0604e;
 }
 
-.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxLampTileHarmony .wuxLampTileInput:checked + .wuxLampTileFace {
-    color: #f7f3ee;
-    background: #2d2110;
-    border-color: #e2b85c;
+/*========================================
+    Harmony path
+========================================*/
+
+/* The three Dantian (buildHarmonyPath, WuxGS-MainSheet.js): numbered lamps joined by a line. Open
+   is gold, the next one that can open is outlined, and those above it are dimmed. The
+   see-through checkbox covers the whole step; the "i" badge sits over it. */
+.wuxStyledPage .wuxHarmonyPath {
+    display: flex;
+    margin: 4px 0 10px;
 }
 
-.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxLampTileHarmony .wuxLampTileInput:checked + .wuxLampTileFace::before {
-    background: #e2b85c;
-    border-color: #e2b85c;
-    box-shadow: 0 0 6px #e2b85c;
-}
-
-/* A Dantian's tile: what opens it, over which one it is. */
-.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxLampTileHarmony,
-.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxLampTileHarmony .wuxLampTileFace {
-    height: 40px;
-}
-
-.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxLampTileHarmony .wuxLampTileFace {
-    padding-top: 4px;
-    line-height: 16px;
-}
-
-.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxLampTileHarmony .wuxLampTileNote {
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxHarmonyStep {
+    position: relative;
     display: block;
+    flex: 1 1 0;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+
+    text-align: center;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxHarmonyStep .wuxHarmonyInput {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxHarmonyStep .wuxHarmonyFace {
+    position: relative;
+    display: block;
+
+    color: #7d6f58;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxHarmonyStep .wuxHarmonyLamp {
+    position: relative;
+    z-index: 1;
+    display: block;
+    box-sizing: border-box;
+    width: 22px;
+    height: 22px;
+    margin: 0 auto;
+
+    font-size: 11px;
+    line-height: 20px;
+
+    background: #0f0b0a;
+    border: 1px solid #33241a;
+    border-radius: 50%;
+}
+
+/* From the middle of the step before to the middle of this one, behind both lamps. */
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxHarmonyStep .wuxHarmonyLine {
+    position: absolute;
+    top: 10px;
+    right: 50%;
+    z-index: 0;
+    display: block;
+    width: 100%;
+    height: 2px;
+
+    background: #33241a;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxHarmonyStep .wuxHarmonyName {
+    display: block;
+    margin-top: 3px;
+    line-height: 15px;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxHarmonyStep .wuxHarmonyFoot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 20px;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxHarmonyStep .wuxHarmonyNote {
     color: #a8987a;
     font-size: 10px;
-    font-weight: normal;
-    line-height: 13px;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxHarmonyStep .wuxButton.wuxManualButton.wuxSwitchRowInfo {
+    position: relative;
+    z-index: 3;
+    margin: 0 -4px 0 -1px;
+}
+
+/* Next to open. */
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxHarmonyStep .wuxHarmonyBelow-flag[value="on"] + .wuxHarmonyInput + .wuxHarmonyFace {
+    color: #d8c49c;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxHarmonyStep .wuxHarmonyBelow-flag[value="on"] + .wuxHarmonyInput + .wuxHarmonyFace .wuxHarmonyLamp {
+    background: #15100e;
+    border-color: #a67a37;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxHarmonyStep:hover .wuxHarmonyFace .wuxHarmonyLamp {
+    border-color: #dcb86a;
+}
+
+/* Open. */
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxHarmonyStep .wuxHarmonyInput:checked + .wuxHarmonyFace,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxHarmonyStep .wuxHarmonyBelow-flag[value="on"] + .wuxHarmonyInput:checked + .wuxHarmonyFace {
+    color: #f7f3ee;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxHarmonyStep .wuxHarmonyInput:checked + .wuxHarmonyFace .wuxHarmonyLamp,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxHarmonyStep .wuxHarmonyBelow-flag[value="on"] + .wuxHarmonyInput:checked + .wuxHarmonyFace .wuxHarmonyLamp {
+    color: #1d1208;
+
+    background: #e2b85c;
+    border-color: #e2b85c;
+    box-shadow: 0 0 7px rgba(226, 184, 92, 0.7);
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxHarmonyStep .wuxHarmonyInput:checked + .wuxHarmonyFace .wuxHarmonyLine {
+    background: #e2b85c;
+}
+
+/*========================================
+    Rank path
+========================================*/
+
+/* CR (buildRankPath, WuxGS-MainSheet.js), drawn like Harmony: gold up to the current CR, then
+   outlined up to the most the character's level allows. Steps past that are hidden, unless the
+   current CR is itself past it. With no level set (no max), every step shows. The steps are in the
+   markup highest first, so "this step and those after it" is this CR and every lower one. */
+.wuxStyledPage .wuxRankPath {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    margin: 4px 0 12px;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankPath .wuxRankStep {
+    position: relative;
+    display: none;
+    flex: 0 1 38px;
+    min-width: 0;
+    height: 22px;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankPath .wuxRankInput {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 2;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    /* The browser's own radio is round, and its corners don't take clicks. */
+    -webkit-appearance: none;
+    appearance: none;
+    border-radius: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankPath .wuxRankLamp {
+    position: relative;
+    z-index: 1;
+    display: block;
+    box-sizing: border-box;
+    width: 20px;
+    height: 20px;
+    margin: 1px 0;
+
+    color: #d8c49c;
+    font-size: 11px;
+    font-weight: bold;
+    line-height: 18px;
+    text-align: center;
+
+    background: #15100e;
+    border: 1px solid #a67a37;
+    border-radius: 50%;
+}
+
+/* From the middle of the step before to the middle of this one, behind both lamps. */
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankPath .wuxRankLine {
+    position: absolute;
+    top: 10px;
+    left: calc(-100% + 10px);
+    z-index: 0;
+    display: block;
+    width: 100%;
+    height: 2px;
+
+    background: #33241a;
+}
+
+/* The steps to show. */
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankPath .wuxRankStep1,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag[value="0"] + .wuxRank-flag + .wuxRankPath .wuxRankStep,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag[value=""] + .wuxRank-flag + .wuxRankPath .wuxRankStep,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag[value="1"] + .wuxRank-flag + .wuxRankPath .wuxRankStep.wuxRankStep1,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag[value="1"] + .wuxRank-flag + .wuxRankPath .wuxRankStep1 ~ .wuxRankStep,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag[value="2"] + .wuxRank-flag + .wuxRankPath .wuxRankStep.wuxRankStep2,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag[value="2"] + .wuxRank-flag + .wuxRankPath .wuxRankStep2 ~ .wuxRankStep,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag[value="3"] + .wuxRank-flag + .wuxRankPath .wuxRankStep.wuxRankStep3,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag[value="3"] + .wuxRank-flag + .wuxRankPath .wuxRankStep3 ~ .wuxRankStep,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag[value="4"] + .wuxRank-flag + .wuxRankPath .wuxRankStep.wuxRankStep4,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag[value="4"] + .wuxRank-flag + .wuxRankPath .wuxRankStep4 ~ .wuxRankStep,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag[value="5"] + .wuxRank-flag + .wuxRankPath .wuxRankStep.wuxRankStep5,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag[value="5"] + .wuxRank-flag + .wuxRankPath .wuxRankStep5 ~ .wuxRankStep,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag[value="6"] + .wuxRank-flag + .wuxRankPath .wuxRankStep.wuxRankStep6,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag[value="6"] + .wuxRank-flag + .wuxRankPath .wuxRankStep6 ~ .wuxRankStep,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag[value="7"] + .wuxRank-flag + .wuxRankPath .wuxRankStep.wuxRankStep7,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag[value="7"] + .wuxRank-flag + .wuxRankPath .wuxRankStep7 ~ .wuxRankStep,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag[value="8"] + .wuxRank-flag + .wuxRankPath .wuxRankStep.wuxRankStep8,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag[value="8"] + .wuxRank-flag + .wuxRankPath .wuxRankStep8 ~ .wuxRankStep,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag[value="9"] + .wuxRank-flag + .wuxRankPath .wuxRankStep.wuxRankStep9,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag[value="9"] + .wuxRank-flag + .wuxRankPath .wuxRankStep9 ~ .wuxRankStep,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag + .wuxRank-flag[value="1"] + .wuxRankPath .wuxRankStep.wuxRankStep1,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag + .wuxRank-flag[value="1"] + .wuxRankPath .wuxRankStep1 ~ .wuxRankStep,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag + .wuxRank-flag[value="2"] + .wuxRankPath .wuxRankStep.wuxRankStep2,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag + .wuxRank-flag[value="2"] + .wuxRankPath .wuxRankStep2 ~ .wuxRankStep,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag + .wuxRank-flag[value="3"] + .wuxRankPath .wuxRankStep.wuxRankStep3,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag + .wuxRank-flag[value="3"] + .wuxRankPath .wuxRankStep3 ~ .wuxRankStep,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag + .wuxRank-flag[value="4"] + .wuxRankPath .wuxRankStep.wuxRankStep4,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag + .wuxRank-flag[value="4"] + .wuxRankPath .wuxRankStep4 ~ .wuxRankStep,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag + .wuxRank-flag[value="5"] + .wuxRankPath .wuxRankStep.wuxRankStep5,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag + .wuxRank-flag[value="5"] + .wuxRankPath .wuxRankStep5 ~ .wuxRankStep,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag + .wuxRank-flag[value="6"] + .wuxRankPath .wuxRankStep.wuxRankStep6,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag + .wuxRank-flag[value="6"] + .wuxRankPath .wuxRankStep6 ~ .wuxRankStep,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag + .wuxRank-flag[value="7"] + .wuxRankPath .wuxRankStep.wuxRankStep7,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag + .wuxRank-flag[value="7"] + .wuxRankPath .wuxRankStep7 ~ .wuxRankStep,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag + .wuxRank-flag[value="8"] + .wuxRankPath .wuxRankStep.wuxRankStep8,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag + .wuxRank-flag[value="8"] + .wuxRankPath .wuxRankStep8 ~ .wuxRankStep,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag + .wuxRank-flag[value="9"] + .wuxRankPath .wuxRankStep.wuxRankStep9,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag + .wuxRank-flag[value="9"] + .wuxRankPath .wuxRankStep9 ~ .wuxRankStep {
+    display: block;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankPath .wuxRankStep .wuxRankInput:hover {
+    opacity: 1;
+    background: rgba(220, 184, 106, 0.18);
+}
+
+/* The current CR and those below it. Both flags are named so this outranks the ones above. */
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag + .wuxRank-flag[value="1"] + .wuxRankPath .wuxRankStep.wuxRankStep1 .wuxRankLamp,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag + .wuxRank-flag[value="1"] + .wuxRankPath .wuxRankStep1 ~ .wuxRankStep .wuxRankLamp,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag + .wuxRank-flag[value="2"] + .wuxRankPath .wuxRankStep.wuxRankStep2 .wuxRankLamp,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag + .wuxRank-flag[value="2"] + .wuxRankPath .wuxRankStep2 ~ .wuxRankStep .wuxRankLamp,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag + .wuxRank-flag[value="3"] + .wuxRankPath .wuxRankStep.wuxRankStep3 .wuxRankLamp,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag + .wuxRank-flag[value="3"] + .wuxRankPath .wuxRankStep3 ~ .wuxRankStep .wuxRankLamp,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag + .wuxRank-flag[value="4"] + .wuxRankPath .wuxRankStep.wuxRankStep4 .wuxRankLamp,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag + .wuxRank-flag[value="4"] + .wuxRankPath .wuxRankStep4 ~ .wuxRankStep .wuxRankLamp,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag + .wuxRank-flag[value="5"] + .wuxRankPath .wuxRankStep.wuxRankStep5 .wuxRankLamp,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag + .wuxRank-flag[value="5"] + .wuxRankPath .wuxRankStep5 ~ .wuxRankStep .wuxRankLamp,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag + .wuxRank-flag[value="6"] + .wuxRankPath .wuxRankStep.wuxRankStep6 .wuxRankLamp,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag + .wuxRank-flag[value="6"] + .wuxRankPath .wuxRankStep6 ~ .wuxRankStep .wuxRankLamp,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag + .wuxRank-flag[value="7"] + .wuxRankPath .wuxRankStep.wuxRankStep7 .wuxRankLamp,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag + .wuxRank-flag[value="7"] + .wuxRankPath .wuxRankStep7 ~ .wuxRankStep .wuxRankLamp,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag + .wuxRank-flag[value="8"] + .wuxRankPath .wuxRankStep.wuxRankStep8 .wuxRankLamp,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag + .wuxRank-flag[value="8"] + .wuxRankPath .wuxRankStep8 ~ .wuxRankStep .wuxRankLamp,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag + .wuxRank-flag[value="9"] + .wuxRankPath .wuxRankStep.wuxRankStep9 .wuxRankLamp,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag + .wuxRank-flag[value="9"] + .wuxRankPath .wuxRankStep9 ~ .wuxRankStep .wuxRankLamp {
+    color: #1d1208;
+
+    background: #e2b85c;
+    border-color: #e2b85c;
+    box-shadow: 0 0 6px rgba(226, 184, 92, 0.6);
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag + .wuxRank-flag[value="1"] + .wuxRankPath .wuxRankStep.wuxRankStep1 .wuxRankLine,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag + .wuxRank-flag[value="1"] + .wuxRankPath .wuxRankStep1 ~ .wuxRankStep .wuxRankLine,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag + .wuxRank-flag[value="2"] + .wuxRankPath .wuxRankStep.wuxRankStep2 .wuxRankLine,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag + .wuxRank-flag[value="2"] + .wuxRankPath .wuxRankStep2 ~ .wuxRankStep .wuxRankLine,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag + .wuxRank-flag[value="3"] + .wuxRankPath .wuxRankStep.wuxRankStep3 .wuxRankLine,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag + .wuxRank-flag[value="3"] + .wuxRankPath .wuxRankStep3 ~ .wuxRankStep .wuxRankLine,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag + .wuxRank-flag[value="4"] + .wuxRankPath .wuxRankStep.wuxRankStep4 .wuxRankLine,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag + .wuxRank-flag[value="4"] + .wuxRankPath .wuxRankStep4 ~ .wuxRankStep .wuxRankLine,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag + .wuxRank-flag[value="5"] + .wuxRankPath .wuxRankStep.wuxRankStep5 .wuxRankLine,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag + .wuxRank-flag[value="5"] + .wuxRankPath .wuxRankStep5 ~ .wuxRankStep .wuxRankLine,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag + .wuxRank-flag[value="6"] + .wuxRankPath .wuxRankStep.wuxRankStep6 .wuxRankLine,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag + .wuxRank-flag[value="6"] + .wuxRankPath .wuxRankStep6 ~ .wuxRankStep .wuxRankLine,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag + .wuxRank-flag[value="7"] + .wuxRankPath .wuxRankStep.wuxRankStep7 .wuxRankLine,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag + .wuxRank-flag[value="7"] + .wuxRankPath .wuxRankStep7 ~ .wuxRankStep .wuxRankLine,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag + .wuxRank-flag[value="8"] + .wuxRankPath .wuxRankStep.wuxRankStep8 .wuxRankLine,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag + .wuxRank-flag[value="8"] + .wuxRankPath .wuxRankStep8 ~ .wuxRankStep .wuxRankLine,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag + .wuxRank-flag[value="9"] + .wuxRankPath .wuxRankStep.wuxRankStep9 .wuxRankLine,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxRankMax-flag + .wuxRank-flag[value="9"] + .wuxRankPath .wuxRankStep9 ~ .wuxRankStep .wuxRankLine {
+    background: #e2b85c;
 }
 
 /* Inputs on the styled pages: a lighter slate than the panel, so they read as fields to

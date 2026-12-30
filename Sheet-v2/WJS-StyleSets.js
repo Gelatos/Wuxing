@@ -263,3 +263,36 @@ var WuxStyleSets = WuxStyleSets || (function () {
         Learned: LEARNED_STYLES_TAB
     };
 }());
+
+// The Change Job popup (printJobSwapOverlay, WuxGS-Base.js; WuxWorkerJobs.OpenJobSwap): the stats
+// it compares and where it keeps them. These are the stats a job's Boost techniques raise.
+var WuxJobSwap = WuxJobSwap || (function () {
+    'use strict';
+
+    const groups = [
+        {titleName: "Title_DerivedSurvival", stats: ["HP", "WILL", "Cmb_HV"]},
+        {titleName: "Title_DerivedMovement", stats: ["StartQi", "Cmb_Mv", "Cmb_MvDash"]},
+        {titleName: "Defense", stats: ["Def_Brace", "Def_Warding", "Def_Evasion", "Def_Resolve", "Def_Logic", "Def_Insight", "Cmb_PsycheResist"]}
+    ];
+
+    var
+        // part: "old", "new", "diff" ("+4") or "dir" ("up", "down", or "0" for no change).
+        getStatSuffix = function (statName, part) {
+            return `_${statName.toLowerCase().replace("_", "")}${part}`;
+        },
+        getStats = function () {
+            return groups.flatMap(group => group.stats);
+        },
+        // The attribute holding the stat: a resource (HP, Will) is compared by its max.
+        getStatVariable = function (statName) {
+            let definition = WuxDef.Get(statName);
+            return definition.isResource ? definition.getVariable(WuxDef._max) : definition.getVariable();
+        };
+
+    return {
+        Groups: groups,
+        GetStatSuffix: getStatSuffix,
+        GetStats: getStats,
+        GetStatVariable: getStatVariable
+    };
+}());

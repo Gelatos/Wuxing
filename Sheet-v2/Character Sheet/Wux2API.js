@@ -1572,14 +1572,24 @@ var WuxConflictManager = WuxConflictManager || (function () {
                 };
                 setDefaultTeams();
             }
+            // Games saved before the Other team existed have only Ally and Enemy.
+            if (state.WuxConflictManager.teams.length < 3) {
+                state.WuxConflictManager.teams.push(new TeamData("Other", 2, false, ""));
+            }
         },
         handleInput = function (msg, tag, content) {
             switch (tag) {
-                case "!cmbstartbattle":
-                    commandStartBattle();
+                case "!cmbsettype":
+                    commandSetConflictType(msg, content);
                     break;
-                case "!cmbstartsocial":
-                    commandStartSocial();
+                case "!cmbstart":
+                    commandStartConflict(msg, content);
+                    break;
+                case "!cmbcancel":
+                    commandCancelConflict(msg);
+                    break;
+                case "!cmbhealonstart":
+                    commandToggleHealOnStart(msg);
                     break;
                 case "!startround":
                     commandStartRound();
@@ -1617,16 +1627,58 @@ var WuxConflictManager = WuxConflictManager || (function () {
             }
         },
 
-        commandStartBattle = function () {
-            state.WuxConflictManager.conflictType = "Battle";
-            startConflict();
+        // Setting up a conflict: its type is picked, tokens are added to teams, then it is
+        // started. Until then the type is only setupType, so nothing treats it as running.
+        commandSetConflictType = function (msg, content) {
+            if (!state.WuxConflictManager.conflictType && isConflictType(content)) {
+                state.WuxConflictManager.setupType = content;
+                TargetReference.PrepareActiveTokens(content);
+                TargetReference.HealPreparedTokens();
+            }
+            TargetReference.ShowConflictOptions(msg);
         },
-        commandStartSocial = function () {
-            state.WuxConflictManager.conflictType = "Social";
-            startConflict();
+        // content: the type to restart a running conflict as, or empty to start the one set up.
+        commandStartConflict = function (msg, content) {
+            let conflictType = content || state.WuxConflictManager.setupType;
+            let problem = !isConflictType(conflictType) ? "Choose Battle or Social before starting."
+                : (!TargetReference.HasActiveTargets() ? "Add tokens to a team before starting." : "");
+            if (problem) {
+                let warningMessage = new SystemInfoMessage(problem);
+                warningMessage.setSender("System");
+                WuxMessage.SendToSenderAndGM(warningMessage, msg);
+                return;
+            }
+            let isRestart = !!state.WuxConflictManager.conflictType;
+            state.WuxConflictManager.conflictType = conflictType;
+            state.WuxConflictManager.setupType = "";
+            startConflict(isRestart);
+            TargetReference.ShowConflictOptions(msg);
+        },
+        // Drops a conflict that is still being set up: its type, its teams, and the tokens that
+        // were prepped for it. A running one is ended with End Conflict instead.
+        commandCancelConflict = function (msg) {
+            if (!state.WuxConflictManager.conflictType) {
+                TargetReference.ResetPreparedTokens();
+                resetCombatStateVariables();
+            }
+            TargetReference.ShowConflictOptions(msg);
+        },
+        // Whether this conflict's battle restores everyone in it. Off again once it ends.
+        commandToggleHealOnStart = function (msg) {
+            if (playerIsGM(msg.playerid)) {
+                state.WuxConflictManager.healOnStart = !state.WuxConflictManager.healOnStart;
+                if (!state.WuxConflictManager.conflictType) {
+                    TargetReference.HealPreparedTokens();
+                }
+            }
+            TargetReference.ShowConflictOptions(msg);
+        },
+        isConflictType = function (conflictType) {
+            return conflictType == "Battle" || conflictType == "Social";
         },
         commandStartRound = function () {
             startRound();
+            TargetReference.ShowConflictOptionsToGM();
         },
         commandEndRoundUpdate = function () {
             endRoundUpdate();
@@ -1750,9 +1802,12 @@ var WuxConflictManager = WuxConflictManager || (function () {
             state.WuxConflictManager.teams = [];
             state.WuxConflictManager.teams.push(new TeamData("Ally", 0, true, ""));
             state.WuxConflictManager.teams.push(new TeamData("Enemy", 1, false, ""));
+            state.WuxConflictManager.teams.push(new TeamData("Other", 2, false, ""));
         },
 
-        startConflict = function () {
+        // Tokens are set up as they're added, so starting only sets up those that weren't (all of
+        // them on a restart).
+        startConflict = function (isRestart) {
             state.WuxConflictManager.round = 0;
             state.WuxConflictManager.initiativeRolled = false;
             if (!TargetReference.HasActiveTargets()) {
@@ -1760,7 +1815,7 @@ var WuxConflictManager = WuxConflictManager || (function () {
                 return;
             }
             Momentum.Reset();
-            setActiveTokensForConflict();
+            TargetReference.PrepareActiveTokens(state.WuxConflictManager.conflictType, isRestart);
             startRound(true);
         },
         endConflict = function () {
@@ -1797,7 +1852,7 @@ var WuxConflictManager = WuxConflictManager || (function () {
             }
             let results = tableData.addTargetModifierTable(tokenTargetDataArray, initDef.getVariable());
             state.WuxConflictManager.initiativeRolled = true;
-            state.WuxConflictManager.startRoundTeamIndex = results[0].tokenTargetData.teamIndex;
+            state.WuxConflictManager.startRoundTeamIndex = results[0].tokenTargetData.getTeamIndex();
 
             let setTeams = [];
             let teamsToSet = state.WuxConflictManager.teams.length;
@@ -1806,9 +1861,10 @@ var WuxConflictManager = WuxConflictManager || (function () {
             }
             for (let i = 0; i < results.length; i++) {
                 let result = results[i];
-                if (!setTeams[result.tokenTargetData.teamIndex]) {
-                    state.WuxConflictManager.teams[result.tokenTargetData.teamIndex].lastActiveOwner = result.tokenTargetData.owner;
-                    setTeams[result.tokenTargetData.teamIndex] = true;
+                let teamIndex = result.tokenTargetData.getTeamIndex();
+                if (!setTeams[teamIndex]) {
+                    state.WuxConflictManager.teams[teamIndex].lastActiveOwner = result.tokenTargetData.owner;
+                    setTeams[teamIndex] = true;
                     teamsToSet--;
                     if (teamsToSet <= 0) {
                         break;
@@ -1826,6 +1882,9 @@ var WuxConflictManager = WuxConflictManager || (function () {
             state.WuxConflictManager.initiativeRolled = false;
             state.WuxConflictManager.isRoundUpdate = false;
             state.WuxConflictManager.conflictType = "";
+            state.WuxConflictManager.setupType = "";
+            // Switched on by hand for each conflict.
+            state.WuxConflictManager.healOnStart = false;
             Momentum.Reset();
             setDefaultTeams();
         },
@@ -2219,7 +2278,7 @@ var WuxConflictManager = WuxConflictManager || (function () {
             WuxMessage.Send(upkeepMessage);
         },
         sendStartRoundMessage = function (messages, upkeepMessages) {
-            state.WuxConflictManager.activeTeamIndex = state.WuxConflictManager.startRoundTeamIndex;
+            state.WuxConflictManager.activeTeamIndex = getTeamWithTokens(state.WuxConflictManager.startRoundTeamIndex);
             // With round upkeep to wait for, endRoundUpdate announces the phase.
             if (!state.WuxConflictManager.isRoundUpdate) {
                 upkeepMessages.push(getPhaseStartMessage());
@@ -2244,7 +2303,7 @@ var WuxConflictManager = WuxConflictManager || (function () {
             });
             return messages;
         },
-        // Everyone has finished their round upkeep, or Party Options' End Upkeep ends it for
+        // Everyone has finished their round upkeep, or Conflict Options' End Upkeep ends it for
         // them. A character already taking their turn keeps their filter.
         // messages (optional): lines to put first.
         endRoundUpdate = function (messages) {
@@ -2334,12 +2393,19 @@ var WuxConflictManager = WuxConflictManager || (function () {
             });
         },
         setNextActiveTeam = function () {
-            let activeTeam = state.WuxConflictManager.activeTeamIndex;
-            activeTeam++;
-            if (activeTeam >= state.WuxConflictManager.teams.length) {
-                activeTeam = 0;
+            state.WuxConflictManager.activeTeamIndex = getTeamWithTokens(state.WuxConflictManager.activeTeamIndex + 1);
+        },
+        // The first team from this one on, in turn order, that has anyone in the conflict (so an
+        // unused Other team gets no phase). With nobody on any team, the one asked for.
+        getTeamWithTokens = function (firstIndex) {
+            let teamCount = state.WuxConflictManager.teams.length;
+            for (let i = 0; i < teamCount; i++) {
+                let teamIndex = (firstIndex + i) % teamCount;
+                if (TargetReference.GetActiveTargetsOnTeam(teamIndex).length > 0) {
+                    return teamIndex;
+                }
             }
-            state.WuxConflictManager.activeTeamIndex = activeTeam;
+            return firstIndex % teamCount;
         },
 
         setEndTurnTokenUpkeep = function (tokenTargetData) {
@@ -2379,15 +2445,6 @@ var WuxConflictManager = WuxConflictManager || (function () {
                 return `${team.name} Phase Start!`;
             }
             return `${team.name} Phase Start!\n${team.lastActiveOwner}, select the next character to have a turn`;
-        },
-
-        // Token State
-        setActiveTokensForConflict = function () {
-            TargetReference.IterateOverActiveTargetData(function (tokenTargetData) {
-                let attributeHandler = new SandboxAttributeHandler(tokenTargetData.charId);
-                TokenReference.SetTokenForConflict(state.WuxConflictManager.conflictType, tokenTargetData, attributeHandler);
-                attributeHandler.run();
-            });
         }
     ;
 
@@ -5403,7 +5460,9 @@ class TokenTargetData extends TargetData {
             toolTip += statusHandler.printStatusSummary();
             // Only the text: whether the tooltip shows is set by Prep, conflict end and !ttooltip.
             this.setTooltip(toolTip);
-        } else {
+        } else if (!TokenTargetData.preparedType()) {
+            // Not during a conflict or its setup: a token being set up for one has no style yet when its
+            // starting Qi rebuilds the tooltip, which would switch it off for good.
             this.setTooltip("");
             this.showTooltip(false);
         }
@@ -5470,10 +5529,16 @@ class TokenTargetData extends TargetData {
         };
     }
 
+    // The type tokens are set up for: the running conflict's, else the one being set up.
+    static preparedType() {
+        let conflict = state.WuxConflictManager;
+        return conflict == undefined ? "" : conflict.conflictType || conflict.setupType || "";
+    }
+
     // The bar showing this resource right now, or 0 when no bar shows it (no conflict, the other
     // conflict type, or a token not set up for the conflict).
     getResourceBar(resourceName) {
-        let conflictType = state.WuxConflictManager == undefined ? "" : state.WuxConflictManager.conflictType;
+        let conflictType = TokenTargetData.preparedType();
         let bar = TokenTargetData.trackedResources()[resourceName].bars[conflictType];
         if (bar == undefined || !this.validateToken()) {
             return 0;
@@ -5530,13 +5595,13 @@ class TokenTargetData extends TargetData {
     }
 
     getFavor() {
-        if (state.WuxConflictManager.conflictType == "Social") {
+        if (TokenTargetData.preparedType() == "Social") {
             return this.getBarValue(3);
         }
         return 0;
     }
     getMaxFavor() {
-        if (state.WuxConflictManager.conflictType == "Social") {
+        if (TokenTargetData.preparedType() == "Social") {
             return this.getBarMax(3);
         }
         return 0;
@@ -5830,11 +5895,6 @@ class TokenTargetData extends TargetData {
         this.modifyStatus(attributeHandler, statusDefinitionName, "set", rank);
     }
 
-    showAddStatusList(statusType) {
-        let statusObject = new StatusHandler();
-        return statusObject.printAddStatusPage(this, statusType);
-    }
-    
     addStatus(attributeHandler, statusDefinitionName, rank) {
         this.modifyStatus(attributeHandler, statusDefinitionName, "add", rank);
     }
@@ -5861,7 +5921,7 @@ class TokenTargetData extends TargetData {
         EdgeState.setSheet(this.charId, tokenNoteReference.statusHandler.hasStatus("Stat_Injured") ? true : false);
     }
 
-    removeAllStatus(attributeHandler) {
+    removeAllStatus(attributeHandler, keptNames) {
         let tokenTargetData = this;
         FocusEffects.Clear(this.charId);
         tokenTargetData.refreshCombatDetails(attributeHandler);
@@ -5869,7 +5929,7 @@ class TokenTargetData extends TargetData {
         attributeHandler.addGetAttrCallback(function (attrHandler) {
             let tokenNoteReference = tokenTargetData.getNoteReference();
             let wasInjured = tokenNoteReference.statusHandler.hasStatus("Stat_Injured");
-            tokenNoteReference.statusHandler.removeAllStatus();
+            tokenNoteReference.statusHandler.removeAllStatus(keptNames);
             tokenTargetData.saveNoteReference(tokenNoteReference);
             if (wasInjured) {
                 tokenTargetData.updateSheetEdge(tokenNoteReference);
@@ -6716,10 +6776,31 @@ var TargetReference = TargetReference || (function () {
                     commandClearActiveTargets();
                     break;
                 case "!tokenoptions":
-                    commandShowTokenOptions(msg, content);
+                    commandShowTokenOptions(msg);
                     break;
+                case "!conflictoptions":
+                    commandShowConflictOptions(msg);
+                    break;
+                // !partyoptions is its old name, kept for existing macros.
+                case "!adventureoptions":
                 case "!partyoptions":
-                    commandShowPartyOptions(msg);
+                    commandShowAdventureOptions(msg);
+                    break;
+                case "!conflictadd":
+                    commandConflictAdd(msg, TokenReference.GetTokenTargetDataArray(msg), content, false);
+                    break;
+                case "!conflictjoin":
+                    commandConflictAdd(msg, TokenReference.GetTokenTargetDataArray(msg), content, true);
+                    break;
+                case "!conflictremove":
+                    commandConflictRemove(msg, TokenReference.GetTokenTargetDataArray(msg));
+                    break;
+                case "!conflictclear":
+                    if (!state.WuxConflictManager.conflictType) {
+                        resetPreparedTokens();
+                    }
+                    clearActiveTargetData();
+                    commandShowConflictOptions(msg);
                     break;
                 case "!mcheckstatus":
                     content = getMessageTarget(content);
@@ -6788,10 +6869,6 @@ var TargetReference = TargetReference || (function () {
                     break;
                 case "!tresetsocial":
                     commandResetSocial(msg, TokenReference.GetTokenTargetDataArray(msg));
-                    break;
-                case "!maddstatuslist":
-                    content = getMessageTarget(content);
-                    commandAddStatusList(msg, content.targets, content.content);
                     break;
                 case "!maddstatus":
                     content = getMessageTarget(content);
@@ -6865,6 +6942,10 @@ var TargetReference = TargetReference || (function () {
             let outputMessage = [];
             outputMessage.push(`Ally Team: ${getTargetListNames(allyTeam, true)}`);
             outputMessage.push(`Enemy Team: ${getTargetListNames(enemyTeam, true)}`);
+            let otherTeam = getActiveTargetsOnTeam(2);
+            if (otherTeam.length > 0) {
+                outputMessage.push(`Other Team: ${getTargetListNames(otherTeam, true)}`);
+            }
 
             let messageObject = new SystemInfoMessage(outputMessage);
             messageObject.setSender("System");
@@ -6872,6 +6953,8 @@ var TargetReference = TargetReference || (function () {
         },
 
         commandAddCharacter = function (msg, targets, teamIndex) {
+            teamIndex = getValidTeamIndex(teamIndex);
+            nameUnnamedGenerics(targets);
             _.each(targets, function (tokenTargetData) {
                 tokenTargetData.setTeamIndex(teamIndex);
                 addToActiveCharacters(tokenTargetData);
@@ -6939,153 +7022,308 @@ var TargetReference = TargetReference || (function () {
             return output;
         },
 
-        // !tokenoptions [more] - whispers the sender a card of buttons for the selected token(s).
-        // Rows depend on the conflict phase; "more" shows the rarely used Combat and Rewards rows.
-        commandShowTokenOptions = function (msg, content) {
+        // !tokenoptions - whispers the sender a card of buttons for the selected token(s), laid out
+        // by importance: the main actions large, then the sections used during play, and the
+        // rarely used ones as links under Manage.
+        commandShowTokenOptions = function (msg) {
             let sender = msg.who;
             let isGM = playerIsGM(msg.playerid);
             let conflictType = state.WuxConflictManager.conflictType;
-            let teamIndex = isGM ? "?{Set team index|0}" : "0";
+            let inConflict = conflictType == "Battle" || conflictType == "Social";
             let output = tokenOptionHeader("Token Options", getConflictPhaseText());
 
-            if (String(content).trim().toLowerCase() == "more") {
-                let combatButtons = [tokenOptionButton("Add", `taddtoconflict ${teamIndex}`)];
-                if (isGM) {
-                    combatButtons.push(tokenOptionButton("Remove", "actrem"));
-                }
-                output += tokenOptionRow("Combat", combatButtons);
-                if (isGM) {
-                    output += tokenOptionRow("Rewards", [
-                        tokenOptionButton("Give TP", `tpp ?{Amount of TP|0}`),
-                        tokenOptionButton("Give XP", `txp ?{Amount of XP|0}`)
-                    ]);
-                }
-                output += tokenOptionRow("", [tokenOptionButton("‹ Back", "tokenoptions")]);
-                sendTokenOptionsCard(output, sender);
-                return;
-            }
-
-            let tokenButtons = [tokenOptionButton("Tooltip Show/Hide", "ttooltip")];
-            if (isGM) {
-                tokenButtons.push(tokenOptionButton("Update", "tharddetails"));
-                tokenButtons.push(tokenOptionButton("Reset", "treset"));
-            }
-            if (conflictType == "Battle" || conflictType == "Social") {
-                tokenButtons.push(tokenOptionButton("Prep", `tconflictstate ${conflictType}@${teamIndex}`));
-            } else {
-                tokenButtons.push(tokenOptionButton("Prep Battle", `tconflictstate Battle@${teamIndex}`));
-                tokenButtons.push(tokenOptionButton("Prep Social", `tconflictstate Social@${teamIndex}`));
-            }
-            output += tokenOptionRow("Token", tokenButtons);
-
-            if (conflictType == "Battle" || conflictType == "Social") {
-                output += tokenOptionRow("Turn", [
-                    tokenOptionButton("Start Turn", "startturn"),
-                    tokenOptionButton("End Turn", "endturn")
+            // Main actions: the turn during a conflict. Organizing one is the GM's !conflictoptions;
+            // players can still get their own tokens ready and join as Allies.
+            if (inConflict) {
+                output += tokenOptionGrid(2, [
+                    tokenOptionButton("▶ Start Turn", "startturn", "primary"),
+                    tokenOptionButton("■ End Turn", "endturn", "primary")
+                ]);
+            } else if (!isGM) {
+                output += tokenOptionGrid(2, [
+                    tokenOptionButton("Prep Battle", `tconflictstate Battle@0`, "primary"),
+                    tokenOptionButton("Prep Social", `tconflictstate Social@0`, "primary")
                 ]);
             }
 
-            let nameButtons = [tokenOptionButton("Show/Hide", "tshownames toggle")];
-            if (isGM) {
-                nameButtons.push(tokenOptionButton("Generate", "tgenname"));
-            }
-            output += tokenOptionRow("Names", nameButtons);
-
             let conditionals = `Aflame|Angered|Bleeding|Frightened|Willbreak Cast`;
             let effectButtons = [];
+            if (inConflict) {
+                effectButtons.push(tokenOptionButton("Condition", `tconditional ?{Choose your conditional|${conditionals}}`));
+            }
+            effectButtons.push(tokenOptionButton("Advantage", `tsetadv ?{Set Advantage value. Negative values become disadvantage|1}`));
+
             switch (conflictType) {
                 case "Battle":
                     let healButtons = [];
                     if (isGM) {
                         healButtons.push(tokenOptionButton("Full", "tfullheal"));
                     }
-                    healButtons.push(tokenOptionButton("+Surge", "thealsurge ?{How much surge to add?|1}"));
-                    healButtons.push(tokenOptionButton("+Vitality", "thealvit ?{How much vitality to add?|1}"));
+                    healButtons.push(tokenOptionButton("Surge", "thealsurge ?{How much surge to add?|1}"));
+                    healButtons.push(tokenOptionButton("Vitality", "thealvit ?{How much vitality to add?|1}"));
                     healButtons.push(tokenOptionButton("Wounds", "twound ?{How many Wounds to add? Negative heals them|-1}"));
-                    healButtons.push(tokenOptionButton("+Qi", "ten ?{How much qi to add?|1}"));
-                    output += tokenOptionRow("Heal", healButtons);
-                    effectButtons.push(tokenOptionButton("Condition", `tconditional ?{Choose your conditional|${conditionals}}`));
+                    healButtons.push(tokenOptionButton("Qi", "ten ?{How much qi to add?|1}"));
+                    output += tokenOptionSection("Heal") + tokenOptionGrid(3, healButtons);
                     break;
                 case "Social":
                     let requestTypes = WuxDef.Filter([new DatabaseFilterData("group", "RequestType")]);
                     let requestList = requestTypes.map(function (requestType) { return requestType.getTitle(); }).join("|");
                     let socialButtons = [];
-                    if (isGM) {
-                        socialButtons.push(tokenOptionButton("Reset", "tresetSocial"));
-                    }
-                    socialButtons.push(tokenOptionButton("+Qi", "ten ?{How much qi to add?|1}"));
+                    socialButtons.push(tokenOptionButton("Qi", "ten ?{How much qi to add?|1}"));
                     socialButtons.push(tokenOptionButton("Request", `tss ?{Set the difficulty of the request|${requestList}}`));
                     socialButtons.push(tokenOptionButton("Influence", "tinfluence ?{Set the influence level of the character|0}"));
-                    output += tokenOptionRow("Social", socialButtons);
-                    effectButtons.push(tokenOptionButton("Condition", `tconditional ?{Choose your conditional|${conditionals}}`));
+                    if (isGM) {
+                        socialButtons.push(tokenOptionButton("Reset Social", "tresetSocial", "danger"));
+                    }
+                    output += tokenOptionSection("Social") + tokenOptionGrid(3, socialButtons);
                     break;
             }
-            effectButtons.push(tokenOptionButton("Advantage", `tsetadv ?{Set Advantage value. Negative values become disadvantage|1}`));
-            output += tokenOptionRow("Effects", effectButtons);
-            output += tokenOptionRow("", [tokenOptionButton("More ›", "tokenoptions more")]);
+            output += tokenOptionSection("Effects") + tokenOptionGrid(2, effectButtons);
+
+            let tokenLinks = [];
+            if (inConflict && !isGM) {
+                tokenLinks.push(tokenOptionLink("Prep", `tconflictstate ${conflictType}@0`));
+            }
+            if (isGM) {
+                tokenLinks.push(tokenOptionLink("Update", "tharddetails"));
+                tokenLinks.push(tokenOptionLink("Reset", "treset", "danger"));
+            }
+            tokenLinks.push(tokenOptionLink("Tooltip", "ttooltip"));
+            let nameLinks = [tokenOptionLink("Show/Hide", "tshownames toggle")];
+            if (isGM) {
+                nameLinks.push(tokenOptionLink("Generate", "tgenname"));
+            }
+            output += tokenOptionSection("Manage");
+            output += tokenOptionLinks("Token", tokenLinks);
+            output += tokenOptionLinks("Names", nameLinks);
+            if (!isGM) {
+                output += tokenOptionLinks("Combat", [tokenOptionLink("Add", "taddtoconflict 0")]);
+            }
+            if (isGM) {
+                output += tokenOptionLinks("Rewards", [
+                    tokenOptionLink("Give TP", `tpp ?{Amount of TP|0}`),
+                    tokenOptionLink("Give XP", `txp ?{Amount of XP|0}`)
+                ]);
+            }
 
             sendTokenOptionsCard(output, sender);
         },
 
-        // !partyoptions - whispers the sender the conflict and adventure buttons. Everything is
-        // always shown; the button for the next conflict step is highlighted.
-        commandShowPartyOptions = function (msg) {
-            let sender = msg.who;
+        // !conflictoptions - whispers the sender the card that organizes a conflict, laid out like
+        // !tokenoptions. Before one: pick its type, add the selected tokens to teams, start it.
+        // During one: its next step, the teams, and ending it.
+        commandShowConflictOptions = function (msg) {
+            sendConflictOptions(msg.who, playerIsGM(msg.playerid));
+        },
+
+        // The GM's card, whoever set off what is showing it.
+        showConflictOptionsToGM = function () {
+            sendConflictOptions("GM", true);
+        },
+
+        sendConflictOptions = function (sender, isGM) {
             let conflict = state.WuxConflictManager;
             let inConflict = conflict.conflictType == "Battle" || conflict.conflictType == "Social";
             let nextStep = !inConflict ? "" : (!conflict.initiativeRolled ? "rollinit" : (conflict.isRoundUpdate ? "endroundupdate" : "startround"));
+            let types = ["Battle", "Social"];
 
-            let output = tokenOptionHeader("Party Options", getConflictPhaseText());
-            output += tokenOptionRow("Party", [
-                tokenOptionButton("Check", "actcheck"),
-                tokenOptionButton("Clear All", "actclr")
-            ]);
-            output += tokenOptionRow("Start", [
-                tokenOptionButton("Battle", "cmbstartbattle"),
-                tokenOptionButton("Social", "cmbstartsocial")
-            ]);
-            output += tokenOptionRow("Turns", [
-                tokenOptionButton("Roll Init", "rollinit", nextStep == "rollinit"),
-                tokenOptionButton("End Upkeep", "endroundupdate", nextStep == "endroundupdate"),
-                tokenOptionButton("Next Round", "startround", nextStep == "startround")
-            ]);
-            output += tokenOptionRow("Finish", [
-                tokenOptionButton("Conflict XP", "conflictxp"),
-                tokenOptionButton("End", "endcombat")
-            ]);
+            let output = tokenOptionHeader("Conflict Options", getConflictPhaseText());
+            if (inConflict) {
+                let turnSteps = [["End Upkeep", "endroundupdate"], ["Next Round", "startround"]];
+                if (isGM) {
+                    turnSteps.unshift(["Roll Init", "rollinit"]);
+                }
+                let next = turnSteps.find(step => step[1] == nextStep);
+                if (next != undefined) {
+                    output += tokenOptionGrid(1, [tokenOptionButton(`${next[0]} ▶`, next[1], "primary")]);
+                }
+                let otherSteps = turnSteps.filter(step => step[1] != nextStep)
+                    .map(step => tokenOptionButton(step[0], step[1]));
+                output += tokenOptionGrid(otherSteps.length, otherSteps);
+                output += tokenOptionGrid(2, [
+                    tokenOptionButton("Conflict XP", "conflictxp"),
+                    tokenOptionButton("End Conflict", "endcombat", "danger")
+                ]);
+                if (isGM) {
+                    output += tokenOptionSection("Teams") + getConflictTeams(true);
+                }
+            } else {
+                output += tokenOptionSection("1 · Type") + tokenOptionGrid(2, types.map(
+                    type => tokenOptionButton(type, `cmbsettype ${type}`, conflict.setupType == type ? "primary" : undefined)));
+                if (isGM) {
+                    output += tokenOptionSection("2 · Teams") + getConflictTeams(false);
+                }
+                let startButtons = [tokenOptionButton(
+                    `Start ${conflict.setupType || "Conflict"} ▶`, "cmbstart", conflict.setupType ? "primary" : undefined)];
+                if (isGM) {
+                    startButtons.unshift(tokenOptionButton(`${conflict.healOnStart ? "☑" : "☐"} Full heal for battle`, "cmbhealonstart", conflict.healOnStart ? "on" : undefined));
+                }
+                if (isGM && (conflict.setupType || hasActiveTargets())) {
+                    startButtons.push(tokenOptionButton("Cancel", "cmbcancel", "danger"));
+                }
+                output += tokenOptionSection("3 · Start") + tokenOptionGrid(1, startButtons);
+            }
 
-            if (playerIsGM(msg.playerid)) {
+            let manageLinks = "";
+            if (inConflict) {
+                manageLinks += tokenOptionLinks("Restart as", types.map(type => tokenOptionLink(type, `cmbstart ${type}`)));
+            }
+            if (!isGM) {
+                manageLinks += tokenOptionLinks("Teams", [
+                    tokenOptionLink("Check", "actcheck"),
+                    tokenOptionLink("Clear All", "actclr", "danger")
+                ]);
+            }
+            if (manageLinks) {
+                output += tokenOptionSection("Manage") + manageLinks;
+            }
+
+            sendTokenOptionsCard(output, sender);
+        },
+
+        // !adventureoptions - whispers the sender what the party does outside a conflict. Players
+        // get the ones anyone may use. Everything about a conflict is on !conflictoptions, and
+        // foraging is on the Exploration Options that Explore brings up.
+        commandShowAdventureOptions = function (msg) {
+            let sender = msg.who;
+            let isGM = playerIsGM(msg.playerid);
+            let location = (state.WuxAdventureState || {}).currentLocation || "";
+
+            let output = tokenOptionHeader("Adventure Options", location || "No location set");
+
+            if (isGM) {
+                output += tokenOptionSection("Checks") + tokenOptionGrid(3, [
+                    tokenOptionButton("Notice", "tnotice"),
+                    tokenOptionButton("Empathy", "tempathy"),
+                    tokenOptionButton("Lore", "tskillgroupcheck Lore")
+                ]);
+            }
+
+            output += tokenOptionSection("Journey");
+            if (isGM) {
                 const locationTypes = WuxDef.Filter(new DatabaseFilterData("group", "LocationType"));
                 const locationOptions = locationTypes.map(function (lt) { return lt.title; }).join("|");
-                let adventureButtons = [
-                    tokenOptionButton("Options", `adventureoptions ?{Choose Location|${locationOptions}}|||?{Water Source|No Water|Freshwater|Saltwater}|||?{Item Density|Normal|Plentiful|Scarce|Barren}`),
+                output += tokenOptionGrid(2, [
+                    tokenOptionButton("Explore", `explorationoptions ?{Choose Location|${locationOptions}}|||?{Water Source|No Water|Freshwater|Saltwater}|||?{Item Density|Normal|Plentiful|Scarce|Barren}`, "primary"),
                     tokenOptionButton("Rest", "rest")
-                ];
+                ]);
+            }
+            output += tokenOptionLinks("Area", [
+                tokenOptionLink("Current Area", "explorationoptions"),
+                tokenOptionLink("Materials", "seematerials")
+            ]);
+            if (isGM) {
+                output += tokenOptionLinks("Harmony", [
+                    tokenOptionLink("Passion", "passion"),
+                    tokenOptionLink("Hungry", "wenthungry"),
+                    tokenOptionLink("No Sleep", "nosleep")
+                ]);
+                output += tokenOptionLinks("Rewards", [
+                    tokenOptionLink("Give TP", `tpp ?{Amount of TP|0}`),
+                    tokenOptionLink("Give XP", `txp ?{Amount of XP|0}`)
+                ]);
+            }
+
+            output += tokenOptionSection("Cook");
+            let cookLinks = [tokenOptionLink("View Pot", "viewcooking")];
+            if (isGM) {
+                output += tokenOptionGrid(2, [
+                    tokenOptionButton("Start Cooking", "startcooking"),
+                    tokenOptionButton("End Cooking", "endcooking", "danger")
+                ]);
                 const meals = WuxItems.Filter([new DatabaseFilterData("group", "Meal")]);
                 if (meals.length > 0) {
                     const mealOptions = meals.map(function (m) { return m.name; }).join("|");
-                    adventureButtons.push(tokenOptionButton("Give Meal", `givemeal ?{Choose Meal|${mealOptions}}|||?{Savoury?|No|Yes,savoury}`));
+                    cookLinks.unshift(tokenOptionLink("Meal", `givemeal ?{Choose Meal|${mealOptions}}|||?{Savoury?|No|Yes,savoury}`));
                 }
-                output += tokenOptionRow("Adventure", adventureButtons);
-                output += tokenOptionRow("Harmony", [
-                    tokenOptionButton("Passion", "passion"),
-                    tokenOptionButton("Went Hungry", "wenthungry"),
-                    tokenOptionButton("No Sleep", "nosleep")
-                ]);
-                output += tokenOptionRow("Cooking", [
-                    tokenOptionButton("Start", "startcooking"),
-                    tokenOptionButton("Cook", "cook"),
-                    tokenOptionButton("End", "endcooking")
+            }
+            output += tokenOptionLinks("More", cookLinks);
+
+            // Whoever has locked in can be let back in to change their ingredients.
+            const cooking = state.WuxCookingEvent || {};
+            const lockedCooks = cooking.active
+                ? Object.values(cooking.tokens).filter(function (cook) { return cook.lockedIn; })
+                : [];
+            if (isGM && lockedCooks.length > 0) {
+                output += tokenOptionLinks("Unlock", lockedCooks.map(function (cook) {
+                    return tokenOptionLink(cook.displayName || cook.charName, `unlockingredients ${cook.charId}`);
+                }));
+            }
+
+            if (!isGM) {
+                output += tokenOptionSection("Manage") + tokenOptionLinks("Conflict", [
+                    tokenOptionLink("Conflict Options", "conflictoptions")
                 ]);
             }
 
             sendTokenOptionsCard(output, sender);
+        },
+
+        getTeamStyle = function (teamIndex) {
+            return ["ally", "foe", "other"][teamIndex];
+        },
+
+        // The buttons that add the selected tokens to a team, and who is on each team. In a running
+        // conflict, adding also sets the token up for it; the "No reset" links join it as it is.
+        getConflictTeams = function (inConflict) {
+            let teams = state.WuxConflictManager.teams;
+            let output = `<div class="sheet-wuxOptNote">Select tokens, then add them to a team</div>`;
+            output += tokenOptionTeamRow("Add", teams.map(
+                (team, index) => tokenOptionButton(team.name, `conflictadd ${index}`, getTeamStyle(index))));
+            teams.forEach(function (team, index) {
+                let counts = new Map();
+                getActiveTargetsOnTeam(index).forEach(function (tokenTargetData) {
+                    let name = tokenTargetData.displayName;
+                    counts.set(name, (counts.get(name) || 0) + 1);
+                });
+                let names = Array.from(counts, ([name, count]) => count > 1 ? `${name} ×${count}` : name).join(", ");
+                output += `<div class="sheet-wuxOptRoster"><span class="sheet-wuxOptRosterTeam sheet-wuxOpt${["Ally", "Foe", "Other"][index]}">${team.name}</span><span>${names || "—"}</span></div>`;
+            });
+            if (inConflict) {
+                output += tokenOptionLinks("No reset", teams.map(
+                    (team, index) => tokenOptionLink(team.name, `conflictjoin ${index}`, getTeamStyle(index))));
+            }
+            output += tokenOptionLinks("Tokens", [
+                tokenOptionLink("Remove", "conflictremove", "danger"),
+                tokenOptionLink("Clear All", "conflictclear", "danger")
+            ]);
+            return output;
+        },
+
+        // The selected tokens join a team and are set up for the conflict's type straight away,
+        // unless keepToken. With no type chosen yet, choosing one sets them up.
+        commandConflictAdd = function (msg, targets, content, keepToken) {
+            if (targets.length == 0) {
+                let warningMessage = new SystemInfoMessage("Select the tokens to add first.");
+                warningMessage.setSender("System");
+                WuxMessage.SendToSenderAndGM(warningMessage, msg);
+                return;
+            }
+            let conflictType = TokenTargetData.preparedType();
+            let teamIndex = getValidTeamIndex(content);
+            if (conflictType && !keepToken) {
+                setTokensForConflict(targets, conflictType, teamIndex, true);
+            } else {
+                addTokensToTeam(targets, teamIndex);
+            }
+            commandShowConflictOptions(msg);
+        },
+
+        commandConflictRemove = function (msg, targets) {
+            _.each(targets, function (tokenTargetData) {
+                // Before the start, taking a token out also undoes its setup.
+                if (!state.WuxConflictManager.conflictType && getPreparedTokens()[tokenTargetData.tokenId]) {
+                    undoPreparedToken(tokenTargetData);
+                }
+                removeActiveTargetData(tokenTargetData.tokenId);
+            });
+            commandShowConflictOptions(msg);
         },
 
         getConflictPhaseText = function () {
             let conflict = state.WuxConflictManager;
             if (conflict.conflictType != "Battle" && conflict.conflictType != "Social") {
-                return "No conflict";
+                return conflict.setupType ? `Setting up ${conflict.setupType}` : "No conflict";
             }
             return `${conflict.conflictType} · Round ${conflict.round}`;
         },
@@ -7098,9 +7336,12 @@ var TargetReference = TargetReference || (function () {
 
         commandCheckStatus = function (msg, targets) {
             _.each(targets, function (tokenTargetData) {
-                let outputMessage;
+                // Reads everything the tooltip is built from; nothing is written.
+                let attributeHandler = new SandboxAttributeHandler(tokenTargetData.charId);
+                tokenTargetData.refreshCombatDetails(attributeHandler);
+                let outputMessage = tokenTargetData.combatDetails.combatDetails.printStatCard(tokenTargetData.displayName);
                 let tokenNoteReference = tokenTargetData.getNoteReference();
-                outputMessage = tokenNoteReference.statusHandler.getStatusDetailsMessage(tokenTargetData, "All", true);
+                outputMessage += tokenNoteReference.statusHandler.getStatusDetailsMessage(tokenTargetData, "All", true);
                 
                 let messageObject = new SystemInfoMessage(outputMessage);
                 messageObject.setSender("System");
@@ -7112,27 +7353,177 @@ var TargetReference = TargetReference || (function () {
             return `<div class="sheet-wuxOptHeader"><span class="sheet-wuxOptTitle">${title}</span><span class="sheet-wuxOptPhase">${phase}</span></div>`;
         },
 
-        tokenOptionRow = function (label, buttons) {
-            return `<div class="sheet-wuxOptRow"><span class="sheet-wuxOptLabel">${label}</span><span class="sheet-wuxOptButtons">${buttons.join("")}</span></div>`;
+        tokenOptionSection = function (title) {
+            return `<div class="sheet-wuxCardSection"><span class="sheet-wuxCardSectionTitle">${title}</span></div>`;
         },
 
-        tokenOptionButton = function (name, message, isNextStep) {
-            let rowClass = isNextStep == true ? "sheet-wuxInlineRow sheet-wuxOptNext" : "sheet-wuxInlineRow";
-            return `<span class="${rowClass}">[${name}](!${message})</span> `;
+        // Buttons of equal width, the given number (1 to 3) to a row.
+        tokenOptionGrid = function (columns, buttons) {
+            return `<div class="sheet-wuxOptGrid sheet-wuxOptGrid${columns}">${buttons.join("")}</div>`;
+        },
+
+        // A labeled line with one button for each team.
+        tokenOptionTeamRow = function (label, buttons) {
+            return `<div class="sheet-wuxOptTeams"><span class="sheet-wuxOptTeamLabel">${label}</span>${buttons.join("")}</div>`;
+        },
+
+        // style (optional): "primary" for a main action, "danger" for one that undoes things, "on"
+        // for a setting that is switched on, or a team's color ("ally", "foe", "other").
+        getTokenOptionStyle = function (style) {
+            let styleClasses = {
+                primary: " sheet-wuxOptPrimary", danger: " sheet-wuxOptDanger", on: " sheet-wuxOptOn",
+                ally: " sheet-wuxOptAlly", foe: " sheet-wuxOptFoe", other: " sheet-wuxOptOther"
+            };
+            return styleClasses[style] || "";
+        },
+
+        tokenOptionButton = function (name, message, style) {
+            return `<span class="sheet-wuxOptBtn${getTokenOptionStyle(style)}">[${name}](!${message})</span>`;
+        },
+
+        // A labeled line of small text links, for what is rarely used.
+        tokenOptionLinks = function (label, links) {
+            return `<div class="sheet-wuxOptLinks"><span class="sheet-wuxOptLabel">${label}</span>${links.join("")}</div>`;
+        },
+
+        tokenOptionLink = function (name, message, style) {
+            return `<span class="sheet-wuxOptLink${getTokenOptionStyle(style)}">[${name}](!${message})</span>`;
+        },
+
+        // 0 Ally, 1 Enemy, 2 Other; anything else counts as Ally.
+        getValidTeamIndex = function (value) {
+            let teamIndex = parseInt(value);
+            return state.WuxConflictManager.teams[teamIndex] != undefined ? teamIndex : 0;
+        },
+
+        // Which type each token in the conflict has been set up for, by token id. Kept apart from
+        // the token data, which outlives the conflict.
+        getPreparedTokens = function () {
+            let activeCharacters = state.TargetReference.activeCharacters;
+            activeCharacters.prepared = activeCharacters.prepared || {};
+            return activeCharacters.prepared;
+        },
+
+        // Sets a token up for the conflict type. canHeal: the GM's full heal for battle applies.
+        prepareToken = function (tokenTargetData, conflictType, canHeal) {
+            let prepared = getPreparedTokens();
+            let previousType = prepared[tokenTargetData.tokenId];
+            // Before a token's first setup, so that setup can then add the statuses a meal or
+            // rest has queued on the sheet for this battle.
+            if (canHeal && previousType == undefined && isFullHealOn(conflictType)) {
+                let attributeHandler = new SandboxAttributeHandler(tokenTargetData.charId);
+                clearStatuses(tokenTargetData, attributeHandler, []);
+                attributeHandler.run();
+            }
+            // The third bar is only the social one's.
+            if (previousType == "Social" && conflictType != "Social") {
+                tokenTargetData.setBar(3, undefined, true, true);
+            }
+            let attributeHandler = new SandboxAttributeHandler(tokenTargetData.charId);
+            TokenReference.SetTokenForConflict(conflictType, tokenTargetData, attributeHandler);
+            attributeHandler.run();
+            prepared[tokenTargetData.tokenId] = conflictType;
+            if (canHeal) {
+                healForBattle(tokenTargetData);
+            }
+        },
+
+        isFullHealOn = function (conflictType) {
+            return !!state.WuxConflictManager.healOnStart && conflictType == "Battle";
+        },
+
+        clearStatuses = function (tokenTargetData, attributeHandler, keptNames) {
+            tokenTargetData.removeAllStatus(attributeHandler, keptNames);
+            if (tokenTargetData.getInjured()) {
+                tokenTargetData.setInjured(false, attributeHandler);
+            }
+        },
+
+        getPresetStatuses = function () {
+            return WuxDef.Filter([new DatabaseFilterData("group", "Status")]).filter(def => def.presetStatus);
+        },
+
+        // With full heal on, for a token set up for battle: HP and Will to full and its statuses
+        // removed, all but those queued for this battle. Its Vitality is refilled by the setup
+        // itself; Surges and Wounds are left as they are.
+        healForBattle = function (tokenTargetData) {
+            if (!isFullHealOn(getPreparedTokens()[tokenTargetData.tokenId])) {
+                return;
+            }
+            let attributeHandler = new SandboxAttributeHandler(tokenTargetData.charId);
+            tokenTargetData.setHpToFull(attributeHandler);
+            tokenTargetData.setWillToFull(attributeHandler);
+            clearStatuses(tokenTargetData, attributeHandler, getPresetStatuses().map(def => def.name));
+            attributeHandler.run();
+        },
+
+        // Undoing a setup hands the queued statuses back to the sheet, for the next battle.
+        // Exhausted and ranked ones were never taken off it.
+        returnQueuedStatuses = function (tokenTargetData) {
+            let statusHandler = tokenTargetData.getNoteReference().statusHandler;
+            let queued = getPresetStatuses().filter(
+                def => !def.hasRanks && def.name != "Stat_Exhausted" && statusHandler.hasStatus(def.name));
+            if (queued.length == 0) {
+                return;
+            }
+            let attributeHandler = new SandboxAttributeHandler(tokenTargetData.charId);
+            queued.forEach(function (def) {
+                attributeHandler.addUpdate(def.getVariable(), "on");
+                tokenTargetData.removeStatus(attributeHandler, def.name);
+            });
+            attributeHandler.run();
+        },
+
+        undoPreparedToken = function (tokenTargetData) {
+            returnQueuedStatuses(tokenTargetData);
+            TokenReference.ResetTokenDisplay(tokenTargetData);
+        },
+
+        // Sets up whoever in the conflict isn't yet set up for this type, or everyone with isForced.
+        prepareActiveTokens = function (conflictType, isForced) {
+            iterateOverActiveTargetData(function (tokenTargetData) {
+                if (isForced || getPreparedTokens()[tokenTargetData.tokenId] !== conflictType) {
+                    prepareToken(tokenTargetData, conflictType, true);
+                }
+            });
+        },
+
+        healPreparedTokens = function () {
+            iterateOverActiveTargetData(healForBattle);
+        },
+
+        resetPreparedTokens = function () {
+            iterateOverActiveTargetData(function (tokenTargetData) {
+                if (getPreparedTokens()[tokenTargetData.tokenId]) {
+                    undoPreparedToken(tokenTargetData);
+                }
+            });
+        },
+
+        addTokensToTeam = function (targets, teamIndex) {
+            nameUnnamedGenerics(targets);
+            _.each(targets, function (tokenTargetData) {
+                tokenTargetData.setTeamIndex(teamIndex);
+                addToActiveCharacters(tokenTargetData);
+            });
+        },
+
+        setTokensForConflict = function (targets, conflictType, teamIndex, canHeal) {
+            nameUnnamedGenerics(targets);
+            _.each(targets, function (tokenTargetData) {
+                tokenTargetData.setTeamIndex(teamIndex);
+                addToActiveCharacters(tokenTargetData);
+                prepareToken(tokenTargetData, conflictType, canHeal);
+            });
         },
 
         commandSetConflictState = function (msg, targets, content) {
             let contentSplit = content.split("@");
             let conflictState = contentSplit[0];
-            let teamIndex = contentSplit.length > 1 && !isNaN(parseInt(contentSplit[1])) ? parseInt(contentSplit[1]) : 0;
+            let teamIndex = getValidTeamIndex(contentSplit[1]);
 
-            _.each(targets, function (tokenTargetData) {
-                let attributeHandler = new SandboxAttributeHandler(tokenTargetData.charId);
-                tokenTargetData.setTeamIndex(teamIndex);
-                addToActiveCharacters(tokenTargetData);
-                TokenReference.SetTokenForConflict(conflictState, tokenTargetData, attributeHandler);
-                attributeHandler.run();
-            });
+            // Players use this too, so it never heals in the middle of a fight.
+            setTokensForConflict(targets, conflictState, teamIndex, !state.WuxConflictManager.conflictType);
 
             sendTokenUpdateMessage(msg, targets, ` set to ${conflictState} state as ${state.WuxConflictManager.teams[teamIndex].name} unit(s)`);
         },
@@ -7140,12 +7531,9 @@ var TargetReference = TargetReference || (function () {
         // Adds a token to a team and to the active conflict without running battle/social
         // setup — for tokens that are already prepped and shouldn't have their bars/statuses reset.
         commandAddToConflict = function (msg, targets, content) {
-            let teamIndex = !isNaN(parseInt(content)) ? parseInt(content) : 0;
+            let teamIndex = getValidTeamIndex(content);
 
-            _.each(targets, function (tokenTargetData) {
-                tokenTargetData.setTeamIndex(teamIndex);
-                addToActiveCharacters(tokenTargetData);
-            });
+            addTokensToTeam(targets, teamIndex);
 
             sendTokenUpdateMessage(msg, targets, ` added to conflict as ${state.WuxConflictManager.teams[teamIndex].name} unit(s) without resetting their token`);
         },
@@ -7394,16 +7782,6 @@ var TargetReference = TargetReference || (function () {
             });
 
             sendTokenUpdateMessage(msg, targets, `: social data reset`);
-        },
-
-        commandAddStatusList = function (msg, targets, content) {
-            _.each(targets, function (tokenTargetData) {
-                let outputMessage = tokenTargetData.showAddStatusList(content);
-
-                let messageObject = new SystemInfoMessage(outputMessage);
-                messageObject.setSender("System");
-                WuxMessage.SendToSender(messageObject, msg);
-            });
         },
 
         commandAddStatus = function (msg, targets, content) {
@@ -7705,31 +8083,61 @@ var TargetReference = TargetReference || (function () {
         },
 
         commandGenerateName = function (msg, targets) {
+            let outputMessage = [];
+            _.each(targets, function (tokenTargetData) {
+                generateTokenName(tokenTargetData, outputMessage);
+            });
+            sendGeneratedNames(outputMessage);
+        },
+
+        // A new first name for the token, from its sheet's ancestry, gender and home region (any
+        // left blank are picked at random). Adds the GM's line about them to outputMessage.
+        generateTokenName = function (tokenTargetData, outputMessage) {
             let raceVar = WuxDef.GetVariable("Ethnicity");
             let genderVar = WuxDef.GetVariable("Gender");
             let homeRegionVar = WuxDef.GetVariable("HomeRegion");
             let sheetNameVar = WuxDef.GetVariable("SheetName");
-            let outputMessage = [];
+            let attributeHandler = new SandboxAttributeHandler(tokenTargetData.charId);
 
-            _.each(targets, function (tokenTargetData) {
-                let attributeHandler = new SandboxAttributeHandler(tokenTargetData.charId);
+            attributeHandler.addMod([raceVar, genderVar, homeRegionVar, sheetNameVar]);
+            attributeHandler.addFinishCallback(function (attrHandler) {
+                let generator = new WuxingHumanCharacterGenerator();
+                generator.character.ancestry = attrHandler.parseString(raceVar);
+                generator.character.gender = attrHandler.parseString(genderVar);
+                generator.character.homeRegion = attrHandler.parseString(homeRegionVar);
+                generator.generateCharacter();
+                tokenTargetData.token.set("name", generator.character.firstName);
+                tokenTargetData.displayName = generator.character.firstName;
 
-                attributeHandler.addMod([raceVar, genderVar, homeRegionVar, sheetNameVar]);
-                attributeHandler.addFinishCallback(function (attrHandler) {
-                    let generator = new WuxingHumanCharacterGenerator();
-                    generator.character.ancestry = attrHandler.parseString(raceVar);
-                    generator.character.gender = attrHandler.parseString(genderVar);
-                    generator.character.homeRegion = attrHandler.parseString(homeRegionVar);
-                    generator.generateCharacter();
-                    tokenTargetData.token.set("name", generator.character.firstName);
-                    tokenTargetData.displayName = generator.character.firstName;
-
-                    outputMessage.push(`${attrHandler.parseString(sheetNameVar)} Name: ${generator.character.fullName}. ` +
-                        `\They have a ${generator.character.motivation} Motivation and a ${generator.character.personality} Personality.`);
-                });
-                attributeHandler.run();
+                outputMessage.push(`${attrHandler.parseString(sheetNameVar)} Name: ${generator.character.fullName}. ` +
+                    `They have a ${generator.character.motivation} Motivation and a ${generator.character.personality} Personality.`);
             });
+            attributeHandler.run();
+        },
 
+        // Tokens of a generic NPC sheet share it, so one without a name of its own is given one
+        // as it joins a conflict.
+        nameUnnamedGenerics = function (targets) {
+            let outputMessage = [];
+            _.each(targets, function (tokenTargetData) {
+                if (!tokenTargetData.charId || tokenTargetData.isCharacter() || !tokenTargetData.validateToken()) {
+                    return;
+                }
+                let tokenName = tokenTargetData.token.get("name") || "";
+                if (tokenName.trim() == "") {
+                    generateTokenName(tokenTargetData, outputMessage);
+                } else {
+                    // A generic's cached name doesn't follow a rename made on the map.
+                    tokenTargetData.displayName = tokenName;
+                }
+            });
+            sendGeneratedNames(outputMessage);
+        },
+
+        sendGeneratedNames = function (outputMessage) {
+            if (outputMessage.length == 0) {
+                return;
+            }
             let messageObject = new SystemInfoMessage(outputMessage);
             messageObject.setSender("System");
             WuxMessage.Send(messageObject, "GM");
@@ -7883,6 +8291,7 @@ var TargetReference = TargetReference || (function () {
                 let targetData = state.TargetReference.activeCharacters.targetData[tokenId];
                 delete state.TargetReference.activeCharacters.nameDatabase[targetData.charName];
                 delete state.TargetReference.activeCharacters.targetData[tokenId];
+                delete getPreparedTokens()[tokenId];
             }
         },
 
@@ -7950,6 +8359,20 @@ var TargetReference = TargetReference || (function () {
     return {
         CheckInstall: checkInstall,
         HandleInput: handleInput,
+        // The pieces of an option card, for cards built outside this module.
+        OptionCard: {
+            Header: tokenOptionHeader,
+            Section: tokenOptionSection,
+            Grid: tokenOptionGrid,
+            Button: tokenOptionButton,
+            Links: tokenOptionLinks,
+            Link: tokenOptionLink
+        },
+        ShowConflictOptions: commandShowConflictOptions,
+        ShowConflictOptionsToGM: showConflictOptionsToGM,
+        ResetPreparedTokens: resetPreparedTokens,
+        PrepareActiveTokens: prepareActiveTokens,
+        HealPreparedTokens: healPreparedTokens,
         HasActiveTargets: hasActiveTargets,
         GetActiveTargetsOnTeam: getActiveTargetsOnTeam,
         IterateOverActiveTargetData: iterateOverActiveTargetData,
@@ -8148,6 +8571,7 @@ var TokenReference = TokenReference || (function () {
                 tokenTargetData.saveNoteReference(tokenNoteReference);
 
                 tokenTargetData.setCombatDetails(attrHandler, tokenNoteReference);
+                tokenTargetData.showTooltip(true);
             });
         },
         setTokenForSocialBattle = function (tokenTargetData, attributeHandler) {
@@ -8174,6 +8598,7 @@ var TokenReference = TokenReference || (function () {
 
                 tokenTargetData.combatDetails.onUpdateDisplayStyle(attrHandler, "Social");
                 tokenTargetData.setCombatDetails(attrHandler);
+                tokenTargetData.showTooltip(true);
             });
         },
         resetTokenDisplay = function (tokenTargetData) {
@@ -8602,7 +9027,7 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
     };
 
     // Creates a new RepeatingCooking row for an ingredient and returns its row id.
-    const createCookingRow = function (charId, itemName, itemGroup) {
+    const createCookingRow = function (charId, itemName, itemGroup, count = 1) {
         const repeater        = new SandboxRepeatingSectionHandler("RepeatingCooking", charId);
         const nameField       = getGearField("ItemName");
         const countField      = getGearField("ItemCount");
@@ -8613,7 +9038,7 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
         const prefix          = `${repeater.repeatingSection}_${rowId}_`;
 
         createObj("attribute", { _characterid: charId, name: `${prefix}${nameField}`,      current: itemName });
-        createObj("attribute", { _characterid: charId, name: `${prefix}${countField}`,     current: 1 });
+        createObj("attribute", { _characterid: charId, name: `${prefix}${countField}`,     current: count });
         createObj("attribute", { _characterid: charId, name: `${prefix}${visibleField}`,   current: "on" });
         createObj("attribute", { _characterid: charId, name: `${prefix}${mainGroupField}`, current: "Goods" });
         createObj("attribute", { _characterid: charId, name: `${prefix}${itemGroupField}`, current: itemGroup });
@@ -8719,9 +9144,9 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
     // ─── Commands ───────────────────────────────────────────────────────────────
 
     var
-        // !adventureoptions [location|||waterSource] — shows the Adventure Options window.
+        // !explorationoptions [location|||waterSource] — shows the Exploration Options window.
         // If location is provided, saves both values to state. If omitted, reads from state.
-        commandAdventureOptions = function (msg, content) {
+        commandExplorationOptions = function (msg, content) {
             const parts       = content ? content.split("|||") : [];
             const locationArg = parts[0] ? parts[0].trim() : "";
             const waterArg    = parts[1] ? parts[1].trim() : null;
@@ -8746,32 +9171,47 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
             }
 
             const locationData = getLocationData(resolved);
-            const outputLines  = [
-                `Adventure Options`,
-                `Current Environment: ${resolved}`,
-                waterSource && waterSource !== "No Water" ? `Water Source: ${waterSource}` : "",
-                `Item Density: ${itemDensity}`,
-                `[Gather Materials (Any)](!gather ${resolved})`
-            ].filter(function (l) { return l !== ""; });
+            // Laid out like the other option cards (!tokenoptions).
+            const card = TargetReference.OptionCard;
+            const hasWater = !!waterSource && waterSource !== "No Water";
+            const conditions = [hasWater ? `Water: ${waterSource}` : "No water", `Items: ${itemDensity}`];
+            let output = card.Header("Exploration Options", resolved);
+            output += `<div class="sheet-wuxOptNote">${conditions.join(" · ")}</div>`;
 
-            if (locationData != null && locationData.items.length > 0) {
-                const itemOptions = locationData.items
-                    .map(function (i) { return i.title || i.name; })
-                    .join("|");
-                outputLines.push(`[Gather Material](!gathermaterial ${resolved}@@@?{Choose Item|${itemOptions}})`);
+            const items = locationData != null ? locationData.items : [];
+            const forageButtons = [card.Button("Gather", `gather ${resolved}`)];
+            if (items.length > 0) {
+                const itemOptions = items.map(function (i) { return i.title || i.name; }).join("|");
+                forageButtons.push(card.Button("Search for Item",
+                    `gathermaterial ${resolved}@@@?{Choose Item|${itemOptions}}`));
+            }
+            forageButtons.push(card.Button("Hunt", "hunt"));
+            if (hasWater) {
+                forageButtons.push(card.Button("Fish", "fish"));
+            }
+            output += card.Section("Forage") + card.Grid(2, forageButtons);
+
+            // Everything that can be found here, a line for each kind.
+            if (items.length > 0) {
+                const groups = {};
+                items.forEach(function (item) {
+                    (groups[item.group] = groups[item.group] || []).push(item.name);
+                });
+                output += card.Section("Materials") + Object.keys(groups).sort().map(function (group) {
+                    return `<div class="sheet-wuxOptList"><span class="sheet-wuxOptListLabel">${group}</span><span>${groups[group].sort().join(", ")}</span></div>`;
+                }).join("");
             }
 
-            outputLines.push(`[See All Materials](!seematerials)`);
-            outputLines.push(`[Hunt](!hunt)`);
-            if (waterSource && waterSource !== "No Water") {
-                outputLines.push(`[Fish](!fish)`);
+            const isCooking = state.WuxCookingEvent.active;
+            const cookLinks = [card.Link("Recipes", "viewrecipes")];
+            if (isCooking) {
+                cookLinks.unshift(card.Link("View Pot", "viewcooking"));
             }
-            const cookingStatus = state.WuxCookingEvent.active
-                ? `A cooking event is currently active.`
-                : `No cooking event is currently active.`;
-            outputLines.push(`<div>&nbsp</div><div style='font-weight: bold'>Cooking</div><div>${cookingStatus}</div><div>[View Recipes](!viewrecipes)</div>`);
+            output += card.Section("Cook");
+            output += `<div class="sheet-wuxOptNote">${isCooking ? "A cooking event is in progress" : "No cooking event is in progress"}</div>`;
+            output += card.Links("More", cookLinks);
 
-            const messageObject = new SystemInfoMessage(outputLines);
+            const messageObject = new SystemInfoMessage(output);
             messageObject.setSender("Wuxing");
             if (isExplicit) {
                 WuxMessage.Send(messageObject);
@@ -8780,8 +9220,14 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
             }
         },
 
-        // !gather <LocationTitle> — rolls Notice for each selected token and grants random loot.
+        // !gather [LocationTitle] — rolls Notice for each selected token and grants random loot.
+        // With no location given, gathers where the party is (the last one explored).
         commandGather = function (msg, targets, locationTitle) {
+            locationTitle = locationTitle || (state.WuxAdventureState || {}).currentLocation || "";
+            if (!locationTitle) {
+                sendChat("System", `/w "${msg.who}" No location is set. Use Explore to set one first.`, null, { noarchive: true });
+                return;
+            }
             if (targets.length === 0) {
                 sendChat("System", `/w GM No tokens selected for gathering.`, null, { noarchive: true });
                 return;
@@ -9232,8 +9678,7 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                 hasIngredients ? formatIngredientList() : "No ingredients contributed yet.",
                 `-------------------`,
                 getMealCountText(),
-                `[View Recipes](!viewrecipes)`,
-                totalQuantity >= 5 ? `[Cook](!cook)` : ""
+                `[View Recipes](!viewrecipes)`
             ].filter(function (l) { return l !== ""; });
             const messageObject = new SystemInfoMessage(outputLines);
             messageObject.setSender("Wuxing");
@@ -9665,19 +10110,15 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
         },
 
         commandViewRecipes = function (msg) {
-            const meals = getMeals();
-            const sections = meals.map(function (meal) {
-                const components = formatComponentsForDisplay(meal.components);
-                const desc       = meal.description || "";
-                return desc
-                    ? `${meal.name}\n  ${desc}\n  Recipe: ${components}`
-                    : `${meal.name}\n  Recipe: ${components}`;
+            const card = TargetReference.OptionCard;
+            const entries = getMeals().map(function (meal) {
+                return `<div class="sheet-wuxOptEntry">`
+                    + `<div class="sheet-wuxOptEntryName">${meal.name}</div>`
+                    + `<div class="sheet-wuxOptEntryTag">${formatComponentsForDisplay(meal.components)}</div>`
+                    + (meal.description ? `<div class="sheet-wuxOptEntryText">${meal.description}</div>` : "")
+                    + `</div>`;
             });
-            const outputLines = [
-                "Meal Recipes",
-                sections.join("\n\n")
-            ];
-            const messageObject = new SystemInfoMessage(outputLines);
+            const messageObject = new SystemInfoMessage(card.Header("Meal Recipes", "") + entries.join(""));
             messageObject.setSender("Wuxing");
             WuxMessage.SendToSender(messageObject, msg);
         },
@@ -9731,21 +10172,20 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
             const participantNames = Object.values(state.WuxCookingEvent.tokens)
                 .map(function (t) { return t.displayName; });
 
-            const outputLines = wasActive
-                ? [
-                    "Cooking Event Updated",
-                    `Joined: ${formatNameList(targets.map(function (t) { return t.displayName; }))}`,
-                    `Participants: ${formatNameList(participantNames)}`,
-                    `[View Recipes](!viewrecipes)`
-                ]
-                : [
-                    "Cooking Event Started",
-                    `Participants: ${formatNameList(participantNames)}`,
-                    `Add ingredients using your character sheet's Cook button on each item.`,
-                    `When ready, use [Cook](!cook) to make the skill check.`,
-                    `[View Recipes](!viewrecipes)`
-                ];
-            const messageObject = new SystemInfoMessage(outputLines);
+            // Laid out like the other option cards.
+            const card = TargetReference.OptionCard;
+            const line = function (label, text) {
+                return `<div class="sheet-wuxOptList"><span class="sheet-wuxOptListLabel">${label}</span><span>${text}</span></div>`;
+            };
+            let output = card.Header("Cooking Event", wasActive ? "Updated" : "Started");
+            if (wasActive) {
+                output += line("Joined", formatNameList(targets.map(function (t) { return t.displayName; })));
+            }
+            output += line("Cooks", formatNameList(participantNames));
+            output += `<div class="sheet-wuxOptNote">On your character sheet, add ingredients with the Cook button on each item, lock them in, then press Cook Meal</div>`;
+            output += card.Links("More", [card.Link("View Pot", "viewcooking"), card.Link("Recipes", "viewrecipes")]);
+
+            const messageObject = new SystemInfoMessage(output);
             messageObject.setSender("Wuxing");
             WuxMessage.Send(messageObject);
         },
@@ -10009,13 +10449,53 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
             const status = waiting.length > 0
                 ? `Still waiting on ${formatNameList(waiting)}.`
                 : `Everyone has locked in. The meal is ready to cook.`;
-            sendChat("System", `${name} locked in their ingredients. ${status}`, null, { noarchive: true });
+            // In the red !a box, like the round upkeep, so the table sees it.
+            const lockedMessage = new AttackMessage([`${name} locked in their ingredients.`, status]);
+            lockedMessage.setSender("System");
+            WuxMessage.Send(lockedMessage);
         },
 
+        // Content: "charId". Adventure Options' Unlock (GM only). Undoes a lock-in: the
+        // character's ingredients never left the pot, so their rows are written back for
+        // them to change, and their sheet shows Lock In Ingredients again.
+        commandUnlockIngredients = function (msg, content) {
+            if (!playerIsGM(msg.playerid)) {
+                sendChat("System", `/w "${msg.who}" Only GMs can unlock ingredients.`, null, { noarchive: true });
+                return;
+            }
+            if (!state.WuxCookingEvent.active) {
+                sendChat("System", `/w GM No cooking event is in progress.`, null, { noarchive: true });
+                return;
+            }
+            const charId = content ? content.trim() : "";
+            const participant = state.WuxCookingEvent.tokens[charId];
+            if (!participant || !participant.lockedIn) {
+                sendChat("System", `/w GM That character has no locked-in ingredients.`, null, { noarchive: true });
+                return;
+            }
+
+            participant.lockedIn = false;
+            clearCookingRows(charId);
+            Object.values(state.WuxCookingEvent.ingredients)
+                .filter(function (ingredient) { return ingredient.charId === charId; })
+                .forEach(function (ingredient) {
+                    const group = (WuxGoods.Get(ingredient.name) || {}).group || "";
+                    ingredient.rowId = createCookingRow(charId, ingredient.name, group, ingredient.quantity);
+                });
+            setCharacterAttribute(charId, WuxDef.GetVariable("Gear_CookingIsVisible"), "0");
+
+            const name = participant.displayName || participant.charName;
+            const unlockedMessage = new AttackMessage([`${name}'s ingredients are unlocked.`,
+                `They can change them and lock in again.`]);
+            unlockedMessage.setSender("System");
+            WuxMessage.Send(unlockedMessage);
+        },
+
+        // Content: "charName". The sheet's Cook Meal button, the only way to cook.
         commandCook = function (msg, content) {
             const charName = content ? content.trim() : "";
-            if (!charName && !playerIsGM(msg.playerid)) {
-                sendChat("System", `/w "${msg.who}" Only GMs can trigger the cook.`, null, { noarchive: true });
+            if (!charName) {
+                sendChat("System", `/w "${msg.who}" Cook the meal from the Cooking Event on your character sheet.`, null, { noarchive: true });
                 return;
             }
             if (!state.WuxCookingEvent.active) {
@@ -10033,12 +10513,7 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                 return;
             }
 
-            const cookTarget   = charName
-                ? TargetReference.GetTargetDataByName(charName)
-                : (function () {
-                    const targets = TokenReference.GetTokenTargetDataArray(msg);
-                    return targets.length > 0 ? targets[0] : null;
-                })();
+            const cookTarget   = TargetReference.GetTargetDataByName(charName);
             const cookCharId   = cookTarget ? cookTarget.charId : null;
 
             const performCook = function (cookCheck, cookName) {
@@ -10098,8 +10573,8 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
 
         handleInput = function (msg, tag, content) {
             switch (tag) {
-                case "!adventureoptions":
-                    commandAdventureOptions(msg, content);
+                case "!explorationoptions":
+                    commandExplorationOptions(msg, content);
                     break;
                 case "!gather":
                     commandGather(msg, TokenReference.GetTokenTargetDataArray(msg), content);
@@ -10131,6 +10606,9 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                     break;
                 case "!lockingredients":
                     commandLockIngredients(msg, content);
+                    break;
+                case "!unlockingredients":
+                    commandUnlockIngredients(msg, content);
                     break;
                 case "!viewcooking":
                     commandViewCooking(msg);
@@ -15717,10 +16195,13 @@ class StatusHandler {
                 break;
         }
     }
-    removeAllStatus() {
-        this.statusEffects = {};
-        this.conditions = {};
-        this.emotions = {};
+    // keptNames (optional): statuses to leave on.
+    removeAllStatus(keptNames = []) {
+        let keep = statuses => Object.fromEntries(
+            Object.entries(statuses).filter(([name]) => keptNames.includes(name)));
+        this.statusEffects = keep(this.statusEffects);
+        this.conditions = keep(this.conditions);
+        this.emotions = keep(this.emotions);
     }
     
     printStatusSummary() {
@@ -15770,152 +16251,77 @@ class StatusHandler {
         }
         return output;
     }
+    // The Statuses/Conditions/Emotions sections of a unit's card. statusType "All" prints all
+    // three; showAddOption puts an Add button on each section's heading.
     getStatusDetailsMessage(tokenTargetData, statusType, showAddOption) {
+        let statusTypes = statusType == "All" ? ["Status", "Condition", "Emotion"] : [statusType];
         let output = "";
-        
-        if (statusType == "All") {
-            output += this.printStatusDetailsByStatusType(tokenTargetData, "Status");
-            output += this.statusDetailsSpacer();
-            output += this.printStatusDetailsByStatusType(tokenTargetData, "Condition");
-            output += this.statusDetailsSpacer();
-            output += this.printStatusDetailsByStatusType(tokenTargetData, "Emotion");
-        }
-        else {
-            output += this.printStatusDetailsByStatusType(tokenTargetData, statusType);
-        }
-        if (showAddOption) {
-            output += this.statusDetailsSpacer();
-            output += this.printAddStatusOptions(tokenTargetData);
-        }
-        
-        return output;
-    }
-    
-    printStatusDetailsByStatusType(tokenTargetData, statusType) {
-        let output = "";
-        switch (statusType) {
-            case "Status":
-                output += this.statusDetailsTitle(`${tokenTargetData.displayName} Statuses`);
-                let statuses = Object.values(this.statusEffects);
-                if (statuses.length == 0) {
-                    output += `<div>No Statuses</div>`;
-                }
-                else {
-                    for (let i = 0; i < statuses.length; i++) {
-                        let status = new StatusHandlerStatusData(statuses[i]);
-                        output += this.printRemoveStatusDetails(status, tokenTargetData);
-                        if (i < statuses.length - 1) {
-                            output += this.statusDetailsSpacer();
-                        }
-                    }
-                }
-                break;
-            case "Condition":
-                output += this.statusDetailsTitle(`${tokenTargetData.displayName} Conditions`);
-                let conditions = Object.values(this.conditions);
-                if (conditions.length == 0) {
-                    output += `<div>No Conditions</div>`;
-                }
-                else {
-                    for (let i = 0; i < conditions.length; i++) {
-                        let condition = new StatusHandlerStatusData(conditions[i]);
-                        output += this.printRemoveStatusDetails(condition, tokenTargetData);
-                        if (i < conditions.length - 1) {
-                            output += this.statusDetailsSpacer();
-                        }
-                    }
-                }
-                break;
-            case "Emotion":
-                output += this.statusDetailsTitle(`${tokenTargetData.displayName} Emotions`);
-                let emotions = Object.values(this.emotions);
-                if (emotions.length == 0) {
-                    output += `<div>No Emotions</div>`;
-                }
-                else {
-                    for (let i = 0; i < emotions.length; i++) {
-                        let emotion = new StatusHandlerStatusData(emotions[i]);
-                        output += this.printRemoveStatusDetails(emotion, tokenTargetData);
-                        if (i < emotions.length - 1) {
-                            output += this.statusDetailsSpacer();
-                        }
-                    }
-                }
-                break;
+        for (let i = 0; i < statusTypes.length; i++) {
+            // A single section sent on its own has no card header, so it says whose it is.
+            let owner = statusType == "All" ? "" : `${tokenTargetData.displayName} `;
+            output += this.printStatusDetailsByStatusType(tokenTargetData, statusTypes[i], showAddOption, owner);
         }
         return output;
     }
     
-    printAddStatusOptions(tokenTargetData) {
-        let output = "";
-        output += this.statusDetailsTitle(`Add Status to ${tokenTargetData.displayName}`);
-        output += this.statusDetailsButton("Add Status", `maddstatuslist ${tokenTargetData.tokenId}@@@Status`);
-        output += this.statusDetailsButton("Add Condition", `maddstatuslist ${tokenTargetData.tokenId}@@@Condition`);
-        output += this.statusDetailsButton("Add Emotion", `maddstatuslist ${tokenTargetData.tokenId}@@@Emotion`);
+    printStatusDetailsByStatusType(tokenTargetData, statusType, showAddOption, owner) {
+        let sections = {
+            "Status": ["Statuses", this.statusEffects],
+            "Condition": ["Conditions", this.conditions],
+            "Emotion": ["Emotions", this.emotions]
+        };
+        if (sections[statusType] == undefined) {
+            return "";
+        }
+        let [title, entries] = sections[statusType];
+        let addButton = showAddOption ? this.printAddButtons(tokenTargetData, statusType) : "";
+        let output = `<div class="sheet-wuxCardSection"><span class="sheet-wuxCardSectionTitle">${owner || ""}${title}</span>${addButton}</div>`;
+
+        let statuses = Object.values(entries);
+        if (statuses.length == 0) {
+            return `${output}<div class="sheet-wuxCardNone">None</div>`;
+        }
+        for (let i = 0; i < statuses.length; i++) {
+            output += this.printRemoveStatusDetails(new StatusHandlerStatusData(statuses[i]), tokenTargetData);
+        }
         return output;
     }
     
-    printAddStatusPage(tokenTargetData, statusType) {
-        let output = "";
-        switch (statusType) {
-            case "Status":
-                output += this.statusDetailsTitle(`Add ${tokenTargetData.displayName} Statuses`);
-                let statuses = WuxDef.Filter(new DatabaseFilterData("subGroup", statusType));
-                for (let i = 0; i < statuses.length; i++) {
-                    output += this.printAddStatusDetails(statuses[i], tokenTargetData);
-                }
-                break;
-            case "Condition":
-                output += this.statusDetailsTitle(`Add ${tokenTargetData.displayName} Conditions`);
-                let conditions = WuxDef.Filter(new DatabaseFilterData("subGroup", statusType));
-                for (let i = 0; i < conditions.length; i++) {
-                    output += this.printAddStatusDetails(conditions[i], tokenTargetData);
-                }
-                break;
-            case "Emotion":
-                output += this.statusDetailsTitle(`Add ${tokenTargetData.displayName} Emotions`);
-                let emotions = WuxDef.Filter(new DatabaseFilterData("subGroup", statusType));
-                for (let i = 0; i < emotions.length; i++) {
-                    output += this.printAddStatusDetails(emotions[i], tokenTargetData);
-                }
-                break;
+    // A section heading's Add buttons, each opening a dropdown of what can be added. Ranked
+    // entries have their own button, which then asks for the ranks: a popup that only asks for
+    // some choices would need a query nested in a query, which API buttons don't do reliably.
+    printAddButtons(tokenTargetData, statusType) {
+        let definitions = WuxDef.Filter(new DatabaseFilterData("subGroup", statusType));
+        return `<span>${this.printAddButton(tokenTargetData, "+ Add", `Add ${statusType}`, definitions.filter(definition => !definition.hasRanks), "")}
+            ${this.printAddButton(tokenTargetData, "+ Ranked", `Add Ranked ${statusType}`, definitions.filter(definition => definition.hasRanks), ";?{Ranks To Add|1}")}</span>`
+            .replace(/\n\s*/g, " ");
+    }
+
+    printAddButton(tokenTargetData, buttonName, queryTitle, definitions, rankQuery) {
+        if (definitions.length == 0) {
+            return "";
         }
-        return output;
+        let options = definitions.map(definition => `${definition.getTitle()},${definition.name}`);
+        // A query with a single option would be read as a text box with that default.
+        let choice = options.length == 1 ? definitions[0].name : `?{${queryTitle}|${options.join("|")}}`;
+        return `<span class="sheet-wuxCardAdd">[${buttonName}](!maddstatus ${tokenTargetData.tokenId}@@@${choice}${rankQuery})</span>`;
     }
 
     printRemoveStatusDetails(statusData, tokenTargetData) {
-        let output = "";
-        output += this.statusDetailsTitle(`${statusData.printStatusTitle()} ${this.removeButton(tokenTargetData, statusData.name)}`);
+        let rank = statusData.rank > 0 ? `<span class="sheet-wuxCardRank">${statusData.rank}</span>` : "";
+        let subject = statusData.subject != "" ? ` (${statusData.subject})` : "";
+        let output = `<div class="sheet-wuxCardEntry">`;
+        output += `<div class="sheet-wuxCardEntryHead"><span class="sheet-wuxCardName">${statusData.title}${subject}${rank}</span>${this.removeButton(tokenTargetData, statusData.name)}</div>`;
         let description = WuxDef.GetDescription(statusData.name);
         if (description != "") {
-            output += `<div>${description}</div>`;
+            output += `<div class="sheet-wuxCardDesc">${description.trim().replace(/\n/g, "<br />")}</div>`;
         }
-        return output;
-    }
-
-    printAddStatusDetails(statusDefinition, tokenTargetData) {
-        let message = `maddstatus ${tokenTargetData.tokenId}@@@${statusDefinition.name}`;
-        if (statusDefinition.hasRanks) {
-            message += `;?{Ranks To Add|1}`;
-        }
-        return `<span class="sheet-wuxInlineRow">[Add ${statusDefinition.getTitle()}](!${message})</span> `;
+        return `${output}</div>`;
     }
 
     removeButton(tokenTargetData, statusName) {
         let message = `mremstatus ${tokenTargetData.tokenId}@@@${statusName}`;
-        return `<span class="sheet-wuxInlineRow">[Remove](!${message})</span> `;
-    }
-
-    statusDetailsTitle(title) {
-        return `<div style='font-weight: bold'>${title}</div>`;
-    }
-
-    statusDetailsSpacer() {
-        return `<div>&nbsp</div>`;
-    }
-
-    statusDetailsButton(name, message) {
-        return `<span class="sheet-wuxInlineRow">[${name}](!${message})</span> `;
+        return `<span class="sheet-wuxCardRemove">[Remove](!${message})</span>`;
     }
 }
 class StatusHandlerStatusData {
@@ -16055,18 +16461,57 @@ class CombatDetails {
         }
         return output;
     }
+    // !mcheckstatus: what printTooltip shows, laid out as a header and labeled rows.
+    printStatCard(displayName) {
+        let summary = [`CR ${this.cr}`, this.affinity == 0 ? "" : this.affinity, this.job]
+            .filter(part => part).join(" · ");
+        let output = `<div class="sheet-wuxOptHeader"><span class="sheet-wuxOptTitle">${displayName}</span><span class="sheet-wuxOptPhase">${summary}</span></div>`;
+        output += this.printCardRow("Defenses", this.defenses.printCardStats(["Evasion", "Brace", "Warding"]));
+        output += this.printCardRow("Senses", this.defenses.printCardStats(["Resolve", "Insight", "Logic"]));
+        // Out of a conflict (an unprepped token): defenses only, as in the tooltip.
+        if (this.displayStyle != "Battle" && this.displayStyle != "Social") {
+            return output;
+        }
+        let pools = [this.printCardStat("Qi", this.en)];
+        if (this.displayStyle == "Battle" && (parseInt(this.maxvitality) || 0) >= 2) {
+            pools.push(this.printCardStat("Vitality", Format.PrintIcons(this.vitality, this.maxvitality, `♥`, `♡`)));
+        }
+        pools.push(this.printCardStat("Surges", Format.PrintIcons(this.surges, this.maxsurges, `⛊`, `⛉`)));
+        output += this.printCardRow("Pools", pools.join(""));
+        if (this.displayStyle == "Battle") {
+            output += this.printCardRow("Battle", this.printCardStat("Regen", this.healvalue) +
+                this.printCardStat("Move", this.mvSpeed) + this.printCardStat("Dash", this.dashSpeed));
+        }
+        let resistances = this.getResistanceList()
+            .map(([name, value]) => this.printCardStat(name, value))
+            .join("");
+        output += this.printCardRow("Resist", resistances == "" ? "None" : resistances);
+        return output;
+    }
+    printCardRow(label, content) {
+        if (content == "") {
+            return "";
+        }
+        return `<div class="sheet-wuxOptRow"><span class="sheet-wuxOptLabel">${label}</span><span class="sheet-wuxOptButtons">${content}</span></div>`;
+    }
+    printCardStat(name, value) {
+        return `<span class="sheet-wuxCardStat">${name} <b>${value}</b></span> `;
+    }
     printVitality() {
         return `Vit:${Format.PrintIcons(this.vitality, this.maxvitality, `♥`, `♡`)}`;
     }
     printSurges() {
         return `Surges:${Format.PrintIcons(this.surges, this.maxsurges, `⛊`, `⛉`)}`;
     }
-    printResistances() {
-        // Only the non-zero ones; a missing value (older combat details) counts as 0.
-        let resistances = [["Damage", this.damageResist], ["Burn", this.burnResist], ["Cold", this.coldResist],
+    // Only the non-zero ones; a missing value (older combat details) counts as 0.
+    getResistanceList() {
+        return [["Damage", this.damageResist], ["Burn", this.burnResist], ["Cold", this.coldResist],
             ["Energy", this.energyResist], ["Force", this.forceResist], ["Piercing", this.piercingResist],
             ["Psyche", this.psycheResist]]
-            .filter(([name, value]) => (parseInt(value) || 0) != 0)
+            .filter(([name, value]) => (parseInt(value) || 0) != 0);
+    }
+    printResistances() {
+        let resistances = this.getResistanceList()
             .map(([name, value]) => `;.${name}:${value}`)
             .join("");
         return ` Resistances-${resistances == "" ? "None" : resistances}`;
@@ -16126,6 +16571,14 @@ class CombatDetailsDefenses {
         }
 
         return output;
+    }
+
+    // The named defenses (those that aren't zero) as card stats, under their full titles.
+    printCardStats(defenseNames) {
+        return defenseNames
+            .filter(name => this[name.toLowerCase()] != 0)
+            .map(name => `<span class="sheet-wuxCardStat">${WuxDef.GetTitle(`Def_${name}`)} <b>${this[name.toLowerCase()]}</b></span> `)
+            .join("");
     }
     
 }
@@ -17731,7 +18184,7 @@ var WuxDef = WuxDef || (function() {
             'use strict';
 
             var 
-                keys = ["Attribute","Skill","SkillGroup","Archetype","Job","JobStyle","Knowledge","Language","LoreCategory","Lore","Style","StyleType","Forme","Action","Technique","PageSet","Page","Title","Popup","Data","Advancement","Training","Perk","Defense","Sense","DefIcon","InnateDefenseType","InnateSenseType","StatBonus","General","Chat","Combat","Social","Influence","SeverityRank","RequestType","DamageType","TerrainFxType","Trait","Status","Condition","Emotion","Harmony","PerkGroup","JobClass","JobGroup","StyleCategory","StyleGroup","StyleSubGroup","BasicStyleGroup","AdvancedGroup","BranchGroup","GearGroup","ResourceType","Goods","Gear","Consumable","Equipment","EquipmentType","EquipmentFilterType","ConsuType","ConsuFilterType","GearType","GoodsType","FoodType","IngType","LocationType","AnimalType","Currency","ToolSlot","ConsumableSlot","Note","PersonalityType","MotivationType","PatternType","TechFilterType","TechBaseFilter","TechAutoFilter","PerkAutoFilter","GuideCat","System","_max","_true","_rank","_build","_filter","_subfilter","_expand","_tab","_page","_info","_exit","_finish","_origin","_learn","_pts","_tech","_techset","_perk","_expertise","_gear","_affinity","_error","_refresh","_submenu","_db","_visible","_evaluation","_moreinfo","GuideCat_Basics","GuideCat_Basics1","GuideCat_Encounters","GuideCat_Encounters1","GuideCat_Encounters2","GuideCat_Encounters3","GuideCat_Encounters4","GuideCat_Encounters5","GuideCat_Techniques","GuideCat_Techniques1","GuideCat_Techniques2","GuideCat_Techniques3","GuideCat_Techniques4","GuideCat_Techniques5","GuideCat_Techniques6","GuideCat_Techniques7","GuideCat_Techniques8","GuideCat_Techniques9","GuideCat_Techniques10","System_CharacterCreation","GuideCat_CharacterCreation1","GuideCat_StatusEffects","GuideCat_StatusEffects1","Human","Spirit","Unaspected","Wood","WoodF","Fire","FireF","Earth","EarthF","Metal","MetalF","Water","WaterF","Def_BOD","Def_PRC","Def_QCK","Def_CNV","Def_INT","Def_RSN","Page_ActiveSkills","SkillGroup_Athletics","SkillGroup_Magic","Page_SocialSkills","SkillGroup_Persuade","SkillGroup_Cunning","Page_WorldSkills","SkillGroup_Craft","SkillGroup_Device","SkillGroup_Perception","SB_LowDef","SB_MedDef","SB_GoodDef","SB_GreatDef","SB_ExcellentDef","AttributeValueMediocre","AttributeValueGreat","AttributeValueGood","AttributeValueAverage","AttributeValueBad","LoreTier0","LoreTier1","LoreTier2","LoreTier3","GeneralLoreTier0","GeneralLoreTier1","Request_Simple","Request_Inconvenient","Request_Disruptive","Request_Serious","Request_Life-Changing","Walthair","EastSea","Khem","Aridsha","Ceres","Colswei","Dowfeng","Wayling","Novus","Coastborne","Suntouched","Sandfolk","Plains-kin","Frostcloaked","Earthblood","Other","Male","Female","NonBinary","Notebook","Category","post-Notes","post-Info","post-Location","post-System","post-Chapter","post-History","post-Speak","post-Whisper","post-Yell","post-Comms","post-Think","post-Describe","Speak","Whisper","Yell","Comms","Think","Describe","PostToChat","PostToNotebook","Dawn","Morning","Midday","Evening","Night","Deepnight","Harmony_Rest","Harmony_Food","Harmony_Passion","InfluenceTrait","InfluenceIdeal","InfluenceBond","InfluenceGoal","Svr_LowSeverity","Svr_ModerateSeverity","Svr_HighSeverity","Dmg_Burn","Dmg_Cold","Dmg_Energy","Dmg_Force","Dmg_Piercing","Dmg_Psyche","Dmg_Tension","Dmg_Weapon","Ter_Darkness","Ter_Fog","Ter_Harsh","Ter_Heavy","Ter_Liftstream","Ter_Light","Ter_Slippery","Ter_Sodden","PerkGroup_Origin Perks","PerkGroup_Stat Boost Perks","JobClass_Simple","JobClass_Intermediate","JobClass_Advanced","JobClass_Common","JobGroup_Vanguard","JobGroup_Athlete","JobGroup_Operator","JobGroup_Strategist","JobGroup_Healer","JobGroup_Advocate","StyleCategory_Forme","StyleCategory_Gear","StyleCategory_Basic","StyleCategory_Combat","StyleCategory_Social","StyleCategory_Deprecated","BasicGroup_BasicAction","BasicGroup_BasicDetection","BasicGroup_BasicSpirit","BasicGroup_BasicAttack","BasicGroup_BasicMovement","BasicGroup_BasicRecovery","BasicGroup_BasicAgitation","BasicGroup_BasicInfluence","BasicGroup_BasicRequest","StyleGroup_Combat Arts","StyleGroup_Control Arts","StyleGroup_Social Arts","StyleSubGroup_Fast Melee Attacks","StyleSubGroup_Forceful Melee Attacks","StyleSubGroup_Resonant Melee Attacks","StyleSubGroup_Fast Ranged Attacks","StyleSubGroup_Forceful Ranged Attacks","StyleSubGroup_Resonant Ranged Attacks","StyleSubGroup_Area Control","StyleSubGroup_Terrain Molding","StyleSubGroup_Energy Control","StyleSubGroup_Material Control","StyleSubGroup_Enhanced Transmutation","StyleSubGroup_Damage Mitigation","StyleSubGroup_Positioning","StyleSubGroup_Enhancement","StyleSubGroup_Mythical","StyleSubGroup_Magical Assistance","StyleSubGroup_Charming Influence","StyleSubGroup_Compelling Influence","StyleSubGroup_Subtle Influence","GearGroup_HeadGear","GearGroup_FaceGear","GearGroup_ChestGear","GearGroup_ArmGear","GearGroup_LegGear","GearGroup_FootGear","Personality_Cultivator","Personality_Pioneer","Personality_Visionary","Personality_Idealist","Personality_Zealot","Personality_Charmer","Personality_Catalyst","Personality_Leader","Personality_Bastion","Personality_Realist","Personality_Traditionalist","Personality_Provider","Personality_Stoic","Personality_Purist","Personality_Arbiter","Personality_Blade","Personality_Sage","Personality_Mystic","Personality_Schemer","Personality_Adapter","Motivation_Change","Motivation_Discovery","Motivation_Growth","Motivation_Legacy","Motivation_Devotion","Motivation_Glory","Motivation_Momentum","Motivation_Warmth","Motivation_Preservation","Motivation_Protection","Motivation_Stability","Motivation_Sustenance","Motivation_Excellence","Motivation_Mastery","Motivation_Order","Motivation_Truth","Motivation_Absolution","Motivation_Enlightenment","Motivation_Knowledge","Motivation_Mystery","TechFilterType_TechCategory","TechFilterType_Combat","TechFilterType_Social","TechFilterType_Utility","TechFilterType_TechSource","TechFilterType_Basic","TechFilterType_Job","TechFilterType_Style","TechFilterType_Gear","TechFilterType_Perk","TechFilterType_ActionType","TechFilterType_RoundStartAction","TechFilterType_TurnStartAction","TechFilterType_SwiftAction","TechFilterType_AsideAction","TechFilterType_TempoAction","TechFilterType_QuickAction","TechFilterType_FullAction","TechFilterType_SocialAction","TechFilterType_ReactionAction","TechFilterType_BriefAction","TechFilterType_ShortAction","TechFilterType_LongAction","TechFilterType_PassiveAction","TechFilterType_BoostAction","TechFilterType_Targeting","TechFilterType_RangeSelf","TechFilterType_RangeMelee","TechFilterType_RangeClose","TechFilterType_RangeShort","TechFilterType_RangeShortArea","TechFilterType_RangeLong","TechFilterType_RangeLongArea","TechFilterType_RangeSpecial","TechFilterType_CombatKeywords","TechFilterType_SocialKeywords","TechFilterType_SupportKeywords","TechFilterType_UtilityKeywords","TechFilterType_Defense","TechFilterType_DamageType","TechFilterType_StatusGood","TechFilterType_StatusBad","TechFilterType_WeaponKeywords","TechFilterType_AthleticSkills","TechFilterType_MagicSkills","TechFilterType_SocialSkills","TechFilterType_WorldSkills","AutoFilter_MeleeWeapons","AutoFilter_AdvancingBlades","AutoFilter_DancingBlade","AutoFilter_FlowingBlades","AutoFilter_RushingBlade","AutoFilter_SuddenBlades","AutoFilter_TwinBlades","AutoFilter_CleavingGreatblade","AutoFilter_FellingGreatblade","AutoFilter_PunishingGreatblade","AutoFilter_RagingGreatblade","AutoFilter_RecklessGreatblade","AutoFilter_RelentlessGreatblade","AutoFilter_RootedGreatblade","AutoFilter_SweepingGreatblade","AutoFilter_WhirlingGreatblade","AutoFilter_BreakerHammer","AutoFilter_CrushingHammer","AutoFilter_DrawingHammer","AutoFilter_LaunchingHammer","AutoFilter_PinningHammer","AutoFilter_QuakeHammer","AutoFilter_AerialPolearm","AutoFilter_BulwarkPolearm","AutoFilter_ChargingPolearm","AutoFilter_ImpalingPolearm","AutoFilter_ReachingPolearm","AutoFilter_SoaringPolearm","AutoFilter_CoilingLash","AutoFilter_TrippingLash","AutoFilter_WhipArts","AutoFilter_RangedWeapons","AutoFilter_FulldrawArchery","AutoFilter_PreciseArchery","AutoFilter_SkirmishArchery","AutoFilter_SnaringArchery","AutoFilter_VolleyArchery","AutoFilter_CloseQuartersGunplay","AutoFilter_CoveringFire","AutoFilter_Gunslinging","AutoFilter_RunningGunplay","AutoFilter_CalledShots","AutoFilter_OverwatchSniping","AutoFilter_Sniping","AutoFilter_Bladestorm","AutoFilter_BurstBladecasting","AutoFilter_PinningBlades","AutoFilter_QuickBladecasting","AutoFilter_Athletics","AutoFilter_BindingGrapple","AutoFilter_BrawlingFist","AutoFilter_BreakingFist","AutoFilter_CloudHands","AutoFilter_CraneWing","AutoFilter_DrunkenFist","AutoFilter_EvasiveStrikes","AutoFilter_FallingStarKicks","AutoFilter_ForcefulFist","AutoFilter_Grappler","AutoFilter_GrindingFist","AutoFilter_IronBody","AutoFilter_JointLocks","AutoFilter_MantisHooks","AutoFilter_MonkeySpirit","AutoFilter_PressurePoints","AutoFilter_RedirectingHands","AutoFilter_ShadowSteps","AutoFilter_SkywardKicks","AutoFilter_SweepingThrows","AutoFilter_SwiftformStrikes","AutoFilter_TigerClaw","AutoFilter_WhirlwindKicks","AutoFilter_Social","AutoFilter_Antagonism","AutoFilter_Appeals","AutoFilter_Bewilderment","AutoFilter_Deception","AutoFilter_Intimidation","AutoFilter_Provocation","AutoFilter_ReasonedFavor","AutoFilter_RousingConviction","AutoFilter_Undermining","AutoFilter_WoodMagic","AutoFilter_BloomingFields","AutoFilter_Herbalism","AutoFilter_Overgrowth","AutoFilter_TimberConjuring","AutoFilter_VerdantHealing","AutoFilter_WhisperingLeaves","AutoFilter_WindBlades","AutoFilter_WindCurrents","AutoFilter_WindForce","AutoFilter_WindGliding","AutoFilter_WindborneFlight","AutoFilter_WoodDust","AutoFilter_FireMagic","AutoFilter_BlazingFlames","AutoFilter_FireBolts","AutoFilter_FireFields","AutoFilter_FlameGuard","AutoFilter_GlassDust","AutoFilter_Glassworking","AutoFilter_JetControl","AutoFilter_JetFlight","AutoFilter_Smoke","AutoFilter_EarthMagic","AutoFilter_Cataclysm","AutoFilter_EarthenEmpowerment","AutoFilter_EarthenLeaping","AutoFilter_HazardousGround","AutoFilter_SandGuard","AutoFilter_StoneConjuring","AutoFilter_StoneDust","AutoFilter_TerrainShaping","AutoFilter_MetalMagic","AutoFilter_IronArmor","AutoFilter_IronConjuring","AutoFilter_Lightning","AutoFilter_MagneticFlight","AutoFilter_MagneticGliding","AutoFilter_MetalDust","AutoFilter_ShockBolts","AutoFilter_ShockGuard","AutoFilter_WaterMagic","AutoFilter_ColdBolts","AutoFilter_ColdGuard","AutoFilter_Frost","AutoFilter_FrozenFields","AutoFilter_IceConjuring","AutoFilter_IceDust","AutoFilter_IceSheets","AutoFilter_Messaging","AutoFilter_Purification","AutoFilter_Springs","AutoFilter_StormCalling","AutoFilter_Tides","AutoFilter_WaterHealing","AutoFilter_WaterShaping","AutoFilter_UniversalMagic","AutoFilter_BurstArts","AutoFilter_DustFlux","AutoFilter_DustGrasp","AutoFilter_DustShaping","AutoFilter_HeavyDustGrasp","AutoFilter_KiProjection","AutoFilter_MatterConjuring","AutoFilter_MatterConstruction","AutoFilter_RawForce","AutoFilter_SpiritWalking","AutoFilter_FieldMedicine","AutoFilter_SpecialMagic","AutoFilter_AcidsAndPoisons","AutoFilter_BloodMending","AutoFilter_BloodSurge","AutoFilter_Darkness","AutoFilter_Enhancement","AutoFilter_GravityFlux","AutoFilter_GravityForce","AutoFilter_Hemomancy","AutoFilter_Illusion","AutoFilter_Invisibility","AutoFilter_KindlingLife","AutoFilter_Mana","AutoFilter_ManaOverflow","AutoFilter_ManaSevering","AutoFilter_Miasma","AutoFilter_Radiance","AutoFilter_SonicBlasts","AutoFilter_SoundSculpting","AutoFilter_StasisForce","AutoFilter_Telekinesis","AutoFilter_Teleportation","AutoFilter_TimeDilation","AutoFilter_UmbralBlasts","AutoFilter_DomainShaping","AutoFilter_ShadowForm","AutoFilter_Hypnosis","TechBaseFilter_GeneralCategory","TechBaseFilter_Combat","TechBaseFilter_Social","TechBaseFilter_Utility","TechBaseFilter_GeneralType","TechBaseFilter_Basic","TechBaseFilter_Style","TechBaseFilter_Gear","PerkFilter_Cost1Perk","PerkFilter_Cost2Perk","PerkFilter_Cost3Perk","EquipType_Weapon","EquipType_Apparel","EquipType_Tool","EquipFilter_WeaponType","EquipFilter_Melee","EquipFilter_Ranged","EquipFilter_WeaponKeywords","EquipFilter_ToolType","EquipFilter_Comms","EquipFilter_Bindings","EquipFilter_Light","EquipFilter_Misc","EquipFilter_ToolKeywords","EquipFilter_ApparelType","EquipFilter_Chest","EquipFilter_Head","EquipFilter_Eyes","EquipFilter_Back","EquipFilter_Arms","EquipFilter_Legs","EquipFilter_Feet","ConsuType_Recovery","ConsuType_Tonic","ConsuType_Bomb","GearType_Supplies","GearType_Implements","GearType_Records","GoodsType_Material","GoodsType_Goods","GoodsType_Animal Good","FoodType_Beverage","IngType_Compound","IngType_Supplement","IngType_Protein","IngType_Starch","IngType_Sugar","IngType_Fruit","IngType_Vegetable","LocationType_Coastal","LocationType_Cold","LocationType_Desert","LocationType_Forest","LocationType_Grassland","LocationType_Jungle","LocationType_Mountain","LocationType_Plains","LocationType_Swamp","LocationType_Tropical","LocationType_Volcanic","AnimalType_Beast","AnimalType_Bird","AnimalType_Lizard","Attr_BOD","Attr_PRC","Attr_QCK","STR","Attr_CNV","ESS","Attr_RSN","Attr_INT","Check","CombatDetails","FlatDC","Title_Harmony","BoostStyleTech","BoostGearTech","BoostPerkTech","KeySkills","Level","CR","MaxCR","SB_MAX","PotencyDice","Edge","Potency","SkillExpertise","DamageBonus","TechENLimit","XP","AdvancementJob","AdvancementSkill","AdvancementTechnique","AdvancementPerkTransfer","JobTier","JobTechniques","LearnStyle","StyleTechniques","TrainingKnowledge","TrainingTechniques","PP","BonusTraining","Def_Brace","Def_Warding","Def_Evasion","Def_Resolve","Def_Insight","Def_Logic","WillBreak","CharSheetName","SheetName","FullName","DisplayName","QuickDescription","Backstory","Age","Gender","HomeRegion","Homeland","Ethnicity","Ancestry","Affinity","AdvancedAffinity","SecondaryAffinity","AffinityAspect","BonusAttributePoints","JobSlots","AdvancedSlots","StyleSlots","EquipmentSlots","ConsumableSlots","Jin","HP","WILL","Surge","Qi","StartQi","Recall","Initiative","Cmb_Vitality","Cmb_Wounds","Cmb_HV","TargetHV","Cmb_DamageResist","Cmb_BurnResist","Cmb_ColdResist","Cmb_EnergyResist","Cmb_ForceResist","Cmb_PiercingResist","Cmb_PsycheResist","Cmb_Mv","Cmb_MvDash","Soc_Favor","TargetFavor","RepeatingInfluences","Soc_Influence","Soc_Personality","Soc_Motivation","Soc_Severity","Soc_RequestCheck","Soc_Impatience","Trait_Accurate","Trait_AP","Trait_Break","Trait_Brutal","Trait_Truehit","Trait_Favor","Trait_Influence","Trait_Request","Trait_Cleanse","Trait_Qi","Trait_Heal","Trait_BreakFocus","Trait_ForceMove","Trait_ForceMove-ForceMove","Trait_ForceMove-Pulled","Trait_ForceMove-Pushed","Trait_ForceMove-Fall","Trait_Illusion","Trait_Move","Trait_Move-FreeMove","Trait_Move-Jump","Trait_Move-Sneak","Trait_Move-Special","Trait_Move-Fly","Trait_Move-Teleport","Trait_Move-Temporal","Trait_Structure","Trait_Terrain","Trait_Damage","Trait_DamageTrue","Trait_DamageEvasion","Trait_DamageEgo","Trait_Delayed","Trait_Focus","Trait_OnEnter","Trait_PerRound","Trait_PerTurn","Trait_PerConflict","Trait_Permanent","Trait_Resonator","Trait_Social","Trait_Soc-Wood","Trait_Soc-Fire","Trait_Soc-Earth","Trait_Soc-Metal","Trait_Soc-Water","Trait_SkillCheck-DC","Trait_SkillCheck-Defense","Trait_Trigger","Trait_MeleeWeapon","Trait_Hammer","Trait_HeavyBlade","Trait_LightBlade","Trait_Polearm","Trait_Whip","Trait_RangedWeapon","Trait_Bow","Trait_Handgun","Trait_Longshot","Trait_Scattershot","Trait_ThrownBlade","Trait_Ingested","Trait_Inhalent","Trait_Magitech","Trait_Medkit","Trait_DustContainer","Trait_FishingTool","Trait_Edible","Trait_Flammable","Trait_Flexible","Trait_Frozen","Trait_Loud","Trait_Resonant","Trait_Sharp","Trait_Sturdy","Trait_Transparent","PageSet_Character Creator","PageSet_Core","PageSet_TechType","PageSet_Advancement","Page_Origin","Page_Jobs","Page_Skills","Page_Knowledge","Page_Language","Page_Lore","Page_Attributes","Page_Styles","Page_LearnTechniques","Page_AdvancedStyles","Page_Forme","Page_JobStyles","Page_Character","Page_Overview","Page_OverviewCharacter","Page_OverviewResources","Page_OverviewStatus","Page_Details","Page_Post","Page_Options","Page_Gear","Page_Equipped","Page_GearCurrency","Page_GearEquipment","Page_GearItems","Page_GearConsumables","Page_GearGoods","Page_SlotEmpty","Page_AddItem","Page_AddMeleeWeapon","Page_AddRangedWeapon","Page_AddTool","Page_AddCommsTool","Page_AddLightTool","Page_AddBindingsTool","Page_AddMiscTool","Page_AddHeadGear","Page_AddFaceGear","Page_AddChestGear","Page_AddArmGear","Page_AddLegGear","Page_AddFootGear","Page_AddMiscGear","Page_AddRecoveryItem","Page_AddTonicItem","Page_AddBombItem","Page_AddBeverageItem","Page_AddMaterial","Page_AddCompound","Page_AddAnimalGood","Page_AddSupplement","Page_AddFruit","Page_AddVegetable","Page_AddStarch","Page_Actions","Page_Techniques","Page_Advancement","Page_AdvancementSummary","Page_Perks","Page_Sidebar","Page_NPC","Page_Notes","Title_Origin","Title_Background","Title_BackgroundGenerator","Title_StatSummary","Title_Conflict","Title_DerivedStats","Title_DerivedSurvival","Title_DerivedMovement","Title_DerivedCombat","Title_OriginAdvancement","Title_Advancement","Title_ShowTechnique","Title_UseTechnique","Title_LearnNewStyles","Title_PerkTechniques","Title_StyleFilterOption","Title_QuickStyleFilter","Title_PerkStyleFilter","Title_ExpandedStyleFilters","Title_Chat","Title_Emotes","Title_LanguageSelect","Title_LanguageCommon","Title_GeneralLore","Title_LoreCategory","Title_SpecializedLore","Title_Skills","Title_Outfits","Title_EquippedGear","Title_Notebook","Title_Techniques","Title_TechniqueChange","Title_ChangeAffinity","Title_Debug","Title_Settings","Title_CharacterCreation","Title_InstantConsumables","Title_EquipmentAndConsumables","Title_EquippedInstantConsumables","Title_Name","Title_FamilyName","Title_StartingData","Title_StartingJin","Title_YourJin","Title_Currency","Title_InspectionItemCost","Title_JobsByDifficulty","Title_MainRole","Title_SubRole","Title_JobSort","Title_NextSection","Title_PrevSection","Title_AddSpecialization","Title_AddOutfit","Delete","LessInfo","Title_IsPlayer","Title_EpicVitality","Title_EpicPotency","IsPlayer_No","IsPlayer_Yes","IsPlayer_Epic","IsPlayer_Generic","Loading","Popup_PopupActive","Popup_PopupName","Popup_SubMenuActive","Popup_SubMenuActiveId","Popup_InspectPopupActive","Popup_ItemInspectionName","Popup_EquipmentInspectionName","Popup_ConsumablesInspectionName","Popup_GearInspectionName","Popup_GoodsInspectionName","Popup_TechniqueInspectionName","Popup_PerkInspectionName","Popup_InspectSelectGroup","Popup_InspectSelectType","Popup_InspectSelectId","Popup_ItemSelectCount","Popup_InspectSelectedList","Popup_InspectDraftSnapshot","Popup_StyleView","Popup_JobView","Popup_PerkView","Popup_PerkTab","Popup_SkillConfirm","Popup_AdvanceGains","Popup_BuyItem","Popup_InspectPurchaseAffordable","Popup_Cart","Popup_CartSlot","Popup_CartRemove","Popup_CartOpen","Popup_CartStep","TechPopupValues","ItemPopupValues","Popup_InspectShowAdd","Popup_InspectAddType","Popup_InspectAddClick","Popup_ItemSelectName","Popup_ItemSelectDisplay","Popup_ItemSelectDisplayNeutral","Popup_ItemSelectDisplayWood","Popup_ItemSelectDisplayFire","Popup_ItemSelectDisplayEarth","Popup_ItemSelectDisplayMetal","Popup_ItemSelectDisplayWater","Popup_ItemSelectType","Popup_ItemSelectIsOn","Popup_ItemSelectVisible","Popup_ManualName","Popup_ManualActive","Popup_ManualCategory","Popup_ManualOpen","Popup_ManualSidebar","LoreRankName","LoreTotal","GuideMoreInfoValues","Popup_GuideInfoTitle","Popup_GuideInfoSubGroup","Popup_GuideInfoDesc","Popup_SearchButton","Chat_Type","Chat_PostTarget","Chat_Target","Chat_Message","Chat_Language","Chat_LanguageTag","Chat_PrefixMode","Chat_PostContent","RepeatingActiveEmotes","RepeatingActiveEmotesNotes","Chat_SetId","Chat_Emotes","Chat_DefaultEmote","Chat_PostName","Chat_PostURL","Chat_PostEmoteNote","Chat_OutfitName","Chat_OutfitEmotes","Chat_EmoteName","Chat_EmoteURL","RepeatingOutfits","Chat_OutfitDefault","Chat_OutfitDefaultURL","RepeaterAcademic","RepeaterProfession","RepeaterCraftmanship","RepeaterGeography","RepeaterHistory","RepeaterCulture","Lore_Tier","Lore_SubType","Lore_Name","Lore_Description","Forme_SeeTechniques","Forme_ShowFromNonElement","Forme_ShowLevelRestricted","Forme_RecommendedStyles","RepeatingTechFilters","RepeatingStyles","RepeatingStyleSets","RepeatingPerks","Action_StyleIsVisible","Action_PerkIsVisible","Forme_Name","Forme_StyleTitle","Forme_StyleTechniques","Forme_StyleOpen","Forme_GeneralStyles","Forme_LegacyTechniques","Forme_LegacyBuild","Forme_Inspect","Forme_Delete","Forme_Tier","Forme_IsAdvanced","Forme_Actions","Forme_IsEquipped","Forme_Equip","Forme_EquipAdvanced","Forme_Unequip","Forme_ActionCount","Forme_SelectJob","Forme_JobSlot","Forme_JobSlotCount","Forme_AdvancedSlot","Forme_AdvancedSlotCount","Forme_StyleSlot","Forme_StyleSlotCount","Forme_DeleteAllStyles","Forme_SwapPosition","Forme_ShowAllEffects","Forme_HideAllEffects","Forme_HideUnusableTechniques","Forme_AllowOverspending","Forme_SpendingWarning","Forme_KeepActionFilter","Action_Use","Action_Inspect","Action_Delete","Action_Actions","Action_SetData","Action_Techniques","Action_ClearFilter","Action_CustomFilter","RepeatingFormeTech","RepeatingTechRoundStart","RepeatingTechTurnStart","RepeatingTechSwift","RepeatingTechAside","RepeatingTechTempo","RepeatingTechBasic","RepeatingTechQuick","RepeatingTechFull","RepeatingTechSocial","RepeatingTechReaction","RepeatingTechPassive","RepeatingTechBoost","RepeatingTechBrief","RepeatingTechShort","RepeatingTechLong","RepeatingTechOther","Action_BasicTechniques","Action_LearnedTechniques","Action_GuideRoundStart","Action_GuideTurnStart","Action_GuideCombat","Action_GuideSocial","Action_GuideOffTurn","Action_QiActions","Action_CallAssist","Action_CallAssistReminder","Action_FreeMove","Action_StyleFilter","Action_JobFilter","Action_FocusEffects","Action_FocusEffectsUpkeep","Action_FocusLimit","Action_FocusCost","Action_MaintainFree","Action_EndFocus","Action_PushThrough","Action_WoundsLeft","Action_NoRoundStart","Action_NoLimited","Action_NoJob","Action_NoStyles","Action_NoPerks","Action_NoGear","Action_NoConsumables","Action_NoPickedJob","Action_NoPickedStyle","Action_FinishUpkeep","Action_NextStep","Action_EndTurn","Action_FormeLoadCount","Action_FormeLoad","FormeTechDisplayVer","Action_FormeTechniques","RepeatingPermaTech","ActionsPermaTech","ActionsJobTech","ActionsAdvTech","ActionsPassiveTech","ActionsGearTech","ActionsBasicActions","ActionsBasicRecovery","ActionsBasicAttack","ActionsBasicSocial","ActionsBasicSpirit","RefreshTech","GearTech","BasicActions","BasicRecovery","BasicAttack","BasicSocial","BasicSpirit","RepeatingCustomTech","CustomTech","TechHeader","TechDisplayType","TechTrueName","TechActionType","TechActionName","TechActionTooltip","TechName","TechVersion","TechIsVisible","TechRequirement","TechAffinity","TechTier","TechDisplayName","TechResourceData","TechQiCost","TechWillCost","TechHarmonyCost","TechTargetingData","TechTargetDesc","TechTargetType","TechRange","TechLimit","TechForm","TechTrait","TechCoreDefense","TechTrigger","TechTraits","TechTraitsDesc","TechFlavorText","TechShowEffects","TechCoreEffect","TechOnEnter","TechCheckTitle","TechCheckEffect","TechEndEffect","TechWillBreakEffect","TechDef","ItemIsVisible","ItemName","ItemAction","ItemCount","ItemMainGroup","ItemGroup","ItemSubGroup","ItemBulk","ItemBaseValue","ItemTrait","ItemDescription","ItemCraft","ItemSlotOpen","ItemPerFive","Gear_AutoEquipItems","Gear_Equip","Gear_Unequip","Gear_Delete","Gear_Inspect","Gear_Buy","Gear_Remove","Gear_CountUp","Gear_CountDown","Gear_ItemOpen","Gear_BeltSlot","Gear_BeltUse","Gear_BeltRemove","Gear_ItemOnBelt","Gear_AddToBelt","Gear_BeltWarning","Gear_Use","Gear_Cook","Gear_UnequipAll","Gear_EquipmentSlot","Gear_ConsumableSlot","Gear_ConsumeIngredients","Gear_EquippedItemTraits","RepeatingEquipment","RepeatingConsumables","RepeatingSyncedEquipment","RepeatingGear","RepeatingFoods","RepeatingCooking","Gear_EquipmentIsVisible","Gear_ConsumableIsVisible","Gear_GearIsVisible","Gear_FoodIsVisible","Gear_CookingIsVisible","Title_ClassData","Title_Spirit","Title_OpenCatalog","Gear_ItemName","Gear_ItemType","Gear_ItemIsEquipped","Gear_ItemEquipMenu","Gear_ItemGroup","Gear_ItemStats","Gear_ItemTrait","Gear_ItemDescription","Gear_UpdateEquipment","Gear_RemoveEquipment","Gear_UpdateConsumables","Gear_RemoveConsumables","Gear_CookingEvent","Gear_ActiveRecipe","Gear_MealCount","Gear_UpdateCooking","Gear_CookingScore","Gear_ActiveIngredientList","System_CraftingBlueprint","System_CraftingRecipe","System_CraftSkillCheck","System_CraftSkillCheckBlueprint","System_CraftSkillCheckTraining","System_CraftSkillCheckBlueprintTraining","System_CraftTimeBlueprint","System_CraftTime","System_CraftingComponent","System_CraftMaterials","System_Cooking","System_HighQualityMeals","System_GoldenRules","System_SkillChecks","System_ChoosingToFail","System_Bonuses","System_AdvantageDisadvantage","System_Encounters","System_Round","System_Phase","System_TakingATurn","System_ChannelingQi","System_TheGrid","System_Adjacency","System_Attacking","System_HealthDamage","System_WillDamage","System_CombatEncounters","System_PhaseRouted","System_Momentum","System_NegotiationEncounters","System_Requests","System_ImprovingFavor","System_Personality","System_Impatience","System_OutOfStyleAction","System_FormatOfTechniques","System_TechniqueName","System_ActionCost","System_TargettingStyle","System_ResourceCost","System_Effects","System_FreeEffects","System_SkillCheckEffects","System_OnEnterEffects","System_WillbreakEffects","System_BasicTech","Title_Targetting","Pattern_Target","Pattern_Targets","Pattern_Target/Self","Pattern_Object","Pattern_Objects","Pattern_Space","Pattern_Spaces","Pattern_Line","Pattern_Wide Line","Pattern_Cone","Pattern_Blast","Pattern_Blast(5H)","Pattern_Radial","Title_LineOfSight","Title_Cover","Title_TechEffect","Title_TechDC","Title_TechDefense","Title_TechOnRound","Title_TechOnTurn","Title_TechOnEndFocus","Note_GenName","Note_GenFullName","Note_GenGender","Note_GenHomeRegion","Note_GenRace","Note_GenPersonality","Note_GenMotivation","Note_GenerateCharacter","Note_UseGeneration","Note_ClearBackground","Notebooks","Note_NotebookCount","Note_NotebookActions","Note_NotebookName","Note_NotebookContents","Note_NotebookOpen","Note_NotebookDelete","Note_NotebookClear","Note_NotebookClearConfirm","Note_NotebookReload","Note_NotebookClose","Note_NotebookSave","Note_NotebookIsDirty","Note_OpenNotebook","Note_OpenNotebookActions","NotebookPages","Note_PageType","Note_PageDisplay","Note_PagePost","Note_PageDelete","Note_PageTemplateData","Note_PageContents","Note_PageLocation","Note_PageArea","Note_PageDate","Note_PageTime","Note_PageCharName","Note_PageCharURL","Note_PageCharEmote","Note_PageCharLanguage","Note_PageQuestName","Note_PageChapter","Note_PagePart","Perk_Second Affinity","Perk_Spirit Conduit","Perk_Corrosion Magic","Perk_Miasma Awakening","Perk_Mana Magic","Perk_Mana Overflow Awakening","Perk_Mana Severing Awakening","Perk_Light Magic","Perk_Radiance Awakening","Perk_Invisibility Awakening","Perk_Enhancement Magic","Perk_Kindling Life Awakening","Perk_Shadow Magic","Perk_Umbral Blasts Awakening","Perk_Gravity Magic","Perk_Gravity Flux Awakening","Perk_Blood Magic","Perk_Blood Surge Awakening","Perk_Hemomancy Awakening","Perk_Force Magic","Perk_Telekinesis Awakening","Perk_Time Magic","Perk_Time Dilation Awakening","Perk_Sound Magic","Perk_Sound Sculpting Awakening","Perk_Domain Awakening","Perk_Shadow Awakening","Perk_Hypnosis Awakening","Perk_Forager","Perk_Night Watch","Perk_Hearty Eater","Perk_Nimble Traveler","Perk_Sixth Sense","Perk_Master Engineer","Perk_Light Fingers","Perk_Crime Scene Reader","Perk_Speed Reader","Perk_Tracker","Perk_Lie Detector","Perk_Field Surgeon","Perk_Coroner","Perk_Glyph Breaker","Perk_Master Tinker","Perk_Storm Rider","Perk_Forger","Perk_Master of Disguise","Perk_Spirit Warden","Perk_Weed and Wash","Perk_Grounded","Perk_Douse and Dry","Perk_Unshakable","Perk_Wildstride","Perk_Non Slip Footing","Perk_Master Chef","Perk_Ether Sensitive","Perk_Ether Tracker","Perk_Object Manifest","Perk_Familiar Vessel","Perk_Possession","Perk_Binding Bargain","Skill_Aesthetics","Skill_Agility","Skill_Aim","Skill_Alchemy","Skill_Analyze","Skill_Charm","Skill_Cook","Skill_Demoralize","Skill_Energize","Skill_Engineer","Skill_Empathy","Skill_Flux","Skill_Glyphwork","Skill_Inspire","Skill_Martial","Skill_Materialize","Skill_Medicine","Skill_Misdirect","Skill_Musicianship","Skill_Notice","Skill_Physio","Skill_Physique","Skill_Pilot","Skill_Rationalize","Skill_Resonance","Skill_Tinker","Skill_Transmute","Lang_Minere","Lang_Junal","Lang_Apollen","Lang_Emotion","Lang_Dustell","Lang_Muralic","Lang_Shira","Lang_Cert","Lang_Ciel","Lang_Citeq","Lang_Manstan","Lang_Salkan","Lang_Sansic","Lang_Silq","Lang_Lib","Lang_Kleikan","Lang_Shorespeak","Lang_Verdeni","Lang_Empathy","Lang_Jovean","Lang_Mytikan","LoreCat_Academic","Lore_Health","Lore_Mana","Lore_Mathematics","Lore_Nature","Lore_School","Lore_Spirit","Lore_Warfare","Lore_Zoology","LoreCat_Profession","Lore_Arboriculture","Lore_Farming","Lore_Fishing","Lore_Hunting","Lore_Legal","Lore_Mercantile","Lore_Mining","LoreCat_Craftmanship","Lore_Alchemy","Lore_Architecture","Lore_Brewing","Lore_Cooking","Lore_Engineering","Lore_Glassblowing","Lore_Leatherworking","Lore_Sculpting","Lore_Smithing","Lore_Weaving","LoreCat_Geography","LoreCat_History","LoreCat_Culture","Job_Vanguard","Job_Fighter","Job_Labourer","Job_Brawler","Job_Warden","Job_Sentinel","Job_Athlete","Job_Sniper","Job_Rogue","Job_Exemplar","Job_Hunter","Job_Operator","Job_Warmage","Job_Geomancer","Job_Kineticist","Job_Trooper","Job_Strategist","Job_Tactician","Job_Bard","Job_Spellwright","Job_Healer","Job_Medic","Job_Preacher","Job_Alchemist","Job_Advocate","Job_Courtier","Job_Merchant","Job_Diplomat","JStyle_Vanguard","JStyle_Fighter","JStyle_Labourer","JStyle_Brawler","JStyle_Warden","JStyle_Sentinel","JStyle_Athlete","JStyle_Sniper","JStyle_Rogue","JStyle_Exemplar","JStyle_Hunter","JStyle_Operator","JStyle_Warmage","JStyle_Geomancer","JStyle_Kineticist","JStyle_Trooper","JStyle_Strategist","JStyle_Tactician","JStyle_Bard","JStyle_Spellwright","JStyle_Healer","JStyle_Medic","JStyle_Preacher","JStyle_Alchemist","JStyle_Advocate","JStyle_Courtier","JStyle_Merchant","JStyle_Diplomat","Stat_Blinded","Stat_Burst","Stat_Engaged","Stat_Ethereal","Stat_Exhausted","Stat_Float","Stat_Focus","Stat_Frozen","Stat_Grappled","Stat_Hidden","Stat_Injured","Stat_Invisible","Stat_Mantle","Stat_Paralyzed","Stat_Restrained","Stat_Unconscious","Stat_Aflame","Stat_Burn Aegis","Stat_Chilled","Stat_Cold Aegis","Stat_Dazed","Stat_Dodge","Stat_Dying","Stat_Earthblight","Stat_Empowered","Stat_Hindered","Stat_Immobilized","Stat_Jolted","Stat_Magnetized","Stat_Prone","Stat_Quickened","Stat_Sand Aegis","Stat_Shielded","Stat_Shock Aegis","Stat_Sickened","Stat_Soaked","Stat_Static","Stat_Stunned","Stat_Vined","Stat_Agreeable","Stat_Angered","Stat_Calmed","Stat_Distracted","Stat_Doubt","Stat_Encouraged","Stat_Flustered","Stat_Frightened","Stat_Overjoyed","Stat_Oppositional","Stat_Persevering","Stat_Rally","Stat_Surprised","Stat_Steadfast"],
+                keys = ["Attribute","Skill","SkillGroup","Archetype","Job","JobStyle","Knowledge","Language","LoreCategory","Lore","Style","StyleType","Forme","Action","Technique","PageSet","Page","Title","Popup","Data","Advancement","Training","Perk","Defense","Sense","DefIcon","InnateDefenseType","InnateSenseType","StatBonus","General","Chat","Combat","Social","Influence","SeverityRank","RequestType","DamageType","TerrainFxType","Trait","Status","Condition","Emotion","Harmony","PerkGroup","JobClass","JobGroup","StyleCategory","StyleGroup","StyleSubGroup","BasicStyleGroup","AdvancedGroup","BranchGroup","GearGroup","ResourceType","Goods","Gear","Consumable","Equipment","EquipmentType","EquipmentFilterType","ConsuType","ConsuFilterType","GearType","GoodsType","FoodType","IngType","LocationType","AnimalType","Currency","ToolSlot","ConsumableSlot","Note","PersonalityType","MotivationType","PatternType","TechFilterType","TechBaseFilter","TechAutoFilter","PerkAutoFilter","GuideCat","System","_max","_true","_rank","_build","_filter","_subfilter","_expand","_tab","_page","_info","_exit","_finish","_origin","_learn","_pts","_tech","_techset","_perk","_expertise","_gear","_affinity","_error","_refresh","_submenu","_db","_visible","_evaluation","_moreinfo","GuideCat_Basics","GuideCat_Basics1","GuideCat_Encounters","GuideCat_Encounters1","GuideCat_Encounters2","GuideCat_Encounters3","GuideCat_Encounters4","GuideCat_Encounters5","GuideCat_Techniques","GuideCat_Techniques1","GuideCat_Techniques2","GuideCat_Techniques3","GuideCat_Techniques4","GuideCat_Techniques5","GuideCat_Techniques6","GuideCat_Techniques7","GuideCat_Techniques8","GuideCat_Techniques9","GuideCat_Techniques10","System_CharacterCreation","GuideCat_CharacterCreation1","GuideCat_StatusEffects","GuideCat_StatusEffects1","Human","Spirit","Unaspected","Wood","WoodF","Fire","FireF","Earth","EarthF","Metal","MetalF","Water","WaterF","Def_BOD","Def_PRC","Def_QCK","Def_CNV","Def_INT","Def_RSN","Page_ActiveSkills","SkillGroup_Athletics","SkillGroup_Magic","Page_SocialSkills","SkillGroup_Persuade","SkillGroup_Cunning","Page_WorldSkills","SkillGroup_Craft","SkillGroup_Device","SkillGroup_Perception","SB_LowDef","SB_MedDef","SB_GoodDef","SB_GreatDef","SB_ExcellentDef","AttributeValueMediocre","AttributeValueGreat","AttributeValueGood","AttributeValueAverage","AttributeValueBad","LoreTier0","LoreTier1","LoreTier2","LoreTier3","GeneralLoreTier0","GeneralLoreTier1","Request_Simple","Request_Inconvenient","Request_Disruptive","Request_Serious","Request_Life-Changing","Walthair","EastSea","Khem","Aridsha","Ceres","Colswei","Dowfeng","Wayling","Novus","Coastborne","Suntouched","Sandfolk","Plains-kin","Frostcloaked","Earthblood","Other","Male","Female","NonBinary","Notebook","Category","post-Notes","post-Info","post-Location","post-System","post-Chapter","post-History","post-Speak","post-Whisper","post-Yell","post-Comms","post-Think","post-Describe","Speak","Whisper","Yell","Comms","Think","Describe","PostToChat","PostToNotebook","Dawn","Morning","Midday","Evening","Night","Deepnight","Harmony_Rest","Harmony_Food","Harmony_Passion","InfluenceTrait","InfluenceIdeal","InfluenceBond","InfluenceGoal","Svr_LowSeverity","Svr_ModerateSeverity","Svr_HighSeverity","Dmg_Burn","Dmg_Cold","Dmg_Energy","Dmg_Force","Dmg_Piercing","Dmg_Psyche","Dmg_Tension","Dmg_Weapon","Ter_Darkness","Ter_Fog","Ter_Harsh","Ter_Heavy","Ter_Liftstream","Ter_Light","Ter_Slippery","Ter_Sodden","PerkGroup_Origin Perks","PerkGroup_Stat Boost Perks","JobClass_Simple","JobClass_Intermediate","JobClass_Advanced","JobClass_Common","JobGroup_Vanguard","JobGroup_Athlete","JobGroup_Operator","JobGroup_Strategist","JobGroup_Healer","JobGroup_Advocate","StyleCategory_Forme","StyleCategory_Gear","StyleCategory_Basic","StyleCategory_Combat","StyleCategory_Social","StyleCategory_Deprecated","BasicGroup_BasicAction","BasicGroup_BasicDetection","BasicGroup_BasicSpirit","BasicGroup_BasicAttack","BasicGroup_BasicMovement","BasicGroup_BasicRecovery","BasicGroup_BasicAgitation","BasicGroup_BasicInfluence","BasicGroup_BasicRequest","StyleGroup_Combat Arts","StyleGroup_Control Arts","StyleGroup_Social Arts","StyleSubGroup_Fast Melee Attacks","StyleSubGroup_Forceful Melee Attacks","StyleSubGroup_Resonant Melee Attacks","StyleSubGroup_Fast Ranged Attacks","StyleSubGroup_Forceful Ranged Attacks","StyleSubGroup_Resonant Ranged Attacks","StyleSubGroup_Area Control","StyleSubGroup_Terrain Molding","StyleSubGroup_Energy Control","StyleSubGroup_Material Control","StyleSubGroup_Enhanced Transmutation","StyleSubGroup_Damage Mitigation","StyleSubGroup_Positioning","StyleSubGroup_Enhancement","StyleSubGroup_Mythical","StyleSubGroup_Magical Assistance","StyleSubGroup_Charming Influence","StyleSubGroup_Compelling Influence","StyleSubGroup_Subtle Influence","GearGroup_HeadGear","GearGroup_FaceGear","GearGroup_ChestGear","GearGroup_ArmGear","GearGroup_LegGear","GearGroup_FootGear","Personality_Cultivator","Personality_Pioneer","Personality_Visionary","Personality_Idealist","Personality_Zealot","Personality_Charmer","Personality_Catalyst","Personality_Leader","Personality_Bastion","Personality_Realist","Personality_Traditionalist","Personality_Provider","Personality_Stoic","Personality_Purist","Personality_Arbiter","Personality_Blade","Personality_Sage","Personality_Mystic","Personality_Schemer","Personality_Adapter","Motivation_Change","Motivation_Discovery","Motivation_Growth","Motivation_Legacy","Motivation_Devotion","Motivation_Glory","Motivation_Momentum","Motivation_Warmth","Motivation_Preservation","Motivation_Protection","Motivation_Stability","Motivation_Sustenance","Motivation_Excellence","Motivation_Mastery","Motivation_Order","Motivation_Truth","Motivation_Absolution","Motivation_Enlightenment","Motivation_Knowledge","Motivation_Mystery","TechFilterType_TechCategory","TechFilterType_Combat","TechFilterType_Social","TechFilterType_Utility","TechFilterType_TechSource","TechFilterType_Basic","TechFilterType_Job","TechFilterType_Style","TechFilterType_Gear","TechFilterType_Perk","TechFilterType_ActionType","TechFilterType_RoundStartAction","TechFilterType_TurnStartAction","TechFilterType_SwiftAction","TechFilterType_AsideAction","TechFilterType_TempoAction","TechFilterType_QuickAction","TechFilterType_FullAction","TechFilterType_SocialAction","TechFilterType_ReactionAction","TechFilterType_BriefAction","TechFilterType_ShortAction","TechFilterType_LongAction","TechFilterType_PassiveAction","TechFilterType_BoostAction","TechFilterType_Targeting","TechFilterType_RangeSelf","TechFilterType_RangeMelee","TechFilterType_RangeClose","TechFilterType_RangeShort","TechFilterType_RangeShortArea","TechFilterType_RangeLong","TechFilterType_RangeLongArea","TechFilterType_RangeSpecial","TechFilterType_CombatKeywords","TechFilterType_SocialKeywords","TechFilterType_SupportKeywords","TechFilterType_UtilityKeywords","TechFilterType_Defense","TechFilterType_DamageType","TechFilterType_StatusGood","TechFilterType_StatusBad","TechFilterType_WeaponKeywords","TechFilterType_AthleticSkills","TechFilterType_MagicSkills","TechFilterType_SocialSkills","TechFilterType_WorldSkills","AutoFilter_MeleeWeapons","AutoFilter_AdvancingBlades","AutoFilter_DancingBlade","AutoFilter_FlowingBlades","AutoFilter_RushingBlade","AutoFilter_SuddenBlades","AutoFilter_TwinBlades","AutoFilter_CleavingGreatblade","AutoFilter_FellingGreatblade","AutoFilter_PunishingGreatblade","AutoFilter_RagingGreatblade","AutoFilter_RecklessGreatblade","AutoFilter_RelentlessGreatblade","AutoFilter_RootedGreatblade","AutoFilter_SweepingGreatblade","AutoFilter_WhirlingGreatblade","AutoFilter_BreakerHammer","AutoFilter_CrushingHammer","AutoFilter_DrawingHammer","AutoFilter_LaunchingHammer","AutoFilter_PinningHammer","AutoFilter_QuakeHammer","AutoFilter_AerialPolearm","AutoFilter_BulwarkPolearm","AutoFilter_ChargingPolearm","AutoFilter_ImpalingPolearm","AutoFilter_ReachingPolearm","AutoFilter_SoaringPolearm","AutoFilter_CoilingLash","AutoFilter_TrippingLash","AutoFilter_WhipArts","AutoFilter_RangedWeapons","AutoFilter_FulldrawArchery","AutoFilter_PreciseArchery","AutoFilter_SkirmishArchery","AutoFilter_SnaringArchery","AutoFilter_VolleyArchery","AutoFilter_CloseQuartersGunplay","AutoFilter_CoveringFire","AutoFilter_Gunslinging","AutoFilter_RunningGunplay","AutoFilter_CalledShots","AutoFilter_OverwatchSniping","AutoFilter_Sniping","AutoFilter_Bladestorm","AutoFilter_BurstBladecasting","AutoFilter_PinningBlades","AutoFilter_QuickBladecasting","AutoFilter_Athletics","AutoFilter_BindingGrapple","AutoFilter_BrawlingFist","AutoFilter_BreakingFist","AutoFilter_CloudHands","AutoFilter_CraneWing","AutoFilter_DrunkenFist","AutoFilter_EvasiveStrikes","AutoFilter_FallingStarKicks","AutoFilter_ForcefulFist","AutoFilter_Grappler","AutoFilter_GrindingFist","AutoFilter_IronBody","AutoFilter_JointLocks","AutoFilter_MantisHooks","AutoFilter_MonkeySpirit","AutoFilter_PressurePoints","AutoFilter_RedirectingHands","AutoFilter_ShadowSteps","AutoFilter_SkywardKicks","AutoFilter_SweepingThrows","AutoFilter_SwiftformStrikes","AutoFilter_TigerClaw","AutoFilter_WhirlwindKicks","AutoFilter_Social","AutoFilter_Antagonism","AutoFilter_Appeals","AutoFilter_Bewilderment","AutoFilter_Deception","AutoFilter_Intimidation","AutoFilter_Provocation","AutoFilter_ReasonedFavor","AutoFilter_RousingConviction","AutoFilter_Undermining","AutoFilter_WoodMagic","AutoFilter_BloomingFields","AutoFilter_Herbalism","AutoFilter_Overgrowth","AutoFilter_TimberConjuring","AutoFilter_VerdantHealing","AutoFilter_WhisperingLeaves","AutoFilter_WindBlades","AutoFilter_WindCurrents","AutoFilter_WindForce","AutoFilter_WindGliding","AutoFilter_WindborneFlight","AutoFilter_WoodDust","AutoFilter_FireMagic","AutoFilter_BlazingFlames","AutoFilter_FireBolts","AutoFilter_FireFields","AutoFilter_FlameGuard","AutoFilter_GlassDust","AutoFilter_Glassworking","AutoFilter_JetControl","AutoFilter_JetFlight","AutoFilter_Smoke","AutoFilter_EarthMagic","AutoFilter_Cataclysm","AutoFilter_EarthenEmpowerment","AutoFilter_EarthenLeaping","AutoFilter_HazardousGround","AutoFilter_SandGuard","AutoFilter_StoneConjuring","AutoFilter_StoneDust","AutoFilter_TerrainShaping","AutoFilter_MetalMagic","AutoFilter_IronArmor","AutoFilter_IronConjuring","AutoFilter_Lightning","AutoFilter_MagneticFlight","AutoFilter_MagneticGliding","AutoFilter_MetalDust","AutoFilter_ShockBolts","AutoFilter_ShockGuard","AutoFilter_WaterMagic","AutoFilter_ColdBolts","AutoFilter_ColdGuard","AutoFilter_Frost","AutoFilter_FrozenFields","AutoFilter_IceConjuring","AutoFilter_IceDust","AutoFilter_IceSheets","AutoFilter_Messaging","AutoFilter_Purification","AutoFilter_Springs","AutoFilter_StormCalling","AutoFilter_Tides","AutoFilter_WaterHealing","AutoFilter_WaterShaping","AutoFilter_UniversalMagic","AutoFilter_BurstArts","AutoFilter_DustFlux","AutoFilter_DustGrasp","AutoFilter_DustShaping","AutoFilter_HeavyDustGrasp","AutoFilter_KiProjection","AutoFilter_MatterConjuring","AutoFilter_MatterConstruction","AutoFilter_RawForce","AutoFilter_SpiritWalking","AutoFilter_FieldMedicine","AutoFilter_SpecialMagic","AutoFilter_AcidsAndPoisons","AutoFilter_BloodMending","AutoFilter_BloodSurge","AutoFilter_Darkness","AutoFilter_Enhancement","AutoFilter_GravityFlux","AutoFilter_GravityForce","AutoFilter_Hemomancy","AutoFilter_Illusion","AutoFilter_Invisibility","AutoFilter_KindlingLife","AutoFilter_Mana","AutoFilter_ManaOverflow","AutoFilter_ManaSevering","AutoFilter_Miasma","AutoFilter_Radiance","AutoFilter_SonicBlasts","AutoFilter_SoundSculpting","AutoFilter_StasisForce","AutoFilter_Telekinesis","AutoFilter_Teleportation","AutoFilter_TimeDilation","AutoFilter_UmbralBlasts","AutoFilter_DomainShaping","AutoFilter_ShadowForm","AutoFilter_Hypnosis","TechBaseFilter_GeneralCategory","TechBaseFilter_Combat","TechBaseFilter_Social","TechBaseFilter_Utility","TechBaseFilter_GeneralType","TechBaseFilter_Basic","TechBaseFilter_Style","TechBaseFilter_Gear","PerkFilter_Cost1Perk","PerkFilter_Cost2Perk","PerkFilter_Cost3Perk","EquipType_Weapon","EquipType_Apparel","EquipType_Tool","EquipFilter_WeaponType","EquipFilter_Melee","EquipFilter_Ranged","EquipFilter_WeaponKeywords","EquipFilter_ToolType","EquipFilter_Comms","EquipFilter_Bindings","EquipFilter_Light","EquipFilter_Misc","EquipFilter_ToolKeywords","EquipFilter_ApparelType","EquipFilter_Chest","EquipFilter_Head","EquipFilter_Eyes","EquipFilter_Back","EquipFilter_Arms","EquipFilter_Legs","EquipFilter_Feet","ConsuType_Recovery","ConsuType_Tonic","ConsuType_Bomb","GearType_Supplies","GearType_Implements","GearType_Records","GoodsType_Material","GoodsType_Goods","GoodsType_Animal Good","FoodType_Beverage","IngType_Compound","IngType_Supplement","IngType_Protein","IngType_Starch","IngType_Sugar","IngType_Fruit","IngType_Vegetable","LocationType_Coastal","LocationType_Cold","LocationType_Desert","LocationType_Forest","LocationType_Grassland","LocationType_Jungle","LocationType_Mountain","LocationType_Plains","LocationType_Swamp","LocationType_Tropical","LocationType_Volcanic","AnimalType_Beast","AnimalType_Bird","AnimalType_Lizard","Attr_BOD","Attr_PRC","Attr_QCK","STR","Attr_CNV","ESS","Attr_RSN","Attr_INT","Check","CombatDetails","FlatDC","Title_Harmony","BoostStyleTech","BoostGearTech","BoostPerkTech","KeySkills","Level","CR","MaxCR","SB_MAX","PotencyDice","Edge","Potency","SkillExpertise","DamageBonus","TechENLimit","XP","AdvancementJob","AdvancementSkill","AdvancementTechnique","AdvancementPerkTransfer","JobTier","JobTechniques","LearnStyle","StyleTechniques","TrainingKnowledge","TrainingTechniques","PP","BonusTraining","Def_Brace","Def_Warding","Def_Evasion","Def_Resolve","Def_Insight","Def_Logic","WillBreak","CharSheetName","SheetName","FullName","DisplayName","QuickDescription","Backstory","Age","Gender","HomeRegion","Homeland","Ethnicity","Ancestry","Affinity","AdvancedAffinity","SecondaryAffinity","AffinityAspect","BonusAttributePoints","JobSlots","AdvancedSlots","StyleSlots","EquipmentSlots","ConsumableSlots","Jin","HP","WILL","Surge","Qi","StartQi","Recall","Initiative","Cmb_Vitality","Cmb_Wounds","Cmb_HV","TargetHV","Cmb_DamageResist","Cmb_BurnResist","Cmb_ColdResist","Cmb_EnergyResist","Cmb_ForceResist","Cmb_PiercingResist","Cmb_PsycheResist","Cmb_Mv","Cmb_MvDash","Soc_Favor","TargetFavor","RepeatingInfluences","Soc_Influence","Soc_Personality","Soc_Motivation","Soc_Severity","Soc_RequestCheck","Soc_Impatience","Trait_Accurate","Trait_AP","Trait_Break","Trait_Brutal","Trait_Truehit","Trait_Favor","Trait_Influence","Trait_Request","Trait_Cleanse","Trait_Qi","Trait_Heal","Trait_BreakFocus","Trait_ForceMove","Trait_ForceMove-ForceMove","Trait_ForceMove-Pulled","Trait_ForceMove-Pushed","Trait_ForceMove-Fall","Trait_Illusion","Trait_Move","Trait_Move-FreeMove","Trait_Move-Jump","Trait_Move-Sneak","Trait_Move-Special","Trait_Move-Fly","Trait_Move-Teleport","Trait_Move-Temporal","Trait_Structure","Trait_Terrain","Trait_Damage","Trait_DamageTrue","Trait_DamageEvasion","Trait_DamageEgo","Trait_Delayed","Trait_Focus","Trait_OnEnter","Trait_PerRound","Trait_PerTurn","Trait_PerConflict","Trait_Permanent","Trait_Resonator","Trait_Social","Trait_Soc-Wood","Trait_Soc-Fire","Trait_Soc-Earth","Trait_Soc-Metal","Trait_Soc-Water","Trait_SkillCheck-DC","Trait_SkillCheck-Defense","Trait_Trigger","Trait_MeleeWeapon","Trait_Hammer","Trait_HeavyBlade","Trait_LightBlade","Trait_Polearm","Trait_Whip","Trait_RangedWeapon","Trait_Bow","Trait_Handgun","Trait_Longshot","Trait_Scattershot","Trait_ThrownBlade","Trait_Ingested","Trait_Inhalent","Trait_Magitech","Trait_Medkit","Trait_DustContainer","Trait_FishingTool","Trait_Edible","Trait_Flammable","Trait_Flexible","Trait_Frozen","Trait_Loud","Trait_Resonant","Trait_Sharp","Trait_Sturdy","Trait_Transparent","PageSet_Character Creator","PageSet_Core","PageSet_TechType","PageSet_Advancement","Page_Origin","Page_Jobs","Page_Skills","Page_Knowledge","Page_Language","Page_Lore","Page_Attributes","Page_Styles","Page_LearnTechniques","Page_AdvancedStyles","Page_Forme","Page_JobStyles","Page_Character","Page_Overview","Page_OverviewCharacter","Page_OverviewResources","Page_OverviewStatus","Page_Details","Page_Post","Page_Options","Page_Gear","Page_Equipped","Page_GearCurrency","Page_GearEquipment","Page_GearItems","Page_GearConsumables","Page_GearGoods","Page_SlotEmpty","Page_AddItem","Page_AddMeleeWeapon","Page_AddRangedWeapon","Page_AddTool","Page_AddCommsTool","Page_AddLightTool","Page_AddBindingsTool","Page_AddMiscTool","Page_AddHeadGear","Page_AddFaceGear","Page_AddChestGear","Page_AddArmGear","Page_AddLegGear","Page_AddFootGear","Page_AddMiscGear","Page_AddRecoveryItem","Page_AddTonicItem","Page_AddBombItem","Page_AddBeverageItem","Page_AddMaterial","Page_AddCompound","Page_AddAnimalGood","Page_AddSupplement","Page_AddFruit","Page_AddVegetable","Page_AddStarch","Page_Actions","Page_Techniques","Page_Advancement","Page_AdvancementSummary","Page_Perks","Page_Sidebar","Page_NPC","Page_Notes","Title_Origin","Title_Background","Title_BackgroundGenerator","Title_StatSummary","Title_Conflict","Title_DerivedStats","Title_DerivedSurvival","Title_DerivedMovement","Title_DerivedCombat","Title_OriginAdvancement","Title_Advancement","Title_ShowTechnique","Title_UseTechnique","Title_LearnNewStyles","Title_PerkTechniques","Title_StyleFilterOption","Title_QuickStyleFilter","Title_PerkStyleFilter","Title_ExpandedStyleFilters","Title_Chat","Title_Emotes","Title_LanguageSelect","Title_LanguageCommon","Title_GeneralLore","Title_LoreCategory","Title_SpecializedLore","Title_Skills","Title_Outfits","Title_EquippedGear","Title_Notebook","Title_Techniques","Title_TechniqueChange","Title_ChangeAffinity","Title_Debug","Title_Settings","Title_CharacterCreation","Title_InstantConsumables","Title_EquipmentAndConsumables","Title_EquippedInstantConsumables","Title_Name","Title_FamilyName","Title_StartingData","Title_StartingJin","Title_YourJin","Title_Currency","Title_InspectionItemCost","Title_JobsByDifficulty","Title_MainRole","Title_SubRole","Title_JobSort","Title_NextSection","Title_PrevSection","Title_AddSpecialization","Title_AddOutfit","Delete","LessInfo","Title_IsPlayer","Title_EpicVitality","Title_EpicPotency","IsPlayer_No","IsPlayer_Yes","IsPlayer_Epic","IsPlayer_Generic","Loading","Popup_PopupActive","Popup_PopupName","Popup_SubMenuActive","Popup_SubMenuActiveId","Popup_InspectPopupActive","Popup_ItemInspectionName","Popup_EquipmentInspectionName","Popup_ConsumablesInspectionName","Popup_GearInspectionName","Popup_GoodsInspectionName","Popup_TechniqueInspectionName","Popup_PerkInspectionName","Popup_InspectSelectGroup","Popup_InspectSelectType","Popup_InspectSelectId","Popup_ItemSelectCount","Popup_InspectSelectedList","Popup_InspectDraftSnapshot","Popup_StyleView","Popup_JobView","Popup_PerkView","Popup_PerkTab","Popup_SkillConfirm","Popup_AdvanceGains","Popup_JobSwap","Popup_BuyItem","Popup_InspectPurchaseAffordable","Popup_Cart","Popup_CartSlot","Popup_CartRemove","Popup_CartOpen","Popup_CartStep","TechPopupValues","ItemPopupValues","Popup_InspectShowAdd","Popup_InspectAddType","Popup_InspectAddClick","Popup_ItemSelectName","Popup_ItemSelectDisplay","Popup_ItemSelectDisplayNeutral","Popup_ItemSelectDisplayWood","Popup_ItemSelectDisplayFire","Popup_ItemSelectDisplayEarth","Popup_ItemSelectDisplayMetal","Popup_ItemSelectDisplayWater","Popup_ItemSelectType","Popup_ItemSelectIsOn","Popup_ItemSelectVisible","Popup_ManualName","Popup_ManualActive","Popup_ManualCategory","Popup_ManualOpen","Popup_ManualSidebar","LoreRankName","LoreTotal","GuideMoreInfoValues","Popup_GuideInfoTitle","Popup_GuideInfoSubGroup","Popup_GuideInfoDesc","Popup_SearchButton","Chat_Type","Chat_PostTarget","Chat_Target","Chat_Message","Chat_Language","Chat_LanguageTag","Chat_PrefixMode","Chat_PostContent","RepeatingActiveEmotes","RepeatingActiveEmotesNotes","Chat_SetId","Chat_Emotes","Chat_DefaultEmote","Chat_PostName","Chat_PostURL","Chat_PostEmoteNote","Chat_OutfitName","Chat_OutfitEmotes","Chat_EmoteName","Chat_EmoteURL","RepeatingOutfits","Chat_OutfitDefault","Chat_OutfitDefaultURL","RepeaterAcademic","RepeaterProfession","RepeaterCraftmanship","RepeaterGeography","RepeaterHistory","RepeaterCulture","Lore_Tier","Lore_SubType","Lore_Name","Lore_Description","Forme_SeeTechniques","Forme_ShowFromNonElement","Forme_ShowLevelRestricted","Forme_RecommendedStyles","RepeatingTechFilters","RepeatingStyles","RepeatingStyleSets","RepeatingPerks","Action_StyleIsVisible","Action_PerkIsVisible","Forme_Name","Forme_StyleTitle","Forme_StyleTechniques","Forme_StyleOpen","Forme_GeneralStyles","Forme_LegacyTechniques","Forme_LegacyBuild","Forme_Inspect","Forme_Delete","Forme_Tier","Forme_IsAdvanced","Forme_Actions","Forme_IsEquipped","Forme_Equip","Forme_EquipAdvanced","Forme_Unequip","Forme_ActionCount","Forme_SelectJob","Forme_JobSlot","Forme_JobSlotCount","Forme_AdvancedSlot","Forme_AdvancedSlotCount","Forme_StyleSlot","Forme_StyleSlotCount","Forme_DeleteAllStyles","Forme_SwapPosition","Forme_ShowAllEffects","Forme_HideAllEffects","Forme_HideUnusableTechniques","Forme_AllowOverspending","Forme_SpendingWarning","Forme_KeepActionFilter","Action_Use","Action_Inspect","Action_Delete","Action_Actions","Action_SetData","Action_Techniques","Action_ClearFilter","Action_CustomFilter","RepeatingFormeTech","RepeatingTechRoundStart","RepeatingTechTurnStart","RepeatingTechSwift","RepeatingTechAside","RepeatingTechTempo","RepeatingTechBasic","RepeatingTechQuick","RepeatingTechFull","RepeatingTechSocial","RepeatingTechReaction","RepeatingTechPassive","RepeatingTechBoost","RepeatingTechBrief","RepeatingTechShort","RepeatingTechLong","RepeatingTechOther","Action_BasicTechniques","Action_LearnedTechniques","Action_GuideRoundStart","Action_GuideTurnStart","Action_GuideCombat","Action_GuideSocial","Action_GuideOffTurn","Action_QiActions","Action_CallAssist","Action_CallAssistReminder","Action_FreeMove","Action_StyleFilter","Action_JobFilter","Action_FocusEffects","Action_FocusEffectsUpkeep","Action_FocusLimit","Action_FocusCost","Action_MaintainFree","Action_EndFocus","Action_PushThrough","Action_WoundsLeft","Action_NoRoundStart","Action_NoLimited","Action_NoJob","Action_NoStyles","Action_NoPerks","Action_NoGear","Action_NoConsumables","Action_NoPickedJob","Action_NoPickedStyle","Action_FinishUpkeep","Action_NextStep","Action_EndTurn","Action_FormeLoadCount","Action_FormeLoad","FormeTechDisplayVer","Action_FormeTechniques","RepeatingPermaTech","ActionsPermaTech","ActionsJobTech","ActionsAdvTech","ActionsPassiveTech","ActionsGearTech","ActionsBasicActions","ActionsBasicRecovery","ActionsBasicAttack","ActionsBasicSocial","ActionsBasicSpirit","RefreshTech","GearTech","BasicActions","BasicRecovery","BasicAttack","BasicSocial","BasicSpirit","RepeatingCustomTech","CustomTech","TechHeader","TechDisplayType","TechTrueName","TechActionType","TechActionName","TechActionTooltip","TechName","TechVersion","TechIsVisible","TechRequirement","TechAffinity","TechTier","TechDisplayName","TechResourceData","TechQiCost","TechWillCost","TechHarmonyCost","TechTargetingData","TechTargetDesc","TechTargetType","TechRange","TechLimit","TechForm","TechTrait","TechCoreDefense","TechTrigger","TechTraits","TechTraitsDesc","TechFlavorText","TechShowEffects","TechCoreEffect","TechOnEnter","TechCheckTitle","TechCheckEffect","TechEndEffect","TechWillBreakEffect","TechDef","ItemIsVisible","ItemName","ItemAction","ItemCount","ItemMainGroup","ItemGroup","ItemSubGroup","ItemBulk","ItemBaseValue","ItemTrait","ItemDescription","ItemCraft","ItemSlotOpen","ItemPerFive","Gear_AutoEquipItems","Gear_Equip","Gear_Unequip","Gear_Delete","Gear_Inspect","Gear_Buy","Gear_Remove","Gear_CountUp","Gear_CountDown","Gear_ItemOpen","Gear_BeltSlot","Gear_BeltUse","Gear_BeltRemove","Gear_ItemOnBelt","Gear_AddToBelt","Gear_BeltWarning","Gear_Use","Gear_Cook","Gear_UnequipAll","Gear_EquipmentSlot","Gear_ConsumableSlot","Gear_ConsumeIngredients","Gear_EquippedItemTraits","RepeatingEquipment","RepeatingConsumables","RepeatingSyncedEquipment","RepeatingGear","RepeatingFoods","RepeatingCooking","Gear_EquipmentIsVisible","Gear_ConsumableIsVisible","Gear_GearIsVisible","Gear_FoodIsVisible","Gear_CookingIsVisible","Title_ClassData","Title_Spirit","Title_OpenCatalog","Gear_ItemName","Gear_ItemType","Gear_ItemIsEquipped","Gear_ItemEquipMenu","Gear_ItemGroup","Gear_ItemStats","Gear_ItemTrait","Gear_ItemDescription","Gear_UpdateEquipment","Gear_RemoveEquipment","Gear_UpdateConsumables","Gear_RemoveConsumables","Gear_CookingEvent","Gear_ActiveRecipe","Gear_MealCount","Gear_UpdateCooking","Gear_CookingScore","Gear_ActiveIngredientList","System_CraftingBlueprint","System_CraftingRecipe","System_CraftSkillCheck","System_CraftSkillCheckBlueprint","System_CraftSkillCheckTraining","System_CraftSkillCheckBlueprintTraining","System_CraftTimeBlueprint","System_CraftTime","System_CraftingComponent","System_CraftMaterials","System_Cooking","System_HighQualityMeals","System_GoldenRules","System_SkillChecks","System_ChoosingToFail","System_Bonuses","System_AdvantageDisadvantage","System_Encounters","System_Round","System_Phase","System_TakingATurn","System_ChannelingQi","System_TheGrid","System_Adjacency","System_Attacking","System_HealthDamage","System_WillDamage","System_CombatEncounters","System_PhaseRouted","System_Momentum","System_NegotiationEncounters","System_Requests","System_ImprovingFavor","System_Personality","System_Impatience","System_OutOfStyleAction","System_FormatOfTechniques","System_TechniqueName","System_ActionCost","System_TargettingStyle","System_ResourceCost","System_Effects","System_FreeEffects","System_SkillCheckEffects","System_OnEnterEffects","System_WillbreakEffects","System_BasicTech","Title_Targetting","Pattern_Target","Pattern_Targets","Pattern_Target/Self","Pattern_Object","Pattern_Objects","Pattern_Space","Pattern_Spaces","Pattern_Line","Pattern_Wide Line","Pattern_Cone","Pattern_Blast","Pattern_Blast(5H)","Pattern_Radial","Title_LineOfSight","Title_Cover","Title_TechEffect","Title_TechDC","Title_TechDefense","Title_TechOnRound","Title_TechOnTurn","Title_TechOnEndFocus","Note_GenName","Note_GenFullName","Note_GenGender","Note_GenHomeRegion","Note_GenRace","Note_GenPersonality","Note_GenMotivation","Note_GenerateCharacter","Note_UseGeneration","Note_ClearBackground","Notebooks","Note_NotebookCount","Note_NotebookActions","Note_NotebookName","Note_NotebookContents","Note_NotebookOpen","Note_NotebookDelete","Note_NotebookClear","Note_NotebookClearConfirm","Note_NotebookReload","Note_NotebookClose","Note_NotebookSave","Note_NotebookIsDirty","Note_OpenNotebook","Note_OpenNotebookActions","NotebookPages","Note_PageType","Note_PageDisplay","Note_PagePost","Note_PageDelete","Note_PageTemplateData","Note_PageContents","Note_PageLocation","Note_PageArea","Note_PageDate","Note_PageTime","Note_PageCharName","Note_PageCharURL","Note_PageCharEmote","Note_PageCharLanguage","Note_PageQuestName","Note_PageChapter","Note_PagePart","Perk_Second Affinity","Perk_Spirit Conduit","Perk_Corrosion Magic","Perk_Miasma Awakening","Perk_Mana Magic","Perk_Mana Overflow Awakening","Perk_Mana Severing Awakening","Perk_Light Magic","Perk_Radiance Awakening","Perk_Invisibility Awakening","Perk_Enhancement Magic","Perk_Kindling Life Awakening","Perk_Shadow Magic","Perk_Umbral Blasts Awakening","Perk_Gravity Magic","Perk_Gravity Flux Awakening","Perk_Blood Magic","Perk_Blood Surge Awakening","Perk_Hemomancy Awakening","Perk_Force Magic","Perk_Telekinesis Awakening","Perk_Time Magic","Perk_Time Dilation Awakening","Perk_Sound Magic","Perk_Sound Sculpting Awakening","Perk_Domain Awakening","Perk_Shadow Awakening","Perk_Hypnosis Awakening","Perk_Forager","Perk_Night Watch","Perk_Hearty Eater","Perk_Nimble Traveler","Perk_Sixth Sense","Perk_Master Engineer","Perk_Light Fingers","Perk_Crime Scene Reader","Perk_Speed Reader","Perk_Tracker","Perk_Lie Detector","Perk_Field Surgeon","Perk_Coroner","Perk_Glyph Breaker","Perk_Master Tinker","Perk_Storm Rider","Perk_Forger","Perk_Master of Disguise","Perk_Spirit Warden","Perk_Weed and Wash","Perk_Grounded","Perk_Douse and Dry","Perk_Unshakable","Perk_Wildstride","Perk_Non Slip Footing","Perk_Master Chef","Perk_Ether Sensitive","Perk_Ether Tracker","Perk_Object Manifest","Perk_Familiar Vessel","Perk_Possession","Perk_Binding Bargain","Skill_Aesthetics","Skill_Agility","Skill_Aim","Skill_Alchemy","Skill_Analyze","Skill_Charm","Skill_Cook","Skill_Demoralize","Skill_Energize","Skill_Engineer","Skill_Empathy","Skill_Flux","Skill_Glyphwork","Skill_Inspire","Skill_Martial","Skill_Materialize","Skill_Medicine","Skill_Misdirect","Skill_Musicianship","Skill_Notice","Skill_Physio","Skill_Physique","Skill_Pilot","Skill_Rationalize","Skill_Resonance","Skill_Tinker","Skill_Transmute","Lang_Minere","Lang_Junal","Lang_Apollen","Lang_Emotion","Lang_Dustell","Lang_Muralic","Lang_Shira","Lang_Cert","Lang_Ciel","Lang_Citeq","Lang_Manstan","Lang_Salkan","Lang_Sansic","Lang_Silq","Lang_Lib","Lang_Kleikan","Lang_Shorespeak","Lang_Verdeni","Lang_Empathy","Lang_Jovean","Lang_Mytikan","LoreCat_Academic","Lore_Health","Lore_Mana","Lore_Mathematics","Lore_Nature","Lore_School","Lore_Spirit","Lore_Warfare","Lore_Zoology","LoreCat_Profession","Lore_Arboriculture","Lore_Farming","Lore_Fishing","Lore_Hunting","Lore_Legal","Lore_Mercantile","Lore_Mining","LoreCat_Craftmanship","Lore_Alchemy","Lore_Architecture","Lore_Brewing","Lore_Cooking","Lore_Engineering","Lore_Glassblowing","Lore_Leatherworking","Lore_Sculpting","Lore_Smithing","Lore_Weaving","LoreCat_Geography","LoreCat_History","LoreCat_Culture","Job_Vanguard","Job_Fighter","Job_Labourer","Job_Brawler","Job_Warden","Job_Sentinel","Job_Athlete","Job_Sniper","Job_Rogue","Job_Exemplar","Job_Hunter","Job_Operator","Job_Warmage","Job_Geomancer","Job_Kineticist","Job_Trooper","Job_Strategist","Job_Tactician","Job_Bard","Job_Spellwright","Job_Healer","Job_Medic","Job_Preacher","Job_Alchemist","Job_Advocate","Job_Courtier","Job_Merchant","Job_Diplomat","JStyle_Vanguard","JStyle_Fighter","JStyle_Labourer","JStyle_Brawler","JStyle_Warden","JStyle_Sentinel","JStyle_Athlete","JStyle_Sniper","JStyle_Rogue","JStyle_Exemplar","JStyle_Hunter","JStyle_Operator","JStyle_Warmage","JStyle_Geomancer","JStyle_Kineticist","JStyle_Trooper","JStyle_Strategist","JStyle_Tactician","JStyle_Bard","JStyle_Spellwright","JStyle_Healer","JStyle_Medic","JStyle_Preacher","JStyle_Alchemist","JStyle_Advocate","JStyle_Courtier","JStyle_Merchant","JStyle_Diplomat","Stat_Blinded","Stat_Burst","Stat_Engaged","Stat_Ethereal","Stat_Exhausted","Stat_Float","Stat_Focus","Stat_Frozen","Stat_Grappled","Stat_Hidden","Stat_Injured","Stat_Invisible","Stat_Mantle","Stat_Paralyzed","Stat_Restrained","Stat_Unconscious","Stat_Aflame","Stat_Burn Aegis","Stat_Chilled","Stat_Cold Aegis","Stat_Dazed","Stat_Dodge","Stat_Dying","Stat_Earthblight","Stat_Empowered","Stat_Hindered","Stat_Immobilized","Stat_Jolted","Stat_Magnetized","Stat_Prone","Stat_Quickened","Stat_Sand Aegis","Stat_Shielded","Stat_Shock Aegis","Stat_Sickened","Stat_Soaked","Stat_Static","Stat_Stunned","Stat_Vined","Stat_Agreeable","Stat_Angered","Stat_Calmed","Stat_Distracted","Stat_Doubt","Stat_Encouraged","Stat_Flustered","Stat_Frightened","Stat_Overjoyed","Stat_Oppositional","Stat_Persevering","Stat_Rally","Stat_Surprised","Stat_Steadfast"],
             values = {"Attribute":{"name":"Attribute","fieldName":"attribute","group":"Type","descriptions":[""],
 "variable":"atr{0}{1}","title":"Attributes","subGroup":"","abbreviation":"Attr","baseFormula":"6;CR:_max;BonusAttributePoints","modifiers":"","formula":{"formulaString":"6;CR:_max;BonusAttributePoints","workers":[{"variableName":[],
 "definitionName":[],
@@ -22114,6 +22567,10 @@ var WuxDef = WuxDef || (function() {
 "variable":"popup-advancegains{0}{1}","title":"Level Up","subGroup":"","abbreviation":"","baseFormula":"","modifiers":"","formula":{"formulaString":"","workers":[]},
 "linkedGroups":[],
 "isResource":""},
+"Popup_JobSwap":{"name":"Popup_JobSwap","fieldName":"jobswap","group":"Popup","descriptions":["The Character page's job popup: whether it is open, then the job picked in it and how the character's stats would change."],
+"variable":"popup-jobswap{0}{1}","title":"Change Job","subGroup":"","abbreviation":"","baseFormula":"","modifiers":"","formula":{"formulaString":"","workers":[]},
+"linkedGroups":[],
+"isResource":""},
 "Popup_BuyItem":{"name":"Popup_BuyItem","fieldName":"buyitem","group":"Popup","descriptions":["The Gear page's Buy popup for a stored consumable, gear or food: whether it is open, then its item, price, amount and cost."],
 "variable":"popup-buyitem{0}{1}","title":"Buy Item","subGroup":"","abbreviation":"","baseFormula":"","modifiers":"","formula":{"formulaString":"","workers":[]},
 "linkedGroups":[],
@@ -25346,7 +25803,7 @@ var WuxDef = WuxDef || (function() {
 "variable":"sts-steadfast{0}{1}","title":"Steadfast","subGroup":"Emotion","abbreviation":"","baseFormula":"","modifiers":"","formula":{"formulaString":"","workers":[]},
 "linkedGroups":[],
 "isResource":"","shortDescription":"","points":"12","endsOnRoundStart":false,"endsOnTrigger":true,"hasRanks":false,"isBeneficial":false,"canBeFiltered":false,"presetStatus":false}},
-            sortingGroups = {"group":{"Type":["Attribute","Skill","SkillGroup","Archetype","Job","JobStyle","Knowledge","Language","LoreCategory","Lore","Style","StyleType","Forme","Action","Technique","PageSet","Page","Title","Popup","Data","Advancement","Training","Perk","Defense","Sense","DefIcon","InnateDefenseType","InnateSenseType","StatBonus","General","Chat","Combat","Social","Influence","SeverityRank","RequestType","DamageType","TerrainFxType","Trait","Status","Condition","Emotion","Harmony","PerkGroup","JobClass","JobGroup","StyleCategory","StyleGroup","StyleSubGroup","BasicStyleGroup","AdvancedGroup","BranchGroup","GearGroup","ResourceType","Goods","Gear","Consumable","Equipment","EquipmentType","EquipmentFilterType","ConsuType","ConsuFilterType","GearType","GoodsType","FoodType","IngType","LocationType","AnimalType","Currency","ToolSlot","ConsumableSlot","Note","PersonalityType","MotivationType","PatternType","TechFilterType","TechBaseFilter","TechAutoFilter","PerkAutoFilter","GuideCat","System"],"VariableMod":["_max","_true","_rank","_build","_filter","_subfilter","_expand","_tab","_page","_info","_exit","_finish","_origin","_learn","_pts","_tech","_techset","_perk","_expertise","_gear","_affinity","_error","_refresh","_submenu","_db","_visible","_evaluation","_moreinfo"],"GuideCat":["GuideCat_Basics","GuideCat_Basics1","GuideCat_Encounters","GuideCat_Encounters1","GuideCat_Encounters2","GuideCat_Encounters3","GuideCat_Encounters4","GuideCat_Encounters5","GuideCat_Techniques","GuideCat_Techniques1","GuideCat_Techniques2","GuideCat_Techniques3","GuideCat_Techniques4","GuideCat_Techniques5","GuideCat_Techniques6","GuideCat_Techniques7","GuideCat_Techniques8","GuideCat_Techniques9","GuideCat_Techniques10","GuideCat_CharacterCreation1","GuideCat_StatusEffects","GuideCat_StatusEffects1"],"System":["System_CharacterCreation","System_CraftingBlueprint","System_CraftingRecipe","System_CraftSkillCheck","System_CraftSkillCheckBlueprint","System_CraftSkillCheckTraining","System_CraftSkillCheckBlueprintTraining","System_CraftTimeBlueprint","System_CraftTime","System_CraftingComponent","System_CraftMaterials","System_Cooking","System_HighQualityMeals","System_GoldenRules","System_SkillChecks","System_ChoosingToFail","System_Bonuses","System_AdvantageDisadvantage","System_Encounters","System_Round","System_Phase","System_TakingATurn","System_ChannelingQi","System_TheGrid","System_Adjacency","System_Attacking","System_HealthDamage","System_WillDamage","System_CombatEncounters","System_PhaseRouted","System_Momentum","System_NegotiationEncounters","System_Requests","System_ImprovingFavor","System_Personality","System_Impatience","System_OutOfStyleAction","System_FormatOfTechniques","System_TechniqueName","System_ActionCost","System_TargettingStyle","System_ResourceCost","System_Effects","System_FreeEffects","System_SkillCheckEffects","System_OnEnterEffects","System_WillbreakEffects","System_BasicTech"],"AncestryType":["Human","Spirit"],"Untyped":["Unaspected","Check","CombatDetails","FlatDC","BoostStyleTech","BoostGearTech","BoostPerkTech","KeySkills","SB_MAX","PotencyDice","Edge","Potency","SkillExpertise","DamageBonus","TechENLimit","Ancestry","Affinity","AdvancedAffinity","SecondaryAffinity","AffinityAspect","BonusAttributePoints","JobSlots","AdvancedSlots","StyleSlots","EquipmentSlots","ConsumableSlots","Jin","TargetHV","TargetFavor","RepeatingInfluences","Delete","LessInfo","Loading","TechPopupValues","ItemPopupValues","LoreRankName","LoreTotal","GuideMoreInfoValues","RepeatingActiveEmotes","RepeatingActiveEmotesNotes","RepeatingOutfits","RepeaterAcademic","RepeaterProfession","RepeaterCraftmanship","RepeaterGeography","RepeaterHistory","RepeaterCulture","RepeatingTechFilters","RepeatingStyles","RepeatingStyleSets","RepeatingPerks","RepeatingFormeTech","RepeatingTechRoundStart","RepeatingTechTurnStart","RepeatingTechSwift","RepeatingTechAside","RepeatingTechTempo","RepeatingTechBasic","RepeatingTechQuick","RepeatingTechFull","RepeatingTechSocial","RepeatingTechReaction","RepeatingTechPassive","RepeatingTechBoost","RepeatingTechBrief","RepeatingTechShort","RepeatingTechLong","RepeatingTechOther","FormeTechDisplayVer","RepeatingPermaTech","ActionsPermaTech","ActionsJobTech","ActionsAdvTech","ActionsPassiveTech","ActionsGearTech","ActionsBasicActions","ActionsBasicRecovery","ActionsBasicAttack","ActionsBasicSocial","ActionsBasicSpirit","RefreshTech","GearTech","BasicActions","BasicRecovery","BasicAttack","BasicSocial","BasicSpirit","RepeatingCustomTech","CustomTech","TechHeader","TechDisplayType","TechTrueName","TechActionType","TechActionName","TechActionTooltip","TechName","TechVersion","TechIsVisible","TechRequirement","TechAffinity","TechTier","TechDisplayName","TechResourceData","TechQiCost","TechWillCost","TechHarmonyCost","TechTargetingData","TechTargetDesc","TechTargetType","TechRange","TechLimit","TechForm","TechTrait","TechCoreDefense","TechTrigger","TechTraits","TechTraitsDesc","TechFlavorText","TechShowEffects","TechCoreEffect","TechOnEnter","TechCheckTitle","TechCheckEffect","TechEndEffect","TechWillBreakEffect","TechDef","ItemIsVisible","ItemName","ItemAction","ItemCount","ItemMainGroup","ItemGroup","ItemSubGroup","ItemBulk","ItemBaseValue","ItemTrait","ItemDescription","ItemCraft","ItemSlotOpen","ItemPerFive","RepeatingEquipment","RepeatingConsumables","RepeatingSyncedEquipment","RepeatingGear","RepeatingFoods","RepeatingCooking","Notebooks","NotebookPages"],"AffinityType":["Wood","Fire","Earth","Metal","Water"],"AffinityTypeDesc":["WoodF","FireF","EarthF","MetalF","WaterF"],"InnateDefenseType":["Def_BOD","Def_PRC","Def_QCK"],"InnateSenseType":["Def_CNV","Def_INT","Def_RSN"],"Page":["Page_ActiveSkills","Page_SocialSkills","Page_WorldSkills","Page_Origin","Page_Jobs","Page_Skills","Page_Knowledge","Page_Language","Page_Lore","Page_Attributes","Page_Styles","Page_LearnTechniques","Page_AdvancedStyles","Page_Forme","Page_JobStyles","Page_Character","Page_Overview","Page_OverviewCharacter","Page_OverviewResources","Page_OverviewStatus","Page_Details","Page_Post","Page_Options","Page_Gear","Page_Equipped","Page_GearCurrency","Page_GearEquipment","Page_GearItems","Page_GearConsumables","Page_GearGoods","Page_SlotEmpty","Page_AddItem","Page_AddMeleeWeapon","Page_AddRangedWeapon","Page_AddTool","Page_AddCommsTool","Page_AddLightTool","Page_AddBindingsTool","Page_AddMiscTool","Page_AddHeadGear","Page_AddFaceGear","Page_AddChestGear","Page_AddArmGear","Page_AddLegGear","Page_AddFootGear","Page_AddMiscGear","Page_AddRecoveryItem","Page_AddTonicItem","Page_AddBombItem","Page_AddBeverageItem","Page_AddMaterial","Page_AddCompound","Page_AddAnimalGood","Page_AddSupplement","Page_AddFruit","Page_AddVegetable","Page_AddStarch","Page_Actions","Page_Techniques","Page_Advancement","Page_AdvancementSummary","Page_Perks","Page_Sidebar","Page_NPC","Page_Notes"],"SkillGroup":["SkillGroup_Athletics","SkillGroup_Magic","SkillGroup_Persuade","SkillGroup_Cunning","SkillGroup_Craft","SkillGroup_Device","SkillGroup_Perception"],"StatBonus":["SB_LowDef","SB_MedDef","SB_GoodDef","SB_GreatDef","SB_ExcellentDef"],"AttributeValue":["AttributeValueMediocre","AttributeValueGreat","AttributeValueGood","AttributeValueAverage","AttributeValueBad"],"LoreTier":["LoreTier0","LoreTier1","LoreTier2","LoreTier3"],"GeneralLoreTier":["GeneralLoreTier0","GeneralLoreTier1"],"RequestType":["Request_Simple","Request_Inconvenient","Request_Disruptive","Request_Serious","Request_Life-Changing"],"RegionType":["Walthair","EastSea","Khem","Aridsha","Ceres","Colswei","Dowfeng","Wayling","Novus"],"RaceType":["Coastborne","Suntouched","Sandfolk","Plains-kin","Frostcloaked","Earthblood","Other"],"GenderType":["Male","Female","NonBinary"],"NotebookType":["Notebook","Category"],"PostType":["post-Notes","post-Info","post-Location","post-System","post-Chapter","post-History","post-Speak","post-Whisper","post-Yell","post-Comms","post-Think","post-Describe"],"ChatType":["Speak","Whisper","Yell","Comms","Think","Describe"],"EmotePostType":["PostToChat","PostToNotebook"],"TimeType":["Dawn","Morning","Midday","Evening","Night","Deepnight"],"Harmony":["Harmony_Rest","Harmony_Food","Harmony_Passion"],"InfluenceType":["InfluenceTrait","InfluenceIdeal","InfluenceBond","InfluenceGoal"],"SeverityRank":["Svr_LowSeverity","Svr_ModerateSeverity","Svr_HighSeverity"],"DamageType":["Dmg_Burn","Dmg_Cold","Dmg_Energy","Dmg_Force","Dmg_Piercing","Dmg_Psyche","Dmg_Tension","Dmg_Weapon"],"TerrainFxType":["Ter_Darkness","Ter_Fog","Ter_Harsh","Ter_Heavy","Ter_Liftstream","Ter_Light","Ter_Slippery","Ter_Sodden"],"PerkGroup":["PerkGroup_Origin Perks","PerkGroup_Stat Boost Perks"],"JobClass":["JobClass_Simple","JobClass_Intermediate","JobClass_Advanced","JobClass_Common"],"JobGroup":["JobGroup_Vanguard","JobGroup_Athlete","JobGroup_Operator","JobGroup_Strategist","JobGroup_Healer","JobGroup_Advocate"],"StyleCategory":["StyleCategory_Forme","StyleCategory_Gear","StyleCategory_Basic","StyleCategory_Combat","StyleCategory_Social","StyleCategory_Deprecated"],"BasicStyleGroup":["BasicGroup_BasicAction","BasicGroup_BasicDetection","BasicGroup_BasicSpirit","BasicGroup_BasicAttack","BasicGroup_BasicMovement","BasicGroup_BasicRecovery","BasicGroup_BasicAgitation","BasicGroup_BasicInfluence","BasicGroup_BasicRequest"],"StyleGroup":["StyleGroup_Combat Arts","StyleGroup_Control Arts","StyleGroup_Social Arts"],"StyleSubGroup":["StyleSubGroup_Fast Melee Attacks","StyleSubGroup_Forceful Melee Attacks","StyleSubGroup_Resonant Melee Attacks","StyleSubGroup_Fast Ranged Attacks","StyleSubGroup_Forceful Ranged Attacks","StyleSubGroup_Resonant Ranged Attacks","StyleSubGroup_Area Control","StyleSubGroup_Terrain Molding","StyleSubGroup_Energy Control","StyleSubGroup_Material Control","StyleSubGroup_Enhanced Transmutation","StyleSubGroup_Damage Mitigation","StyleSubGroup_Positioning","StyleSubGroup_Enhancement","StyleSubGroup_Mythical","StyleSubGroup_Magical Assistance","StyleSubGroup_Charming Influence","StyleSubGroup_Compelling Influence","StyleSubGroup_Subtle Influence"],"GearGroup":["GearGroup_HeadGear","GearGroup_FaceGear","GearGroup_ChestGear","GearGroup_ArmGear","GearGroup_LegGear","GearGroup_FootGear"],"PersonalityType":["Personality_Cultivator","Personality_Pioneer","Personality_Visionary","Personality_Idealist","Personality_Zealot","Personality_Charmer","Personality_Catalyst","Personality_Leader","Personality_Bastion","Personality_Realist","Personality_Traditionalist","Personality_Provider","Personality_Stoic","Personality_Purist","Personality_Arbiter","Personality_Blade","Personality_Sage","Personality_Mystic","Personality_Schemer","Personality_Adapter"],"MotivationType":["Motivation_Change","Motivation_Discovery","Motivation_Growth","Motivation_Legacy","Motivation_Devotion","Motivation_Glory","Motivation_Momentum","Motivation_Warmth","Motivation_Preservation","Motivation_Protection","Motivation_Stability","Motivation_Sustenance","Motivation_Excellence","Motivation_Mastery","Motivation_Order","Motivation_Truth","Motivation_Absolution","Motivation_Enlightenment","Motivation_Knowledge","Motivation_Mystery"],"TechFilterType":["TechFilterType_TechCategory","TechFilterType_Combat","TechFilterType_Social","TechFilterType_Utility","TechFilterType_TechSource","TechFilterType_Basic","TechFilterType_Job","TechFilterType_Style","TechFilterType_Gear","TechFilterType_Perk","TechFilterType_ActionType","TechFilterType_RoundStartAction","TechFilterType_TurnStartAction","TechFilterType_SwiftAction","TechFilterType_AsideAction","TechFilterType_TempoAction","TechFilterType_QuickAction","TechFilterType_FullAction","TechFilterType_SocialAction","TechFilterType_ReactionAction","TechFilterType_BriefAction","TechFilterType_ShortAction","TechFilterType_LongAction","TechFilterType_PassiveAction","TechFilterType_BoostAction","TechFilterType_Targeting","TechFilterType_RangeSelf","TechFilterType_RangeMelee","TechFilterType_RangeClose","TechFilterType_RangeShort","TechFilterType_RangeShortArea","TechFilterType_RangeLong","TechFilterType_RangeLongArea","TechFilterType_RangeSpecial","TechFilterType_CombatKeywords","TechFilterType_SocialKeywords","TechFilterType_SupportKeywords","TechFilterType_UtilityKeywords","TechFilterType_Defense","TechFilterType_DamageType","TechFilterType_StatusGood","TechFilterType_StatusBad","TechFilterType_WeaponKeywords","TechFilterType_AthleticSkills","TechFilterType_MagicSkills","TechFilterType_SocialSkills","TechFilterType_WorldSkills"],"TechAutoFilter":["AutoFilter_MeleeWeapons","AutoFilter_AdvancingBlades","AutoFilter_DancingBlade","AutoFilter_FlowingBlades","AutoFilter_RushingBlade","AutoFilter_SuddenBlades","AutoFilter_TwinBlades","AutoFilter_CleavingGreatblade","AutoFilter_FellingGreatblade","AutoFilter_PunishingGreatblade","AutoFilter_RagingGreatblade","AutoFilter_RecklessGreatblade","AutoFilter_RelentlessGreatblade","AutoFilter_RootedGreatblade","AutoFilter_SweepingGreatblade","AutoFilter_WhirlingGreatblade","AutoFilter_BreakerHammer","AutoFilter_CrushingHammer","AutoFilter_DrawingHammer","AutoFilter_LaunchingHammer","AutoFilter_PinningHammer","AutoFilter_QuakeHammer","AutoFilter_AerialPolearm","AutoFilter_BulwarkPolearm","AutoFilter_ChargingPolearm","AutoFilter_ImpalingPolearm","AutoFilter_ReachingPolearm","AutoFilter_SoaringPolearm","AutoFilter_CoilingLash","AutoFilter_TrippingLash","AutoFilter_WhipArts","AutoFilter_RangedWeapons","AutoFilter_FulldrawArchery","AutoFilter_PreciseArchery","AutoFilter_SkirmishArchery","AutoFilter_SnaringArchery","AutoFilter_VolleyArchery","AutoFilter_CloseQuartersGunplay","AutoFilter_CoveringFire","AutoFilter_Gunslinging","AutoFilter_RunningGunplay","AutoFilter_CalledShots","AutoFilter_OverwatchSniping","AutoFilter_Sniping","AutoFilter_Bladestorm","AutoFilter_BurstBladecasting","AutoFilter_PinningBlades","AutoFilter_QuickBladecasting","AutoFilter_Athletics","AutoFilter_BindingGrapple","AutoFilter_BrawlingFist","AutoFilter_BreakingFist","AutoFilter_CloudHands","AutoFilter_CraneWing","AutoFilter_DrunkenFist","AutoFilter_EvasiveStrikes","AutoFilter_FallingStarKicks","AutoFilter_ForcefulFist","AutoFilter_Grappler","AutoFilter_GrindingFist","AutoFilter_IronBody","AutoFilter_JointLocks","AutoFilter_MantisHooks","AutoFilter_MonkeySpirit","AutoFilter_PressurePoints","AutoFilter_RedirectingHands","AutoFilter_ShadowSteps","AutoFilter_SkywardKicks","AutoFilter_SweepingThrows","AutoFilter_SwiftformStrikes","AutoFilter_TigerClaw","AutoFilter_WhirlwindKicks","AutoFilter_Social","AutoFilter_Antagonism","AutoFilter_Appeals","AutoFilter_Bewilderment","AutoFilter_Deception","AutoFilter_Intimidation","AutoFilter_Provocation","AutoFilter_ReasonedFavor","AutoFilter_RousingConviction","AutoFilter_Undermining","AutoFilter_WoodMagic","AutoFilter_BloomingFields","AutoFilter_Herbalism","AutoFilter_Overgrowth","AutoFilter_TimberConjuring","AutoFilter_VerdantHealing","AutoFilter_WhisperingLeaves","AutoFilter_WindBlades","AutoFilter_WindCurrents","AutoFilter_WindForce","AutoFilter_WindGliding","AutoFilter_WindborneFlight","AutoFilter_WoodDust","AutoFilter_FireMagic","AutoFilter_BlazingFlames","AutoFilter_FireBolts","AutoFilter_FireFields","AutoFilter_FlameGuard","AutoFilter_GlassDust","AutoFilter_Glassworking","AutoFilter_JetControl","AutoFilter_JetFlight","AutoFilter_Smoke","AutoFilter_EarthMagic","AutoFilter_Cataclysm","AutoFilter_EarthenEmpowerment","AutoFilter_EarthenLeaping","AutoFilter_HazardousGround","AutoFilter_SandGuard","AutoFilter_StoneConjuring","AutoFilter_StoneDust","AutoFilter_TerrainShaping","AutoFilter_MetalMagic","AutoFilter_IronArmor","AutoFilter_IronConjuring","AutoFilter_Lightning","AutoFilter_MagneticFlight","AutoFilter_MagneticGliding","AutoFilter_MetalDust","AutoFilter_ShockBolts","AutoFilter_ShockGuard","AutoFilter_WaterMagic","AutoFilter_ColdBolts","AutoFilter_ColdGuard","AutoFilter_Frost","AutoFilter_FrozenFields","AutoFilter_IceConjuring","AutoFilter_IceDust","AutoFilter_IceSheets","AutoFilter_Messaging","AutoFilter_Purification","AutoFilter_Springs","AutoFilter_StormCalling","AutoFilter_Tides","AutoFilter_WaterHealing","AutoFilter_WaterShaping","AutoFilter_UniversalMagic","AutoFilter_BurstArts","AutoFilter_DustFlux","AutoFilter_DustGrasp","AutoFilter_DustShaping","AutoFilter_HeavyDustGrasp","AutoFilter_KiProjection","AutoFilter_MatterConjuring","AutoFilter_MatterConstruction","AutoFilter_RawForce","AutoFilter_SpiritWalking","AutoFilter_FieldMedicine","AutoFilter_SpecialMagic","AutoFilter_AcidsAndPoisons","AutoFilter_BloodMending","AutoFilter_BloodSurge","AutoFilter_Darkness","AutoFilter_Enhancement","AutoFilter_GravityFlux","AutoFilter_GravityForce","AutoFilter_Hemomancy","AutoFilter_Illusion","AutoFilter_Invisibility","AutoFilter_KindlingLife","AutoFilter_Mana","AutoFilter_ManaOverflow","AutoFilter_ManaSevering","AutoFilter_Miasma","AutoFilter_Radiance","AutoFilter_SonicBlasts","AutoFilter_SoundSculpting","AutoFilter_StasisForce","AutoFilter_Telekinesis","AutoFilter_Teleportation","AutoFilter_TimeDilation","AutoFilter_UmbralBlasts","AutoFilter_DomainShaping","AutoFilter_ShadowForm","AutoFilter_Hypnosis"],"TechBaseFilter":["TechBaseFilter_GeneralCategory","TechBaseFilter_Combat","TechBaseFilter_Social","TechBaseFilter_Utility","TechBaseFilter_GeneralType","TechBaseFilter_Basic","TechBaseFilter_Style","TechBaseFilter_Gear"],"PerkAutoFilter":["PerkFilter_Cost1Perk","PerkFilter_Cost2Perk","PerkFilter_Cost3Perk"],"EquipmentType":["EquipType_Weapon","EquipType_Apparel","EquipType_Tool"],"EquipmentFilterType":["EquipFilter_WeaponType","EquipFilter_Melee","EquipFilter_Ranged","EquipFilter_WeaponKeywords","EquipFilter_ToolType","EquipFilter_Comms","EquipFilter_Bindings","EquipFilter_Light","EquipFilter_Misc","EquipFilter_ToolKeywords","EquipFilter_ApparelType","EquipFilter_Chest","EquipFilter_Head","EquipFilter_Eyes","EquipFilter_Back","EquipFilter_Arms","EquipFilter_Legs","EquipFilter_Feet"],"ConsuType":["ConsuType_Recovery","ConsuType_Tonic","ConsuType_Bomb"],"GearType":["GearType_Supplies","GearType_Implements","GearType_Records"],"GoodsType":["GoodsType_Material","GoodsType_Goods","GoodsType_Animal Good"],"FoodType":["FoodType_Beverage"],"IngType":["IngType_Compound","IngType_Supplement","IngType_Protein","IngType_Starch","IngType_Sugar","IngType_Fruit","IngType_Vegetable"],"LocationType":["LocationType_Coastal","LocationType_Cold","LocationType_Desert","LocationType_Forest","LocationType_Grassland","LocationType_Jungle","LocationType_Mountain","LocationType_Plains","LocationType_Swamp","LocationType_Tropical","LocationType_Volcanic"],"AnimalType":["AnimalType_Beast","AnimalType_Bird","AnimalType_Lizard"],"Attribute":["Attr_BOD","Attr_PRC","Attr_QCK","Attr_CNV","Attr_RSN","Attr_INT"],"":["STR","ESS"],"Title":["Title_Harmony","Title_Origin","Title_Background","Title_BackgroundGenerator","Title_StatSummary","Title_Conflict","Title_DerivedStats","Title_DerivedSurvival","Title_DerivedMovement","Title_DerivedCombat","Title_OriginAdvancement","Title_Advancement","Title_ShowTechnique","Title_UseTechnique","Title_LearnNewStyles","Title_PerkTechniques","Title_StyleFilterOption","Title_QuickStyleFilter","Title_PerkStyleFilter","Title_ExpandedStyleFilters","Title_Chat","Title_Emotes","Title_LanguageSelect","Title_LanguageCommon","Title_GeneralLore","Title_LoreCategory","Title_SpecializedLore","Title_Skills","Title_Outfits","Title_EquippedGear","Title_Notebook","Title_Techniques","Title_TechniqueChange","Title_ChangeAffinity","Title_Debug","Title_Settings","Title_CharacterCreation","Title_InstantConsumables","Title_EquipmentAndConsumables","Title_EquippedInstantConsumables","Title_Name","Title_FamilyName","Title_StartingData","Title_StartingJin","Title_YourJin","Title_Currency","Title_InspectionItemCost","Title_JobsByDifficulty","Title_MainRole","Title_SubRole","Title_JobSort","Title_NextSection","Title_PrevSection","Title_AddSpecialization","Title_AddOutfit","Title_IsPlayer","Title_EpicVitality","Title_EpicPotency","Title_ClassData","Title_Spirit","Title_OpenCatalog","Title_Targetting","Title_LineOfSight","Title_Cover","Title_TechEffect","Title_TechDC","Title_TechDefense","Title_TechOnRound","Title_TechOnTurn","Title_TechOnEndFocus"],"Advancement":["Level","CR","MaxCR","XP","AdvancementJob","AdvancementSkill","AdvancementTechnique","AdvancementPerkTransfer","JobTier","JobTechniques","LearnStyle","StyleTechniques"],"Training":["TrainingKnowledge","TrainingTechniques","PP","BonusTraining"],"Defense":["Def_Brace","Def_Warding","Def_Evasion"],"Sense":["Def_Resolve","Def_Insight","Def_Logic"],"Result":["WillBreak"],"Origin":["CharSheetName","SheetName","FullName","DisplayName","QuickDescription","Backstory","Age","Gender","HomeRegion","Homeland","Ethnicity"],"General":["HP","WILL","Surge","Qi","StartQi","Recall","Initiative"],"Combat":["Cmb_Vitality","Cmb_Wounds","Cmb_HV","Cmb_DamageResist","Cmb_BurnResist","Cmb_ColdResist","Cmb_EnergyResist","Cmb_ForceResist","Cmb_PiercingResist","Cmb_PsycheResist","Cmb_Mv","Cmb_MvDash"],"Social":["Soc_Favor","Soc_Influence","Soc_Personality","Soc_Motivation","Soc_Severity","Soc_RequestCheck","Soc_Impatience"],"Trait":["Trait_Accurate","Trait_AP","Trait_Break","Trait_Brutal","Trait_Truehit","Trait_Favor","Trait_Influence","Trait_Request","Trait_Cleanse","Trait_Qi","Trait_Heal","Trait_BreakFocus","Trait_ForceMove","Trait_ForceMove-ForceMove","Trait_ForceMove-Pulled","Trait_ForceMove-Pushed","Trait_ForceMove-Fall","Trait_Illusion","Trait_Move","Trait_Move-FreeMove","Trait_Move-Jump","Trait_Move-Sneak","Trait_Move-Special","Trait_Move-Fly","Trait_Move-Teleport","Trait_Move-Temporal","Trait_Structure","Trait_Terrain","Trait_Damage","Trait_DamageTrue","Trait_DamageEvasion","Trait_DamageEgo","Trait_Delayed","Trait_Focus","Trait_OnEnter","Trait_PerRound","Trait_PerTurn","Trait_PerConflict","Trait_Permanent","Trait_Resonator","Trait_Social","Trait_Soc-Wood","Trait_Soc-Fire","Trait_Soc-Earth","Trait_Soc-Metal","Trait_Soc-Water","Trait_SkillCheck-DC","Trait_SkillCheck-Defense","Trait_Trigger","Trait_MeleeWeapon","Trait_Hammer","Trait_HeavyBlade","Trait_LightBlade","Trait_Polearm","Trait_Whip","Trait_RangedWeapon","Trait_Bow","Trait_Handgun","Trait_Longshot","Trait_Scattershot","Trait_ThrownBlade","Trait_Ingested","Trait_Inhalent","Trait_Magitech","Trait_Medkit","Trait_DustContainer","Trait_FishingTool","Trait_Edible","Trait_Flammable","Trait_Flexible","Trait_Frozen","Trait_Loud","Trait_Resonant","Trait_Sharp","Trait_Sturdy","Trait_Transparent"],"PageSet":["PageSet_Character Creator","PageSet_Core","PageSet_TechType","PageSet_Advancement"],"IsPlayer":["IsPlayer_No","IsPlayer_Yes","IsPlayer_Epic","IsPlayer_Generic"],"Popup":["Popup_PopupActive","Popup_PopupName","Popup_SubMenuActive","Popup_SubMenuActiveId","Popup_InspectPopupActive","Popup_ItemInspectionName","Popup_EquipmentInspectionName","Popup_ConsumablesInspectionName","Popup_GearInspectionName","Popup_GoodsInspectionName","Popup_TechniqueInspectionName","Popup_PerkInspectionName","Popup_InspectSelectGroup","Popup_InspectSelectType","Popup_InspectSelectId","Popup_ItemSelectCount","Popup_InspectSelectedList","Popup_InspectDraftSnapshot","Popup_StyleView","Popup_JobView","Popup_PerkView","Popup_PerkTab","Popup_SkillConfirm","Popup_AdvanceGains","Popup_BuyItem","Popup_InspectPurchaseAffordable","Popup_Cart","Popup_CartSlot","Popup_CartRemove","Popup_CartOpen","Popup_CartStep","Popup_InspectShowAdd","Popup_InspectAddType","Popup_InspectAddClick","Popup_ItemSelectName","Popup_ItemSelectDisplay","Popup_ItemSelectDisplayNeutral","Popup_ItemSelectDisplayWood","Popup_ItemSelectDisplayFire","Popup_ItemSelectDisplayEarth","Popup_ItemSelectDisplayMetal","Popup_ItemSelectDisplayWater","Popup_ItemSelectType","Popup_ItemSelectIsOn","Popup_ItemSelectVisible","Popup_ManualName","Popup_ManualActive","Popup_ManualCategory","Popup_ManualOpen","Popup_ManualSidebar","Popup_GuideInfoTitle","Popup_GuideInfoSubGroup","Popup_GuideInfoDesc","Popup_SearchButton"],"Chat":["Chat_Type","Chat_PostTarget","Chat_Target","Chat_Message","Chat_Language","Chat_LanguageTag","Chat_PrefixMode","Chat_PostContent","Chat_SetId","Chat_Emotes","Chat_DefaultEmote","Chat_PostName","Chat_PostURL","Chat_PostEmoteNote","Chat_OutfitName","Chat_OutfitEmotes","Chat_EmoteName","Chat_EmoteURL","Chat_OutfitDefault","Chat_OutfitDefaultURL"],"Lore":["Lore_Tier","Lore_SubType","Lore_Name","Lore_Description","Lore_Health","Lore_Mana","Lore_Mathematics","Lore_Nature","Lore_School","Lore_Spirit","Lore_Warfare","Lore_Zoology","Lore_Arboriculture","Lore_Farming","Lore_Fishing","Lore_Hunting","Lore_Legal","Lore_Mercantile","Lore_Mining","Lore_Alchemy","Lore_Architecture","Lore_Brewing","Lore_Cooking","Lore_Engineering","Lore_Glassblowing","Lore_Leatherworking","Lore_Sculpting","Lore_Smithing","Lore_Weaving"],"Forme":["Forme_SeeTechniques","Forme_ShowFromNonElement","Forme_ShowLevelRestricted","Forme_RecommendedStyles","Forme_Name","Forme_StyleTitle","Forme_StyleTechniques","Forme_StyleOpen","Forme_GeneralStyles","Forme_LegacyTechniques","Forme_LegacyBuild","Forme_Inspect","Forme_Delete","Forme_Tier","Forme_IsAdvanced","Forme_Actions","Forme_IsEquipped","Forme_Equip","Forme_EquipAdvanced","Forme_Unequip","Forme_ActionCount","Forme_SelectJob","Forme_JobSlot","Forme_JobSlotCount","Forme_AdvancedSlot","Forme_AdvancedSlotCount","Forme_StyleSlot","Forme_StyleSlotCount","Forme_DeleteAllStyles","Forme_SwapPosition","Forme_ShowAllEffects","Forme_HideAllEffects","Forme_HideUnusableTechniques","Forme_AllowOverspending","Forme_SpendingWarning","Forme_KeepActionFilter"],"Action":["Action_StyleIsVisible","Action_PerkIsVisible","Action_Use","Action_Inspect","Action_Delete","Action_Actions","Action_SetData","Action_Techniques","Action_ClearFilter","Action_CustomFilter","Action_BasicTechniques","Action_LearnedTechniques","Action_GuideRoundStart","Action_GuideTurnStart","Action_GuideCombat","Action_GuideSocial","Action_GuideOffTurn","Action_QiActions","Action_CallAssist","Action_CallAssistReminder","Action_FreeMove","Action_StyleFilter","Action_JobFilter","Action_FocusEffects","Action_FocusEffectsUpkeep","Action_FocusLimit","Action_FocusCost","Action_MaintainFree","Action_EndFocus","Action_PushThrough","Action_WoundsLeft","Action_NoRoundStart","Action_NoLimited","Action_NoJob","Action_NoStyles","Action_NoPerks","Action_NoGear","Action_NoConsumables","Action_NoPickedJob","Action_NoPickedStyle","Action_FinishUpkeep","Action_NextStep","Action_EndTurn","Action_FormeLoadCount","Action_FormeLoad","Action_FormeTechniques"],"Gear":["Gear_AutoEquipItems","Gear_Equip","Gear_Unequip","Gear_Delete","Gear_Inspect","Gear_Buy","Gear_Remove","Gear_CountUp","Gear_CountDown","Gear_ItemOpen","Gear_BeltSlot","Gear_BeltUse","Gear_BeltRemove","Gear_ItemOnBelt","Gear_AddToBelt","Gear_BeltWarning","Gear_Use","Gear_Cook","Gear_UnequipAll","Gear_EquipmentSlot","Gear_ConsumableSlot","Gear_ConsumeIngredients","Gear_EquippedItemTraits","Gear_EquipmentIsVisible","Gear_ConsumableIsVisible","Gear_GearIsVisible","Gear_FoodIsVisible","Gear_CookingIsVisible","Gear_ItemName","Gear_ItemType","Gear_ItemIsEquipped","Gear_ItemEquipMenu","Gear_ItemGroup","Gear_ItemStats","Gear_ItemTrait","Gear_ItemDescription","Gear_UpdateEquipment","Gear_RemoveEquipment","Gear_UpdateConsumables","Gear_RemoveConsumables","Gear_CookingEvent","Gear_ActiveRecipe","Gear_MealCount","Gear_UpdateCooking","Gear_CookingScore","Gear_ActiveIngredientList"],"PatternType":["Pattern_Target","Pattern_Targets","Pattern_Target/Self","Pattern_Object","Pattern_Objects","Pattern_Space","Pattern_Spaces","Pattern_Line","Pattern_Wide Line","Pattern_Cone","Pattern_Blast","Pattern_Blast(5H)","Pattern_Radial"],"Note":["Note_GenName","Note_GenFullName","Note_GenGender","Note_GenHomeRegion","Note_GenRace","Note_GenPersonality","Note_GenMotivation","Note_GenerateCharacter","Note_UseGeneration","Note_ClearBackground","Note_NotebookCount","Note_NotebookActions","Note_NotebookName","Note_NotebookContents","Note_NotebookOpen","Note_NotebookDelete","Note_NotebookClear","Note_NotebookClearConfirm","Note_NotebookReload","Note_NotebookClose","Note_NotebookSave","Note_NotebookIsDirty","Note_OpenNotebook","Note_OpenNotebookActions","Note_PageType","Note_PageDisplay","Note_PagePost","Note_PageDelete","Note_PageTemplateData","Note_PageContents","Note_PageLocation","Note_PageArea","Note_PageDate","Note_PageTime","Note_PageCharName","Note_PageCharURL","Note_PageCharEmote","Note_PageCharLanguage","Note_PageQuestName","Note_PageChapter","Note_PagePart"],"Perk":["Perk_Second Affinity","Perk_Spirit Conduit","Perk_Corrosion Magic","Perk_Miasma Awakening","Perk_Mana Magic","Perk_Mana Overflow Awakening","Perk_Mana Severing Awakening","Perk_Light Magic","Perk_Radiance Awakening","Perk_Invisibility Awakening","Perk_Enhancement Magic","Perk_Kindling Life Awakening","Perk_Shadow Magic","Perk_Umbral Blasts Awakening","Perk_Gravity Magic","Perk_Gravity Flux Awakening","Perk_Blood Magic","Perk_Blood Surge Awakening","Perk_Hemomancy Awakening","Perk_Force Magic","Perk_Telekinesis Awakening","Perk_Time Magic","Perk_Time Dilation Awakening","Perk_Sound Magic","Perk_Sound Sculpting Awakening","Perk_Domain Awakening","Perk_Shadow Awakening","Perk_Hypnosis Awakening","Perk_Forager","Perk_Night Watch","Perk_Hearty Eater","Perk_Nimble Traveler","Perk_Sixth Sense","Perk_Master Engineer","Perk_Light Fingers","Perk_Crime Scene Reader","Perk_Speed Reader","Perk_Tracker","Perk_Lie Detector","Perk_Field Surgeon","Perk_Coroner","Perk_Glyph Breaker","Perk_Master Tinker","Perk_Storm Rider","Perk_Forger","Perk_Master of Disguise","Perk_Spirit Warden","Perk_Weed and Wash","Perk_Grounded","Perk_Douse and Dry","Perk_Unshakable","Perk_Wildstride","Perk_Non Slip Footing","Perk_Master Chef","Perk_Ether Sensitive","Perk_Ether Tracker","Perk_Object Manifest","Perk_Familiar Vessel","Perk_Possession","Perk_Binding Bargain"],"Skill":["Skill_Aesthetics","Skill_Agility","Skill_Aim","Skill_Alchemy","Skill_Analyze","Skill_Charm","Skill_Cook","Skill_Demoralize","Skill_Energize","Skill_Engineer","Skill_Empathy","Skill_Flux","Skill_Glyphwork","Skill_Inspire","Skill_Martial","Skill_Materialize","Skill_Medicine","Skill_Misdirect","Skill_Musicianship","Skill_Notice","Skill_Physio","Skill_Physique","Skill_Pilot","Skill_Rationalize","Skill_Resonance","Skill_Tinker","Skill_Transmute"],"Language":["Lang_Minere","Lang_Junal","Lang_Apollen","Lang_Emotion","Lang_Dustell","Lang_Muralic","Lang_Shira","Lang_Cert","Lang_Ciel","Lang_Citeq","Lang_Manstan","Lang_Salkan","Lang_Sansic","Lang_Silq","Lang_Lib","Lang_Kleikan","Lang_Shorespeak","Lang_Verdeni","Lang_Empathy","Lang_Jovean","Lang_Mytikan"],"LoreCategory":["LoreCat_Academic","LoreCat_Profession","LoreCat_Craftmanship","LoreCat_Geography","LoreCat_History","LoreCat_Culture"],"Job":["Job_Vanguard","Job_Fighter","Job_Labourer","Job_Brawler","Job_Warden","Job_Sentinel","Job_Athlete","Job_Sniper","Job_Rogue","Job_Exemplar","Job_Hunter","Job_Operator","Job_Warmage","Job_Geomancer","Job_Kineticist","Job_Trooper","Job_Strategist","Job_Tactician","Job_Bard","Job_Spellwright","Job_Healer","Job_Medic","Job_Preacher","Job_Alchemist","Job_Advocate","Job_Courtier","Job_Merchant","Job_Diplomat"],"JobStyle":["JStyle_Vanguard","JStyle_Fighter","JStyle_Labourer","JStyle_Brawler","JStyle_Warden","JStyle_Sentinel","JStyle_Athlete","JStyle_Sniper","JStyle_Rogue","JStyle_Exemplar","JStyle_Hunter","JStyle_Operator","JStyle_Warmage","JStyle_Geomancer","JStyle_Kineticist","JStyle_Trooper","JStyle_Strategist","JStyle_Tactician","JStyle_Bard","JStyle_Spellwright","JStyle_Healer","JStyle_Medic","JStyle_Preacher","JStyle_Alchemist","JStyle_Advocate","JStyle_Courtier","JStyle_Merchant","JStyle_Diplomat"],"Status":["Stat_Blinded","Stat_Burst","Stat_Engaged","Stat_Ethereal","Stat_Exhausted","Stat_Float","Stat_Focus","Stat_Frozen","Stat_Grappled","Stat_Hidden","Stat_Injured","Stat_Invisible","Stat_Mantle","Stat_Paralyzed","Stat_Restrained","Stat_Unconscious","Stat_Aflame","Stat_Burn Aegis","Stat_Chilled","Stat_Cold Aegis","Stat_Dazed","Stat_Dodge","Stat_Dying","Stat_Earthblight","Stat_Empowered","Stat_Hindered","Stat_Immobilized","Stat_Jolted","Stat_Magnetized","Stat_Prone","Stat_Quickened","Stat_Sand Aegis","Stat_Shielded","Stat_Shock Aegis","Stat_Sickened","Stat_Soaked","Stat_Static","Stat_Stunned","Stat_Vined","Stat_Agreeable","Stat_Angered","Stat_Calmed","Stat_Distracted","Stat_Doubt","Stat_Encouraged","Stat_Flustered","Stat_Frightened","Stat_Overjoyed","Stat_Oppositional","Stat_Persevering","Stat_Rally","Stat_Surprised","Stat_Steadfast"]},"subGroup":{"":["Attribute","Skill","SkillGroup","Archetype","Job","JobStyle","Knowledge","Language","LoreCategory","Lore","Style","StyleType","Forme","Action","Technique","PageSet","Page","Title","Popup","Data","Advancement","Training","Perk","Defense","Sense","DefIcon","InnateDefenseType","InnateSenseType","StatBonus","General","Chat","Combat","Social","Influence","SeverityRank","RequestType","DamageType","TerrainFxType","Trait","Status","Condition","Emotion","Harmony","PerkGroup","JobClass","JobGroup","StyleCategory","StyleGroup","StyleSubGroup","BasicStyleGroup","AdvancedGroup","BranchGroup","GearGroup","ResourceType","Goods","Gear","Consumable","Equipment","EquipmentType","EquipmentFilterType","ConsuType","ConsuFilterType","GearType","GoodsType","FoodType","IngType","LocationType","AnimalType","Currency","ToolSlot","ConsumableSlot","Note","PersonalityType","MotivationType","PatternType","TechFilterType","TechBaseFilter","TechAutoFilter","PerkAutoFilter","GuideCat","System","_max","_true","_rank","_build","_filter","_subfilter","_expand","_tab","_page","_info","_exit","_finish","_origin","_learn","_pts","_tech","_techset","_perk","_expertise","_gear","_affinity","_error","_refresh","_submenu","_db","_visible","_evaluation","_moreinfo","Human","Spirit","Unaspected","Wood","WoodF","Fire","FireF","Earth","EarthF","Metal","MetalF","Water","WaterF","Def_BOD","Def_PRC","Def_QCK","Def_CNV","Def_INT","Def_RSN","Page_ActiveSkills","Page_SocialSkills","Page_WorldSkills","SB_LowDef","SB_MedDef","SB_GoodDef","SB_GreatDef","SB_ExcellentDef","AttributeValueMediocre","AttributeValueGreat","AttributeValueGood","AttributeValueAverage","AttributeValueBad","LoreTier0","LoreTier1","LoreTier2","LoreTier3","GeneralLoreTier0","GeneralLoreTier1","Request_Simple","Request_Inconvenient","Request_Disruptive","Request_Serious","Request_Life-Changing","Walthair","EastSea","Khem","Aridsha","Ceres","Colswei","Dowfeng","Wayling","Novus","Male","Female","NonBinary","Notebook","Category","post-Notes","post-Info","post-Location","post-System","post-Chapter","post-History","post-Speak","post-Whisper","post-Yell","post-Comms","post-Think","post-Describe","Speak","Whisper","Yell","Comms","Think","Describe","PostToChat","PostToNotebook","Dawn","Morning","Midday","Evening","Night","Deepnight","Harmony_Rest","Harmony_Food","Harmony_Passion","InfluenceTrait","InfluenceIdeal","InfluenceBond","InfluenceGoal","Svr_LowSeverity","Svr_ModerateSeverity","Svr_HighSeverity","Dmg_Burn","Dmg_Cold","Dmg_Energy","Dmg_Force","Dmg_Piercing","Dmg_Psyche","Dmg_Tension","Dmg_Weapon","Ter_Darkness","Ter_Fog","Ter_Harsh","Ter_Heavy","Ter_Liftstream","Ter_Light","Ter_Slippery","Ter_Sodden","PerkGroup_Origin Perks","PerkGroup_Stat Boost Perks","JobClass_Simple","JobClass_Intermediate","JobClass_Advanced","JobClass_Common","JobGroup_Vanguard","JobGroup_Athlete","JobGroup_Operator","JobGroup_Strategist","JobGroup_Healer","JobGroup_Advocate","StyleCategory_Forme","StyleCategory_Gear","StyleCategory_Basic","StyleCategory_Combat","StyleCategory_Social","StyleCategory_Deprecated","StyleGroup_Combat Arts","StyleGroup_Control Arts","StyleGroup_Social Arts","GearGroup_HeadGear","GearGroup_FaceGear","GearGroup_ChestGear","GearGroup_ArmGear","GearGroup_LegGear","GearGroup_FootGear","EquipType_Weapon","EquipType_Apparel","EquipType_Tool","ConsuType_Recovery","ConsuType_Tonic","ConsuType_Bomb","GearType_Supplies","GearType_Implements","GearType_Records","GoodsType_Material","GoodsType_Goods","GoodsType_Animal Good","FoodType_Beverage","IngType_Compound","IngType_Supplement","IngType_Protein","IngType_Starch","IngType_Sugar","IngType_Fruit","IngType_Vegetable","LocationType_Coastal","LocationType_Cold","LocationType_Desert","LocationType_Forest","LocationType_Grassland","LocationType_Jungle","LocationType_Mountain","LocationType_Plains","LocationType_Swamp","LocationType_Tropical","LocationType_Volcanic","AnimalType_Beast","AnimalType_Bird","AnimalType_Lizard","Attr_BOD","Attr_PRC","Attr_QCK","STR","Attr_CNV","ESS","Attr_RSN","Attr_INT","Check","CombatDetails","FlatDC","Title_Harmony","BoostStyleTech","BoostGearTech","BoostPerkTech","KeySkills","Level","CR","MaxCR","SB_MAX","PotencyDice","Edge","Potency","SkillExpertise","DamageBonus","TechENLimit","XP","AdvancementJob","AdvancementSkill","AdvancementTechnique","AdvancementPerkTransfer","JobTier","JobTechniques","LearnStyle","StyleTechniques","TrainingKnowledge","TrainingTechniques","PP","BonusTraining","Def_Brace","Def_Warding","Def_Evasion","Def_Resolve","Def_Insight","Def_Logic","WillBreak","CharSheetName","SheetName","FullName","DisplayName","QuickDescription","Backstory","Age","Gender","HomeRegion","Homeland","Ethnicity","Ancestry","Affinity","AdvancedAffinity","SecondaryAffinity","AffinityAspect","BonusAttributePoints","JobSlots","AdvancedSlots","StyleSlots","EquipmentSlots","ConsumableSlots","Jin","Qi","Cmb_Wounds","TargetHV","Cmb_DamageResist","Cmb_BurnResist","Cmb_ColdResist","Cmb_EnergyResist","Cmb_ForceResist","Cmb_PiercingResist","Cmb_PsycheResist","Soc_Favor","TargetFavor","RepeatingInfluences","Soc_Influence","Soc_Personality","Soc_Motivation","Soc_Severity","Soc_RequestCheck","Soc_Impatience","Trait_Break","Trait_Brutal","Trait_ForceMove-ForceMove","Trait_ForceMove-Pulled","Trait_ForceMove-Pushed","Trait_ForceMove-Fall","Trait_Move-FreeMove","Trait_Move-Jump","Trait_Move-Fly","Trait_Move-Teleport","Trait_Move-Temporal","Trait_Damage","Trait_DamageTrue","Trait_DamageEvasion","Trait_DamageEgo","Trait_Delayed","Trait_Focus","Trait_OnEnter","Trait_PerRound","Trait_PerTurn","Trait_PerConflict","Trait_Permanent","Trait_Resonator","Trait_Social","Trait_Soc-Wood","Trait_Soc-Fire","Trait_Soc-Earth","Trait_Soc-Metal","Trait_Soc-Water","Trait_SkillCheck-DC","Trait_SkillCheck-Defense","Trait_Trigger","Trait_MeleeWeapon","Trait_RangedWeapon","PageSet_Character Creator","PageSet_Core","PageSet_TechType","PageSet_Advancement","Page_Origin","Page_Jobs","Page_Skills","Page_Knowledge","Page_Language","Page_Lore","Page_Attributes","Page_Styles","Page_LearnTechniques","Page_AdvancedStyles","Page_Forme","Page_JobStyles","Page_Character","Page_Overview","Page_OverviewCharacter","Page_OverviewResources","Page_OverviewStatus","Page_Details","Page_Post","Page_Options","Page_Gear","Page_Equipped","Page_GearCurrency","Page_GearEquipment","Page_GearItems","Page_GearConsumables","Page_GearGoods","Page_SlotEmpty","Page_AddItem","Page_AddMeleeWeapon","Page_AddRangedWeapon","Page_AddTool","Page_AddCommsTool","Page_AddLightTool","Page_AddBindingsTool","Page_AddMiscTool","Page_AddHeadGear","Page_AddFaceGear","Page_AddChestGear","Page_AddArmGear","Page_AddLegGear","Page_AddFootGear","Page_AddMiscGear","Page_AddRecoveryItem","Page_AddTonicItem","Page_AddBombItem","Page_AddBeverageItem","Page_AddMaterial","Page_AddCompound","Page_AddAnimalGood","Page_AddSupplement","Page_AddFruit","Page_AddVegetable","Page_AddStarch","Page_Actions","Page_Techniques","Page_Advancement","Page_AdvancementSummary","Page_Perks","Page_Sidebar","Page_NPC","Page_Notes","Title_Origin","Title_Background","Title_BackgroundGenerator","Title_StatSummary","Title_Conflict","Title_DerivedStats","Title_DerivedSurvival","Title_DerivedMovement","Title_DerivedCombat","Title_OriginAdvancement","Title_Advancement","Title_ShowTechnique","Title_UseTechnique","Title_LearnNewStyles","Title_PerkTechniques","Title_StyleFilterOption","Title_QuickStyleFilter","Title_PerkStyleFilter","Title_ExpandedStyleFilters","Title_Chat","Title_Emotes","Title_LanguageSelect","Title_LanguageCommon","Title_GeneralLore","Title_LoreCategory","Title_SpecializedLore","Title_Skills","Title_Outfits","Title_EquippedGear","Title_Notebook","Title_Techniques","Title_TechniqueChange","Title_ChangeAffinity","Title_Debug","Title_Settings","Title_CharacterCreation","Title_InstantConsumables","Title_EquipmentAndConsumables","Title_EquippedInstantConsumables","Title_Name","Title_FamilyName","Title_StartingData","Title_StartingJin","Title_YourJin","Title_Currency","Title_InspectionItemCost","Title_JobsByDifficulty","Title_MainRole","Title_SubRole","Title_JobSort","Title_NextSection","Title_PrevSection","Title_AddSpecialization","Title_AddOutfit","Delete","LessInfo","Title_IsPlayer","Title_EpicVitality","Title_EpicPotency","IsPlayer_No","IsPlayer_Yes","IsPlayer_Epic","IsPlayer_Generic","Loading","Popup_PopupActive","Popup_PopupName","Popup_SubMenuActive","Popup_SubMenuActiveId","Popup_InspectPopupActive","Popup_ItemInspectionName","Popup_EquipmentInspectionName","Popup_ConsumablesInspectionName","Popup_GearInspectionName","Popup_GoodsInspectionName","Popup_TechniqueInspectionName","Popup_PerkInspectionName","Popup_InspectSelectGroup","Popup_InspectSelectType","Popup_InspectSelectId","Popup_ItemSelectCount","Popup_InspectSelectedList","Popup_InspectDraftSnapshot","Popup_StyleView","Popup_JobView","Popup_PerkView","Popup_PerkTab","Popup_SkillConfirm","Popup_AdvanceGains","Popup_BuyItem","Popup_InspectPurchaseAffordable","Popup_Cart","Popup_CartSlot","Popup_CartRemove","Popup_CartOpen","Popup_CartStep","TechPopupValues","ItemPopupValues","Popup_InspectShowAdd","Popup_InspectAddType","Popup_InspectAddClick","Popup_ItemSelectName","Popup_ItemSelectDisplay","Popup_ItemSelectDisplayNeutral","Popup_ItemSelectDisplayWood","Popup_ItemSelectDisplayFire","Popup_ItemSelectDisplayEarth","Popup_ItemSelectDisplayMetal","Popup_ItemSelectDisplayWater","Popup_ItemSelectType","Popup_ItemSelectIsOn","Popup_ItemSelectVisible","Popup_ManualName","Popup_ManualActive","Popup_ManualCategory","Popup_ManualOpen","Popup_ManualSidebar","LoreRankName","LoreTotal","GuideMoreInfoValues","Popup_GuideInfoTitle","Popup_GuideInfoSubGroup","Popup_GuideInfoDesc","Popup_SearchButton","Chat_Type","Chat_PostTarget","Chat_Target","Chat_Message","Chat_Language","Chat_LanguageTag","Chat_PrefixMode","Chat_PostContent","RepeatingActiveEmotes","RepeatingActiveEmotesNotes","Chat_SetId","Chat_Emotes","Chat_DefaultEmote","Chat_PostName","Chat_PostURL","Chat_PostEmoteNote","Chat_OutfitName","Chat_OutfitEmotes","Chat_EmoteName","Chat_EmoteURL","RepeatingOutfits","Chat_OutfitDefault","Chat_OutfitDefaultURL","RepeaterAcademic","RepeaterProfession","RepeaterCraftmanship","RepeaterGeography","RepeaterHistory","RepeaterCulture","Lore_Tier","Lore_SubType","Lore_Name","Lore_Description","Forme_SeeTechniques","Forme_ShowFromNonElement","Forme_ShowLevelRestricted","Forme_RecommendedStyles","RepeatingTechFilters","RepeatingStyles","RepeatingStyleSets","RepeatingPerks","Action_StyleIsVisible","Action_PerkIsVisible","Forme_Name","Forme_StyleTitle","Forme_StyleTechniques","Forme_StyleOpen","Forme_GeneralStyles","Forme_LegacyTechniques","Forme_LegacyBuild","Forme_Inspect","Forme_Delete","Forme_Tier","Forme_IsAdvanced","Forme_Actions","Forme_IsEquipped","Forme_Equip","Forme_EquipAdvanced","Forme_Unequip","Forme_ActionCount","Forme_SelectJob","Forme_JobSlot","Forme_JobSlotCount","Forme_AdvancedSlot","Forme_AdvancedSlotCount","Forme_StyleSlot","Forme_StyleSlotCount","Forme_DeleteAllStyles","Forme_SwapPosition","Forme_ShowAllEffects","Forme_HideAllEffects","Forme_HideUnusableTechniques","Forme_AllowOverspending","Forme_SpendingWarning","Forme_KeepActionFilter","Action_Use","Action_Inspect","Action_Delete","Action_Actions","Action_SetData","Action_Techniques","Action_ClearFilter","Action_CustomFilter","RepeatingFormeTech","RepeatingTechRoundStart","RepeatingTechTurnStart","RepeatingTechSwift","RepeatingTechAside","RepeatingTechTempo","RepeatingTechBasic","RepeatingTechQuick","RepeatingTechFull","RepeatingTechSocial","RepeatingTechReaction","RepeatingTechPassive","RepeatingTechBoost","RepeatingTechBrief","RepeatingTechShort","RepeatingTechLong","RepeatingTechOther","Action_BasicTechniques","Action_LearnedTechniques","Action_GuideRoundStart","Action_GuideTurnStart","Action_GuideCombat","Action_GuideSocial","Action_GuideOffTurn","Action_QiActions","Action_CallAssist","Action_CallAssistReminder","Action_FreeMove","Action_StyleFilter","Action_JobFilter","Action_FocusEffects","Action_FocusEffectsUpkeep","Action_FocusLimit","Action_FocusCost","Action_MaintainFree","Action_EndFocus","Action_PushThrough","Action_WoundsLeft","Action_NoRoundStart","Action_NoLimited","Action_NoJob","Action_NoStyles","Action_NoPerks","Action_NoGear","Action_NoConsumables","Action_NoPickedJob","Action_NoPickedStyle","Action_FinishUpkeep","Action_NextStep","Action_EndTurn","Action_FormeLoadCount","Action_FormeLoad","FormeTechDisplayVer","Action_FormeTechniques","RepeatingPermaTech","ActionsPermaTech","ActionsJobTech","ActionsAdvTech","ActionsPassiveTech","ActionsGearTech","ActionsBasicActions","ActionsBasicRecovery","ActionsBasicAttack","ActionsBasicSocial","ActionsBasicSpirit","RefreshTech","GearTech","BasicActions","BasicRecovery","BasicAttack","BasicSocial","BasicSpirit","RepeatingCustomTech","CustomTech","TechHeader","TechDisplayType","TechTrueName","TechActionType","TechActionName","TechActionTooltip","TechName","TechVersion","TechIsVisible","TechRequirement","TechAffinity","TechTier","TechDisplayName","TechResourceData","TechQiCost","TechWillCost","TechHarmonyCost","TechTargetingData","TechTargetDesc","TechTargetType","TechRange","TechLimit","TechForm","TechTrait","TechCoreDefense","TechTrigger","TechTraits","TechTraitsDesc","TechFlavorText","TechShowEffects","TechCoreEffect","TechOnEnter","TechCheckTitle","TechCheckEffect","TechEndEffect","TechWillBreakEffect","TechDef","ItemIsVisible","ItemName","ItemAction","ItemCount","ItemMainGroup","ItemGroup","ItemSubGroup","ItemBulk","ItemBaseValue","ItemTrait","ItemDescription","ItemCraft","ItemSlotOpen","ItemPerFive","Gear_AutoEquipItems","Gear_Equip","Gear_Unequip","Gear_Delete","Gear_Inspect","Gear_Buy","Gear_Remove","Gear_CountUp","Gear_CountDown","Gear_ItemOpen","Gear_BeltSlot","Gear_BeltUse","Gear_BeltRemove","Gear_ItemOnBelt","Gear_AddToBelt","Gear_BeltWarning","Gear_Use","Gear_Cook","Gear_UnequipAll","Gear_EquipmentSlot","Gear_ConsumableSlot","Gear_ConsumeIngredients","Gear_EquippedItemTraits","RepeatingEquipment","RepeatingConsumables","RepeatingSyncedEquipment","RepeatingGear","RepeatingFoods","RepeatingCooking","Gear_EquipmentIsVisible","Gear_ConsumableIsVisible","Gear_GearIsVisible","Gear_FoodIsVisible","Gear_CookingIsVisible","Title_ClassData","Title_Spirit","Title_OpenCatalog","Gear_ItemName","Gear_ItemType","Gear_ItemIsEquipped","Gear_ItemEquipMenu","Gear_ItemGroup","Gear_ItemStats","Gear_ItemTrait","Gear_ItemDescription","Gear_UpdateEquipment","Gear_RemoveEquipment","Gear_UpdateConsumables","Gear_RemoveConsumables","Gear_CookingEvent","Gear_ActiveRecipe","Gear_MealCount","Gear_UpdateCooking","Gear_CookingScore","Gear_ActiveIngredientList","Pattern_Target","Pattern_Targets","Pattern_Target/Self","Pattern_Object","Pattern_Objects","Pattern_Space","Pattern_Spaces","Pattern_Line","Pattern_Wide Line","Pattern_Cone","Pattern_Blast","Pattern_Blast(5H)","Pattern_Radial","Title_LineOfSight","Title_Cover","Title_TechEffect","Title_TechDC","Title_TechDefense","Title_TechOnRound","Title_TechOnTurn","Title_TechOnEndFocus","Notebooks","Note_NotebookCount","Note_NotebookActions","Note_NotebookName","Note_NotebookContents","Note_NotebookOpen","Note_NotebookDelete","Note_NotebookClear","Note_NotebookClearConfirm","Note_NotebookReload","Note_NotebookClose","Note_NotebookSave","Note_NotebookIsDirty","Note_OpenNotebook","Note_OpenNotebookActions","NotebookPages","Note_PageType","Note_PageDisplay","Note_PagePost","Note_PageDelete","Note_PageTemplateData","Note_PageContents","Note_PageLocation","Note_PageArea","Note_PageDate","Note_PageTime","Note_PageCharName","Note_PageCharURL","Note_PageCharEmote","Note_PageCharLanguage","Note_PageQuestName","Note_PageChapter","Note_PagePart","Perk_Second Affinity","Perk_Spirit Conduit","Perk_Corrosion Magic","Perk_Miasma Awakening","Perk_Mana Magic","Perk_Mana Overflow Awakening","Perk_Mana Severing Awakening","Perk_Light Magic","Perk_Radiance Awakening","Perk_Invisibility Awakening","Perk_Enhancement Magic","Perk_Kindling Life Awakening","Perk_Shadow Magic","Perk_Umbral Blasts Awakening","Perk_Gravity Magic","Perk_Gravity Flux Awakening","Perk_Blood Magic","Perk_Blood Surge Awakening","Perk_Hemomancy Awakening","Perk_Force Magic","Perk_Telekinesis Awakening","Perk_Time Magic","Perk_Time Dilation Awakening","Perk_Sound Magic","Perk_Sound Sculpting Awakening","Perk_Domain Awakening","Perk_Shadow Awakening","Perk_Hypnosis Awakening","Perk_Forager","Perk_Night Watch","Perk_Hearty Eater","Perk_Nimble Traveler","Perk_Sixth Sense","Perk_Master Engineer","Perk_Light Fingers","Perk_Crime Scene Reader","Perk_Speed Reader","Perk_Tracker","Perk_Lie Detector","Perk_Field Surgeon","Perk_Coroner","Perk_Glyph Breaker","Perk_Master Tinker","Perk_Storm Rider","Perk_Forger","Perk_Master of Disguise","Perk_Spirit Warden","Perk_Weed and Wash","Perk_Grounded","Perk_Douse and Dry","Perk_Unshakable","Perk_Wildstride","Perk_Non Slip Footing","Perk_Master Chef","Perk_Ether Sensitive","Perk_Ether Tracker","Perk_Object Manifest","Perk_Familiar Vessel","Perk_Possession","Perk_Binding Bargain"],"BaseGroup":["GuideCat_Basics","GuideCat_Encounters","GuideCat_Techniques","System_CharacterCreation","GuideCat_StatusEffects","TechFilterType_TechCategory","TechFilterType_TechSource","TechFilterType_ActionType","TechFilterType_Targeting","TechFilterType_CombatKeywords","TechFilterType_SocialKeywords","TechFilterType_SupportKeywords","TechFilterType_UtilityKeywords","TechFilterType_Defense","TechFilterType_DamageType","TechFilterType_StatusGood","TechFilterType_StatusBad","TechFilterType_WeaponKeywords","TechFilterType_AthleticSkills","TechFilterType_MagicSkills","TechFilterType_SocialSkills","TechFilterType_WorldSkills","AutoFilter_MeleeWeapons","AutoFilter_RangedWeapons","AutoFilter_Athletics","AutoFilter_Social","AutoFilter_WoodMagic","AutoFilter_FireMagic","AutoFilter_EarthMagic","AutoFilter_MetalMagic","AutoFilter_WaterMagic","AutoFilter_UniversalMagic","AutoFilter_SpecialMagic","TechBaseFilter_GeneralCategory","TechBaseFilter_GeneralType","PerkFilter_Cost1Perk","PerkFilter_Cost2Perk","PerkFilter_Cost3Perk","EquipFilter_WeaponType","EquipFilter_WeaponKeywords","EquipFilter_ToolType","EquipFilter_ToolKeywords","EquipFilter_ApparelType"],"Basics":["GuideCat_Basics1"],"Encounters":["GuideCat_Encounters1","GuideCat_Encounters2","GuideCat_Encounters3","GuideCat_Encounters4","GuideCat_Encounters5"],"Techniques":["GuideCat_Techniques1","GuideCat_Techniques2","GuideCat_Techniques3","GuideCat_Techniques4","GuideCat_Techniques5","GuideCat_Techniques6","GuideCat_Techniques7","GuideCat_Techniques8","GuideCat_Techniques9","GuideCat_Techniques10"],"Character Creation":["GuideCat_CharacterCreation1"],"Status Effects":["GuideCat_StatusEffects1"],"ActiveSkills":["SkillGroup_Athletics","SkillGroup_Magic"],"SocialSkills":["SkillGroup_Persuade","SkillGroup_Cunning"],"WorldSkills":["SkillGroup_Craft","SkillGroup_Device","SkillGroup_Perception"],"Human":["Coastborne","Suntouched","Sandfolk","Plains-kin","Frostcloaked","Earthblood","Other"],"StyleCategory_Basic":["BasicGroup_BasicAction","BasicGroup_BasicDetection","BasicGroup_BasicSpirit"],"StyleCategory_Combat":["BasicGroup_BasicAttack","BasicGroup_BasicMovement","BasicGroup_BasicRecovery"],"StyleCategory_Social":["BasicGroup_BasicAgitation","BasicGroup_BasicInfluence","BasicGroup_BasicRequest"],"Combat Arts":["StyleSubGroup_Fast Melee Attacks","StyleSubGroup_Forceful Melee Attacks","StyleSubGroup_Resonant Melee Attacks","StyleSubGroup_Fast Ranged Attacks","StyleSubGroup_Forceful Ranged Attacks","StyleSubGroup_Resonant Ranged Attacks"],"Control Arts":["StyleSubGroup_Area Control","StyleSubGroup_Terrain Molding","StyleSubGroup_Energy Control","StyleSubGroup_Material Control","StyleSubGroup_Enhanced Transmutation"],"Support Arts":["StyleSubGroup_Damage Mitigation","StyleSubGroup_Positioning","StyleSubGroup_Enhancement","StyleSubGroup_Mythical"],"Social Arts":["StyleSubGroup_Magical Assistance","StyleSubGroup_Charming Influence","StyleSubGroup_Compelling Influence","StyleSubGroup_Subtle Influence"],"Wood":["Personality_Cultivator","Personality_Pioneer","Personality_Visionary","Personality_Idealist","Motivation_Change","Motivation_Discovery","Motivation_Growth","Motivation_Legacy"],"Fire":["Personality_Zealot","Personality_Charmer","Personality_Catalyst","Personality_Leader","Motivation_Devotion","Motivation_Glory","Motivation_Momentum","Motivation_Warmth"],"Earth":["Personality_Bastion","Personality_Realist","Personality_Traditionalist","Personality_Provider","Motivation_Preservation","Motivation_Protection","Motivation_Stability","Motivation_Sustenance"],"Metal":["Personality_Stoic","Personality_Purist","Personality_Arbiter","Personality_Blade","Motivation_Excellence","Motivation_Mastery","Motivation_Order","Motivation_Truth"],"Water":["Personality_Sage","Personality_Mystic","Personality_Schemer","Personality_Adapter","Motivation_Absolution","Motivation_Enlightenment","Motivation_Knowledge","Motivation_Mystery"],"Category":["TechFilterType_Combat","TechFilterType_Social","TechFilterType_Utility"],"Source":["TechFilterType_Basic","TechFilterType_Job","TechFilterType_Style","TechFilterType_Gear","TechFilterType_Perk"],"Action Type":["TechFilterType_RoundStartAction","TechFilterType_TurnStartAction","TechFilterType_SwiftAction","TechFilterType_AsideAction","TechFilterType_TempoAction","TechFilterType_QuickAction","TechFilterType_FullAction","TechFilterType_SocialAction","TechFilterType_ReactionAction","TechFilterType_BriefAction","TechFilterType_ShortAction","TechFilterType_LongAction","TechFilterType_PassiveAction","TechFilterType_BoostAction"],"Targeting":["TechFilterType_RangeSelf","TechFilterType_RangeMelee","TechFilterType_RangeClose","TechFilterType_RangeShort","TechFilterType_RangeShortArea","TechFilterType_RangeLong","TechFilterType_RangeLongArea","TechFilterType_RangeSpecial"],"Melee Weapon Styles":["AutoFilter_AdvancingBlades","AutoFilter_DancingBlade","AutoFilter_FlowingBlades","AutoFilter_RushingBlade","AutoFilter_SuddenBlades","AutoFilter_TwinBlades","AutoFilter_CleavingGreatblade","AutoFilter_FellingGreatblade","AutoFilter_PunishingGreatblade","AutoFilter_RagingGreatblade","AutoFilter_RecklessGreatblade","AutoFilter_RelentlessGreatblade","AutoFilter_RootedGreatblade","AutoFilter_SweepingGreatblade","AutoFilter_WhirlingGreatblade","AutoFilter_BreakerHammer","AutoFilter_CrushingHammer","AutoFilter_DrawingHammer","AutoFilter_LaunchingHammer","AutoFilter_PinningHammer","AutoFilter_QuakeHammer","AutoFilter_AerialPolearm","AutoFilter_BulwarkPolearm","AutoFilter_ChargingPolearm","AutoFilter_ImpalingPolearm","AutoFilter_ReachingPolearm","AutoFilter_SoaringPolearm","AutoFilter_CoilingLash","AutoFilter_TrippingLash","AutoFilter_WhipArts"],"Ranged Weapon Styles":["AutoFilter_FulldrawArchery","AutoFilter_PreciseArchery","AutoFilter_SkirmishArchery","AutoFilter_SnaringArchery","AutoFilter_VolleyArchery","AutoFilter_CloseQuartersGunplay","AutoFilter_CoveringFire","AutoFilter_Gunslinging","AutoFilter_RunningGunplay","AutoFilter_CalledShots","AutoFilter_OverwatchSniping","AutoFilter_Sniping","AutoFilter_Bladestorm","AutoFilter_BurstBladecasting","AutoFilter_PinningBlades","AutoFilter_QuickBladecasting"],"Athletics Styles":["AutoFilter_BindingGrapple","AutoFilter_BrawlingFist","AutoFilter_BreakingFist","AutoFilter_CloudHands","AutoFilter_CraneWing","AutoFilter_DrunkenFist","AutoFilter_EvasiveStrikes","AutoFilter_FallingStarKicks","AutoFilter_ForcefulFist","AutoFilter_Grappler","AutoFilter_GrindingFist","AutoFilter_IronBody","AutoFilter_JointLocks","AutoFilter_MantisHooks","AutoFilter_MonkeySpirit","AutoFilter_PressurePoints","AutoFilter_RedirectingHands","AutoFilter_ShadowSteps","AutoFilter_SkywardKicks","AutoFilter_SweepingThrows","AutoFilter_SwiftformStrikes","AutoFilter_TigerClaw","AutoFilter_WhirlwindKicks"],"Negotiation Styles":["AutoFilter_Antagonism","AutoFilter_Appeals","AutoFilter_Bewilderment","AutoFilter_Deception","AutoFilter_Intimidation","AutoFilter_Provocation","AutoFilter_ReasonedFavor","AutoFilter_RousingConviction","AutoFilter_Undermining"],"Wood Magic Styles":["AutoFilter_BloomingFields","AutoFilter_Herbalism","AutoFilter_Overgrowth","AutoFilter_TimberConjuring","AutoFilter_VerdantHealing","AutoFilter_WhisperingLeaves","AutoFilter_WindBlades","AutoFilter_WindCurrents","AutoFilter_WindForce","AutoFilter_WindGliding","AutoFilter_WindborneFlight","AutoFilter_WoodDust"],"Fire Magic Styles":["AutoFilter_BlazingFlames","AutoFilter_FireBolts","AutoFilter_FireFields","AutoFilter_FlameGuard","AutoFilter_GlassDust","AutoFilter_Glassworking","AutoFilter_JetControl","AutoFilter_JetFlight","AutoFilter_Smoke"],"Earth Magic Styles":["AutoFilter_Cataclysm","AutoFilter_EarthenEmpowerment","AutoFilter_EarthenLeaping","AutoFilter_HazardousGround","AutoFilter_SandGuard","AutoFilter_StoneConjuring","AutoFilter_StoneDust","AutoFilter_TerrainShaping"],"Metal Magic Styles":["AutoFilter_IronArmor","AutoFilter_IronConjuring","AutoFilter_Lightning","AutoFilter_MagneticFlight","AutoFilter_MagneticGliding","AutoFilter_MetalDust","AutoFilter_ShockBolts","AutoFilter_ShockGuard"],"Water Magic Styles":["AutoFilter_ColdBolts","AutoFilter_ColdGuard","AutoFilter_Frost","AutoFilter_FrozenFields","AutoFilter_IceConjuring","AutoFilter_IceDust","AutoFilter_IceSheets","AutoFilter_Messaging","AutoFilter_Purification","AutoFilter_Springs","AutoFilter_StormCalling","AutoFilter_Tides","AutoFilter_WaterHealing","AutoFilter_WaterShaping"],"Universal Magic Styles":["AutoFilter_BurstArts","AutoFilter_DustFlux","AutoFilter_DustGrasp","AutoFilter_DustShaping","AutoFilter_HeavyDustGrasp","AutoFilter_KiProjection","AutoFilter_MatterConjuring","AutoFilter_MatterConstruction","AutoFilter_RawForce","AutoFilter_SpiritWalking"],"General Styles":["AutoFilter_FieldMedicine"],"Special Magic Styles":["AutoFilter_AcidsAndPoisons","AutoFilter_BloodMending","AutoFilter_BloodSurge","AutoFilter_Darkness","AutoFilter_Enhancement","AutoFilter_GravityFlux","AutoFilter_GravityForce","AutoFilter_Hemomancy","AutoFilter_Illusion","AutoFilter_Invisibility","AutoFilter_KindlingLife","AutoFilter_Mana","AutoFilter_ManaOverflow","AutoFilter_ManaSevering","AutoFilter_Miasma","AutoFilter_Radiance","AutoFilter_SonicBlasts","AutoFilter_SoundSculpting","AutoFilter_StasisForce","AutoFilter_Telekinesis","AutoFilter_Teleportation","AutoFilter_TimeDilation","AutoFilter_UmbralBlasts","AutoFilter_DomainShaping","AutoFilter_ShadowForm","AutoFilter_Hypnosis"],"General Usage":["TechBaseFilter_Combat","TechBaseFilter_Social","TechBaseFilter_Utility"],"General Type":["TechBaseFilter_Basic","TechBaseFilter_Style","TechBaseFilter_Gear"],"Weapon Category":["EquipFilter_Melee","EquipFilter_Ranged"],"Tool Category":["EquipFilter_Comms","EquipFilter_Bindings","EquipFilter_Light","EquipFilter_Misc"],"Apparel Category":["EquipFilter_Chest","EquipFilter_Head","EquipFilter_Eyes","EquipFilter_Back","EquipFilter_Arms","EquipFilter_Legs","EquipFilter_Feet"],"CoreResource":["HP","WILL","Surge","Cmb_Vitality"],"QiStat":["StartQi"],"Skill":["Recall","Initiative"],"CombatStat":["Cmb_HV"],"MoveStat":["Cmb_Mv","Cmb_MvDash"],"Combat Keyword":["Trait_Accurate","Trait_AP","Trait_Truehit"],"Social Keyword":["Trait_Favor","Trait_Influence","Trait_Request"],"Support Keyword":["Trait_Cleanse","Trait_Qi","Trait_Heal"],"Utility Keyword":["Trait_BreakFocus","Trait_ForceMove","Trait_Illusion","Trait_Move","Trait_Move-Sneak","Trait_Move-Special","Trait_Structure","Trait_Terrain"],"Martial Trait":["Trait_Hammer","Trait_HeavyBlade","Trait_LightBlade","Trait_Polearm","Trait_Whip"],"Aim Trait":["Trait_Bow","Trait_Handgun","Trait_Longshot","Trait_Scattershot","Trait_ThrownBlade"],"Consumable Trait":["Trait_Ingested","Trait_Inhalent"],"Tool Trait":["Trait_Magitech","Trait_Medkit","Trait_DustContainer","Trait_FishingTool"],"Item Trait":["Trait_Edible","Trait_Flammable","Trait_Flexible","Trait_Frozen","Trait_Loud","Trait_Resonant","Trait_Sharp","Trait_Sturdy","Trait_Transparent"],"Crafting":["System_CraftingBlueprint","System_CraftingRecipe","System_CraftSkillCheck","System_CraftSkillCheckBlueprint","System_CraftSkillCheckTraining","System_CraftSkillCheckBlueprintTraining","System_CraftTimeBlueprint","System_CraftTime","System_CraftingComponent","System_CraftMaterials"],"Cooking":["System_Cooking","System_HighQualityMeals"],"SysBasics":["System_GoldenRules","System_SkillChecks","System_ChoosingToFail","System_Bonuses","System_AdvantageDisadvantage"],"SysEncounter":["System_Encounters","System_Round","System_Phase","System_TakingATurn","System_ChannelingQi","System_TheGrid","System_Adjacency","System_Attacking","System_HealthDamage","System_WillDamage","System_CombatEncounters","System_PhaseRouted","System_Momentum","System_NegotiationEncounters","System_Requests"],"SysEncounter2":["System_ImprovingFavor","System_Personality"],"SysEncounter3":["System_Impatience","System_OutOfStyleAction"],"SysTech Header":["System_FormatOfTechniques"],"SysTech Properties":["System_TechniqueName","System_ActionCost"],"SysTech Properties2":["System_TargettingStyle"],"SysTech Properties3":["System_ResourceCost"],"SysTech Properties4":["System_Effects","System_FreeEffects","System_SkillCheckEffects","System_OnEnterEffects","System_WillbreakEffects","System_BasicTech"],"Technique":["Title_Targetting"],"Generator":["Note_GenName","Note_GenFullName","Note_GenGender","Note_GenHomeRegion","Note_GenRace","Note_GenPersonality","Note_GenMotivation","Note_GenerateCharacter","Note_UseGeneration","Note_ClearBackground"],"Craft":["Skill_Aesthetics","Skill_Alchemy","Skill_Cook","Skill_Engineer"],"Athletics":["Skill_Agility","Skill_Aim","Skill_Martial","Skill_Physique"],"Perception":["Skill_Analyze","Skill_Empathy","Skill_Notice","Skill_Resonance"],"Persuade":["Skill_Charm","Skill_Inspire","Skill_Rationalize"],"Cunning":["Skill_Demoralize","Skill_Misdirect"],"Magic":["Skill_Energize","Skill_Flux","Skill_Materialize","Skill_Physio","Skill_Transmute"],"Device":["Skill_Glyphwork","Skill_Medicine","Skill_Musicianship","Skill_Pilot","Skill_Tinker"],"Walthair":["Lang_Minere","Lang_Shorespeak","Lang_Verdeni"],"Aridsha":["Lang_Junal","Lang_Dustell","Lang_Muralic","Lang_Shira"],"Khem":["Lang_Apollen","Lang_Kleikan"],"Animal/Spirit":["Lang_Emotion"],"Ceres":["Lang_Cert","Lang_Ciel","Lang_Citeq","Lang_Manstan","Lang_Salkan","Lang_Sansic","Lang_Silq"],"Colswei":["Lang_Lib"],"Special":["Lang_Empathy","Lang_Jovean","Lang_Mytikan"],"Academic":["LoreCat_Academic","Lore_Health","Lore_Mana","Lore_Mathematics","Lore_Nature","Lore_School","Lore_Spirit","Lore_Warfare","Lore_Zoology"],"Profession":["LoreCat_Profession","Lore_Arboriculture","Lore_Farming","Lore_Fishing","Lore_Hunting","Lore_Legal","Lore_Mercantile","Lore_Mining"],"Craftmanship":["LoreCat_Craftmanship","Lore_Alchemy","Lore_Architecture","Lore_Brewing","Lore_Cooking","Lore_Engineering","Lore_Glassblowing","Lore_Leatherworking","Lore_Sculpting","Lore_Smithing","Lore_Weaving"],"Geography":["LoreCat_Geography"],"History":["LoreCat_History"],"Culture":["LoreCat_Culture"],"JobClass_Common":["Job_Vanguard","Job_Athlete","Job_Operator","Job_Strategist","Job_Healer","Job_Advocate","JStyle_Vanguard","JStyle_Athlete","JStyle_Operator","JStyle_Strategist","JStyle_Healer","JStyle_Advocate"],"JobClass_Simple":["Job_Fighter","Job_Labourer","Job_Sniper","Job_Rogue","Job_Warmage","Job_Medic","Job_Courtier","JStyle_Fighter","JStyle_Labourer","JStyle_Sniper","JStyle_Rogue","JStyle_Warmage","JStyle_Medic","JStyle_Courtier"],"JobClass_Intermediate":["Job_Brawler","Job_Warden","Job_Exemplar","Job_Hunter","Job_Geomancer","Job_Kineticist","Job_Tactician","Job_Bard","Job_Preacher","Job_Merchant","Job_Diplomat","JStyle_Brawler","JStyle_Warden","JStyle_Exemplar","JStyle_Hunter","JStyle_Geomancer","JStyle_Kineticist","JStyle_Tactician","JStyle_Bard","JStyle_Preacher","JStyle_Merchant","JStyle_Diplomat"],"JobClass_Advanced":["Job_Sentinel","Job_Trooper","Job_Spellwright","Job_Alchemist","JStyle_Sentinel","JStyle_Trooper","JStyle_Spellwright","JStyle_Alchemist"],"Status":["Stat_Blinded","Stat_Burst","Stat_Engaged","Stat_Ethereal","Stat_Exhausted","Stat_Float","Stat_Focus","Stat_Frozen","Stat_Grappled","Stat_Hidden","Stat_Injured","Stat_Invisible","Stat_Mantle","Stat_Paralyzed","Stat_Restrained","Stat_Unconscious"],"Condition":["Stat_Aflame","Stat_Burn Aegis","Stat_Chilled","Stat_Cold Aegis","Stat_Dazed","Stat_Dodge","Stat_Dying","Stat_Earthblight","Stat_Empowered","Stat_Hindered","Stat_Immobilized","Stat_Jolted","Stat_Magnetized","Stat_Prone","Stat_Quickened","Stat_Sand Aegis","Stat_Shielded","Stat_Shock Aegis","Stat_Sickened","Stat_Soaked","Stat_Static","Stat_Stunned","Stat_Vined"],"Emotion":["Stat_Agreeable","Stat_Angered","Stat_Calmed","Stat_Distracted","Stat_Doubt","Stat_Encouraged","Stat_Flustered","Stat_Frightened","Stat_Overjoyed","Stat_Oppositional","Stat_Persevering","Stat_Rally","Stat_Surprised","Stat_Steadfast"]},"mainGroup":{},"formulaMods":{"CR":["Attribute","Skill","Knowledge","Style","Technique","Influence","SB_MAX","PotencyDice","Edge","Def_Brace","Def_Warding","Def_Evasion","Def_Resolve","Def_Insight","Def_Logic","HP","WILL","Recall","Initiative","Cmb_HV"],"BonusAttributePoints":["Attribute"],"AdvancementSkill":["Skill"],"Level":["Advancement","Perk","Perk_Second Affinity","Perk_Spirit Conduit","Perk_Corrosion Magic","Perk_Miasma Awakening","Perk_Mana Magic","Perk_Mana Overflow Awakening","Perk_Mana Severing Awakening","Perk_Light Magic","Perk_Radiance Awakening","Perk_Invisibility Awakening","Perk_Enhancement Magic","Perk_Kindling Life Awakening","Perk_Shadow Magic","Perk_Umbral Blasts Awakening","Perk_Gravity Magic","Perk_Gravity Flux Awakening","Perk_Blood Magic","Perk_Blood Surge Awakening","Perk_Hemomancy Awakening","Perk_Force Magic","Perk_Telekinesis Awakening","Perk_Time Magic","Perk_Time Dilation Awakening","Perk_Sound Magic","Perk_Sound Sculpting Awakening","Perk_Domain Awakening","Perk_Shadow Awakening","Perk_Hypnosis Awakening","Perk_Forager","Perk_Night Watch","Perk_Hearty Eater","Perk_Nimble Traveler","Perk_Sixth Sense","Perk_Master Engineer","Perk_Light Fingers","Perk_Crime Scene Reader","Perk_Speed Reader","Perk_Tracker","Perk_Lie Detector","Perk_Field Surgeon","Perk_Coroner","Perk_Glyph Breaker","Perk_Master Tinker","Perk_Storm Rider","Perk_Forger","Perk_Master of Disguise","Perk_Spirit Warden","Perk_Weed and Wash","Perk_Grounded","Perk_Douse and Dry","Perk_Unshakable","Perk_Wildstride","Perk_Non Slip Footing","Perk_Master Chef","Perk_Ether Sensitive","Perk_Ether Tracker","Perk_Object Manifest","Perk_Familiar Vessel","Perk_Possession","Perk_Binding Bargain"],"BonusTraining":["Advancement"],"PotencyDice":["Edge"],"Edge":["Potency"],"CR+2":["DamageBonus","TechENLimit"],"Attr_BOD":["Def_Brace","HP","Skill_Energize","Skill_Martial","Skill_Materialize","Skill_Physique","Skill_Pilot","Skill_Resonance"],"Attr_PRC":["Def_Warding","Skill_Agility","Skill_Aim","Skill_Flux","Skill_Martial","Skill_Musicianship","Skill_Tinker","Skill_Transmute"],"Attr_QCK":["Def_Evasion","Initiative","Skill_Agility","Skill_Cook","Skill_Glyphwork","Skill_Medicine","Skill_Physio","Skill_Tinker"],"Attr_CNV":["Def_Resolve","WILL","Cmb_HV","Skill_Cook","Skill_Demoralize","Skill_Energize","Skill_Inspire","Skill_Materialize","Skill_Pilot","Skill_Resonance"],"Attr_INT":["Def_Insight","Initiative","Skill_Aesthetics","Skill_Charm","Skill_Empathy","Skill_Medicine","Skill_Misdirect","Skill_Notice","Skill_Physio"],"Attr_RSN":["Def_Logic","Recall","Skill_Alchemy","Skill_Analyze","Skill_Engineer","Skill_Glyphwork","Skill_Misdirect","Skill_Rationalize","Skill_Transmute"],"":["Skill_Aesthetics","Skill_Aim","Skill_Alchemy","Skill_Analyze","Skill_Charm","Skill_Demoralize","Skill_Engineer","Skill_Empathy","Skill_Flux","Skill_Inspire","Skill_Musicianship","Skill_Notice","Skill_Physique","Skill_Rationalize"],"Recall":["LoreCat_Academic","Lore_Health","Lore_Mana","Lore_Mathematics","Lore_Nature","Lore_School","Lore_Spirit","Lore_Warfare","Lore_Zoology","LoreCat_Profession","Lore_Arboriculture","Lore_Farming","Lore_Fishing","Lore_Hunting","Lore_Legal","Lore_Mercantile","Lore_Mining","LoreCat_Craftmanship","Lore_Alchemy","Lore_Architecture","Lore_Brewing","Lore_Cooking","Lore_Engineering","Lore_Glassblowing","Lore_Leatherworking","Lore_Sculpting","Lore_Smithing","Lore_Weaving","LoreCat_Geography","LoreCat_History","LoreCat_Culture"]},"techMods":{"_tech":["Influence","SB_MAX","Edge","DamageBonus","TechENLimit","Def_Brace","Def_Warding","Def_Evasion","Def_Resolve","Def_Insight","Def_Logic","JobSlots","AdvancedSlots","StyleSlots","EquipmentSlots","ConsumableSlots","HP","WILL","Surge","StartQi","Recall","Initiative","Cmb_Vitality","Cmb_HV","Cmb_DamageResist","Cmb_BurnResist","Cmb_ColdResist","Cmb_EnergyResist","Cmb_ForceResist","Cmb_PiercingResist","Cmb_PsycheResist","Cmb_Mv","Cmb_MvDash"],"_techset":["SB_MAX","Edge","DamageBonus","TechENLimit","Recall"],"_gear":["Def_Brace","Def_Warding","Def_Evasion","EquipmentSlots","ConsumableSlots","HP","WILL","Surge","StartQi","Initiative","Cmb_Vitality","Cmb_HV","Cmb_DamageResist","Cmb_BurnResist","Cmb_ColdResist","Cmb_EnergyResist","Cmb_ForceResist","Cmb_PiercingResist","Cmb_PsycheResist","Cmb_Mv","Cmb_MvDash"]},"hasMax":{"true":["Data","Advancement","Training","General","CR","XP","BonusTraining","HP","WILL","Surge","Qi","Cmb_Vitality","Soc_Favor","Soc_Impatience"]}},
+            sortingGroups = {"group":{"Type":["Attribute","Skill","SkillGroup","Archetype","Job","JobStyle","Knowledge","Language","LoreCategory","Lore","Style","StyleType","Forme","Action","Technique","PageSet","Page","Title","Popup","Data","Advancement","Training","Perk","Defense","Sense","DefIcon","InnateDefenseType","InnateSenseType","StatBonus","General","Chat","Combat","Social","Influence","SeverityRank","RequestType","DamageType","TerrainFxType","Trait","Status","Condition","Emotion","Harmony","PerkGroup","JobClass","JobGroup","StyleCategory","StyleGroup","StyleSubGroup","BasicStyleGroup","AdvancedGroup","BranchGroup","GearGroup","ResourceType","Goods","Gear","Consumable","Equipment","EquipmentType","EquipmentFilterType","ConsuType","ConsuFilterType","GearType","GoodsType","FoodType","IngType","LocationType","AnimalType","Currency","ToolSlot","ConsumableSlot","Note","PersonalityType","MotivationType","PatternType","TechFilterType","TechBaseFilter","TechAutoFilter","PerkAutoFilter","GuideCat","System"],"VariableMod":["_max","_true","_rank","_build","_filter","_subfilter","_expand","_tab","_page","_info","_exit","_finish","_origin","_learn","_pts","_tech","_techset","_perk","_expertise","_gear","_affinity","_error","_refresh","_submenu","_db","_visible","_evaluation","_moreinfo"],"GuideCat":["GuideCat_Basics","GuideCat_Basics1","GuideCat_Encounters","GuideCat_Encounters1","GuideCat_Encounters2","GuideCat_Encounters3","GuideCat_Encounters4","GuideCat_Encounters5","GuideCat_Techniques","GuideCat_Techniques1","GuideCat_Techniques2","GuideCat_Techniques3","GuideCat_Techniques4","GuideCat_Techniques5","GuideCat_Techniques6","GuideCat_Techniques7","GuideCat_Techniques8","GuideCat_Techniques9","GuideCat_Techniques10","GuideCat_CharacterCreation1","GuideCat_StatusEffects","GuideCat_StatusEffects1"],"System":["System_CharacterCreation","System_CraftingBlueprint","System_CraftingRecipe","System_CraftSkillCheck","System_CraftSkillCheckBlueprint","System_CraftSkillCheckTraining","System_CraftSkillCheckBlueprintTraining","System_CraftTimeBlueprint","System_CraftTime","System_CraftingComponent","System_CraftMaterials","System_Cooking","System_HighQualityMeals","System_GoldenRules","System_SkillChecks","System_ChoosingToFail","System_Bonuses","System_AdvantageDisadvantage","System_Encounters","System_Round","System_Phase","System_TakingATurn","System_ChannelingQi","System_TheGrid","System_Adjacency","System_Attacking","System_HealthDamage","System_WillDamage","System_CombatEncounters","System_PhaseRouted","System_Momentum","System_NegotiationEncounters","System_Requests","System_ImprovingFavor","System_Personality","System_Impatience","System_OutOfStyleAction","System_FormatOfTechniques","System_TechniqueName","System_ActionCost","System_TargettingStyle","System_ResourceCost","System_Effects","System_FreeEffects","System_SkillCheckEffects","System_OnEnterEffects","System_WillbreakEffects","System_BasicTech"],"AncestryType":["Human","Spirit"],"Untyped":["Unaspected","Check","CombatDetails","FlatDC","BoostStyleTech","BoostGearTech","BoostPerkTech","KeySkills","SB_MAX","PotencyDice","Edge","Potency","SkillExpertise","DamageBonus","TechENLimit","Ancestry","Affinity","AdvancedAffinity","SecondaryAffinity","AffinityAspect","BonusAttributePoints","JobSlots","AdvancedSlots","StyleSlots","EquipmentSlots","ConsumableSlots","Jin","TargetHV","TargetFavor","RepeatingInfluences","Delete","LessInfo","Loading","TechPopupValues","ItemPopupValues","LoreRankName","LoreTotal","GuideMoreInfoValues","RepeatingActiveEmotes","RepeatingActiveEmotesNotes","RepeatingOutfits","RepeaterAcademic","RepeaterProfession","RepeaterCraftmanship","RepeaterGeography","RepeaterHistory","RepeaterCulture","RepeatingTechFilters","RepeatingStyles","RepeatingStyleSets","RepeatingPerks","RepeatingFormeTech","RepeatingTechRoundStart","RepeatingTechTurnStart","RepeatingTechSwift","RepeatingTechAside","RepeatingTechTempo","RepeatingTechBasic","RepeatingTechQuick","RepeatingTechFull","RepeatingTechSocial","RepeatingTechReaction","RepeatingTechPassive","RepeatingTechBoost","RepeatingTechBrief","RepeatingTechShort","RepeatingTechLong","RepeatingTechOther","FormeTechDisplayVer","RepeatingPermaTech","ActionsPermaTech","ActionsJobTech","ActionsAdvTech","ActionsPassiveTech","ActionsGearTech","ActionsBasicActions","ActionsBasicRecovery","ActionsBasicAttack","ActionsBasicSocial","ActionsBasicSpirit","RefreshTech","GearTech","BasicActions","BasicRecovery","BasicAttack","BasicSocial","BasicSpirit","RepeatingCustomTech","CustomTech","TechHeader","TechDisplayType","TechTrueName","TechActionType","TechActionName","TechActionTooltip","TechName","TechVersion","TechIsVisible","TechRequirement","TechAffinity","TechTier","TechDisplayName","TechResourceData","TechQiCost","TechWillCost","TechHarmonyCost","TechTargetingData","TechTargetDesc","TechTargetType","TechRange","TechLimit","TechForm","TechTrait","TechCoreDefense","TechTrigger","TechTraits","TechTraitsDesc","TechFlavorText","TechShowEffects","TechCoreEffect","TechOnEnter","TechCheckTitle","TechCheckEffect","TechEndEffect","TechWillBreakEffect","TechDef","ItemIsVisible","ItemName","ItemAction","ItemCount","ItemMainGroup","ItemGroup","ItemSubGroup","ItemBulk","ItemBaseValue","ItemTrait","ItemDescription","ItemCraft","ItemSlotOpen","ItemPerFive","RepeatingEquipment","RepeatingConsumables","RepeatingSyncedEquipment","RepeatingGear","RepeatingFoods","RepeatingCooking","Notebooks","NotebookPages"],"AffinityType":["Wood","Fire","Earth","Metal","Water"],"AffinityTypeDesc":["WoodF","FireF","EarthF","MetalF","WaterF"],"InnateDefenseType":["Def_BOD","Def_PRC","Def_QCK"],"InnateSenseType":["Def_CNV","Def_INT","Def_RSN"],"Page":["Page_ActiveSkills","Page_SocialSkills","Page_WorldSkills","Page_Origin","Page_Jobs","Page_Skills","Page_Knowledge","Page_Language","Page_Lore","Page_Attributes","Page_Styles","Page_LearnTechniques","Page_AdvancedStyles","Page_Forme","Page_JobStyles","Page_Character","Page_Overview","Page_OverviewCharacter","Page_OverviewResources","Page_OverviewStatus","Page_Details","Page_Post","Page_Options","Page_Gear","Page_Equipped","Page_GearCurrency","Page_GearEquipment","Page_GearItems","Page_GearConsumables","Page_GearGoods","Page_SlotEmpty","Page_AddItem","Page_AddMeleeWeapon","Page_AddRangedWeapon","Page_AddTool","Page_AddCommsTool","Page_AddLightTool","Page_AddBindingsTool","Page_AddMiscTool","Page_AddHeadGear","Page_AddFaceGear","Page_AddChestGear","Page_AddArmGear","Page_AddLegGear","Page_AddFootGear","Page_AddMiscGear","Page_AddRecoveryItem","Page_AddTonicItem","Page_AddBombItem","Page_AddBeverageItem","Page_AddMaterial","Page_AddCompound","Page_AddAnimalGood","Page_AddSupplement","Page_AddFruit","Page_AddVegetable","Page_AddStarch","Page_Actions","Page_Techniques","Page_Advancement","Page_AdvancementSummary","Page_Perks","Page_Sidebar","Page_NPC","Page_Notes"],"SkillGroup":["SkillGroup_Athletics","SkillGroup_Magic","SkillGroup_Persuade","SkillGroup_Cunning","SkillGroup_Craft","SkillGroup_Device","SkillGroup_Perception"],"StatBonus":["SB_LowDef","SB_MedDef","SB_GoodDef","SB_GreatDef","SB_ExcellentDef"],"AttributeValue":["AttributeValueMediocre","AttributeValueGreat","AttributeValueGood","AttributeValueAverage","AttributeValueBad"],"LoreTier":["LoreTier0","LoreTier1","LoreTier2","LoreTier3"],"GeneralLoreTier":["GeneralLoreTier0","GeneralLoreTier1"],"RequestType":["Request_Simple","Request_Inconvenient","Request_Disruptive","Request_Serious","Request_Life-Changing"],"RegionType":["Walthair","EastSea","Khem","Aridsha","Ceres","Colswei","Dowfeng","Wayling","Novus"],"RaceType":["Coastborne","Suntouched","Sandfolk","Plains-kin","Frostcloaked","Earthblood","Other"],"GenderType":["Male","Female","NonBinary"],"NotebookType":["Notebook","Category"],"PostType":["post-Notes","post-Info","post-Location","post-System","post-Chapter","post-History","post-Speak","post-Whisper","post-Yell","post-Comms","post-Think","post-Describe"],"ChatType":["Speak","Whisper","Yell","Comms","Think","Describe"],"EmotePostType":["PostToChat","PostToNotebook"],"TimeType":["Dawn","Morning","Midday","Evening","Night","Deepnight"],"Harmony":["Harmony_Rest","Harmony_Food","Harmony_Passion"],"InfluenceType":["InfluenceTrait","InfluenceIdeal","InfluenceBond","InfluenceGoal"],"SeverityRank":["Svr_LowSeverity","Svr_ModerateSeverity","Svr_HighSeverity"],"DamageType":["Dmg_Burn","Dmg_Cold","Dmg_Energy","Dmg_Force","Dmg_Piercing","Dmg_Psyche","Dmg_Tension","Dmg_Weapon"],"TerrainFxType":["Ter_Darkness","Ter_Fog","Ter_Harsh","Ter_Heavy","Ter_Liftstream","Ter_Light","Ter_Slippery","Ter_Sodden"],"PerkGroup":["PerkGroup_Origin Perks","PerkGroup_Stat Boost Perks"],"JobClass":["JobClass_Simple","JobClass_Intermediate","JobClass_Advanced","JobClass_Common"],"JobGroup":["JobGroup_Vanguard","JobGroup_Athlete","JobGroup_Operator","JobGroup_Strategist","JobGroup_Healer","JobGroup_Advocate"],"StyleCategory":["StyleCategory_Forme","StyleCategory_Gear","StyleCategory_Basic","StyleCategory_Combat","StyleCategory_Social","StyleCategory_Deprecated"],"BasicStyleGroup":["BasicGroup_BasicAction","BasicGroup_BasicDetection","BasicGroup_BasicSpirit","BasicGroup_BasicAttack","BasicGroup_BasicMovement","BasicGroup_BasicRecovery","BasicGroup_BasicAgitation","BasicGroup_BasicInfluence","BasicGroup_BasicRequest"],"StyleGroup":["StyleGroup_Combat Arts","StyleGroup_Control Arts","StyleGroup_Social Arts"],"StyleSubGroup":["StyleSubGroup_Fast Melee Attacks","StyleSubGroup_Forceful Melee Attacks","StyleSubGroup_Resonant Melee Attacks","StyleSubGroup_Fast Ranged Attacks","StyleSubGroup_Forceful Ranged Attacks","StyleSubGroup_Resonant Ranged Attacks","StyleSubGroup_Area Control","StyleSubGroup_Terrain Molding","StyleSubGroup_Energy Control","StyleSubGroup_Material Control","StyleSubGroup_Enhanced Transmutation","StyleSubGroup_Damage Mitigation","StyleSubGroup_Positioning","StyleSubGroup_Enhancement","StyleSubGroup_Mythical","StyleSubGroup_Magical Assistance","StyleSubGroup_Charming Influence","StyleSubGroup_Compelling Influence","StyleSubGroup_Subtle Influence"],"GearGroup":["GearGroup_HeadGear","GearGroup_FaceGear","GearGroup_ChestGear","GearGroup_ArmGear","GearGroup_LegGear","GearGroup_FootGear"],"PersonalityType":["Personality_Cultivator","Personality_Pioneer","Personality_Visionary","Personality_Idealist","Personality_Zealot","Personality_Charmer","Personality_Catalyst","Personality_Leader","Personality_Bastion","Personality_Realist","Personality_Traditionalist","Personality_Provider","Personality_Stoic","Personality_Purist","Personality_Arbiter","Personality_Blade","Personality_Sage","Personality_Mystic","Personality_Schemer","Personality_Adapter"],"MotivationType":["Motivation_Change","Motivation_Discovery","Motivation_Growth","Motivation_Legacy","Motivation_Devotion","Motivation_Glory","Motivation_Momentum","Motivation_Warmth","Motivation_Preservation","Motivation_Protection","Motivation_Stability","Motivation_Sustenance","Motivation_Excellence","Motivation_Mastery","Motivation_Order","Motivation_Truth","Motivation_Absolution","Motivation_Enlightenment","Motivation_Knowledge","Motivation_Mystery"],"TechFilterType":["TechFilterType_TechCategory","TechFilterType_Combat","TechFilterType_Social","TechFilterType_Utility","TechFilterType_TechSource","TechFilterType_Basic","TechFilterType_Job","TechFilterType_Style","TechFilterType_Gear","TechFilterType_Perk","TechFilterType_ActionType","TechFilterType_RoundStartAction","TechFilterType_TurnStartAction","TechFilterType_SwiftAction","TechFilterType_AsideAction","TechFilterType_TempoAction","TechFilterType_QuickAction","TechFilterType_FullAction","TechFilterType_SocialAction","TechFilterType_ReactionAction","TechFilterType_BriefAction","TechFilterType_ShortAction","TechFilterType_LongAction","TechFilterType_PassiveAction","TechFilterType_BoostAction","TechFilterType_Targeting","TechFilterType_RangeSelf","TechFilterType_RangeMelee","TechFilterType_RangeClose","TechFilterType_RangeShort","TechFilterType_RangeShortArea","TechFilterType_RangeLong","TechFilterType_RangeLongArea","TechFilterType_RangeSpecial","TechFilterType_CombatKeywords","TechFilterType_SocialKeywords","TechFilterType_SupportKeywords","TechFilterType_UtilityKeywords","TechFilterType_Defense","TechFilterType_DamageType","TechFilterType_StatusGood","TechFilterType_StatusBad","TechFilterType_WeaponKeywords","TechFilterType_AthleticSkills","TechFilterType_MagicSkills","TechFilterType_SocialSkills","TechFilterType_WorldSkills"],"TechAutoFilter":["AutoFilter_MeleeWeapons","AutoFilter_AdvancingBlades","AutoFilter_DancingBlade","AutoFilter_FlowingBlades","AutoFilter_RushingBlade","AutoFilter_SuddenBlades","AutoFilter_TwinBlades","AutoFilter_CleavingGreatblade","AutoFilter_FellingGreatblade","AutoFilter_PunishingGreatblade","AutoFilter_RagingGreatblade","AutoFilter_RecklessGreatblade","AutoFilter_RelentlessGreatblade","AutoFilter_RootedGreatblade","AutoFilter_SweepingGreatblade","AutoFilter_WhirlingGreatblade","AutoFilter_BreakerHammer","AutoFilter_CrushingHammer","AutoFilter_DrawingHammer","AutoFilter_LaunchingHammer","AutoFilter_PinningHammer","AutoFilter_QuakeHammer","AutoFilter_AerialPolearm","AutoFilter_BulwarkPolearm","AutoFilter_ChargingPolearm","AutoFilter_ImpalingPolearm","AutoFilter_ReachingPolearm","AutoFilter_SoaringPolearm","AutoFilter_CoilingLash","AutoFilter_TrippingLash","AutoFilter_WhipArts","AutoFilter_RangedWeapons","AutoFilter_FulldrawArchery","AutoFilter_PreciseArchery","AutoFilter_SkirmishArchery","AutoFilter_SnaringArchery","AutoFilter_VolleyArchery","AutoFilter_CloseQuartersGunplay","AutoFilter_CoveringFire","AutoFilter_Gunslinging","AutoFilter_RunningGunplay","AutoFilter_CalledShots","AutoFilter_OverwatchSniping","AutoFilter_Sniping","AutoFilter_Bladestorm","AutoFilter_BurstBladecasting","AutoFilter_PinningBlades","AutoFilter_QuickBladecasting","AutoFilter_Athletics","AutoFilter_BindingGrapple","AutoFilter_BrawlingFist","AutoFilter_BreakingFist","AutoFilter_CloudHands","AutoFilter_CraneWing","AutoFilter_DrunkenFist","AutoFilter_EvasiveStrikes","AutoFilter_FallingStarKicks","AutoFilter_ForcefulFist","AutoFilter_Grappler","AutoFilter_GrindingFist","AutoFilter_IronBody","AutoFilter_JointLocks","AutoFilter_MantisHooks","AutoFilter_MonkeySpirit","AutoFilter_PressurePoints","AutoFilter_RedirectingHands","AutoFilter_ShadowSteps","AutoFilter_SkywardKicks","AutoFilter_SweepingThrows","AutoFilter_SwiftformStrikes","AutoFilter_TigerClaw","AutoFilter_WhirlwindKicks","AutoFilter_Social","AutoFilter_Antagonism","AutoFilter_Appeals","AutoFilter_Bewilderment","AutoFilter_Deception","AutoFilter_Intimidation","AutoFilter_Provocation","AutoFilter_ReasonedFavor","AutoFilter_RousingConviction","AutoFilter_Undermining","AutoFilter_WoodMagic","AutoFilter_BloomingFields","AutoFilter_Herbalism","AutoFilter_Overgrowth","AutoFilter_TimberConjuring","AutoFilter_VerdantHealing","AutoFilter_WhisperingLeaves","AutoFilter_WindBlades","AutoFilter_WindCurrents","AutoFilter_WindForce","AutoFilter_WindGliding","AutoFilter_WindborneFlight","AutoFilter_WoodDust","AutoFilter_FireMagic","AutoFilter_BlazingFlames","AutoFilter_FireBolts","AutoFilter_FireFields","AutoFilter_FlameGuard","AutoFilter_GlassDust","AutoFilter_Glassworking","AutoFilter_JetControl","AutoFilter_JetFlight","AutoFilter_Smoke","AutoFilter_EarthMagic","AutoFilter_Cataclysm","AutoFilter_EarthenEmpowerment","AutoFilter_EarthenLeaping","AutoFilter_HazardousGround","AutoFilter_SandGuard","AutoFilter_StoneConjuring","AutoFilter_StoneDust","AutoFilter_TerrainShaping","AutoFilter_MetalMagic","AutoFilter_IronArmor","AutoFilter_IronConjuring","AutoFilter_Lightning","AutoFilter_MagneticFlight","AutoFilter_MagneticGliding","AutoFilter_MetalDust","AutoFilter_ShockBolts","AutoFilter_ShockGuard","AutoFilter_WaterMagic","AutoFilter_ColdBolts","AutoFilter_ColdGuard","AutoFilter_Frost","AutoFilter_FrozenFields","AutoFilter_IceConjuring","AutoFilter_IceDust","AutoFilter_IceSheets","AutoFilter_Messaging","AutoFilter_Purification","AutoFilter_Springs","AutoFilter_StormCalling","AutoFilter_Tides","AutoFilter_WaterHealing","AutoFilter_WaterShaping","AutoFilter_UniversalMagic","AutoFilter_BurstArts","AutoFilter_DustFlux","AutoFilter_DustGrasp","AutoFilter_DustShaping","AutoFilter_HeavyDustGrasp","AutoFilter_KiProjection","AutoFilter_MatterConjuring","AutoFilter_MatterConstruction","AutoFilter_RawForce","AutoFilter_SpiritWalking","AutoFilter_FieldMedicine","AutoFilter_SpecialMagic","AutoFilter_AcidsAndPoisons","AutoFilter_BloodMending","AutoFilter_BloodSurge","AutoFilter_Darkness","AutoFilter_Enhancement","AutoFilter_GravityFlux","AutoFilter_GravityForce","AutoFilter_Hemomancy","AutoFilter_Illusion","AutoFilter_Invisibility","AutoFilter_KindlingLife","AutoFilter_Mana","AutoFilter_ManaOverflow","AutoFilter_ManaSevering","AutoFilter_Miasma","AutoFilter_Radiance","AutoFilter_SonicBlasts","AutoFilter_SoundSculpting","AutoFilter_StasisForce","AutoFilter_Telekinesis","AutoFilter_Teleportation","AutoFilter_TimeDilation","AutoFilter_UmbralBlasts","AutoFilter_DomainShaping","AutoFilter_ShadowForm","AutoFilter_Hypnosis"],"TechBaseFilter":["TechBaseFilter_GeneralCategory","TechBaseFilter_Combat","TechBaseFilter_Social","TechBaseFilter_Utility","TechBaseFilter_GeneralType","TechBaseFilter_Basic","TechBaseFilter_Style","TechBaseFilter_Gear"],"PerkAutoFilter":["PerkFilter_Cost1Perk","PerkFilter_Cost2Perk","PerkFilter_Cost3Perk"],"EquipmentType":["EquipType_Weapon","EquipType_Apparel","EquipType_Tool"],"EquipmentFilterType":["EquipFilter_WeaponType","EquipFilter_Melee","EquipFilter_Ranged","EquipFilter_WeaponKeywords","EquipFilter_ToolType","EquipFilter_Comms","EquipFilter_Bindings","EquipFilter_Light","EquipFilter_Misc","EquipFilter_ToolKeywords","EquipFilter_ApparelType","EquipFilter_Chest","EquipFilter_Head","EquipFilter_Eyes","EquipFilter_Back","EquipFilter_Arms","EquipFilter_Legs","EquipFilter_Feet"],"ConsuType":["ConsuType_Recovery","ConsuType_Tonic","ConsuType_Bomb"],"GearType":["GearType_Supplies","GearType_Implements","GearType_Records"],"GoodsType":["GoodsType_Material","GoodsType_Goods","GoodsType_Animal Good"],"FoodType":["FoodType_Beverage"],"IngType":["IngType_Compound","IngType_Supplement","IngType_Protein","IngType_Starch","IngType_Sugar","IngType_Fruit","IngType_Vegetable"],"LocationType":["LocationType_Coastal","LocationType_Cold","LocationType_Desert","LocationType_Forest","LocationType_Grassland","LocationType_Jungle","LocationType_Mountain","LocationType_Plains","LocationType_Swamp","LocationType_Tropical","LocationType_Volcanic"],"AnimalType":["AnimalType_Beast","AnimalType_Bird","AnimalType_Lizard"],"Attribute":["Attr_BOD","Attr_PRC","Attr_QCK","Attr_CNV","Attr_RSN","Attr_INT"],"":["STR","ESS"],"Title":["Title_Harmony","Title_Origin","Title_Background","Title_BackgroundGenerator","Title_StatSummary","Title_Conflict","Title_DerivedStats","Title_DerivedSurvival","Title_DerivedMovement","Title_DerivedCombat","Title_OriginAdvancement","Title_Advancement","Title_ShowTechnique","Title_UseTechnique","Title_LearnNewStyles","Title_PerkTechniques","Title_StyleFilterOption","Title_QuickStyleFilter","Title_PerkStyleFilter","Title_ExpandedStyleFilters","Title_Chat","Title_Emotes","Title_LanguageSelect","Title_LanguageCommon","Title_GeneralLore","Title_LoreCategory","Title_SpecializedLore","Title_Skills","Title_Outfits","Title_EquippedGear","Title_Notebook","Title_Techniques","Title_TechniqueChange","Title_ChangeAffinity","Title_Debug","Title_Settings","Title_CharacterCreation","Title_InstantConsumables","Title_EquipmentAndConsumables","Title_EquippedInstantConsumables","Title_Name","Title_FamilyName","Title_StartingData","Title_StartingJin","Title_YourJin","Title_Currency","Title_InspectionItemCost","Title_JobsByDifficulty","Title_MainRole","Title_SubRole","Title_JobSort","Title_NextSection","Title_PrevSection","Title_AddSpecialization","Title_AddOutfit","Title_IsPlayer","Title_EpicVitality","Title_EpicPotency","Title_ClassData","Title_Spirit","Title_OpenCatalog","Title_Targetting","Title_LineOfSight","Title_Cover","Title_TechEffect","Title_TechDC","Title_TechDefense","Title_TechOnRound","Title_TechOnTurn","Title_TechOnEndFocus"],"Advancement":["Level","CR","MaxCR","XP","AdvancementJob","AdvancementSkill","AdvancementTechnique","AdvancementPerkTransfer","JobTier","JobTechniques","LearnStyle","StyleTechniques"],"Training":["TrainingKnowledge","TrainingTechniques","PP","BonusTraining"],"Defense":["Def_Brace","Def_Warding","Def_Evasion"],"Sense":["Def_Resolve","Def_Insight","Def_Logic"],"Result":["WillBreak"],"Origin":["CharSheetName","SheetName","FullName","DisplayName","QuickDescription","Backstory","Age","Gender","HomeRegion","Homeland","Ethnicity"],"General":["HP","WILL","Surge","Qi","StartQi","Recall","Initiative"],"Combat":["Cmb_Vitality","Cmb_Wounds","Cmb_HV","Cmb_DamageResist","Cmb_BurnResist","Cmb_ColdResist","Cmb_EnergyResist","Cmb_ForceResist","Cmb_PiercingResist","Cmb_PsycheResist","Cmb_Mv","Cmb_MvDash"],"Social":["Soc_Favor","Soc_Influence","Soc_Personality","Soc_Motivation","Soc_Severity","Soc_RequestCheck","Soc_Impatience"],"Trait":["Trait_Accurate","Trait_AP","Trait_Break","Trait_Brutal","Trait_Truehit","Trait_Favor","Trait_Influence","Trait_Request","Trait_Cleanse","Trait_Qi","Trait_Heal","Trait_BreakFocus","Trait_ForceMove","Trait_ForceMove-ForceMove","Trait_ForceMove-Pulled","Trait_ForceMove-Pushed","Trait_ForceMove-Fall","Trait_Illusion","Trait_Move","Trait_Move-FreeMove","Trait_Move-Jump","Trait_Move-Sneak","Trait_Move-Special","Trait_Move-Fly","Trait_Move-Teleport","Trait_Move-Temporal","Trait_Structure","Trait_Terrain","Trait_Damage","Trait_DamageTrue","Trait_DamageEvasion","Trait_DamageEgo","Trait_Delayed","Trait_Focus","Trait_OnEnter","Trait_PerRound","Trait_PerTurn","Trait_PerConflict","Trait_Permanent","Trait_Resonator","Trait_Social","Trait_Soc-Wood","Trait_Soc-Fire","Trait_Soc-Earth","Trait_Soc-Metal","Trait_Soc-Water","Trait_SkillCheck-DC","Trait_SkillCheck-Defense","Trait_Trigger","Trait_MeleeWeapon","Trait_Hammer","Trait_HeavyBlade","Trait_LightBlade","Trait_Polearm","Trait_Whip","Trait_RangedWeapon","Trait_Bow","Trait_Handgun","Trait_Longshot","Trait_Scattershot","Trait_ThrownBlade","Trait_Ingested","Trait_Inhalent","Trait_Magitech","Trait_Medkit","Trait_DustContainer","Trait_FishingTool","Trait_Edible","Trait_Flammable","Trait_Flexible","Trait_Frozen","Trait_Loud","Trait_Resonant","Trait_Sharp","Trait_Sturdy","Trait_Transparent"],"PageSet":["PageSet_Character Creator","PageSet_Core","PageSet_TechType","PageSet_Advancement"],"IsPlayer":["IsPlayer_No","IsPlayer_Yes","IsPlayer_Epic","IsPlayer_Generic"],"Popup":["Popup_PopupActive","Popup_PopupName","Popup_SubMenuActive","Popup_SubMenuActiveId","Popup_InspectPopupActive","Popup_ItemInspectionName","Popup_EquipmentInspectionName","Popup_ConsumablesInspectionName","Popup_GearInspectionName","Popup_GoodsInspectionName","Popup_TechniqueInspectionName","Popup_PerkInspectionName","Popup_InspectSelectGroup","Popup_InspectSelectType","Popup_InspectSelectId","Popup_ItemSelectCount","Popup_InspectSelectedList","Popup_InspectDraftSnapshot","Popup_StyleView","Popup_JobView","Popup_PerkView","Popup_PerkTab","Popup_SkillConfirm","Popup_AdvanceGains","Popup_JobSwap","Popup_BuyItem","Popup_InspectPurchaseAffordable","Popup_Cart","Popup_CartSlot","Popup_CartRemove","Popup_CartOpen","Popup_CartStep","Popup_InspectShowAdd","Popup_InspectAddType","Popup_InspectAddClick","Popup_ItemSelectName","Popup_ItemSelectDisplay","Popup_ItemSelectDisplayNeutral","Popup_ItemSelectDisplayWood","Popup_ItemSelectDisplayFire","Popup_ItemSelectDisplayEarth","Popup_ItemSelectDisplayMetal","Popup_ItemSelectDisplayWater","Popup_ItemSelectType","Popup_ItemSelectIsOn","Popup_ItemSelectVisible","Popup_ManualName","Popup_ManualActive","Popup_ManualCategory","Popup_ManualOpen","Popup_ManualSidebar","Popup_GuideInfoTitle","Popup_GuideInfoSubGroup","Popup_GuideInfoDesc","Popup_SearchButton"],"Chat":["Chat_Type","Chat_PostTarget","Chat_Target","Chat_Message","Chat_Language","Chat_LanguageTag","Chat_PrefixMode","Chat_PostContent","Chat_SetId","Chat_Emotes","Chat_DefaultEmote","Chat_PostName","Chat_PostURL","Chat_PostEmoteNote","Chat_OutfitName","Chat_OutfitEmotes","Chat_EmoteName","Chat_EmoteURL","Chat_OutfitDefault","Chat_OutfitDefaultURL"],"Lore":["Lore_Tier","Lore_SubType","Lore_Name","Lore_Description","Lore_Health","Lore_Mana","Lore_Mathematics","Lore_Nature","Lore_School","Lore_Spirit","Lore_Warfare","Lore_Zoology","Lore_Arboriculture","Lore_Farming","Lore_Fishing","Lore_Hunting","Lore_Legal","Lore_Mercantile","Lore_Mining","Lore_Alchemy","Lore_Architecture","Lore_Brewing","Lore_Cooking","Lore_Engineering","Lore_Glassblowing","Lore_Leatherworking","Lore_Sculpting","Lore_Smithing","Lore_Weaving"],"Forme":["Forme_SeeTechniques","Forme_ShowFromNonElement","Forme_ShowLevelRestricted","Forme_RecommendedStyles","Forme_Name","Forme_StyleTitle","Forme_StyleTechniques","Forme_StyleOpen","Forme_GeneralStyles","Forme_LegacyTechniques","Forme_LegacyBuild","Forme_Inspect","Forme_Delete","Forme_Tier","Forme_IsAdvanced","Forme_Actions","Forme_IsEquipped","Forme_Equip","Forme_EquipAdvanced","Forme_Unequip","Forme_ActionCount","Forme_SelectJob","Forme_JobSlot","Forme_JobSlotCount","Forme_AdvancedSlot","Forme_AdvancedSlotCount","Forme_StyleSlot","Forme_StyleSlotCount","Forme_DeleteAllStyles","Forme_SwapPosition","Forme_ShowAllEffects","Forme_HideAllEffects","Forme_HideUnusableTechniques","Forme_AllowOverspending","Forme_SpendingWarning","Forme_KeepActionFilter"],"Action":["Action_StyleIsVisible","Action_PerkIsVisible","Action_Use","Action_Inspect","Action_Delete","Action_Actions","Action_SetData","Action_Techniques","Action_ClearFilter","Action_CustomFilter","Action_BasicTechniques","Action_LearnedTechniques","Action_GuideRoundStart","Action_GuideTurnStart","Action_GuideCombat","Action_GuideSocial","Action_GuideOffTurn","Action_QiActions","Action_CallAssist","Action_CallAssistReminder","Action_FreeMove","Action_StyleFilter","Action_JobFilter","Action_FocusEffects","Action_FocusEffectsUpkeep","Action_FocusLimit","Action_FocusCost","Action_MaintainFree","Action_EndFocus","Action_PushThrough","Action_WoundsLeft","Action_NoRoundStart","Action_NoLimited","Action_NoJob","Action_NoStyles","Action_NoPerks","Action_NoGear","Action_NoConsumables","Action_NoPickedJob","Action_NoPickedStyle","Action_FinishUpkeep","Action_NextStep","Action_EndTurn","Action_FormeLoadCount","Action_FormeLoad","Action_FormeTechniques"],"Gear":["Gear_AutoEquipItems","Gear_Equip","Gear_Unequip","Gear_Delete","Gear_Inspect","Gear_Buy","Gear_Remove","Gear_CountUp","Gear_CountDown","Gear_ItemOpen","Gear_BeltSlot","Gear_BeltUse","Gear_BeltRemove","Gear_ItemOnBelt","Gear_AddToBelt","Gear_BeltWarning","Gear_Use","Gear_Cook","Gear_UnequipAll","Gear_EquipmentSlot","Gear_ConsumableSlot","Gear_ConsumeIngredients","Gear_EquippedItemTraits","Gear_EquipmentIsVisible","Gear_ConsumableIsVisible","Gear_GearIsVisible","Gear_FoodIsVisible","Gear_CookingIsVisible","Gear_ItemName","Gear_ItemType","Gear_ItemIsEquipped","Gear_ItemEquipMenu","Gear_ItemGroup","Gear_ItemStats","Gear_ItemTrait","Gear_ItemDescription","Gear_UpdateEquipment","Gear_RemoveEquipment","Gear_UpdateConsumables","Gear_RemoveConsumables","Gear_CookingEvent","Gear_ActiveRecipe","Gear_MealCount","Gear_UpdateCooking","Gear_CookingScore","Gear_ActiveIngredientList"],"PatternType":["Pattern_Target","Pattern_Targets","Pattern_Target/Self","Pattern_Object","Pattern_Objects","Pattern_Space","Pattern_Spaces","Pattern_Line","Pattern_Wide Line","Pattern_Cone","Pattern_Blast","Pattern_Blast(5H)","Pattern_Radial"],"Note":["Note_GenName","Note_GenFullName","Note_GenGender","Note_GenHomeRegion","Note_GenRace","Note_GenPersonality","Note_GenMotivation","Note_GenerateCharacter","Note_UseGeneration","Note_ClearBackground","Note_NotebookCount","Note_NotebookActions","Note_NotebookName","Note_NotebookContents","Note_NotebookOpen","Note_NotebookDelete","Note_NotebookClear","Note_NotebookClearConfirm","Note_NotebookReload","Note_NotebookClose","Note_NotebookSave","Note_NotebookIsDirty","Note_OpenNotebook","Note_OpenNotebookActions","Note_PageType","Note_PageDisplay","Note_PagePost","Note_PageDelete","Note_PageTemplateData","Note_PageContents","Note_PageLocation","Note_PageArea","Note_PageDate","Note_PageTime","Note_PageCharName","Note_PageCharURL","Note_PageCharEmote","Note_PageCharLanguage","Note_PageQuestName","Note_PageChapter","Note_PagePart"],"Perk":["Perk_Second Affinity","Perk_Spirit Conduit","Perk_Corrosion Magic","Perk_Miasma Awakening","Perk_Mana Magic","Perk_Mana Overflow Awakening","Perk_Mana Severing Awakening","Perk_Light Magic","Perk_Radiance Awakening","Perk_Invisibility Awakening","Perk_Enhancement Magic","Perk_Kindling Life Awakening","Perk_Shadow Magic","Perk_Umbral Blasts Awakening","Perk_Gravity Magic","Perk_Gravity Flux Awakening","Perk_Blood Magic","Perk_Blood Surge Awakening","Perk_Hemomancy Awakening","Perk_Force Magic","Perk_Telekinesis Awakening","Perk_Time Magic","Perk_Time Dilation Awakening","Perk_Sound Magic","Perk_Sound Sculpting Awakening","Perk_Domain Awakening","Perk_Shadow Awakening","Perk_Hypnosis Awakening","Perk_Forager","Perk_Night Watch","Perk_Hearty Eater","Perk_Nimble Traveler","Perk_Sixth Sense","Perk_Master Engineer","Perk_Light Fingers","Perk_Crime Scene Reader","Perk_Speed Reader","Perk_Tracker","Perk_Lie Detector","Perk_Field Surgeon","Perk_Coroner","Perk_Glyph Breaker","Perk_Master Tinker","Perk_Storm Rider","Perk_Forger","Perk_Master of Disguise","Perk_Spirit Warden","Perk_Weed and Wash","Perk_Grounded","Perk_Douse and Dry","Perk_Unshakable","Perk_Wildstride","Perk_Non Slip Footing","Perk_Master Chef","Perk_Ether Sensitive","Perk_Ether Tracker","Perk_Object Manifest","Perk_Familiar Vessel","Perk_Possession","Perk_Binding Bargain"],"Skill":["Skill_Aesthetics","Skill_Agility","Skill_Aim","Skill_Alchemy","Skill_Analyze","Skill_Charm","Skill_Cook","Skill_Demoralize","Skill_Energize","Skill_Engineer","Skill_Empathy","Skill_Flux","Skill_Glyphwork","Skill_Inspire","Skill_Martial","Skill_Materialize","Skill_Medicine","Skill_Misdirect","Skill_Musicianship","Skill_Notice","Skill_Physio","Skill_Physique","Skill_Pilot","Skill_Rationalize","Skill_Resonance","Skill_Tinker","Skill_Transmute"],"Language":["Lang_Minere","Lang_Junal","Lang_Apollen","Lang_Emotion","Lang_Dustell","Lang_Muralic","Lang_Shira","Lang_Cert","Lang_Ciel","Lang_Citeq","Lang_Manstan","Lang_Salkan","Lang_Sansic","Lang_Silq","Lang_Lib","Lang_Kleikan","Lang_Shorespeak","Lang_Verdeni","Lang_Empathy","Lang_Jovean","Lang_Mytikan"],"LoreCategory":["LoreCat_Academic","LoreCat_Profession","LoreCat_Craftmanship","LoreCat_Geography","LoreCat_History","LoreCat_Culture"],"Job":["Job_Vanguard","Job_Fighter","Job_Labourer","Job_Brawler","Job_Warden","Job_Sentinel","Job_Athlete","Job_Sniper","Job_Rogue","Job_Exemplar","Job_Hunter","Job_Operator","Job_Warmage","Job_Geomancer","Job_Kineticist","Job_Trooper","Job_Strategist","Job_Tactician","Job_Bard","Job_Spellwright","Job_Healer","Job_Medic","Job_Preacher","Job_Alchemist","Job_Advocate","Job_Courtier","Job_Merchant","Job_Diplomat"],"JobStyle":["JStyle_Vanguard","JStyle_Fighter","JStyle_Labourer","JStyle_Brawler","JStyle_Warden","JStyle_Sentinel","JStyle_Athlete","JStyle_Sniper","JStyle_Rogue","JStyle_Exemplar","JStyle_Hunter","JStyle_Operator","JStyle_Warmage","JStyle_Geomancer","JStyle_Kineticist","JStyle_Trooper","JStyle_Strategist","JStyle_Tactician","JStyle_Bard","JStyle_Spellwright","JStyle_Healer","JStyle_Medic","JStyle_Preacher","JStyle_Alchemist","JStyle_Advocate","JStyle_Courtier","JStyle_Merchant","JStyle_Diplomat"],"Status":["Stat_Blinded","Stat_Burst","Stat_Engaged","Stat_Ethereal","Stat_Exhausted","Stat_Float","Stat_Focus","Stat_Frozen","Stat_Grappled","Stat_Hidden","Stat_Injured","Stat_Invisible","Stat_Mantle","Stat_Paralyzed","Stat_Restrained","Stat_Unconscious","Stat_Aflame","Stat_Burn Aegis","Stat_Chilled","Stat_Cold Aegis","Stat_Dazed","Stat_Dodge","Stat_Dying","Stat_Earthblight","Stat_Empowered","Stat_Hindered","Stat_Immobilized","Stat_Jolted","Stat_Magnetized","Stat_Prone","Stat_Quickened","Stat_Sand Aegis","Stat_Shielded","Stat_Shock Aegis","Stat_Sickened","Stat_Soaked","Stat_Static","Stat_Stunned","Stat_Vined","Stat_Agreeable","Stat_Angered","Stat_Calmed","Stat_Distracted","Stat_Doubt","Stat_Encouraged","Stat_Flustered","Stat_Frightened","Stat_Overjoyed","Stat_Oppositional","Stat_Persevering","Stat_Rally","Stat_Surprised","Stat_Steadfast"]},"subGroup":{"":["Attribute","Skill","SkillGroup","Archetype","Job","JobStyle","Knowledge","Language","LoreCategory","Lore","Style","StyleType","Forme","Action","Technique","PageSet","Page","Title","Popup","Data","Advancement","Training","Perk","Defense","Sense","DefIcon","InnateDefenseType","InnateSenseType","StatBonus","General","Chat","Combat","Social","Influence","SeverityRank","RequestType","DamageType","TerrainFxType","Trait","Status","Condition","Emotion","Harmony","PerkGroup","JobClass","JobGroup","StyleCategory","StyleGroup","StyleSubGroup","BasicStyleGroup","AdvancedGroup","BranchGroup","GearGroup","ResourceType","Goods","Gear","Consumable","Equipment","EquipmentType","EquipmentFilterType","ConsuType","ConsuFilterType","GearType","GoodsType","FoodType","IngType","LocationType","AnimalType","Currency","ToolSlot","ConsumableSlot","Note","PersonalityType","MotivationType","PatternType","TechFilterType","TechBaseFilter","TechAutoFilter","PerkAutoFilter","GuideCat","System","_max","_true","_rank","_build","_filter","_subfilter","_expand","_tab","_page","_info","_exit","_finish","_origin","_learn","_pts","_tech","_techset","_perk","_expertise","_gear","_affinity","_error","_refresh","_submenu","_db","_visible","_evaluation","_moreinfo","Human","Spirit","Unaspected","Wood","WoodF","Fire","FireF","Earth","EarthF","Metal","MetalF","Water","WaterF","Def_BOD","Def_PRC","Def_QCK","Def_CNV","Def_INT","Def_RSN","Page_ActiveSkills","Page_SocialSkills","Page_WorldSkills","SB_LowDef","SB_MedDef","SB_GoodDef","SB_GreatDef","SB_ExcellentDef","AttributeValueMediocre","AttributeValueGreat","AttributeValueGood","AttributeValueAverage","AttributeValueBad","LoreTier0","LoreTier1","LoreTier2","LoreTier3","GeneralLoreTier0","GeneralLoreTier1","Request_Simple","Request_Inconvenient","Request_Disruptive","Request_Serious","Request_Life-Changing","Walthair","EastSea","Khem","Aridsha","Ceres","Colswei","Dowfeng","Wayling","Novus","Male","Female","NonBinary","Notebook","Category","post-Notes","post-Info","post-Location","post-System","post-Chapter","post-History","post-Speak","post-Whisper","post-Yell","post-Comms","post-Think","post-Describe","Speak","Whisper","Yell","Comms","Think","Describe","PostToChat","PostToNotebook","Dawn","Morning","Midday","Evening","Night","Deepnight","Harmony_Rest","Harmony_Food","Harmony_Passion","InfluenceTrait","InfluenceIdeal","InfluenceBond","InfluenceGoal","Svr_LowSeverity","Svr_ModerateSeverity","Svr_HighSeverity","Dmg_Burn","Dmg_Cold","Dmg_Energy","Dmg_Force","Dmg_Piercing","Dmg_Psyche","Dmg_Tension","Dmg_Weapon","Ter_Darkness","Ter_Fog","Ter_Harsh","Ter_Heavy","Ter_Liftstream","Ter_Light","Ter_Slippery","Ter_Sodden","PerkGroup_Origin Perks","PerkGroup_Stat Boost Perks","JobClass_Simple","JobClass_Intermediate","JobClass_Advanced","JobClass_Common","JobGroup_Vanguard","JobGroup_Athlete","JobGroup_Operator","JobGroup_Strategist","JobGroup_Healer","JobGroup_Advocate","StyleCategory_Forme","StyleCategory_Gear","StyleCategory_Basic","StyleCategory_Combat","StyleCategory_Social","StyleCategory_Deprecated","StyleGroup_Combat Arts","StyleGroup_Control Arts","StyleGroup_Social Arts","GearGroup_HeadGear","GearGroup_FaceGear","GearGroup_ChestGear","GearGroup_ArmGear","GearGroup_LegGear","GearGroup_FootGear","EquipType_Weapon","EquipType_Apparel","EquipType_Tool","ConsuType_Recovery","ConsuType_Tonic","ConsuType_Bomb","GearType_Supplies","GearType_Implements","GearType_Records","GoodsType_Material","GoodsType_Goods","GoodsType_Animal Good","FoodType_Beverage","IngType_Compound","IngType_Supplement","IngType_Protein","IngType_Starch","IngType_Sugar","IngType_Fruit","IngType_Vegetable","LocationType_Coastal","LocationType_Cold","LocationType_Desert","LocationType_Forest","LocationType_Grassland","LocationType_Jungle","LocationType_Mountain","LocationType_Plains","LocationType_Swamp","LocationType_Tropical","LocationType_Volcanic","AnimalType_Beast","AnimalType_Bird","AnimalType_Lizard","Attr_BOD","Attr_PRC","Attr_QCK","STR","Attr_CNV","ESS","Attr_RSN","Attr_INT","Check","CombatDetails","FlatDC","Title_Harmony","BoostStyleTech","BoostGearTech","BoostPerkTech","KeySkills","Level","CR","MaxCR","SB_MAX","PotencyDice","Edge","Potency","SkillExpertise","DamageBonus","TechENLimit","XP","AdvancementJob","AdvancementSkill","AdvancementTechnique","AdvancementPerkTransfer","JobTier","JobTechniques","LearnStyle","StyleTechniques","TrainingKnowledge","TrainingTechniques","PP","BonusTraining","Def_Brace","Def_Warding","Def_Evasion","Def_Resolve","Def_Insight","Def_Logic","WillBreak","CharSheetName","SheetName","FullName","DisplayName","QuickDescription","Backstory","Age","Gender","HomeRegion","Homeland","Ethnicity","Ancestry","Affinity","AdvancedAffinity","SecondaryAffinity","AffinityAspect","BonusAttributePoints","JobSlots","AdvancedSlots","StyleSlots","EquipmentSlots","ConsumableSlots","Jin","Qi","Cmb_Wounds","TargetHV","Cmb_DamageResist","Cmb_BurnResist","Cmb_ColdResist","Cmb_EnergyResist","Cmb_ForceResist","Cmb_PiercingResist","Cmb_PsycheResist","Soc_Favor","TargetFavor","RepeatingInfluences","Soc_Influence","Soc_Personality","Soc_Motivation","Soc_Severity","Soc_RequestCheck","Soc_Impatience","Trait_Break","Trait_Brutal","Trait_ForceMove-ForceMove","Trait_ForceMove-Pulled","Trait_ForceMove-Pushed","Trait_ForceMove-Fall","Trait_Move-FreeMove","Trait_Move-Jump","Trait_Move-Fly","Trait_Move-Teleport","Trait_Move-Temporal","Trait_Damage","Trait_DamageTrue","Trait_DamageEvasion","Trait_DamageEgo","Trait_Delayed","Trait_Focus","Trait_OnEnter","Trait_PerRound","Trait_PerTurn","Trait_PerConflict","Trait_Permanent","Trait_Resonator","Trait_Social","Trait_Soc-Wood","Trait_Soc-Fire","Trait_Soc-Earth","Trait_Soc-Metal","Trait_Soc-Water","Trait_SkillCheck-DC","Trait_SkillCheck-Defense","Trait_Trigger","Trait_MeleeWeapon","Trait_RangedWeapon","PageSet_Character Creator","PageSet_Core","PageSet_TechType","PageSet_Advancement","Page_Origin","Page_Jobs","Page_Skills","Page_Knowledge","Page_Language","Page_Lore","Page_Attributes","Page_Styles","Page_LearnTechniques","Page_AdvancedStyles","Page_Forme","Page_JobStyles","Page_Character","Page_Overview","Page_OverviewCharacter","Page_OverviewResources","Page_OverviewStatus","Page_Details","Page_Post","Page_Options","Page_Gear","Page_Equipped","Page_GearCurrency","Page_GearEquipment","Page_GearItems","Page_GearConsumables","Page_GearGoods","Page_SlotEmpty","Page_AddItem","Page_AddMeleeWeapon","Page_AddRangedWeapon","Page_AddTool","Page_AddCommsTool","Page_AddLightTool","Page_AddBindingsTool","Page_AddMiscTool","Page_AddHeadGear","Page_AddFaceGear","Page_AddChestGear","Page_AddArmGear","Page_AddLegGear","Page_AddFootGear","Page_AddMiscGear","Page_AddRecoveryItem","Page_AddTonicItem","Page_AddBombItem","Page_AddBeverageItem","Page_AddMaterial","Page_AddCompound","Page_AddAnimalGood","Page_AddSupplement","Page_AddFruit","Page_AddVegetable","Page_AddStarch","Page_Actions","Page_Techniques","Page_Advancement","Page_AdvancementSummary","Page_Perks","Page_Sidebar","Page_NPC","Page_Notes","Title_Origin","Title_Background","Title_BackgroundGenerator","Title_StatSummary","Title_Conflict","Title_DerivedStats","Title_DerivedSurvival","Title_DerivedMovement","Title_DerivedCombat","Title_OriginAdvancement","Title_Advancement","Title_ShowTechnique","Title_UseTechnique","Title_LearnNewStyles","Title_PerkTechniques","Title_StyleFilterOption","Title_QuickStyleFilter","Title_PerkStyleFilter","Title_ExpandedStyleFilters","Title_Chat","Title_Emotes","Title_LanguageSelect","Title_LanguageCommon","Title_GeneralLore","Title_LoreCategory","Title_SpecializedLore","Title_Skills","Title_Outfits","Title_EquippedGear","Title_Notebook","Title_Techniques","Title_TechniqueChange","Title_ChangeAffinity","Title_Debug","Title_Settings","Title_CharacterCreation","Title_InstantConsumables","Title_EquipmentAndConsumables","Title_EquippedInstantConsumables","Title_Name","Title_FamilyName","Title_StartingData","Title_StartingJin","Title_YourJin","Title_Currency","Title_InspectionItemCost","Title_JobsByDifficulty","Title_MainRole","Title_SubRole","Title_JobSort","Title_NextSection","Title_PrevSection","Title_AddSpecialization","Title_AddOutfit","Delete","LessInfo","Title_IsPlayer","Title_EpicVitality","Title_EpicPotency","IsPlayer_No","IsPlayer_Yes","IsPlayer_Epic","IsPlayer_Generic","Loading","Popup_PopupActive","Popup_PopupName","Popup_SubMenuActive","Popup_SubMenuActiveId","Popup_InspectPopupActive","Popup_ItemInspectionName","Popup_EquipmentInspectionName","Popup_ConsumablesInspectionName","Popup_GearInspectionName","Popup_GoodsInspectionName","Popup_TechniqueInspectionName","Popup_PerkInspectionName","Popup_InspectSelectGroup","Popup_InspectSelectType","Popup_InspectSelectId","Popup_ItemSelectCount","Popup_InspectSelectedList","Popup_InspectDraftSnapshot","Popup_StyleView","Popup_JobView","Popup_PerkView","Popup_PerkTab","Popup_SkillConfirm","Popup_AdvanceGains","Popup_JobSwap","Popup_BuyItem","Popup_InspectPurchaseAffordable","Popup_Cart","Popup_CartSlot","Popup_CartRemove","Popup_CartOpen","Popup_CartStep","TechPopupValues","ItemPopupValues","Popup_InspectShowAdd","Popup_InspectAddType","Popup_InspectAddClick","Popup_ItemSelectName","Popup_ItemSelectDisplay","Popup_ItemSelectDisplayNeutral","Popup_ItemSelectDisplayWood","Popup_ItemSelectDisplayFire","Popup_ItemSelectDisplayEarth","Popup_ItemSelectDisplayMetal","Popup_ItemSelectDisplayWater","Popup_ItemSelectType","Popup_ItemSelectIsOn","Popup_ItemSelectVisible","Popup_ManualName","Popup_ManualActive","Popup_ManualCategory","Popup_ManualOpen","Popup_ManualSidebar","LoreRankName","LoreTotal","GuideMoreInfoValues","Popup_GuideInfoTitle","Popup_GuideInfoSubGroup","Popup_GuideInfoDesc","Popup_SearchButton","Chat_Type","Chat_PostTarget","Chat_Target","Chat_Message","Chat_Language","Chat_LanguageTag","Chat_PrefixMode","Chat_PostContent","RepeatingActiveEmotes","RepeatingActiveEmotesNotes","Chat_SetId","Chat_Emotes","Chat_DefaultEmote","Chat_PostName","Chat_PostURL","Chat_PostEmoteNote","Chat_OutfitName","Chat_OutfitEmotes","Chat_EmoteName","Chat_EmoteURL","RepeatingOutfits","Chat_OutfitDefault","Chat_OutfitDefaultURL","RepeaterAcademic","RepeaterProfession","RepeaterCraftmanship","RepeaterGeography","RepeaterHistory","RepeaterCulture","Lore_Tier","Lore_SubType","Lore_Name","Lore_Description","Forme_SeeTechniques","Forme_ShowFromNonElement","Forme_ShowLevelRestricted","Forme_RecommendedStyles","RepeatingTechFilters","RepeatingStyles","RepeatingStyleSets","RepeatingPerks","Action_StyleIsVisible","Action_PerkIsVisible","Forme_Name","Forme_StyleTitle","Forme_StyleTechniques","Forme_StyleOpen","Forme_GeneralStyles","Forme_LegacyTechniques","Forme_LegacyBuild","Forme_Inspect","Forme_Delete","Forme_Tier","Forme_IsAdvanced","Forme_Actions","Forme_IsEquipped","Forme_Equip","Forme_EquipAdvanced","Forme_Unequip","Forme_ActionCount","Forme_SelectJob","Forme_JobSlot","Forme_JobSlotCount","Forme_AdvancedSlot","Forme_AdvancedSlotCount","Forme_StyleSlot","Forme_StyleSlotCount","Forme_DeleteAllStyles","Forme_SwapPosition","Forme_ShowAllEffects","Forme_HideAllEffects","Forme_HideUnusableTechniques","Forme_AllowOverspending","Forme_SpendingWarning","Forme_KeepActionFilter","Action_Use","Action_Inspect","Action_Delete","Action_Actions","Action_SetData","Action_Techniques","Action_ClearFilter","Action_CustomFilter","RepeatingFormeTech","RepeatingTechRoundStart","RepeatingTechTurnStart","RepeatingTechSwift","RepeatingTechAside","RepeatingTechTempo","RepeatingTechBasic","RepeatingTechQuick","RepeatingTechFull","RepeatingTechSocial","RepeatingTechReaction","RepeatingTechPassive","RepeatingTechBoost","RepeatingTechBrief","RepeatingTechShort","RepeatingTechLong","RepeatingTechOther","Action_BasicTechniques","Action_LearnedTechniques","Action_GuideRoundStart","Action_GuideTurnStart","Action_GuideCombat","Action_GuideSocial","Action_GuideOffTurn","Action_QiActions","Action_CallAssist","Action_CallAssistReminder","Action_FreeMove","Action_StyleFilter","Action_JobFilter","Action_FocusEffects","Action_FocusEffectsUpkeep","Action_FocusLimit","Action_FocusCost","Action_MaintainFree","Action_EndFocus","Action_PushThrough","Action_WoundsLeft","Action_NoRoundStart","Action_NoLimited","Action_NoJob","Action_NoStyles","Action_NoPerks","Action_NoGear","Action_NoConsumables","Action_NoPickedJob","Action_NoPickedStyle","Action_FinishUpkeep","Action_NextStep","Action_EndTurn","Action_FormeLoadCount","Action_FormeLoad","FormeTechDisplayVer","Action_FormeTechniques","RepeatingPermaTech","ActionsPermaTech","ActionsJobTech","ActionsAdvTech","ActionsPassiveTech","ActionsGearTech","ActionsBasicActions","ActionsBasicRecovery","ActionsBasicAttack","ActionsBasicSocial","ActionsBasicSpirit","RefreshTech","GearTech","BasicActions","BasicRecovery","BasicAttack","BasicSocial","BasicSpirit","RepeatingCustomTech","CustomTech","TechHeader","TechDisplayType","TechTrueName","TechActionType","TechActionName","TechActionTooltip","TechName","TechVersion","TechIsVisible","TechRequirement","TechAffinity","TechTier","TechDisplayName","TechResourceData","TechQiCost","TechWillCost","TechHarmonyCost","TechTargetingData","TechTargetDesc","TechTargetType","TechRange","TechLimit","TechForm","TechTrait","TechCoreDefense","TechTrigger","TechTraits","TechTraitsDesc","TechFlavorText","TechShowEffects","TechCoreEffect","TechOnEnter","TechCheckTitle","TechCheckEffect","TechEndEffect","TechWillBreakEffect","TechDef","ItemIsVisible","ItemName","ItemAction","ItemCount","ItemMainGroup","ItemGroup","ItemSubGroup","ItemBulk","ItemBaseValue","ItemTrait","ItemDescription","ItemCraft","ItemSlotOpen","ItemPerFive","Gear_AutoEquipItems","Gear_Equip","Gear_Unequip","Gear_Delete","Gear_Inspect","Gear_Buy","Gear_Remove","Gear_CountUp","Gear_CountDown","Gear_ItemOpen","Gear_BeltSlot","Gear_BeltUse","Gear_BeltRemove","Gear_ItemOnBelt","Gear_AddToBelt","Gear_BeltWarning","Gear_Use","Gear_Cook","Gear_UnequipAll","Gear_EquipmentSlot","Gear_ConsumableSlot","Gear_ConsumeIngredients","Gear_EquippedItemTraits","RepeatingEquipment","RepeatingConsumables","RepeatingSyncedEquipment","RepeatingGear","RepeatingFoods","RepeatingCooking","Gear_EquipmentIsVisible","Gear_ConsumableIsVisible","Gear_GearIsVisible","Gear_FoodIsVisible","Gear_CookingIsVisible","Title_ClassData","Title_Spirit","Title_OpenCatalog","Gear_ItemName","Gear_ItemType","Gear_ItemIsEquipped","Gear_ItemEquipMenu","Gear_ItemGroup","Gear_ItemStats","Gear_ItemTrait","Gear_ItemDescription","Gear_UpdateEquipment","Gear_RemoveEquipment","Gear_UpdateConsumables","Gear_RemoveConsumables","Gear_CookingEvent","Gear_ActiveRecipe","Gear_MealCount","Gear_UpdateCooking","Gear_CookingScore","Gear_ActiveIngredientList","Pattern_Target","Pattern_Targets","Pattern_Target/Self","Pattern_Object","Pattern_Objects","Pattern_Space","Pattern_Spaces","Pattern_Line","Pattern_Wide Line","Pattern_Cone","Pattern_Blast","Pattern_Blast(5H)","Pattern_Radial","Title_LineOfSight","Title_Cover","Title_TechEffect","Title_TechDC","Title_TechDefense","Title_TechOnRound","Title_TechOnTurn","Title_TechOnEndFocus","Notebooks","Note_NotebookCount","Note_NotebookActions","Note_NotebookName","Note_NotebookContents","Note_NotebookOpen","Note_NotebookDelete","Note_NotebookClear","Note_NotebookClearConfirm","Note_NotebookReload","Note_NotebookClose","Note_NotebookSave","Note_NotebookIsDirty","Note_OpenNotebook","Note_OpenNotebookActions","NotebookPages","Note_PageType","Note_PageDisplay","Note_PagePost","Note_PageDelete","Note_PageTemplateData","Note_PageContents","Note_PageLocation","Note_PageArea","Note_PageDate","Note_PageTime","Note_PageCharName","Note_PageCharURL","Note_PageCharEmote","Note_PageCharLanguage","Note_PageQuestName","Note_PageChapter","Note_PagePart","Perk_Second Affinity","Perk_Spirit Conduit","Perk_Corrosion Magic","Perk_Miasma Awakening","Perk_Mana Magic","Perk_Mana Overflow Awakening","Perk_Mana Severing Awakening","Perk_Light Magic","Perk_Radiance Awakening","Perk_Invisibility Awakening","Perk_Enhancement Magic","Perk_Kindling Life Awakening","Perk_Shadow Magic","Perk_Umbral Blasts Awakening","Perk_Gravity Magic","Perk_Gravity Flux Awakening","Perk_Blood Magic","Perk_Blood Surge Awakening","Perk_Hemomancy Awakening","Perk_Force Magic","Perk_Telekinesis Awakening","Perk_Time Magic","Perk_Time Dilation Awakening","Perk_Sound Magic","Perk_Sound Sculpting Awakening","Perk_Domain Awakening","Perk_Shadow Awakening","Perk_Hypnosis Awakening","Perk_Forager","Perk_Night Watch","Perk_Hearty Eater","Perk_Nimble Traveler","Perk_Sixth Sense","Perk_Master Engineer","Perk_Light Fingers","Perk_Crime Scene Reader","Perk_Speed Reader","Perk_Tracker","Perk_Lie Detector","Perk_Field Surgeon","Perk_Coroner","Perk_Glyph Breaker","Perk_Master Tinker","Perk_Storm Rider","Perk_Forger","Perk_Master of Disguise","Perk_Spirit Warden","Perk_Weed and Wash","Perk_Grounded","Perk_Douse and Dry","Perk_Unshakable","Perk_Wildstride","Perk_Non Slip Footing","Perk_Master Chef","Perk_Ether Sensitive","Perk_Ether Tracker","Perk_Object Manifest","Perk_Familiar Vessel","Perk_Possession","Perk_Binding Bargain"],"BaseGroup":["GuideCat_Basics","GuideCat_Encounters","GuideCat_Techniques","System_CharacterCreation","GuideCat_StatusEffects","TechFilterType_TechCategory","TechFilterType_TechSource","TechFilterType_ActionType","TechFilterType_Targeting","TechFilterType_CombatKeywords","TechFilterType_SocialKeywords","TechFilterType_SupportKeywords","TechFilterType_UtilityKeywords","TechFilterType_Defense","TechFilterType_DamageType","TechFilterType_StatusGood","TechFilterType_StatusBad","TechFilterType_WeaponKeywords","TechFilterType_AthleticSkills","TechFilterType_MagicSkills","TechFilterType_SocialSkills","TechFilterType_WorldSkills","AutoFilter_MeleeWeapons","AutoFilter_RangedWeapons","AutoFilter_Athletics","AutoFilter_Social","AutoFilter_WoodMagic","AutoFilter_FireMagic","AutoFilter_EarthMagic","AutoFilter_MetalMagic","AutoFilter_WaterMagic","AutoFilter_UniversalMagic","AutoFilter_SpecialMagic","TechBaseFilter_GeneralCategory","TechBaseFilter_GeneralType","PerkFilter_Cost1Perk","PerkFilter_Cost2Perk","PerkFilter_Cost3Perk","EquipFilter_WeaponType","EquipFilter_WeaponKeywords","EquipFilter_ToolType","EquipFilter_ToolKeywords","EquipFilter_ApparelType"],"Basics":["GuideCat_Basics1"],"Encounters":["GuideCat_Encounters1","GuideCat_Encounters2","GuideCat_Encounters3","GuideCat_Encounters4","GuideCat_Encounters5"],"Techniques":["GuideCat_Techniques1","GuideCat_Techniques2","GuideCat_Techniques3","GuideCat_Techniques4","GuideCat_Techniques5","GuideCat_Techniques6","GuideCat_Techniques7","GuideCat_Techniques8","GuideCat_Techniques9","GuideCat_Techniques10"],"Character Creation":["GuideCat_CharacterCreation1"],"Status Effects":["GuideCat_StatusEffects1"],"ActiveSkills":["SkillGroup_Athletics","SkillGroup_Magic"],"SocialSkills":["SkillGroup_Persuade","SkillGroup_Cunning"],"WorldSkills":["SkillGroup_Craft","SkillGroup_Device","SkillGroup_Perception"],"Human":["Coastborne","Suntouched","Sandfolk","Plains-kin","Frostcloaked","Earthblood","Other"],"StyleCategory_Basic":["BasicGroup_BasicAction","BasicGroup_BasicDetection","BasicGroup_BasicSpirit"],"StyleCategory_Combat":["BasicGroup_BasicAttack","BasicGroup_BasicMovement","BasicGroup_BasicRecovery"],"StyleCategory_Social":["BasicGroup_BasicAgitation","BasicGroup_BasicInfluence","BasicGroup_BasicRequest"],"Combat Arts":["StyleSubGroup_Fast Melee Attacks","StyleSubGroup_Forceful Melee Attacks","StyleSubGroup_Resonant Melee Attacks","StyleSubGroup_Fast Ranged Attacks","StyleSubGroup_Forceful Ranged Attacks","StyleSubGroup_Resonant Ranged Attacks"],"Control Arts":["StyleSubGroup_Area Control","StyleSubGroup_Terrain Molding","StyleSubGroup_Energy Control","StyleSubGroup_Material Control","StyleSubGroup_Enhanced Transmutation"],"Support Arts":["StyleSubGroup_Damage Mitigation","StyleSubGroup_Positioning","StyleSubGroup_Enhancement","StyleSubGroup_Mythical"],"Social Arts":["StyleSubGroup_Magical Assistance","StyleSubGroup_Charming Influence","StyleSubGroup_Compelling Influence","StyleSubGroup_Subtle Influence"],"Wood":["Personality_Cultivator","Personality_Pioneer","Personality_Visionary","Personality_Idealist","Motivation_Change","Motivation_Discovery","Motivation_Growth","Motivation_Legacy"],"Fire":["Personality_Zealot","Personality_Charmer","Personality_Catalyst","Personality_Leader","Motivation_Devotion","Motivation_Glory","Motivation_Momentum","Motivation_Warmth"],"Earth":["Personality_Bastion","Personality_Realist","Personality_Traditionalist","Personality_Provider","Motivation_Preservation","Motivation_Protection","Motivation_Stability","Motivation_Sustenance"],"Metal":["Personality_Stoic","Personality_Purist","Personality_Arbiter","Personality_Blade","Motivation_Excellence","Motivation_Mastery","Motivation_Order","Motivation_Truth"],"Water":["Personality_Sage","Personality_Mystic","Personality_Schemer","Personality_Adapter","Motivation_Absolution","Motivation_Enlightenment","Motivation_Knowledge","Motivation_Mystery"],"Category":["TechFilterType_Combat","TechFilterType_Social","TechFilterType_Utility"],"Source":["TechFilterType_Basic","TechFilterType_Job","TechFilterType_Style","TechFilterType_Gear","TechFilterType_Perk"],"Action Type":["TechFilterType_RoundStartAction","TechFilterType_TurnStartAction","TechFilterType_SwiftAction","TechFilterType_AsideAction","TechFilterType_TempoAction","TechFilterType_QuickAction","TechFilterType_FullAction","TechFilterType_SocialAction","TechFilterType_ReactionAction","TechFilterType_BriefAction","TechFilterType_ShortAction","TechFilterType_LongAction","TechFilterType_PassiveAction","TechFilterType_BoostAction"],"Targeting":["TechFilterType_RangeSelf","TechFilterType_RangeMelee","TechFilterType_RangeClose","TechFilterType_RangeShort","TechFilterType_RangeShortArea","TechFilterType_RangeLong","TechFilterType_RangeLongArea","TechFilterType_RangeSpecial"],"Melee Weapon Styles":["AutoFilter_AdvancingBlades","AutoFilter_DancingBlade","AutoFilter_FlowingBlades","AutoFilter_RushingBlade","AutoFilter_SuddenBlades","AutoFilter_TwinBlades","AutoFilter_CleavingGreatblade","AutoFilter_FellingGreatblade","AutoFilter_PunishingGreatblade","AutoFilter_RagingGreatblade","AutoFilter_RecklessGreatblade","AutoFilter_RelentlessGreatblade","AutoFilter_RootedGreatblade","AutoFilter_SweepingGreatblade","AutoFilter_WhirlingGreatblade","AutoFilter_BreakerHammer","AutoFilter_CrushingHammer","AutoFilter_DrawingHammer","AutoFilter_LaunchingHammer","AutoFilter_PinningHammer","AutoFilter_QuakeHammer","AutoFilter_AerialPolearm","AutoFilter_BulwarkPolearm","AutoFilter_ChargingPolearm","AutoFilter_ImpalingPolearm","AutoFilter_ReachingPolearm","AutoFilter_SoaringPolearm","AutoFilter_CoilingLash","AutoFilter_TrippingLash","AutoFilter_WhipArts"],"Ranged Weapon Styles":["AutoFilter_FulldrawArchery","AutoFilter_PreciseArchery","AutoFilter_SkirmishArchery","AutoFilter_SnaringArchery","AutoFilter_VolleyArchery","AutoFilter_CloseQuartersGunplay","AutoFilter_CoveringFire","AutoFilter_Gunslinging","AutoFilter_RunningGunplay","AutoFilter_CalledShots","AutoFilter_OverwatchSniping","AutoFilter_Sniping","AutoFilter_Bladestorm","AutoFilter_BurstBladecasting","AutoFilter_PinningBlades","AutoFilter_QuickBladecasting"],"Athletics Styles":["AutoFilter_BindingGrapple","AutoFilter_BrawlingFist","AutoFilter_BreakingFist","AutoFilter_CloudHands","AutoFilter_CraneWing","AutoFilter_DrunkenFist","AutoFilter_EvasiveStrikes","AutoFilter_FallingStarKicks","AutoFilter_ForcefulFist","AutoFilter_Grappler","AutoFilter_GrindingFist","AutoFilter_IronBody","AutoFilter_JointLocks","AutoFilter_MantisHooks","AutoFilter_MonkeySpirit","AutoFilter_PressurePoints","AutoFilter_RedirectingHands","AutoFilter_ShadowSteps","AutoFilter_SkywardKicks","AutoFilter_SweepingThrows","AutoFilter_SwiftformStrikes","AutoFilter_TigerClaw","AutoFilter_WhirlwindKicks"],"Negotiation Styles":["AutoFilter_Antagonism","AutoFilter_Appeals","AutoFilter_Bewilderment","AutoFilter_Deception","AutoFilter_Intimidation","AutoFilter_Provocation","AutoFilter_ReasonedFavor","AutoFilter_RousingConviction","AutoFilter_Undermining"],"Wood Magic Styles":["AutoFilter_BloomingFields","AutoFilter_Herbalism","AutoFilter_Overgrowth","AutoFilter_TimberConjuring","AutoFilter_VerdantHealing","AutoFilter_WhisperingLeaves","AutoFilter_WindBlades","AutoFilter_WindCurrents","AutoFilter_WindForce","AutoFilter_WindGliding","AutoFilter_WindborneFlight","AutoFilter_WoodDust"],"Fire Magic Styles":["AutoFilter_BlazingFlames","AutoFilter_FireBolts","AutoFilter_FireFields","AutoFilter_FlameGuard","AutoFilter_GlassDust","AutoFilter_Glassworking","AutoFilter_JetControl","AutoFilter_JetFlight","AutoFilter_Smoke"],"Earth Magic Styles":["AutoFilter_Cataclysm","AutoFilter_EarthenEmpowerment","AutoFilter_EarthenLeaping","AutoFilter_HazardousGround","AutoFilter_SandGuard","AutoFilter_StoneConjuring","AutoFilter_StoneDust","AutoFilter_TerrainShaping"],"Metal Magic Styles":["AutoFilter_IronArmor","AutoFilter_IronConjuring","AutoFilter_Lightning","AutoFilter_MagneticFlight","AutoFilter_MagneticGliding","AutoFilter_MetalDust","AutoFilter_ShockBolts","AutoFilter_ShockGuard"],"Water Magic Styles":["AutoFilter_ColdBolts","AutoFilter_ColdGuard","AutoFilter_Frost","AutoFilter_FrozenFields","AutoFilter_IceConjuring","AutoFilter_IceDust","AutoFilter_IceSheets","AutoFilter_Messaging","AutoFilter_Purification","AutoFilter_Springs","AutoFilter_StormCalling","AutoFilter_Tides","AutoFilter_WaterHealing","AutoFilter_WaterShaping"],"Universal Magic Styles":["AutoFilter_BurstArts","AutoFilter_DustFlux","AutoFilter_DustGrasp","AutoFilter_DustShaping","AutoFilter_HeavyDustGrasp","AutoFilter_KiProjection","AutoFilter_MatterConjuring","AutoFilter_MatterConstruction","AutoFilter_RawForce","AutoFilter_SpiritWalking"],"General Styles":["AutoFilter_FieldMedicine"],"Special Magic Styles":["AutoFilter_AcidsAndPoisons","AutoFilter_BloodMending","AutoFilter_BloodSurge","AutoFilter_Darkness","AutoFilter_Enhancement","AutoFilter_GravityFlux","AutoFilter_GravityForce","AutoFilter_Hemomancy","AutoFilter_Illusion","AutoFilter_Invisibility","AutoFilter_KindlingLife","AutoFilter_Mana","AutoFilter_ManaOverflow","AutoFilter_ManaSevering","AutoFilter_Miasma","AutoFilter_Radiance","AutoFilter_SonicBlasts","AutoFilter_SoundSculpting","AutoFilter_StasisForce","AutoFilter_Telekinesis","AutoFilter_Teleportation","AutoFilter_TimeDilation","AutoFilter_UmbralBlasts","AutoFilter_DomainShaping","AutoFilter_ShadowForm","AutoFilter_Hypnosis"],"General Usage":["TechBaseFilter_Combat","TechBaseFilter_Social","TechBaseFilter_Utility"],"General Type":["TechBaseFilter_Basic","TechBaseFilter_Style","TechBaseFilter_Gear"],"Weapon Category":["EquipFilter_Melee","EquipFilter_Ranged"],"Tool Category":["EquipFilter_Comms","EquipFilter_Bindings","EquipFilter_Light","EquipFilter_Misc"],"Apparel Category":["EquipFilter_Chest","EquipFilter_Head","EquipFilter_Eyes","EquipFilter_Back","EquipFilter_Arms","EquipFilter_Legs","EquipFilter_Feet"],"CoreResource":["HP","WILL","Surge","Cmb_Vitality"],"QiStat":["StartQi"],"Skill":["Recall","Initiative"],"CombatStat":["Cmb_HV"],"MoveStat":["Cmb_Mv","Cmb_MvDash"],"Combat Keyword":["Trait_Accurate","Trait_AP","Trait_Truehit"],"Social Keyword":["Trait_Favor","Trait_Influence","Trait_Request"],"Support Keyword":["Trait_Cleanse","Trait_Qi","Trait_Heal"],"Utility Keyword":["Trait_BreakFocus","Trait_ForceMove","Trait_Illusion","Trait_Move","Trait_Move-Sneak","Trait_Move-Special","Trait_Structure","Trait_Terrain"],"Martial Trait":["Trait_Hammer","Trait_HeavyBlade","Trait_LightBlade","Trait_Polearm","Trait_Whip"],"Aim Trait":["Trait_Bow","Trait_Handgun","Trait_Longshot","Trait_Scattershot","Trait_ThrownBlade"],"Consumable Trait":["Trait_Ingested","Trait_Inhalent"],"Tool Trait":["Trait_Magitech","Trait_Medkit","Trait_DustContainer","Trait_FishingTool"],"Item Trait":["Trait_Edible","Trait_Flammable","Trait_Flexible","Trait_Frozen","Trait_Loud","Trait_Resonant","Trait_Sharp","Trait_Sturdy","Trait_Transparent"],"Crafting":["System_CraftingBlueprint","System_CraftingRecipe","System_CraftSkillCheck","System_CraftSkillCheckBlueprint","System_CraftSkillCheckTraining","System_CraftSkillCheckBlueprintTraining","System_CraftTimeBlueprint","System_CraftTime","System_CraftingComponent","System_CraftMaterials"],"Cooking":["System_Cooking","System_HighQualityMeals"],"SysBasics":["System_GoldenRules","System_SkillChecks","System_ChoosingToFail","System_Bonuses","System_AdvantageDisadvantage"],"SysEncounter":["System_Encounters","System_Round","System_Phase","System_TakingATurn","System_ChannelingQi","System_TheGrid","System_Adjacency","System_Attacking","System_HealthDamage","System_WillDamage","System_CombatEncounters","System_PhaseRouted","System_Momentum","System_NegotiationEncounters","System_Requests"],"SysEncounter2":["System_ImprovingFavor","System_Personality"],"SysEncounter3":["System_Impatience","System_OutOfStyleAction"],"SysTech Header":["System_FormatOfTechniques"],"SysTech Properties":["System_TechniqueName","System_ActionCost"],"SysTech Properties2":["System_TargettingStyle"],"SysTech Properties3":["System_ResourceCost"],"SysTech Properties4":["System_Effects","System_FreeEffects","System_SkillCheckEffects","System_OnEnterEffects","System_WillbreakEffects","System_BasicTech"],"Technique":["Title_Targetting"],"Generator":["Note_GenName","Note_GenFullName","Note_GenGender","Note_GenHomeRegion","Note_GenRace","Note_GenPersonality","Note_GenMotivation","Note_GenerateCharacter","Note_UseGeneration","Note_ClearBackground"],"Craft":["Skill_Aesthetics","Skill_Alchemy","Skill_Cook","Skill_Engineer"],"Athletics":["Skill_Agility","Skill_Aim","Skill_Martial","Skill_Physique"],"Perception":["Skill_Analyze","Skill_Empathy","Skill_Notice","Skill_Resonance"],"Persuade":["Skill_Charm","Skill_Inspire","Skill_Rationalize"],"Cunning":["Skill_Demoralize","Skill_Misdirect"],"Magic":["Skill_Energize","Skill_Flux","Skill_Materialize","Skill_Physio","Skill_Transmute"],"Device":["Skill_Glyphwork","Skill_Medicine","Skill_Musicianship","Skill_Pilot","Skill_Tinker"],"Walthair":["Lang_Minere","Lang_Shorespeak","Lang_Verdeni"],"Aridsha":["Lang_Junal","Lang_Dustell","Lang_Muralic","Lang_Shira"],"Khem":["Lang_Apollen","Lang_Kleikan"],"Animal/Spirit":["Lang_Emotion"],"Ceres":["Lang_Cert","Lang_Ciel","Lang_Citeq","Lang_Manstan","Lang_Salkan","Lang_Sansic","Lang_Silq"],"Colswei":["Lang_Lib"],"Special":["Lang_Empathy","Lang_Jovean","Lang_Mytikan"],"Academic":["LoreCat_Academic","Lore_Health","Lore_Mana","Lore_Mathematics","Lore_Nature","Lore_School","Lore_Spirit","Lore_Warfare","Lore_Zoology"],"Profession":["LoreCat_Profession","Lore_Arboriculture","Lore_Farming","Lore_Fishing","Lore_Hunting","Lore_Legal","Lore_Mercantile","Lore_Mining"],"Craftmanship":["LoreCat_Craftmanship","Lore_Alchemy","Lore_Architecture","Lore_Brewing","Lore_Cooking","Lore_Engineering","Lore_Glassblowing","Lore_Leatherworking","Lore_Sculpting","Lore_Smithing","Lore_Weaving"],"Geography":["LoreCat_Geography"],"History":["LoreCat_History"],"Culture":["LoreCat_Culture"],"JobClass_Common":["Job_Vanguard","Job_Athlete","Job_Operator","Job_Strategist","Job_Healer","Job_Advocate","JStyle_Vanguard","JStyle_Athlete","JStyle_Operator","JStyle_Strategist","JStyle_Healer","JStyle_Advocate"],"JobClass_Simple":["Job_Fighter","Job_Labourer","Job_Sniper","Job_Rogue","Job_Warmage","Job_Medic","Job_Courtier","JStyle_Fighter","JStyle_Labourer","JStyle_Sniper","JStyle_Rogue","JStyle_Warmage","JStyle_Medic","JStyle_Courtier"],"JobClass_Intermediate":["Job_Brawler","Job_Warden","Job_Exemplar","Job_Hunter","Job_Geomancer","Job_Kineticist","Job_Tactician","Job_Bard","Job_Preacher","Job_Merchant","Job_Diplomat","JStyle_Brawler","JStyle_Warden","JStyle_Exemplar","JStyle_Hunter","JStyle_Geomancer","JStyle_Kineticist","JStyle_Tactician","JStyle_Bard","JStyle_Preacher","JStyle_Merchant","JStyle_Diplomat"],"JobClass_Advanced":["Job_Sentinel","Job_Trooper","Job_Spellwright","Job_Alchemist","JStyle_Sentinel","JStyle_Trooper","JStyle_Spellwright","JStyle_Alchemist"],"Status":["Stat_Blinded","Stat_Burst","Stat_Engaged","Stat_Ethereal","Stat_Exhausted","Stat_Float","Stat_Focus","Stat_Frozen","Stat_Grappled","Stat_Hidden","Stat_Injured","Stat_Invisible","Stat_Mantle","Stat_Paralyzed","Stat_Restrained","Stat_Unconscious"],"Condition":["Stat_Aflame","Stat_Burn Aegis","Stat_Chilled","Stat_Cold Aegis","Stat_Dazed","Stat_Dodge","Stat_Dying","Stat_Earthblight","Stat_Empowered","Stat_Hindered","Stat_Immobilized","Stat_Jolted","Stat_Magnetized","Stat_Prone","Stat_Quickened","Stat_Sand Aegis","Stat_Shielded","Stat_Shock Aegis","Stat_Sickened","Stat_Soaked","Stat_Static","Stat_Stunned","Stat_Vined"],"Emotion":["Stat_Agreeable","Stat_Angered","Stat_Calmed","Stat_Distracted","Stat_Doubt","Stat_Encouraged","Stat_Flustered","Stat_Frightened","Stat_Overjoyed","Stat_Oppositional","Stat_Persevering","Stat_Rally","Stat_Surprised","Stat_Steadfast"]},"mainGroup":{},"formulaMods":{"CR":["Attribute","Skill","Knowledge","Style","Technique","Influence","SB_MAX","PotencyDice","Edge","Def_Brace","Def_Warding","Def_Evasion","Def_Resolve","Def_Insight","Def_Logic","HP","WILL","Recall","Initiative","Cmb_HV"],"BonusAttributePoints":["Attribute"],"AdvancementSkill":["Skill"],"Level":["Advancement","Perk","Perk_Second Affinity","Perk_Spirit Conduit","Perk_Corrosion Magic","Perk_Miasma Awakening","Perk_Mana Magic","Perk_Mana Overflow Awakening","Perk_Mana Severing Awakening","Perk_Light Magic","Perk_Radiance Awakening","Perk_Invisibility Awakening","Perk_Enhancement Magic","Perk_Kindling Life Awakening","Perk_Shadow Magic","Perk_Umbral Blasts Awakening","Perk_Gravity Magic","Perk_Gravity Flux Awakening","Perk_Blood Magic","Perk_Blood Surge Awakening","Perk_Hemomancy Awakening","Perk_Force Magic","Perk_Telekinesis Awakening","Perk_Time Magic","Perk_Time Dilation Awakening","Perk_Sound Magic","Perk_Sound Sculpting Awakening","Perk_Domain Awakening","Perk_Shadow Awakening","Perk_Hypnosis Awakening","Perk_Forager","Perk_Night Watch","Perk_Hearty Eater","Perk_Nimble Traveler","Perk_Sixth Sense","Perk_Master Engineer","Perk_Light Fingers","Perk_Crime Scene Reader","Perk_Speed Reader","Perk_Tracker","Perk_Lie Detector","Perk_Field Surgeon","Perk_Coroner","Perk_Glyph Breaker","Perk_Master Tinker","Perk_Storm Rider","Perk_Forger","Perk_Master of Disguise","Perk_Spirit Warden","Perk_Weed and Wash","Perk_Grounded","Perk_Douse and Dry","Perk_Unshakable","Perk_Wildstride","Perk_Non Slip Footing","Perk_Master Chef","Perk_Ether Sensitive","Perk_Ether Tracker","Perk_Object Manifest","Perk_Familiar Vessel","Perk_Possession","Perk_Binding Bargain"],"BonusTraining":["Advancement"],"PotencyDice":["Edge"],"Edge":["Potency"],"CR+2":["DamageBonus","TechENLimit"],"Attr_BOD":["Def_Brace","HP","Skill_Energize","Skill_Martial","Skill_Materialize","Skill_Physique","Skill_Pilot","Skill_Resonance"],"Attr_PRC":["Def_Warding","Skill_Agility","Skill_Aim","Skill_Flux","Skill_Martial","Skill_Musicianship","Skill_Tinker","Skill_Transmute"],"Attr_QCK":["Def_Evasion","Initiative","Skill_Agility","Skill_Cook","Skill_Glyphwork","Skill_Medicine","Skill_Physio","Skill_Tinker"],"Attr_CNV":["Def_Resolve","WILL","Cmb_HV","Skill_Cook","Skill_Demoralize","Skill_Energize","Skill_Inspire","Skill_Materialize","Skill_Pilot","Skill_Resonance"],"Attr_INT":["Def_Insight","Initiative","Skill_Aesthetics","Skill_Charm","Skill_Empathy","Skill_Medicine","Skill_Misdirect","Skill_Notice","Skill_Physio"],"Attr_RSN":["Def_Logic","Recall","Skill_Alchemy","Skill_Analyze","Skill_Engineer","Skill_Glyphwork","Skill_Misdirect","Skill_Rationalize","Skill_Transmute"],"":["Skill_Aesthetics","Skill_Aim","Skill_Alchemy","Skill_Analyze","Skill_Charm","Skill_Demoralize","Skill_Engineer","Skill_Empathy","Skill_Flux","Skill_Inspire","Skill_Musicianship","Skill_Notice","Skill_Physique","Skill_Rationalize"],"Recall":["LoreCat_Academic","Lore_Health","Lore_Mana","Lore_Mathematics","Lore_Nature","Lore_School","Lore_Spirit","Lore_Warfare","Lore_Zoology","LoreCat_Profession","Lore_Arboriculture","Lore_Farming","Lore_Fishing","Lore_Hunting","Lore_Legal","Lore_Mercantile","Lore_Mining","LoreCat_Craftmanship","Lore_Alchemy","Lore_Architecture","Lore_Brewing","Lore_Cooking","Lore_Engineering","Lore_Glassblowing","Lore_Leatherworking","Lore_Sculpting","Lore_Smithing","Lore_Weaving","LoreCat_Geography","LoreCat_History","LoreCat_Culture"]},"techMods":{"_tech":["Influence","SB_MAX","Edge","DamageBonus","TechENLimit","Def_Brace","Def_Warding","Def_Evasion","Def_Resolve","Def_Insight","Def_Logic","JobSlots","AdvancedSlots","StyleSlots","EquipmentSlots","ConsumableSlots","HP","WILL","Surge","StartQi","Recall","Initiative","Cmb_Vitality","Cmb_HV","Cmb_DamageResist","Cmb_BurnResist","Cmb_ColdResist","Cmb_EnergyResist","Cmb_ForceResist","Cmb_PiercingResist","Cmb_PsycheResist","Cmb_Mv","Cmb_MvDash"],"_techset":["SB_MAX","Edge","DamageBonus","TechENLimit","Recall"],"_gear":["Def_Brace","Def_Warding","Def_Evasion","EquipmentSlots","ConsumableSlots","HP","WILL","Surge","StartQi","Initiative","Cmb_Vitality","Cmb_HV","Cmb_DamageResist","Cmb_BurnResist","Cmb_ColdResist","Cmb_EnergyResist","Cmb_ForceResist","Cmb_PiercingResist","Cmb_PsycheResist","Cmb_Mv","Cmb_MvDash"]},"hasMax":{"true":["Data","Advancement","Training","General","CR","XP","BonusTraining","HP","WILL","Surge","Qi","Cmb_Vitality","Soc_Favor","Soc_Impatience"]}},
             _max = "_max",
             _true = "_true",
             _rank = "_rank",

@@ -1334,8 +1334,8 @@
     color: #e60aa0;
 }
 
-/* Token Options / Party Options cards (!tokenoptions, !partyoptions): a header with the
-   conflict phase, then rows of a grey label on the left and wrapping buttons on the right.
+/* Headers and labeled rows of the chat cards (Token Options, Party Options, the unit card): a
+   title with a note on the right, and a grey label on the left of each row or line of links.
    .sheet-wuxTitle is in each selector so these beat the 5px margin on .sheet-wuxTitle div. */
 .sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxOptHeader
 {
@@ -1384,19 +1384,6 @@
 {
     flex: 1 1 auto;
     min-width: 0px;
-}
-
-.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxOptButtons .sheet-wuxInlineRow
-{
-    white-space: nowrap;
-}
-
-/* The suggested next conflict step (Roll Init or Next Round). */
-.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxOptNext a[href^="!"]
-{
-    background-color: #2e7d32 !important;
-    border-color: #2e7d32 !important;
-    color: white !important;
 }
 
 .sheet-rolltemplate-responseBox .sheet-formattedTextbox 

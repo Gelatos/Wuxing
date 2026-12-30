@@ -299,7 +299,7 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
     };
 
     // Creates a new RepeatingCooking row for an ingredient and returns its row id.
-    const createCookingRow = function (charId, itemName, itemGroup) {
+    const createCookingRow = function (charId, itemName, itemGroup, count = 1) {
         const repeater        = new SandboxRepeatingSectionHandler("RepeatingCooking", charId);
         const nameField       = getGearField("ItemName");
         const countField      = getGearField("ItemCount");
@@ -310,7 +310,7 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
         const prefix          = `${repeater.repeatingSection}_${rowId}_`;
 
         createObj("attribute", { _characterid: charId, name: `${prefix}${nameField}`,      current: itemName });
-        createObj("attribute", { _characterid: charId, name: `${prefix}${countField}`,     current: 1 });
+        createObj("attribute", { _characterid: charId, name: `${prefix}${countField}`,     current: count });
         createObj("attribute", { _characterid: charId, name: `${prefix}${visibleField}`,   current: "on" });
         createObj("attribute", { _characterid: charId, name: `${prefix}${mainGroupField}`, current: "Goods" });
         createObj("attribute", { _characterid: charId, name: `${prefix}${itemGroupField}`, current: itemGroup });
@@ -416,9 +416,9 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
     // ─── Commands ───────────────────────────────────────────────────────────────
 
     var
-        // !adventureoptions [location|||waterSource] — shows the Adventure Options window.
+        // !explorationoptions [location|||waterSource] — shows the Exploration Options window.
         // If location is provided, saves both values to state. If omitted, reads from state.
-        commandAdventureOptions = function (msg, content) {
+        commandExplorationOptions = function (msg, content) {
             const parts       = content ? content.split("|||") : [];
             const locationArg = parts[0] ? parts[0].trim() : "";
             const waterArg    = parts[1] ? parts[1].trim() : null;
@@ -443,32 +443,47 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
             }
 
             const locationData = getLocationData(resolved);
-            const outputLines  = [
-                `Adventure Options`,
-                `Current Environment: ${resolved}`,
-                waterSource && waterSource !== "No Water" ? `Water Source: ${waterSource}` : "",
-                `Item Density: ${itemDensity}`,
-                `[Gather Materials (Any)](!gather ${resolved})`
-            ].filter(function (l) { return l !== ""; });
+            // Laid out like the other option cards (!tokenoptions).
+            const card = TargetReference.OptionCard;
+            const hasWater = !!waterSource && waterSource !== "No Water";
+            const conditions = [hasWater ? `Water: ${waterSource}` : "No water", `Items: ${itemDensity}`];
+            let output = card.Header("Exploration Options", resolved);
+            output += `<div class="sheet-wuxOptNote">${conditions.join(" · ")}</div>`;
 
-            if (locationData != null && locationData.items.length > 0) {
-                const itemOptions = locationData.items
-                    .map(function (i) { return i.title || i.name; })
-                    .join("|");
-                outputLines.push(`[Gather Material](!gathermaterial ${resolved}@@@?{Choose Item|${itemOptions}})`);
+            const items = locationData != null ? locationData.items : [];
+            const forageButtons = [card.Button("Gather", `gather ${resolved}`)];
+            if (items.length > 0) {
+                const itemOptions = items.map(function (i) { return i.title || i.name; }).join("|");
+                forageButtons.push(card.Button("Search for Item",
+                    `gathermaterial ${resolved}@@@?{Choose Item|${itemOptions}}`));
+            }
+            forageButtons.push(card.Button("Hunt", "hunt"));
+            if (hasWater) {
+                forageButtons.push(card.Button("Fish", "fish"));
+            }
+            output += card.Section("Forage") + card.Grid(2, forageButtons);
+
+            // Everything that can be found here, a line for each kind.
+            if (items.length > 0) {
+                const groups = {};
+                items.forEach(function (item) {
+                    (groups[item.group] = groups[item.group] || []).push(item.name);
+                });
+                output += card.Section("Materials") + Object.keys(groups).sort().map(function (group) {
+                    return `<div class="sheet-wuxOptList"><span class="sheet-wuxOptListLabel">${group}</span><span>${groups[group].sort().join(", ")}</span></div>`;
+                }).join("");
             }
 
-            outputLines.push(`[See All Materials](!seematerials)`);
-            outputLines.push(`[Hunt](!hunt)`);
-            if (waterSource && waterSource !== "No Water") {
-                outputLines.push(`[Fish](!fish)`);
+            const isCooking = state.WuxCookingEvent.active;
+            const cookLinks = [card.Link("Recipes", "viewrecipes")];
+            if (isCooking) {
+                cookLinks.unshift(card.Link("View Pot", "viewcooking"));
             }
-            const cookingStatus = state.WuxCookingEvent.active
-                ? `A cooking event is currently active.`
-                : `No cooking event is currently active.`;
-            outputLines.push(`<div>&nbsp</div><div style='font-weight: bold'>Cooking</div><div>${cookingStatus}</div><div>[View Recipes](!viewrecipes)</div>`);
+            output += card.Section("Cook");
+            output += `<div class="sheet-wuxOptNote">${isCooking ? "A cooking event is in progress" : "No cooking event is in progress"}</div>`;
+            output += card.Links("More", cookLinks);
 
-            const messageObject = new SystemInfoMessage(outputLines);
+            const messageObject = new SystemInfoMessage(output);
             messageObject.setSender("Wuxing");
             if (isExplicit) {
                 WuxMessage.Send(messageObject);
@@ -477,8 +492,14 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
             }
         },
 
-        // !gather <LocationTitle> — rolls Notice for each selected token and grants random loot.
+        // !gather [LocationTitle] — rolls Notice for each selected token and grants random loot.
+        // With no location given, gathers where the party is (the last one explored).
         commandGather = function (msg, targets, locationTitle) {
+            locationTitle = locationTitle || (state.WuxAdventureState || {}).currentLocation || "";
+            if (!locationTitle) {
+                sendChat("System", `/w "${msg.who}" No location is set. Use Explore to set one first.`, null, { noarchive: true });
+                return;
+            }
             if (targets.length === 0) {
                 sendChat("System", `/w GM No tokens selected for gathering.`, null, { noarchive: true });
                 return;
@@ -929,8 +950,7 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                 hasIngredients ? formatIngredientList() : "No ingredients contributed yet.",
                 `-------------------`,
                 getMealCountText(),
-                `[View Recipes](!viewrecipes)`,
-                totalQuantity >= 5 ? `[Cook](!cook)` : ""
+                `[View Recipes](!viewrecipes)`
             ].filter(function (l) { return l !== ""; });
             const messageObject = new SystemInfoMessage(outputLines);
             messageObject.setSender("Wuxing");
@@ -1362,19 +1382,15 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
         },
 
         commandViewRecipes = function (msg) {
-            const meals = getMeals();
-            const sections = meals.map(function (meal) {
-                const components = formatComponentsForDisplay(meal.components);
-                const desc       = meal.description || "";
-                return desc
-                    ? `${meal.name}\n  ${desc}\n  Recipe: ${components}`
-                    : `${meal.name}\n  Recipe: ${components}`;
+            const card = TargetReference.OptionCard;
+            const entries = getMeals().map(function (meal) {
+                return `<div class="sheet-wuxOptEntry">`
+                    + `<div class="sheet-wuxOptEntryName">${meal.name}</div>`
+                    + `<div class="sheet-wuxOptEntryTag">${formatComponentsForDisplay(meal.components)}</div>`
+                    + (meal.description ? `<div class="sheet-wuxOptEntryText">${meal.description}</div>` : "")
+                    + `</div>`;
             });
-            const outputLines = [
-                "Meal Recipes",
-                sections.join("\n\n")
-            ];
-            const messageObject = new SystemInfoMessage(outputLines);
+            const messageObject = new SystemInfoMessage(card.Header("Meal Recipes", "") + entries.join(""));
             messageObject.setSender("Wuxing");
             WuxMessage.SendToSender(messageObject, msg);
         },
@@ -1428,21 +1444,20 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
             const participantNames = Object.values(state.WuxCookingEvent.tokens)
                 .map(function (t) { return t.displayName; });
 
-            const outputLines = wasActive
-                ? [
-                    "Cooking Event Updated",
-                    `Joined: ${formatNameList(targets.map(function (t) { return t.displayName; }))}`,
-                    `Participants: ${formatNameList(participantNames)}`,
-                    `[View Recipes](!viewrecipes)`
-                ]
-                : [
-                    "Cooking Event Started",
-                    `Participants: ${formatNameList(participantNames)}`,
-                    `Add ingredients using your character sheet's Cook button on each item.`,
-                    `When ready, use [Cook](!cook) to make the skill check.`,
-                    `[View Recipes](!viewrecipes)`
-                ];
-            const messageObject = new SystemInfoMessage(outputLines);
+            // Laid out like the other option cards.
+            const card = TargetReference.OptionCard;
+            const line = function (label, text) {
+                return `<div class="sheet-wuxOptList"><span class="sheet-wuxOptListLabel">${label}</span><span>${text}</span></div>`;
+            };
+            let output = card.Header("Cooking Event", wasActive ? "Updated" : "Started");
+            if (wasActive) {
+                output += line("Joined", formatNameList(targets.map(function (t) { return t.displayName; })));
+            }
+            output += line("Cooks", formatNameList(participantNames));
+            output += `<div class="sheet-wuxOptNote">On your character sheet, add ingredients with the Cook button on each item, lock them in, then press Cook Meal</div>`;
+            output += card.Links("More", [card.Link("View Pot", "viewcooking"), card.Link("Recipes", "viewrecipes")]);
+
+            const messageObject = new SystemInfoMessage(output);
             messageObject.setSender("Wuxing");
             WuxMessage.Send(messageObject);
         },
@@ -1706,13 +1721,53 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
             const status = waiting.length > 0
                 ? `Still waiting on ${formatNameList(waiting)}.`
                 : `Everyone has locked in. The meal is ready to cook.`;
-            sendChat("System", `${name} locked in their ingredients. ${status}`, null, { noarchive: true });
+            // In the red !a box, like the round upkeep, so the table sees it.
+            const lockedMessage = new AttackMessage([`${name} locked in their ingredients.`, status]);
+            lockedMessage.setSender("System");
+            WuxMessage.Send(lockedMessage);
         },
 
+        // Content: "charId". Adventure Options' Unlock (GM only). Undoes a lock-in: the
+        // character's ingredients never left the pot, so their rows are written back for
+        // them to change, and their sheet shows Lock In Ingredients again.
+        commandUnlockIngredients = function (msg, content) {
+            if (!playerIsGM(msg.playerid)) {
+                sendChat("System", `/w "${msg.who}" Only GMs can unlock ingredients.`, null, { noarchive: true });
+                return;
+            }
+            if (!state.WuxCookingEvent.active) {
+                sendChat("System", `/w GM No cooking event is in progress.`, null, { noarchive: true });
+                return;
+            }
+            const charId = content ? content.trim() : "";
+            const participant = state.WuxCookingEvent.tokens[charId];
+            if (!participant || !participant.lockedIn) {
+                sendChat("System", `/w GM That character has no locked-in ingredients.`, null, { noarchive: true });
+                return;
+            }
+
+            participant.lockedIn = false;
+            clearCookingRows(charId);
+            Object.values(state.WuxCookingEvent.ingredients)
+                .filter(function (ingredient) { return ingredient.charId === charId; })
+                .forEach(function (ingredient) {
+                    const group = (WuxGoods.Get(ingredient.name) || {}).group || "";
+                    ingredient.rowId = createCookingRow(charId, ingredient.name, group, ingredient.quantity);
+                });
+            setCharacterAttribute(charId, WuxDef.GetVariable("Gear_CookingIsVisible"), "0");
+
+            const name = participant.displayName || participant.charName;
+            const unlockedMessage = new AttackMessage([`${name}'s ingredients are unlocked.`,
+                `They can change them and lock in again.`]);
+            unlockedMessage.setSender("System");
+            WuxMessage.Send(unlockedMessage);
+        },
+
+        // Content: "charName". The sheet's Cook Meal button, the only way to cook.
         commandCook = function (msg, content) {
             const charName = content ? content.trim() : "";
-            if (!charName && !playerIsGM(msg.playerid)) {
-                sendChat("System", `/w "${msg.who}" Only GMs can trigger the cook.`, null, { noarchive: true });
+            if (!charName) {
+                sendChat("System", `/w "${msg.who}" Cook the meal from the Cooking Event on your character sheet.`, null, { noarchive: true });
                 return;
             }
             if (!state.WuxCookingEvent.active) {
@@ -1730,12 +1785,7 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                 return;
             }
 
-            const cookTarget   = charName
-                ? TargetReference.GetTargetDataByName(charName)
-                : (function () {
-                    const targets = TokenReference.GetTokenTargetDataArray(msg);
-                    return targets.length > 0 ? targets[0] : null;
-                })();
+            const cookTarget   = TargetReference.GetTargetDataByName(charName);
             const cookCharId   = cookTarget ? cookTarget.charId : null;
 
             const performCook = function (cookCheck, cookName) {
@@ -1795,8 +1845,8 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
 
         handleInput = function (msg, tag, content) {
             switch (tag) {
-                case "!adventureoptions":
-                    commandAdventureOptions(msg, content);
+                case "!explorationoptions":
+                    commandExplorationOptions(msg, content);
                     break;
                 case "!gather":
                     commandGather(msg, TokenReference.GetTokenTargetDataArray(msg), content);
@@ -1828,6 +1878,9 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                     break;
                 case "!lockingredients":
                     commandLockIngredients(msg, content);
+                    break;
+                case "!unlockingredients":
+                    commandUnlockIngredients(msg, content);
                     break;
                 case "!viewcooking":
                     commandViewCooking(msg);

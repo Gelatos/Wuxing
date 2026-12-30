@@ -1224,21 +1224,48 @@ var WuxDefinition = WuxDefinition || (function () {
         // The badge opens a Manual page with just this definition (OpenManualWithDefinitions,
         // Worker-Manual.js). A link that jumps to it inside the full Manual doesn't work: a click
         // follows a link or presses a button, never both.
-        buildLampTiles = function (definitions, getColorClass, getLabel) {
+        buildLampTiles = function (definitions, getColorClass) {
             let escape = text => (text || "").replace(/"/g, "&quot;");
             return `<div class="wuxLampTiles">${definitions.map(def =>
                 `<div class="wuxLampTile wuxSwitchRow ${getColorClass(def)}">
                 <input type="checkbox" class="wuxLampTileInput" name="${def.getAttribute()}" title="${escape(def.shortDescription)}">
-                <span class="wuxLampTileFace">${getLabel ? getLabel(def) : def.getTitle()}</span>
+                <span class="wuxLampTileFace">${def.getTitle()}</span>
                 ${WuxSheetMain.Button(def.getAttribute(WuxDef._moreinfo), `<span class="wuxHeaderInfoIcon">i</span>`,
                     "wuxManualButton wuxHeaderManualButton wuxSwitchRowInfo")}
                 </div>`).join("")}</div>`;
         },
 
-        // The three Dantian, lowest first: "Rest" over "Lower Dantian".
-        buildHarmonyTiles = function () {
-            return buildLampTiles(WuxHarmony.GetDantian(), () => "wuxLampTileHarmony",
-                def => `${def.abbreviation}<span class="wuxLampTileNote">${def.getTitle()}</span>`);
+        // Harmony as a path (WCSS-Base.css, "Harmony path"): the three Dantian as numbered lamps
+        // joined by a line, lowest first. A Dantian that can't open yet is dimmed: its hidden flag
+        // holds whether the one below it is open (Rest has none below, so its flag is always on).
+        buildHarmonyPath = function () {
+            let dantian = WuxHarmony.GetDantian();
+            return `<div class="wuxHarmonyPath">${dantian.map((def, index) =>
+                `<div class="wuxHarmonyStep wuxSwitchRow">
+                <input type="hidden" class="wuxHarmonyBelow-flag"${index > 0 ? ` name="${dantian[index - 1].getAttribute()}" value="0"` : ` value="on"`}>
+                <input type="checkbox" class="wuxHarmonyInput" name="${def.getAttribute()}" title="${def.getTitle()}">
+                <span class="wuxHarmonyFace">${index > 0 ? `<span class="wuxHarmonyLine"></span>` : ""}<span class="wuxHarmonyLamp">${index + 1}</span><span class="wuxHarmonyName">${def.abbreviation}</span></span>
+                <span class="wuxHarmonyFoot"><span class="wuxHarmonyNote">${def.getTitle().split(" ")[0]}</span>${WuxSheetMain.Button(def.getAttribute(WuxDef._moreinfo), `<span class="wuxHeaderInfoIcon">i</span>`,
+                    "wuxManualButton wuxHeaderManualButton wuxSwitchRowInfo")}</span>
+                </div>`).join("")}</div>`;
+        },
+
+        // CR as a path like Harmony's (WCSS-Base.css, "Rank path"): click a number to set it. The
+        // hidden flags hold the most the character's level allows, then the current CR. The steps are
+        // written highest first (the CSS lays them out in reverse), so a rule can pick a step and all
+        // those below it.
+        buildRankPath = function (definition, highest) {
+            let steps = "";
+            for (let i = highest; i >= 1; i--) {
+                steps += `<div class="wuxRankStep wuxRankStep${i}">
+                    ${i > 1 ? `<span class="wuxRankLine"></span>` : ""}<span class="wuxRankLamp">${i}</span>
+                    <input type="radio" class="wuxRankInput" name="${definition.getAttribute()}" value="${i}" title="Set ${definition.getTitle()} to ${i}">
+                    </div>`;
+            }
+            return buildHeader(definition, true) + "\n" +
+                `<input type="hidden" class="wuxRankMax-flag" name="${definition.getAttribute(WuxDef._max)}" value="0">
+                <input type="hidden" class="wuxRank-flag" name="${definition.getAttribute()}" value="0">
+                <div class="wuxRankPath">${steps}</div>`;
         },
 
         // extraContent (optional) - see buildTextInput's own comment above, same shape.
@@ -1282,7 +1309,8 @@ var WuxDefinition = WuxDefinition || (function () {
         BuildResourceField: buildResourceField,
         BuildSurgeAndWounds: buildSurgeAndWounds,
         BuildLampTiles: buildLampTiles,
-        BuildHarmonyTiles: buildHarmonyTiles,
+        BuildHarmonyPath: buildHarmonyPath,
+        BuildRankPath: buildRankPath,
         BuildSelect: buildSelect
     }
 }());
@@ -1552,7 +1580,7 @@ var WuxSheetSidebar = WuxSheetSidebar || (function () {
         buildResourcesSection = function () {
             let contents = `<div class="wuxStyledPage wuxSidebarResources">${WuxDefinition.BuildSurgeAndWounds()}
                 ${sidebarSubLabel(WuxDef.Get("Title_Harmony").getTitle())}
-                ${WuxDefinition.BuildHarmonyTiles()}</div>`;
+                ${WuxDefinition.BuildHarmonyPath()}</div>`;
             return sidebarSection(WuxDef.Get("Page_OverviewResources").getTitle(), WuxDef.Get("Check").getAttribute(), contents,
                 "wuxSidebarResourcesSection");
         },

@@ -174,18 +174,18 @@ var DisplayCoreCharacterSheet = DisplayCoreCharacterSheet || (function () {
                             return WuxSheetMain.Table.FlexTableGroup(`<div class="wuxCharBasics">${contents}</div>`);
                         },
 
-                        // Class Data card: the job dropdown, and the spirit dropdown while the
+                        // Class Data card: the job (a click opens the Change Job popup), and the spirit dropdown while the
                         // character is unaspected (their Spirit Affinity, AffinityAspect, is
                         // "0"; wuxCharSwapAspect-flag, WCSS-Footer.css), or their fixed
                         // Elemental Affinity once they have one. The same on the Character
                         // page and in the sidebar (buildStatSummaryStack); the two are never
-                        // on screen together, so they share the dropdowns' open/closed fields.
+                        // on screen together, so they share the spirit dropdown's open/closed field.
                         // showLevel: the sidebar's copy also sets the character's Level, in
                         // Character Creation only (levelRow).
                         classData = function (showLevel) {
                             return card(WuxSheetMain.Table.FlexTableGroup(`${WuxSheetMain.Header(WuxDef.GetTitle("Title_ClassData"))}<div class="wuxCharSwap">
                                 ${showLevel ? levelRow() : ""}
-                                ${swapRow(WuxDef.GetTitle("Job"), `<div class="wuxCharSwapJobList"><span class="wuxCharSwapJobNone">No job equipped</span>${jobChips()}</div>`, "wuxCharSwapJobRow", "dropjob")}
+                                ${swapRow(WuxDef.GetTitle("Job"), jobFace(), "wuxCharSwapJobRow")}
                                 <input type="hidden" class="wuxCharSwapAspect-flag" name="${WuxDef.GetAttribute("AffinityAspect")}" value="0">
                                 ${swapRow(WuxDef.GetTitle("Title_Spirit"), `<div class="wuxCharSwapSpiritList">${spiritPicks()}</div>`, "wuxCharSwapSpiritRow", "dropspirit")}
                                 <input type="hidden" class="wuxCharSwapAspected-flag" name="${WuxDef.GetAttribute("AffinityAspect")}" value="0">
@@ -216,7 +216,7 @@ var DisplayCoreCharacterSheet = DisplayCoreCharacterSheet || (function () {
                         // One swap row: its label, its chips below.
                         // rowClass (optional): names the row for its styles (WCSS-Footer.css).
                         // toggleSuffix (optional): makes it a dropdown, opened by a click on its
-                        // face (a checkbox laid over it, Title_ClassData's dropjob or
+                        // face (a checkbox laid over it, Title_ClassData's
                         // dropspirit; the worker clears it once something is picked).
                         swapRow = function (label, chips, rowClass, toggleSuffix) {
                             let toggle = toggleSuffix ? `<input type="checkbox" class="wuxCharSwapToggle" name="${WuxDef.GetAttribute("Title_ClassData", toggleSuffix)}" value="on">` : "";
@@ -226,17 +226,14 @@ var DisplayCoreCharacterSheet = DisplayCoreCharacterSheet || (function () {
                                 </div>`;
                         },
 
-                        // The character's jobs: one chip per job they have (its attribute is
-                        // not "0"), lit while equipped (its _learn slot). A click equips it
-                        // (Forme_SelectJob, WuxWorkerJobs.EquipJobFromEvent).
-                        jobChips = function () {
-                            let selectDef = WuxDef.Get("Forme_SelectJob");
-                            return WuxDef.Filter([new DatabaseFilterData("group", "Job")]).map(jobDef => {
-                                let jobName = jobDef.getTitle();
-                                return WuxSheetMain.HiddenSpanField(jobDef.getAttribute(),
-                                    `<input type="hidden" class="wuxJobSelection-flag" name="${jobDef.getAttribute(WuxDef._learn)}" value="0">
-                                    ${WuxSheetMain.Button(selectDef.getAttribute(), jobName, "wuxCharSwapChip", jobName)}`);
-                            }).join("");
+                        // The equipped job's name (its _learn slot is "on"), or that there is none.
+                        // Clicking it opens the Change Job popup (WuxWorkerJobs.OpenJobSwap,
+                        // printJobSwapOverlay).
+                        jobFace = function () {
+                            let names = WuxDef.Filter([new DatabaseFilterData("group", "Job")]).map(jobDef =>
+                                `<input type="hidden" class="wuxJobSelection-flag" name="${jobDef.getAttribute(WuxDef._learn)}" value="0"><span class="wuxCharSwapJobName">${jobDef.getTitle()}</span>`).join("");
+                            return WuxSheetMain.Button(WuxDef.GetAttribute("Popup_JobSwap", "_open"),
+                                `${names}<span class="wuxCharSwapJobNone">No job equipped</span><span class="wuxCharSwapJobChange">Change</span>`, "wuxCharSwapChip wuxCharSwapJobOpen");
                         },
 
                         // The spirits: one button per affinity (Affinity's _pick<name>,
@@ -262,9 +259,8 @@ var DisplayCoreCharacterSheet = DisplayCoreCharacterSheet || (function () {
                             contents += WuxDefinition.BuildText(levelDefinition, WuxSheetMain.Span(levelDefinition.getAttribute()), true);
 
                             // CR sits with the character's level, between Level and Experience.
-                            let crDefinition = WuxDef.Get("CR");
-                            contents += `<div class="wuxCharResourceRow"><div class="wuxCharResourceItem">${WuxDefinition.BuildResourceField(crDefinition,
-                                crDefinition.getAttribute(), `<span name="${crDefinition.getAttribute(WuxDef._max)}"></span>`)}</div></div>`;
+                            // 9 is the highest CR a level gives (WuxAdvancementWorkerBuild.getCharacterRank).
+                            contents += WuxDefinition.BuildRankPath(WuxDef.Get("CR"), 9);
 
                             let xpDefinition = WuxDef.Get("XP");
                             let ppDefinition = WuxDef.Get("PP");
@@ -319,6 +315,9 @@ var DisplayCoreCharacterSheet = DisplayCoreCharacterSheet || (function () {
 
                         conditions = function () {
                             let contents = "";
+                            contents += WuxSheetMain.Header(WuxDef.Get("Title_Harmony").getTitle());
+                            contents += WuxDefinition.BuildHarmonyPath();
+
                             let presetStatusDefs = WuxDef.Filter([new DatabaseFilterData("group", "Status")]).filter(def => def.presetStatus);
                             if (presetStatusDefs.length > 0) {
                                 let statusSectionDef = WuxDef.Get("Page_OverviewStatus");
@@ -328,9 +327,6 @@ var DisplayCoreCharacterSheet = DisplayCoreCharacterSheet || (function () {
                                 contents += WuxDefinition.BuildLampTiles(presetStatusDefs.filter(def => !def.hasRanks),
                                     def => harmfulStatuses.includes(def.name) ? "wuxLampTileHarm" : "wuxLampTileGood");
                             }
-
-                            contents += WuxSheetMain.Header(WuxDef.Get("Title_Harmony").getTitle());
-                            contents += WuxDefinition.BuildHarmonyTiles();
 
                             return WuxSheetMain.Table.FlexTableGroup(contents);
                         },
@@ -872,7 +868,8 @@ var DisplayGearSheet = DisplayGearSheet || (function () {
                 },
 
                 // This character's ingredients in the pot, until they lock in: count, name and
-                // type, with Remove (one back to the bag) and Delete (all of it back).
+                // type, with Remove (one back to the bag) and Delete (all of it back). With no
+                // row showing, a line says they have put nothing in (WCSS-Footer.css).
                 storedCooking = function () {
                     let repeatingDef = WuxDef.Get("RepeatingCooking");
                     let removeDef = WuxDef.Get("Gear_Remove");
@@ -899,7 +896,8 @@ var DisplayGearSheet = DisplayGearSheet || (function () {
 
                     return WuxSheetMain.HiddenAuxField(WuxDef.GetAttribute("Gear_CookingIsVisible"),
                         `<div class="wuxCookSubhead">${repeatingDef.getTitle()}</div>
-                        <div class="wuxCookMine">${repeaterContent}</div>`);
+                        <div class="wuxCookMine">${repeaterContent}</div>
+                        <div class="wuxCookPot wuxCookMineNone">You have not contributed any ingredients.</div>`);
                 },
 
                 // Everything owned, in the order the player arranged it (Rearrange). An
@@ -2230,7 +2228,7 @@ var DisplayPopups = DisplayPopups || (function () {
         print = function (sheetsDb) {
             let output = "";
             output += printInspectionPopup(sheetsDb != undefined ? sheetsDb.job : undefined);
-            return printBasePopupSheet(output) + printManualPopupOverlay() + printSkillConfirmOverlay() + printCreationConfirmOverlay() + printBuyItemOverlay() + printAdvanceGainsOverlay()
+            return printBasePopupSheet(output) + printManualPopupOverlay() + printSkillConfirmOverlay() + printCreationConfirmOverlay() + printBuyItemOverlay() + printAdvanceGainsOverlay() + printJobSwapOverlay(sheetsDb != undefined ? sheetsDb.job : undefined)
                 + WuxCharacterSheetBuilders.PrintInfluencePopupOverlay(WuxDef.Get("Soc_Personality"), "PersonalityType")
                 + WuxCharacterSheetBuilders.PrintInfluencePopupOverlay(WuxDef.Get("Soc_Motivation"), "MotivationType");
         },
@@ -2417,6 +2415,77 @@ var DisplayPopups = DisplayPopups || (function () {
                         ${text("techniques", "wuxGainsNote")}
                         ${text("nothing", "wuxGainsNote")}
                         <div class="wuxBuyButtons">${WuxSheetMain.Button(activeAttr, "Continue", "wuxBuyConfirm")}</div>
+                    </div>
+                </div>
+            </div>`;
+            return WuxSheetMain.PopupField(activeAttr, contents);
+        },
+
+        // The Change Job popup, opened from Class Data's Job row (WuxWorkerJobs.OpenJobSwap): the
+        // jobs the character knows, and what each would do to their stats. Picking one (_pick)
+        // only shows it; Change (_accept) equips it. Cancel closes it (the same field as the flag).
+        // The worker writes, for each stat of WuxJobSwap.Groups, its value now, the new one and
+        // the difference; _state is "current", "new" or "0" (no job known), and _same is "1" when a new job changes nothing.
+        // jobsDictionary: for each job's roles, listed under its name.
+        printJobSwapOverlay = function (jobsDictionary) {
+            let swapDef = WuxDef.Get("Popup_JobSwap");
+            let activeAttr = swapDef.getAttribute();
+            let pickAttr = swapDef.getAttribute("_pick");
+            let infoAttr = swapDef.getAttribute(WuxDef._info);
+            let stateFlag = `<input type="hidden" class="wuxJobSwapState-flag" name="${swapDef.getAttribute("_state")}" value="0">`;
+            let roles = jobName => {
+                let job = jobsDictionary != undefined ? jobsDictionary.get(jobName) : undefined;
+                return job != undefined ? [...new Set([job.role, job.subRole])].filter(role => role).join(" / ") : "";
+            };
+            let jobs = WuxDef.Filter([new DatabaseFilterData("group", "Job")]).map(jobDef => {
+                let jobName = jobDef.getTitle();
+                return WuxSheetMain.HiddenField(jobDef.getAttribute(), `<div class="wuxJobSwapJob">
+                    <input type="radio" class="wuxJobSwapInput" name="${pickAttr}" value="${jobName}" title="Show ${jobName}">
+                    <div class="wuxJobSwapFace">
+                        <span class="wuxJobSwapName">${jobName}</span>
+                        <input type="hidden" class="wuxJobSwapEquipped-flag" name="${jobDef.getAttribute(WuxDef._learn)}" value="0"><span class="wuxJobSwapEquipped">Equipped</span>
+                        <span class="wuxJobSwapRole">${roles(jobName)}</span>
+                    </div>
+                </div>`);
+            }).join("");
+            let statLine = name => {
+                let def = WuxDef.Get(name);
+                let field = part => swapDef.getAttribute(WuxJobSwap.GetStatSuffix(name, part));
+                return `<input type="hidden" class="wuxJobSwapDir-flag" name="${field("dir")}" value="0">
+                    <div class="wuxBuyLine wuxJobSwapLine">
+                        <span class="wuxGainsLabel">${def.isResource ? `Max ${def.getTitle()}` : def.getTitle()}</span>
+                        <span class="wuxJobSwapFigures"><span class="wuxJobSwapOld"><span name="${field("old")}"></span> &rarr;</span>
+                        <span class="wuxJobSwapNew" name="${field("new")}"></span>
+                        <span class="wuxJobSwapDiff" name="${field("diff")}"></span></span>
+                    </div>`;
+            };
+            let stats = WuxJobSwap.Groups.map(group =>
+                `<div class="wuxGainsHeading">${WuxDef.GetTitle(group.titleName)}</div>${group.stats.map(statLine).join("")}`).join("");
+            let contents = `<div class="wuxPopupOverlay wuxBuyOverlay wuxJobSwapOverlay">
+                <div class="wuxBuyBox wuxGainsBox wuxJobSwapBox">
+                    <div class="wuxBuyHead">${swapDef.getTitle()}</div>
+                    <div class="wuxBuyBody">
+                        <input type="hidden" class="wuxJobSwapCount-flag" name="${swapDef.getAttribute("_count")}" value="0">
+                        <div class="wuxJobSwapColumns">
+                            <div class="wuxJobSwapJobs">
+                                ${jobs}
+                                <div class="wuxGainsNote wuxJobSwapNoJobs">You don't know any jobs yet. Learn one on the Jobs page.</div>
+                                <div class="wuxGainsNote wuxJobSwapOneJob">Learn more jobs on the Jobs page to switch between them.</div>
+                            </div>
+                            <div class="wuxJobSwapStats">
+                                ${WuxSheetMain.HiddenField(infoAttr, `<div class="wuxJobSwapInfo"><span name="${infoAttr}"></span></div>`)}
+                                ${stats}
+                            </div>
+                        </div>
+                        <div class="wuxJobSwapFoot">
+                            ${WuxSheetMain.HiddenField(swapDef.getAttribute("_same"), `<div class="wuxGainsNote">This job gives you the same stats.</div>`)}
+                            ${stateFlag}
+                            <div class="wuxBuyButtons">
+                                ${WuxSheetMain.Button(activeAttr, "Cancel", "wuxBuyCancel")}
+                                ${WuxSheetMain.Button(swapDef.getAttribute("_accept"), `Change to <span name="${pickAttr}"></span>`, "wuxBuyConfirm wuxJobSwapAccept")}
+                                <div class="wuxButton wuxBuyConfirm wuxBuyConfirmOff wuxJobSwapCurrent"><span>Equipped</span></div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>`;

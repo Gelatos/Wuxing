@@ -975,6 +975,48 @@ var WuxWorkerActionsService = WuxWorkerActionsService || (function () {
             }
             return false;
         },
+        // Every stat techniques or gear can change: by a technique's Set or Boost effect, by gear,
+        // and all of them once each.
+        getModifierDefs = function () {
+            let [techSet, tech, gear] = [WuxDef._techset, WuxDef._tech, WuxDef._gear]
+                .map(techMod => WuxDef.Filter(new DatabaseFilterData("techMods", techMod)));
+            let names = new Set();
+            let all = techSet.concat(tech, gear).filter(def => !names.has(def.name) && names.add(def.name));
+            return {techSet: techSet, tech: tech, gear: gear, all: all};
+        },
+        // What applyBoosters reads. Call before run().
+        addBoosterMods = function (attributeHandler, modifierDefs, techBoosters, gearBoosters, perkBoosters) {
+            modifierDefs.all.forEach(def => attributeHandler.addFormulaMods(def));
+            addBoostStyleTechFormulaMods(attributeHandler, techBoosters);
+            addBoostGearTechFormulaMods(attributeHandler, gearBoosters);
+            addBoostStyleTechFormulaMods(attributeHandler, perkBoosters);
+            EdgeState.addMods(attributeHandler);
+        },
+        // Works out every stat with these boosts instead of the ones it has. Used to equip a job
+        // (setTechniqueBoosters) and to preview one (WuxWorkerJobs.OpenJobSwap).
+        applyBoosters = function (attrHandler, modifierDefs, techBoosters, gearBoosters, perkBoosters) {
+            [[modifierDefs.tech, WuxDef._tech], [modifierDefs.gear, WuxDef._gear], [modifierDefs.techSet, WuxDef._techset]].forEach(([defs, suffix]) => {
+                defs.forEach(def => {
+                    attrHandler.addUpdate(def.getVariable(suffix), 0);
+                    attrHandler.addUpdate(def.getVariable(suffix, WuxDef._info), JSON.stringify([]));
+                });
+            });
+
+            addBoostStyleTechModifiers(attrHandler, techBoosters);
+            addBoostGearTechModifiers(attrHandler, gearBoosters);
+            addBoostStyleTechModifiers(attrHandler, perkBoosters);
+
+            modifierDefs.all.forEach(def => attrHandler.addUpdate(
+                def.isResource ? def.getVariable(WuxDef._max) : def.getVariable(), def.formula.getValue(attrHandler)));
+            EdgeState.updateStats(attrHandler);
+        },
+        // A copy to work things out on: it reads what attrHandler does, but what's written to it
+        // stays in the copy and is never saved.
+        copyForPreview = function (attrHandler) {
+            let copy = Object.create(attrHandler);
+            copy.update = Object.assign({}, attrHandler.update);
+            return copy;
+        },
         setTechniqueBoosters = function (attrHandler) {
             Debug.Log("Setting technique boosters");
             let techBoosters = attrHandler.parseJSON(WuxDef.GetVariable("BoostStyleTech"));
@@ -1008,39 +1050,8 @@ var WuxWorkerActionsService = WuxWorkerActionsService || (function () {
                 vitalityDef.getVariable(), vitalityDef.getVariable(WuxDef._max)]);
             let combatDetailsHandler = new CombatDetailsHandler(attributeHandler);
             
-            // grab all formulas that get modified based on techniques
-            let allModifierDefs = [];
-            let allModifierDefNames = new Set();
-            let techniqueSetModifierDefs = WuxDef.Filter(new DatabaseFilterData("techMods", WuxDef._techset));
-            for (let item of techniqueSetModifierDefs) {
-                if (!allModifierDefNames.has(item.name)) {
-                    allModifierDefNames.add(item.name);
-                    allModifierDefs.push(item);
-                }
-            }
-            let techniqueModifierDefs = WuxDef.Filter(new DatabaseFilterData("techMods", WuxDef._tech));
-            for (let item of techniqueModifierDefs) {
-                if (!allModifierDefNames.has(item.name)) {
-                    allModifierDefNames.add(item.name);
-                    allModifierDefs.push(item);
-                }
-            }
-            let gearModifierDefs = WuxDef.Filter(new DatabaseFilterData("techMods", WuxDef._gear));
-            for (let item of gearModifierDefs) {
-                if (!allModifierDefNames.has(item.name)) {
-                    allModifierDefNames.add(item.name);
-                    allModifierDefs.push(item);
-                }
-            }
-
-            // add the formula mods
-            for (let item of allModifierDefs) {
-                attributeHandler.addFormulaMods(item);
-            }
-
-            addBoostStyleTechFormulaMods(attributeHandler, techBoosters);
-            addBoostGearTechFormulaMods(attributeHandler, gearBoosters);
-            addBoostStyleTechFormulaMods(attributeHandler, perkBoosters);
+            let modifierDefs = getModifierDefs();
+            addBoosterMods(attributeHandler, modifierDefs, techBoosters, gearBoosters, perkBoosters);
             WuxWorkerGear.AddSlotStateMods(attributeHandler);
 
             // Only the stats whose values change are written. Everything this writes is read
@@ -1048,45 +1059,16 @@ var WuxWorkerActionsService = WuxWorkerActionsService || (function () {
             // equip or style change, and each one written redraws its part of the sheet.
             attributeHandler.diffMainUpdate = true;
             let writtenVariables = [];
-            techniqueModifierDefs.forEach(def => writtenVariables.push(def.getVariable(WuxDef._tech), def.getVariable(WuxDef._tech, WuxDef._info)));
-            gearModifierDefs.forEach(def => writtenVariables.push(def.getVariable(WuxDef._gear), def.getVariable(WuxDef._gear, WuxDef._info)));
-            techniqueSetModifierDefs.forEach(def => writtenVariables.push(def.getVariable(WuxDef._techset), def.getVariable(WuxDef._techset, WuxDef._info)));
-            allModifierDefs.forEach(def => writtenVariables.push(
+            modifierDefs.tech.forEach(def => writtenVariables.push(def.getVariable(WuxDef._tech), def.getVariable(WuxDef._tech, WuxDef._info)));
+            modifierDefs.gear.forEach(def => writtenVariables.push(def.getVariable(WuxDef._gear), def.getVariable(WuxDef._gear, WuxDef._info)));
+            modifierDefs.techSet.forEach(def => writtenVariables.push(def.getVariable(WuxDef._techset), def.getVariable(WuxDef._techset, WuxDef._info)));
+            modifierDefs.all.forEach(def => writtenVariables.push(
                 def.isResource ? def.getVariable(WuxDef._max) : def.getVariable()));
             attributeHandler.addMod(writtenVariables);
-            EdgeState.addMods(attributeHandler);
 
             attributeHandler.addGetAttrCallback(function (attrHandler) {
+                applyBoosters(attrHandler, modifierDefs, techBoosters, gearBoosters, perkBoosters);
 
-                // reset all statistics that have modifiers
-                for (let i = 0; i < techniqueModifierDefs.length; i++) {
-                    attrHandler.addUpdate(techniqueModifierDefs[i].getVariable(WuxDef._tech), 0);
-                    attrHandler.addUpdate(techniqueModifierDefs[i].getVariable(WuxDef._tech, WuxDef._info), JSON.stringify([]));
-                }
-                for (let i = 0; i < gearModifierDefs.length; i++) {
-                    attrHandler.addUpdate(gearModifierDefs[i].getVariable(WuxDef._gear), 0);
-                    attrHandler.addUpdate(gearModifierDefs[i].getVariable(WuxDef._gear, WuxDef._info), JSON.stringify([]));
-                }
-                for (let i = 0; i < techniqueSetModifierDefs.length; i++) {
-                    attrHandler.addUpdate(techniqueSetModifierDefs[i].getVariable(WuxDef._techset), 0);
-                    attrHandler.addUpdate(techniqueSetModifierDefs[i].getVariable(WuxDef._techset, WuxDef._info), JSON.stringify([]));
-                }
-                
-                addBoostStyleTechModifiers(attrHandler, techBoosters);
-                addBoostGearTechModifiers(attrHandler, gearBoosters);
-                addBoostStyleTechModifiers(attrHandler, perkBoosters);
-
-                // recalculate all statistics that have modifiers
-                for (let definition of allModifierDefs) {
-                    let value = definition.formula.getValue(attrHandler);
-                    if (definition.isResource) {
-                        attrHandler.addUpdate(definition.getVariable(WuxDef._max), value);
-                    } else {
-                        attrHandler.addUpdate(definition.getVariable(), value);
-                    }
-                }
-                EdgeState.updateStats(attrHandler);
-                
                 // update combat details
                 combatDetailsHandler.onUpdateDefenses(attrHandler,
                     attrHandler.parseInt(braceVar), attrHandler.parseInt(wardingVar),
@@ -1117,7 +1099,11 @@ var WuxWorkerActionsService = WuxWorkerActionsService || (function () {
 
     return {
         TryAddTechniqueToBoosters: tryAddTechniqueToBoosters,
-        SetTechniqueBoosters: setTechniqueBoosters
+        SetTechniqueBoosters: setTechniqueBoosters,
+        GetModifierDefs: getModifierDefs,
+        AddBoosterMods: addBoosterMods,
+        ApplyBoosters: applyBoosters,
+        CopyForPreview: copyForPreview
     }
 }());
 
@@ -1153,7 +1139,8 @@ const getLearnedPicks = function (pickFilter, styleWorker, jobWorker) {
 //   isActive   - there are none
 //   isSet      - its row has been found or added during this update
 class FormeTechniqueDatabaseBase {
-    constructor(attributeHandler) {
+    // withoutRows: only which techniques the character has and can use, without reading the lists' rows.
+    constructor(attributeHandler, withoutRows) {
         this.techDictionary = new Dictionary();
         this.userAffinities = undefined;
         this.hideUnusable = false;
@@ -1170,9 +1157,9 @@ class FormeTechniqueDatabaseBase {
         // Row ids by technique name, for each section (setSortOrder).
         this.rowIds = {};
 
-        this.repeaterIds = WuxTechSections.GetRepeaterIds();
-        attributeHandler.maxRowAttributesPerWrite = 400;
         attributeHandler.turnName = "TechniqueRows";
+        this.repeaterIds = withoutRows ? [] : WuxTechSections.GetRepeaterIds();
+        attributeHandler.maxRowAttributesPerWrite = 400;
         let techniqueAttributeHandler = new TechniqueDataAttributeHandler(attributeHandler, "Action");
         this.repeaterIds.forEach((repeaterId) => {
             this.rowIds[repeaterId] = {};
@@ -1518,8 +1505,8 @@ class FormeTechniqueDatabaseBase {
 }
 
 class FormeTechniqueDatabase extends FormeTechniqueDatabaseBase {
-    constructor(attributeHandler) {
-        super(attributeHandler);
+    constructor(attributeHandler, withoutRows) {
+        super(attributeHandler, withoutRows);
         this.userCr = 0;
 
         this.boosterFieldName = WuxDef.GetVariable("BoostStyleTech");
@@ -1640,6 +1627,11 @@ class FormeTechniqueDatabase extends FormeTechniqueDatabaseBase {
         attrHandler.addUpdate(this.boosterFieldName, "[]");
         this.syncBasicTechniques(attrHandler);
         this.syncPickFilters(attrHandler);
+        this.collectTechniques(attrHandler);
+        this.boostersApplied = WuxWorkerActionsService.SetTechniqueBoosters(attrHandler);
+    }
+    // Fills techDictionary, and lists the boosts of the ones in use (BoostStyleTech, BoostGearTech).
+    collectTechniques(attrHandler) {
         this.learnedJobStyleNames = new Set(this.jobWorker.getStyles().map(s => s.style.name));
         this.iterateAllTechniquesFromLearnedStyles((technique, techniqueRank, source) => {
             let newEntry = this.tryAddTechniqueToTechDictionary(technique, techniqueRank, source);
@@ -1649,7 +1641,16 @@ class FormeTechniqueDatabase extends FormeTechniqueDatabaseBase {
         });
         this.addGearItemTechniques(attrHandler);
         this.addCustomTechniques(attrHandler);
-        this.boostersApplied = WuxWorkerActionsService.SetTechniqueBoosters(attrHandler);
+    }
+    // The boosts the character would have with this job equipped. Saves nothing.
+    getBoostersWithJob(attrHandler, jobName) {
+        let copy = WuxWorkerActionsService.CopyForPreview(attrHandler);
+        this.techDictionary = new Dictionary();
+        // The job is the first of the slots (setupPostGetAttr).
+        this.equippedSlots[0] = jobName;
+        copy.addUpdate(this.boosterFieldName, "[]");
+        this.collectTechniques(copy);
+        return {tech: copy.parseJSON(this.boosterFieldName), gear: copy.parseJSON(WuxDef.GetVariable("BoostGearTech"))};
     }
 
     syncPickFilters(attrHandler) {

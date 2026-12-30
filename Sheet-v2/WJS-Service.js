@@ -971,13 +971,10 @@ class WuxAdvancementWorkerBuild extends WuxWorkerBuild {
 		let incrementer = 4;
 		let modIncrementer = 1;
 		let checkingLevel = 4;
-		while (level >= checkingLevel || cr >= 9) {
+		while (level >= checkingLevel && cr < 9) {
 			cr++;
 			incrementer += modIncrementer;
 			checkingLevel += incrementer;
-		}
-		if (cr > 9) {
-			cr = 9;
 		}
 		return cr;
 	}

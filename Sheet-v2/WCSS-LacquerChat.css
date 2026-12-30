@@ -190,12 +190,6 @@
     letter-spacing: 0;
 }
 
-.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxOptNext a[href^="!"] {
-    background-color: #8d1f19 !important;
-    border-color: #d9b25e !important;
-    color: #f6d88f !important;
-}
-
 .sheet-rolltemplate-infoBox h1 {
     font-family: "Noto Serif TC", "Source Serif Pro", Georgia, serif;
     color: #f6d88f;
@@ -811,4 +805,301 @@
 .sheet-rolltemplate-attackBox .sheet-wuxTitle {
     color: #fff3df;
     font-weight: bold;
+}
+
+/* Unit card (!mcheckstatus): stats, then a section each for statuses,
+   conditions and emotions. */
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxCardStat {
+    display: inline-block;
+    margin-right: 6px;
+    white-space: nowrap;
+    font-size: 11.5px;
+    color: #c9ab78;
+}
+
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxCardStat b {
+    color: #f3e6cc;
+    font-size: 13px;
+}
+
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxCardSection {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 9px 0px 3px 0px;
+    padding-bottom: 2px;
+    border-bottom: 1px solid #7a5628;
+}
+
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxCardSectionTitle {
+    font-family: "Noto Serif TC", "Source Serif Pro", Georgia, serif;
+    font-weight: bold;
+    font-size: 13px;
+    color: #f0cd7f;
+}
+
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxCardNone {
+    font-size: 11px;
+    color: #8f7a58;
+    margin-bottom: 0px;
+}
+
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxCardEntry {
+    margin-bottom: 4px;
+}
+
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxCardEntryHead {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1px;
+}
+
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxCardName {
+    font-weight: bold;
+}
+
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxCardRank {
+    display: inline-block;
+    min-width: 15px;
+    margin-left: 6px;
+    border: 1px solid #a67a37;
+    border-radius: 8px;
+    color: #f0cd7f;
+    font-size: 10px;
+    line-height: 14px;
+    text-align: center;
+}
+
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxCardDesc {
+    font-size: 11.5px;
+    line-height: 15px;
+    color: #cbbb9c;
+    margin-bottom: 0px;
+}
+
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxCardRemove a[href^="!"] {
+    background-color: transparent !important;
+    border: 1px solid #7c3a2e !important;
+    border-radius: 9px !important;
+    color: #e89a88 !important;
+    text-decoration: none !important;
+    font-size: 10px !important;
+    line-height: 14px !important;
+    padding: 0px 8px !important;
+}
+
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxCardAdd a[href^="!"] {
+    display: inline-block;
+    background-color: transparent !important;
+    border: 1px solid #8a6a22 !important;
+    border-radius: 9px !important;
+    color: #f0cd7f !important;
+    text-decoration: none !important;
+    font-size: 11px !important;
+    line-height: 15px !important;
+    padding: 0px 8px !important;
+}
+
+/* Token Options / Party Options: equal-width buttons for what's used in play, text links for
+   the rest. */
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxOptGrid {
+    display: grid;
+    grid-gap: 4px;
+    margin-bottom: 4px;
+}
+
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxOptGrid1 {
+    grid-template-columns: 1fr;
+}
+
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxOptGrid2 {
+    grid-template-columns: 1fr 1fr;
+}
+
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxOptGrid3 {
+    grid-template-columns: 1fr 1fr 1fr;
+}
+
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxOptBtn a[href^="!"] {
+    display: block;
+    background-color: #1d130d !important;
+    border: 1px solid #6b4f24 !important;
+    border-radius: 3px !important;
+    color: #f0cd7f !important;
+    font-size: 11.5px !important;
+    line-height: 17px !important;
+    padding: 2px !important;
+    text-align: center;
+    text-decoration: none !important;
+    white-space: nowrap;
+}
+
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxOptPrimary a[href^="!"] {
+    background-color: #d9b25e !important;
+    border-color: #f0cd7f !important;
+    color: #2a120c !important;
+    font-weight: bold;
+}
+
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxOptDanger a[href^="!"] {
+    border-color: #7c3a2e !important;
+    color: #e89a88 !important;
+}
+
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxOptLinks {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    margin-bottom: 3px;
+}
+
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxOptLinks .sheet-wuxOptLabel {
+    flex: none;
+    width: 58px;
+    font-size: 11px;
+}
+
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxOptLink {
+    margin-right: 10px;
+}
+
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxOptLink a[href^="!"] {
+    background-color: transparent !important;
+    border: 0px !important;
+    color: #f0cd7f !important;
+    font-size: 11.5px !important;
+    padding: 0px !important;
+    text-decoration: underline !important;
+}
+
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxOptLink.sheet-wuxOptDanger a[href^="!"] {
+    color: #e89a88 !important;
+}
+
+/* Team choices: Ally green, Enemy red, Other blue. */
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxOptTeams {
+    display: grid;
+    grid-template-columns: 44px 1fr 1fr 1fr;
+    grid-gap: 4px;
+    align-items: center;
+    margin-bottom: 4px;
+}
+
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxOptTeamLabel {
+    font-size: 11px;
+    color: #c9ab78;
+}
+
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxOptBtn.sheet-wuxOptAlly a[href^="!"] {
+    background-color: #1f4a39 !important;
+    border-color: #5fae8a !important;
+    color: #e6f7ee !important;
+    font-weight: bold;
+}
+
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxOptBtn.sheet-wuxOptFoe a[href^="!"] {
+    background-color: #5c1a14 !important;
+    border-color: #d0685a !important;
+    color: #ffe9e4 !important;
+    font-weight: bold;
+}
+
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxOptBtn.sheet-wuxOptOther a[href^="!"] {
+    background-color: #1f3350 !important;
+    border-color: #7596c8 !important;
+    color: #e6eefb !important;
+    font-weight: bold;
+}
+
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxOptLink.sheet-wuxOptAlly a[href^="!"] {
+    color: #8fd4b0 !important;
+}
+
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxOptLink.sheet-wuxOptFoe a[href^="!"] {
+    color: #e89a88 !important;
+}
+
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxOptLink.sheet-wuxOptOther a[href^="!"] {
+    color: #9dbcea !important;
+}
+
+/* Conflict Options: hints and team rosters. */
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxOptNote {
+    font-size: 10.5px;
+    color: #8f7a58;
+    text-align: center;
+    margin-bottom: 4px;
+}
+
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxOptRoster {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    grid-gap: 4px;
+    font-size: 11px;
+    text-align: left;
+    margin-bottom: 2px;
+}
+
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxOptRosterTeam {
+    font-weight: bold;
+}
+
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxOptRosterTeam.sheet-wuxOptAlly {
+    color: #8fd4b0;
+}
+
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxOptRosterTeam.sheet-wuxOptFoe {
+    color: #e89a88;
+}
+
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxOptRosterTeam.sheet-wuxOptOther {
+    color: #9dbcea;
+}
+
+/* A setting that is switched on. */
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxOptBtn.sheet-wuxOptOn a[href^="!"] {
+    background-color: #2f7a55 !important;
+    border-color: #8fd4b0 !important;
+    color: #ffffff !important;
+    font-weight: bold;
+}
+
+/* A labeled line of names, such as a location's materials by kind. */
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxOptList {
+    display: grid;
+    grid-template-columns: 72px 1fr;
+    grid-gap: 4px;
+    font-size: 11px;
+    text-align: left;
+    margin-bottom: 3px;
+}
+
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxOptListLabel {
+    color: #c9ab78;
+}
+
+/* A list of named entries, such as the meal recipes: the name, what it takes, what it does. */
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxOptEntry {
+    text-align: left;
+    padding: 5px 0 6px;
+    border-bottom: 1px solid #3a2f1d;
+}
+
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxOptEntryName {
+    font-family: "Noto Serif TC", "Source Serif Pro", Georgia, serif;
+    font-weight: bold;
+    font-size: 13px;
+    color: #f0cd7f;
+}
+
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxOptEntryTag {
+    font-size: 10.5px;
+    color: #c9ab78;
+    margin-bottom: 2px;
+}
+
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxOptEntryText {
+    font-size: 11px;
+    line-height: 1.4;
 }

@@ -1107,6 +1107,12 @@
       "Description": "The popup on entering Advancement with a new level or Training Point: whether it is open, then its title and each thing gained."
     },
     {
+      "Name": "JobSwap",
+      "Title": "Change Job",
+      "Group": "Popup",
+      "Description": "The Character page's job popup: whether it is open, then the job picked in it and how the character's stats would change."
+    },
+    {
       "Name": "BuyItem",
       "Title": "Buy Item",
       "Group": "Popup",

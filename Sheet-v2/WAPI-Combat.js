@@ -657,14 +657,24 @@ var WuxConflictManager = WuxConflictManager || (function () {
                 };
                 setDefaultTeams();
             }
+            // Games saved before the Other team existed have only Ally and Enemy.
+            if (state.WuxConflictManager.teams.length < 3) {
+                state.WuxConflictManager.teams.push(new TeamData("Other", 2, false, ""));
+            }
         },
         handleInput = function (msg, tag, content) {
             switch (tag) {
-                case "!cmbstartbattle":
-                    commandStartBattle();
+                case "!cmbsettype":
+                    commandSetConflictType(msg, content);
                     break;
-                case "!cmbstartsocial":
-                    commandStartSocial();
+                case "!cmbstart":
+                    commandStartConflict(msg, content);
+                    break;
+                case "!cmbcancel":
+                    commandCancelConflict(msg);
+                    break;
+                case "!cmbhealonstart":
+                    commandToggleHealOnStart(msg);
                     break;
                 case "!startround":
                     commandStartRound();
@@ -702,16 +712,58 @@ var WuxConflictManager = WuxConflictManager || (function () {
             }
         },
 
-        commandStartBattle = function () {
-            state.WuxConflictManager.conflictType = "Battle";
-            startConflict();
+        // Setting up a conflict: its type is picked, tokens are added to teams, then it is
+        // started. Until then the type is only setupType, so nothing treats it as running.
+        commandSetConflictType = function (msg, content) {
+            if (!state.WuxConflictManager.conflictType && isConflictType(content)) {
+                state.WuxConflictManager.setupType = content;
+                TargetReference.PrepareActiveTokens(content);
+                TargetReference.HealPreparedTokens();
+            }
+            TargetReference.ShowConflictOptions(msg);
         },
-        commandStartSocial = function () {
-            state.WuxConflictManager.conflictType = "Social";
-            startConflict();
+        // content: the type to restart a running conflict as, or empty to start the one set up.
+        commandStartConflict = function (msg, content) {
+            let conflictType = content || state.WuxConflictManager.setupType;
+            let problem = !isConflictType(conflictType) ? "Choose Battle or Social before starting."
+                : (!TargetReference.HasActiveTargets() ? "Add tokens to a team before starting." : "");
+            if (problem) {
+                let warningMessage = new SystemInfoMessage(problem);
+                warningMessage.setSender("System");
+                WuxMessage.SendToSenderAndGM(warningMessage, msg);
+                return;
+            }
+            let isRestart = !!state.WuxConflictManager.conflictType;
+            state.WuxConflictManager.conflictType = conflictType;
+            state.WuxConflictManager.setupType = "";
+            startConflict(isRestart);
+            TargetReference.ShowConflictOptions(msg);
+        },
+        // Drops a conflict that is still being set up: its type, its teams, and the tokens that
+        // were prepped for it. A running one is ended with End Conflict instead.
+        commandCancelConflict = function (msg) {
+            if (!state.WuxConflictManager.conflictType) {
+                TargetReference.ResetPreparedTokens();
+                resetCombatStateVariables();
+            }
+            TargetReference.ShowConflictOptions(msg);
+        },
+        // Whether this conflict's battle restores everyone in it. Off again once it ends.
+        commandToggleHealOnStart = function (msg) {
+            if (playerIsGM(msg.playerid)) {
+                state.WuxConflictManager.healOnStart = !state.WuxConflictManager.healOnStart;
+                if (!state.WuxConflictManager.conflictType) {
+                    TargetReference.HealPreparedTokens();
+                }
+            }
+            TargetReference.ShowConflictOptions(msg);
+        },
+        isConflictType = function (conflictType) {
+            return conflictType == "Battle" || conflictType == "Social";
         },
         commandStartRound = function () {
             startRound();
+            TargetReference.ShowConflictOptionsToGM();
         },
         commandEndRoundUpdate = function () {
             endRoundUpdate();
@@ -835,9 +887,12 @@ var WuxConflictManager = WuxConflictManager || (function () {
             state.WuxConflictManager.teams = [];
             state.WuxConflictManager.teams.push(new TeamData("Ally", 0, true, ""));
             state.WuxConflictManager.teams.push(new TeamData("Enemy", 1, false, ""));
+            state.WuxConflictManager.teams.push(new TeamData("Other", 2, false, ""));
         },
 
-        startConflict = function () {
+        // Tokens are set up as they're added, so starting only sets up those that weren't (all of
+        // them on a restart).
+        startConflict = function (isRestart) {
             state.WuxConflictManager.round = 0;
             state.WuxConflictManager.initiativeRolled = false;
             if (!TargetReference.HasActiveTargets()) {
@@ -845,7 +900,7 @@ var WuxConflictManager = WuxConflictManager || (function () {
                 return;
             }
             Momentum.Reset();
-            setActiveTokensForConflict();
+            TargetReference.PrepareActiveTokens(state.WuxConflictManager.conflictType, isRestart);
             startRound(true);
         },
         endConflict = function () {
@@ -882,7 +937,7 @@ var WuxConflictManager = WuxConflictManager || (function () {
             }
             let results = tableData.addTargetModifierTable(tokenTargetDataArray, initDef.getVariable());
             state.WuxConflictManager.initiativeRolled = true;
-            state.WuxConflictManager.startRoundTeamIndex = results[0].tokenTargetData.teamIndex;
+            state.WuxConflictManager.startRoundTeamIndex = results[0].tokenTargetData.getTeamIndex();
 
             let setTeams = [];
             let teamsToSet = state.WuxConflictManager.teams.length;
@@ -891,9 +946,10 @@ var WuxConflictManager = WuxConflictManager || (function () {
             }
             for (let i = 0; i < results.length; i++) {
                 let result = results[i];
-                if (!setTeams[result.tokenTargetData.teamIndex]) {
-                    state.WuxConflictManager.teams[result.tokenTargetData.teamIndex].lastActiveOwner = result.tokenTargetData.owner;
-                    setTeams[result.tokenTargetData.teamIndex] = true;
+                let teamIndex = result.tokenTargetData.getTeamIndex();
+                if (!setTeams[teamIndex]) {
+                    state.WuxConflictManager.teams[teamIndex].lastActiveOwner = result.tokenTargetData.owner;
+                    setTeams[teamIndex] = true;
                     teamsToSet--;
                     if (teamsToSet <= 0) {
                         break;
@@ -911,6 +967,9 @@ var WuxConflictManager = WuxConflictManager || (function () {
             state.WuxConflictManager.initiativeRolled = false;
             state.WuxConflictManager.isRoundUpdate = false;
             state.WuxConflictManager.conflictType = "";
+            state.WuxConflictManager.setupType = "";
+            // Switched on by hand for each conflict.
+            state.WuxConflictManager.healOnStart = false;
             Momentum.Reset();
             setDefaultTeams();
         },
@@ -1304,7 +1363,7 @@ var WuxConflictManager = WuxConflictManager || (function () {
             WuxMessage.Send(upkeepMessage);
         },
         sendStartRoundMessage = function (messages, upkeepMessages) {
-            state.WuxConflictManager.activeTeamIndex = state.WuxConflictManager.startRoundTeamIndex;
+            state.WuxConflictManager.activeTeamIndex = getTeamWithTokens(state.WuxConflictManager.startRoundTeamIndex);
             // With round upkeep to wait for, endRoundUpdate announces the phase.
             if (!state.WuxConflictManager.isRoundUpdate) {
                 upkeepMessages.push(getPhaseStartMessage());
@@ -1329,7 +1388,7 @@ var WuxConflictManager = WuxConflictManager || (function () {
             });
             return messages;
         },
-        // Everyone has finished their round upkeep, or Party Options' End Upkeep ends it for
+        // Everyone has finished their round upkeep, or Conflict Options' End Upkeep ends it for
         // them. A character already taking their turn keeps their filter.
         // messages (optional): lines to put first.
         endRoundUpdate = function (messages) {
@@ -1419,12 +1478,19 @@ var WuxConflictManager = WuxConflictManager || (function () {
             });
         },
         setNextActiveTeam = function () {
-            let activeTeam = state.WuxConflictManager.activeTeamIndex;
-            activeTeam++;
-            if (activeTeam >= state.WuxConflictManager.teams.length) {
-                activeTeam = 0;
+            state.WuxConflictManager.activeTeamIndex = getTeamWithTokens(state.WuxConflictManager.activeTeamIndex + 1);
+        },
+        // The first team from this one on, in turn order, that has anyone in the conflict (so an
+        // unused Other team gets no phase). With nobody on any team, the one asked for.
+        getTeamWithTokens = function (firstIndex) {
+            let teamCount = state.WuxConflictManager.teams.length;
+            for (let i = 0; i < teamCount; i++) {
+                let teamIndex = (firstIndex + i) % teamCount;
+                if (TargetReference.GetActiveTargetsOnTeam(teamIndex).length > 0) {
+                    return teamIndex;
+                }
             }
-            state.WuxConflictManager.activeTeamIndex = activeTeam;
+            return firstIndex % teamCount;
         },
 
         setEndTurnTokenUpkeep = function (tokenTargetData) {
@@ -1464,15 +1530,6 @@ var WuxConflictManager = WuxConflictManager || (function () {
                 return `${team.name} Phase Start!`;
             }
             return `${team.name} Phase Start!\n${team.lastActiveOwner}, select the next character to have a turn`;
-        },
-
-        // Token State
-        setActiveTokensForConflict = function () {
-            TargetReference.IterateOverActiveTargetData(function (tokenTargetData) {
-                let attributeHandler = new SandboxAttributeHandler(tokenTargetData.charId);
-                TokenReference.SetTokenForConflict(state.WuxConflictManager.conflictType, tokenTargetData, attributeHandler);
-                attributeHandler.run();
-            });
         }
     ;
 

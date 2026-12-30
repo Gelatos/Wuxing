@@ -5545,10 +5545,13 @@ class StatusHandler {
                 break;
         }
     }
-    removeAllStatus() {
-        this.statusEffects = {};
-        this.conditions = {};
-        this.emotions = {};
+    // keptNames (optional): statuses to leave on.
+    removeAllStatus(keptNames = []) {
+        let keep = statuses => Object.fromEntries(
+            Object.entries(statuses).filter(([name]) => keptNames.includes(name)));
+        this.statusEffects = keep(this.statusEffects);
+        this.conditions = keep(this.conditions);
+        this.emotions = keep(this.emotions);
     }
     
     printStatusSummary() {
@@ -5598,152 +5601,77 @@ class StatusHandler {
         }
         return output;
     }
+    // The Statuses/Conditions/Emotions sections of a unit's card. statusType "All" prints all
+    // three; showAddOption puts an Add button on each section's heading.
     getStatusDetailsMessage(tokenTargetData, statusType, showAddOption) {
+        let statusTypes = statusType == "All" ? ["Status", "Condition", "Emotion"] : [statusType];
         let output = "";
-        
-        if (statusType == "All") {
-            output += this.printStatusDetailsByStatusType(tokenTargetData, "Status");
-            output += this.statusDetailsSpacer();
-            output += this.printStatusDetailsByStatusType(tokenTargetData, "Condition");
-            output += this.statusDetailsSpacer();
-            output += this.printStatusDetailsByStatusType(tokenTargetData, "Emotion");
-        }
-        else {
-            output += this.printStatusDetailsByStatusType(tokenTargetData, statusType);
-        }
-        if (showAddOption) {
-            output += this.statusDetailsSpacer();
-            output += this.printAddStatusOptions(tokenTargetData);
-        }
-        
-        return output;
-    }
-    
-    printStatusDetailsByStatusType(tokenTargetData, statusType) {
-        let output = "";
-        switch (statusType) {
-            case "Status":
-                output += this.statusDetailsTitle(`${tokenTargetData.displayName} Statuses`);
-                let statuses = Object.values(this.statusEffects);
-                if (statuses.length == 0) {
-                    output += `<div>No Statuses</div>`;
-                }
-                else {
-                    for (let i = 0; i < statuses.length; i++) {
-                        let status = new StatusHandlerStatusData(statuses[i]);
-                        output += this.printRemoveStatusDetails(status, tokenTargetData);
-                        if (i < statuses.length - 1) {
-                            output += this.statusDetailsSpacer();
-                        }
-                    }
-                }
-                break;
-            case "Condition":
-                output += this.statusDetailsTitle(`${tokenTargetData.displayName} Conditions`);
-                let conditions = Object.values(this.conditions);
-                if (conditions.length == 0) {
-                    output += `<div>No Conditions</div>`;
-                }
-                else {
-                    for (let i = 0; i < conditions.length; i++) {
-                        let condition = new StatusHandlerStatusData(conditions[i]);
-                        output += this.printRemoveStatusDetails(condition, tokenTargetData);
-                        if (i < conditions.length - 1) {
-                            output += this.statusDetailsSpacer();
-                        }
-                    }
-                }
-                break;
-            case "Emotion":
-                output += this.statusDetailsTitle(`${tokenTargetData.displayName} Emotions`);
-                let emotions = Object.values(this.emotions);
-                if (emotions.length == 0) {
-                    output += `<div>No Emotions</div>`;
-                }
-                else {
-                    for (let i = 0; i < emotions.length; i++) {
-                        let emotion = new StatusHandlerStatusData(emotions[i]);
-                        output += this.printRemoveStatusDetails(emotion, tokenTargetData);
-                        if (i < emotions.length - 1) {
-                            output += this.statusDetailsSpacer();
-                        }
-                    }
-                }
-                break;
+        for (let i = 0; i < statusTypes.length; i++) {
+            // A single section sent on its own has no card header, so it says whose it is.
+            let owner = statusType == "All" ? "" : `${tokenTargetData.displayName} `;
+            output += this.printStatusDetailsByStatusType(tokenTargetData, statusTypes[i], showAddOption, owner);
         }
         return output;
     }
     
-    printAddStatusOptions(tokenTargetData) {
-        let output = "";
-        output += this.statusDetailsTitle(`Add Status to ${tokenTargetData.displayName}`);
-        output += this.statusDetailsButton("Add Status", `maddstatuslist ${tokenTargetData.tokenId}@@@Status`);
-        output += this.statusDetailsButton("Add Condition", `maddstatuslist ${tokenTargetData.tokenId}@@@Condition`);
-        output += this.statusDetailsButton("Add Emotion", `maddstatuslist ${tokenTargetData.tokenId}@@@Emotion`);
+    printStatusDetailsByStatusType(tokenTargetData, statusType, showAddOption, owner) {
+        let sections = {
+            "Status": ["Statuses", this.statusEffects],
+            "Condition": ["Conditions", this.conditions],
+            "Emotion": ["Emotions", this.emotions]
+        };
+        if (sections[statusType] == undefined) {
+            return "";
+        }
+        let [title, entries] = sections[statusType];
+        let addButton = showAddOption ? this.printAddButtons(tokenTargetData, statusType) : "";
+        let output = `<div class="sheet-wuxCardSection"><span class="sheet-wuxCardSectionTitle">${owner || ""}${title}</span>${addButton}</div>`;
+
+        let statuses = Object.values(entries);
+        if (statuses.length == 0) {
+            return `${output}<div class="sheet-wuxCardNone">None</div>`;
+        }
+        for (let i = 0; i < statuses.length; i++) {
+            output += this.printRemoveStatusDetails(new StatusHandlerStatusData(statuses[i]), tokenTargetData);
+        }
         return output;
     }
     
-    printAddStatusPage(tokenTargetData, statusType) {
-        let output = "";
-        switch (statusType) {
-            case "Status":
-                output += this.statusDetailsTitle(`Add ${tokenTargetData.displayName} Statuses`);
-                let statuses = WuxDef.Filter(new DatabaseFilterData("subGroup", statusType));
-                for (let i = 0; i < statuses.length; i++) {
-                    output += this.printAddStatusDetails(statuses[i], tokenTargetData);
-                }
-                break;
-            case "Condition":
-                output += this.statusDetailsTitle(`Add ${tokenTargetData.displayName} Conditions`);
-                let conditions = WuxDef.Filter(new DatabaseFilterData("subGroup", statusType));
-                for (let i = 0; i < conditions.length; i++) {
-                    output += this.printAddStatusDetails(conditions[i], tokenTargetData);
-                }
-                break;
-            case "Emotion":
-                output += this.statusDetailsTitle(`Add ${tokenTargetData.displayName} Emotions`);
-                let emotions = WuxDef.Filter(new DatabaseFilterData("subGroup", statusType));
-                for (let i = 0; i < emotions.length; i++) {
-                    output += this.printAddStatusDetails(emotions[i], tokenTargetData);
-                }
-                break;
+    // A section heading's Add buttons, each opening a dropdown of what can be added. Ranked
+    // entries have their own button, which then asks for the ranks: a popup that only asks for
+    // some choices would need a query nested in a query, which API buttons don't do reliably.
+    printAddButtons(tokenTargetData, statusType) {
+        let definitions = WuxDef.Filter(new DatabaseFilterData("subGroup", statusType));
+        return `<span>${this.printAddButton(tokenTargetData, "+ Add", `Add ${statusType}`, definitions.filter(definition => !definition.hasRanks), "")}
+            ${this.printAddButton(tokenTargetData, "+ Ranked", `Add Ranked ${statusType}`, definitions.filter(definition => definition.hasRanks), ";?{Ranks To Add|1}")}</span>`
+            .replace(/\n\s*/g, " ");
+    }
+
+    printAddButton(tokenTargetData, buttonName, queryTitle, definitions, rankQuery) {
+        if (definitions.length == 0) {
+            return "";
         }
-        return output;
+        let options = definitions.map(definition => `${definition.getTitle()},${definition.name}`);
+        // A query with a single option would be read as a text box with that default.
+        let choice = options.length == 1 ? definitions[0].name : `?{${queryTitle}|${options.join("|")}}`;
+        return `<span class="sheet-wuxCardAdd">[${buttonName}](!maddstatus ${tokenTargetData.tokenId}@@@${choice}${rankQuery})</span>`;
     }
 
     printRemoveStatusDetails(statusData, tokenTargetData) {
-        let output = "";
-        output += this.statusDetailsTitle(`${statusData.printStatusTitle()} ${this.removeButton(tokenTargetData, statusData.name)}`);
+        let rank = statusData.rank > 0 ? `<span class="sheet-wuxCardRank">${statusData.rank}</span>` : "";
+        let subject = statusData.subject != "" ? ` (${statusData.subject})` : "";
+        let output = `<div class="sheet-wuxCardEntry">`;
+        output += `<div class="sheet-wuxCardEntryHead"><span class="sheet-wuxCardName">${statusData.title}${subject}${rank}</span>${this.removeButton(tokenTargetData, statusData.name)}</div>`;
         let description = WuxDef.GetDescription(statusData.name);
         if (description != "") {
-            output += `<div>${description}</div>`;
+            output += `<div class="sheet-wuxCardDesc">${description.trim().replace(/\n/g, "<br />")}</div>`;
         }
-        return output;
-    }
-
-    printAddStatusDetails(statusDefinition, tokenTargetData) {
-        let message = `maddstatus ${tokenTargetData.tokenId}@@@${statusDefinition.name}`;
-        if (statusDefinition.hasRanks) {
-            message += `;?{Ranks To Add|1}`;
-        }
-        return `<span class="sheet-wuxInlineRow">[Add ${statusDefinition.getTitle()}](!${message})</span> `;
+        return `${output}</div>`;
     }
 
     removeButton(tokenTargetData, statusName) {
         let message = `mremstatus ${tokenTargetData.tokenId}@@@${statusName}`;
-        return `<span class="sheet-wuxInlineRow">[Remove](!${message})</span> `;
-    }
-
-    statusDetailsTitle(title) {
-        return `<div style='font-weight: bold'>${title}</div>`;
-    }
-
-    statusDetailsSpacer() {
-        return `<div>&nbsp</div>`;
-    }
-
-    statusDetailsButton(name, message) {
-        return `<span class="sheet-wuxInlineRow">[${name}](!${message})</span> `;
+        return `<span class="sheet-wuxCardRemove">[Remove](!${message})</span>`;
     }
 }
 class StatusHandlerStatusData {
@@ -5883,18 +5811,57 @@ class CombatDetails {
         }
         return output;
     }
+    // !mcheckstatus: what printTooltip shows, laid out as a header and labeled rows.
+    printStatCard(displayName) {
+        let summary = [`CR ${this.cr}`, this.affinity == 0 ? "" : this.affinity, this.job]
+            .filter(part => part).join(" · ");
+        let output = `<div class="sheet-wuxOptHeader"><span class="sheet-wuxOptTitle">${displayName}</span><span class="sheet-wuxOptPhase">${summary}</span></div>`;
+        output += this.printCardRow("Defenses", this.defenses.printCardStats(["Evasion", "Brace", "Warding"]));
+        output += this.printCardRow("Senses", this.defenses.printCardStats(["Resolve", "Insight", "Logic"]));
+        // Out of a conflict (an unprepped token): defenses only, as in the tooltip.
+        if (this.displayStyle != "Battle" && this.displayStyle != "Social") {
+            return output;
+        }
+        let pools = [this.printCardStat("Qi", this.en)];
+        if (this.displayStyle == "Battle" && (parseInt(this.maxvitality) || 0) >= 2) {
+            pools.push(this.printCardStat("Vitality", Format.PrintIcons(this.vitality, this.maxvitality, `♥`, `♡`)));
+        }
+        pools.push(this.printCardStat("Surges", Format.PrintIcons(this.surges, this.maxsurges, `⛊`, `⛉`)));
+        output += this.printCardRow("Pools", pools.join(""));
+        if (this.displayStyle == "Battle") {
+            output += this.printCardRow("Battle", this.printCardStat("Regen", this.healvalue) +
+                this.printCardStat("Move", this.mvSpeed) + this.printCardStat("Dash", this.dashSpeed));
+        }
+        let resistances = this.getResistanceList()
+            .map(([name, value]) => this.printCardStat(name, value))
+            .join("");
+        output += this.printCardRow("Resist", resistances == "" ? "None" : resistances);
+        return output;
+    }
+    printCardRow(label, content) {
+        if (content == "") {
+            return "";
+        }
+        return `<div class="sheet-wuxOptRow"><span class="sheet-wuxOptLabel">${label}</span><span class="sheet-wuxOptButtons">${content}</span></div>`;
+    }
+    printCardStat(name, value) {
+        return `<span class="sheet-wuxCardStat">${name} <b>${value}</b></span> `;
+    }
     printVitality() {
         return `Vit:${Format.PrintIcons(this.vitality, this.maxvitality, `♥`, `♡`)}`;
     }
     printSurges() {
         return `Surges:${Format.PrintIcons(this.surges, this.maxsurges, `⛊`, `⛉`)}`;
     }
-    printResistances() {
-        // Only the non-zero ones; a missing value (older combat details) counts as 0.
-        let resistances = [["Damage", this.damageResist], ["Burn", this.burnResist], ["Cold", this.coldResist],
+    // Only the non-zero ones; a missing value (older combat details) counts as 0.
+    getResistanceList() {
+        return [["Damage", this.damageResist], ["Burn", this.burnResist], ["Cold", this.coldResist],
             ["Energy", this.energyResist], ["Force", this.forceResist], ["Piercing", this.piercingResist],
             ["Psyche", this.psycheResist]]
-            .filter(([name, value]) => (parseInt(value) || 0) != 0)
+            .filter(([name, value]) => (parseInt(value) || 0) != 0);
+    }
+    printResistances() {
+        let resistances = this.getResistanceList()
             .map(([name, value]) => `;.${name}:${value}`)
             .join("");
         return ` Resistances-${resistances == "" ? "None" : resistances}`;
@@ -5954,6 +5921,14 @@ class CombatDetailsDefenses {
         }
 
         return output;
+    }
+
+    // The named defenses (those that aren't zero) as card stats, under their full titles.
+    printCardStats(defenseNames) {
+        return defenseNames
+            .filter(name => this[name.toLowerCase()] != 0)
+            .map(name => `<span class="sheet-wuxCardStat">${WuxDef.GetTitle(`Def_${name}`)} <b>${this[name.toLowerCase()]}</b></span> `)
+            .join("");
     }
     
 }
