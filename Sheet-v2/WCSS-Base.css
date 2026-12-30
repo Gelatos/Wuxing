@@ -1941,7 +1941,7 @@ input[type=hidden].wuxSidebarSectionBody-flag[value="on"] + .wuxSidebarSectionBo
     display: block;
 }
 
-/* Chat inputs: dark, flush to the section's width. */
+/* Chat inputs: flush to the section's width. */
 .wuxFloatSidebar .wuxSidebarChat select.wuxInput,
 .wuxFloatSidebar .wuxSidebarChat textarea.wuxInput {
     box-sizing: border-box;
@@ -3361,9 +3361,24 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
     border-color: #d4ac4f;
 }
 
+/* The message box: the same lighter slate, hint text and gold/blue edge as the page's own
+   fields, so it reads as somewhere to type against the near-black sidebar. */
 .wuxCharacterSheet .wuxFloatSidebar .wuxSidebarChat .wuxInput {
-    background: #080605;
-    border-color: #251a17;
+    background: #402d27;
+    border-color: #5a4037;
+}
+
+.wuxCharacterSheet .wuxFloatSidebar .wuxSidebarChat .wuxInput::placeholder {
+    color: #b7a184;
+    opacity: 1;
+}
+
+.wuxCharacterSheet .wuxFloatSidebar .wuxSidebarChat .wuxInput:hover {
+    border-color: #c8b189;
+}
+
+.wuxCharacterSheet .wuxFloatSidebar .wuxSidebarChat .wuxInput:focus {
+    border-color: #71B9DE;
 }
 
 .wuxCharacterSheet .wuxFloatSidebar .wuxLanguageChipFace,
