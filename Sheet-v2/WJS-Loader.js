@@ -1,4 +1,45 @@
-var wuxCurrentVersion = "2.0.64";
+var wuxCurrentVersion = "2.0.69";
+
+// Dust Ice, Dust Area Ice and Cleansing Spring had the wrong Requirement: brings their rows up to
+// date.
+var upgrade_to_2_0_69 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.69");
+	WuxWorkerActions.UpdateAllFormeActions(attributeHandler);
+	attributeHandler.run();
+};
+
+// Every technique has flavor text now. No technique has a new data version for it, so every row
+// is rebuilt.
+var upgrade_to_2_0_68 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.68");
+	WuxWorkerActions.UpdateAllFormeActions(attributeHandler, {value: true});
+	attributeHandler.run();
+};
+
+// The side bar of a Swift technique that gives Qi has a second line, on its card and in chat. No
+// technique has a new data version for it, so every row is rebuilt.
+var upgrade_to_2_0_67 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.67");
+	WuxWorkerActions.UpdateAllFormeActions(attributeHandler, {value: true});
+	attributeHandler.run();
+};
+
+// The last variants (Heal Wound, Send Object, Footholds...) became techniques of their own in
+// the same style, each with its own row in its own action type's section.
+var upgrade_to_2_0_66 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.66");
+	WuxWorkerActions.UpdateAllFormeActions(attributeHandler);
+	attributeHandler.run();
+};
+
+// Custom techniques are made with a form now, and show in the Actions page's own sections. Ones
+// pasted in from the spreadsheet become the form's data; their old text is kept beside it.
+var upgrade_to_2_0_65 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.65");
+	WuxWorkerActions.ConvertCustomTechniques(attributeHandler);
+	WuxWorkerActions.UpdateAllFormeActions(attributeHandler);
+	attributeHandler.run();
+};
 
 // The Labourer gained Heave, Grit Teeth and Break Bread, and lost Empowering Meal and Excess
 // Labour: brings the rows up to date.
@@ -545,7 +586,7 @@ var upgrade_to_2_0_19 = function (currentVersion) {
 				let rowId = repeater.generateRowId();
 				rows.push({id: rowId, name: techniqueName});
 				attrHandler.addUpdate(repeater.getFieldName(rowId, formeNameVar), techniqueName);
-				WuxWorkerStyles.PopulateStyleTechniqueDisplay(attrHandler, repeater, rowId, techniqueName, undefined);
+				WuxWorkerStyles.PopulateStyleTechniqueDisplay(attrHandler, repeater, rowId, techniqueName);
 			});
 		});
 
@@ -614,7 +655,7 @@ var upgrade_to_2_0_18 = function (currentVersion) {
 				if (rows.some(row => row.name === techniqueName) || WuxTechs.Get(techniqueName) == undefined) return;
 				let rowId = repeater.generateRowId();
 				attrHandler.addUpdate(repeater.getFieldName(rowId, formeNameVar), techniqueName);
-				WuxWorkerStyles.PopulateStyleTechniqueDisplay(attrHandler, repeater, rowId, techniqueName, undefined);
+				WuxWorkerStyles.PopulateStyleTechniqueDisplay(attrHandler, repeater, rowId, techniqueName);
 			});
 		});
 
@@ -1123,6 +1164,21 @@ var versioning = function () {
 			case wuxCurrentVersion:
 				console.log(`Wuxing Sheet modified from 5th Edition OGL by Roll20 v${wuxCurrentVersion}`);
 				WuxWorkerActions.RemoveDuplicateTechniques().then(WuxWorkerActions.CheckPickFilters);
+				break;
+			case "2.0.68":
+				upgrade_to_2_0_69(v["version"]);
+				break;
+			case "2.0.67":
+				upgrade_to_2_0_68(v["version"]);
+				break;
+			case "2.0.66":
+				upgrade_to_2_0_67(v["version"]);
+				break;
+			case "2.0.65":
+				upgrade_to_2_0_66(v["version"]);
+				break;
+			case "2.0.64":
+				upgrade_to_2_0_65(v["version"]);
 				break;
 			case "2.0.63":
 				upgrade_to_2_0_64(v["version"]);

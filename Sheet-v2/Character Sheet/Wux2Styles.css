@@ -5691,217 +5691,6 @@ button[type=roll].wuxFeatureHeaderNameButton span,
     margin-left: auto;
 }
 
-/*========================================
-    Technique Variant Buttons
-========================================*/
-
-.wuxTechVariantButtons
-{
-    display: none;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 2px;
-    margin: 2px 0;
-    margin-left: 5px;
-}
-
-/* Each slot is a fixed element index, so no single slot means "nothing to show" -
-   only show the whole row (label included) once at least one of the 6 flags is set. */
-.wuxTechVariantButtons:has(.wuxTechVariant-flag:not([value="0"]))
-{
-    display: flex;
-}
-
-.wuxTechVariantButtonsLabel
-{
-    font-size: 10px;
-    font-weight: bold;
-    color: #000;
-}
-
-.wuxTechVariantButton
-{
-    height: 16px;
-    width: 16px;
-    margin-right: 0;
-    border: none;
-
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: 14px 14px;
-
-    display: none;
-}
-
-/* Hidden by default; an empty/unused slot's flag stays at "0". */
-.wuxTechVariant-flag:not([value="0"]) + .wuxTechVariantButton
-{
-    display: inline-block;
-}
-
-/* The icons are plain black/gray line art - color comes from the same filter chains
-   used for wuxAffinityIcon(Element) (see WCSS-Footer.css). The icon and its filter
-   sit on ::before, as the Stage2/Stage3 icons below do: a filter on the button
-   itself also tints the button's own dark background, which turned each variant
-   into a solid colored disc with no icon visible. */
-.wuxTechVariant-flag[value^="Neutral:"] + .wuxTechVariantButton,
-.wuxTechVariant-flag[value^="Wood:"] + .wuxTechVariantButton,
-.wuxTechVariant-flag[value^="Fire:"] + .wuxTechVariantButton,
-.wuxTechVariant-flag[value^="Earth:"] + .wuxTechVariantButton,
-.wuxTechVariant-flag[value^="Metal:"] + .wuxTechVariantButton,
-.wuxTechVariant-flag[value^="Water:"] + .wuxTechVariantButton
-{
-    position: relative;
-}
-.wuxTechVariant-flag[value^="Neutral:"] + .wuxTechVariantButton::before,
-.wuxTechVariant-flag[value^="Wood:"] + .wuxTechVariantButton::before,
-.wuxTechVariant-flag[value^="Fire:"] + .wuxTechVariantButton::before,
-.wuxTechVariant-flag[value^="Earth:"] + .wuxTechVariantButton::before,
-.wuxTechVariant-flag[value^="Metal:"] + .wuxTechVariantButton::before,
-.wuxTechVariant-flag[value^="Water:"] + .wuxTechVariantButton::before
-{
-    content: "";
-    position: absolute;
-    inset: 0;
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: 14px 14px;
-}
-.wuxTechVariant-flag[value^="Neutral:"] + .wuxTechVariantButton::before
-{
-    background-image: url(https://i.imgur.com/5hQ5Bun.png);
-    filter: brightness(0) saturate(0%) invert(68%);
-}
-.wuxTechVariant-flag[value^="Wood:"] + .wuxTechVariantButton::before
-{
-    background-image: url(https://i.imgur.com/pjMuXYy.png);
-    filter: brightness(0) saturate(100%) invert(55%) sepia(67%) saturate(700%) hue-rotate(100deg) brightness(100%);
-}
-.wuxTechVariant-flag[value^="Fire:"] + .wuxTechVariantButton::before
-{
-    background-image: url(https://i.imgur.com/aD41Ap4.png);
-    filter: brightness(0) saturate(100%) invert(15%) sepia(100%) saturate(2000%) hue-rotate(350deg) brightness(92%);
-}
-.wuxTechVariant-flag[value^="Earth:"] + .wuxTechVariantButton::before
-{
-    background-image: url(https://i.imgur.com/1efdxRx.png);
-    filter: brightness(0) saturate(100%) invert(52%) sepia(100%) saturate(700%) hue-rotate(10deg) brightness(100%);
-}
-.wuxTechVariant-flag[value^="Metal:"] + .wuxTechVariantButton::before
-{
-    background-image: url(https://i.imgur.com/CFQ9LJx.png);
-    filter: brightness(0) saturate(100%) invert(28%) sepia(100%) saturate(1000%) hue-rotate(250deg) brightness(90%);
-}
-.wuxTechVariant-flag[value^="Water:"] + .wuxTechVariantButton::before
-{
-    background-image: url(https://i.imgur.com/KAcJG5h.png);
-    filter: brightness(0) saturate(100%) invert(52%) sepia(97%) saturate(500%) hue-rotate(200deg) brightness(105%);
-}
-.wuxTechVariant-flag[value^="Neutral:"] + .wuxTechVariantButton:hover::before
-{
-    filter: brightness(0) saturate(0%) invert(68%) brightness(80%);
-}
-.wuxTechVariant-flag[value^="Wood:"] + .wuxTechVariantButton:hover::before
-{
-    filter: brightness(0) saturate(100%) invert(55%) sepia(67%) saturate(700%) hue-rotate(100deg) brightness(80%);
-}
-.wuxTechVariant-flag[value^="Fire:"] + .wuxTechVariantButton:hover::before
-{
-    filter: brightness(0) saturate(100%) invert(15%) sepia(100%) saturate(2000%) hue-rotate(350deg) brightness(74%);
-}
-.wuxTechVariant-flag[value^="Earth:"] + .wuxTechVariantButton:hover::before
-{
-    filter: brightness(0) saturate(100%) invert(52%) sepia(100%) saturate(700%) hue-rotate(10deg) brightness(80%);
-}
-.wuxTechVariant-flag[value^="Metal:"] + .wuxTechVariantButton:hover::before
-{
-    filter: brightness(0) saturate(100%) invert(28%) sepia(100%) saturate(1000%) hue-rotate(250deg) brightness(72%);
-}
-.wuxTechVariant-flag[value^="Water:"] + .wuxTechVariantButton:hover::before
-{
-    filter: brightness(0) saturate(100%) invert(52%) sepia(97%) saturate(500%) hue-rotate(200deg) brightness(84%);
-}
-
-/* Stage2/Stage3: a technique variant with no affinity or all 5 affinities is
-   conceptually "neutral" too (see setTechniqueVariants, WJS-Service.js) but the
-   root already occupies the plain Neutral slot, so these use the same icon,
-   progressively darkened, with a small roman numeral badge to tell them apart.
-   The icon lives on ::before (not the button element itself) specifically so its
-   grey filter doesn't apply to the ::after badge too - CSS filter rasterizes
-   everything painted inside the filtered element, pseudo-content included, so a
-   filter on .wuxTechVariantButton itself would have also greyed out the badge's
-   "white" text. ::before and ::after are independent pseudo-elements, so putting
-   the filter on ::before alone keeps ::after unaffected. */
-.wuxTechVariant-flag[value^="Stage2:"] + .wuxTechVariantButton,
-.wuxTechVariant-flag[value^="Stage3:"] + .wuxTechVariantButton
-{
-    position: relative;
-}
-.wuxTechVariant-flag[value^="Stage2:"] + .wuxTechVariantButton::before,
-.wuxTechVariant-flag[value^="Stage3:"] + .wuxTechVariantButton::before
-{
-    content: "";
-    position: absolute;
-    inset: 0;
-    background-image: url(https://i.imgur.com/5hQ5Bun.png);
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: 14px 14px;
-}
-.wuxTechVariant-flag[value^="Stage2:"] + .wuxTechVariantButton::before
-{
-    filter: brightness(0) saturate(0%) invert(45%);
-}
-.wuxTechVariant-flag[value^="Stage3:"] + .wuxTechVariantButton::before
-{
-    filter: brightness(0) saturate(0%) invert(25%);
-}
-.wuxTechVariant-flag[value^="Stage2:"] + .wuxTechVariantButton::after,
-.wuxTechVariant-flag[value^="Stage3:"] + .wuxTechVariantButton::after
-{
-    position: absolute;
-    bottom: 0;
-    right: 0;
-    font-size: 9px;
-    font-weight: bold;
-    line-height: 1;
-    color: #fff;
-    text-shadow: 0 0 2px #000, 0 0 2px #000;
-    z-index: 1;
-}
-.wuxTechVariant-flag[value^="Stage2:"] + .wuxTechVariantButton::after
-{
-    content: "II";
-}
-.wuxTechVariant-flag[value^="Stage3:"] + .wuxTechVariantButton::after
-{
-    content: "III";
-}
-
-/* Same filters as above with the trailing brightness reduced ~20% - keeps each
-   element's color but darkens it slightly on hover. background-image/-size/-position/
-   -repeat are all repeated here (not just filter) since .wuxButton:hover's own
-   "background: ..." shorthand has enough specificity to reset every background
-   sub-property not re-declared at equal-or-higher specificity - background-image alone
-   wasn't enough, since the icon then rendered at full natural size/tiled/top-left
-   instead of the intended 14px centered icon, which looked identical to it vanishing. */
-.wuxTechVariant-flag[value^="Stage2:"] + .wuxTechVariantButton:hover::before
-{
-    background-image: url(https://i.imgur.com/5hQ5Bun.png);
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: 14px 14px;
-    filter: brightness(0) saturate(0%) invert(45%) brightness(80%);
-}
-.wuxTechVariant-flag[value^="Stage3:"] + .wuxTechVariantButton:hover::before
-{
-    background-image: url(https://i.imgur.com/5hQ5Bun.png);
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: 14px 14px;
-    filter: brightness(0) saturate(0%) invert(25%) brightness(80%);
-}
-
 button[type=roll].wuxFeatureHeaderNameButton:hover
 {
     background: rgba(0,0,0,0.2);
@@ -11487,8 +11276,8 @@ input[type=hidden].wuxManualCategory-Flag[value="MoreInfo"] + .wuxPopup.wuxManua
     color: #6b5b3e;
 }
 
-/* A catalog card's Select button: in the card's header, under the variant and
-   rank row, full width in brass. A selected card's button turns blue and reads
+/* A catalog card's Select button: in the card's header, under the title
+   row, full width in brass. A selected card's button turns blue and reads
    "Selected" (the flag in front of the card, as for its glow). */
 .wuxInspectPopup .wuxFeatCard .wuxCatalogSelectSection
 {
@@ -11945,15 +11734,6 @@ input[type=hidden].wuxManualCategory-Flag[value="MoreInfo"] + .wuxPopup.wuxManua
     text-decoration: none;
     border-radius: 5px;
     cursor: pointer;
-}
-
-.wuxInspectionPopupContentData .wuxTechVariantButton
-{
-    margin: 0;
-    background-color: transparent;
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: 14px 14px;
 }
 
 input[type=hidden].wuxInspectionPopupSelectContainer-flag[value="on"] + .wuxInspectionPopupSelectContainer
@@ -12920,7 +12700,7 @@ div.wuxButton.wuxManualButton:hover span {
     border-left: 4px solid #6f7478;
 }
 
-/* Header: title row, rank/variant controls, info strip */
+/* Header: title row, info strip */
 
 .wuxFeatCard .wuxFeatHead,
 .sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatHead
@@ -13255,38 +13035,6 @@ div.wuxButton.wuxManualButton:hover span {
     padding: 0 5px;
     line-height: 11px;
     font-size: 8.5px;
-}
-
-.wuxFeatCard .wuxFeatControls
-{
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0 10px;
-}
-
-.wuxFeatCard .wuxTechVariantButtons
-{
-    margin: 5px 0 0 0;
-    gap: 3px;
-}
-
-.wuxFeatCard .wuxTechVariantButtonsLabel
-{
-    font-family: Helvetica, Arial, sans-serif;
-    font-size: 8.5px;
-    font-weight: bold;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: #dacbb0;
-    margin-right: 2px;
-}
-
-.wuxFeatCard .wuxTechVariantButton
-{
-    border-radius: 50%;
-    background-color: #140e0c;
-    box-shadow: 0 0 0 1px #4a342d;
 }
 
 .wuxFeatCard .wuxFeatStrip,
@@ -13909,20 +13657,31 @@ div.wuxButton.wuxManualButton:hover span {
     background-color: #ffbf3a;
 }
 
-/* Swift's edge is a band of slashes instead of a flat bar: a thin line on its right, then a fade
-   that darkens it down the card, over a repeating tile of two slashes. The chat card's, below,
-   is the same. */
-.wuxFeatAccent-flag[value^="Swift"] + .wuxFeatCard
+/* Swift's edge is a blade: wide at the top of the card, narrowing to a point at the bottom. The
+   ones that give Qi add the thin pink line of Tempo's edge beside it. The chat card's are the
+   same; a wrapper around its accent says it gives Qi (WCS-RollTemplates.html). */
+.wuxFeatAccent-flag[value^="Swift"] + .wuxFeatCard,
+.sheet-rolltemplate-technique .sheet-wuxFeatAccent-Swift
+{
+    padding-left: 8px;
+    border-left-width: 0;
+    background-color: #140a08;
+    background-image: linear-gradient(to bottom right, #ffdf29 0%, #ffdf29 49%, #140a08 51%);
+    background-position: 0 0;
+    background-size: 8px 100%;
+    background-repeat: no-repeat;
+}
+
+.wuxFeatGivesQi-flag[value="1"] + .wuxFeatAccent-flag[value^="Swift"] + .wuxFeatCard,
+.sheet-rolltemplate-technique .sheet-wuxFeatGivesQi .sheet-wuxFeatAccent-Swift
 {
     padding-left: 14px;
-    border-left-width: 0;
     background-image:
-        linear-gradient(to right, #ffdf29, #ffdf29),
         linear-gradient(to bottom, rgba(20, 10, 8, 0) 0%, rgba(20, 10, 8, 0) 25%, #140a08 96%),
-        linear-gradient(to bottom right, #ffdf29 0%, #ffdf29 25%, #3a1210 25%, #3a1210 50%, #ffdf29 50%, #ffdf29 75%, #3a1210 75%, #3a1210 100%);
-    background-position: 13px 0, 0 0, 0 0;
-    background-size: 1px 100%, 13px 100%, 13px 18px;
-    background-repeat: no-repeat, no-repeat, repeat-y;
+        linear-gradient(to right, #fb93e7, #fb93e7),
+        linear-gradient(to bottom right, #ffdf29 0%, #ffdf29 49%, #140a08 51%);
+    background-position: 11px 0, 11px 0, 0 0;
+    background-size: 2px 100%, 2px 100%, 8px 100%;
 }
 
 .wuxFeatChip-flag[value^="Swift"] + .wuxFeatChip
@@ -13930,37 +13689,39 @@ div.wuxButton.wuxManualButton:hover span {
     background-color: #ffdf29;
 }
 
-.sheet-rolltemplate-technique .sheet-wuxFeatAccent-Swift
-{
-    padding-left: 14px;
-    border-left-width: 0;
-    background-image:
-        linear-gradient(to right, #ffdf29, #ffdf29),
-        linear-gradient(to bottom, rgba(20, 10, 8, 0) 0%, rgba(20, 10, 8, 0) 25%, #140a08 96%),
-        linear-gradient(to bottom right, #ffdf29 0%, #ffdf29 25%, #3a1210 25%, #3a1210 50%, #ffdf29 50%, #ffdf29 75%, #3a1210 75%, #3a1210 100%);
-    background-position: 13px 0, 0 0, 0 0;
-    background-size: 1px 100%, 13px 100%, 13px 18px;
-    background-repeat: no-repeat, no-repeat, repeat-y;
-}
-
 .sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatChip-Swift
 {
     background-color: #ffdf29;
 }
 
-.wuxFeatAccent-flag[value^="Aside"] + .wuxFeatCard
+/* Aside's edge is Swift's blade in its own colour, with the same pink line when it gives Qi. */
+.wuxFeatAccent-flag[value^="Aside"] + .wuxFeatCard,
+.sheet-rolltemplate-technique .sheet-wuxFeatAccent-Aside
 {
-    border-left-color: #d4b8ff;
+    padding-left: 8px;
+    border-left-width: 0;
+    background-color: #140a08;
+    background-image: linear-gradient(to bottom right, #d4b8ff 0%, #d4b8ff 49%, #140a08 51%);
+    background-position: 0 0;
+    background-size: 8px 100%;
+    background-repeat: no-repeat;
+}
+
+.wuxFeatGivesQi-flag[value="1"] + .wuxFeatAccent-flag[value^="Aside"] + .wuxFeatCard,
+.sheet-rolltemplate-technique .sheet-wuxFeatGivesQi .sheet-wuxFeatAccent-Aside
+{
+    padding-left: 14px;
+    background-image:
+        linear-gradient(to bottom, rgba(20, 10, 8, 0) 0%, rgba(20, 10, 8, 0) 25%, #140a08 96%),
+        linear-gradient(to right, #fb93e7, #fb93e7),
+        linear-gradient(to bottom right, #d4b8ff 0%, #d4b8ff 49%, #140a08 51%);
+    background-position: 11px 0, 11px 0, 0 0;
+    background-size: 2px 100%, 2px 100%, 8px 100%;
 }
 
 .wuxFeatChip-flag[value^="Aside"] + .wuxFeatChip
 {
     background-color: #d4b8ff;
-}
-
-.sheet-rolltemplate-technique .sheet-wuxFeatAccent-Aside
-{
-    border-left-color: #d4b8ff;
 }
 
 .sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatChip-Aside
@@ -14028,7 +13789,7 @@ div.wuxButton.wuxManualButton:hover span {
     background-color: #b98cff;
 }
 
-/* Tempo's edge is a thick line and a thin one, under a fade like Swift's. No repeating pattern:
+/* Tempo's edge is a thick line and a thin one, under a fade. No repeating pattern:
    one was tried and was distracting. The chat card's, below, is the same. */
 .wuxFeatAccent-flag[value^="Tempo"] + .wuxFeatCard
 {
@@ -14066,7 +13827,7 @@ div.wuxButton.wuxManualButton:hover span {
     background-color: #fb93e7;
 }
 
-/* Reaction's edge is a solid bar under a fade like Swift's, with one slanted cut near the top.
+/* Reaction's edge is a solid bar under a fade, with one slanted cut near the top.
    The chat card's, below, is the same. */
 .wuxFeatAccent-flag[value^="Reaction"] + .wuxFeatCard
 {
@@ -14889,16 +14650,6 @@ div.wuxButton.wuxManualButton:hover span {
 {
     background-color: #f2d68a;
 }
-/* .wuxButton's own 36px min-width was stretching the 16px variant icons into ovals. */
-.wuxFeatCard .wuxButton.wuxTechVariantButton
-{
-    min-width: 16px;
-    /* The same dark disc everywhere: .wuxButton's light gradient showed through
-       on the Actions tab, while the inspection popups showed it dark. */
-    margin: 0;
-    background: #140e0c;
-}
-
 /*========================================
     Gear page lists (Equipment, Stored Gear, Food)
 ========================================*/
@@ -20949,9 +20700,7 @@ div.wuxButton.wuxManualButton:hover span {
     display: inline;
 }
 
-/* Element icons on a style's name: the elements its techniques use. The same icons
-   and colour filters as the technique variant buttons (WCSS-Specialized.css); the
-   filter only tints the icon, since the span has no background colour of its own. */
+/* Element icons on a style's name: the elements its techniques use. The filter only tints the icon, since the span has no background colour of its own. */
 .wuxStyleDots
 {
     display: inline-flex;
@@ -22347,6 +22096,581 @@ div.wuxButton.wuxManualButton:hover span {
     }
 }
 
+/*========================================
+    Custom technique form
+========================================*/
+/* The Custom Techniques card (buildCustomTechniques, WuxGS-Base.js). */
+.wuxCustomTechText
+{
+    margin: 0 0 8px;
+    color: #d1bd9c;
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.wuxCustomTechRow
+{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 4px;
+    padding: 6px 10px;
+    background: #140e0c;
+    border: 1px solid #412d28;
+    border-radius: 4px;
+}
+
+.wuxCustomTechAbout
+{
+    flex: 1;
+    min-width: 0;
+}
+
+.wuxSheetBody .wuxStyledPage .wuxCustomTechName
+{
+    display: block;
+    color: #f2d68a;
+    font-size: 15px;
+    font-weight: bold;
+    line-height: 20px;
+}
+
+.wuxSheetBody .wuxStyledPage .wuxCustomTechSummary
+{
+    display: block;
+    color: #d1bd9c;
+    font-size: 13px;
+    line-height: 18px;
+}
+
+.wuxSheetBody .wuxStyledPage .wuxCustomTechNote
+{
+    display: none;
+    color: #f08476;
+    font-size: 13px;
+    line-height: 18px;
+}
+
+.wuxSheetBody .wuxStyledPage .wuxCustomTechNote-flag:not([value="0"]) + .wuxCustomTechNote
+{
+    display: block;
+}
+
+.wuxCustomTechNew,
+.wuxCustomTechForm,
+.wuxCustomTechError,
+.wuxCustomTechEffect
+{
+    display: none;
+}
+
+.wuxCustomTechEditing-flag[value="0"] + .wuxCustomTechNew,
+.wuxCustomTechEditing-flag:not([value="0"]) + .wuxCustomTechForm
+{
+    display: block;
+}
+
+.wuxCustomTechNew
+{
+    margin-top: 8px;
+}
+
+.wuxCustomTechForm
+{
+    margin-top: 8px;
+    padding: 12px;
+    background: #1b1310;
+    border: 1px solid #5a4630;
+    border-left: 6px solid #cb9a30;
+}
+
+.wuxCustomTechGrid,
+.wuxCustomTechEffect
+{
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px 10px;
+}
+
+.wuxCustomTechGrid
+{
+    display: grid;
+}
+
+/* The first effect always shows, a later one once the one before it does something. */
+.wuxCustomTechKind-flag:not([value="0"]) + .wuxCustomTechEffect,
+.wuxCustomTechPrevious-flag:not([value="0"]) + .wuxCustomTechKind-flag + .wuxCustomTechEffect,
+.wuxCustomTechText + .wuxCustomTechKind-flag + .wuxCustomTechEffect
+{
+    display: grid;
+    margin-bottom: 8px;
+    padding: 8px 10px;
+    background: #140e0c;
+    border: 1px solid #412d28;
+    border-radius: 4px;
+}
+
+.wuxCustomTechForm .wuxCustomTechField
+{
+    display: block;
+    min-width: 0;
+    margin: 0;
+}
+
+.wuxCustomTechForm .wuxCustomTechWide
+{
+    grid-column: 1 / -1;
+}
+
+.wuxSheetBody .wuxStyledPage .wuxCustomTechForm .wuxCustomTechLabel
+{
+    display: block;
+    color: #d1bd9c;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 11px;
+    font-weight: bold;
+    line-height: 16px;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxCustomTechField .wuxInput
+{
+    width: 100%;
+    height: 28px;
+    margin: 0;
+    font-size: 14px;
+}
+
+.wuxCustomTechBar
+{
+    margin: 12px 0 6px;
+    color: #e8c46a;
+    font-size: 16px;
+    font-weight: bold;
+    line-height: 22px;
+}
+
+/* Areas that fold away (buildCustomFold). The bar's invisible checkbox is the control. */
+.wuxCustomTechFold
+{
+    margin-top: 8px;
+}
+
+.wuxCustomTechEffect .wuxCustomTechFold
+{
+    margin-top: 2px;
+}
+
+.wuxCustomTechFoldBar
+{
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 6px;
+    min-height: 24px;
+    padding: 0 8px;
+    background: #140e0c;
+    border: 1px solid #412d28;
+    color: #f2ece3;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 12px;
+    font-weight: bold;
+    line-height: 20px;
+}
+
+.wuxCustomTechFoldBar:hover
+{
+    background: #211714;
+    border-color: #71B9DE;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxCustomTechForm .wuxCustomTechFoldBar .wuxCustomTechFoldToggle
+{
+    position: absolute;
+    display: block;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 2;
+}
+
+.wuxCustomTechFoldOpen,
+.wuxCustomTechFoldBody,
+.wuxCustomTechMark
+{
+    display: none;
+}
+
+.wuxCustomTechFold-flag[value="on"] ~ .wuxCustomTechFoldBar .wuxCustomTechFoldClosed
+{
+    display: none;
+}
+
+.wuxCustomTechFold-flag[value="on"] ~ .wuxCustomTechFoldBar .wuxCustomTechFoldOpen
+{
+    display: inline;
+}
+
+.wuxCustomTechFold-flag[value="on"] ~ .wuxCustomTechFoldBody
+{
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px 10px;
+    padding: 6px 8px 8px;
+    border: 1px solid #412d28;
+    border-top: 0;
+}
+
+/* The names of the fields inside that hold something. */
+.wuxCustomTechMark-flag:not([value="0"]):not([value=""]) + .wuxCustomTechMark
+{
+    display: inline;
+    padding: 0 6px;
+    background: #3a2a14;
+    border: 1px solid #cb9a30;
+    color: #f2d68a;
+    font-size: 11px;
+    line-height: 16px;
+}
+
+/* Only these actions have a trigger, unless one is already written. */
+.wuxCustomTechGrid .wuxCustomTechTrigger
+{
+    display: none;
+}
+
+.wuxCustomTechGrid .wuxCustomTechAction-flag[value="Reaction"] ~ .wuxCustomTechTrigger,
+.wuxCustomTechGrid .wuxCustomTechAction-flag[value="RoundStart"] ~ .wuxCustomTechTrigger,
+.wuxCustomTechGrid .wuxCustomTechTrigger-flag:not([value="0"]):not([value=""]) ~ .wuxCustomTechTrigger
+{
+    display: block;
+}
+
+/* A check needs a skill. */
+.wuxCustomTechGrid .wuxCustomTechCheck
+{
+    display: none;
+}
+
+.wuxCustomTechGrid .wuxCustomTechSkill-flag:not([value="0"]) ~ .wuxCustomTechCheck
+{
+    display: block;
+}
+
+.wuxCustomTechKeywords
+{
+    display: flex;
+    flex-wrap: wrap;
+    grid-column: 1 / -1;
+    gap: 4px 14px;
+}
+
+.wuxCustomTechKeywords .wuxCustomTechLabel
+{
+    flex: 0 0 100%;
+}
+
+.wuxCustomTechForm .wuxCustomTechCheckbox
+{
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin: 0;
+    color: #f2ece3;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 13px;
+    font-weight: normal;
+    line-height: 20px;
+    cursor: pointer;
+}
+
+/* The usual amounts of the chosen kind of effect; its fields sit in the effect's own grid. */
+.wuxCustomTechEffect .wuxCustomTechAmounts,
+.wuxCustomTechEffect .wuxCustomTechFormula
+{
+    display: none;
+}
+
+.wuxCustomTechKind-flag[value="Damage-"] + .wuxCustomTechEffect .wuxCustomTechAmounts-damage,
+.wuxCustomTechKind-flag[value="Damage-Status"] + .wuxCustomTechEffect .wuxCustomTechAmounts-damage,
+.wuxCustomTechKind-flag[value="Damage-Cond"] + .wuxCustomTechEffect .wuxCustomTechAmounts-damage,
+.wuxCustomTechKind-flag[value="Damage-Burst Damage"] + .wuxCustomTechEffect .wuxCustomTechAmounts-damage,
+.wuxCustomTechKind-flag[value="Break-"] + .wuxCustomTechEffect .wuxCustomTechAmounts-damage,
+.wuxCustomTechKind-flag[value="HP-"] + .wuxCustomTechEffect .wuxCustomTechAmounts-damage,
+.wuxCustomTechKind-flag[value="WILL-"] + .wuxCustomTechEffect .wuxCustomTechAmounts-damage,
+.wuxCustomTechKind-flag[value="HP-Heal"] + .wuxCustomTechEffect .wuxCustomTechAmounts-heal,
+.wuxCustomTechKind-flag[value="WILL-Heal"] + .wuxCustomTechEffect .wuxCustomTechAmounts-heal,
+.wuxCustomTechKind-flag[value="HP-Surge"] + .wuxCustomTechEffect .wuxCustomTechAmounts-surge,
+.wuxCustomTechKind-flag[value="Wounds-Heal"] + .wuxCustomTechEffect .wuxCustomTechAmounts-count,
+.wuxCustomTechKind-flag[value="Surge-Heal"] + .wuxCustomTechEffect .wuxCustomTechAmounts-count,
+.wuxCustomTechKind-flag[value="Vitality-Heal"] + .wuxCustomTechEffect .wuxCustomTechAmounts-count,
+.wuxCustomTechKind-flag[value="Vitality-Remove"] + .wuxCustomTechEffect .wuxCustomTechAmounts-count,
+.wuxCustomTechKind-flag[value="Qi-"] + .wuxCustomTechEffect .wuxCustomTechAmounts-count,
+.wuxCustomTechKind-flag[value="Impatience-"] + .wuxCustomTechEffect .wuxCustomTechAmounts-count,
+.wuxCustomTechKind-flag[value="Impatience-Heal"] + .wuxCustomTechEffect .wuxCustomTechAmounts-count,
+.wuxCustomTechKind-flag[value="Structure-Count"] + .wuxCustomTechEffect .wuxCustomTechAmounts-count,
+.wuxCustomTechKind-flag[value="Favor-"] + .wuxCustomTechEffect .wuxCustomTechAmounts-favor,
+.wuxCustomTechKind-flag[value="Request-"] + .wuxCustomTechEffect .wuxCustomTechAmounts-request,
+.wuxCustomTechKind-flag[value="Request-Bargain"] + .wuxCustomTechEffect .wuxCustomTechAmounts-request,
+.wuxCustomTechKind-flag[value="Status-Add"] + .wuxCustomTechEffect .wuxCustomTechAmounts-rank,
+.wuxCustomTechKind-flag[value="Status-Set"] + .wuxCustomTechEffect .wuxCustomTechAmounts-rank,
+.wuxCustomTechKind-flag[value="Status-Focus"] + .wuxCustomTechEffect .wuxCustomTechAmounts-rank,
+.wuxCustomTechKind-flag[value="Move-"] + .wuxCustomTechEffect .wuxCustomTechAmounts-speed,
+.wuxCustomTechKind-flag[value="Move-FreeMove"] + .wuxCustomTechEffect .wuxCustomTechAmounts-speed,
+.wuxCustomTechKind-flag[value="Move-Fly"] + .wuxCustomTechEffect .wuxCustomTechAmounts-speed,
+.wuxCustomTechKind-flag[value="Move-Sneak"] + .wuxCustomTechEffect .wuxCustomTechAmounts-speed,
+.wuxCustomTechKind-flag[value="Move-Teleport"] + .wuxCustomTechEffect .wuxCustomTechAmounts-speed,
+.wuxCustomTechKind-flag[value="Move-Temporal"] + .wuxCustomTechEffect .wuxCustomTechAmounts-speed,
+.wuxCustomTechKind-flag[value="Move-Jump"] + .wuxCustomTechEffect .wuxCustomTechAmounts-jump,
+.wuxCustomTechKind-flag[value="Move-Pushed"] + .wuxCustomTechEffect .wuxCustomTechAmounts-push,
+.wuxCustomTechKind-flag[value="Move-Pulled"] + .wuxCustomTechEffect .wuxCustomTechAmounts-push,
+.wuxCustomTechKind-flag[value="Move-ForceMove"] + .wuxCustomTechEffect .wuxCustomTechAmounts-push,
+.wuxCustomTechKind-flag[value="Structure-HP"] + .wuxCustomTechEffect .wuxCustomTechAmounts-structure,
+.wuxCustomTechKind-flag[value="Structure-Armor"] + .wuxCustomTechEffect .wuxCustomTechAmounts-structure,
+.wuxCustomTechKind-flag[value="Boost-"] + .wuxCustomTechEffect .wuxCustomTechAmounts-stat,
+.wuxCustomTechKind-flag[value="Boost-Penalty"] + .wuxCustomTechEffect .wuxCustomTechAmounts-stat,
+.wuxCustomTechKind-flag[value="Boost-Set"] + .wuxCustomTechEffect .wuxCustomTechAmounts-stat
+{
+    display: contents;
+}
+
+.wuxCustomTechEffect .wuxCustomTechAmounts-flag[value="custom"] ~ .wuxCustomTechFormula
+{
+    display: block;
+}
+
+/* What each kind of effect asks for (the kinds of WuxCustomTechs). */
+.wuxCustomTechEffect .wuxCustomTechDamage,
+.wuxCustomTechEffect .wuxCustomTechStatus,
+.wuxCustomTechEffect .wuxCustomTechTerrain,
+.wuxCustomTechEffect .wuxCustomTechStat,
+.wuxCustomTechEffect .wuxCustomTechIfStatus,
+.wuxCustomTechEffect .wuxCustomTechIfSeverity,
+.wuxCustomTechEffect .wuxCustomTechMore,
+.wuxCustomTechEffect .wuxCustomTechMoreMark,
+.wuxCustomTechEffect .wuxCustomTechKinds,
+.wuxCustomTechEffect .wuxCustomTechHeightLabel,
+.wuxCustomTechKind-flag[value="0"] + .wuxCustomTechEffect .wuxCustomTechFold,
+.wuxCustomTechKind-flag[value="0"] + .wuxCustomTechEffect .wuxCustomTechField:not(.wuxCustomTechKind)
+{
+    display: none;
+}
+
+/* The list of kinds for the chosen category. */
+.wuxCustomTechEffect .wuxCustomTechGroup-flag[value="Damage"] ~ .wuxCustomTechKindsDamage,
+.wuxCustomTechEffect .wuxCustomTechGroup-flag[value="Healing"] ~ .wuxCustomTechKindsHealing,
+.wuxCustomTechEffect .wuxCustomTechGroup-flag[value="Status"] ~ .wuxCustomTechKindsStatus,
+.wuxCustomTechEffect .wuxCustomTechGroup-flag[value="Movement"] ~ .wuxCustomTechKindsMovement,
+.wuxCustomTechEffect .wuxCustomTechGroup-flag[value="Area"] ~ .wuxCustomTechKindsArea,
+.wuxCustomTechEffect .wuxCustomTechGroup-flag[value="Stats"] ~ .wuxCustomTechKindsStats,
+.wuxCustomTechEffect .wuxCustomTechGroup-flag[value="Social"] ~ .wuxCustomTechKindsSocial,
+.wuxCustomTechEffect .wuxCustomTechGroup-flag[value="Focus"] ~ .wuxCustomTechKindsFocus
+{
+    display: block;
+}
+
+.wuxCustomTechKind-flag[value="Damage-"] + .wuxCustomTechEffect .wuxCustomTechDamage,
+.wuxCustomTechKind-flag[value="Damage-Status"] + .wuxCustomTechEffect .wuxCustomTechDamage,
+.wuxCustomTechKind-flag[value="Damage-Cond"] + .wuxCustomTechEffect .wuxCustomTechDamage,
+.wuxCustomTechKind-flag[value="Damage-Burst Damage"] + .wuxCustomTechEffect .wuxCustomTechDamage,
+.wuxCustomTechKind-flag[value="HP-"] + .wuxCustomTechEffect .wuxCustomTechDamage
+{
+    display: block;
+}
+
+.wuxCustomTechKind-flag[value="Status-Add"] + .wuxCustomTechEffect .wuxCustomTechStatus,
+.wuxCustomTechKind-flag[value="Status-Set"] + .wuxCustomTechEffect .wuxCustomTechStatus,
+.wuxCustomTechKind-flag[value="Status-Focus"] + .wuxCustomTechEffect .wuxCustomTechStatus,
+.wuxCustomTechKind-flag[value="Status-Self"] + .wuxCustomTechEffect .wuxCustomTechStatus,
+.wuxCustomTechKind-flag[value="Status-Choose"] + .wuxCustomTechEffect .wuxCustomTechStatus,
+.wuxCustomTechKind-flag[value="Status-Trigger"] + .wuxCustomTechEffect .wuxCustomTechStatus,
+.wuxCustomTechKind-flag[value="Status-Remove"] + .wuxCustomTechEffect .wuxCustomTechStatus
+{
+    display: block;
+}
+
+.wuxCustomTechKind-flag[value="Terrain-Add"] + .wuxCustomTechEffect .wuxCustomTechTerrain,
+.wuxCustomTechKind-flag[value="Terrain-Remove"] + .wuxCustomTechEffect .wuxCustomTechTerrain
+{
+    display: block;
+}
+
+.wuxCustomTechKind-flag[value="Boost-"] + .wuxCustomTechEffect .wuxCustomTechStat,
+.wuxCustomTechKind-flag[value="Boost-Penalty"] + .wuxCustomTechEffect .wuxCustomTechStat,
+.wuxCustomTechKind-flag[value="Boost-Set"] + .wuxCustomTechEffect .wuxCustomTechStat
+{
+    display: block;
+}
+
+.wuxCustomTechKind-flag[value="Damage-Status"] + .wuxCustomTechEffect .wuxCustomTechIfStatus,
+.wuxCustomTechKind-flag[value="Damage-Cond"] + .wuxCustomTechEffect .wuxCustomTechIfStatus
+{
+    display: block;
+}
+
+.wuxCustomTechKind-flag[value="Influence-Add"] + .wuxCustomTechEffect .wuxCustomTechIfSeverity
+{
+    display: block;
+}
+
+.wuxCustomTechKind-flag[value="Damage-"] + .wuxCustomTechEffect .wuxCustomTechWords,
+.wuxCustomTechKind-flag[value="Damage-Status"] + .wuxCustomTechEffect .wuxCustomTechWords,
+.wuxCustomTechKind-flag[value="Damage-Cond"] + .wuxCustomTechEffect .wuxCustomTechWords,
+.wuxCustomTechKind-flag[value="Damage-Burst Damage"] + .wuxCustomTechEffect .wuxCustomTechWords,
+.wuxCustomTechKind-flag[value="Break-"] + .wuxCustomTechEffect .wuxCustomTechWords,
+.wuxCustomTechKind-flag[value="HP-Heal"] + .wuxCustomTechEffect .wuxCustomTechWords,
+.wuxCustomTechKind-flag[value="HP-Surge"] + .wuxCustomTechEffect .wuxCustomTechWords,
+.wuxCustomTechKind-flag[value="HP-"] + .wuxCustomTechEffect .wuxCustomTechWords,
+.wuxCustomTechKind-flag[value="WILL-Heal"] + .wuxCustomTechEffect .wuxCustomTechWords,
+.wuxCustomTechKind-flag[value="WILL-"] + .wuxCustomTechEffect .wuxCustomTechWords,
+.wuxCustomTechKind-flag[value="Vitality-Heal"] + .wuxCustomTechEffect .wuxCustomTechWords,
+.wuxCustomTechKind-flag[value="Vitality-Remove"] + .wuxCustomTechEffect .wuxCustomTechWords,
+.wuxCustomTechKind-flag[value="Wounds-Heal"] + .wuxCustomTechEffect .wuxCustomTechWords,
+.wuxCustomTechKind-flag[value="Surge-Heal"] + .wuxCustomTechEffect .wuxCustomTechWords,
+.wuxCustomTechKind-flag[value="Qi-"] + .wuxCustomTechEffect .wuxCustomTechWords,
+.wuxCustomTechKind-flag[value="Status-Add"] + .wuxCustomTechEffect .wuxCustomTechWords,
+.wuxCustomTechKind-flag[value="Status-Set"] + .wuxCustomTechEffect .wuxCustomTechWords,
+.wuxCustomTechKind-flag[value="Status-Focus"] + .wuxCustomTechEffect .wuxCustomTechWords,
+.wuxCustomTechKind-flag[value="Status-Self"] + .wuxCustomTechEffect .wuxCustomTechWords,
+.wuxCustomTechKind-flag[value="Status-Choose"] + .wuxCustomTechEffect .wuxCustomTechWords,
+.wuxCustomTechKind-flag[value="Status-Trigger"] + .wuxCustomTechEffect .wuxCustomTechWords,
+.wuxCustomTechKind-flag[value="Status-Remove"] + .wuxCustomTechEffect .wuxCustomTechWords,
+.wuxCustomTechKind-flag[value="Status-Remove Any"] + .wuxCustomTechEffect .wuxCustomTechWords,
+.wuxCustomTechKind-flag[value="Status-Remove All"] + .wuxCustomTechEffect .wuxCustomTechWords,
+.wuxCustomTechKind-flag[value="Status-Remove Will"] + .wuxCustomTechEffect .wuxCustomTechWords,
+.wuxCustomTechKind-flag[value="Move-"] + .wuxCustomTechEffect .wuxCustomTechWords,
+.wuxCustomTechKind-flag[value="Move-FreeMove"] + .wuxCustomTechEffect .wuxCustomTechWords,
+.wuxCustomTechKind-flag[value="Move-Fly"] + .wuxCustomTechEffect .wuxCustomTechWords,
+.wuxCustomTechKind-flag[value="Move-Teleport"] + .wuxCustomTechEffect .wuxCustomTechWords,
+.wuxCustomTechKind-flag[value="Move-Pushed"] + .wuxCustomTechEffect .wuxCustomTechWords,
+.wuxCustomTechKind-flag[value="Move-Pulled"] + .wuxCustomTechEffect .wuxCustomTechWords,
+.wuxCustomTechKind-flag[value="Move-ForceMove"] + .wuxCustomTechEffect .wuxCustomTechWords,
+.wuxCustomTechKind-flag[value="Structure-Count"] + .wuxCustomTechEffect .wuxCustomTechWords,
+.wuxCustomTechKind-flag[value="Structure-HP"] + .wuxCustomTechEffect .wuxCustomTechWords,
+.wuxCustomTechKind-flag[value="Structure-Armor"] + .wuxCustomTechEffect .wuxCustomTechWords,
+.wuxCustomTechKind-flag[value="Move-Sneak"] + .wuxCustomTechEffect .wuxCustomTechWords,
+.wuxCustomTechKind-flag[value="Move-Temporal"] + .wuxCustomTechEffect .wuxCustomTechWords,
+.wuxCustomTechKind-flag[value="Move-Fall"] + .wuxCustomTechEffect .wuxCustomTechWords,
+.wuxCustomTechKind-flag[value="Terrain-Add"] + .wuxCustomTechEffect .wuxCustomTechWords,
+.wuxCustomTechKind-flag[value="Terrain-Remove"] + .wuxCustomTechEffect .wuxCustomTechWords,
+.wuxCustomTechKind-flag[value="Boost-"] + .wuxCustomTechEffect .wuxCustomTechWords,
+.wuxCustomTechKind-flag[value="Boost-Penalty"] + .wuxCustomTechEffect .wuxCustomTechWords,
+.wuxCustomTechKind-flag[value="Boost-Set"] + .wuxCustomTechEffect .wuxCustomTechWords,
+.wuxCustomTechKind-flag[value="Impatience-"] + .wuxCustomTechEffect .wuxCustomTechWords,
+.wuxCustomTechKind-flag[value="Impatience-Heal"] + .wuxCustomTechEffect .wuxCustomTechWords,
+.wuxCustomTechKind-flag[value="Favor-"] + .wuxCustomTechEffect .wuxCustomTechWords,
+.wuxCustomTechKind-flag[value="Request-"] + .wuxCustomTechEffect .wuxCustomTechWords,
+.wuxCustomTechKind-flag[value="Request-Bargain"] + .wuxCustomTechEffect .wuxCustomTechWords,
+.wuxCustomTechKind-flag[value="Influence-Adjust"] + .wuxCustomTechEffect .wuxCustomTechWords,
+.wuxCustomTechKind-flag[value="Influence-Reveal"] + .wuxCustomTechEffect .wuxCustomTechWords,
+.wuxCustomTechKind-flag[value="BreakFocus-"] + .wuxCustomTechEffect .wuxCustomTechWords,
+.wuxCustomTechKind-flag[value="CallAssist-"] + .wuxCustomTechEffect .wuxCustomTechWords,
+.wuxCustomTechKind-flag[value="FreeFocus-Transmute"] + .wuxCustomTechEffect .wuxCustomTechWords,
+.wuxCustomTechKind-flag[value="FreeFocus-Materialize"] + .wuxCustomTechEffect .wuxCustomTechWords
+{
+    display: none;
+}
+
+.wuxCustomTechKind-flag[value="Text-"] + .wuxCustomTechEffect .wuxCustomTechAmount,
+.wuxCustomTechKind-flag[value="Status-Self"] + .wuxCustomTechEffect .wuxCustomTechAmount,
+.wuxCustomTechKind-flag[value="Status-Choose"] + .wuxCustomTechEffect .wuxCustomTechAmount,
+.wuxCustomTechKind-flag[value="Status-Trigger"] + .wuxCustomTechEffect .wuxCustomTechAmount,
+.wuxCustomTechKind-flag[value="Status-Remove"] + .wuxCustomTechEffect .wuxCustomTechAmount,
+.wuxCustomTechKind-flag[value="Status-Remove Any"] + .wuxCustomTechEffect .wuxCustomTechAmount,
+.wuxCustomTechKind-flag[value="Status-Remove All"] + .wuxCustomTechEffect .wuxCustomTechAmount,
+.wuxCustomTechKind-flag[value="Status-Remove Will"] + .wuxCustomTechEffect .wuxCustomTechAmount,
+.wuxCustomTechKind-flag[value="Move-Fall"] + .wuxCustomTechEffect .wuxCustomTechAmount,
+.wuxCustomTechKind-flag[value="Terrain-Add"] + .wuxCustomTechEffect .wuxCustomTechAmount,
+.wuxCustomTechKind-flag[value="Terrain-Remove"] + .wuxCustomTechEffect .wuxCustomTechAmount,
+.wuxCustomTechKind-flag[value="Structure-Dimensions"] + .wuxCustomTechEffect .wuxCustomTechAmount,
+.wuxCustomTechKind-flag[value="Influence-Adjust"] + .wuxCustomTechEffect .wuxCustomTechAmount,
+.wuxCustomTechKind-flag[value="Influence-Reveal"] + .wuxCustomTechEffect .wuxCustomTechAmount,
+.wuxCustomTechKind-flag[value="Influence-Add"] + .wuxCustomTechEffect .wuxCustomTechAmount,
+.wuxCustomTechKind-flag[value="BreakFocus-"] + .wuxCustomTechEffect .wuxCustomTechAmount,
+.wuxCustomTechKind-flag[value="CallAssist-"] + .wuxCustomTechEffect .wuxCustomTechAmount,
+.wuxCustomTechKind-flag[value="FreeFocus-Transmute"] + .wuxCustomTechEffect .wuxCustomTechAmount,
+.wuxCustomTechKind-flag[value="FreeFocus-Materialize"] + .wuxCustomTechEffect .wuxCustomTechAmount,
+.wuxCustomTechKind-flag[value="Illusion-Focus"] + .wuxCustomTechEffect .wuxCustomTechAmount
+{
+    display: none;
+}
+
+.wuxCustomTechKind-flag[value="Move-Jump"] + .wuxCustomTechEffect .wuxCustomTechTextLabel
+{
+    display: none;
+}
+
+.wuxCustomTechKind-flag[value="Move-"] + .wuxCustomTechEffect .wuxCustomTechMore,
+.wuxCustomTechKind-flag[value="Move-FreeMove"] + .wuxCustomTechEffect .wuxCustomTechMore,
+.wuxCustomTechKind-flag[value="Move-Fly"] + .wuxCustomTechEffect .wuxCustomTechMore,
+.wuxCustomTechKind-flag[value="Move-Teleport"] + .wuxCustomTechEffect .wuxCustomTechMore,
+.wuxCustomTechKind-flag[value="Move-Pushed"] + .wuxCustomTechEffect .wuxCustomTechMore,
+.wuxCustomTechKind-flag[value="Move-Pulled"] + .wuxCustomTechEffect .wuxCustomTechMore,
+.wuxCustomTechKind-flag[value="Move-ForceMove"] + .wuxCustomTechEffect .wuxCustomTechMore,
+.wuxCustomTechKind-flag[value="Structure-Count"] + .wuxCustomTechEffect .wuxCustomTechMore,
+.wuxCustomTechKind-flag[value="Structure-HP"] + .wuxCustomTechEffect .wuxCustomTechMore,
+.wuxCustomTechKind-flag[value="Structure-Armor"] + .wuxCustomTechEffect .wuxCustomTechMore
+{
+    display: block;
+}
+
+.wuxCustomTechKind-flag[value="Move-"] + .wuxCustomTechEffect .wuxCustomTechMoreMark,
+.wuxCustomTechKind-flag[value="Move-FreeMove"] + .wuxCustomTechEffect .wuxCustomTechMoreMark,
+.wuxCustomTechKind-flag[value="Move-Fly"] + .wuxCustomTechEffect .wuxCustomTechMoreMark,
+.wuxCustomTechKind-flag[value="Move-Teleport"] + .wuxCustomTechEffect .wuxCustomTechMoreMark,
+.wuxCustomTechKind-flag[value="Move-Pushed"] + .wuxCustomTechEffect .wuxCustomTechMoreMark,
+.wuxCustomTechKind-flag[value="Move-Pulled"] + .wuxCustomTechEffect .wuxCustomTechMoreMark,
+.wuxCustomTechKind-flag[value="Move-ForceMove"] + .wuxCustomTechEffect .wuxCustomTechMoreMark,
+.wuxCustomTechKind-flag[value="Structure-Count"] + .wuxCustomTechEffect .wuxCustomTechMoreMark,
+.wuxCustomTechKind-flag[value="Structure-HP"] + .wuxCustomTechEffect .wuxCustomTechMoreMark,
+.wuxCustomTechKind-flag[value="Structure-Armor"] + .wuxCustomTechEffect .wuxCustomTechMoreMark
+{
+    display: inline;
+}
+
+.wuxCustomTechKind-flag[value="Move-Jump"] + .wuxCustomTechEffect .wuxCustomTechHeightLabel
+{
+    display: inline;
+}
+
+.wuxCustomTechForm .wuxCustomTechError
+{
+    margin: 8px 0;
+    padding: 8px 12px;
+    background: #2a1c0c;
+    border: 1px solid #f08476;
+    border-left-width: 6px;
+    color: #f2ece3;
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.wuxCustomTechForm .wuxCustomTechError-flag:not([value="0"]) + .wuxCustomTechError
+{
+    display: block;
+}
+
+.wuxCustomTechButtons
+{
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+/* Only a technique that was saved can be deleted. */
+.wuxCustomTechEditing-flag[value="new"] + .wuxCustomTechDelete
+{
+    display: none;
+}
+
+.wuxCustomTechButtons .wuxCustomTechDelete
+{
+    margin-left: auto;
+}
+
 
 /*========================================
   Lacquer Hall
@@ -22790,7 +23114,6 @@ div.wuxButton.wuxManualButton:hover span {
 
 .wuxFeatCard .wuxButton.wuxShowEffectsButton span,
 .wuxFeatCard .wuxItemTechniqueDivider,
-.wuxFeatCard .wuxTechVariantButtonsLabel,
 .wuxFeatCard .wuxFeatQtyLabel,
 .wuxFeatCard .wuxQuantityLabel,
 .wuxFeatCard .wuxQuantityCostLabel {

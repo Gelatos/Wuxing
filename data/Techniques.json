@@ -34,35 +34,6 @@
       "Pts": "0; "
     },
     {
-      "Action": "Variant Technique",
-      "TechSet": "Technique Name",
-      "Version": "3.2",
-      "Tier": "1",
-      "Action#2": "Full",
-      "Keywords": "Keywords",
-      "EN Cst": "1",
-      "Skill": "Skill",
-      "Range": "1",
-      "Target": "Targeting Style",
-      "Flavor": "Flavor text for the technique.",
-      "Core Defense": "Defense",
-      "D_Effect": "The effects listed here will happen immediately.",
-      "Assessment": "???",
-      "Pts": "18 <24. <30\n0; 0"
-    },
-    {
-      "Action": "Variant Technique",
-      "Defense": "Core",
-      "D_Effect": "The effects listed here only happen if you succeed on the skill check vs. the target's defense stat.",
-      "Pts": "0; "
-    },
-    {
-      "Action": "Variant Technique",
-      "Defense": "WillBreak",
-      "D_Effect": "The effects listed here will only happen if this attack reduces the target's will to 0.",
-      "Pts": "0; "
-    },
-    {
       "Action": "Reaction Example",
       "TechSet": "Example",
       "Version": "3.1",
@@ -130,7 +101,8 @@
       "Formula": "Potency*2",
       "D_Effect": "Force",
       "Assessment": "Weak",
-      "Pts": "13 <17. <21\n15; 15"
+      "Pts": "13 <17. <21\n15; 15",
+      "Flavor": "You hurl whatever is at hand and trust your arm to do the rest."
     },
     {
       "Action": "Free Move",
@@ -145,7 +117,8 @@
       "E_Type": "Move",
       "Formula": "Cmb_Mv",
       "Assessment": "Average",
-      "Pts": "1 <5. <9\n6; 6"
+      "Pts": "1 <5. <9\n6; 6",
+      "Flavor": "You shift your footing as your turn opens."
     },
     {
       "Action": "Dash",
@@ -447,7 +420,8 @@
       "Target": "Self",
       "D_Effect": "You equip an item to an equipment slot or a consumable slot. As part of this action you may unequip an item.",
       "Assessment": "???",
-      "Pts": "5 <9. <13\n0; 0"
+      "Pts": "5 <9. <13\n0; 0",
+      "Flavor": "You swap out your gear, readying what the moment calls for."
     },
     {
       "Action": "Call Assist",
@@ -1658,7 +1632,8 @@
       "Formula": "22; CR*22",
       "D_Effect": "HP",
       "Assessment": "Strong",
-      "Pts": "0 < 15 < 30\n23; 6"
+      "Pts": "0 < 15 < 30\n23; 6",
+      "Flavor": "You stand at the front, where the blows land hardest."
     },
     {
       "Action": "Vanguard Role",
@@ -1698,7 +1673,8 @@
       "Formula": "11; CR*11",
       "D_Effect": "HP",
       "Assessment": "Average",
-      "Pts": "0 < 15 < 30\n15; 4"
+      "Pts": "0 < 15 < 30\n15; 4",
+      "Flavor": "You've learned to hold a line when one needs holding."
     },
     {
       "Action": "Vanguard Sub-Role",
@@ -1738,7 +1714,8 @@
       "Formula": "15; CR*15",
       "D_Effect": "HP",
       "Assessment": "Strong",
-      "Pts": "0 < 15 < 30\n29; 5"
+      "Pts": "0 < 15 < 30\n29; 5",
+      "Flavor": "Your body is your finest tool, always in motion."
     },
     {
       "Action": "Athlete Role",
@@ -1792,7 +1769,8 @@
       "Formula": "7; CR*7",
       "D_Effect": "HP",
       "Assessment": "Average",
-      "Pts": "0 < 15 < 30\n19; 3"
+      "Pts": "0 < 15 < 30\n19; 3",
+      "Flavor": "You keep yourself quick, limber and hard to pin down."
     },
     {
       "Action": "Athlete Sub-Role",
@@ -1839,7 +1817,8 @@
       "Formula": "7; CR*7",
       "D_Effect": "HP",
       "Assessment": "Strong",
-      "Pts": "0 < 15 < 30\n20; 3"
+      "Pts": "0 < 15 < 30\n20; 3",
+      "Flavor": "You control the fight from its edges, one careful action at a time."
     },
     {
       "Action": "Operator Role",
@@ -1886,7 +1865,8 @@
       "Formula": "4; CR*4",
       "D_Effect": "HP",
       "Assessment": "Average",
-      "Pts": "0 < 15 < 30\n14; 1"
+      "Pts": "0 < 15 < 30\n14; 1",
+      "Flavor": "You have a knack for being in the right place with the right tool."
     },
     {
       "Action": "Operator Sub-Role",
@@ -1933,7 +1913,8 @@
       "Formula": "15; CR*15",
       "D_Effect": "HP",
       "Assessment": "Strong",
-      "Pts": "0 < 15 < 30\n24; 5"
+      "Pts": "0 < 15 < 30\n24; 5",
+      "Flavor": "You see the battle several moves before anyone else does."
     },
     {
       "Action": "Strategist Role",
@@ -1987,7 +1968,8 @@
       "Formula": "7; CR*7",
       "D_Effect": "HP",
       "Assessment": "Average",
-      "Pts": "0 < 15 < 30\n16; 3"
+      "Pts": "0 < 15 < 30\n16; 3",
+      "Flavor": "You keep a plan in hand, and another for when it fails."
     },
     {
       "Action": "Strategist Sub-Role",
@@ -2034,7 +2016,8 @@
       "Formula": "7; CR*7",
       "D_Effect": "HP",
       "Assessment": "Strong",
-      "Pts": "0 < 15 < 30\n21; 3"
+      "Pts": "0 < 15 < 30\n21; 3",
+      "Flavor": "You keep others standing, and you know how to stay standing yourself."
     },
     {
       "Action": "Healer Role",
@@ -2088,7 +2071,8 @@
       "Formula": "4; CR*4",
       "D_Effect": "HP",
       "Assessment": "Average",
-      "Pts": "0 < 15 < 30\n14; 1"
+      "Pts": "0 < 15 < 30\n14; 1",
+      "Flavor": "You know enough of the healer's craft to steady those around you."
     },
     {
       "Action": "Healer Sub-Role",
@@ -2135,7 +2119,8 @@
       "Formula": "8; CR*8",
       "D_Effect": "WILL",
       "Assessment": "Strong",
-      "Pts": "0 < 15 < 30\n22; 3"
+      "Pts": "0 < 15 < 30\n22; 3",
+      "Flavor": "Your conviction is your armor, and your voice carries it."
     },
     {
       "Action": "Advocate Role",
@@ -2182,7 +2167,8 @@
       "Formula": "8; CR*8",
       "D_Effect": "WILL",
       "Assessment": "Average",
-      "Pts": "0 < 15 < 30\n14; 3"
+      "Pts": "0 < 15 < 30\n14; 3",
+      "Flavor": "You speak up for others and don't bend easily under pressure."
     },
     {
       "Action": "Advocate Sub-Role",
@@ -2234,7 +2220,8 @@
       "E_Type": "Qi",
       "Formula": "1",
       "Assessment": "Average",
-      "Pts": "8 <12. <16\n13; 0"
+      "Pts": "8 <12. <16\n13; 0",
+      "Flavor": "You push into the enemy's reach with your guard already raised."
     },
     {
       "Action": "Vanguard's Advance",
@@ -2264,7 +2251,8 @@
       "E_Type": "Move",
       "Formula": "Cmb_MvDash",
       "Assessment": "Average",
-      "Pts": "7 <11. <15\n10; 5"
+      "Pts": "7 <11. <15\n10; 5",
+      "Flavor": "You break into a run, your blood up and your focus sharp."
     },
     {
       "Action": "Athlete's Sprint",
@@ -2291,7 +2279,8 @@
       "E_Type": "Qi",
       "Formula": "1",
       "Assessment": "Average",
-      "Pts": "8 <12. <16\n13; 0"
+      "Pts": "8 <12. <16\n13; 0",
+      "Flavor": "A small, precise strike leaves your foe struggling to keep up."
     },
     {
       "Action": "Operator's Hindrance",
@@ -2325,7 +2314,8 @@
       "Formula": "1",
       "D_Effect": "Rally",
       "Assessment": "Average",
-      "Pts": "7 <11. <15\n11; 5"
+      "Pts": "7 <11. <15\n11; 5",
+      "Flavor": "You spot the opening and call an ally in to take it."
     },
     {
       "Action": "Strategist's Assist Call",
@@ -2348,7 +2338,8 @@
       "E_SubType": "Heal",
       "Formula": "Edge",
       "Assessment": "Average",
-      "Pts": "15 <19. <23\n19; 6"
+      "Pts": "15 <19. <23\n19; 6",
+      "Flavor": "A quick remedy eases the pain and helps your patient push on."
     },
     {
       "Action": "Healer's Remedy",
@@ -2374,7 +2365,8 @@
       "E_Type": "Favor",
       "Formula": "1",
       "Assessment": "Strong",
-      "Pts": "7 <11. <15\n13; 13"
+      "Pts": "7 <11. <15\n13; 13",
+      "Flavor": "A warm word in passing leaves a good impression."
     },
     {
       "Action": "Vanguard's Shield",
@@ -2390,7 +2382,8 @@
       "E_Type": "Qi",
       "Formula": "1",
       "Assessment": "Average",
-      "Pts": "9 <13. <17\n14; 0"
+      "Pts": "9 <13. <17\n14; 0",
+      "Flavor": "You step in close and put your guard between an ally and harm."
     },
     {
       "Action": "Vanguard's Shield",
@@ -2423,7 +2416,8 @@
       "Assessment": "Weak",
       "Pts": "9 <13. <17\n11; 0",
       "C.Pts": "-3",
-      "Notes": "The effect is beneficial"
+      "Notes": "The effect is beneficial",
+      "Flavor": "You set the pace and bring someone along with you."
     },
     {
       "Action": "Athlete's Convoy",
@@ -2454,7 +2448,8 @@
       "E_Type": "Qi",
       "Formula": "1",
       "Assessment": "Average",
-      "Pts": "9 <13. <17\n12; 0"
+      "Pts": "9 <13. <17\n12; 0",
+      "Flavor": "You sweep the area with a practiced eye, and little stays hidden."
     },
     {
       "Action": "Operator's Sightscan",
@@ -2489,7 +2484,8 @@
       "E_Type": "Qi",
       "Formula": "1",
       "Assessment": "Weak",
-      "Pts": "9 <13. <17\n11; 0"
+      "Pts": "9 <13. <17\n11; 0",
+      "Flavor": "You pick at the flaw in their plan until their nerve wears thin."
     },
     {
       "Action": "Strategist's Sap",
@@ -2519,7 +2515,8 @@
       "E_Type": "Qi",
       "Formula": "1",
       "Assessment": "Average",
-      "Pts": "9 <13. <17\n13; 0"
+      "Pts": "9 <13. <17\n13; 0",
+      "Flavor": "With a practiced touch, you clear away what ails them."
     },
     {
       "Action": "Healer's Mend",
@@ -2543,7 +2540,8 @@
       "E_Type": "Qi",
       "Formula": "1",
       "Assessment": "Weak",
-      "Pts": "9 <13. <17\n11; 0"
+      "Pts": "9 <13. <17\n11; 0",
+      "Flavor": "You hold their gaze and speak until their resolve falters."
     },
     {
       "Action": "Advocate's Daunt",
@@ -2569,7 +2567,8 @@
       "Formula": "20; CR*5",
       "D_Effect": "HP",
       "Assessment": "Weak",
-      "Pts": "0 < 15 < 30\n4; 4"
+      "Pts": "0 < 15 < 30\n4; 4",
+      "Flavor": "Hard living has made you tougher than most."
     },
     {
       "Action": "Extra Willpower",
@@ -2581,7 +2580,8 @@
       "Formula": "15; CR*5",
       "D_Effect": "WILL",
       "Assessment": "Weak",
-      "Pts": "0 < 15 < 30\n3; 3"
+      "Pts": "0 < 15 < 30\n3; 3",
+      "Flavor": "Your mind holds firm long after others would give in."
     },
     {
       "Action": "Wild Swing",
@@ -2627,7 +2627,8 @@
       "E_Type": "Qi",
       "Formula": "1",
       "Assessment": "Strong",
-      "Pts": "6 <10. <14\n14; 0"
+      "Pts": "6 <10. <14\n14; 0",
+      "Flavor": "You tear into your foe with no regard for what it does to you."
     },
     {
       "Action": "Wild Rend",
@@ -2658,7 +2659,8 @@
       "Target": "Self",
       "D_Effect": "You equip an item to an equipment slot or a consumable slot. As part of this action you may unequip an item.",
       "Assessment": "???",
-      "Pts": "7 <11. <15\n0; 0"
+      "Pts": "7 <11. <15\n0; 0",
+      "Flavor": "Your hands find the right gear without a glance."
     },
     {
       "Action": "Wild Backlash",
@@ -2679,7 +2681,8 @@
       "Assessment": "Average",
       "Pts": "8 <12. <16\n13; 6",
       "C.Pts": "-3",
-      "Notes": "Weak Conditional"
+      "Notes": "Weak Conditional",
+      "Flavor": "You turn the pain you caused yourself back on your foe."
     },
     {
       "Action": "Wild Backlash",
@@ -2733,7 +2736,8 @@
       "Formula": "Potency",
       "D_Effect": "Force",
       "Assessment": "Strong",
-      "Pts": "5 <9. <13\n13; 8"
+      "Pts": "5 <9. <13\n13; 8",
+      "Flavor": "You snap out a blow as fast as a shot, making the most of a stagger."
     },
     {
       "Action": "Bullet Strike",
@@ -2799,7 +2803,8 @@
       "Formula": "0",
       "D_Effect": "Force",
       "Assessment": "Strong",
-      "Pts": "4 <8. <12\n10; 5"
+      "Pts": "4 <8. <12\n10; 5",
+      "Flavor": "The moment your foe stumbles, you're already swinging."
     },
     {
       "Action": "Follow-Up Strike",
@@ -2824,7 +2829,8 @@
       "Formula": "Cmb_MvDash",
       "D_Effect": "1",
       "Assessment": "Weak",
-      "Pts": "7 <11. <15\n8; 8"
+      "Pts": "7 <11. <15\n8; 8",
+      "Flavor": "You spring over the ground in a single light bound."
     },
     {
       "Action": "Qi Step",
@@ -2840,7 +2846,8 @@
       "E_Type": "Qi",
       "Formula": "1",
       "Assessment": "Strong",
-      "Pts": "8 <12. <16\n14; 6"
+      "Pts": "8 <12. <16\n14; 6",
+      "Flavor": "As your foe falters, you gather your qi and slip away."
     },
     {
       "Action": "Qi Step",
@@ -2869,7 +2876,8 @@
       "Formula": "Potency*4",
       "D_Effect": "Force",
       "Assessment": "Weak",
-      "Pts": "36 <40. <44\n38; 33"
+      "Pts": "36 <40. <44\n38; 33",
+      "Flavor": "You lash out at everyone around you, giving no one room to recover."
     },
     {
       "Action": "Beatdown",
@@ -2888,7 +2896,8 @@
       "Limits": "2/Round",
       "D_Effect": "You use your hand or hands to manipulate an object or the terrain. For example, you can grab an unattended or stored object, open a door, or eat some food. You might have to attempt a skill check to determine if your action was successful.",
       "Assessment": "???",
-      "Pts": "5 <9. <13\n0; 0"
+      "Pts": "5 <9. <13\n0; 0",
+      "Flavor": "Your hands are always busy, and always a step ahead."
     },
     {
       "Action": "Heave",
@@ -2952,7 +2961,8 @@
       "E_SubType": "Add",
       "D_Effect": "Encouraged",
       "Assessment": "Weak",
-      "Pts": "7 <11. <15\n9; 9"
+      "Pts": "7 <11. <15\n9; 9",
+      "Flavor": "A good meal and a kind word put the fight back in someone."
     },
     {
       "Action": "Grit Teeth",
@@ -3081,7 +3091,8 @@
       "E_Type": "Qi",
       "Formula": "1",
       "Assessment": "Strong",
-      "Pts": "6 <10. <14\n13; 0"
+      "Pts": "6 <10. <14\n13; 0",
+      "Flavor": "You haul your foe backward, keeping them within arm's reach."
     },
     {
       "Action": "Drag Back",
@@ -3154,7 +3165,8 @@
       "Assessment": "Weak",
       "Pts": "8 <12. <16\n10; 10",
       "C.Pts": "10",
-      "Notes": "Swap Effect"
+      "Notes": "Swap Effect",
+      "Flavor": "You trade places with an ally in one smooth turn."
     },
     {
       "Action": "Distant Savior",
@@ -3212,7 +3224,8 @@
       "E_Type": "Qi",
       "Formula": "1",
       "Assessment": "Strong",
-      "Pts": "8 <12. <16\n15; 6"
+      "Pts": "8 <12. <16\n15; 6",
+      "Flavor": "As you change places, you send your ally where they need to be."
     },
     {
       "Action": "Reposition Ally",
@@ -3233,7 +3246,8 @@
       "Trigger": "You take damage.",
       "D_Effect": "You halve the damage taken. ",
       "Assessment": "???",
-      "Pts": "20 <24. <28\n0; 0"
+      "Pts": "20 <24. <28\n0; 0",
+      "Flavor": "You set your stance and let your guard take the worst of it."
     },
     {
       "Action": "Ethereal Mantle",
@@ -3320,7 +3334,8 @@
       "Formula": "3; Potency",
       "D_Effect": "Mantle",
       "Assessment": "Average",
-      "Pts": "8 <12. <16\n11; 11"
+      "Pts": "8 <12. <16\n11; 11",
+      "Flavor": "A mantle of protective energy settles over you as the round begins."
     },
     {
       "Action": "Rallying Mantle",
@@ -3427,7 +3442,8 @@
       "E_Type": "Qi",
       "Formula": "1",
       "Assessment": "Strong",
-      "Pts": "6 <10. <14\n14; 0"
+      "Pts": "6 <10. <14\n14; 0",
+      "Flavor": "You turn on your heel and swing your foe around with a burst of energy."
     },
     {
       "Action": "Pivot Burst",
@@ -3617,7 +3633,8 @@
       "E_Type": "Qi",
       "Formula": "1",
       "Assessment": "Average",
-      "Pts": "6 <10. <14\n10; 0"
+      "Pts": "6 <10. <14\n10; 0",
+      "Flavor": "You take a shot from far away to help an ally's fight."
     },
     {
       "Action": "Assist Longshot",
@@ -3760,7 +3777,8 @@
       "E_SubType": "Add",
       "D_Effect": "Hidden",
       "Assessment": "Average",
-      "Pts": "5 <9. <13\n8; 8"
+      "Pts": "5 <9. <13\n8; 8",
+      "Flavor": "You drop out of sight between one heartbeat and the next."
     },
     {
       "Action": "Ambush Tactics",
@@ -3774,7 +3792,8 @@
       "Requirement": "An ally must have targeted the target this turn or you are hidden.",
       "D_Effect": "You gain advantage on your next action against this target.",
       "Assessment": "???",
-      "Pts": "7 <11. <15\n0; 0"
+      "Pts": "7 <11. <15\n0; 0",
+      "Flavor": "While their attention is elsewhere, you line up the perfect strike."
     },
     {
       "Action": "Leverage Ploy",
@@ -3795,7 +3814,8 @@
       "E_Type": "Impatience",
       "Formula": "1",
       "Assessment": "Average",
-      "Pts": "37 <43. <49\n43; 0"
+      "Pts": "37 <43. <49\n43; 0",
+      "Flavor": "You press the point while they're distracted, setting up what you'll ask."
     },
     {
       "Action": "Leverage Ploy",
@@ -4110,7 +4130,8 @@
       "E_SubType": "Add",
       "D_Effect": "Shielded",
       "Assessment": "Average",
-      "Pts": "5 <9. <13\n8; 8"
+      "Pts": "5 <9. <13\n8; 8",
+      "Flavor": "You wrap an ally in a thin shell of ether."
     },
     {
       "Action": "Arcane Missiles",
@@ -4128,7 +4149,8 @@
       "E_Type": "Qi",
       "Formula": "1",
       "Assessment": "Strong",
-      "Pts": "8 <12. <16\n15; 0"
+      "Pts": "8 <12. <16\n15; 0",
+      "Flavor": "You flick loose a volley of raw magical bolts."
     },
     {
       "Action": "Arcane Missiles",
@@ -4324,7 +4346,8 @@
       "Trigger": "A character within range is forcibly moved (such as Pushed, Pulled, or Force Moved)",
       "D_Effect": "The character does not move.",
       "Assessment": "???",
-      "Pts": "5 <9. <13\n0; 0"
+      "Pts": "5 <9. <13\n0; 0",
+      "Flavor": "The ground you've shaped takes hold and refuses to let them be moved."
     },
     {
       "Action": "Hindering Terrain",
@@ -4447,7 +4470,8 @@
       "E_SubType": "FreeMove",
       "Formula": "Cmb_MvDash",
       "Assessment": "Strong",
-      "Pts": "7 <11. <15\n13; 13"
+      "Pts": "7 <11. <15\n13; 13",
+      "Flavor": "Before the round gets moving, you wave someone to better ground."
     },
     {
       "Action": "Kinetic Rush",
@@ -4719,7 +4743,8 @@
       "E_SubType": "Heal",
       "Formula": 1,
       "Assessment": "Strong",
-      "Pts": "0 < 15 < 30\n23; 23"
+      "Pts": "0 < 15 < 30\n23; 23",
+      "Flavor": "You clean and bind your companions' injuries before moving on."
     },
     {
       "Action": "Rapid Treatment",
@@ -4786,7 +4811,8 @@
       "E_Type": "Status",
       "E_SubType": "Remove Any",
       "Assessment": "Strong",
-      "Pts": "7 <11. <15\n13; 13"
+      "Pts": "7 <11. <15\n13; 13",
+      "Flavor": "You find the most urgent problem and deal with it first."
     },
     {
       "Action": "Energizing Heal",
@@ -5004,7 +5030,8 @@
       "E_SubType": "Heal",
       "Formula": "Edge",
       "Assessment": "Strong",
-      "Pts": "5 <9. <13\n13; 6"
+      "Pts": "5 <9. <13\n13; 6",
+      "Flavor": "You guide someone through a slow breath, easing body and mind."
     },
     {
       "Action": "Mindfulness",
@@ -5054,7 +5081,8 @@
       "Assessment": "Average",
       "Pts": "5 <9. <13\n9; 7",
       "C.Pts": "-15",
-      "Notes": "The WILL Healing is bad actually"
+      "Notes": "The WILL Healing is bad actually",
+      "Flavor": "You listen with real care, and it lifts a weight from them."
     },
     {
       "Action": "Compassionate Care",
@@ -5120,7 +5148,8 @@
       "E_Type": "Request",
       "Formula": "2; TargetFavor",
       "Assessment": "Weak",
-      "Pts": "37 <43. <49\n39; 24"
+      "Pts": "37 <43. <49\n39; 24",
+      "Flavor": "With their mind at ease, you gently lead them toward your request."
     },
     {
       "Action": "Guiding Request",
@@ -5227,7 +5256,8 @@
       "E_Type": "Move",
       "Formula": "2",
       "Assessment": "Strong",
-      "Pts": "5 <9. <13\n11; 6"
+      "Pts": "5 <9. <13\n11; 6",
+      "Flavor": "You point out the path you mapped earlier and urge them along it."
     },
     {
       "Action": "Planned Movement",
@@ -5246,7 +5276,8 @@
       "Limits": "1/Round",
       "D_Effect": "Choose a specialized lore that you have trained. The lore becomes your thesis for the next 5 minutes. You can only have one lore assigned as your thesis at one time. Assigning a lore as your thesis allows you to use certain techniques that require a thesis. ",
       "Assessment": "???",
-      "Pts": "5 <9. <13\n0; 0"
+      "Pts": "5 <9. <13\n0; 0",
+      "Flavor": "You settle on a subject and gather everything you know about it."
     },
     {
       "Action": "Encouraging Theory",
@@ -5264,7 +5295,8 @@
       "E_SubType": "Add",
       "D_Effect": "Encouraged",
       "Assessment": "Average",
-      "Pts": "5 <9. <13\n9; 9"
+      "Pts": "5 <9. <13\n9; 9",
+      "Flavor": "You explain why this will work, and they start to believe it."
     },
     {
       "Action": "Tactical Retreat",
@@ -5279,7 +5311,8 @@
       "E_Type": "Move",
       "Formula": "Cmb_MvDash",
       "Assessment": "Weak",
-      "Pts": "7 <11. <15\n9; 9"
+      "Pts": "7 <11. <15\n9; 9",
+      "Flavor": "You saw them coming and had already picked your way out."
     },
     {
       "Action": "Swift Rebuttal",
@@ -5298,7 +5331,8 @@
       "Defense": "Core",
       "D_Effect": "The target fails their skill check.",
       "Assessment": "???",
-      "Pts": "4 <8. <12\n0; 0"
+      "Pts": "4 <8. <12\n0; 0",
+      "Flavor": "You catch the error at once and take their argument apart."
     },
     {
       "Action": "Tactical Action",
@@ -5416,7 +5450,8 @@
       "E_Type": "Favor",
       "Formula": "1",
       "Assessment": "Average",
-      "Pts": "13 <17. <21\n17; 17"
+      "Pts": "13 <17. <21\n17; 17",
+      "Flavor": "A look and a smile, and you have their full attention."
     },
     {
       "Action": "Invigorate",
@@ -5463,7 +5498,8 @@
       "E_Type": "Influence",
       "E_SubType": "Reveal",
       "Assessment": "???",
-      "Pts": "7 <11. <15\n0; 0"
+      "Pts": "7 <11. <15\n0; 0",
+      "Flavor": "While they're enjoying your company, they let something slip."
     },
     {
       "Action": "Encourage Action",
@@ -5517,7 +5553,8 @@
       "E_Type": "Impatience",
       "Formula": "1",
       "Assessment": "Average",
-      "Pts": "37 <43. <49\n43; 0"
+      "Pts": "37 <43. <49\n43; 0",
+      "Flavor": "You make your side sound so pleasant that arguing feels like work."
     },
     {
       "Action": "Appealing Negotiator",
@@ -5657,7 +5694,8 @@
       "E_Type": "Qi",
       "Formula": "1",
       "Assessment": "Strong",
-      "Pts": "6 <10. <14\n13; 0"
+      "Pts": "6 <10. <14\n13; 0",
+      "Flavor": "You draw matter up from the ground into a standing pillar."
     },
     {
       "Action": "Materialize Pillar",
@@ -5805,7 +5843,8 @@
       "E_Type": "Qi",
       "Formula": "1",
       "Assessment": "Strong",
-      "Pts": "6 <10. <14\n12; 0"
+      "Pts": "6 <10. <14\n12; 0",
+      "Flavor": "A gentle joke at their expense slips right past their guard."
     },
     {
       "Action": "Soft Tease",
@@ -5833,7 +5872,8 @@
       "E_Type": "Favor",
       "Formula": "1",
       "Assessment": "Average",
-      "Pts": "13 <17. <21\n17; 17"
+      "Pts": "13 <17. <21\n17; 17",
+      "Flavor": "You tell them just what they hoped someone would notice."
     },
     {
       "Action": "Evil Eye",
@@ -5968,7 +6008,8 @@
       "E_Type": "Qi",
       "Formula": "1",
       "Assessment": "Average",
-      "Pts": "6 <10. <14\n9; 0"
+      "Pts": "6 <10. <14\n9; 0",
+      "Flavor": "You keep adding to the offer until refusing it wears them out."
     },
     {
       "Action": "Upsell",
@@ -5996,7 +6037,8 @@
       "E_Type": "Impatience",
       "Formula": "1",
       "Assessment": "Average",
-      "Pts": "36 <42. <48\n43; 0"
+      "Pts": "36 <42. <48\n43; 0",
+      "Flavor": "You speak first and set the terms everyone else must answer."
     },
     {
       "Action": "Opening Offer",
@@ -6160,7 +6202,8 @@
       "E_Type": "Qi",
       "Formula": "1",
       "Assessment": "Average",
-      "Pts": "6 <10. <14\n9; 0"
+      "Pts": "6 <10. <14\n9; 0",
+      "Flavor": "You let the silence stretch until it starts to weigh on them."
     },
     {
       "Action": "Build Tension",
@@ -6187,7 +6230,8 @@
       "E_Type": "Impatience",
       "Formula": "1",
       "Assessment": "Weak",
-      "Pts": "18 <24. <30\n22; 0"
+      "Pts": "18 <24. <30\n22; 0",
+      "Flavor": "You find common ground and give them a reason to help."
     },
     {
       "Action": "Diplomatic Action",
@@ -6252,7 +6296,8 @@
       "E_Type": "Qi",
       "Formula": "1",
       "Assessment": "Strong",
-      "Pts": "4 <8. <12\n11; 6"
+      "Pts": "4 <8. <12\n11; 6",
+      "Flavor": "As someone makes their case, you add your weight behind it."
     },
     {
       "Action": "Coordinated Pressure",
@@ -10948,7 +10993,8 @@
       "Formula": "Potency*5",
       "D_Effect": "Force",
       "Assessment": "Average",
-      "Pts": "49 <55. <61\n55; 44"
+      "Pts": "49 <55. <61\n55; 44",
+      "Flavor": "You swing your hammer wide and low, sweeping foes off their feet."
     },
     {
       "Action": "Cleaving Slam",
@@ -10980,7 +11026,8 @@
       "Formula": "Potency*3",
       "D_Effect": "Force",
       "Assessment": "Strong",
-      "Pts": "51 <57. <63\n60; 26"
+      "Pts": "51 <57. <63\n60; 26",
+      "Flavor": "Your wide slam drives ironsand into every trace of earthblight."
     },
     {
       "Action": "Ironsand Cleave Slam",
@@ -12464,7 +12511,8 @@
       "Formula": "Potency*4",
       "D_Effect": "Force",
       "Assessment": "Average",
-      "Pts": "32 <36. <40\n36; 30"
+      "Pts": "32 <36. <40\n36; 30",
+      "Flavor": "Your whip cracks in a spray of grit that clings to your foe."
     },
     {
       "Action": "Sand Whip Crack",
@@ -12563,7 +12611,8 @@
       "ItemTraits": "Trait_Whip",
       "D_Effect": "You may grab the object and pull it to your space.",
       "Assessment": "???",
-      "Pts": "2 <6. <10\n0; 0"
+      "Pts": "2 <6. <10\n0; 0",
+      "Flavor": "You flick your whip around an object and snap it back to your hand."
     },
     {
       "Action": "Whip Swing",
@@ -12579,7 +12628,8 @@
       "ItemTraits": "Trait_Whip",
       "D_Effect": "You may jump a number of spaces equal to double the distance you are from the target object.",
       "Assessment": "???",
-      "Pts": "7 <11. <15\n0; 0"
+      "Pts": "7 <11. <15\n0; 0",
+      "Flavor": "You catch hold of something overhead and swing out across the gap."
     },
     {
       "Action": "Whip Crack",
@@ -12601,7 +12651,8 @@
       "Formula": "Potency*4",
       "D_Effect": "Force",
       "Assessment": "Strong",
-      "Pts": "24 <28. <32\n30; 30"
+      "Pts": "24 <28. <32\n30; 30",
+      "Flavor": "You snap your whip, and the tip lands with a stinging crack."
     },
     {
       "Action": "Vine Whip Crack",
@@ -12624,7 +12675,8 @@
       "Formula": "Potency*4",
       "D_Effect": "Force",
       "Assessment": "Average",
-      "Pts": "32 <36. <40\n36; 30"
+      "Pts": "32 <36. <40\n36; 30",
+      "Flavor": "Your whip cracks and leaves creeping vines where it lands."
     },
     {
       "Action": "Vine Whip Crack",
@@ -14048,7 +14100,8 @@
       "Formula": "Potency*4",
       "D_Effect": "Piercing",
       "Assessment": "Average",
-      "Pts": "49 <55. <61\n54; 30"
+      "Pts": "49 <55. <61\n54; 30",
+      "Flavor": "You step in close and take the shot a slowed foe can't avoid."
     },
     {
       "Action": "Execution Shot",
@@ -14082,7 +14135,8 @@
       "Formula": "Potency*4",
       "D_Effect": "Piercing",
       "Assessment": "Average",
-      "Pts": "49 <55. <61\n54; 30"
+      "Pts": "49 <55. <61\n54; 30",
+      "Flavor": "You fire at close range, and ironsand seeks out the earthblight."
     },
     {
       "Action": "Execution Ironsand",
@@ -14164,7 +14218,8 @@
       "E_SubType": "FreeMove",
       "Formula": "Cmb_MvDash",
       "Assessment": "Strong",
-      "Pts": "40 <44. <48\n46; 8"
+      "Pts": "40 <44. <48\n46; 8",
+      "Flavor": "You fire on the move, never giving them a still target."
     },
     {
       "Action": "Run And Gun",
@@ -14195,7 +14250,8 @@
       "E_SubType": "FreeMove",
       "Formula": "Cmb_MvDash",
       "Assessment": "Strong",
-      "Pts": "40 <44. <48\n47; 8"
+      "Pts": "40 <44. <48\n47; 8",
+      "Flavor": "You fire on the run, each shot blooming where the cold has settled."
     },
     {
       "Action": "Frostbloom Run N Gun",
@@ -14237,7 +14293,8 @@
       "E_SubType": "FreeMove",
       "Formula": "Cmb_MvDash",
       "Assessment": "Strong",
-      "Pts": "40 <44. <48\n47; 8"
+      "Pts": "40 <44. <48\n47; 8",
+      "Flavor": "You fire on the run, each freezing shot drawn to lingering static."
     },
     {
       "Action": "Cryoshock Run N Gun",
@@ -14313,7 +14370,8 @@
       "Formula": "Potency*3",
       "D_Effect": "Piercing",
       "Assessment": "Average",
-      "Pts": "34 <40. <46\n39; 23"
+      "Pts": "34 <40. <46\n39; 23",
+      "Flavor": "From far away, your freezing shot follows the static to its mark."
     },
     {
       "Action": "Sniper Cryoshock Shot",
@@ -14344,7 +14402,8 @@
       "Assessment": "Average",
       "Pts": "8 <12. <16\n12; 0",
       "C.Pts": "-10",
-      "Notes": "Removing the Multistatus Penalty"
+      "Notes": "Removing the Multistatus Penalty",
+      "Flavor": "You name your mark and pick the spot you're going to hit."
     },
     {
       "Action": "Call Shot",
@@ -14382,7 +14441,8 @@
       "Formula": "Potency*2",
       "D_Effect": "Piercing",
       "Assessment": "Average",
-      "Pts": "42 <48. <54\n47; 15"
+      "Pts": "42 <48. <54\n47; 15",
+      "Flavor": "You hold your breath, steady your aim and hit just where you said."
     },
     {
       "Action": "Focused Called Shot",
@@ -14416,7 +14476,8 @@
       "E_SubType": "FreeMove",
       "Formula": "Cmb_MvDash",
       "Assessment": "Average",
-      "Pts": "49 <55. <61\n55; 8"
+      "Pts": "49 <55. <61\n55; 8",
+      "Flavor": "You slip to a better angle and make good on the shot you called."
     },
     {
       "Action": "Fleeting Called Shot",
@@ -14594,7 +14655,8 @@
       "E_SubType": "Remove",
       "D_Effect": "Shielded",
       "Assessment": "Average",
-      "Pts": "42 <48. <54\n48; 5"
+      "Pts": "42 <48. <54\n48; 5",
+      "Flavor": "Your distant shot punches straight through your foe's guard."
     },
     {
       "Action": "Distant Lancer",
@@ -14635,7 +14697,8 @@
       "E_SubType": "Remove",
       "D_Effect": "Shielded",
       "Assessment": "Average",
-      "Pts": "42 <48. <54\n48; 5"
+      "Pts": "42 <48. <54\n48; 5",
+      "Flavor": "Your shot burns through guard and vine alike from far away."
     },
     {
       "Action": "Blightburn D. Lancer",
@@ -14676,7 +14739,8 @@
       "E_SubType": "Remove",
       "D_Effect": "Shielded",
       "Assessment": "Average",
-      "Pts": "42 <48. <54\n48; 5"
+      "Pts": "42 <48. <54\n48; 5",
+      "Flavor": "Your shot grinds through their guard, drawn to the earthblight beneath."
     },
     {
       "Action": "Ironsand D. Lancer",
@@ -14786,7 +14850,8 @@
       "Formula": "Potency*2",
       "D_Effect": "Piercing",
       "Assessment": "Weak",
-      "Pts": "36 <42. <48\n39; 27"
+      "Pts": "36 <42. <48\n39; 27",
+      "Flavor": "You fan out a handful of freezing blades in one sweep of your arm."
     },
     {
       "Action": "Fanning Coldblades",
@@ -14818,7 +14883,8 @@
       "Formula": "Potency*5",
       "D_Effect": "Piercing",
       "Assessment": "Weak",
-      "Pts": "43 <49. <55\n44; 44"
+      "Pts": "43 <49. <55\n44; 44",
+      "Flavor": "You choose one small gap and put your blade right through it."
     },
     {
       "Action": "Coldblast Bladecast",
@@ -14841,7 +14907,8 @@
       "Formula": "Potency*4",
       "D_Effect": "Cold",
       "Assessment": "Strong",
-      "Pts": "43 <49. <55\n51; 42"
+      "Pts": "43 <49. <55\n51; 42",
+      "Flavor": "Your thrown blade bursts on landing, washing the area in cold."
     },
     {
       "Action": "Coldblast Bladecast",
@@ -14873,7 +14940,8 @@
       "Formula": "Potency*3",
       "D_Effect": "Piercing",
       "Assessment": "Average",
-      "Pts": "42 <46. <50\n45; 27"
+      "Pts": "42 <46. <50\n45; 27",
+      "Flavor": "You bury blade after blade in a foe too slow to dodge them."
     },
     {
       "Action": "Pincushion",
@@ -14906,7 +14974,8 @@
       "Formula": "Potency*3",
       "D_Effect": "Piercing",
       "Assessment": "Average",
-      "Pts": "42 <46. <50\n45; 27"
+      "Pts": "42 <46. <50\n45; 27",
+      "Flavor": "Your freezing blades chase the static and strike in a cluster."
     },
     {
       "Action": "Cryoshock Pincushion",
@@ -15331,7 +15400,8 @@
       "Formula": "Potency",
       "D_Effect": "Piercing",
       "Assessment": "Strong",
-      "Pts": "13 <17. <21\n21; 10"
+      "Pts": "13 <17. <21\n21; 10",
+      "Flavor": "You throw a blade from each hand, slowing two foes at once."
     },
     {
       "Action": "Hindering T. Bladecast",
@@ -15370,7 +15440,8 @@
       "Formula": "Potency",
       "D_Effect": "Piercing",
       "Assessment": "Weak",
-      "Pts": "21 <25. <29\n22; 10"
+      "Pts": "21 <25. <29\n22; 10",
+      "Flavor": "You throw two blades trailing vines, each finding its own foe."
     },
     {
       "Action": "Vining T. Bladecast",
@@ -15408,7 +15479,8 @@
       "E_Type": "Move",
       "Formula": "Cmb_MvDash",
       "Assessment": "Average",
-      "Pts": "31 <35. <39\n35; 5"
+      "Pts": "31 <35. <39\n35; 5",
+      "Flavor": "You let a blade fly without breaking stride."
     },
     {
       "Action": "Running Bladecast",
@@ -15438,7 +15510,8 @@
       "E_Type": "Move",
       "Formula": "Cmb_MvDash",
       "Assessment": "Average",
-      "Pts": "31 <35. <39\n34; 5"
+      "Pts": "31 <35. <39\n34; 5",
+      "Flavor": "You throw on the run, your blade trailing vines behind it."
     },
     {
       "Action": "Vining Run Bladecast",
@@ -15477,7 +15550,8 @@
       "E_Type": "Damage",
       "D_Effect": "Piercing",
       "Assessment": "Strong",
-      "Pts": "10 <14. <18\n17; 8"
+      "Pts": "10 <14. <18\n17; 8",
+      "Flavor": "A blade leaves your hand before anyone sees you reach for it."
     },
     {
       "Action": "Swift Bladecast",
@@ -15764,7 +15838,8 @@
       "Formula": "Potency*2",
       "D_Effect": "Force",
       "Assessment": "Average",
-      "Pts": "13 <17. <21\n17; 12"
+      "Pts": "13 <17. <21\n17; 12",
+      "Flavor": "You plant your feet and drive a punch that sends your foe reeling."
     },
     {
       "Action": "Knockback Driver",
@@ -15796,7 +15871,8 @@
       "Formula": "Potency*2",
       "D_Effect": "Force",
       "Assessment": "Strong",
-      "Pts": "15 <19. <23\n22; 12"
+      "Pts": "15 <19. <23\n22; 12",
+      "Flavor": "Your punch lands in a burst of sand and shoves your foe back."
     },
     {
       "Action": "Sand Driver",
@@ -15834,7 +15910,8 @@
       "Formula": "Potency*7",
       "D_Effect": "Tension",
       "Assessment": "Average",
-      "Pts": "23 <27. <31\n26; 26"
+      "Pts": "23 <27. <31\n26; 26",
+      "Flavor": "You focus your strength into one blow meant to break solid things."
     },
     {
       "Action": "Knockback Cannon",
@@ -15856,7 +15933,8 @@
       "Formula": "Potency*4",
       "D_Effect": "Force",
       "Assessment": "Average",
-      "Pts": "32 <36. <40\n37; 24"
+      "Pts": "32 <36. <40\n37; 24",
+      "Flavor": "You put your whole body behind a punch that launches your foe."
     },
     {
       "Action": "Knockback Cannon",
@@ -15896,7 +15974,8 @@
       "Formula": "Potency*4",
       "D_Effect": "Force",
       "Assessment": "Average",
-      "Pts": "34 <38. <42\n38; 24"
+      "Pts": "34 <38. <42\n38; 24",
+      "Flavor": "Your fist lands like a cannon shot, blasting your foe back in grit."
     },
     {
       "Action": "Sand Cannon",
@@ -16762,7 +16841,8 @@
       "Formula": "Potency*2",
       "D_Effect": "Force",
       "Assessment": "Strong",
-      "Pts": "13 <17. <21\n21; 15"
+      "Pts": "13 <17. <21\n21; 15",
+      "Flavor": "You land your blow and are gone before the answer comes."
     },
     {
       "Action": "Retreating Strike",
@@ -16808,7 +16888,8 @@
       "E_Type": "Move",
       "Formula": "Cmb_Mv",
       "Assessment": "Weak",
-      "Pts": "6 <10. <14\n6; 6"
+      "Pts": "6 <10. <14\n6; 6",
+      "Flavor": "You put your head down and run."
     },
     {
       "Action": "Slip Strike",
@@ -16829,7 +16910,8 @@
       "E_SubType": "Add",
       "D_Effect": "Dodge",
       "Assessment": "Average",
-      "Pts": "40 <44. <48\n43; 13"
+      "Pts": "40 <44. <48\n43; 13",
+      "Flavor": "You slip past their guard, striking as you weave aside."
     },
     {
       "Action": "Slip Strike",
@@ -16860,7 +16942,8 @@
       "E_SubType": "Add",
       "D_Effect": "Dodge",
       "Assessment": "Strong",
-      "Pts": "42 <46. <50\n49; 13"
+      "Pts": "42 <46. <50\n49; 13",
+      "Flavor": "You weave aside and strike, leaving a magnetic pull behind."
     },
     {
       "Action": "Polarized Slip Strike",
@@ -16899,7 +16982,8 @@
       "E_SubType": "Add",
       "D_Effect": "Dodge",
       "Assessment": "Strong",
-      "Pts": "42 <46. <50\n49; 13"
+      "Pts": "42 <46. <50\n49; 13",
+      "Flavor": "You flow aside like water, and your strike leaves them drenched."
     },
     {
       "Action": "Soaking Slip Strike",
@@ -17198,7 +17282,8 @@
       "Formula": "Potency",
       "D_Effect": "Force",
       "Assessment": "Average",
-      "Pts": "13 <17. <21\n17; 8"
+      "Pts": "13 <17. <21\n17; 8",
+      "Flavor": "A sharp blow breaks their rhythm and rattles their thoughts."
     },
     {
       "Action": "Disrupting Fist",
@@ -17235,7 +17320,8 @@
       "Formula": "Potency*2",
       "D_Effect": "Force",
       "Assessment": "Average",
-      "Pts": "31 <35. <39\n36; 15"
+      "Pts": "31 <35. <39\n36; 15",
+      "Flavor": "You grind your knuckles in where it already hurts."
     },
     {
       "Action": "Crush Knuckle",
@@ -17277,7 +17363,8 @@
       "Formula": "Potency*2",
       "D_Effect": "Force",
       "Assessment": "Average",
-      "Pts": "33 <37. <41\n37; 15"
+      "Pts": "33 <37. <41\n37; 15",
+      "Flavor": "Your freezing fist snaps toward the static clinging to your foe."
     },
     {
       "Action": "Cryoshock Knuckle",
@@ -17319,7 +17406,8 @@
       "Formula": "Potency",
       "D_Effect": "Force",
       "Assessment": "Average",
-      "Pts": "43 <49. <55\n49; 6"
+      "Pts": "43 <49. <55\n49; 6",
+      "Flavor": "You punch straight through their concentration."
     },
     {
       "Action": "Spellbreaker Punch",
@@ -17357,7 +17445,8 @@
       "Formula": "Potency*3",
       "D_Effect": "Force",
       "Assessment": "Average",
-      "Pts": "34 <38. <42\n39; 23"
+      "Pts": "34 <38. <42\n39; 23",
+      "Flavor": "You bring your forehead down like a hammer on a reeling foe."
     },
     {
       "Action": "Hammerhead",
@@ -17391,7 +17480,8 @@
       "Formula": "Potency*3",
       "D_Effect": "Force",
       "Assessment": "Average",
-      "Pts": "36 <40. <44\n39; 23"
+      "Pts": "36 <40. <44\n39; 23",
+      "Flavor": "You crash your forehead in, cold rushing toward the static."
     },
     {
       "Action": "Cryoshock Hammerhead",
@@ -17422,7 +17512,8 @@
       "E_Type": "Move",
       "Formula": "Cmb_MvDash",
       "Assessment": "Weak",
-      "Pts": "21 <25. <29\n23; 5"
+      "Pts": "21 <25. <29\n23; 5",
+      "Flavor": "You keep your grip and drag your foe across the ground."
     },
     {
       "Action": "Dragging Grab",
@@ -17492,7 +17583,8 @@
       "Formula": "Potency*5",
       "D_Effect": "Force",
       "Assessment": "Average",
-      "Pts": "42 <48. <54\n49; 38"
+      "Pts": "42 <48. <54\n49; 38",
+      "Flavor": "You lift your foe clean off the ground and drop them on their back."
     },
     {
       "Action": "Suplex",
@@ -17524,7 +17616,8 @@
       "Formula": "Potency*3",
       "D_Effect": "Force",
       "Assessment": "Strong",
-      "Pts": "44 <50. <56\n54; 23"
+      "Pts": "44 <50. <56\n54; 23",
+      "Flavor": "You slam your foe down, and falling ash feeds on their flames."
     },
     {
       "Action": "Ashfall Suplex",
@@ -17564,7 +17657,8 @@
       "E_SubType": "Pushed",
       "Formula": "4",
       "Assessment": "Strong",
-      "Pts": "40 <44. <48\n47; 25"
+      "Pts": "40 <44. <48\n47; 25",
+      "Flavor": "You spin with your foe in your grip, then let go."
     },
     {
       "Action": "Whirling Throw",
@@ -17614,7 +17708,8 @@
       "E_SubType": "Pushed",
       "Formula": "4",
       "Assessment": "Average",
-      "Pts": "42 <46. <50\n47; 25"
+      "Pts": "42 <46. <50\n47; 25",
+      "Flavor": "You whirl your foe through a trail of ash that feeds on their flames."
     },
     {
       "Action": "Ashfall Throw",
@@ -17674,7 +17769,8 @@
       "Formula": "Potency*5",
       "D_Effect": "Force",
       "Assessment": "Weak",
-      "Pts": "49 <55. <61\n49; 30"
+      "Pts": "49 <55. <61\n49; 30",
+      "Flavor": "You lock the joint and tighten until the fight goes out of them."
     },
     {
       "Action": "Submission Hold",
@@ -19365,7 +19461,8 @@
       "Formula": "Cmb_MvDash",
       "D_Effect": "1",
       "Assessment": "Average",
-      "Pts": "13 <17. <21\n16; 8"
+      "Pts": "13 <17. <21\n16; 8",
+      "Flavor": "You vault into the air and lash out with your heel."
     },
     {
       "Action": "Vaulting Kick",
@@ -19396,7 +19493,8 @@
       "E_SubType": "Fly",
       "Formula": "Cmb_MvDash",
       "Assessment": "Weak",
-      "Pts": "15 <19. <23\n16; 8"
+      "Pts": "15 <19. <23\n16; 8",
+      "Flavor": "You fly at your foe with a leg as hard as iron."
     },
     {
       "Action": "Flying Iron Kick",
@@ -19425,7 +19523,8 @@
       "E_Type": "Move",
       "E_SubType": "Fall",
       "Assessment": "Weak",
-      "Pts": "31 <35. <39\n33; 3"
+      "Pts": "31 <35. <39\n33; 3",
+      "Flavor": "You drop from above and let your heel lead the way."
     },
     {
       "Action": "Dive Kick",
@@ -19462,7 +19561,8 @@
       "E_Type": "Move",
       "E_SubType": "Fall",
       "Assessment": "Weak",
-      "Pts": "33 <37. <41\n35; 3"
+      "Pts": "33 <37. <41\n35; 3",
+      "Flavor": "You drop like a lightning bolt, heel first."
     },
     {
       "Action": "Lightning Dive Kick",
@@ -19516,7 +19616,8 @@
       "E_Type": "Move",
       "E_SubType": "Fall",
       "Assessment": "Strong",
-      "Pts": "34 <38. <42\n41; 3"
+      "Pts": "34 <38. <42\n41; 3",
+      "Flavor": "You fall from the sky and bring all of your weight with you."
     },
     {
       "Action": "Skyfall Kick",
@@ -19553,7 +19654,8 @@
       "E_Type": "Move",
       "E_SubType": "Fall",
       "Assessment": "Average",
-      "Pts": "44 <48. <52\n49; 3"
+      "Pts": "44 <48. <52\n49; 3",
+      "Flavor": "You come down with the storm, thunder breaking under your heel."
     },
     {
       "Action": "Lightning Skyfall Kick",
@@ -19818,7 +19920,8 @@
       "E_Type": "Move",
       "Formula": "Cmb_MvDash",
       "Assessment": "Weak",
-      "Pts": "13 <17. <21\n13; 5"
+      "Pts": "13 <17. <21\n13; 5",
+      "Flavor": "You cross the distance in a blink and strike as you arrive."
     },
     {
       "Action": "Dash Strike",
@@ -19847,7 +19950,8 @@
       "Formula": "Potency*5",
       "D_Effect": "Force",
       "Assessment": "Strong",
-      "Pts": "36 <42. <48\n44; 38"
+      "Pts": "36 <42. <48\n44; 38",
+      "Flavor": "You throw a crossing blow and let its momentum carry you onward."
     },
     {
       "Action": "Freeflow Cross",
@@ -19878,7 +19982,8 @@
       "Formula": "Potency*4",
       "D_Effect": "Force",
       "Assessment": "Weak",
-      "Pts": "38 <44. <50\n42; 30"
+      "Pts": "38 <44. <50\n42; 30",
+      "Flavor": "Your crossing blow leaves vines behind as you flow past."
     },
     {
       "Action": "Vining Cross",
@@ -19918,7 +20023,8 @@
       "Formula": "Potency*4",
       "D_Effect": "Force",
       "Assessment": "Weak",
-      "Pts": "38 <44. <50\n42; 30"
+      "Pts": "38 <44. <50\n42; 30",
+      "Flavor": "Your crossing blow leaves a scour of sand as you flow past."
     },
     {
       "Action": "Sand Cross",
@@ -19955,7 +20061,8 @@
       "E_Type": "Move",
       "Formula": "Cmb_MvDash",
       "Assessment": "Weak",
-      "Pts": "32 <36. <40\n33; 5"
+      "Pts": "32 <36. <40\n33; 5",
+      "Flavor": "You build up speed and spend all of it in a single collision."
     },
     {
       "Action": "Clashing Strike",
@@ -19999,7 +20106,8 @@
       "E_Type": "Move",
       "Formula": "Cmb_MvDash",
       "Assessment": "Average",
-      "Pts": "34 <38. <42\n37; 5"
+      "Pts": "34 <38. <42\n37; 5",
+      "Flavor": "You charge in ablaze and crash into your foe at full speed."
     },
     {
       "Action": "Flame Clashing Strike",
@@ -21271,7 +21379,8 @@
       "Formula": "Potency*4",
       "D_Effect": "Psyche",
       "Assessment": "Average",
-      "Pts": "34 <40. <46\n41; 36"
+      "Pts": "34 <40. <46\n41; 36",
+      "Flavor": "You make it very clear what happens if they don't back down."
     },
     {
       "Action": "Threaten",
@@ -22398,7 +22507,8 @@
       "E_SubType": "Add",
       "D_Effect": "Fog",
       "Assessment": "Average",
-      "Pts": "8 <12. <16\n12; 12"
+      "Pts": "8 <12. <16\n12; 12",
+      "Flavor": "You scatter a drifting cloud of petals that hides all within."
     },
     {
       "Action": "Healing Meadow",
@@ -22424,7 +22534,8 @@
       "E_SubType": "Heal",
       "Formula": "Potency",
       "Assessment": "Strong",
-      "Pts": "38 <44. <50\n46; 33"
+      "Pts": "38 <44. <50\n46; 33",
+      "Flavor": "You coax the meadow into bloom, and its life flows into those nearby."
     },
     {
       "Action": "Healing Meadow",
@@ -22458,7 +22569,8 @@
       "E_SubType": "Heal",
       "Formula": "Potency",
       "Assessment": "Average",
-      "Pts": "51 <57. <63\n57; 33"
+      "Pts": "51 <57. <63\n57; 33",
+      "Flavor": "Fresh blossoms open and draw the ailments out of those among them."
     },
     {
       "Action": "Cleansing Meadow",
@@ -22487,7 +22599,8 @@
       "E_SubType": "Surge",
       "Formula": "TargetHV",
       "Assessment": "Average",
-      "Pts": "33 <37. <41\n38; 6"
+      "Pts": "33 <37. <41\n38; 6",
+      "Flavor": "You prepare a bitter blend of herbs that gets them back on their feet."
     },
     {
       "Action": "Herbal Remedy",
@@ -22525,7 +22638,8 @@
       "E_Type": "Status",
       "E_SubType": "Remove Any",
       "Assessment": "Weak",
-      "Pts": "12 <16. <20\n13; 13"
+      "Pts": "12 <16. <20\n13; 13",
+      "Flavor": "A calming scent drifts over, carrying their troubles away."
     },
     {
       "Action": "Verdant Renewal",
@@ -22573,7 +22687,8 @@
       "E_SubType": "Add",
       "D_Effect": "Harsh",
       "Assessment": "Average",
-      "Pts": "20 <26. <32\n26; 10"
+      "Pts": "20 <26. <32\n26; 10",
+      "Flavor": "Roots and stems surge up and wrap around everything in reach."
     },
     {
       "Action": "Entangle",
@@ -22586,9 +22701,9 @@
     },
     {
       "Action": "Cultivate",
-      "TechSet": "Entangle",
+      "TechSet": "Style",
       "Group": "Style_Overgrowth; TechFilterType_Utility",
-      "Version": "3.1",
+      "Version": "3.2",
       "Affinity": "Wood",
       "Tier": "1",
       "Action#2": "Short",
@@ -22600,7 +22715,8 @@
       "Requirement": "This technique only targets spaces in the area that contains grass, flowers, or roots.",
       "D_Effect": "You provide nourishment to plants in the space and accelerate their growth by one day. This acceleration ages the plant's overall life. If the plant is mature it can bear fruit or flower.",
       "Assessment": "???",
-      "Pts": "0 < 15 < 30\n0; 0"
+      "Pts": "0 < 15 < 30\n0; 0",
+      "Flavor": "You nourish the plants here and hurry their growth along."
     },
     {
       "Action": "Bramblefield",
@@ -22667,7 +22783,8 @@
       "Formula": "Potency*2",
       "D_Effect": "Force",
       "Assessment": "Strong",
-      "Pts": "44 <50. <56\n53; 29"
+      "Pts": "44 <50. <56\n53; 29",
+      "Flavor": "Hard seeds pour down like hail, sprouting hungrily in the cold."
     },
     {
       "Action": "Seed Storm",
@@ -22702,7 +22819,8 @@
       "Assessment": "Strong",
       "Pts": "44 <50. <56\n54; 0",
       "C.Pts": "3",
-      "Notes": "Fall damage (3)"
+      "Notes": "Fall damage (3)",
+      "Flavor": "A sharpened tree bursts from the ground, skewering what's above."
     },
     {
       "Action": "Tree Spear",
@@ -22810,7 +22928,8 @@
       "Assessment": "Weak",
       "Pts": "51 <57. <63\n53; 0",
       "C.Pts": "3",
-      "Notes": "Fall damage (3)"
+      "Notes": "Fall damage (3)",
+      "Flavor": "Pointed trees erupt all at once, a grove where there was none."
     },
     {
       "Action": "Tree Grove",
@@ -22874,7 +22993,8 @@
       "Formula": "TargetHV",
       "Assessment": "Weak",
       "Pts": "23 <27. <31\n25; 6",
-      "Notes": "Style audit: new Wood variant of Heal."
+      "Notes": "Style audit: new Wood variant of Heal.",
+      "Flavor": "Green life flows from your hands and knits the hurt closed."
     },
     {
       "Action": "Verdant Heal",
@@ -22886,9 +23006,9 @@
     },
     {
       "Action": "Verdant Heal Surge",
-      "TechSet": "Verdant Heal",
+      "TechSet": "Style",
       "Group": "Style_VerdantHealing",
-      "Version": "3.1",
+      "Version": "3.2",
       "Affinity": "Wood",
       "Tier": "1",
       "Action#2": "Short",
@@ -22904,13 +23024,14 @@
       "Formula": "1",
       "Assessment": "Average",
       "Pts": "0 < 15 < 30\n13; 13",
-      "Notes": "Style audit: new Wood variant of Heal Surge."
+      "Notes": "Style audit: new Wood variant of Heal Surge.",
+      "Flavor": "You take your time, letting green life restore their strength."
     },
     {
       "Action": "Verdant Heal Wound",
-      "TechSet": "Verdant Heal",
+      "TechSet": "Style",
       "Group": "Style_VerdantHealing",
-      "Version": "3.2",
+      "Version": "3.3",
       "Affinity": "Wood",
       "Tier": "1",
       "Action#2": "Short",
@@ -22926,7 +23047,8 @@
       "Formula": "1",
       "Assessment": "Strong",
       "Pts": "0 < 15 < 30\n26; 26",
-      "Notes": "Style audit: new Wood variant of Heal Wound."
+      "Notes": "Style audit: new Wood variant of Heal Wound.",
+      "Flavor": "New growth slowly threads through a deep wound and closes it."
     },
     {
       "Action": "Leaf Whisper",
@@ -23045,7 +23167,8 @@
       "Formula": "Potency*3",
       "D_Effect": "Piercing",
       "Assessment": "Weak",
-      "Pts": "36 <42. <48\n40; 35"
+      "Pts": "36 <42. <48\n40; 35",
+      "Flavor": "You send out a flurry of wind sharp enough to cut."
     },
     {
       "Action": "Slicing Wind",
@@ -23078,7 +23201,8 @@
       "Assessment": "Average",
       "Pts": "44 <50. <56\n49; 24",
       "C.Pts": "7",
-      "Notes": "The lift is 2d6 damage"
+      "Notes": "The lift is 2d6 damage",
+      "Flavor": "A sudden column of wind throws your foe into the air."
     },
     {
       "Action": "Rising Wind",
@@ -23119,7 +23243,8 @@
       "Formula": "Potency*4",
       "D_Effect": "Force",
       "Assessment": "Strong",
-      "Pts": "44 <50. <56\n53; 46"
+      "Pts": "44 <50. <56\n53; 46",
+      "Flavor": "You burst a pocket of air, flinging everyone away from it."
     },
     {
       "Action": "Wind Blast",
@@ -23158,7 +23283,8 @@
       "Formula": "Potency*4",
       "D_Effect": "Force",
       "Assessment": "Average",
-      "Pts": "49 <55. <61\n55; 42"
+      "Pts": "49 <55. <61\n55; 42",
+      "Flavor": "You drive the wind forward in a long, narrow thrust."
     },
     {
       "Action": "Wind Lance",
@@ -23196,7 +23322,8 @@
       "E_SubType": "Remove",
       "D_Effect": "Fog",
       "Assessment": "Average",
-      "Pts": "17 <21. <25\n22; 10"
+      "Pts": "17 <21. <25\n22; 10",
+      "Flavor": "A warm wind rises, clearing the air and lifting all it touches."
     },
     {
       "Action": "Updraft",
@@ -23270,7 +23397,8 @@
       "Formula": "Potency*3",
       "D_Effect": "Force",
       "Assessment": "Strong",
-      "Pts": "45 <51. <57\n57; 31"
+      "Pts": "45 <51. <57\n57; 31",
+      "Flavor": "You spin the air into a howling column that traps all within."
     },
     {
       "Action": "Twister",
@@ -23377,7 +23505,8 @@
       "Formula": "Potency*5",
       "D_Effect": "Force",
       "Assessment": "Average",
-      "Pts": "36 <42. <48\n42; 30"
+      "Pts": "36 <42. <48\n42; 30",
+      "Flavor": "A sharp gust hits your foe and shoves them away."
     },
     {
       "Action": "Gust",
@@ -23415,7 +23544,8 @@
       "E_SubType": "Add",
       "D_Effect": "Liftstream",
       "Assessment": "Weak",
-      "Pts": "7 <11. <15\n9; 9"
+      "Pts": "7 <11. <15\n9; 9",
+      "Flavor": "The air beneath you swells upward, ready to carry you."
     },
     {
       "Action": "Gale",
@@ -23438,7 +23568,8 @@
       "Formula": "Potency*7",
       "D_Effect": "Force",
       "Assessment": "Strong",
-      "Pts": "51 <57. <63\n60; 42"
+      "Pts": "51 <57. <63\n60; 42",
+      "Flavor": "You throw the full strength of a gale at a single foe."
     },
     {
       "Action": "Gale",
@@ -23482,7 +23613,8 @@
       "Target": "Self",
       "D_Effect": "Until the end of the next round, you do not fall when you would normally fall at the end of every turn. You automatically fall whenever you are Injured. Other methods of falling still apply. ",
       "Assessment": "???",
-      "Pts": "17 <21. <25\n0; 0"
+      "Pts": "17 <21. <25\n0; 0",
+      "Flavor": "You lean into the wind and let it hold you up a while longer."
     },
     {
       "Action": "Stop Fall",
@@ -23612,7 +23744,8 @@
       "Formula": "Potency*4",
       "D_Effect": "Tension",
       "Assessment": "Weak",
-      "Pts": "15 <19. <23\n15; 15"
+      "Pts": "15 <19. <23\n15; 15",
+      "Flavor": "You touch the grain of wood and leaf, and it crumbles to dust."
     },
     {
       "Action": "Dust Ironwood",
@@ -23636,7 +23769,8 @@
       "Formula": "Potency*6",
       "D_Effect": "Tension",
       "Assessment": "Average",
-      "Pts": "18 <22. <26\n23; 23"
+      "Pts": "18 <22. <26\n23; 23",
+      "Flavor": "Even ironwood gives way, its hard grain crumbling to dust."
     },
     {
       "Action": "Dust Area Plantlife",
@@ -23660,7 +23794,8 @@
       "Formula": "Potency*4",
       "D_Effect": "Tension",
       "Assessment": "Strong",
-      "Pts": "18 <22. <26\n24; 24"
+      "Pts": "18 <22. <26\n24; 24",
+      "Flavor": "A wave of ruin rolls out, turning wood and leaf to dust."
     },
     {
       "Action": "Flashfire",
@@ -23682,7 +23817,8 @@
       "E_Type": "Qi",
       "Formula": "1",
       "Assessment": "Weak",
-      "Pts": "11 <15. <19\n12; 0"
+      "Pts": "11 <15. <19\n12; 0",
+      "Flavor": "You snap your fingers, and the air flashes into flame."
     },
     {
       "Action": "Flashfire",
@@ -23714,7 +23850,8 @@
       "Formula": "Potency*3",
       "D_Effect": "Burn",
       "Assessment": "Strong",
-      "Pts": "49 <55. <61\n59; 44"
+      "Pts": "49 <55. <61\n59; 44",
+      "Flavor": "You set off a roaring blast that swallows everything near it."
     },
     {
       "Action": "Fireblast",
@@ -23747,7 +23884,8 @@
       "Formula": "Potency*2",
       "D_Effect": "Burn",
       "Assessment": "Strong",
-      "Pts": "51 <57. <63\n59; 23"
+      "Pts": "51 <57. <63\n59; 23",
+      "Flavor": "A knot of flame pulses once, then bursts outward."
     },
     {
       "Action": "Flame Pulsar",
@@ -23779,7 +23917,8 @@
       "Formula": "Potency*2",
       "D_Effect": "Burn",
       "Assessment": "Average",
-      "Pts": "15 <19. <23\n18; 12"
+      "Pts": "15 <19. <23\n18; 12",
+      "Flavor": "You throw a bolt of flame that clings where it lands."
     },
     {
       "Action": "Flame Bolt",
@@ -23812,7 +23951,8 @@
       "Formula": "Potency*3",
       "D_Effect": "Burn",
       "Assessment": "Strong",
-      "Pts": "36 <42. <48\n46; 34"
+      "Pts": "36 <42. <48\n46; 34",
+      "Flavor": "You sweep out a blade of flame, burning all in its arc."
     },
     {
       "Action": "Cleaving Flame Blade",
@@ -23845,7 +23985,8 @@
       "Formula": "Potency*3",
       "D_Effect": "Burn",
       "Assessment": "Weak",
-      "Pts": "44 <50. <56\n47; 35"
+      "Pts": "44 <50. <56\n47; 35",
+      "Flavor": "You lob a ball of flame that bursts where it lands."
     },
     {
       "Action": "Fireball",
@@ -23878,7 +24019,8 @@
       "Formula": "Potency*4",
       "D_Effect": "Burn",
       "Assessment": "Strong",
-      "Pts": "44 <50. <56\n55; 43"
+      "Pts": "44 <50. <56\n55; 43",
+      "Flavor": "Fire rushes out from you in every direction."
     },
     {
       "Action": "Radial Flame Blast",
@@ -23912,7 +24054,8 @@
       "Formula": "Potency*4",
       "D_Effect": "Burn",
       "Assessment": "Strong",
-      "Pts": "44 <50. <56\n54; 40"
+      "Pts": "44 <50. <56\n54; 40",
+      "Flavor": "You set the ground alight and keep it burning."
     },
     {
       "Action": "Flame Field",
@@ -23945,7 +24088,8 @@
       "Formula": "Potency*3",
       "D_Effect": "Burn",
       "Assessment": "Average",
-      "Pts": "38 <44. <50\n43; 43"
+      "Pts": "38 <44. <50\n43; 43",
+      "Flavor": "You pour heat into the water until it seethes."
     },
     {
       "Action": "Fire Wall",
@@ -23972,7 +24116,8 @@
       "Formula": "Edge*3",
       "D_Effect": "Burn",
       "Assessment": "Strong",
-      "Pts": "49 <55. <61\n59; 43"
+      "Pts": "49 <55. <61\n59; 43",
+      "Flavor": "A line of flame leaps up, daring anyone to cross."
     },
     {
       "Action": "Fire Wall",
@@ -24111,7 +24256,8 @@
       "Formula": "Potency*4",
       "D_Effect": "Tension",
       "Assessment": "Weak",
-      "Pts": "15 <19. <23\n15; 15"
+      "Pts": "15 <19. <23\n15; 15",
+      "Flavor": "The glass clouds, cracks and falls away as glittering dust."
     },
     {
       "Action": "Dust Area Glass",
@@ -24135,7 +24281,8 @@
       "Formula": "Potency*4",
       "D_Effect": "Tension",
       "Assessment": "Strong",
-      "Pts": "18 <22. <26\n24; 24"
+      "Pts": "18 <22. <26\n24; 24",
+      "Flavor": "Every pane before you shivers and falls into glittering dust."
     },
     {
       "Action": "Glass Spike",
@@ -24159,7 +24306,8 @@
       "Formula": "Potency*2",
       "D_Effect": "Piercing",
       "Assessment": "Weak",
-      "Pts": "15 <19. <23\n15; 15"
+      "Pts": "15 <19. <23\n15; 15",
+      "Flavor": "You fuse a spike of molten glass and fling it before it cools."
     },
     {
       "Action": "Conjure Glass Storm",
@@ -24183,7 +24331,8 @@
       "Formula": "Potency*2",
       "D_Effect": "Piercing",
       "Assessment": "Average",
-      "Pts": "36 <42. <48\n41; 23"
+      "Pts": "36 <42. <48\n41; 23",
+      "Flavor": "Glowing shards of glass rain down, searing through vines."
     },
     {
       "Action": "Conjure Glass Storm",
@@ -24216,7 +24365,8 @@
       "Formula": "2",
       "D_Effect": "block",
       "Assessment": "Weak",
-      "Pts": "12 <16. <20\n14; 0"
+      "Pts": "12 <16. <20\n14; 0",
+      "Flavor": "A pane of glass flashes into being just when it's needed."
     },
     {
       "Action": "Swift Glass Wall",
@@ -24270,7 +24420,8 @@
       "D_Effect": "Until the end of the next round, you do not fall when you would normally fall at the end of every turn. You automatically fall whenever you are Injured. Other methods of falling still apply. ",
       "Assessment": "???",
       "Pts": "17 <21. <25\n0; 0",
-      "Notes": "Style audit: new Fire variant of Sustained Flight."
+      "Notes": "Style audit: new Fire variant of Sustained Flight.",
+      "Flavor": "You keep your jets burning low and stay in the air."
     },
     {
       "Action": "Jet Stop Fall",
@@ -24400,7 +24551,8 @@
       "E_SubType": "Add",
       "D_Effect": "Fog",
       "Assessment": "Average",
-      "Pts": "8 <12. <16\n12; 12"
+      "Pts": "8 <12. <16\n12; 12",
+      "Flavor": "You breathe out a puff of thick smoke that hides the area."
     },
     {
       "Action": "Choking Smoke",
@@ -24424,7 +24576,8 @@
       "E_SubType": "Add",
       "D_Effect": "Fog",
       "Assessment": "Average",
-      "Pts": "22 <28. <34\n29; 16"
+      "Pts": "22 <28. <34\n29; 16",
+      "Flavor": "Thick smoke rolls in, leaving everyone inside gasping for air."
     },
     {
       "Action": "Choking Smoke",
@@ -24456,7 +24609,8 @@
       "E_SubType": "Add",
       "D_Effect": "Fog",
       "Assessment": "Strong",
-      "Pts": "45 <51. <57\n53; 12"
+      "Pts": "45 <51. <57\n53; 12",
+      "Flavor": "Hot ash hangs in the air, stinging the skin and clouding the eyes."
     },
     {
       "Action": "Burning Ash",
@@ -24496,7 +24650,8 @@
       "E_SubType": "Add",
       "D_Effect": "Fog",
       "Assessment": "Strong",
-      "Pts": "51 <57. <63\n62; 19"
+      "Pts": "51 <57. <63\n62; 19",
+      "Flavor": "A great storm of hot ash swallows the field."
     },
     {
       "Action": "Burning Ash Storm",
@@ -24903,7 +25058,8 @@
       "Formula": "Potency*3",
       "D_Effect": "Burn",
       "Assessment": "Strong",
-      "Pts": "49 <55. <61\n57; 45"
+      "Pts": "49 <55. <61\n57; 45",
+      "Flavor": "You heat the stones underfoot until they glow like coals."
     },
     {
       "Action": "Burning Coals",
@@ -24937,7 +25093,8 @@
       "E_SubType": "Add",
       "D_Effect": "Harsh",
       "Assessment": "Average",
-      "Pts": "49 <55. <61\n54; 8"
+      "Pts": "49 <55. <61\n54; 8",
+      "Flavor": "You send a shudder through the earth, buckling the ground."
     },
     {
       "Action": "Seism",
@@ -25107,7 +25264,8 @@
       "Formula": "Potency*2",
       "D_Effect": "Force",
       "Assessment": "Strong",
-      "Pts": "44 <50. <56\n53; 29"
+      "Pts": "44 <50. <56\n53; 29",
+      "Flavor": "You call down a tumble of heavy rocks that smothers any flame."
     },
     {
       "Action": "Rockslide",
@@ -25142,7 +25300,8 @@
       "Assessment": "Average",
       "Pts": "44 <50. <56\n49; 0",
       "C.Pts": "3",
-      "Notes": " Fall damage(3)"
+      "Notes": " Fall damage(3)",
+      "Flavor": "A spire of stone thrusts up from the ground without warning."
     },
     {
       "Action": "Stalagmite",
@@ -25198,7 +25357,8 @@
       "Formula": "4",
       "D_Effect": "blocks, each adjacent to each other,",
       "Assessment": "Strong",
-      "Pts": "49 <55. <61\n61; 0"
+      "Pts": "49 <55. <61\n61; 0",
+      "Flavor": "Slabs of granite grind up into a solid wall."
     },
     {
       "Action": "Granite Wall",
@@ -25254,7 +25414,8 @@
       "Formula": "Potency*4",
       "D_Effect": "Tension",
       "Assessment": "Weak",
-      "Pts": "15 <19. <23\n15; 15"
+      "Pts": "15 <19. <23\n15; 15",
+      "Flavor": "You find the flaw in the stone, and it crumbles to dust."
     },
     {
       "Action": "Dust Crystal",
@@ -25278,7 +25439,8 @@
       "Formula": "Potency*4",
       "D_Effect": "Tension",
       "Assessment": "Strong",
-      "Pts": "17 <21. <25\n23; 23"
+      "Pts": "17 <21. <25\n23; 23",
+      "Flavor": "The crystal rings once, then falls apart into sparkling dust."
     },
     {
       "Action": "Dust Area Stone",
@@ -25302,7 +25464,8 @@
       "Formula": "Potency*4",
       "D_Effect": "Tension",
       "Assessment": "Strong",
-      "Pts": "18 <22. <26\n24; 24"
+      "Pts": "18 <22. <26\n24; 24",
+      "Flavor": "Stone and earth crumble before you in a widening path."
     },
     {
       "Action": "Dust Obsidian",
@@ -25326,7 +25489,8 @@
       "Formula": "Potency*7",
       "D_Effect": "Tension",
       "Assessment": "Average",
-      "Pts": "37 <41. <45\n40; 40"
+      "Pts": "37 <41. <45\n40; 40",
+      "Flavor": "The black glass splinters, then settles into fine, dark dust."
     },
     {
       "Action": "Tremor",
@@ -25350,7 +25514,8 @@
       "Formula": "Potency*2",
       "D_Effect": "Force",
       "Assessment": "Average",
-      "Pts": "36 <42. <48\n42; 18"
+      "Pts": "36 <42. <48\n42; 18",
+      "Flavor": "You shake the ground hard enough to take their feet from under them."
     },
     {
       "Action": "Tremor",
@@ -25373,9 +25538,9 @@
     },
     {
       "Action": "Level Ground",
-      "TechSet": "Tremor",
+      "TechSet": "Style",
       "Group": "Style_TerrainShaping",
-      "Version": "3.3",
+      "Version": "3.4",
       "Affinity": "Earth",
       "Tier": "1",
       "Action#2": "Swift",
@@ -25392,7 +25557,8 @@
       "E_SubType": "Remove",
       "D_Effect": "Harsh",
       "Assessment": "Weak",
-      "Pts": "7 <11. <15\n8; 8"
+      "Pts": "7 <11. <15\n8; 8",
+      "Flavor": "You smooth the broken earth into an easy path."
     },
     {
       "Action": "Rocky Terrain",
@@ -25417,7 +25583,8 @@
       "E_SubType": "Add",
       "D_Effect": "Harsh",
       "Assessment": "Weak",
-      "Pts": "22 <28. <34\n26; 10"
+      "Pts": "22 <28. <34\n26; 10",
+      "Flavor": "Jagged rocks push up through the soil, making every step hard."
     },
     {
       "Action": "Rocky Terrain",
@@ -25430,9 +25597,9 @@
     },
     {
       "Action": "Footholds",
-      "TechSet": "Rocky Terrain",
+      "TechSet": "Style",
       "Group": "Style_TerrainShaping",
-      "Version": "3.2",
+      "Version": "3.3",
       "Affinity": "Earth",
       "Tier": "2",
       "Action#2": "Full",
@@ -25474,7 +25641,8 @@
       "Core Defense": "Evasion",
       "D_Effect": "The earth is removed from the area, creating a 1 space deep hole in its place.",
       "Assessment": "Strong",
-      "Pts": "44 <50. <56\n54; 0"
+      "Pts": "44 <50. <56\n54; 0",
+      "Flavor": "You split the earth, opening a long trench."
     },
     {
       "Action": "Ground Splitter",
@@ -25625,7 +25793,8 @@
       "Formula": "Potency*2",
       "D_Effect": "Piercing",
       "Assessment": "Weak",
-      "Pts": "15 <19. <23\n15; 15"
+      "Pts": "15 <19. <23\n15; 15",
+      "Flavor": "You forge a steel spike from nothing and send it flying."
     },
     {
       "Action": "Conjure Shard Storm",
@@ -25649,7 +25818,8 @@
       "Formula": "Potency*2",
       "D_Effect": "Piercing",
       "Assessment": "Average",
-      "Pts": "36 <42. <48\n41; 23"
+      "Pts": "36 <42. <48\n41; 23",
+      "Flavor": "Metal shards rain down, drawn to every trace of earthblight."
     },
     {
       "Action": "Conjure Shard Storm",
@@ -25682,7 +25852,8 @@
       "Formula": "3",
       "D_Effect": "blocks, each adjacent to each other,",
       "Assessment": "Average",
-      "Pts": "42 <46. <50\n47; 0"
+      "Pts": "42 <46. <50\n47; 0",
+      "Flavor": "Plates of iron slam together into a sturdy wall."
     },
     {
       "Action": "Iron Wall",
@@ -25738,7 +25909,8 @@
       "Formula": "1",
       "D_Effect": "block",
       "Assessment": "Strong",
-      "Pts": "16 <20. <24\n22; 0"
+      "Pts": "16 <20. <24\n22; 0",
+      "Flavor": "A single iron plate snaps into place in the blink of an eye."
     },
     {
       "Action": "Swift Iron Wall",
@@ -25794,7 +25966,8 @@
       "Formula": "3",
       "D_Effect": "blocks, each adjacent to each other,",
       "Assessment": "Average",
-      "Pts": "49 <55. <61\n55; 0"
+      "Pts": "49 <55. <61\n55; 0",
+      "Flavor": "You raise a wall of tempered steel, built to last."
     },
     {
       "Action": "Steel Wall",
@@ -25848,7 +26021,8 @@
       "E_Type": "Qi",
       "Formula": "1",
       "Assessment": "Average",
-      "Pts": "11 <15. <19\n16; 0"
+      "Pts": "11 <15. <19\n16; 0",
+      "Flavor": "You loose a short shaft of lightning that crackles as it goes."
     },
     {
       "Action": "Lightning Shaft",
@@ -25893,7 +26067,8 @@
       "Formula": "Edge*2",
       "D_Effect": "Energy",
       "Assessment": "Strong",
-      "Pts": "49 <55. <61\n57; 50"
+      "Pts": "49 <55. <61\n57; 50",
+      "Flavor": "You cast a great bolt of lightning straight across the field."
     },
     {
       "Action": "Lightning Bolt",
@@ -25925,7 +26100,8 @@
       "Formula": "Potency*6",
       "D_Effect": "Energy",
       "Assessment": "Strong",
-      "Pts": "51 <57. <63\n63; 63"
+      "Pts": "51 <57. <63\n63; 63",
+      "Flavor": "A blinding streak of pure lightning leaps from your hand."
     },
     {
       "Action": "Magnetic Glide",
@@ -26050,7 +26226,8 @@
       "D_Effect": "Until the end of the next round, you do not fall when you would normally fall at the end of every turn. You automatically fall whenever you are Injured. Other methods of falling still apply. ",
       "Assessment": "???",
       "Pts": "17 <21. <25\n0; 0",
-      "Notes": "Style audit: new Metal variant of Sustained Flight."
+      "Notes": "Style audit: new Metal variant of Sustained Flight.",
+      "Flavor": "You hold the magnetic pull in balance and hang in the air."
     },
     {
       "Action": "Magnetic Stop Fall",
@@ -26089,7 +26266,8 @@
       "Formula": "Potency*4",
       "D_Effect": "Tension",
       "Assessment": "Weak",
-      "Pts": "15 <19. <23\n15; 15"
+      "Pts": "15 <19. <23\n15; 15",
+      "Flavor": "Raw metal rusts in moments and falls away to dust."
     },
     {
       "Action": "Dust Steel",
@@ -26113,7 +26291,8 @@
       "Formula": "Potency*6",
       "D_Effect": "Tension",
       "Assessment": "Average",
-      "Pts": "18 <22. <26\n23; 23"
+      "Pts": "18 <22. <26\n23; 23",
+      "Flavor": "You unpick the steel's temper until it falls away to dust."
     },
     {
       "Action": "Dust Area Metal",
@@ -26137,7 +26316,8 @@
       "Formula": "Potency*4",
       "D_Effect": "Tension",
       "Assessment": "Strong",
-      "Pts": "18 <22. <26\n24; 24"
+      "Pts": "18 <22. <26\n24; 24",
+      "Flavor": "Rust races out before you, eating common metals down to dust."
     },
     {
       "Action": "Dust Mithral",
@@ -26161,7 +26341,8 @@
       "Formula": "Potency*6",
       "D_Effect": "Tension",
       "Assessment": "Strong",
-      "Pts": "28 <32. <36\n34; 34"
+      "Pts": "28 <32. <36\n34; 34",
+      "Flavor": "You coax the stubborn mithral apart, one silver grain at a time."
     },
     {
       "Action": "Shock Bolt",
@@ -26184,7 +26365,8 @@
       "Formula": "Potency*2",
       "D_Effect": "Energy",
       "Assessment": "Weak",
-      "Pts": "15 <19. <23\n15; 12"
+      "Pts": "15 <19. <23\n15; 12",
+      "Flavor": "You flick a bolt of electricity that leaves its target crackling."
     },
     {
       "Action": "Shock Bolt",
@@ -26217,7 +26399,8 @@
       "Formula": "Potency*3",
       "D_Effect": "Energy",
       "Assessment": "Average",
-      "Pts": "36 <42. <48\n43; 34"
+      "Pts": "36 <42. <48\n43; 34",
+      "Flavor": "You sweep out a blade of lightning, charging all in its arc."
     },
     {
       "Action": "Cleaving Light. Blade",
@@ -26250,7 +26433,8 @@
       "Formula": "Potency*3",
       "D_Effect": "Energy",
       "Assessment": "Average",
-      "Pts": "44 <50. <56\n51; 35"
+      "Pts": "44 <50. <56\n51; 35",
+      "Flavor": "You throw a crackling sphere that bursts into arcs of lightning."
     },
     {
       "Action": "Shock Bomb",
@@ -26283,7 +26467,8 @@
       "Formula": "Potency*4",
       "D_Effect": "Energy",
       "Assessment": "Strong",
-      "Pts": "44 <50. <56\n52; 43"
+      "Pts": "44 <50. <56\n52; 43",
+      "Flavor": "Lightning leaps off you in every direction at once."
     },
     {
       "Action": "Radial Static Blast",
@@ -26421,7 +26606,8 @@
       "Formula": "Potency*2",
       "D_Effect": "Cold",
       "Assessment": "Weak",
-      "Pts": "15 <19. <23\n15; 12"
+      "Pts": "15 <19. <23\n15; 12",
+      "Flavor": "You fire a shard of cold that numbs whatever it hits."
     },
     {
       "Action": "Ice Shot",
@@ -26454,7 +26640,8 @@
       "Formula": "Potency*3",
       "D_Effect": "Cold",
       "Assessment": "Average",
-      "Pts": "36 <42. <48\n43; 34"
+      "Pts": "36 <42. <48\n43; 34",
+      "Flavor": "You sweep out a blade of cold, chilling all in its arc."
     },
     {
       "Action": "Cleaving Chilling Blade",
@@ -26487,7 +26674,8 @@
       "Formula": "Potency*3",
       "D_Effect": "Cold",
       "Assessment": "Average",
-      "Pts": "44 <50. <56\n51; 35"
+      "Pts": "44 <50. <56\n51; 35",
+      "Flavor": "You burst a sphere of bitter cold among your foes."
     },
     {
       "Action": "Cold Blast",
@@ -26520,7 +26708,8 @@
       "Formula": "Potency*4",
       "D_Effect": "Cold",
       "Assessment": "Strong",
-      "Pts": "44 <50. <56\n52; 43"
+      "Pts": "44 <50. <56\n52; 43",
+      "Flavor": "Cold rolls off you in every direction, frosting the ground."
     },
     {
       "Action": "Radial Cold Blast",
@@ -26657,7 +26846,8 @@
       "E_Type": "Qi",
       "Formula": "1",
       "Assessment": "Average",
-      "Pts": "8 <12. <16\n13; 0"
+      "Pts": "8 <12. <16\n13; 0",
+      "Flavor": "A quick bite of frost sinks into your foe's skin."
     },
     {
       "Action": "Frostbite",
@@ -26735,7 +26925,8 @@
       "Formula": "Potency*3",
       "D_Effect": "Cold",
       "Assessment": "Strong",
-      "Pts": "49 <55. <61\n57; 46"
+      "Pts": "49 <55. <61\n57; 46",
+      "Flavor": "You breathe out a long, freezing wind."
     },
     {
       "Action": "Chilling Cone",
@@ -26767,7 +26958,8 @@
       "Formula": "Potency*6",
       "D_Effect": "Energy",
       "Assessment": "Strong",
-      "Pts": "51 <57. <63\n62; 36"
+      "Pts": "51 <57. <63\n62; 36",
+      "Flavor": "Ice creeps up your foe's limbs until they can hardly move."
     },
     {
       "Action": "Freezebind",
@@ -26864,7 +27056,8 @@
       "E_SubType": "Add",
       "D_Effect": "Fog",
       "Assessment": "Average",
-      "Pts": "8 <12. <16\n12; 12"
+      "Pts": "8 <12. <16\n12; 12",
+      "Flavor": "A cool mist gathers and hides everything within."
     },
     {
       "Action": "Chillveil",
@@ -26888,7 +27081,8 @@
       "E_SubType": "Add",
       "D_Effect": "Fog",
       "Assessment": "Strong",
-      "Pts": "38 <44. <50\n47; 12"
+      "Pts": "38 <44. <50\n47; 12",
+      "Flavor": "You draw down a veil of mist so cold that it bites."
     },
     {
       "Action": "Chillveil",
@@ -26930,7 +27124,8 @@
       "Formula": "Potency*2",
       "D_Effect": "Cold",
       "Assessment": "Average",
-      "Pts": "51 <57. <63\n58; 34"
+      "Pts": "51 <57. <63\n58; 34",
+      "Flavor": "A vast veil of cold settles in, and all it touches turns to frost."
     },
     {
       "Action": "Freezeveil",
@@ -26963,7 +27158,8 @@
       "Formula": "Potency*2",
       "D_Effect": "Force",
       "Assessment": "Strong",
-      "Pts": "44 <50. <56\n53; 29"
+      "Pts": "44 <50. <56\n53; 29",
+      "Flavor": "Heavy hailstones pound down, drawn to anything charged."
     },
     {
       "Action": "Hail",
@@ -26998,7 +27194,8 @@
       "Formula": "Edge*3",
       "D_Effect": "Force",
       "Assessment": "Strong",
-      "Pts": "44 <50. <56\n53; 42"
+      "Pts": "44 <50. <56\n53; 42",
+      "Flavor": "You bring a storm of ice crashing down on one spot."
     },
     {
       "Action": "Icestorm",
@@ -27033,7 +27230,8 @@
       "Assessment": "Strong",
       "Pts": "44 <50. <56\n55; 0",
       "C.Pts": "3",
-      "Notes": " Fall damage(3)"
+      "Notes": " Fall damage(3)",
+      "Flavor": "A jagged tower of ice bursts out of the ground."
     },
     {
       "Action": "Glacier",
@@ -27098,7 +27296,8 @@
       "Formula": "5",
       "D_Effect": "blocks, each adjacent to each other,",
       "Assessment": "Average",
-      "Pts": "49 <55. <61\n56; 0"
+      "Pts": "49 <55. <61\n56; 0",
+      "Flavor": "Blocks of ice rise and freeze together into a wall."
     },
     {
       "Action": "Glacial Wall",
@@ -27146,7 +27345,8 @@
       "Formula": "Potency*4",
       "D_Effect": "Force",
       "Assessment": "Strong",
-      "Pts": "51 <57. <63\n62; 46"
+      "Pts": "51 <57. <63\n62; 46",
+      "Flavor": "You call up a howling storm of snow and ice."
     },
     {
       "Action": "Blizzard",
@@ -27161,7 +27361,7 @@
       "Action": "Dust Ice",
       "TechSet": "Style",
       "Group": "Style_IceDust",
-      "Version": "3.3",
+      "Version": "3.4",
       "Affinity": "Water",
       "Tier": "1",
       "Action#2": "Quick",
@@ -27172,20 +27372,21 @@
       "Range": "1-3",
       "Target": "Target",
       "Size": "1",
-      "Requirement": "This technique only targets objects in the area that contains loose earth or rocks like granite.",
+      "Requirement": "This technique only targets objects in the area that contains ice.",
       "Core Defense": "11",
       "Defense": "Core",
       "E_Type": "Break",
       "Formula": "Potency*4",
       "D_Effect": "Tension",
       "Assessment": "Weak",
-      "Pts": "15 <19. <23\n15; 15"
+      "Pts": "15 <19. <23\n15; 15",
+      "Flavor": "You break the ice down until it's nothing but loose powder."
     },
     {
       "Action": "Dust Area Ice",
       "TechSet": "Style",
       "Group": "Style_IceDust",
-      "Version": "3.5",
+      "Version": "3.6",
       "Affinity": "Water",
       "Tier": "3",
       "Action#2": "Quick",
@@ -27196,14 +27397,15 @@
       "Range": "1-3",
       "Target": "Wide Line",
       "Size": "2",
-      "Requirement": "This technique only targets objects in the area that contains loose earth or rocks like granite.",
+      "Requirement": "This technique only targets objects in the area that contains ice.",
       "Core Defense": "13",
       "Defense": "Core",
       "E_Type": "Break",
       "Formula": "Potency*4",
       "D_Effect": "Tension",
       "Assessment": "Strong",
-      "Pts": "18 <22. <26\n24; 24"
+      "Pts": "18 <22. <26\n24; 24",
+      "Flavor": "Ice shatters before you, falling in a wave of fine powder."
     },
     {
       "Action": "Dust Albryst",
@@ -27227,7 +27429,8 @@
       "Formula": "Potency*7",
       "D_Effect": "Tension",
       "Assessment": "Average",
-      "Pts": "37 <41. <45\n40; 40"
+      "Pts": "37 <41. <45\n40; 40",
+      "Flavor": "You find the seam in the albryst and crumble it to pale dust."
     },
     {
       "Action": "Ice Sheet",
@@ -27252,7 +27455,8 @@
       "E_SubType": "Add",
       "D_Effect": "Slippery",
       "Assessment": "Average",
-      "Pts": "17 <21. <25\n20; 20"
+      "Pts": "17 <21. <25\n20; 20",
+      "Flavor": "You freeze the water's surface into a slick sheet of ice."
     },
     {
       "Action": "Ice Path",
@@ -27277,7 +27481,8 @@
       "E_SubType": "Add",
       "D_Effect": "Slippery",
       "Assessment": "Strong",
-      "Pts": "23 <29. <35\n32; 21"
+      "Pts": "23 <29. <35\n32; 21",
+      "Flavor": "A long road of ice races out across the water."
     },
     {
       "Action": "Ice Path",
@@ -27311,7 +27516,8 @@
       "E_SubType": "Add",
       "D_Effect": "Slippery",
       "Assessment": "Average",
-      "Pts": "26 <30. <34\n30; 30"
+      "Pts": "26 <30. <34\n30; 30",
+      "Flavor": "You freeze a wide stretch of water into one smooth sheet."
     },
     {
       "Action": "Message",
@@ -27386,7 +27592,8 @@
       "E_SubType": "Surge",
       "Formula": "TargetHV",
       "Assessment": "Average",
-      "Pts": "38 <44. <50\n44; 6"
+      "Pts": "38 <44. <50\n44; 6",
+      "Flavor": "Clear water washes over them, taking every ailment with it."
     },
     {
       "Action": "Revitalize",
@@ -27457,7 +27664,8 @@
       "D_Type": "P",
       "Formula": "0",
       "Assessment": "Strong",
-      "Pts": "20 <24. <28\n26; 13"
+      "Pts": "20 <24. <28\n26; 13",
+      "Flavor": "A splash of clear water leaves them feeling new again."
     },
     {
       "Action": "Renewal",
@@ -27520,13 +27728,14 @@
       "E_SubType": "Heal",
       "Formula": "Potency",
       "Assessment": "Strong",
-      "Pts": "22 <28. <34\n33; 33"
+      "Pts": "22 <28. <34\n33; 33",
+      "Flavor": "You fill the water with gentle power, soothing all who stand in it."
     },
     {
       "Action": "Cleansing Spring",
       "TechSet": "Style",
       "Group": "Style_Springs",
-      "Version": "3.3",
+      "Version": "3.4",
       "Affinity": "Water",
       "Tier": "4",
       "Action#2": "Full",
@@ -27539,14 +27748,15 @@
       "Range": "1-4",
       "Target": "Blast",
       "Size": "1",
-      "Requirement": "This technique only targets spaces in the area that contains grass, flowers, or roots.",
+      "Requirement": "This technique only targets spaces in the area with at least 1 foot of water.",
       "Core Defense": "12",
       "Defense": "Core",
       "E_Type": "HP",
       "E_SubType": "Heal",
       "Formula": "Potency",
       "Assessment": "Average",
-      "Pts": "51 <57. <63\n57; 33"
+      "Pts": "51 <57. <63\n57; 33",
+      "Flavor": "A pure spring wells up and rinses away what ails them."
     },
     {
       "Action": "Cleansing Spring",
@@ -27607,7 +27817,8 @@
       "E_SubType": "Add",
       "D_Effect": "Soaked",
       "Assessment": "Average",
-      "Pts": "9 <13. <17\n12; 12"
+      "Pts": "9 <13. <17\n12; 12",
+      "Flavor": "You burst a cloud overhead, soaking everyone below."
     },
     {
       "Action": "Rainstorm",
@@ -27762,7 +27973,8 @@
       "E_SubType": "Add",
       "D_Effect": "Soaked",
       "Assessment": "Strong",
-      "Pts": "23 <27. <31\n30; 13"
+      "Pts": "23 <27. <31\n30; 13",
+      "Flavor": "A sudden surge of water knocks your foe back."
     },
     {
       "Action": "Water Surge",
@@ -27803,7 +28015,8 @@
       "Assessment": "Strong",
       "Pts": "44 <50. <56\n53; 13",
       "C.Pts": "7",
-      "Notes": "This dos fall damage (7)"
+      "Notes": "This dos fall damage (7)",
+      "Flavor": "Water erupts beneath your foe and throws them skyward."
     },
     {
       "Action": "Geyser",
@@ -27844,7 +28057,8 @@
       "E_SubType": "Add",
       "D_Effect": "Soaked",
       "Assessment": "Strong",
-      "Pts": "49 <55. <61\n60; 19"
+      "Pts": "49 <55. <61\n60; 19",
+      "Flavor": "You send a wave rolling out, sweeping away all in its path."
     },
     {
       "Action": "Tidal Surge",
@@ -27885,7 +28099,8 @@
       "E_SubType": "Add",
       "D_Effect": "Soaked",
       "Assessment": "Weak",
-      "Pts": "44 <48. <52\n46; 13"
+      "Pts": "44 <48. <52\n46; 13",
+      "Flavor": "You strike with a mass of water as heavy as a falling tide."
     },
     {
       "Action": "Water Impact",
@@ -27929,7 +28144,8 @@
       "Assessment": "Strong",
       "Pts": "51 <57. <63\n60; 40",
       "C.Pts": "-9",
-      "Notes": "The water limitation is quite debilitating (-9)"
+      "Notes": "The water limitation is quite debilitating (-9)",
+      "Flavor": "You stir the water into a roaring whirlpool that lets nothing go."
     },
     {
       "Action": "Maelstrom",
@@ -27976,7 +28192,8 @@
       "E_SubType": "Surge",
       "Formula": "TargetHV",
       "Assessment": "Weak",
-      "Pts": "23 <27. <31\n25; 6"
+      "Pts": "23 <27. <31\n25; 6",
+      "Flavor": "Cool water gathers in your hands and soothes the hurt away."
     },
     {
       "Action": "Heal",
@@ -27988,9 +28205,9 @@
     },
     {
       "Action": "Heal Surge",
-      "TechSet": "Heal",
+      "TechSet": "Style",
       "Group": "Style_WaterHealing",
-      "Version": "3.2",
+      "Version": "3.3",
       "Affinity": "Water",
       "Tier": "1",
       "Action#2": "Short",
@@ -28005,13 +28222,14 @@
       "E_SubType": "Heal",
       "Formula": "1",
       "Assessment": "Average",
-      "Pts": "0 < 15 < 30\n13; 13"
+      "Pts": "0 < 15 < 30\n13; 13",
+      "Flavor": "You let healing water do its slow work, restoring their strength."
     },
     {
       "Action": "Heal Wound",
-      "TechSet": "Heal",
+      "TechSet": "Style",
       "Group": "Style_WaterHealing",
-      "Version": "3.4",
+      "Version": "3.5",
       "Affinity": "Water",
       "Tier": "1",
       "Action#2": "Short",
@@ -28026,7 +28244,8 @@
       "E_SubType": "Heal",
       "Formula": "1",
       "Assessment": "Strong",
-      "Pts": "0 < 15 < 30\n26; 26"
+      "Pts": "0 < 15 < 30\n26; 26",
+      "Flavor": "You bathe a deep wound in healing water until it closes."
     },
     {
       "Action": "Current Shift",
@@ -28049,13 +28268,14 @@
       "E_SubType": "ForceMove",
       "Formula": "3",
       "Assessment": "Strong",
-      "Pts": "7 <11. <15\n13; 13"
+      "Pts": "7 <11. <15\n13; 13",
+      "Flavor": "You turn the current, and it carries them where you please."
     },
     {
       "Action": "Ripplehold",
-      "TechSet": "Current Shift",
+      "TechSet": "Style",
       "Group": "Style_WaterShaping",
-      "Version": "3.1",
+      "Version": "3.2",
       "Affinity": "Water",
       "Tier": "1",
       "Action#2": "Quick",
@@ -28068,7 +28288,8 @@
       "Requirement": "This technique only targets spaces in the area with at least 1 foot of water.",
       "D_Effect": "the surface of water in the area does not form ripples or show any noticeable change as a reaction to forces.",
       "Assessment": "???",
-      "Pts": "7 <11. <15\n0; 0"
+      "Pts": "7 <11. <15\n0; 0",
+      "Flavor": "You still the water's surface until nothing can disturb it."
     },
     {
       "Action": "Mire",
@@ -28093,7 +28314,8 @@
       "E_SubType": "Add",
       "D_Effect": "Harsh",
       "Assessment": "Weak",
-      "Pts": "22 <28. <34\n25; 10"
+      "Pts": "22 <28. <34\n25; 10",
+      "Flavor": "You thicken the water into a cold mire that drags at every step."
     },
     {
       "Action": "Mire",
@@ -28127,7 +28349,8 @@
       "E_SubType": "Add",
       "D_Effect": "Sodden",
       "Assessment": "Weak",
-      "Pts": "23 <29. <35\n26; 13"
+      "Pts": "23 <29. <35\n26; 13",
+      "Flavor": "You turn the water into a cold marsh that soaks all who enter."
     },
     {
       "Action": "Marsh",
@@ -28348,7 +28571,8 @@
       "Formula": "Potency*3",
       "D_Effect": "Force",
       "Assessment": "Average",
-      "Pts": "15 <19. <23\n19; 18"
+      "Pts": "15 <19. <23\n19; 18",
+      "Flavor": "A surge of dust slams into your foe and drives them back."
     },
     {
       "Action": "Surging Dust",
@@ -28382,7 +28606,8 @@
       "Assessment": "Weak",
       "Pts": "38 <44. <50\n42; 30",
       "C.Pts": "3",
-      "Notes": "This does fall damage (3)"
+      "Notes": "This does fall damage (3)",
+      "Flavor": "Dust bursts up beneath your foe and launches them skyward."
     },
     {
       "Action": "Dust Launcher",
@@ -28416,7 +28641,8 @@
       "Formula": "Potency*3",
       "D_Effect": "Force",
       "Assessment": "Strong",
-      "Pts": "45 <51. <57\n53; 41"
+      "Pts": "45 <51. <57\n53; 41",
+      "Flavor": "You send a rolling wave of dust to sweep your foes away."
     },
     {
       "Action": "Dust Wave",
@@ -28448,7 +28674,8 @@
       "Formula": "Potency*5",
       "D_Effect": "Force",
       "Assessment": "Average",
-      "Pts": "36 <40. <44\n39; 30"
+      "Pts": "36 <40. <44\n39; 30",
+      "Flavor": "You pack dust into a dense mass and slam it into your foe."
     },
     {
       "Action": "Dust Impact",
@@ -28476,7 +28703,8 @@
       "Core Defense": 10,
       "D_Effect": "An object of Bulk 15 is typically something up to 20 lbs and can easily be carried in both of a person's hands. Examples include large swords, boxes (1.5 feet cubed), a small creature, or many armor pieces. ",
       "Assessment": "???",
-      "Pts": "3 <7. <11\n0; 0"
+      "Pts": "3 <7. <11\n0; 0",
+      "Flavor": "Threads of dust wrap around an object and carry it to you."
     },
     {
       "Action": "Grab Object",
@@ -28486,9 +28714,9 @@
     },
     {
       "Action": "Return Object",
-      "TechSet": "Grab Object",
+      "TechSet": "Style",
       "Group": "Style_DustGrasp; TechFilterType_Utility",
-      "Version": "3.1",
+      "Version": "3.2",
       "Affinity": "Wood; Fire; Earth; Metal; Water",
       "Tier": 1,
       "Action#2": "Swift",
@@ -28501,7 +28729,8 @@
       "Core Defense": 7,
       "D_Effect": "An object of Bulk 15 is typically something up to 20 lbs and can easily be carried in both of a person's hands. Examples include large swords, boxes (1.5 feet cubed), a small creature, or many armor pieces. ",
       "Assessment": "???",
-      "Pts": "3 <7. <11\n0; 0"
+      "Pts": "3 <7. <11\n0; 0",
+      "Flavor": "You call back what you sent away, and the dust obeys."
     },
     {
       "Action": "Return Object",
@@ -28511,9 +28740,9 @@
     },
     {
       "Action": "Send Object",
-      "TechSet": "Grab Object",
+      "TechSet": "Style",
       "Group": "Style_DustGrasp",
-      "Version": "3.1",
+      "Version": "3.2",
       "Affinity": "Wood; Fire; Earth; Metal; Water",
       "Tier": 1,
       "Action#2": "Swift",
@@ -28528,7 +28757,8 @@
       "Core Defense": 7,
       "D_Effect": "An object of Bulk 15 is typically something up to 20 lbs and can easily be carried in both of a person's hands. Examples include large swords, boxes (1.5 feet cubed), a small creature, or many armor pieces. ",
       "Assessment": "Average",
-      "Pts": "3 <7. <11\n8; 0"
+      "Pts": "3 <7. <11\n8; 0",
+      "Flavor": "You nudge the dust, and the object floats off where you point."
     },
     {
       "Action": "Send Object",
@@ -28557,7 +28787,8 @@
       "E_SubType": "Add",
       "D_Effect": "Fog",
       "Assessment": "Weak",
-      "Pts": "15 <19. <23\n16; 16"
+      "Pts": "15 <19. <23\n16; 16",
+      "Flavor": "You scatter dust into the air until no one can see through it."
     },
     {
       "Action": "Camoflauge",
@@ -28625,7 +28856,8 @@
       "Formula": "Potency*3",
       "D_Effect": "Piercing",
       "Assessment": "Average",
-      "Pts": "15 <19. <23\n18; 18"
+      "Pts": "15 <19. <23\n18; 18",
+      "Flavor": "You shape dust into a keen edge and slash with it."
     },
     {
       "Action": "Dust Bludgeon",
@@ -28649,7 +28881,8 @@
       "Formula": "Potency*3",
       "D_Effect": "Force",
       "Assessment": "Average",
-      "Pts": "15 <19. <23\n18; 18"
+      "Pts": "15 <19. <23\n18; 18",
+      "Flavor": "You pack dust into a heavy club and swing it hard."
     },
     {
       "Action": "Grab Heavy Object",
@@ -28670,7 +28903,8 @@
       "Core Defense": 12,
       "D_Effect": "An object of Bulk 60 is usually small or medium sized and up to a weight of 100 lbs. Examples include tables, book shelves, crates (4 foot cubed), or small children. ",
       "Assessment": "???",
-      "Pts": "8 <12. <16\n0; 0"
+      "Pts": "8 <12. <16\n0; 0",
+      "Flavor": "Thick ropes of dust heave something heavy to your side."
     },
     {
       "Action": "Grab Heavy Object",
@@ -28680,9 +28914,9 @@
     },
     {
       "Action": "Return Heavy Object",
-      "TechSet": "Grab Heavy Object",
+      "TechSet": "Style",
       "Group": "Style_HeavyDustGrasp; TechFilterType_Utility",
-      "Version": "3.1",
+      "Version": "3.2",
       "Affinity": "Wood; Fire; Earth; Metal; Water",
       "Tier": 3,
       "Action#2": "Swift",
@@ -28696,7 +28930,8 @@
       "Core Defense": 9,
       "D_Effect": "An object of Bulk 60 is usually small or medium sized and up to a weight of 100 lbs. Examples include tables, book shelves, crates (4 foot cubed), or small children. ",
       "Assessment": "???",
-      "Pts": "8 <12. <16\n0; 0"
+      "Pts": "8 <12. <16\n0; 0",
+      "Flavor": "You call, and something very heavy comes drifting back."
     },
     {
       "Action": "Return Heavy Object",
@@ -28706,9 +28941,9 @@
     },
     {
       "Action": "Send Heavy Object",
-      "TechSet": "Grab Heavy Object",
+      "TechSet": "Style",
       "Group": "Style_HeavyDustGrasp",
-      "Version": "3.1",
+      "Version": "3.2",
       "Affinity": "Wood; Fire; Earth; Metal; Water",
       "Tier": 3,
       "Action#2": "Swift",
@@ -28724,7 +28959,8 @@
       "Core Defense": 9,
       "D_Effect": "An object of Bulk 60 is usually small or medium sized and up to a weight of 100 lbs. Examples include tables, book shelves, crates (4 foot cubed), or small children. ",
       "Assessment": "Weak",
-      "Pts": "8 <12. <16\n8; 0"
+      "Pts": "8 <12. <16\n8; 0",
+      "Flavor": "With a push of will, you send something heavy gliding away."
     },
     {
       "Action": "Send Heavy Object",
@@ -28753,13 +28989,14 @@
       "Defense": "Core",
       "D_Effect": "The object flies to your space and floats at your side. The object is considered resonated for the next minute.",
       "Assessment": "???",
-      "Pts": "4 <8. <12\n0; 0"
+      "Pts": "4 <8. <12\n0; 0",
+      "Flavor": "Your dust reaches far across the field to fetch what you need."
     },
     {
       "Action": "Distant Send Object",
-      "TechSet": "Distant Grab Object",
+      "TechSet": "Style",
       "Group": "Style_HeavyDustGrasp",
-      "Version": "3.1",
+      "Version": "3.2",
       "Affinity": "Wood; Fire; Earth; Metal; Water",
       "Tier": 3,
       "Action#2": "Swift",
@@ -28778,7 +29015,8 @@
       "E_SubType": "Fly",
       "Formula": 5,
       "Assessment": "Strong",
-      "Pts": "8 <12. <16\n14; 14"
+      "Pts": "8 <12. <16\n14; 14",
+      "Flavor": "You send an object sailing far off on a stream of dust."
     },
     {
       "Action": "Ki Shot",
@@ -28800,7 +29038,8 @@
       "Formula": "Potency*3",
       "D_Effect": "Energy",
       "Assessment": "Average",
-      "Pts": "15 <19. <23\n18; 18"
+      "Pts": "15 <19. <23\n18; 18",
+      "Flavor": "You gather ki in your palm and fire it in a single burst."
     },
     {
       "Action": "Cleaving Ki Blade",
@@ -28823,7 +29062,8 @@
       "Formula": "Potency*4",
       "D_Effect": "Energy",
       "Assessment": "Strong",
-      "Pts": "36 <42. <48\n45; 45"
+      "Pts": "36 <42. <48\n45; 45",
+      "Flavor": "You draw your ki out into a blade and sweep it before you."
     },
     {
       "Action": "Ki Bomb",
@@ -28848,7 +29088,8 @@
       "Formula": "Edge*4",
       "D_Effect": "Energy",
       "Assessment": "Strong",
-      "Pts": "44 <50. <56\n54; 54"
+      "Pts": "44 <50. <56\n54; 54",
+      "Flavor": "You press your ki into a sphere and hurl it to burst among foes."
     },
     {
       "Action": "Force Shove"
@@ -29054,7 +29295,8 @@
       "Formula": "Potency*5",
       "D_Effect": "Energy",
       "Assessment": "Strong",
-      "Pts": "44 <50. <56\n54; 54"
+      "Pts": "44 <50. <56\n54; 54",
+      "Flavor": "You release your ki all at once, blasting everything around you."
     },
     {
       "Action": "Hardball",
@@ -29078,7 +29320,8 @@
       "Formula": "Potency*2",
       "D_Effect": "Force",
       "Assessment": "Weak",
-      "Pts": "15 <19. <23\n15; 15"
+      "Pts": "15 <19. <23\n15; 15",
+      "Flavor": "You form a dense ball of matter and pitch it at your foe."
     },
     {
       "Action": "Conjure Skyfall",
@@ -29102,7 +29345,8 @@
       "Formula": "Potency*4",
       "D_Effect": "Force",
       "Assessment": "Strong",
-      "Pts": "36 <42. <48\n46; 46"
+      "Pts": "36 <42. <48\n46; 46",
+      "Flavor": "You shape something heavy overhead, then let it drop."
     },
     {
       "Action": "Wide Skyfall",
@@ -29128,7 +29372,8 @@
       "Formula": "Edge*3",
       "D_Effect": "Force",
       "Assessment": "Strong",
-      "Pts": "44 <50. <56\n53; 53"
+      "Pts": "44 <50. <56\n53; 53",
+      "Flavor": "You fill the sky with heavy debris and let it all fall."
     },
     {
       "Action": "Create Platform",
@@ -29153,7 +29398,8 @@
       "Formula": "3",
       "D_Effect": "disks",
       "Assessment": "Average",
-      "Pts": "15 <19. <23\n19; 0"
+      "Pts": "15 <19. <23\n19; 0",
+      "Flavor": "You form solid disks to stand on wherever you need them."
     },
     {
       "Action": "Create Platform",
@@ -29205,7 +29451,8 @@
       "Formula": "3",
       "D_Effect": "blocks, each adjacent to each other,",
       "Assessment": "Average",
-      "Pts": "38 <44. <50\n44; 0"
+      "Pts": "38 <44. <50\n44; 0",
+      "Flavor": "You pull matter together, block by block, into a wall."
     },
     {
       "Action": "Create Wall",
@@ -29254,7 +29501,8 @@
       "Formula": "2",
       "D_Effect": "disks",
       "Assessment": "Average",
-      "Pts": "16 <20. <24\n19; 0"
+      "Pts": "16 <20. <24\n19; 0",
+      "Flavor": "A foothold forms the moment before you need it."
     },
     {
       "Action": "Swift Platform",
@@ -29507,7 +29755,8 @@
       "Formula": "Potency*3",
       "D_Effect": "Burn",
       "Assessment": "Weak",
-      "Pts": "20 <26. <32\n22; 18"
+      "Pts": "20 <26. <32\n22; 18",
+      "Flavor": "You fire a streak of acid that eats at whatever it hits."
     },
     {
       "Action": "Acid Arrow",
@@ -29538,7 +29787,8 @@
       "Formula": "Potency",
       "D_Effect": "Psyche",
       "Assessment": "Weak",
-      "Pts": "17 <21. <25\n19; 9"
+      "Pts": "17 <21. <25\n19; 9",
+      "Flavor": "You flick a poisonous spore that bursts in your foe's face."
     },
     {
       "Action": "Poison Spore",
@@ -29577,7 +29827,8 @@
       "Formula": "Potency*3",
       "D_Effect": "Psyche",
       "Assessment": "Strong",
-      "Pts": "44 <50. <56\n55; 40"
+      "Pts": "44 <50. <56\n55; 40",
+      "Flavor": "You burst a cluster of spores into a cloud of poison."
     },
     {
       "Action": "Poison Cloud",
@@ -29616,7 +29867,8 @@
       "Formula": "Potency*3",
       "D_Effect": "Psyche",
       "Assessment": "Strong",
-      "Pts": "44 <48. <52\n51; 27"
+      "Pts": "44 <48. <52\n51; 27",
+      "Flavor": "You loose a potent spore that saps strength with every breath."
     },
     {
       "Action": "Toxic Spore",
@@ -29662,7 +29914,8 @@
       "E_SubType": "Surge",
       "Formula": "TargetHV",
       "Assessment": "Weak",
-      "Pts": "23 <27. <31\n25; 6"
+      "Pts": "23 <27. <31\n25; 6",
+      "Flavor": "You guide the blood back where it belongs and knit the skin shut."
     },
     {
       "Action": "Bloodknit",
@@ -29674,10 +29927,11 @@
     },
     {
       "Action": "Bloodknit Surge",
-      "TechSet": "Bloodknit",
+      "TechSet": "Style",
       "Group": "Style_BloodMending",
-      "Version": "3.2",
+      "Version": "3.3",
       "Affinity": "Blood",
+      "Tier": "1",
       "Action#2": "Short",
       "Generated Groups": "TechFilterType_Utility; Trait_Heal",
       "Skill": "Physio",
@@ -29690,14 +29944,16 @@
       "E_SubType": "Heal",
       "Formula": "1",
       "Assessment": "Average",
-      "Pts": "0 < 15 < 30\n13; 13"
+      "Pts": "0 < 15 < 30\n13; 13",
+      "Flavor": "You steady the blood's flow until their strength returns."
     },
     {
       "Action": "Bloodknit Wound",
-      "TechSet": "Bloodknit",
+      "TechSet": "Style",
       "Group": "Style_BloodMending",
-      "Version": "3.4",
+      "Version": "3.5",
       "Affinity": "Blood",
+      "Tier": "1",
       "Action#2": "Short",
       "Generated Groups": "TechFilterType_Utility; Trait_Heal",
       "Skill": "Physio",
@@ -29710,7 +29966,8 @@
       "E_SubType": "Heal",
       "Formula": "1",
       "Assessment": "Strong",
-      "Pts": "0 < 15 < 30\n26; 26"
+      "Pts": "0 < 15 < 30\n26; 26",
+      "Flavor": "You weave blood into new flesh, slowly closing a deep wound."
     },
     {
       "Action": "Blood Transfusion",
@@ -29797,9 +30054,9 @@
     },
     {
       "Action": "Embolden Blood",
-      "TechSet": "Bloodrush",
+      "TechSet": "Style",
       "Group": "Style_BloodSurge",
-      "Version": "3.4",
+      "Version": "3.5",
       "Affinity": "Blood",
       "Tier": "2",
       "Action#2": "Quick",
@@ -29884,7 +30141,8 @@
       "E_SubType": "Add",
       "D_Effect": "Darkness",
       "Assessment": "Weak",
-      "Pts": "15 <19. <23\n16; 16"
+      "Pts": "15 <19. <23\n16; 16",
+      "Flavor": "You spill darkness into the air, and the light goes out."
     },
     {
       "Action": "Shadow Walk",
@@ -29958,7 +30216,8 @@
       "E_SubType": "Add",
       "D_Effect": "Darkness",
       "Assessment": "Weak",
-      "Pts": "18 <22. <26\n19; 19"
+      "Pts": "18 <22. <26\n19; 19",
+      "Flavor": "You pour out darkness until it swallows the whole area."
     },
     {
       "Action": "Group Shadow Walk",
@@ -30213,7 +30472,8 @@
       "E_SubType": "Add",
       "D_Effect": "Heavy",
       "Assessment": "Average",
-      "Pts": "9 <13. <17\n13; 13"
+      "Pts": "9 <13. <17\n13; 13",
+      "Flavor": "You make the air itself heavy, weighing down all beneath it."
     },
     {
       "Action": "Featherfall",
@@ -30261,7 +30521,8 @@
       "Formula": "3",
       "D_Effect": "Earthblight",
       "Assessment": "Average",
-      "Pts": "39 <45. <51\n44; 17"
+      "Pts": "39 <45. <51\n44; 17",
+      "Flavor": "You multiply the weight on your foes until they buckle."
     },
     {
       "Action": "Gravity Force",
@@ -30337,7 +30598,8 @@
       "Formula": "Potency*4",
       "D_Effect": "Force",
       "Assessment": "Strong",
-      "Pts": "36 <42. <48\n44; 24"
+      "Pts": "36 <42. <48\n44; 24",
+      "Flavor": "You bear down with crushing weight, pinning your foe in place."
     },
     {
       "Action": "Restrain",
@@ -30384,7 +30646,8 @@
       "D_Effect": "Liftstream",
       "Assessment": "Weak",
       "Pts": "7 <11. <15\n9; 9",
-      "Notes": "Style audit: new Earth variant of Rising Force."
+      "Notes": "Style audit: new Earth variant of Rising Force.",
+      "Flavor": "You turn gravity on its head, and everything begins to rise."
     },
     {
       "Action": "Prostrate",
@@ -30407,7 +30670,8 @@
       "Formula": "Potency*6",
       "D_Effect": "Force",
       "Assessment": "Strong",
-      "Pts": "51 <57. <63\n62; 36"
+      "Pts": "51 <57. <63\n62; 36",
+      "Flavor": "You force your foe to the ground, as if made to bow."
     },
     {
       "Action": "Prostrate",
@@ -30582,7 +30846,8 @@
       "Target": "Target",
       "D_Effect": "You create light on the target that creates bright light out to 5 spaces and dim light out a further 10 spaces.",
       "Assessment": "???",
-      "Pts": "3 <7. <11\n0; 0"
+      "Pts": "3 <7. <11\n0; 0",
+      "Flavor": "You light something up as bright as any torch."
     },
     {
       "Action": "Mirage",
@@ -30842,7 +31107,8 @@
       "Formula": "TargetHV",
       "Assessment": "Weak",
       "Pts": "23 <27. <31\n25; 6",
-      "Notes": "Style audit: new Fire variant of Heal."
+      "Notes": "Style audit: new Fire variant of Heal.",
+      "Flavor": "You share a warm ember of life, and it burns the pain away."
     },
     {
       "Action": "Kindled Heal",
@@ -30854,9 +31120,9 @@
     },
     {
       "Action": "Kindled Heal Surge",
-      "TechSet": "Kindled Heal",
+      "TechSet": "Style",
       "Group": "Style_KindlingLife",
-      "Version": "3.1",
+      "Version": "3.2",
       "Affinity": "Fire",
       "Tier": "1",
       "Action#2": "Short",
@@ -30872,13 +31138,14 @@
       "Formula": "1",
       "Assessment": "Average",
       "Pts": "0 < 15 < 30\n13; 13",
-      "Notes": "Style audit: new Fire variant of Heal Surge."
+      "Notes": "Style audit: new Fire variant of Heal Surge.",
+      "Flavor": "You tend the fire inside them until it burns strongly again."
     },
     {
       "Action": "Kindled Heal Wound",
-      "TechSet": "Kindled Heal",
+      "TechSet": "Style",
       "Group": "Style_KindlingLife",
-      "Version": "3.2",
+      "Version": "3.3",
       "Affinity": "Fire",
       "Tier": "1",
       "Action#2": "Short",
@@ -30894,7 +31161,8 @@
       "Formula": "1",
       "Assessment": "Strong",
       "Pts": "0 < 15 < 30\n26; 26",
-      "Notes": "Style audit: new Fire variant of Heal Wound."
+      "Notes": "Style audit: new Fire variant of Heal Wound.",
+      "Flavor": "You feed a gentle flame into a deep wound until it seals."
     },
     {
       "Action": "Kindle Life",
@@ -30916,7 +31184,8 @@
       "E_SubType": "Surge",
       "Formula": "TargetHV",
       "Assessment": "Strong",
-      "Pts": "33 <37. <41\n40; 6"
+      "Pts": "33 <37. <41\n40; 6",
+      "Flavor": "You stoke the fire inside them, and they rise faster than before."
     },
     {
       "Action": "Kindle Life",
@@ -30984,7 +31253,8 @@
       "Defense": "Core",
       "D_Effect": "The character returns to life.",
       "Assessment": "???",
-      "Pts": "0 < 15 < 30\n0; 0"
+      "Pts": "0 < 15 < 30\n0; 0",
+      "Flavor": "You catch the last ember of a life and coax it back to flame."
     },
     {
       "Action": "Ki Charger",
@@ -31316,7 +31586,8 @@
       "E_SubType": "Add",
       "D_Effect": "Fog",
       "Assessment": "Strong",
-      "Pts": "49 <55. <61\n58; 12"
+      "Pts": "49 <55. <61\n58; 12",
+      "Flavor": "A foul haze seeps out, poisoning all who breathe it."
     },
     {
       "Action": "Miasma",
@@ -31366,7 +31637,8 @@
       "E_SubType": "Focus",
       "D_Effect": "Unconscious",
       "Assessment": "Average",
-      "Pts": "26 <30. <34\n31; 31"
+      "Pts": "26 <30. <34\n31; 31",
+      "Flavor": "A soft spore drifts down, and a dazed mind sinks into sleep."
     },
     {
       "Action": "Sleep Spore",
@@ -31444,7 +31716,8 @@
       "Formula": "Potency",
       "D_Effect": "Burn",
       "Assessment": "Weak",
-      "Pts": "23 <27. <31\n25; 8"
+      "Pts": "23 <27. <31\n25; 8",
+      "Flavor": "You set off a burst of light right before your foe's eyes."
     },
     {
       "Action": "Light Burst",
@@ -31492,7 +31765,8 @@
       "Formula": "Potency",
       "D_Effect": "Burn",
       "Assessment": "Weak",
-      "Pts": "22 <28. <34\n25; 11"
+      "Pts": "22 <28. <34\n25; 11",
+      "Flavor": "You blaze like the sun, blinding everyone close to you."
     },
     {
       "Action": "Blinding Blast",
@@ -31539,7 +31813,8 @@
       "Formula": "Potency*3",
       "D_Effect": "Burn",
       "Assessment": "Average",
-      "Pts": "49 <55. <61\n54; 32"
+      "Pts": "49 <55. <61\n54; 32",
+      "Flavor": "You call down a glare so bright that it burns."
     },
     {
       "Action": "Searing Light",
@@ -31587,7 +31862,8 @@
       "Formula": "Potency*3",
       "D_Effect": "Tension",
       "Assessment": "Strong",
-      "Pts": "44 <50. <56\n54; 41"
+      "Pts": "44 <50. <56\n54; 41",
+      "Flavor": "You clap your hands, and thunder rolls out before you."
     },
     {
       "Action": "Thunderclap",
@@ -31628,7 +31904,8 @@
       "Formula": "Potency*3",
       "D_Effect": "Tension",
       "Assessment": "Strong",
-      "Pts": "49 <55. <61\n58; 39"
+      "Pts": "49 <55. <61\n58; 39",
+      "Flavor": "You burst a knot of sound that leaves ears ringing."
     },
     {
       "Action": "Deafening Blast",
@@ -31667,7 +31944,8 @@
       "E_Type": "Qi",
       "Formula": "1",
       "Assessment": "Strong",
-      "Pts": "11 <15. <19\n19; 0"
+      "Pts": "11 <15. <19\n19; 0",
+      "Flavor": "A sharp crack of sound snaps their attention away."
     },
     {
       "Action": "Sound Burst",
@@ -31716,7 +31994,8 @@
       "Formula": "Potency*2",
       "D_Effect": "Tension",
       "Assessment": "Strong",
-      "Pts": "51 <57. <63\n59; 32"
+      "Pts": "51 <57. <63\n59; 32",
+      "Flavor": "You release a massive boom that shakes everything it reaches."
     },
     {
       "Action": "Boomburst",
@@ -31847,7 +32126,8 @@
       "Formula": "Potency*3",
       "D_Effect": "Force",
       "Assessment": "Weak",
-      "Pts": "20 <26. <32\n23; 18"
+      "Pts": "20 <26. <32\n23; 18",
+      "Flavor": "You seize the space around your foe and move it somewhere else."
     },
     {
       "Action": "Displace",
@@ -31878,7 +32158,8 @@
       "D_Effect": "Liftstream",
       "Assessment": "Weak",
       "Pts": "7 <11. <15\n9; 9",
-      "Notes": "Style audit: new Metal variant of Rising Force."
+      "Notes": "Style audit: new Metal variant of Rising Force.",
+      "Flavor": "You loosen the hold of the ground, and everything begins to drift."
     },
     {
       "Action": "Expulsion",
@@ -31901,7 +32182,8 @@
       "Formula": "Potency*7",
       "D_Effect": "Force",
       "Assessment": "Weak",
-      "Pts": "51 <57. <63\n51; 42"
+      "Pts": "51 <57. <63\n51; 42",
+      "Flavor": "With a thought, you cast your foe out of where they stand."
     },
     {
       "Action": "Expulsion",
@@ -31930,13 +32212,14 @@
       "Defense": "Core",
       "D_Effect": "The object flies to your space and floats at your side. The object is considered resonated for the next minute.",
       "Assessment": "???",
-      "Pts": "4 <8. <12\n0; 0"
+      "Pts": "4 <8. <12\n0; 0",
+      "Flavor": "You reach out with your mind and pull an object to your side."
     },
     {
       "Action": "Telekinetic Send",
-      "TechSet": "Telekinetic Grab",
+      "TechSet": "Style",
       "Group": "Style_Telekinesis",
-      "Version": "3.1",
+      "Version": "3.2",
       "Affinity": "Metal",
       "Tier": 2,
       "Action#2": "Swift",
@@ -31955,7 +32238,8 @@
       "E_SubType": "Fly",
       "Formula": 4,
       "Assessment": "Average",
-      "Pts": "8 <12. <16\n12; 12"
+      "Pts": "8 <12. <16\n12; 12",
+      "Flavor": "You flick a finger, and the object at your side flies off."
     },
     {
       "Action": "Displacement Wave",
@@ -31981,7 +32265,8 @@
       "Formula": "Edge*2",
       "D_Effect": "Force",
       "Assessment": "Strong",
-      "Pts": "44 <50. <56\n52; 39"
+      "Pts": "44 <50. <56\n52; 39",
+      "Flavor": "You push outward with your mind, driving back all before you."
     },
     {
       "Action": "Displacement Wave",
@@ -32010,7 +32295,8 @@
       "Defense": "Core",
       "D_Effect": "You may use a Martial technique you know that requires the target object from the space the object is in as if you are in that space.",
       "Assessment": "???",
-      "Pts": "4 <8. <12\n0; 0"
+      "Pts": "4 <8. <12\n0; 0",
+      "Flavor": "Far from your hand, the weapon swings as if you held it."
     },
     {
       "Action": "Temporal Anchor",
@@ -32220,7 +32506,8 @@
       "Formula": "Potency*2",
       "D_Effect": "Cold",
       "Assessment": "Average",
-      "Pts": "23 <27. <31\n28; 15"
+      "Pts": "23 <27. <31\n28; 15",
+      "Flavor": "The shadows wind around your foe, cold and blinding."
     },
     {
       "Action": "Shadow Coil",
@@ -32268,7 +32555,8 @@
       "Formula": "Potency",
       "D_Effect": "Cold",
       "Assessment": "Strong",
-      "Pts": "38 <44. <50\n46; 11"
+      "Pts": "38 <44. <50\n46; 11",
+      "Flavor": "Cold shadow bursts from you, blotting out the light nearby."
     },
     {
       "Action": "Shadow Blast",
@@ -32316,7 +32604,8 @@
       "Formula": "Potency*4",
       "D_Effect": "Cold",
       "Assessment": "Strong",
-      "Pts": "49 <55. <61\n58; 42"
+      "Pts": "49 <55. <61\n58; 42",
+      "Flavor": "The dark grows teeth, and dread creeps in with the cold."
     },
     {
       "Action": "Chilling Shadows",
@@ -33232,7 +33521,8 @@
       "E_Type": "Qi",
       "Formula": "1",
       "Assessment": "Weak",
-      "Pts": "6 <10. <14\n8; 0"
+      "Pts": "6 <10. <14\n8; 0",
+      "Flavor": "You raise your guard and steady your breathing."
     },
     {
       "Action": "Guard Up",
@@ -33275,7 +33565,8 @@
       "E_Type": "Status",
       "E_SubType": "Remove Any",
       "Assessment": "Strong",
-      "Pts": "5 <9. <13\n13; 13"
+      "Pts": "5 <9. <13\n13; 13",
+      "Flavor": "You lend a quick hand to get someone past what ails them."
     }
   ]
 }

@@ -567,9 +567,7 @@ var FormeBuilder = FormeBuilder || (function () {
             output += listenerSetFormeOptions();
             output += listenerJobSelect();
             output += listenerDeleteListStyle();
-            output += listenerSwapStyleListTechniqueVariant();
             output += listenerDeleteAllLearnedStyles();
-            output += listenerSwapPerkListTechniqueVariant();
             output += listenerDeleteListPerk();
             return output;
         },
@@ -626,38 +624,10 @@ var FormeBuilder = FormeBuilder || (function () {
                 [`${WuxDef.GetVariable("RepeatingStyleSets")}:${WuxDef.GetVariable("Forme_Delete")}`],
                 `WuxWorkerStyles.DeleteListStyleSet(eventinfo)`, true)}`;
         },
-        // Learned Styles' full-card display's variant quick-switch buttons
-        // (TechVariant pair 3, same shared click trigger as the catalog/live tab -
-        // see TechniqueDataAttributeHandler.getVariantSelectFieldName, WJS-Service.js),
-        // scoped to "RepeatingStyles". SwapCatalogTechniqueVariant's second param
-        // picks the non-catalog branch (no Select button/Popup_InspectShowAdd
-        // concept for an already-learned style).
-        listenerSwapStyleListTechniqueVariant = function () {
-            let baseDef = WuxDef.Get("Action");
-            let variantSelectVar = baseDef.getVariable(`-${WuxDef.GetVariable("TechVariant", "3")}`);
-            let repeaterVar = WuxDef.GetVariable("RepeatingStyles");
-
-            return WuxSheetBackend.OnChange([`${repeaterVar}:${variantSelectVar}`],
-                `WuxWorkerInspectPopup.SwapCatalogTechniqueVariant(eventinfo, "RepeatingStyles")`, true);
-        },
         listenerDeleteAllLearnedStyles = function () {
             return WuxSheetBackend.OnChange(
                 [`${WuxDef.GetVariable("Forme_DeleteAllStyles")}`],
                 `WuxWorkerStyles.DeleteAllLearnedStyles()`, false);
-        },
-        // Learned Perk Techniques' full-card display's variant quick-switch
-        // buttons (TechVariant pair 3, same shared click trigger as the catalog/
-        // Learned Styles list - see TechniqueDataAttributeHandler.getVariantSelectFieldName,
-        // WJS-Service.js), scoped to "RepeatingPerks". SwapCatalogTechniqueVariant's
-        // second param picks the non-catalog branch (no Select button/
-        // Popup_InspectShowAdd concept for an already-learned perk technique).
-        listenerSwapPerkListTechniqueVariant = function () {
-            let baseDef = WuxDef.Get("Action");
-            let variantSelectVar = baseDef.getVariable(`-${WuxDef.GetVariable("TechVariant", "3")}`);
-            let repeaterVar = WuxDef.GetVariable("RepeatingPerks");
-
-            return WuxSheetBackend.OnChange([`${repeaterVar}:${variantSelectVar}`],
-                `WuxWorkerInspectPopup.SwapCatalogTechniqueVariant(eventinfo, "RepeatingPerks")`, true);
         },
         listenerDeleteListPerk = function () {
             return WuxSheetBackend.OnChange(
@@ -899,7 +869,6 @@ var ActionBuilder = ActionBuilder || (function () {
         print = function () {
             let output = "";
             output += listenerEnterActionsPage();
-            output += listenerSwapTechniqueVariant();
             output += listenerBasicTechniques();
             output += listenerBasicTechniqueFoldButtons();
             output += listenerNextTurnStep();
@@ -908,7 +877,7 @@ var ActionBuilder = ActionBuilder || (function () {
             output += listenerHideUnusableTechniques();
             output += listenerClearSpendingWarning();
             output += listenerAncestryTechniques();
-            output += listenerSetDataRepeatingStyles();
+            output += listenerCustomTechniques();
             output += listenerFormeButtonActions();
             output += listenerRefreshBasicActions();
             output += listenerRecommendedStyles();
@@ -926,21 +895,6 @@ var ActionBuilder = ActionBuilder || (function () {
             return WuxSheetBackend.OnChange([WuxDef.GetVariable("Page"), WuxDef.GetVariable("Forme_AllowOverspending")],
                 `WuxSpendingLimit.ClearWarning()`, true);
         },
-        listenerSwapTechniqueVariant = function () {
-            let repeaters = WuxTechSections.GetRepeaterIds();
-            let baseDef = WuxDef.Get("Action");
-            let variantSelectVar = baseDef.getVariable(`-${WuxDef.GetVariable("TechVariant", "3")}`);
-
-            let output = "";
-            for (let i = 0; i < repeaters.length; i++) {
-                let repeaterName = repeaters[i];
-                let repeaterVar = WuxDef.GetVariable(repeaterName);
-                output += WuxSheetBackend.OnChange([`${repeaterVar}:${variantSelectVar}`],
-                    `WuxWorkerActions.SwapTechniqueVariant(eventinfo, "${repeaterName}")`, true);
-            }
-
-            return output;
-        },
         // The basic actions' printed cards (buildBasicTechnique, WuxGS-Base.js).
         listenerBasicTechniques = function () {
             let techniques = WuxTechSections.GetBasicTechniques();
@@ -949,9 +903,14 @@ var ActionBuilder = ActionBuilder || (function () {
             return WuxSheetBackend.OnChange(moreInfoSuffixes.flatMap(suffix => getVariables(techniques, suffix)),
                 `WuxWorkerActions.OpenBasicTechniqueMoreInfo(eventinfo)`, true);
         },
-        listenerSetDataRepeatingStyles = function () {
-            return `${WuxSheetBackend.OnChange([`${WuxDef.GetVariable("RepeatingCustomTech")}:${WuxDef.GetVariable("Action_SetData")}`],
-                `WuxWorkerActions.SetCustomTechnique(eventinfo)`, true)}`;
+        listenerCustomTechniques = function () {
+            let getButton = (suffix, handler) => WuxSheetBackend.OnChange([WuxCustomTechs.GetVariable(suffix)], `WuxWorkerActions.${handler}(eventinfo)`, true);
+            let groupVariables = Array.from({length: WuxCustomTechs.EffectCount}, (_, i) => WuxCustomTechs.GetVariable(`_e${i + 1}group`));
+            return WuxSheetBackend.OnChange(groupVariables, `WuxWorkerActions.ChangeCustomTechniqueGroup(eventinfo)`, true)
+                + getButton("_new", "NewCustomTechnique") + getButton("_save", "SaveCustomTechnique")
+                + getButton("_close", "CloseCustomTechnique") + getButton("_delete", "DeleteCustomTechnique")
+                + WuxSheetBackend.OnChange([`${WuxDef.GetVariable("RepeatingCustomTech")}:${WuxDef.GetVariable("Action_SetData", "_edit")}`],
+                    `WuxWorkerActions.EditCustomTechnique(eventinfo)`, true);
         },
         listenerFormeButtonActions = function () {
             let output = "";
@@ -1072,7 +1031,6 @@ var PopupBuilder = PopupBuilder || (function () {
             output += listenerClosePopup();
             output += listenerUpdateRepeatingItemInspectPopupItems();
             output += listenerCatalogTechniqueSelectButton();
-            output += listenerSwapCatalogTechniqueVariant();
             output += listenerViewPerk();
             output += listenerOpenItemSubCategory();
             output += listenerItemTechniqueSections();
@@ -1146,7 +1104,6 @@ var PopupBuilder = PopupBuilder || (function () {
             groupVariableNames = groupVariableNames.concat([`${WuxDef.GetVariable("RepeatingBasicRecovery")}:${WuxDef.GetVariable("Action_Actions")}`]);
             groupVariableNames = groupVariableNames.concat([`${WuxDef.GetVariable("RepeatingBasicAttack")}:${WuxDef.GetVariable("Action_Actions")}`]);
             groupVariableNames = groupVariableNames.concat([`${WuxDef.GetVariable("RepeatingBasicSocial")}:${WuxDef.GetVariable("Action_Actions")}`]);
-            groupVariableNames = groupVariableNames.concat([`${WuxDef.GetVariable("RepeatingCustomTech")}:${WuxDef.GetVariable("Action_Actions")}`]);
             groupVariableNames = groupVariableNames.concat(WuxDef.GetGroupVariables(new DatabaseFilterData("group", "Job"), WuxDef._expand));
             
             let output = `WuxWorkerGeneral.OpenSubMenu(eventinfo)`;
@@ -1211,12 +1168,6 @@ var PopupBuilder = PopupBuilder || (function () {
 
             return WuxSheetBackend.OnChange(groupVariableNames, output, true);
         },
-        // Catalog cards' variant quick-switch buttons (TechVariant pair 3, the
-        // shared click trigger every slot submits its own index to - see
-        // TechniqueDataAttributeHandler.getVariantSelectFieldName, WJS-Service.js)
-        // reuse the exact same field shape as the live Actions tab's own variant
-        // buttons (listenerSwapTechniqueVariant above), scoped to the technique
-        // catalog's own "TechPopupValues" repeater instead of the Actions page's sections.
         // The item view's list (printItemViewList, WuxGS-Base.js): a button per sub category.
         listenerOpenItemSubCategory = function () {
             let variables = WuxGearSets.GetTypes().flatMap(type =>
@@ -1236,29 +1187,6 @@ var PopupBuilder = PopupBuilder || (function () {
                 + WuxSheetBackend.OnChange([WuxDef.GetVariable("Popup_PerkView", "takeskill")],
                 `WuxWorkerInspectPopup.TakeViewedPerkSkill()`, true);
         },
-        listenerSwapCatalogTechniqueVariant = function () {
-            let baseDef = WuxDef.Get("Action");
-            let variantSelectVar = baseDef.getVariable(`-${WuxDef.GetVariable("TechVariant", "3")}`);
-            let repeaterVar = WuxDef.GetVariable("TechPopupValues");
-
-            return WuxSheetBackend.OnChange([`${repeaterVar}:${variantSelectVar}`],
-                `WuxWorkerInspectPopup.SwapCatalogTechniqueVariant(eventinfo)`, true);
-        },
-        // Every item card's technique display (printCatalogItemTechniqueSection,
-        // WuxGS-Base.js) reuses the same variant quick-switch mechanism -
-        // SwapCatalogTechniqueVariant's second param picks the non-catalog branch
-        // (no Select button/Popup_InspectShowAdd concept here, same as Learned
-        // Styles' own use of this) for every repeaterId except "ItemPopupValues"
-        // itself (its default param) - see registerItemTechniqueListeners below
-        // for the full list of repeaters this is bound to.
-        listenerSwapItemTechniqueVariant = function (repeaterId) {
-            let baseDef = WuxDef.Get("Action");
-            let variantSelectVar = baseDef.getVariable(`-${WuxDef.GetVariable("TechVariant", "3")}`);
-            let repeaterVar = WuxDef.GetVariable(repeaterId);
-
-            return WuxSheetBackend.OnChange([`${repeaterVar}:${variantSelectVar}`],
-                `WuxWorkerInspectPopup.SwapCatalogTechniqueVariant(eventinfo, "${repeaterId}")`, true);
-        },
         // Item catalog card's Select button (printCatalogItemFullDisplay,
         // WuxGS-Base.js) on Popup_ItemSelectCount's "2" slot: puts the item in the
         // cart or takes it out (toggleItemSelected, Worker-InspectPopup.js).
@@ -1268,17 +1196,8 @@ var PopupBuilder = PopupBuilder || (function () {
             return WuxSheetBackend.OnChange([`${repeaterVar}:${selectVar}`],
                 `WuxWorkerInspectPopup.ToggleItemSelected(eventinfo)`, true);
         },
-        // Every repeater that carries an item card with a technique reveal
-        // (printCatalogItemTechniqueSection, WuxGS-Base.js) - the item catalog
-        // itself plus the five "owned item" repeaters on the Gear tab. Variant
-        // buttons work the same way in all of them.
-        itemTechniqueRepeaterIds = ["ItemPopupValues", "RepeatingEquipment", "RepeatingSyncedEquipment",
-            "RepeatingGear", "RepeatingConsumables", "RepeatingFoods"],
         listenerItemTechniqueSections = function () {
             let output = "";
-            for (let repeaterId of itemTechniqueRepeaterIds) {
-                output += listenerSwapItemTechniqueVariant(repeaterId);
-            }
             for (let repeaterId of ["RepeatingEquipment", "RepeatingGear", "RepeatingFoods", "RepeatingConsumables"]) {
                 output += listenerPopulateItemTechniqueOnOpen(repeaterId);
             }
@@ -1554,8 +1473,7 @@ var PopupBuilder = PopupBuilder || (function () {
             "RepeatingConsumables", "RepeatingGear", "RepeatingFoods", "RepeatingEquipment", "RepeatingSyncedEquipment", "ItemPopupValues"
         ].concat(WuxTechSections.GetRepeaterIds()),
         // One loop covers every repeater above with the same dispatch shape
-        // used elsewhere in this file for multi-repeater technique buttons
-        // (e.g. listenerSwapItemTechniqueVariant's repeaterId param).
+        // used elsewhere in this file for multi-repeater technique buttons.
         listenerOpenTechniqueMoreInfo = function () {
             let repeaters = techniqueTooltipRepeaters;
             let baseDef = WuxDef.Get("Action");
@@ -1582,7 +1500,7 @@ var PopupBuilder = PopupBuilder || (function () {
         // unscoped variable name (the original version of this listener) never
         // reliably matched that per-row reality, and had no eventinfo.newValue
         // guard at all - any row rebuild that happened to touch this attribute
-        // (a variant swap) could pop the Manual open unconditionally.
+        // could pop the Manual open unconditionally.
         // Scoped per repeater now, same shape as listenerOpenTechniqueMoreInfo -
         // the per-row/per-definition matching and the "on" guard both move into
         // WuxWorkerActions.OpenTechniqueFixedMoreInfo (Worker-Actions.js), since

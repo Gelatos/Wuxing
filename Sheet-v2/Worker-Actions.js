@@ -1,15 +1,4 @@
 var WuxWorkerActions = WuxWorkerActions || (function () {
-    // Same affinity fields/computation FormeTechniqueDatabase.setupPostGetAttr uses -
-    // needed here too since swapTechniqueVariant populates the
-    // FormeTechniques repeater's variant buttons but don't otherwise build a full
-    // FormeTechniqueDatabase instance.
-    const getUserAffinityFields = function () {
-        return [WuxDef.GetVariable("Affinity"), WuxDef.GetVariable("AdvancedAffinity"), WuxDef.GetVariable("Ancestry")];
-    };
-    const getUserAffinities = function (attrHandler, affinityFields) {
-        let advancedAffinities = attrHandler.parseString(affinityFields[1]).split(";").map(s => s.trim()).filter(s => s !== "");
-        return [attrHandler.parseString(affinityFields[0]), ...advancedAffinities, attrHandler.parseString(affinityFields[2])];
-    };
     const getStyleSlotRepeaterIDs = function (repeaterSlotData, index, finishCallback) {
         if (index >= repeaterSlotData.length) {
             finishCallback(repeaterSlotData);
@@ -47,6 +36,7 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
                 formeTech.syncBasicGroupChecks(attrHandler, characterAttrHandler);
                 return formeTech.readOutOfDateRows(attrHandler, characterAttrHandler, forceRebuild).then(function () {
                     formeTech.updateDataAndVisibilityOfRepeaterTechniques(attrHandler, characterAttrHandler, forceRebuild);
+                    formeTech.addMissingCustomTechniques(attrHandler, characterAttrHandler);
                     addTechniques(formeTech, attrHandler, characterAttrHandler);
                     formeTech.syncQiActions(attrHandler, characterAttrHandler);
                 });
@@ -261,50 +251,6 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
             loader.run();
         },
 
-        swapTechniqueVariant = function (attributeHandler, repeatingSectionName, sourceFieldName) {
-            let styleWorker = new WuxStyleWorkerBuild();
-            attributeHandler.addMod([styleWorker.attrBuildDraft, styleWorker.attrMax]);
-
-            let techniquesRepeater = new WorkerRepeatingSectionHandler(repeatingSectionName);
-            let selectedId = techniquesRepeater.getIdFromFieldName(sourceFieldName);
-
-            let techniqueAttributeHandler = new TechniqueDataAttributeHandler(attributeHandler, "Action");
-            techniqueAttributeHandler.setRepeaterData(techniquesRepeater, selectedId);
-
-            let selectField = techniqueAttributeHandler.getVariantSelectFieldName();
-            let slotFields = [];
-            for (let i = 0; i < 6; i++) {
-                slotFields.push(techniqueAttributeHandler.getVariantFieldName(i));
-            }
-            let affinityFields = getUserAffinityFields();
-            attributeHandler.addMod([selectField, WuxDef.GetVariable("CR")].concat(slotFields).concat(affinityFields));
-
-            attributeHandler.addGetAttrCallback(function (attrHandler) {
-                styleWorker.setBuildStatsDraft(attrHandler);
-                // Submitted as i+1 (1-6), not the raw 0-5 slot index - see printVariants,
-                // WuxGS-FeatureDisplayBuilder.js, for why.
-                let slotIndex = attrHandler.parseInt(selectField) - 1;
-                if (isNaN(slotIndex) || slotIndex < 0 || slotIndex >= slotFields.length) {
-                    return;
-                }
-                let slotValue = attrHandler.parseString(slotFields[slotIndex]);
-                let separatorIndex = slotValue.indexOf(":");
-                if (separatorIndex == -1) {
-                    return;
-                }
-                let technique = WuxTechs.Get(slotValue.substring(separatorIndex + 1));
-                if (technique == undefined) {
-                    return;
-                }
-                let userAffinities = getUserAffinities(attrHandler, affinityFields);
-                techniqueAttributeHandler.setTechniqueInfo(technique, true, {excludeCurrent: true, userAffinities: userAffinities});
-            });
-            attributeHandler.run();
-        },
-        swapTechniqueVariantEvent = function (eventinfo, repeatingSection) {
-            let attributeHandler = new WorkerAttributeHandler();
-            swapTechniqueVariant(attributeHandler, repeatingSection, eventinfo.sourceAttribute);
-        },
         removeAllOldStyleData = function () {
             Debug.Log("Killing all old style repeaters");
             let maxAdvancedSlots = 3;
@@ -334,20 +280,162 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
             loader.run();
         },
 
-        setCustomTechnique = function (eventinfo) {
+        // The Custom Techniques card (WuxCustomTechs; buildCustomTechniques, WuxGS-Base.js).
+        // Its form is open while "_editing" is "new" or the id of the row being edited.
+        openCustomTechniqueForm = function (attrHandler, rowId, spec) {
+            let fields = WuxCustomTechs.ToFields(spec);
+            Object.keys(fields).forEach(suffix => attrHandler.addUpdate(WuxCustomTechs.GetVariable(suffix), fields[suffix]));
+            attrHandler.addUpdate(WuxCustomTechs.GetVariable("_error"), "0");
+            attrHandler.addUpdate(WuxCustomTechs.GetVariable("_editing"), rowId);
+        },
+        newCustomTechnique = function (eventinfo) {
+            if (eventinfo.newValue !== "on") {
+                return;
+            }
             let attributeHandler = new WorkerAttributeHandler();
-            let actionRepeater = new WorkerRepeatingSectionHandler("RepeatingCustomTech");
-
-            let techniqueAttributeHandler =
-                new TechniqueDataAttributeHandler(attributeHandler, "Action");
-            techniqueAttributeHandler.setRepeaterData(actionRepeater);
-
-            let selectedId = actionRepeater.getIdFromFieldName(eventinfo.sourceAttribute);
-            let technique = new TechniqueData(eventinfo.newValue);
-            techniqueAttributeHandler.setId(selectedId);
-            techniqueAttributeHandler.setTechniqueInfo(technique, true);
-            techniqueAttributeHandler.setVisibilityAttribute(true);
+            attributeHandler.addUpdate(eventinfo.sourceAttribute, "0");
+            openCustomTechniqueForm(attributeHandler, "new");
             attributeHandler.run();
+        },
+        editCustomTechnique = function (eventinfo) {
+            if (eventinfo.newValue !== "on") {
+                return;
+            }
+            let repeater = new WorkerRepeatingSectionHandler("RepeatingCustomTech");
+            let rowId = repeater.getIdFromFieldName(eventinfo.sourceAttribute);
+            let dataField = repeater.getFieldName(rowId, WuxDef.GetVariable("Action_SetData"));
+            let attributeHandler = new WorkerAttributeHandler();
+            attributeHandler.addMod(dataField);
+            attributeHandler.addUpdate(eventinfo.sourceAttribute, "0");
+            attributeHandler.addGetAttrCallback(function (attrHandler) {
+                openCustomTechniqueForm(attrHandler, rowId, WuxCustomTechs.Parse(attrHandler.parseString(dataField)));
+            });
+            attributeHandler.run();
+        },
+        closeCustomTechnique = function (eventinfo) {
+            if (eventinfo.newValue !== "on") {
+                return;
+            }
+            let attributeHandler = new WorkerAttributeHandler();
+            attributeHandler.addUpdate(eventinfo.sourceAttribute, "0");
+            attributeHandler.addUpdate(WuxCustomTechs.GetVariable("_editing"), "0");
+            attributeHandler.run();
+        },
+        // The kinds of effect to choose from follow its category.
+        changeCustomTechniqueGroup = function (eventinfo) {
+            let kindVar = eventinfo.sourceAttribute.replace(/group$/, "kind");
+            let attributeHandler = new WorkerAttributeHandler();
+            attributeHandler.addMod(kindVar);
+            attributeHandler.addGetAttrCallback(function (attrHandler) {
+                let kind = attrHandler.parseString(kindVar, "0");
+                let newKind = WuxCustomTechs.GetKindInGroup(eventinfo.newValue, kind);
+                if (newKind !== kind) {
+                    attrHandler.addUpdate(kindVar, newKind);
+                }
+            });
+            attributeHandler.run();
+        },
+        // Changes the open technique's row, closes the form and updates the Actions page's lists.
+        // change(attrHandler, repeater, rowId, getSpec) - returns what is wrong, if anything, and
+        // then the form stays open. rowId is undefined for a new technique.
+        changeCustomTechnique = function (eventinfo, change) {
+            if (eventinfo.newValue !== "on") {
+                return;
+            }
+            let dataVar = WuxDef.GetVariable("Action_SetData");
+            let editingVar = WuxCustomTechs.GetVariable("_editing");
+            let attributeHandler = new WorkerAttributeHandler();
+            attributeHandler.addMod([editingVar].concat(WuxCustomTechs.GetFieldSuffixes().map(WuxCustomTechs.GetVariable)));
+            attributeHandler.addRepeatingSection("RepeatingCustomTech");
+            let repeater = attributeHandler.getRepeatingSection("RepeatingCustomTech");
+            repeater.addFieldNames([dataVar]);
+            attributeHandler.addUpdate(eventinfo.sourceAttribute, "0");
+            let isChanged = false;
+            attributeHandler.addGetAttrCallback(function (attrHandler) {
+                let editing = attrHandler.parseString(editingVar, "0");
+                // A second click, after the first closed the form.
+                if (editing === "0") {
+                    return;
+                }
+                let rowId = repeater.ids.find(id => id.toLowerCase() === editing.toLowerCase());
+                let error = change(attrHandler, repeater, rowId,
+                    id => WuxCustomTechs.Parse(attrHandler.parseString(repeater.getFieldName(id, dataVar))));
+                attrHandler.addUpdate(WuxCustomTechs.GetVariable("_error"), error || "0");
+                if (!error) {
+                    isChanged = true;
+                    attrHandler.addUpdate(editingVar, "0");
+                }
+            });
+            attributeHandler.addFinishCallback(function () {
+                if (isChanged) {
+                    loadFormeActions();
+                }
+            });
+            attributeHandler.run();
+        },
+        saveCustomTechnique = function (eventinfo) {
+            changeCustomTechnique(eventinfo, function (attrHandler, repeater, rowId, getSpec) {
+                let spec = WuxCustomTechs.FromFields(suffix => attrHandler.parseString(WuxCustomTechs.GetVariable(suffix)),
+                    rowId != undefined ? getSpec(rowId) : undefined);
+                let error = WuxCustomTechs.GetError(spec);
+                let otherNames = repeater.ids.filter(id => id !== rowId).map(getSpec).filter(other => other != undefined).map(other => other.name);
+                if (error === "" && WuxCustomTechs.GetFreeName(spec.name, otherNames) !== spec.name) {
+                    error = `There is already a technique named ${spec.name}.`;
+                }
+                if (error === "") {
+                    writeCustomTechnique(attrHandler, repeater, rowId != undefined ? rowId : repeater.generateRowId(), spec);
+                }
+                return error;
+            });
+        },
+        deleteCustomTechnique = function (eventinfo) {
+            changeCustomTechnique(eventinfo, function (attrHandler, repeater, rowId) {
+                if (rowId != undefined) {
+                    repeater.removeId(rowId);
+                }
+            });
+        },
+        // A row: the technique, and what the list shows of it.
+        writeCustomTechnique = function (attrHandler, repeater, rowId, spec) {
+            attrHandler.addUpdate(repeater.getFieldName(rowId, WuxDef.GetVariable("Action_SetData")), JSON.stringify(spec));
+            writeCustomTechniqueLabel(attrHandler, repeater, rowId, spec.name, WuxCustomTechs.GetSummary(spec), WuxCustomTechs.GetNote(spec));
+        },
+        writeCustomTechniqueLabel = function (attrHandler, repeater, rowId, name, summary, note) {
+            let write = (suffix, value) => attrHandler.addUpdate(repeater.getFieldName(rowId, WuxDef.GetVariable("Action_SetData", suffix)), value);
+            write("_name", name);
+            write("_summary", summary);
+            write("_note", note);
+        },
+        // Rows from before the form held the spreadsheet's technique data and a whole technique
+        // card. The data becomes the form's; the text as it was is kept in Action_SetData's max.
+        convertCustomTechniques = function (attributeHandler) {
+            let dataVar = WuxDef.GetVariable("Action_SetData");
+            let oldDataVar = WuxDef.GetVariable("Action_SetData", WuxDef._max);
+            let trueNameVar = new TechniqueDataAttributeHandler(attributeHandler, "Action").getVariable("TechTrueName");
+            attributeHandler.addRepeatingSection("RepeatingCustomTech");
+            let repeater = attributeHandler.getRepeatingSection("RepeatingCustomTech");
+            repeater.addFieldNames([dataVar, oldDataVar]);
+            attributeHandler.addGetAttrCallback(function (attrHandler) {
+                let names = [];
+                repeater.ids.forEach(function (id) {
+                    let getField = variable => repeater.getFieldName(id, variable);
+                    let text = attrHandler.parseString(getField(dataVar));
+                    let spec = WuxCustomTechs.Parse(text);
+                    if (text !== "" && attrHandler.parseString(getField(oldDataVar)) === "") {
+                        attrHandler.addUpdate(getField(oldDataVar), text);
+                    }
+                    // The old card's name and roll, which the API could find before the new row's.
+                    attrHandler.addUpdate(getField(trueNameVar), "0");
+                    attrHandler.addUpdate(getField(WuxDef.GetVariable("Action_Use")), "0");
+                    if (spec == undefined) {
+                        writeCustomTechniqueLabel(attrHandler, repeater, id, "Unreadable technique", "Its stored data is empty or damaged.", "0");
+                        return;
+                    }
+                    spec.name = WuxCustomTechs.GetFreeName(spec.name, names);
+                    names.push(spec.name);
+                    writeCustomTechnique(attrHandler, repeater, id, spec);
+                });
+            });
         },
 
         // The Show All Effects / Hide All Effects buttons: every technique card's own
@@ -498,8 +586,8 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
     const openTechniqueMoreInfo = function (eventinfo, repeaterId) {
         // Roll20 marks eventinfo.sourceType "sheetworker" (not "player") when a
         // change comes from another sheet worker's setAttrs() rather than a real
-        // click - rewriting this same row's fields in bulk (a variant
-        // swap goes through setTechniqueInfo, WJS-Service.js, via
+        // click - rewriting this same row's fields in bulk (a rebuild
+        // goes through setTechniqueInfo, WJS-Service.js, via
         // addRepeatingSectionRowUpdate) fires change events across the row,
         // including this button's own trigger, even though setTechniqueInfo
         // never explicitly writes it. Only an actual click has sourceType
@@ -554,6 +642,14 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
             ? techniqueAttributeHandler.getVariable(section.extraLabelAttribute)
             : undefined;
         attributeHandler.addMod([nameVar, trueNameVar, contentVar]);
+        // Only the Actions page's sections show custom techniques.
+        let customDataVar = WuxDef.GetVariable("Action_SetData");
+        let customRepeater = undefined;
+        if (WuxTechSections.GetRepeaterIds().some(id => eventinfo.sourceAttribute.startsWith(`${WuxDef.GetVariable(id)}_`))) {
+            attributeHandler.addRepeatingSection("RepeatingCustomTech");
+            customRepeater = attributeHandler.getRepeatingSection("RepeatingCustomTech");
+            customRepeater.addFieldNames([customDataVar]);
+        }
         if (labelVar != undefined) {
             attributeHandler.addMod(labelVar);
         }
@@ -587,7 +683,12 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
                 subGroup: `${techniqueName} - ${section.title}`,
                 description: description
             }];
-            WuxWorkerManual.OpenManualWithContent(entries.concat(getEffectExplanationEntries(trueName, section.attribute)));
+            let technique = WuxTechs.Get(trueName);
+            if (technique == undefined && customRepeater != undefined) {
+                technique = WuxCustomTechs.GetTechniques(customRepeater.ids.map(id => attrHandler.parseString(customRepeater.getFieldName(id, customDataVar))))
+                    .find(custom => custom.name === trueName);
+            }
+            WuxWorkerManual.OpenManualWithContent(entries.concat(getEffectExplanationEntries(technique, section.attribute)));
         });
         attributeHandler.run();
     };
@@ -623,7 +724,7 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
                     description: (section.getDescription != undefined ? section.getDescription(displayData) : "") || " "
                 }];
                 WuxWorkerManual.OpenManualWithContent(section.attribute != undefined
-                    ? entries.concat(getEffectExplanationEntries(technique.name, section.attribute))
+                    ? entries.concat(getEffectExplanationEntries(technique, section.attribute))
                     : entries);
             });
             attributeHandler.run();
@@ -672,8 +773,7 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
     // Action/Range/Traits don't have a structured (non-bracket-string)
     // equivalent yet, so they're skipped (sectionAttribute won't match any
     // branch below).
-    const getEffectExplanationEntries = function (techniqueName, sectionAttribute) {
-        let technique = WuxTechs.Get(techniqueName);
+    const getEffectExplanationEntries = function (technique, sectionAttribute) {
         if (technique == undefined) {
             return [];
         }
@@ -740,9 +840,14 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
         RefreshShownTechniques: refreshShownTechniques,
         RemoveDuplicateTechniques: removeDuplicateTechniques,
         UpdateFormeActionsForCRChange: updateFormeActionsForCRChange,
-        SwapTechniqueVariant: swapTechniqueVariantEvent,
         RemoveAllOldStyleData: removeAllOldStyleData,
-        SetCustomTechnique: setCustomTechnique,
+        NewCustomTechnique: newCustomTechnique,
+        EditCustomTechnique: editCustomTechnique,
+        CloseCustomTechnique: closeCustomTechnique,
+        ChangeCustomTechniqueGroup: changeCustomTechniqueGroup,
+        SaveCustomTechnique: saveCustomTechnique,
+        DeleteCustomTechnique: deleteCustomTechnique,
+        ConvertCustomTechniques: convertCustomTechniques,
         SetBasicTechniquesFolded: setBasicTechniquesFolded,
         PickFilterOption: pickFilterOption,
         OpenJobFilter: openJobFilter,
@@ -760,9 +865,9 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
 
 var WuxWorkerActionsService = WuxWorkerActionsService || (function () {
     const iteratePassiveStyleTechniques = function (techBoosters, callback) {
-        iteratePassiveTechniques(techBoosters, function (techniqueName) {
-            let technique = WuxTechs.Get(techniqueName);
-            callback(technique);
+        iteratePassiveTechniques(techBoosters, function (entry) {
+            // A custom technique is stored whole, a built-in one by name.
+            callback(typeof entry === "object" ? WuxCustomTechs.Build(entry) : WuxTechs.Get(entry));
         });
     }
     const iteratePassiveGearTechniques = function (gearBoosters, callback) {
@@ -861,8 +966,9 @@ var WuxWorkerActionsService = WuxWorkerActionsService || (function () {
                 if (passiveStyleTechniques == "0" || passiveStyleTechniques == "") {
                     passiveStyleTechniques = [];
                 }
-                if (!passiveStyleTechniques.includes(technique.name)) {
-                    passiveStyleTechniques.push(technique.name);
+                let entry = technique.customSpec != undefined ? technique.customSpec : technique.name;
+                if (!passiveStyleTechniques.includes(entry)) {
+                    passiveStyleTechniques.push(entry);
                     attrHandler.addUpdate(boosterFieldName, JSON.stringify(passiveStyleTechniques));
                 }
                 return true;
@@ -1018,7 +1124,7 @@ var WuxWorkerActionsService = WuxWorkerActionsService || (function () {
 // Bump whenever the code that builds a technique row's display changes (effect text,
 // roll template, buttons) so every row rebuilds once to pick the change up. Stored as the
 // first part of each row's stat signature (see getCharacterStatSignature).
-const FormeTechniqueRowDisplayVersion = "10";
+const FormeTechniqueRowDisplayVersion = "11";
 
 // The techniques of a learned style (its key) or job (its name), for the Styles and Job
 // filters' dropdowns (WuxTechSections.PickFilters).
@@ -1037,7 +1143,7 @@ const getLearnedPicks = function (pickFilter, styleWorker, jobWorker) {
 
 // The Actions page's technique lists: one repeating section per action type
 // (WuxTechSections, WAPI-Filter.js). techDictionary holds every technique the character
-// has, one entry per base technique (its variants share its row):
+// has, one entry per technique:
 //   technique, techniqueRank
 //   sources    - what grants it: "Job", "Style", "Perk", "Gear". Stored on the row for the
 //                stylesheet's source filters (TechniqueDataAttributeHandler.setVisibilityAttribute)
@@ -1154,8 +1260,7 @@ class FormeTechniqueDatabaseBase {
     setPickSlots(pickFilter, slots) {
         let techniqueSlots = {};
         Object.keys(slots).forEach(key => getPickTechniques(pickFilter, key).forEach(technique => {
-            let rootName = technique.getRootName();
-            let names = techniqueSlots[rootName] || (techniqueSlots[rootName] = []);
+            let names = techniqueSlots[technique.name] || (techniqueSlots[technique.name] = []);
             if (!names.includes(slots[key])) {
                 names.push(slots[key]);
             }
@@ -1218,14 +1323,13 @@ class FormeTechniqueDatabaseBase {
         this.getSkillCheckAttributes(technique).forEach((attribute) => attributes.add(attribute));
         return [...attributes].sort();
     }
-    // What a row was built from: the display version, the technique's rank and the
-    // character's affinities (which variants it offers), plus the current value of each
-    // attribute the technique reads, e.g. "10|1|Fire;;Human|4;12;3". A row whose stored
+    // What a row was built from: the display version and the technique's rank, plus
+    // the current value of each attribute the technique reads, e.g. "11|1|4;12;3". A row whose stored
     // signature differs is out of date and is rebuilt.
     getCharacterStatSignature(techniqueData, characterAttrHandler) {
         let values = this.getCharacterFormulaAttributes(techniqueData.technique)
             .map((attribute) => characterAttrHandler.parseString(attribute));
-        return `${FormeTechniqueRowDisplayVersion}|${techniqueData.techniqueRank}|${(this.userAffinities || []).join(";")}|${values.join(";")}`;
+        return `${FormeTechniqueRowDisplayVersion}|${techniqueData.techniqueRank}|${values.join(";")}`;
     }
     // Mirrors TechniqueDisplayData.printSkillCheck's parsing of technique.skill
     // (WAPI-Database.js) just far enough to know which live attribute(s) its
@@ -1345,8 +1449,7 @@ class FormeTechniqueDatabaseBase {
     buildRow(techniqueAttributeHandler, techniqueData, characterAttrHandler) {
         let technique = techniqueData.technique;
         let signature = this.getCharacterStatSignature(techniqueData, characterAttrHandler);
-        techniqueAttributeHandler.setTechniqueInfo(technique, true,
-            {excludeCurrent: true, userAffinities: this.userAffinities}, characterAttrHandler);
+        techniqueAttributeHandler.setTechniqueInfo(technique, true, characterAttrHandler);
         techniqueAttributeHandler.setStatSignature(signature);
     }
     setRowIsSet(techniqueAttributeHandler, techniqueData, id) {
@@ -1384,9 +1487,7 @@ class FormeTechniqueDatabaseBase {
             if (techniqueName === "" || techniqueName === "0") {
                 return;
             }
-            // The variants of a technique share one row, whichever of them it shows.
-            let technique = WuxTechs.Get(techniqueName);
-            let key = `${repeater.definitionId}|${technique != undefined ? technique.getRootName() : techniqueName}`;
+            let key = `${repeater.definitionId}|${techniqueName}`;
             if (foundNames.has(key)) {
                 Debug.Log(`Removing a duplicate ${techniqueName} row.`);
                 repeater.removeId(id);
@@ -1456,6 +1557,12 @@ class FormeTechniqueDatabase extends FormeTechniqueDatabaseBase {
 
         this.hideUnusableVar = WuxDef.GetVariable("Forme_HideUnusableTechniques");
         attributeHandler.addMod(this.hideUnusableVar);
+
+        // The upgrade that converts them has already added it.
+        if (attributeHandler.getRepeatingSection("RepeatingCustomTech") == undefined) {
+            attributeHandler.addRepeatingSection("RepeatingCustomTech");
+            attributeHandler.getRepeatingSection("RepeatingCustomTech").addFieldNames([WuxDef.GetVariable("Action_SetData")]);
+        }
 
         attributeHandler.addMod(this.getBasicSyncVariables());
         attributeHandler.addMod(this.getQiSyncVariables());
@@ -1541,6 +1648,7 @@ class FormeTechniqueDatabase extends FormeTechniqueDatabaseBase {
             }
         });
         this.addGearItemTechniques(attrHandler);
+        this.addCustomTechniques(attrHandler);
         this.boostersApplied = WuxWorkerActionsService.SetTechniqueBoosters(attrHandler);
     }
 
@@ -1688,7 +1796,7 @@ class FormeTechniqueDatabase extends FormeTechniqueDatabaseBase {
         let referenceAttributeHandler = Object.create(characterAttrHandler);
         referenceAttributeHandler.useAttributeReferences = true;
         return new TechniqueDataAttributeHandler(attrHandler, "Action")
-            .getUseRollTemplate(new TechniqueDisplayData(WuxTechs.Get(technique.name), undefined, referenceAttributeHandler));
+            .getUseRollTemplate(new TechniqueDisplayData(WuxCustomTechs.Copy(technique), undefined, referenceAttributeHandler));
     }
     addCharacterFormulaAttributes(characterAttrHandler) {
         super.addCharacterFormulaAttributes(characterAttrHandler);
@@ -1713,8 +1821,7 @@ class FormeTechniqueDatabase extends FormeTechniqueDatabaseBase {
             let techniqueData = allStyleTechniques[key];
             // Also holds the ranks of job and perk techniques, which get their source
             // from the lists below.
-            let rootTechnique = WuxTechs.Get(techniqueData.technique.getRootName());
-            callback(techniqueData.technique, techniqueData.rank, rootTechnique.techSet === "Style" ? "Style" : undefined);
+            callback(techniqueData.technique, techniqueData.rank, techniqueData.technique.techSet === "Style" ? "Style" : undefined);
         }
         let allJobsArray = this.jobWorker.getStyles();
         allJobsArray.forEach((styleData) => {
@@ -1726,18 +1833,14 @@ class FormeTechniqueDatabase extends FormeTechniqueDatabaseBase {
             callback(technique, 1, "Perk");
         });
     }
-    // A base technique and its variants (see getRootName()) are now shown as a single
-    // row with buttons to switch between them, so only the root ever needs its own
-    // dictionary entry - redirect here rather than at every caller.
     // Returns the entry only when it is new.
     tryAddTechniqueToTechDictionary(technique, techniqueRank, source) {
-        let rootTechnique = WuxTechs.Get(technique.getRootName());
-        if (this.techDictionary.has(rootTechnique.name)) {
-            this.addSource(rootTechnique.name, source);
+        if (this.techDictionary.has(technique.name)) {
+            this.addSource(technique.name, source);
             return undefined;
         }
-        let newEntry = this.createTechDictionaryTechnique(rootTechnique, techniqueRank, this.getUnusableReasons(rootTechnique), source);
-        this.techDictionary.add(rootTechnique.name, newEntry);
+        let newEntry = this.createTechDictionaryTechnique(technique, techniqueRank, this.getUnusableReasons(technique), source);
+        this.techDictionary.add(technique.name, newEntry);
         return newEntry;
     }
     addSource(techniqueName, source) {
@@ -1796,10 +1899,26 @@ class FormeTechniqueDatabase extends FormeTechniqueDatabaseBase {
         return names.length < 2 ? names.join("")
             : `${names.slice(0, -1).join(", ")} ${conjunction} ${names[names.length - 1]}`;
     }
+    // The techniques the player made (WuxCustomTechs).
+    addCustomTechniques(attrHandler) {
+        let repeater = attrHandler.getRepeatingSection("RepeatingCustomTech");
+        let dataVar = WuxDef.GetVariable("Action_SetData");
+        WuxCustomTechs.GetTechniques(repeater.ids.map(id => attrHandler.parseString(repeater.getFieldName(id, dataVar)))).forEach(technique => {
+            let entry = this.createTechDictionaryTechnique(technique, 1, this.getUnusableReasons(technique), WuxCustomTechs.Source);
+            this.techDictionary.add(technique.name, entry);
+            if (entry.isActive) {
+                WuxWorkerActionsService.TryAddTechniqueToBoosters(attrHandler, technique, this.boosterFieldName);
+            }
+        });
+    }
+    // Always added at once: the queue the Load Techs button works through only knows built-in ones.
+    addMissingCustomTechniques(attrHandler, characterAttrHandler) {
+        this.getUnsetTechniqueData().filter(techniqueData => techniqueData.technique.isCustom)
+            .forEach(techniqueData => this.addRow(attrHandler, techniqueData, characterAttrHandler));
+    }
     addGearItemTechniques(attrHandler) {
         // Each technique the character's gear grants, with the items granting it - several
-        // can share one. A variant collapses to its base's own entry, as in
-        // tryAddTechniqueToTechDictionary.
+        // can share one.
         let gearEquipSet = new Set(this.gearEquipBuild);
         let gearTechniques = new Map();
         new Set(this.gearEquipBuildMax).forEach(itemName => {
@@ -1807,12 +1926,12 @@ class FormeTechniqueDatabase extends FormeTechniqueDatabaseBase {
             if (item == undefined) return;
             let techniques = item.hasTechnique && item.technique != undefined ? [item.technique] : [];
             techniques.concat(item.getCommonTechniques ? item.getCommonTechniques() : []).forEach(technique => {
-                let rootTechnique = WuxTechs.Get(technique.getRootName());
-                if (rootTechnique == undefined) return;
-                if (!gearTechniques.has(rootTechnique.name)) {
-                    gearTechniques.set(rootTechnique.name, {technique: rootTechnique, itemNames: []});
+                let gearTechnique = WuxTechs.Get(technique.name);
+                if (gearTechnique == undefined) return;
+                if (!gearTechniques.has(gearTechnique.name)) {
+                    gearTechniques.set(gearTechnique.name, {technique: gearTechnique, itemNames: []});
                 }
-                gearTechniques.get(rootTechnique.name).itemNames.push(itemName);
+                gearTechniques.get(gearTechnique.name).itemNames.push(itemName);
             });
         });
         gearTechniques.forEach(({technique, itemNames}) => {

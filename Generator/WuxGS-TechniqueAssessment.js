@@ -239,13 +239,6 @@ class TechniqueAssessment {
         range.setValue(this.printImpactTraits());
     }
 
-    printCellJson(isCustom) {
-        Debug.Log("Printing JSON for technique");
-        let range = this.sheet.getRange(this.row, this.assessColumn + 4, 1, 1);
-        this.technique.isCustom = isCustom;
-        range.setValue(JSON.stringify(this.technique));
-    }
-
     getAssessmentNote() {
         let output = this.damageCapWarning != "" ? `${this.damageCapWarning}\n` : "";
         output += `Point ${this.pointsCalc != "" ? this.pointsCalc : " (Avg)"}: `;

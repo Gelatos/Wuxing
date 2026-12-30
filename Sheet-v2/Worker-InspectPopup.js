@@ -228,38 +228,11 @@ class FilteredTechniquesInventoryItemHandler extends InspectionInventoryItemHand
 }
 
 const getFilteredBaseStyles = function (filters) {
-    let allStyleNames = [...WuxTechs.GetSortedGroup("style", "Style"), "Style"];
-    let filteredTechniques = WuxTechs.Filter([...filters, new DatabaseFilterData("style", allStyleNames)]);
-    let newFilteredTechniquesList = [];
-    let addedFilteredTechniqueNames = [];
-
-    for (let technique of filteredTechniques) {
-        if (technique == undefined || addedFilteredTechniqueNames.includes(technique.name)) {
-            continue;
-        }
-
-        if (technique.techSet == "Style") {
-            addedFilteredTechniqueNames.push(technique.name);
-            newFilteredTechniquesList.push(technique);
-            continue;
-        }
-
-        if (addedFilteredTechniqueNames.includes(technique.techSet)) {
-            continue;
-        }
-
-        let baseTechnique = WuxTechs.Get(technique.techSet);
-        if (baseTechnique != undefined && baseTechnique.techSet == "Style") {
-            addedFilteredTechniqueNames.push(baseTechnique.name);
-            newFilteredTechniquesList.push(baseTechnique);
-        }
-    }
-
-    return newFilteredTechniquesList;
+    return WuxTechs.Filter([...filters, new DatabaseFilterData("style", "Style")])
+        .filter(technique => technique != undefined && technique.techSet == "Style");
 };
 
-// Same computation performStyleFilterInspection and swapCatalogTechniqueVariant
-// both need for affinity-based filtering - Affinity/AdvancedAffinity/Ancestry
+// The character's affinities and ancestry, for affinity-based filtering - Affinity/AdvancedAffinity/Ancestry
 // must already be fetched on attrHandler (addMod) before calling this.
 const getUserAffinities = function (attrHandler) {
     let advancedAffinities = attrHandler.parseString(WuxDef.GetVariable("AdvancedAffinity")).split(";").map(s => s.trim()).filter(s => s !== "");
@@ -1054,15 +1027,6 @@ class TechniqueInspectPopupAttributeHandler extends InspectPopupAttributeHandler
         super.initializePopup();
         this.itemDataAttributeHandler.clearItemInfo();
 
-        // Unless the player has "Show Element-Restricted Techniques" on, variant
-        // buttons should only offer variants the player can actually use - see
-        // setInventoryItemData below, which passes this into setTechniqueVariants'
-        // own userAffinities filter (undefined here means "don't filter", matching
-        // that method's existing convention). Affinity/AdvancedAffinity/Ancestry/
-        // Forme_ShowFromNonElement are fetched by TechniqueInspectionPopup.open.
-        let showElementRestricted = this.attrHandler.parseString(WuxDef.GetVariable("Forme_ShowFromNonElement")) != "0";
-        this.catalogUserAffinities = showElementRestricted ? undefined : getUserAffinities(this.attrHandler);
-
         // Nothing is selected by default (see setSelectedItem below) - the style
         // adding system starts from a clean slate every time the popup opens,
         // rather than the old single-preview flow's "auto-select the first item."
@@ -1115,21 +1079,7 @@ class TechniqueInspectPopupAttributeHandler extends InspectPopupAttributeHandler
             this.attrHandler.addUpdate(selectNameField, "");
             return;
         }
-        // excludeCurrent drops the technique already on display from its own variant
-        // row, and userAffinities (see initializePopup above) drops variants the
-        // player can't use unless "Show Element-Restricted Techniques" is on -
-        // both are applied inside setTechniqueVariants (WJS-Service.js) before any
-        // of the 6 slots get written, so WCSS-Specialized.css's
-        // .wuxTechVariantButtons :has() rule (which hides the whole row once every
-        // slot is empty) evaluates against the fully-filtered result, not a
-        // pre-filter one - a technique whose only siblings are all filtered out
-        // correctly shows as having no variants.
-        // precomputedCandidates (see TechniqueInspectionPopup.open/variantsByName) lets
-        // setTechniqueVariants (WJS-Service.js) skip re-fetching the exact same
-        // WuxTechs.Filter(style=technique.name) call performStyleFilterInspection's
-        // displayCallback already made moments ago for this same technique.
         this.catalogTechniqueAttributeHandler.setTechniqueCatalogInfo(technique,
-            {excludeCurrent: true, userAffinities: this.catalogUserAffinities, precomputedCandidates: this.variantsByName?.get(technique.name)},
             this.canSelectForAdd);
         // Selecting this row still goes through the existing shared select/add
         // mechanism (InspectionPopup.selectItem/addItem, below), which looks
@@ -1443,24 +1393,6 @@ class ItemInspectPopupAttributeHandler extends InspectPopupAttributeHandler {
         return [...names];
     }
 
-    // The sibling variants of a root technique, fetched once per population and
-    // passed to setTechniqueVariants as precomputedCandidates - many catalog items
-    // share the same technique, and WuxTechs.Filter rebuilds every variant on each
-    // call. undefined for a technique that isn't its own root (setTechniqueVariants
-    // only uses precomputedCandidates for a root and fetches the rest itself).
-    getVariantCandidates(technique) {
-        if (technique.getRootName() !== technique.name) {
-            return undefined;
-        }
-        if (this.variantCandidates == undefined) {
-            this.variantCandidates = new Map();
-        }
-        if (!this.variantCandidates.has(technique.name)) {
-            this.variantCandidates.set(technique.name, WuxTechs.Filter(new DatabaseFilterData("style", technique.name)));
-        }
-        return this.variantCandidates.get(technique.name);
-    }
-
     // Only the fields the row will show are written: a group header doesn't clear
     // the item or technique card (HiddenFieldToggle on Popup_ItemSelectType hides
     // the card), and an item without a technique doesn't clear the technique
@@ -1514,8 +1446,8 @@ class ItemInspectPopupAttributeHandler extends InspectPopupAttributeHandler {
         }
         // populateCatalogItemInfo (not setItemInfo directly) - the technique
         // block below (catalogTechniqueAttributeHandler.setTechniqueInfo) is
-        // populated explicitly with excludeCurrent/userAffinities, so letting
-        // setItemInfo also do its own internal, unfiltered technique write here
+        // populated explicitly, so letting
+        // setItemInfo also do its own internal technique write here
         // would just be discarded work (see setItemInfoWithoutTechnique,
         // WJS-Service.js) - overridden by GoodsInspectPopupAttributeHandler to
         // use setGoodsInfo instead (also sets the "sold in fives" ItemPerFive
@@ -1546,9 +1478,7 @@ class ItemInspectPopupAttributeHandler extends InspectPopupAttributeHandler {
     // Fills in a row's technique.
     writeCatalogTechnique(id, technique) {
         this.catalogTechniqueAttributeHandler.setId(id);
-        this.catalogTechniqueAttributeHandler.setTechniqueInfo(technique, false,
-            {excludeCurrent: true, userAffinities: this.catalogUserAffinities,
-                precomputedCandidates: this.getVariantCandidates(technique)});
+        this.catalogTechniqueAttributeHandler.setTechniqueInfo(technique, false);
     }
 
     // The old single-select mechanism (Popup_ItemSelectIsOn as an exclusive
@@ -1605,14 +1535,6 @@ class ItemInspectPopupAttributeHandler extends InspectPopupAttributeHandler {
         // InspectCart.writeItemTotals) so a stale "on" from a previous session
         // doesn't leave the Add button enabled before anything's been touched.
         this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectedList"), "0");
-
-        // Unless "Show Element-Restricted Techniques" is on, each row's eager
-        // technique display (setInventoryItemData below) should only offer
-        // variants the player can actually use - same convention
-        // TechniqueInspectPopupAttributeHandler.initializePopup uses for the
-        // technique catalog's own variant filtering.
-        let showElementRestricted = this.attrHandler.parseString(WuxDef.GetVariable("Forme_ShowFromNonElement")) != "0";
-        this.catalogUserAffinities = showElementRestricted ? undefined : getUserAffinities(this.attrHandler);
     }
 
     setSelectedItemData(selectedItemName) {
@@ -1637,8 +1559,7 @@ class ItemInspectPopupAttributeHandler extends InspectPopupAttributeHandler {
         this.itemDataAttributeHandler.setItemInfo(item);
 
         // Build the ordered list of techniques to show: the item's embedded
-        // technique first (when present), followed by each common Gear technique
-        // and its variants (using the technique name as the style filter).
+        // technique first (when present), followed by each common Gear technique.
         // The whole technique panel is gated on slot 0's visibility, so the first
         // available technique must occupy slot 0 or nothing renders.
         let techniques = [];
@@ -1648,10 +1569,6 @@ class ItemInspectPopupAttributeHandler extends InspectPopupAttributeHandler {
         let commonTechniques = item.getCommonTechniques ? item.getCommonTechniques() : [];
         for (let technique of commonTechniques) {
             techniques.push(technique);
-            let variants = WuxTechs.Filter(new DatabaseFilterData("style", technique.name));
-            for (let variant of variants) {
-                techniques.push(variant);
-            }
         }
 
         for (let slot = 0; slot <= 3; slot++) {
@@ -1710,8 +1627,6 @@ class InspectionPopup {
     }
     // The one open for all 7 item catalogs (ItemPopupValues: Item, Consumables,
     // Gear, Goods, GoodsForGear, Foods, Ings) - each popup class's open() calls this.
-    // - Every catalog reads the affinity fields, so variant buttons respect "Show
-    //   Element-Restricted Techniques" everywhere (Gear and Foods used to skip them).
     // - The rows' current values are read (getCatalogRowFieldNames) and
     //   diffMainUpdate is on, so WorkerAttributeHandler.run writes only what changed.
     // - show() puts the reveal (Popup_InspectPopupActive) in the same setAttrs as the
@@ -1723,8 +1638,6 @@ class InspectionPopup {
         this.attributeHandler.diffMainUpdate = true;
         this.attributeHandler.addMod([
             WuxDef.GetVariable("Jin"),
-            WuxDef.GetVariable("Affinity"), WuxDef.GetVariable("AdvancedAffinity"), WuxDef.GetVariable("Ancestry"),
-            WuxDef.GetVariable("Forme_ShowFromNonElement"),
             WuxDef.GetVariable("Popup_InspectSelectId"),
             WuxDef.GetVariable("Popup_Cart"), WuxDef.GetVariable("Popup_PopupActive")
         ]);
@@ -1742,13 +1655,12 @@ class InspectionPopup {
         });
     }
     // The one open for the technique (style) and perk catalogs (TechPopupValues),
-    // matching openItemCatalog: reads the affinity fields for variant filtering and
+    // matching openItemCatalog: reads the affinity fields and
     // the build draft for the points snapshot, reads the rows' current values with
     // diffMainUpdate on so only what changed is written, and reveals the popup
     // (show) in the same setAttrs as the rows. buildDraftAttribute: the style or
-    // perk worker's attrBuildDraft. variantsByName (optional): Map<techniqueName,
-    // TechniqueData[]> the caller already built, so rows skip re-fetching variants.
-    openTechniqueCatalog(inventoryTitle, inventoryItems, addType, buildDraftAttribute, variantsByName) {
+    // perk worker's attrBuildDraft.
+    openTechniqueCatalog(inventoryTitle, inventoryItems, addType, buildDraftAttribute) {
         let inspectPopup = this;
         this.attributeHandler.diffMainUpdate = true;
         this.attributeHandler.addMod([
@@ -1768,7 +1680,6 @@ class InspectionPopup {
 
         this.attributeHandler.addGetAttrCallback(function (attrHandler) {
             inspectPopup.setup(attrHandler);
-            inspectPopup.inspectPopupAttrHandler.variantsByName = variantsByName;
             inspectPopup.inspectPopupAttrHandler.styleView = inspectPopup.styleView;
             inspectPopup.inspectPopupAttrHandler.jobView = inspectPopup.jobView;
             inspectPopup.inspectPopupAttrHandler.perkView = inspectPopup.perkView;
@@ -1950,10 +1861,6 @@ class PerkTechniqueInspectPopupAttributeHandler extends InspectPopupAttributeHan
         super.initializePopup();
         this.itemDataAttributeHandler.clearItemInfo();
 
-        // Every variant shows (undefined: don't filter by affinity); the cards'
-        // requirement boxes say what the character can take.
-        this.catalogUserAffinities = undefined;
-
         // Nothing is selected by default (see setSelectedItem below) - matches
         // TechniqueInspectPopupAttributeHandler's own multi-select reset, which
         // also keeps the selection and snapshot on a filter switch.
@@ -2097,7 +2004,6 @@ class PerkTechniqueInspectPopupAttributeHandler extends InspectPopupAttributeHan
         }
         // A perk already taken (or not takeable yet) has no Select button.
         this.catalogTechniqueAttributeHandler.setTechniqueCatalogInfo(technique,
-            {excludeCurrent: true, userAffinities: this.catalogUserAffinities},
             this.canSelectForAdd && !itemData.noSelect);
         this.attrHandler.addUpdate(selectNameField, itemData.name);
     }
@@ -2221,11 +2127,7 @@ class PerkTechniqueInspectionPopup extends InspectionPopup {
         addStyleSkillMods(this.attributeHandler);
         this.attributeHandler.addMod([
             WuxDef.GetVariable("Popup_InspectSelectedList"),
-            // Needed so performAddItem can populate the new full-card display
-            // (WuxWorkerStyles.PopulateStyleTechniqueDisplay) with correctly
-            // filtered variant buttons, same as the Learned Styles list.
-            WuxDef.GetVariable("Affinity"), WuxDef.GetVariable("Ancestry"),
-            WuxDef.GetVariable("Forme_ShowFromNonElement")
+            WuxDef.GetVariable("Affinity"), WuxDef.GetVariable("Ancestry")
         ]);
 
         this.attributeHandler.addGetAttrCallback(function (attrHandler) {
@@ -2267,13 +2169,6 @@ class PerkTechniqueInspectionPopup extends InspectionPopup {
                 WuxWorkerPerks.ApplyBranchPerkChanges(attrHandler, branchChanges, styleRepeater);
             }
 
-            let showElementRestricted = attrHandler.parseString(WuxDef.GetVariable("Forme_ShowFromNonElement")) != "0";
-            let advancedAffinities = attrHandler.parseString(WuxDef.GetVariable("AdvancedAffinity")).split(";").map(s => s.trim()).filter(s => s !== "");
-            let userAffinities = showElementRestricted ? undefined : [
-                attrHandler.parseString(WuxDef.GetVariable("Affinity")),
-                ...advancedAffinities,
-                attrHandler.parseString(WuxDef.GetVariable("Ancestry"))
-            ];
             new Set(selectedNames).forEach(itemName => {
                 let perk = WuxPerks.Get(itemName);
                 if (perk == undefined || perk.group !== "Perk Technique") return;
@@ -2282,7 +2177,7 @@ class PerkTechniqueInspectionPopup extends InspectionPopup {
                     return;
                 }
                 if (SPIRIT_ONLY_PERKS.includes(itemName) && ancestry !== "Spirit") return;
-                inspectPopup.performAddItem(attrHandler, itemName, userAffinities);
+                inspectPopup.performAddItem(attrHandler, itemName);
                 owned.add(itemName);
             });
         });
@@ -2291,7 +2186,7 @@ class PerkTechniqueInspectionPopup extends InspectionPopup {
     }
 
     // A row in RepeatingPerks for each technique the perk grants, and its cost once.
-    performAddItem(attrHandler, itemName, userAffinities) {
+    performAddItem(attrHandler, itemName) {
         Debug.Log(`Adding Perk Technique ${itemName}`);
         let perk = WuxPerks.Get(itemName);
         if (perk == undefined) return;
@@ -2301,10 +2196,10 @@ class PerkTechniqueInspectionPopup extends InspectionPopup {
             if (technique == undefined) return;
             let newRowId = repeater.generateRowId();
             attrHandler.addUpdate(repeater.getFieldName(newRowId, WuxDef.GetVariable("Forme_Name")), technique.name);
-            // Populates the row's full technique card (header/effects/variants) -
+            // Populates the row's full technique card (header/effects) -
             // same shared helper (and "Action"-prefixed fields) the Learned Styles
             // list uses for its own newly-learned rows.
-            WuxWorkerStyles.PopulateStyleTechniqueDisplay(attrHandler, repeater, newRowId, technique.name, userAffinities);
+            WuxWorkerStyles.PopulateStyleTechniqueDisplay(attrHandler, repeater, newRowId, technique.name);
         });
         let perkAttr = perk.createDefinition(WuxDef.Get("Perk")).getVariable();
         let worker = new WuxPerkWorkerBuild();
@@ -2330,16 +2225,14 @@ class TechniqueInspectionPopup extends InspectionPopup {
     }
 
     // See InspectionPopup.openTechniqueCatalog (shared with the perk catalog); the
-    // style worker's draft backs this popup's Style Points snapshot. variantsByName
-    // (optional): Map<techniqueName, TechniqueData[]> performStyleFilterInspection/
-    // openRecommendedStylesInspection already built, so rows skip re-fetching them.
+    // style worker's draft backs this popup's Style Points snapshot.
     // styleView (optional, makeStyleView): open the catalog on one style.
     // jobView (optional, makeJobView): open the catalog on one job.
-    open(inventoryTitle, inventoryItems, addType, variantsByName, styleView, jobView) {
+    open(inventoryTitle, inventoryItems, addType, styleView, jobView) {
         this.styleView = styleView;
         this.jobView = jobView;
         this.openTechniqueCatalog(inventoryTitle, inventoryItems, addType,
-            new WuxStyleWorkerBuild().attrBuildDraft, variantsByName);
+            new WuxStyleWorkerBuild().attrBuildDraft);
     }
 
     // Overrides the base class's single-select selectItem: a card's Select toggles
@@ -3828,12 +3721,11 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
         // openRecommendedStylesInspection below, plus Worker-Jobs.js's seeTechniques)
         // opens through here, in 4 round trips like the item catalogs: Loading=1 ->
         // getSectionIDs -> getAttrs -> one setAttrs carrying the rows, the reveal and
-        // Loading=0 together (InspectionPopup.openTechniqueCatalog). variantsByName (optional): Map<techniqueName,
-        // TechniqueData[]> the caller already built while computing the tier-grouped list.
-        openTechniqueInspectionWithLoadingScreen = function (inventoryTitle, inventoryItems, addType, variantsByName, styleView, jobView) {
+        // Loading=0 together (InspectionPopup.openTechniqueCatalog).
+        openTechniqueInspectionWithLoadingScreen = function (inventoryTitle, inventoryItems, addType, styleView, jobView) {
             let attributeHandler = new WorkerAttributeHandler();
             let inspectPopup = new TechniqueInspectionPopup(attributeHandler);
-            inspectPopup.open(inventoryTitle, inventoryItems, addType, variantsByName, styleView, jobView);
+            inspectPopup.open(inventoryTitle, inventoryItems, addType, styleView, jobView);
             let loader = new LoadingScreenHandler(attributeHandler, {hideWithLastWrite: true});
             loader.run();
         },
@@ -3992,88 +3884,6 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
             attributeHandler.run();
         },
 
-        // Swaps a technique card in place to show one of its variants, mirroring
-        // Worker-Actions.js's swapTechniqueVariant (the live Actions tab's own
-        // variant swap) but without the build-stats rank carry-over that only
-        // makes sense for a learned, ranked technique. repeaterId defaults to the
-        // technique catalog's "TechPopupValues" (unlearned browsing cards, with the
-        // catalog-only Select-button gating); passing "RepeatingStyles" instead
-        // reuses this same logic for the Learned Styles section's full-card
-        // display, which has no Select button/Popup_InspectShowAdd concept at all,
-        // so that branch just calls setTechniqueInfo directly.
-        swapCatalogTechniqueVariant = function (eventinfo, repeaterId) {
-            if (repeaterId == undefined) {
-                repeaterId = "TechPopupValues";
-            }
-            let attributeHandler = new WorkerAttributeHandler();
-
-            let repeater = new WorkerRepeatingSectionHandler(repeaterId);
-            let selectedId = repeater.getIdFromFieldName(eventinfo.sourceAttribute);
-
-            let techniqueAttributeHandler = new TechniqueDataAttributeHandler(attributeHandler, "Action");
-            techniqueAttributeHandler.setRepeaterData(repeater, selectedId);
-
-            let selectField = techniqueAttributeHandler.getVariantSelectFieldName();
-            let slotFields = [];
-            for (let i = 0; i < 6; i++) {
-                slotFields.push(techniqueAttributeHandler.getVariantFieldName(i));
-            }
-            // setTechniqueRankButtons (run via setTechniqueInfo below) needs CR fetched
-            // ahead of time too, or it silently falls back to a default of 1 - see
-            // Worker-Actions.js's swapTechniqueVariant for the same caution.
-            // Popup_InspectShowAdd is read here as a plain worker attribute fetch, not
-            // an HTML field reference, so it's unaffected by the repeating-section
-            // rescoping issue that ruled out reading it directly in the popup HTML
-            // (see printCatalogRequirementSection, WuxGS-Base.js) - the row's own
-            // "can select" flag (piggybacked on TechRequirement's base slot) needs to
-            // be re-derived here too, since setTechniqueCatalogInfo rewrites it. Same
-            // for the affinity/element-restriction fields (see initializePopup,
-            // TechniqueInspectPopupAttributeHandler above) - swapping needs to
-            // re-apply the same variant filtering the initial population used.
-            let isCatalog = repeaterId === "TechPopupValues";
-            let mods = [
-                selectField, WuxDef.GetVariable("CR"),
-                WuxDef.GetVariable("Affinity"), WuxDef.GetVariable("AdvancedAffinity"), WuxDef.GetVariable("Ancestry"),
-                WuxDef.GetVariable("Forme_ShowFromNonElement")
-            ].concat(slotFields);
-            if (isCatalog) {
-                mods.push(WuxDef.GetVariable("Popup_InspectShowAdd"));
-            }
-            attributeHandler.addMod(mods);
-
-            attributeHandler.addGetAttrCallback(function (attrHandler) {
-                // Submitted as i+1 (1-6), not the raw 0-5 slot index - see printVariants,
-                // WuxGS-FeatureDisplayBuilder.js, for why.
-                let slotIndex = attrHandler.parseInt(selectField) - 1;
-                if (isNaN(slotIndex) || slotIndex < 0 || slotIndex >= slotFields.length) {
-                    return;
-                }
-                let slotValue = attrHandler.parseString(slotFields[slotIndex]);
-                let separatorIndex = slotValue.indexOf(":");
-                if (separatorIndex == -1) {
-                    return;
-                }
-                let technique = WuxTechs.Get(slotValue.substring(separatorIndex + 1));
-                if (technique == undefined) {
-                    return;
-                }
-                let showElementRestricted = attrHandler.parseString(WuxDef.GetVariable("Forme_ShowFromNonElement")) != "0";
-                let userAffinities = showElementRestricted ? undefined : getUserAffinities(attrHandler);
-                if (isCatalog) {
-                    let canSelectForAdd = attrHandler.parseString(WuxDef.GetVariable("Popup_InspectShowAdd")) == "on";
-                    techniqueAttributeHandler.setTechniqueCatalogInfo(technique,
-                        {excludeCurrent: true, userAffinities: userAffinities}, canSelectForAdd);
-                } else {
-                    // Learned Styles' full-card display has no Select button/
-                    // Popup_InspectShowAdd concept at all (the style is already
-                    // learned) - just re-render the technique itself.
-                    techniqueAttributeHandler.setTechniqueInfo(technique, false,
-                        {excludeCurrent: true, userAffinities: userAffinities});
-                }
-            });
-            attributeHandler.run();
-        },
-
         // Fills in the technique of an owned item's card on the Gear page when its
         // row is opened. repeaterId:
         // the owned item repeater the row is in; the item is its "Gear"-prefixed
@@ -4092,11 +3902,7 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
             let selectedId = repeater.getIdFromFieldName(eventinfo.sourceAttribute);
 
             let itemNameField = repeater.getFieldName(selectedId, WuxDef.Get("Gear").getVariable(`-${WuxDef.GetVariable("ItemName")}`));
-            attributeHandler.addMod([
-                itemNameField,
-                WuxDef.GetVariable("Affinity"), WuxDef.GetVariable("AdvancedAffinity"), WuxDef.GetVariable("Ancestry"),
-                WuxDef.GetVariable("Forme_ShowFromNonElement")
-            ]);
+            attributeHandler.addMod(itemNameField);
 
             attributeHandler.addGetAttrCallback(function (attrHandler) {
                 let item = WuxItems.Get(attrHandler.parseString(itemNameField));
@@ -4108,12 +3914,10 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
                 if (technique == undefined) {
                     return;
                 }
-                let showElementRestricted = attrHandler.parseString(WuxDef.GetVariable("Forme_ShowFromNonElement")) != "0";
-                let userAffinities = showElementRestricted ? undefined : getUserAffinities(attrHandler);
 
                 let techniqueAttributeHandler = new TechniqueDataAttributeHandler(attrHandler, "Action");
                 techniqueAttributeHandler.setRepeaterData(repeater, selectedId);
-                techniqueAttributeHandler.setTechniqueInfo(technique, false, {excludeCurrent: true, userAffinities: userAffinities});
+                techniqueAttributeHandler.setTechniqueInfo(technique, false);
             });
             attributeHandler.run();
         },
@@ -4262,30 +4066,6 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
     };
 
     const performStyleFilterInspection = function (filters, title) {
-        // Also returns the variants list it already fetched (not just display/
-        // iconAffinities) - addTierGroup below collects these into variantsByName
-        // so the catalog card population step (TechniqueInspectPopupAttributeHandler.
-        // setInventoryItemData -> setTechniqueVariants, WJS-Service.js) doesn't have
-        // to call WuxTechs.Filter(style=name) a second time for the same technique
-        // moments later. WuxTechs.Get/Filter never cache (WJS-TechDef.js) - every
-        // call reconstructs a fresh TechniqueData + effects/formulas, so avoiding a
-        // second identical call per rendered card is a real, measurable saving.
-        let displayCallback = function (technique) {
-            let iconAffinities = technique.getAffinityParts();
-            let variants = WuxTechs.Filter(new DatabaseFilterData("style", technique.name));
-
-            for (let i = 0; i < variants.length; i++) {
-                let variantTechnique = variants[i];
-                let variantParts = variantTechnique.getAffinityParts();
-                for (let j = 0; j < variantParts.length; j++) {
-                    if (!iconAffinities.includes(variantParts[j])) {
-                        iconAffinities.push(variantParts[j]);
-                    }
-                }
-            }
-            return { display: technique.name, iconAffinities: iconAffinities, variants: variants };
-        };
-
         let attributeHandler = new WorkerAttributeHandler();
         addLearnedStyleSetSection(attributeHandler);
         attributeHandler.addMod([
@@ -4333,10 +4113,6 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
             let inventoryItemHandler = new InspectionInventoryItemHandler();
             let sortedStyles = WuxTechs.SortFilteredTechniquesByRequirement(learnableStyles.concat(unlearnableStyles));
             let maxTier = 9;
-            // Populated by displayCallback below (variants list it already fetched
-            // per technique) - threaded into openTechniqueInspectionWithLoadingScreen
-            // so catalog population can skip re-fetching the same variants.
-            let variantsByName = new Map();
 
             let addTierGroup = function (tier, isLearnable) {
                 let tierData = sortedStyles.get(tier);
@@ -4346,9 +4122,7 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
                     let requirement = makeRequirement(tier, affinity, userCr, userAffinities);
 
                     techsByAffinity.forEach(function (technique) {
-                        let result = displayCallback(technique);
-                        variantsByName.set(technique.name, result.variants);
-                        let styleItem = new InspectionInventoryItem(result.display, technique.name, false, undefined, undefined, result.iconAffinities);
+                        let styleItem = new InspectionInventoryItem(technique.name, technique.name, false, undefined, undefined, technique.getAffinityParts());
                         applyRequirement(styleItem, requirement);
                         inventoryItemHandler.addItem(styleItem);
                     });
@@ -4364,7 +4138,7 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
                 }
             }
 
-            openTechniqueInspectionWithLoadingScreen(title, inventoryItemHandler.items, ["Add Style"], variantsByName);
+            openTechniqueInspectionWithLoadingScreen(title, inventoryItemHandler.items, ["Add Style"]);
         });
 
         attributeHandler.run();
@@ -4542,58 +4316,35 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
             // Techniques of styles the character already knows are left out.
             let learnedStyleKeys = readLearnedStyleKeys(attrHandler);
 
-            // All base style techniques (techSet == "Style")
-            let allStyleNames = [...WuxTechs.GetSortedGroup("style", "Style"), "Style"];
-            let allStyleTechs = WuxTechs.Filter([new DatabaseFilterData("style", allStyleNames)]);
-            let allBaseStyles = allStyleTechs.filter(function (t) { return t.techSet === "Style"; });
+            let allBaseStyles = getFilteredBaseStyles([]);
 
-            // Skill filter: styles where any technique has a matching plain skill
+            // Skill filter: techniques with a matching plain skill
             let skillMatchedStyleNames = new Set();
             let styleNameToSkills = new Map();
             if (allSkillTitles.size > 0) {
-                let skillMatchedTechs = WuxTechs.Filter([
-                    new DatabaseFilterData("skill", [...allSkillTitles]),
-                    new DatabaseFilterData("style", allStyleNames)
-                ]);
+                let skillMatchedTechs = getFilteredBaseStyles([new DatabaseFilterData("skill", [...allSkillTitles])]);
                 for (let i = 0; i < skillMatchedTechs.length; i++) {
                     let tech = skillMatchedTechs[i];
-                    let baseStyleName = undefined;
-                    if (tech.techSet === "Style") {
-                        baseStyleName = tech.name;
-                    } else {
-                        let base = WuxTechs.Get(tech.techSet);
-                        if (base != undefined && base.techSet === "Style") {
-                            baseStyleName = base.name;
-                        }
+                    skillMatchedStyleNames.add(tech.name);
+                    if (!styleNameToSkills.has(tech.name)) {
+                        styleNameToSkills.set(tech.name, new Set());
                     }
-                    if (baseStyleName == undefined) continue;
-                    skillMatchedStyleNames.add(baseStyleName);
-                    if (!styleNameToSkills.has(baseStyleName)) {
-                        styleNameToSkills.set(baseStyleName, new Set());
-                    }
-                    styleNameToSkills.get(baseStyleName).add(tech.skill);
+                    styleNameToSkills.get(tech.name).add(tech.skill);
                 }
             }
 
-            // Item trait filter: styles where any technique requires an equipped trait
+            // Item trait filter: techniques that require an equipped trait
             let itemTraitMatchedStyleNames = new Set();
             if (equippedItemTraits.length > 0) {
                 for (let i = 0; i < allBaseStyles.length; i++) {
                     let baseStyle = allBaseStyles[i];
-                    let styleTechs = WuxTechs.Filter([new DatabaseFilterData("style", baseStyle.name)]);
-                    let matched = false;
-                    for (let j = 0; j < styleTechs.length && !matched; j++) {
-                        let tech = styleTechs[j];
-                        if (!tech.itemTraits || tech.itemTraits === "") continue;
-                        let traits = tech.itemTraits.split(";").map(function (s) { return s.trim(); }).filter(function (s) { return s !== ""; });
-                        if (traits.some(function (traitKey) {
-                            let def = WuxDef.Get(traitKey);
-                            return def != undefined && equippedItemTraits.includes(def.getTitle());
-                        })) {
-                            matched = true;
-                        }
+                    let traits = (baseStyle.itemTraits || "").split(";").map(function (s) { return s.trim(); }).filter(function (s) { return s !== ""; });
+                    if (traits.some(function (traitKey) {
+                        let def = WuxDef.Get(traitKey);
+                        return def != undefined && equippedItemTraits.includes(def.getTitle());
+                    })) {
+                        itemTraitMatchedStyleNames.add(baseStyle.name);
                     }
-                    if (matched) itemTraitMatchedStyleNames.add(baseStyle.name);
                 }
             }
 
@@ -4624,10 +4375,6 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
             let inventoryItemHandler = new InspectionInventoryItemHandler();
             let sortedStyles = WuxTechs.SortFilteredTechniquesByRequirement(learnableStyles.concat(unlearnableStyles));
             let maxTier = 9;
-            // Populated below (variants list already fetched per technique) -
-            // threaded into openTechniqueInspectionWithLoadingScreen so catalog
-            // population doesn't re-fetch the same variants a second time.
-            let variantsByName = new Map();
 
             let addTierGroup = function (tier, isLearnable) {
                 let tierData = sortedStyles.get(tier);
@@ -4637,16 +4384,7 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
                     let requirement = makeRequirement(tier, affinity, userCr, userAffinities);
 
                     techsByAffinity.forEach(function (technique) {
-                        let iconAffinities = technique.getAffinityParts();
-                        let variants = WuxTechs.Filter(new DatabaseFilterData("style", technique.name));
-                        variantsByName.set(technique.name, variants);
-                        for (let i = 0; i < variants.length; i++) {
-                            let variantParts = variants[i].getAffinityParts();
-                            for (let j = 0; j < variantParts.length; j++) {
-                                if (!iconAffinities.includes(variantParts[j])) iconAffinities.push(variantParts[j]);
-                            }
-                        }
-                        let styleItem = new InspectionInventoryItem(technique.name, technique.name, false, undefined, undefined, iconAffinities);
+                        let styleItem = new InspectionInventoryItem(technique.name, technique.name, false, undefined, undefined, technique.getAffinityParts());
                         applyRequirement(styleItem, requirement);
                         inventoryItemHandler.addItem(styleItem);
                     });
@@ -4664,7 +4402,7 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
                 }
             }
 
-            openTechniqueInspectionWithLoadingScreen("Recommended Styles", inventoryItemHandler.items, ["Add Style"], variantsByName);
+            openTechniqueInspectionWithLoadingScreen("Recommended Styles", inventoryItemHandler.items, ["Add Style"]);
         });
 
         attributeHandler.run();
@@ -4750,7 +4488,6 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
                 || (a.technique.affinity || "").localeCompare(b.technique.affinity || "") || a.index - b.index);
 
             let inventoryItemHandler = new InspectionInventoryItemHandler();
-            let variantsByName = new Map();
             let groupStart = 0;
             while (groupStart < techniques.length) {
                 let first = techniques[groupStart].technique;
@@ -4762,8 +4499,6 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
                 let requirement = makeRequirement(parseInt(first.tier) || 1, first.affinity || "", userCr, userAffinities);
                 for (let i = groupStart; i < groupEnd; i++) {
                     let technique = techniques[i].technique;
-                    // No variant buttons: each variant the style grants is its own card.
-                    variantsByName.set(technique.name, []);
                     let item = new InspectionInventoryItem(technique.name, technique.name, false, undefined, undefined, technique.getAffinityParts());
                     applyRequirement(item, requirement);
                     inventoryItemHandler.addItem(item);
@@ -4772,7 +4507,7 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
             }
 
             pendingStyleCatalogTab = WuxDef.GetVariable(styleKey);
-            openTechniqueInspectionWithLoadingScreen(style.title, inventoryItemHandler.items, ["Add Style"], variantsByName,
+            openTechniqueInspectionWithLoadingScreen(style.title, inventoryItemHandler.items, ["Add Style"],
                 makeStyleView(attrHandler, styleKey, tabSkill));
         });
         attributeHandler.run();
@@ -5343,7 +5078,6 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
         OpenIngsFilterInspection: openIngsFilterInspection,
         OpenRecommendedStylesInspection: openRecommendedStylesInspection,
         SelectInspectionItemFromActiveGroup: selectInspectionItemFromActiveGroup,
-        SwapCatalogTechniqueVariant: swapCatalogTechniqueVariant,
         PopulateItemAssociatedTechnique: populateItemAssociatedTechnique,
         ToggleItemSelected: toggleItemSelected,
         Close: close,

@@ -667,12 +667,11 @@ class WuxWorkerBuildManager {
 	// Several pools (Technique/Attribute/Perk/Advancement) have their own WuxWorkerBuild
 	// subclass overriding updatePoints/getPointsTotal with pool-specific counting rules -
 	// e.g. WuxStyleWorkerBuild ("Technique") charges 1 point per learned style and 1 per
-	// technique rank above 1, and nothing for variants or Basic techniques (see
+	// technique rank above 1, and nothing for Basic techniques (see
 	// StyleWorkerBuildStats.getPointsTotal). Constructing the plain base class here instead (as this used to do
 	// unconditionally) silently drops that filtering: WuxWorkerBuild's own getPointsTotal
-	// sums every build-stat entry regardless of group, so it counted the base style AND
-	// every one of its variants as separate points - inflating the spent-point total by
-	// however many variants each already-learned style has, every time this manager's
+	// sums every build-stat entry regardless of group, inflating the spent-point total every
+	// time this manager's
 	// setAttributeHandlerPoints ran (level up, spending Advancement points into another
 	// pool, etc.), clobbering the correct value the pool's own dedicated worker had set.
 	static createWorker(definitionId) {
@@ -1200,8 +1199,8 @@ class StyleWorkerBuildStats extends WorkerBuildStats {
 
 	// A learned style (group StyleSetGroup, keyed by its AutoFilter definition
 	// name) costs 1 point and grants all of its techniques at rank 1. A technique
-	// entry in group "Style" is a rank: each rank above 1 costs a point. Variants
-	// (group: their base's name) and Basic techniques cost nothing. A style an
+	// entry in group "Style" is a rank: each rank above 1 costs a point. Basic
+	// techniques cost nothing. A style an
 	// Awakening perk grants (value PerkValue) is free.
 	getPointsTotal() {
 		if (this.keys == undefined) {
@@ -1359,18 +1358,6 @@ class WuxStyleWorkerBuild extends WuxWorkerBuild {
 	}
 
 	getTechniqueData(techniqueName) {
-		// Rank is shared across variants and always stored under the base technique's
-		// name - a true variant must always defer to its root's entry, checked before
-		// any direct match. Otherwise a variant that ever got ranked independently
-		// before rank-sharing existed would keep reading its own stale entry forever,
-		// since a direct match would always win over falling back to the root.
-		let technique = WuxTechs.Get(techniqueName);
-		if (technique != undefined) {
-			let rootName = technique.getRootName();
-			if (rootName != techniqueName) {
-				return this.getTechniqueData(rootName);
-			}
-		}
 		if (this.styledTechniqueData.hasOwnProperty(techniqueName)) {
 			return this.styledTechniqueData[techniqueName];
 		}
@@ -1730,12 +1717,11 @@ class TechniqueDataAttributeHandler extends DatabaseItemAttributeHandler {
 	// both the card's own effect text AND the roll template embedded in the
 	// "Use" button below from the exact same displayData instance, so both
 	// pick up the character-aware text from this one change.
-	setTechniqueInfo (technique, setUse, variantOptions, characterAttributeHandler) {
+	setTechniqueInfo (technique, setUse, characterAttributeHandler) {
 		this.clearTechniqueInfo();
 		let displayData = new TechniqueDisplayData(technique, undefined, characterAttributeHandler);
 
 		this.setTechniqueHeaderInfo(technique, displayData);
-		this.setTechniqueVariants(technique, variantOptions);
 		this.setTechniqueEffectsInfo(technique, displayData);
 
 		if (setUse) {
@@ -1748,23 +1734,19 @@ class TechniqueDataAttributeHandler extends DatabaseItemAttributeHandler {
 			if (characterAttributeHandler != undefined) {
 				let referenceAttributeHandler = Object.create(characterAttributeHandler);
 				referenceAttributeHandler.useAttributeReferences = true;
-				let useTechnique = WuxTechs.Get(technique.name);
+				let useTechnique = WuxCustomTechs.Copy(technique);
 				useDisplayData = new TechniqueDisplayData(useTechnique, undefined, referenceAttributeHandler);
 			}
 			this.setTechniqueUseRollTemplate(technique, useDisplayData);
 		}
 	}
 	// Entry point for the technique catalog (Worker-InspectPopup.js's
-	// TechniqueInspectPopupAttributeHandler.setInventoryItemData and
-	// swapCatalogTechniqueVariant) - layers the select section on top of the same
-	// technique info every other context uses, without touching setTechniqueInfo
-	// itself so the live Actions tab is unaffected. variantOptions is passed
-	// straight through to setTechniqueInfo's own variant list rebuild - used by
-	// swapCatalogTechniqueVariant with {excludeCurrent: true} so the variant just
-	// swapped to drops out of its own button row. canSelect is whether the select
-	// button should be shown for this row at all (see setTechniqueRequirement).
-	setTechniqueCatalogInfo(technique, variantOptions, canSelect) {
-		this.setTechniqueInfo(technique, false, variantOptions);
+	// TechniqueInspectPopupAttributeHandler.setInventoryItemData) - layers the select
+	// section on top of the same technique info every other context uses, without touching
+	// setTechniqueInfo itself so the live Actions tab is unaffected. canSelect is whether the
+	// select button should be shown for this row at all (see setTechniqueRequirement).
+	setTechniqueCatalogInfo(technique, canSelect) {
+		this.setTechniqueInfo(technique, false);
 		this.setTechniqueRequirement(canSelect);
 	}
 	// In the catalog (the Actions page's rows use it for setUnusableReason),
@@ -1788,121 +1770,6 @@ class TechniqueDataAttributeHandler extends DatabaseItemAttributeHandler {
 		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
 			this.getVariable("TechRequirement", WuxDef._max), "0");
 	}
-	// Up to 6 variant slots (5 elements + Neutral) are packed two-per-attribute using
-	// base+max, so only the single "TechVariant" definition is needed: pair 0 is the
-	// plain attribute, pairs 1/2 use "1"/"2" as an extra suffix ahead of _max. Pair 3
-	// (base only, no max) is a shared click trigger - each button submits its own slot
-	// index (0-5) there, since a checkbox click would otherwise overwrite a display slot.
-	getVariantFieldName(slotIndex) {
-		let pairIndex = Math.floor(slotIndex / 2);
-		let pairSuffix = pairIndex == 0 ? "" : `${pairIndex}`;
-		return slotIndex % 2 == 1
-			? this.getVariable("TechVariant", `${pairSuffix}${WuxDef._max}`)
-			: this.getVariable("TechVariant", pairSuffix);
-	}
-	getVariantSelectFieldName() {
-		return this.getVariable("TechVariant", "3");
-	}
-	// variantOptions (only passed by the FormeTechniques repeater's own callers - see
-	// Worker-Actions.js - so other contexts like the Inspect Popup keep showing every
-	// variant unfiltered):
-	//   excludeCurrent        - drop the technique currently on display from its own button row.
-	//   userAffinities        - drop variants the character can't use for lacking the affinity.
-	//   precomputedCandidates - the technique's sibling variants, if the caller already
-	//                           fetched them (WuxTechs.Filter(style=technique.name)) a
-	//                           moment ago and doesn't want this method re-fetching an
-	//                           identical result (see TechniqueInspectionPopup.open's
-	//                           variantsByName, Worker-InspectPopup.js). Only used when
-	//                           technique is already its own root - WuxTechs.Get/Filter
-	//                           never cache, so every call reconstructs fresh objects.
-	setTechniqueVariants(technique, variantOptions) {
-		// Fixed per-element slot index rather than packing candidates sequentially from
-		// 0: with only 2 members in a family, "the other one" would always land in slot
-		// 0 regardless of which is currently active, so toggling back and forth submits
-		// the same index twice in a row - Roll20 only fires change on an actual value
-		// transition, so the second click would silently do nothing. A stable index per
-		// element means switching either direction always changes the click field's value.
-		let elementSlotIndex = {"Neutral": 0, "Wood": 1, "Fire": 2, "Earth": 3, "Metal": 4, "Water": 5};
-		// Each slot holds "ElementName:TechniqueName" - the display builder's CSS reads
-		// the ElementName prefix to pick the button's icon, and clicking a button reads
-		// the TechniqueName half to switch which variant is being displayed. The slots
-		// always represent the base technique plus every one of its sibling variants,
-		// regardless of which of them is the one currently on display. excludeCurrent
-		// is deliberately NOT applied here (see below, after slots are built) -
-		// filtering the candidate pool before computing slots let Stage2/Stage3's
-		// dynamic "first free slot" placement land on a different index depending on
-		// which technique was excluded, so the same technique pair could end up
-		// sharing an index from one viewing direction but not the other. Roll20 only
-		// fires a change event when a button's submitted index actually differs from
-		// the field's current value, so a coincidental index match made that
-		// direction's click silently do nothing.
-		let rootName = technique.getRootName();
-		// technique is already the object WuxTechs.Get(rootName) would reconstruct
-		// whenever it's already its own root (the common case for base styles) -
-		// WuxTechs.Get/Filter never cache, so reusing the instance already in hand
-		// avoids rebuilding an identical TechniqueData for no reason.
-		let root = rootName === technique.name ? technique : WuxTechs.Get(rootName);
-		let candidates = (variantOptions?.precomputedCandidates != undefined && rootName === technique.name)
-			? [root].concat(variantOptions.precomputedCandidates)
-			: [root].concat(WuxTechs.Filter(new DatabaseFilterData("style", rootName)));
-		if (variantOptions?.userAffinities != undefined) {
-			candidates = candidates.filter(tech => tech.hasRequiredAffinity(variantOptions.userAffinities));
-		}
-		let slots = [0, 0, 0, 0, 0, 0];
-		// A variant with no affinity, or with more than one element, doesn't get
-		// a single element's icon - only one candidate can occupy the actual
-		// Neutral slot (the root always claims it, see below), and a multi-element
-		// variant would otherwise show up under every one of its elements' slots
-		// at once instead of once. Either case is queued here and placed into a
-		// leftover slot afterward as Stage2, then Stage3 (WCSS-Specialized.css
-		// renders these as a progressively darker Neutral icon with a "II"/"III"
-		// badge) rather than setting an element icon per affinity part.
-		let universalCandidates = [];
-		candidates.forEach(tech => {
-			// The root's own affinity states what's required to USE it, not which
-			// slot it occupies as a variant - some root techniques list every
-			// element to mean "usable with any of them" (not 5 separate variant
-			// forms), which would otherwise fill every element slot with the root
-			// itself. The root always represents the neutral/base slot in the
-			// switcher regardless of its own affinity requirement.
-			if (tech.name == rootName) {
-				slots[elementSlotIndex["Neutral"]] = `Neutral:${tech.name}`;
-				return;
-			}
-			let affinityParts = tech.getAffinityParts();
-			let isUniversal = affinityParts.length !== 1 || affinityParts[0] === "Neutral";
-			if (isUniversal) {
-				universalCandidates.push(tech);
-				return;
-			}
-			affinityParts.forEach(part => {
-				slots[elementSlotIndex[part]] = `${part}:${tech.name}`;
-			});
-		});
-		let stageNames = ["Stage2", "Stage3"];
-		let stageIndex = 0;
-		for (let i = 0; i < slots.length && stageIndex < universalCandidates.length && stageIndex < stageNames.length; i++) {
-			if (slots[i] === 0) {
-				slots[i] = `${stageNames[stageIndex]}:${universalCandidates[stageIndex].name}`;
-				stageIndex++;
-			}
-		}
-
-		// Now that every OTHER slot's position is settled, drop the technique
-		// already on display from its own slot (see the comment above candidates)
-		// without disturbing where anything else landed.
-		if (variantOptions?.excludeCurrent) {
-			let currentIndex = slots.findIndex(slot => slot !== 0 && slot.substring(slot.indexOf(":") + 1) == technique.name);
-			if (currentIndex !== -1) {
-				slots[currentIndex] = 0;
-			}
-		}
-
-		for (let i = 0; i < 6; i++) {
-			this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
-				this.getVariantFieldName(i), slots[i]);
-		}
-	}
 	setTechniqueHeaderInfo(technique, displayData) {
 		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
 			this.getVariable("TechTrueName"), technique.name);
@@ -1923,6 +1790,9 @@ class TechniqueDataAttributeHandler extends DatabaseItemAttributeHandler {
 		// note is piggybacked onto TechLimit's max slot.
 		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
 			this.getVariable("TechDisplayType"), displayData.actionLabel);
+		// Whether it gives its user Qi, for the card's side bar, on TechDisplayType's max slot.
+		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
+			this.getVariable("TechDisplayType", WuxDef._max), displayData.givesQi ? "1" : "0");
 		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
 			this.getVariable("TechLimit"), displayData.limits == "" ? 0 : displayData.limits);
 		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
@@ -2031,10 +1901,6 @@ class TechniqueDataAttributeHandler extends DatabaseItemAttributeHandler {
 		// Version is piggybacked onto TechName's max slot.
 		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
 			this.getVariable("TechName", WuxDef._max), "");
-		for (let i = 0; i < 6; i++) {
-			this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
-				this.getVariantFieldName(i), 0);
-		}
 		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
 			this.getVariable("TechActionName"), "");
 		// Action tooltip is piggybacked onto TechActionName's max slot.
@@ -2042,6 +1908,8 @@ class TechniqueDataAttributeHandler extends DatabaseItemAttributeHandler {
 			this.getVariable("TechActionName", WuxDef._max), "");
 		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
 			this.getVariable("TechDisplayType"), "");
+		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
+			this.getVariable("TechDisplayType", WuxDef._max), "0");
 		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
 			this.getVariable("TechLimit"), 0);
 		// Range note is piggybacked onto TechLimit's max slot.
@@ -2094,7 +1962,7 @@ class TechniqueDataAttributeHandler extends DatabaseItemAttributeHandler {
 		// rewritten, even for attributes this rebuild never otherwise touches, so a
 		// trigger left holding a stale "on" from an earlier click (or never
 		// explicitly written at all) can get re-reported and pop the Manual back
-		// open on an unrelated variant swap. Writing "0" here every
+		// open on an unrelated rebuild. Writing "0" here every
 		// time means that re-fire (if it happens) reports newValue "0", which fails
 		// openTechniqueMoreInfo's own "on" check instead of passing it.
 		["TechActionName", "TechTargetType", "TechTraits", "TechCoreEffect", "TechCheckEffect", "TechWillBreakEffect"].forEach((attribute) => {
@@ -2215,11 +2083,8 @@ class ItemDataAttributeHandler extends DatabaseItemAttributeHandler {
 	// technique write entirely - for callers (ItemInspectPopupAttributeHandler.
 	// setInventoryItemData, Worker-InspectPopup.js) that populate the technique
 	// block themselves via their own TechniqueDataAttributeHandler call right
-	// after, with excludeCurrent/userAffinities options setItemInfo's internal
-	// call never passes. Without this, every technique-bearing item paid for
-	// the full technique computation (header/effects writes plus a
-	// WuxTechs.Filter() variant lookup) TWICE per row - once here, unfiltered
-	// and immediately discarded, then again correctly by the caller.
+	// after. Without this, every technique-bearing item paid for the full
+	// technique computation TWICE per row.
 	setItemInfoWithoutTechnique (item) {
 		this.clearItemInfo();
 		this.setSharedItemInfo(item);

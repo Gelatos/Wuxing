@@ -13,6 +13,7 @@ export const outputs = {
         S("WJS-Loader.js"),
         S("WAPI-Database.js"),
         S("WAPI-Filter.js"),
+        S("WAPI-CustomTechs.js"),
         S("WAPI-Messages.js"),
         S("WAPI-Definitions.js"),
         S("WJS-Service.js"),
@@ -35,6 +36,7 @@ export const outputs = {
     "Wux2API.js": [
         S("WAPI-Service.js"),
         S("WAPI-Filter.js"),
+        S("WAPI-CustomTechs.js"),
         S("WAPI-Combat.js"),
         S("WAPI-Messages.js"),
         S("WAPI-Target.js"),
@@ -60,6 +62,7 @@ export const outputs = {
 export const GENERATOR_FILES = [
     S("WAPI-Database.js"),
     S("WAPI-Filter.js"),
+    S("WAPI-CustomTechs.js"),
     G("DataFormatter.js"),
     G("WuxGS-TechniqueAssessment.js"),
     G("WuxGS-MainSheet.js"),

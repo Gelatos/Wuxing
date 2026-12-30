@@ -5,7 +5,7 @@ class BaseFeatureDisplayBuilder {
         this.headContents = "";
     }
 
-    // Shown in the card's header, right under the rank and variant controls (the
+    // Shown in the card's header, right under the title row (the
     // catalog popup's Select button).
     setHeadContents(headContents) {
         this.headContents = headContents;
@@ -68,8 +68,7 @@ class BaseFeatureDisplayBuilder {
 
     printHeaderBlock() {}
     // Title row (name, then the action/group chip and limit chip grouped so they can
-    // stack when the name needs the room), then the rank and variant
-    // controls, then headContents (setHeadContents), then intro (a technique's
+    // stack when the name needs the room), then headContents (setHeadContents), then intro (a technique's
     // flavor text), then contents (the info strip: range/target/cost, or
     // bulk/value/type).
     printHeaderBlockField(contents, intro) {
@@ -82,7 +81,6 @@ class BaseFeatureDisplayBuilder {
                 </div>
             </div>
             ${this.printUnusableWarning()}
-            ${this.printControls()}
             ${this.headContents}
             ${intro != undefined ? intro : ""}
             ${contents}
@@ -137,11 +135,6 @@ class BaseFeatureDisplayBuilder {
         return `<span class="wuxFeatLimit">${contents}</span>`;
     }
 
-    printControls() {
-        let contents = `${this.printVariants()}`;
-        return contents.trim() == "" ? "" : `<div class="wuxFeatControls">${contents}</div>`;
-    }
-
     // One labelled box of the info strip under the title.
     printCellField (cellClass, label, main, note) {
         return `<div class="wuxFeatCell${cellClass != "" ? ` ${cellClass}` : ""}">
@@ -150,8 +143,6 @@ class BaseFeatureDisplayBuilder {
             ${note != undefined ? note : ""}
         </div>`;
     }
-
-    printVariants() {}
 
     printActionType() {}
     printActionTypeField (input, contents) {
@@ -193,16 +184,6 @@ class BaseTechniqueDisplayBuilder extends BaseFeatureDisplayBuilder {
 
     constructor() {
         super();
-    }
-
-    // BaseFeatureDisplayBuilder's own printVariants() stub returns undefined
-    // (no return statement), which prints literally as the string "undefined" -
-    // TechniqueRepeaterDisplayBuilder (real variant-switcher buttons) overrides
-    // this with actual content, but every static/non-repeater technique builder
-    // (TechniqueDisplayBuilder and its subclasses) never did, matching the same
-    // bug already fixed for BaseItemDisplayBuilder.
-    printVariants() {
-        return "";
     }
 
     // Technique-scoped override of BaseFeatureDisplayBuilder.printTooltip -
@@ -350,7 +331,8 @@ class TechniqueDisplayBuilder extends BaseTechniqueDisplayBuilder {
         return `<input type="hidden" class="wuxFeatElement-flag" value="${this.displayData.technique.getSingleElement()}">`;
     }
     printAccentFlag() {
-        return `<input type="hidden" class="wuxFeatAccent-flag" value="${this.displayData.actionType}">`;
+        return `<input type="hidden" class="wuxFeatGivesQi-flag" value="${this.displayData.givesQi ? "1" : "0"}">
+        <input type="hidden" class="wuxFeatAccent-flag" value="${this.displayData.actionType}">`;
     }
     printActionType () {
         return this.printActionTypeField(
@@ -586,7 +568,8 @@ class TechniqueRepeaterDisplayBuilder extends BaseTechniqueDisplayBuilder {
     }
 
     printAccentFlag() {
-        return `<input type="hidden" class="wuxFeatAccent-flag" name="${this.getActionTypeAttribute("TechDisplayType")}" value="0">`;
+        return `<input type="hidden" class="wuxFeatGivesQi-flag" name="${this.getActionTypeAttribute("TechDisplayType", WuxDef._max)}" value="0">
+        <input type="hidden" class="wuxFeatAccent-flag" name="${this.getActionTypeAttribute("TechDisplayType")}" value="0">`;
     }
     printName() {
         let contents = this.printTechniqueName(this.printSpanActionTypeAttribute("TechName"));
@@ -599,34 +582,6 @@ class TechniqueRepeaterDisplayBuilder extends BaseTechniqueDisplayBuilder {
     printLimit() {
         let fieldName = this.getActionTypeAttribute("TechLimit");
         return WuxSheetMain.HiddenSpanField(fieldName, this.printLimitField(this.printSpan(fieldName)));
-    }
-    printVariants() {
-        // 6 slots (2 per attribute pair, base+max - see WJS-Service.js) each hold
-        // "ElementName:TechniqueName". CSS matches the ElementName prefix to pick each
-        // button's icon (WCSS-Specialized.css). Clicking a button submits its own slot
-        // index to the shared select field (pair 3), which Worker-Actions.js /
-        // Worker-InspectPopup.js read to find that slot's TechniqueName and swap the
-        // display to it. Submitted as i+1 (1-6), not the raw 0-5 index - slot 0's
-        // button would otherwise submit "0", the same sentinel this codebase uses
-        // everywhere for "off/unset", so if the field's current value was already
-        // "0" (its normal resting state), clicking that one button was a no-op:
-        // Roll20 only fires change on an actual value transition. Both swap handlers
-        // subtract 1 back off before indexing into their own 0-based slot arrays.
-        let selectField = this.getActionTypeAttribute("TechVariant", "3");
-        let buttons = "";
-        for (let i = 0; i < 6; i++) {
-            let pairIndex = Math.floor(i / 2);
-            let pairSuffix = pairIndex == 0 ? "" : `${pairIndex}`;
-            let fieldName = i % 2 == 1
-                ? this.getActionTypeAttribute("TechVariant", `${pairSuffix}${WuxDef._max}`)
-                : this.getActionTypeAttribute("TechVariant", pairSuffix);
-            buttons += `<input type="hidden" class="wuxTechVariant-flag" name="${fieldName}" value="0">
-            ${WuxSheetMain.Button(selectField, "", "wuxTechVariantButton", `${i + 1}`)}`;
-        }
-        // Each slot is a fixed element index (see WJS-Service.js), not sequentially
-        // packed, so no single slot reliably indicates "nothing to show" - the whole
-        // row hides in CSS instead, based on whether any of the 6 flags is non-empty.
-        return `<div class="wuxTechVariantButtons"><span class="wuxTechVariantButtonsLabel">Variant</span>${buttons}</div>`;
     }
     // The chip shows the action type alone (TechDisplayType); its limit has its
     // own chip (printLimit). Its flag colours the chip by type (WCSS-Footer.css).
@@ -772,7 +727,7 @@ class TechniqueRepeaterDisplayBuilderUsable extends TechniqueRepeaterDisplayBuil
     // technique section and the Learned Styles list already use
     // (printCatalogItemTechniqueSection/addStyleListRepeaterContents,
     // WuxGS-Base.js: wuxShowEffectsButton class, TechShowEffects attribute,
-    // HiddenFieldToggle). Name/Variants buttons
+    // HiddenFieldToggle). The name
     // and the header's Action Type/Range/Cost row (printHeaderBlockField
     // below) stay visible regardless of this toggle - only printInfoBlock's
     // effects gate on it.
@@ -799,8 +754,7 @@ class TechniqueRepeaterDisplayBuilderUsable extends TechniqueRepeaterDisplayBuil
     }
 
     // Overrides BaseFeatureDisplayBuilder's own version only to add the
-    // toggle button's own row below the header - Name/Variants/Rank
-    // buttons/Action Type/Range/Target/Cost (everything printHeaderBlockField
+    // toggle button's own row below the header - Name/Action Type/Range/Target/Cost (everything printHeaderBlockField
     // already prints) stay visible either way, matching the header of every
     // other technique display in the app; only printInfoBlock's effects
     // (below) collapse.
@@ -831,13 +785,6 @@ class TechniqueRepeaterDisplayBuilderUsable extends TechniqueRepeaterDisplayBuil
 class BaseItemDisplayBuilder extends BaseFeatureDisplayBuilder {
     constructor() {
         super();
-    }
-
-    // Items have no variants concept - overrides the inherited stub (which
-    // returns undefined, printed literally as the string "undefined" by
-    // printHeaderBlockField's template) with an explicit empty string.
-    printVariants() {
-        return "";
     }
 
     // Title row, the flavor text just under it (as on technique cards), the

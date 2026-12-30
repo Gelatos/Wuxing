@@ -226,12 +226,12 @@ class TokenTargetData extends TargetData {
         super.importTokenData(token);
     }
 
-    importTokenDataOnPlayerPage() {
-        let tokens = findObjs({
-            _pageid: Campaign().get("playerpageid"),
-            _type: "graphic",
-            represents: this.charId
-        });
+    // Its token on the page given, or else the players' page, or else any page (the GM may be
+    // using a technique on another page than the players').
+    importTokenDataOnPlayerPage(pageId) {
+        let allTokens = findObjs({_type: "graphic", represents: this.charId});
+        let tokens = [pageId, Campaign().get("playerpageid")].map(page => allTokens.filter(token => token.get("_pageid") == page))
+            .find(pageTokens => pageTokens.length > 0) || allTokens;
         if (tokens.length == 0) {
             return;
         }
@@ -3035,22 +3035,28 @@ var TargetReference = TargetReference || (function () {
             return TokenReference.GetTokenData(state.TargetReference.activeCharacters.targetData[tokenId]);
         },
 
-        getTokenTargetDataByName = function (characterName) {
-            if (state.TargetReference.activeCharacters.nameDatabase[characterName] == undefined) {
-                let tokenTargetData = new TokenTargetData();
-                tokenTargetData.importCharacterByName(characterName);
-                if (tokenTargetData.charId == "") {
-                    Debug.LogError(`[TargetReference][getTargetDataByName] No target data exists for ${characterName}`);
-                    return undefined;
+        // pageId: optional, the page to look for its token on first.
+        getTokenTargetDataByName = function (characterName, pageId) {
+            let trackedId = state.TargetReference.activeCharacters.nameDatabase[characterName];
+            // The token it was added to a conflict with may be gone since: then look for another.
+            if (trackedId != undefined && getObj("graphic", trackedId) != undefined) {
+                let tracked = TokenReference.GetTokenData(state.TargetReference.activeCharacters.targetData[trackedId]);
+                if (tracked != undefined) {
+                    return tracked;
                 }
-                tokenTargetData.importTokenDataOnPlayerPage();
-                if (tokenTargetData.tokenId == "") {
-                    Debug.LogError(`[TargetReference][getTargetDataByName] No token data exists for ${characterName}`);
-                    return undefined;
-                }
-                return tokenTargetData;
             }
-            return TokenReference.GetTokenData(state.TargetReference.activeCharacters.targetData[state.TargetReference.activeCharacters.nameDatabase[characterName]]);
+            let tokenTargetData = new TokenTargetData();
+            tokenTargetData.importCharacterByName(characterName);
+            if (tokenTargetData.charId == "") {
+                Debug.LogError(`[TargetReference][getTargetDataByName] No target data exists for ${characterName}`);
+                return undefined;
+            }
+            tokenTargetData.importTokenDataOnPlayerPage(pageId);
+            if (tokenTargetData.tokenId == "") {
+                Debug.LogError(`[TargetReference][getTargetDataByName] No token data exists for ${characterName}`);
+                return undefined;
+            }
+            return tokenTargetData;
         },
 
         getTargetDataByName = function (characterName) {

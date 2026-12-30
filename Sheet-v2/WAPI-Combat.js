@@ -38,7 +38,7 @@ var QiActions = QiActions || (function () {
         // A turn gives back the 1/Turn ones.
         startTurn = function (charId) {
             setUsed(charId, false, function (name) {
-                let technique = WuxTechs.Get(name);
+                let technique = WuxCustomTechs.Find(charId, name);
                 return technique != undefined && technique.limits.includes("/Turn");
             });
         },
@@ -109,7 +109,7 @@ var FocusEffects = FocusEffects || (function () {
             let use = row == undefined ? ""
                 : getValue(charId, `${row.get("name").slice(0, -nameField.length)}_${WuxDef.GetVariable("Action_Use")}`);
             if (use == "") {
-                let technique = WuxTechs.Get(techniqueName);
+                let technique = WuxCustomTechs.Find(charId, techniqueName);
                 if (technique == undefined || technique.name == "") {
                     return "0";
                 }
@@ -137,7 +137,7 @@ var FocusEffects = FocusEffects || (function () {
             if (effects.length >= WuxTechSections.FocusEffectCount) {
                 return `${tokenTargetData.displayName} already has ${effects.length} Focus Effects. End one before adding ${techniqueName}`;
             }
-            let technique = WuxTechs.Get(techniqueName);
+            let technique = WuxCustomTechs.Find(charId, techniqueName);
             effects.push({
                 name: techniqueName,
                 use: getUseRoll(charId, techniqueName),
@@ -226,28 +226,28 @@ var FocusEffects = FocusEffects || (function () {
         },
         // The technique that lets this effect be maintained for free, or "".
         getOfferSource = function (charId, techniqueName) {
-            let technique = WuxTechs.Get(techniqueName);
+            let technique = WuxCustomTechs.Find(charId, techniqueName);
             let offer = getOffers(charId).find(entry => technique != undefined && technique.skill == entry.kind);
             return offer == undefined ? "" : offer.source;
         },
         // The kinds of effect a technique lets be maintained for free.
-        getFreeKinds = function (techniqueName) {
-            let technique = WuxTechs.Get(techniqueName);
+        getFreeKinds = function (charId, techniqueName) {
+            let technique = WuxCustomTechs.Find(charId, techniqueName);
             return technique == undefined || technique.effects == undefined ? []
                 : Object.values(technique.effects.values).filter(effect => effect.type == "FreeFocus").map(effect => effect.subType);
         },
         // Whether that is all a technique does (Geo Focus). The area's buttons do it, so there
         // is no need to use the technique; one that also gave Qi would need its use.
-        isOnlyFreeFocus = function (techniqueName) {
-            let kinds = getFreeKinds(techniqueName);
-            return kinds.length > 0 && kinds.length == Object.values(WuxTechs.Get(techniqueName).effects.values).length;
+        isOnlyFreeFocus = function (charId, techniqueName) {
+            let kinds = getFreeKinds(charId, techniqueName);
+            return kinds.length > 0 && kinds.length == Object.values(WuxCustomTechs.Find(charId, techniqueName).effects.values).length;
         },
         // As a round starts: finds which effects may be maintained for free, given the Round Start
         // techniques the character can use. With only one there is nothing to choose, so it is
         // set. Returns the lines for the chat.
         startOffers = function (tokenTargetData, techniqueNames) {
             let charId = tokenTargetData.charId;
-            techniqueNames.forEach(techniqueName => getFreeKinds(techniqueName).forEach(kind => addOffer(charId, kind, techniqueName)));
+            techniqueNames.forEach(techniqueName => getFreeKinds(charId, techniqueName).forEach(kind => addOffer(charId, kind, techniqueName)));
             let names = getEffects(charId).map(effect => effect.name).filter(name => getOfferSource(charId, name) != "");
             if (names.length == 0) {
                 return [];
@@ -896,7 +896,7 @@ var WuxConflictManager = WuxConflictManager || (function () {
                 return true;
             }
 
-            return getRoundStartRows(charId).some(techniqueName => !FocusEffects.IsOnlyFreeFocus(techniqueName));
+            return getRoundStartRows(charId).some(techniqueName => !FocusEffects.IsOnlyFreeFocus(charId, techniqueName));
         },
         // The names of the learned ones, "" for a row that has none.
         getRoundStartRows = function (charId) {
@@ -1552,8 +1552,14 @@ class TechniqueResolverData {
             this.sourceSheetName = this.senderTokenTargetData.charName;
         }
         else {
-            this.senderTokenTargetData = TargetReference.GetTokenTargetDataByName(this.sourceSheetName);
+            this.senderTokenTargetData = TargetReference.GetTokenTargetDataByName(this.sourceSheetName, this.getTargetPageId(contentData[2]));
         }
+    }
+    
+    // The page of the token a technique is used on, undefined without one.
+    getTargetPageId(targetTokenId) {
+        let token = targetTokenId != undefined && targetTokenId.startsWith("-") ? getObj("graphic", targetTokenId) : undefined;
+        return token != undefined ? token.get("_pageid") : undefined;
     }
     
     initializeTechniqueData(data) {
@@ -1593,7 +1599,7 @@ class TechniqueConsumptionResolver extends TechniqueResolverData {
     initializeData(contentData) {
         super.initializeData(contentData);
         if (this.senderTokenTargetData == undefined) {
-            Debug.LogError(`[TechniqueConsumptionResolver] No sender token target data found for content: ${contentData}`);
+            Debug.LogError(`[TechniqueConsumptionResolver] No token found for ${this.sourceSheetName}. Check that it has one on the map, and that its Sheet Name matches its name in the Journal.`);
             return;
         }
         this.tokenEffect = new TokenTargetEffectsData(this.senderTokenTargetData);
@@ -1918,7 +1924,7 @@ class TechniqueUseResolver extends TechniqueResolverData {
             return;
         }
         if (this.senderTokenTargetData == undefined) {
-            Debug.LogError(`[TechniqueUseResolver] No sender token target data found for content: ${contentData}`);
+            Debug.LogError(`[TechniqueUseResolver] No token found for ${this.sourceSheetName}. Check that it has one on the map, and that its Sheet Name matches its name in the Journal.`);
             return;
         }
         this.senderTokenEffect = new TokenTargetEffectsData(this.senderTokenTargetData);

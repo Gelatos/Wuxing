@@ -616,13 +616,8 @@ var WuxWorkerStyles = WuxWorkerStyles || (function () {
                 let styleName = attrHandler.parseString(nameFieldName);
                 Debug.Log(`Deleting Style ${styleName}`);
 
-                let variantStyles = WuxStyles.Filter(new DatabaseFilterData("style", styleName));
-
                 worker.setBuildStatsDraft(attrHandler);
                 worker.removeBuildStat(styleName);
-                for (let variantStyle of variantStyles) {
-                    worker.removeBuildStat(variantStyle.name);
-                }
                 worker.updatePoints(attrHandler);
                 worker.revertBuildStatsDraft(attrHandler);
                 repeater.removeId(selectedId);
@@ -720,28 +715,24 @@ var WuxWorkerStyles = WuxWorkerStyles || (function () {
             attributeHandler.run();
         },
 
-        // Writes the full technique display (header/effects/variants) for one
+        // Writes the full technique display (header/effects) for one
         // RepeatingStyles row, using the same "Action"-prefixed fields and
         // TechniqueDataAttributeHandler.setTechniqueInfo the live Actions tab and
         // technique catalog already use - Roll20 auto-scopes these to whichever
         // repeater's fieldset they're rendered inside (printLearnedStyleFullDisplay,
-        // WuxGS-Base.js), so no new fields were needed. excludeCurrent drops the
-        // style's own variant button from its own row (same reasoning as the
-        // catalog); userAffinities restricts variant buttons to what the character
-        // can actually use, matching the live tab's own variant-button convention -
-        // undefined (no filtering) when "Show Element-Restricted Techniques" is on.
+        // WuxGS-Base.js), so no new fields were needed.
         // TechShowEffects is deliberately left untouched here - it's a per-row user
         // toggle (WuxGS-Base.js), and the compiled HTML's own default ("0", hidden)
         // already covers a freshly-created or never-touched row correctly, so
         // writing it here would just risk stomping a state the player already set.
-        populateStyleTechniqueDisplay = function (attrHandler, repeater, id, styleName, userAffinities) {
+        populateStyleTechniqueDisplay = function (attrHandler, repeater, id, styleName) {
             let technique = WuxTechs.Get(styleName);
             if (technique == undefined) {
                 return;
             }
             let techniqueAttributeHandler = new TechniqueDataAttributeHandler(attrHandler, "Action");
             techniqueAttributeHandler.setRepeaterData(repeater, id);
-            techniqueAttributeHandler.setTechniqueInfo(technique, false, {excludeCurrent: true, userAffinities: userAffinities});
+            techniqueAttributeHandler.setTechniqueInfo(technique, false);
         },
 
         // One-time backfill for styles learned before this display existed - not
@@ -756,22 +747,11 @@ var WuxWorkerStyles = WuxWorkerStyles || (function () {
             let repeater = attributeHandler.getRepeatingSection("RepeatingStyles");
             let formeNameVar = WuxDef.GetVariable("Forme_Name");
             repeater.addFieldNames([formeNameVar]);
-            attributeHandler.addMod([
-                WuxDef.GetVariable("Affinity"), WuxDef.GetVariable("AdvancedAffinity"), WuxDef.GetVariable("Ancestry"),
-                WuxDef.GetVariable("Forme_ShowFromNonElement")
-            ]);
 
             attributeHandler.addGetAttrCallback(function (attrHandler) {
-                let showElementRestricted = attrHandler.parseString(WuxDef.GetVariable("Forme_ShowFromNonElement")) != "0";
-                let advancedAffinities = attrHandler.parseString(WuxDef.GetVariable("AdvancedAffinity")).split(";").map(s => s.trim()).filter(s => s !== "");
-                let userAffinities = showElementRestricted ? undefined : [
-                    attrHandler.parseString(WuxDef.GetVariable("Affinity")),
-                    ...advancedAffinities,
-                    attrHandler.parseString(WuxDef.GetVariable("Ancestry"))
-                ];
                 repeater.ids.forEach(function (id) {
                     let styleName = attrHandler.parseString(repeater.getFieldName(id, formeNameVar));
-                    populateStyleTechniqueDisplay(attrHandler, repeater, id, styleName, userAffinities);
+                    populateStyleTechniqueDisplay(attrHandler, repeater, id, styleName);
                 });
             });
             attributeHandler.run();

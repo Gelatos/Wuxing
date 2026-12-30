@@ -1138,7 +1138,7 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                         ${card(`${WuxSheetMain.Header(sectionDef.getTitle())}
                             ${buildFilterButtons()}
                             ${buildTechniqueSections()}`)}
-                        ${repeatingCustomTechniquesSection()}`;
+                        ${buildCustomTechniques()}`;
                 },
 
                 // The techniques the character is focusing on, above the others and only while
@@ -1538,25 +1538,175 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                         <div class="wuxConsumable">${techDisplayDataBuilder.print()}</div>`;
                 },
 
-                repeatingCustomTechniquesSection = function () {
-                    let repeatingDef = WuxDef.Get("RepeatingCustomTech");
-                    let setDataTechniqueAttr = WuxDef.GetAttribute("Action_SetData");
-
-                    let header = `<span>${repeatingDef.getTitle()}</span>`;
-
-                    let actionDisplay = WuxSheetMain.HiddenFieldToggle(
-                        setDataTechniqueAttr,
-                        printFormTechniqueFullActionDisplay(),
-                        WuxSheetMain.Input("text", setDataTechniqueAttr));
-
-                    let contents = `<div class="wuxRepeatingFlexSection">
-                            <fieldset class="${repeatingDef.getVariable()}">
-                            ${actionDisplay}
+                // The player's own techniques (WuxCustomTechs): a list, and the form that makes and
+                // changes them. Their cards are rows of the sections above, like any other's.
+                // The form's fields are the columns of data/Techniques.json, with the values used
+                // there as the choices.
+                buildCustomTechniques = function () {
+                    let getAttribute = suffix => `attr_${WuxCustomTechs.GetVariable(suffix)}`;
+                    let getRowAttribute = suffix => WuxDef.GetAttribute("Action_SetData", suffix);
+                    let hidden = (name, className) => WuxSheetMain.CustomInput("hidden", name, className, ` value="0"`);
+                    let list = `<div class="wuxNoRepControl wuxCustomTechList">
+                            <fieldset class="${WuxDef.GetVariable("RepeatingCustomTech")}">
+                                <div class="wuxCustomTechRow">
+                                    <div class="wuxCustomTechAbout"><span class="wuxCustomTechName" name="${getRowAttribute("_name")}"></span>
+                                    <span class="wuxCustomTechSummary" name="${getRowAttribute("_summary")}"></span>
+                                    ${hidden(getRowAttribute("_note"), "wuxCustomTechNote-flag")}<span class="wuxCustomTechNote" name="${getRowAttribute("_note")}"></span></div>
+                                    ${WuxSheetMain.Button(getRowAttribute("_edit"), "Edit", "wuxSmallButton wuxPageButton")}
+                                </div>
                             </fieldset>
                         </div>`;
+                    let button = (suffix, title, className) => WuxSheetMain.Button(getAttribute(suffix), title, `wuxSmallButton wuxPageButton${className || ""}`);
+                    return DisplayCoreCharacterSheet.Card(`${WuxSheetMain.Header(WuxDef.GetTitle("RepeatingCustomTech"))}
+                        <div class="wuxCustomTechText">Techniques you make here show in the sections above, by their action type.</div>
+                        ${list}
+                        ${hidden(getAttribute("_editing"), "wuxCustomTechEditing-flag")}
+                        <div class="wuxCustomTechNew">${button("_new", "&#43; New Technique")}</div>
+                        ${hidden(getAttribute("_editing"), "wuxCustomTechEditing-flag")}
+                        <div class="wuxCustomTechForm">
+                            ${buildCustomTechniqueFields(getAttribute)}
+                            ${hidden(getAttribute("_error"), "wuxCustomTechError-flag")}
+                            <div class="wuxCustomTechError"><span name="${getAttribute("_error")}"></span></div>
+                            <div class="wuxCustomTechButtons">${button("_save", "Save", " wuxPagePrimaryButton")}${button("_close", "Cancel")}
+                                ${hidden(getAttribute("_editing"), "wuxCustomTechEditing-flag")}${button("_delete", "Delete", " wuxCustomTechDelete")}</div>
+                        </div>`);
+                },
+                // options: {key, title} each.
+                buildCustomSelect = function (attribute, options) {
+                    return `<select class="wuxInput" name="${attribute}">${options.map(option => `<option value="${option.key}">${option.title}</option>`).join("")}</select>`;
+                },
+                buildCustomField = function (title, input, className) {
+                    return `<label class="wuxCustomTechField${className != undefined ? ` ${className}` : ""}"><span class="wuxCustomTechLabel">${title}</span>${input}</label>`;
+                },
+                // An area that folds away, closed at first. marks: {title, attribute} of the fields
+                // whose names show on the bar while they hold something (isText: a text field, which
+                // must default to blank here too, or Roll20 reads it as "0"), so a closed area
+                // doesn't hide that they do. moreMarks: extra contents for the bar.
+                buildCustomFold = function (title, openAttribute, marks, contents, className, moreMarks) {
+                    return `<div class="wuxCustomTechFold${className != undefined ? ` ${className}` : ""}">
+                        ${WuxSheetMain.CustomInput("hidden", openAttribute, "wuxCustomTechFold-flag", ` value="0"`)}
+                        <div class="wuxCustomTechFoldBar">
+                            <input type="checkbox" class="wuxCustomTechFoldToggle" name="${openAttribute}" value="on">
+                            <span class="wuxCustomTechFoldClosed">&#9656;</span><span class="wuxCustomTechFoldOpen">&#9662;</span>
+                            <span class="wuxCustomTechFoldTitle">${title}</span>
+                            ${marks.map(mark => buildCustomFoldMark(mark.title, mark.attribute, mark.isText)).join("")}${moreMarks || ""}
+                        </div>
+                        <div class="wuxCustomTechFoldBody">${contents}</div>
+                    </div>`;
+                },
+                buildCustomFoldMark = function (title, attribute, isText) {
+                    return `${WuxSheetMain.CustomInput("hidden", attribute, "wuxCustomTechMark-flag", ` value="${isText ? "" : "0"}"`)}<span class="wuxCustomTechMark">${title}</span>`;
+                },
+                buildCustomTechniqueFields = function (getAttribute) {
+                    let techniques = WuxTechs.GetKeys().map(name => WuxTechs.Get(name)).filter(technique => technique.techSet !== "Example");
+                    let getOptions = keys => keys.map(key => ({key: key, title: key}));
+                    // Every value a column has in the data, most used first.
+                    let getUsed = function (property) {
+                        let counts = {};
+                        techniques.map(technique => `${technique[property]}`.trim()).filter(value => value !== "" && value !== "0")
+                            .forEach(value => counts[value] = (counts[value] || 0) + 1);
+                        return Object.keys(counts).sort((a, b) => counts[b] - counts[a] || a.localeCompare(b));
+                    };
+                    let getDefined = group => WuxDef.Filter(new DatabaseFilterData("group", group));
+                    let withNone = (options, title) => [{key: "0", title: title || "None"}].concat(options);
+                    let select = (title, suffix, options, className) => buildCustomField(title, buildCustomSelect(getAttribute(suffix), options), className);
+                    let number = (title, suffix) => buildCustomField(title, WuxSheetMain.CustomInput("number", getAttribute(suffix), "wuxInput", ` min="0" value="0"`));
+                    let text = (title, suffix, placeholder, className) => buildCustomField(title, WuxSheetMain.CustomInput("text", getAttribute(suffix), "wuxInput", ` placeholder="${placeholder}"`), className);
 
-                    return DisplayCoreCharacterSheet.Card(`${WuxSheetMain.Header(header)}
-                    ${contents}`);
+                    let skills = getDefined("Skill").sort((a, b) => a.getTitle().localeCompare(b.getTitle()));
+                    let skillOptions = skills.map(skill => ({key: skill.name.replace("Skill_", ""), title: skill.getTitle()}))
+                        .concat([...new Set(skills.map(skill => skill.subGroup))].sort().map(group => ({key: `${group}:group`, title: `Any ${group}`})))
+                        .concat(getDefined("Attribute").map(attribute => ({key: `${attribute.name.replace("Attr_", "")}:attr`, title: attribute.getTitle().trim()})));
+                    let defenses = getUsed("coreDefense");
+                    let defenseOptions = getOptions(defenses.filter(value => isNaN(value)).sort());
+                    defenseOptions = defenseOptions.concat(WuxCustomTechs.Difficulties.map(difficulty => ({key: difficulty.key, title: `${difficulty.title} (${WuxDef.GetTitle("CR")} + ${difficulty.bonus})`})));
+                    let getKeywordTitle = keyword => WuxDef.GetTitle(`Trait_${keyword.key}`);
+                    let keywordBoxes = WuxCustomTechs.Keywords.map(keyword => `<label class="wuxCustomTechCheckbox"><input type="checkbox" name="${getAttribute(keyword.suffix)}" value="on"><span>${getKeywordTitle(keyword)}</span></label>`).join("");
+                    let traitOptions = getUsed("itemTraits").map(value => ({key: value, title: value.split(";").map(trait => WuxDef.GetTitle(trait.trim())).join(", ")}));
+                    let effects = "";
+                    for (let i = 1; i <= WuxCustomTechs.EffectCount; i++) {
+                        effects += buildCustomTechniqueEffect(getAttribute, i, getDefined);
+                    }
+                    return `<div class="wuxCustomTechGrid">
+                            ${WuxSheetMain.CustomInput("hidden", getAttribute("_action"), "wuxCustomTechAction-flag", ` value="0"`)}
+                            ${WuxSheetMain.CustomInput("hidden", getAttribute("_trigger"), "wuxCustomTechTrigger-flag", ` value=""`)}
+                            ${WuxSheetMain.CustomInput("hidden", getAttribute("_skill"), "wuxCustomTechSkill-flag", ` value="0"`)}
+                            ${text("Name", "_name", "Technique name", "wuxCustomTechWide")}
+                            ${text("Description", "_flavor", "How it looks when used", "wuxCustomTechWide")}
+                            ${select("Action", "_action", WuxTechSections.Sections.filter(section => section.key !== "Other").map(section => ({key: section.key, title: WuxDef.GetTitle(WuxTechSections.GetRepeaterId(section.key))})))}
+                            ${select("CR", "_tier", getOptions(["0", "1", "2", "3", "4", "5", "6", "7"]))}
+                            ${number(`${WuxDef.GetTitle("Qi")} cost`, "_qi")}
+                            ${text("Range", "_range", "1 or 2-5")}
+                            ${select("Target", "_target", withNone(getOptions(getUsed("target"))))}
+                            ${number("Size or count", "_size")}
+                            ${select("Skill", "_skill", withNone(skillOptions))}
+                            ${select("Check against", "_coredefense", withNone(defenseOptions), "wuxCustomTechCheck")}
+                            ${text("Trigger", "_trigger", "What sets it off", "wuxCustomTechWide wuxCustomTechTrigger")}
+                        </div>
+                        ${buildCustomFold("More costs and limits", getAttribute("_opencosts"), [{title: "Will", attribute: getAttribute("_magic")}, {title: "Boon", attribute: getAttribute("_boon")}, {title: "Limit", attribute: getAttribute("_limits")}, {title: "Requirement", attribute: getAttribute("_requirement"), isText: true}], `
+                            ${select("Will cost", "_magic", [{key: "0", title: "None"}, {key: "1", title: "Magic, by CR"}, {key: "2", title: "Magic, doubled"}])}
+                            ${select("Boon cost", "_boon", getOptions(["0", "1"]))}
+                            ${select("Limit", "_limits", withNone(getOptions(getUsed("limits"))))}
+                            ${text("Requirement", "_requirement", "What must be true to use it", "wuxCustomTechWide")}`)}
+                        ${buildCustomFold("Affinity, accuracy and traits", getAttribute("_opentraits"), [{title: "Affinity", attribute: getAttribute("_affinity")}, {title: "Accuracy", attribute: getAttribute("_impacts")}, {title: "Advantage", attribute: getAttribute("_adv")}, {title: "Gear trait", attribute: getAttribute("_itemtraits")}].concat(WuxCustomTechs.Keywords.map(keyword => ({title: getKeywordTitle(keyword), attribute: getAttribute(keyword.suffix)}))), `
+                            ${select("Affinity", "_affinity", withNone(getOptions(getUsed("affinity"))))}
+                            ${select("Accuracy", "_impacts", withNone(getOptions(getUsed("impacts")), "Normal"))}
+                            ${select("Advantage", "_adv", [{key: "0", title: "Don't ask"}, {key: "1", title: "Ask, 1 to start"}, {key: "2", title: "Ask, 2 to start"}])}
+                            ${select("Gear trait", "_itemtraits", withNone(traitOptions))}
+                            <div class="wuxCustomTechKeywords"><span class="wuxCustomTechLabel">Keywords</span>${keywordBoxes}</div>`)}
+                        <div class="wuxCustomTechBar">Effects</div>
+                        <div class="wuxCustomTechText">Once an effect is set, there is room for another below it.</div>
+                        ${effects}`;
+                },
+                // One effect. The next shows once this one does something.
+                buildCustomTechniqueEffect = function (getAttribute, index, getDefined) {
+                    let getField = field => getAttribute(`_e${index}${field}`);
+                    let toOptions = (definitions, prefix) => [{key: "0", title: "Choose"}].concat(definitions.map(definition => ({key: definition.name.replace(prefix, ""), title: definition.getTitle()})));
+                    let select = (title, field, options, className) => buildCustomField(title, buildCustomSelect(getField(field), options), className);
+                    let statuses = toOptions(getDefined("Status").sort((a, b) => a.getTitle().localeCompare(b.getTitle())), "Stat_");
+                    let damageTypes = toOptions(getDefined("DamageType"), "Dmg_");
+                    let stats = toOptions(WuxDef.Filter(new DatabaseFilterData("techMods", WuxDef._tech)).sort((a, b) => a.getTitle().localeCompare(b.getTitle())), "");
+                    // One list of kinds for each category, all of the same attribute; the stylesheet
+                    // shows the chosen category's. A category with a single kind needs no list.
+                    let getKindSelect = function (group) {
+                        if (group.subgroups.length === 1 && group.subgroups[0].kinds.length === 1) {
+                            return "";
+                        }
+                        let getOptions = kinds => kinds.map(kind => `<option value="${kind.key}">${kind.title}</option>`).join("");
+                        let options = group.subgroups.map(subgroup => subgroup.title === "" ? getOptions(subgroup.kinds)
+                            : `<optgroup label="${subgroup.title}">${getOptions(subgroup.kinds)}</optgroup>`).join("");
+                        return buildCustomField("What", `<select class="wuxInput" name="${getField("kind")}">${options}</select>`, `wuxCustomTechKinds wuxCustomTechKinds${group.key}`);
+                    };
+                    // The usual amounts for one type of effect, and the formula field its "Custom" opens.
+                    // The stylesheet shows the list the chosen kind uses.
+                    let getAmountFields = list => `<div class="wuxCustomTechAmounts wuxCustomTechAmounts-${list.key}">
+                            ${WuxSheetMain.CustomInput("hidden", getField(`amt${list.key}`), "wuxCustomTechAmounts-flag", ` value="0"`)}
+                            ${select("Amount", `amt${list.key}`, list.options)}
+                            ${buildCustomField("Custom amount: numbers or stats with ; between them", WuxSheetMain.CustomInput("text", getField("amount"), "wuxInput", ` placeholder="Potency*3; Edge"`), "wuxCustomTechFormula wuxCustomTechWide")}
+                        </div>`;
+                    let words = WuxSheetMain.CustomInput("text", getField("whattext"), "wuxInput", "");
+                    let previous = index > 1 ? WuxSheetMain.CustomInput("hidden", getAttribute(`_e${index - 1}kind`), "wuxCustomTechPrevious-flag", ` value="0"`) : "";
+                    return `${previous}${WuxSheetMain.CustomInput("hidden", getField("kind"), "wuxCustomTechKind-flag", ` value="0"`)}
+                        <div class="wuxCustomTechEffect">
+                            ${WuxSheetMain.CustomInput("hidden", getField("group"), "wuxCustomTechGroup-flag", ` value="0"`)}
+                            ${select(`Effect ${index}`, "group", [{key: "0", title: "None"}].concat(WuxCustomTechs.Groups), "wuxCustomTechKind")}
+                            ${WuxCustomTechs.Groups.map(getKindSelect).join("")}
+                            ${select("When", "when", WuxCustomTechs.Times)}
+                            ${select("Who", "who", [{key: "0", title: "Target"}, {key: "Self", title: "You"}])}
+                            ${select("Damage type", "whatdamage", damageTypes, "wuxCustomTechDamage")}
+                            ${select("Status", "whatstatus", statuses, "wuxCustomTechStatus")}
+                            ${select("Terrain", "whatterrain", toOptions(getDefined("TerrainFxType"), "Ter_"), "wuxCustomTechTerrain")}
+                            ${select("Stat", "whatstat", stats, "wuxCustomTechStat")}
+                            ${select("If it has", "ifstatus", statuses, "wuxCustomTechIfStatus")}
+                            ${select("Severity", "ifseverity", ["0", "Low", "Moderate", "High"].map(key => ({key: key, title: key === "0" ? "Choose" : key})), "wuxCustomTechIfSeverity")}
+                            ${WuxCustomTechs.AmountLists.map(getAmountFields).join("")}
+                            ${buildCustomField(`<span class="wuxCustomTechTextLabel">What it does</span><span class="wuxCustomTechHeightLabel">Height in spaces</span>`, words, "wuxCustomTechWords wuxCustomTechWide")}
+                            ${buildCustomFold("More options", getField("open"), [{title: "Extra dice", attribute: getField("dice")}], `
+                                ${buildCustomField("Extra dice", WuxSheetMain.CustomInput("number", getField("dice"), "wuxInput", ` min="0" value="0"`))}
+                                ${select("Dice type", "die", [{key: "0", title: "d6"}, {key: "P", title: WuxDef.GetTitle("PotencyDice")}].concat(["4", "8", "10", "12"].map(key => ({key: key, title: `d${key}`}))))}
+                                ${buildCustomField("Extra words", words, "wuxCustomTechMore wuxCustomTechWide")}`,
+                                "wuxCustomTechAmount wuxCustomTechWide", `<span class="wuxCustomTechMoreMark">${buildCustomFoldMark("Extra words", getField("whattext"), true)}</span>`)}
+                        </div>`;
                 },
 
                 // In the filters' header (buildFilterButtons). Only shown on the Actions page,
@@ -1628,7 +1778,7 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                     return `<input type="hidden" name="${getActionTypeAttribute("TechName", WuxDef._max)}" value="" />
                     ${WuxSheetMain.HiddenFieldToggle(techDisplayTypeField, headerContent, cardContent)}`;
                 },
-                // Sits in the card's header, under the variant and rank row (see
+                // Sits in the card's header, under the title row (see
                 // printCatalogTechniqueFullDisplay above). A technique from a group the
                 // player doesn't meet the requirements of shows them in a red strip
                 // above the button, and a perk technique its Perk Point cost in a quiet
@@ -1744,8 +1894,7 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                 // in both. The item catalog writes them with the card
                 // (ItemInspectPopupAttributeHandler.setInventoryItemData), the Gear page
                 // when a row is opened (listenerPopulateItemTechniqueOnOpen,
-                // WuxGS-Backend.js). Variant buttons (printHeaderBlock) are wired to
-                // listenerSwapItemTechniqueVariant.
+                // WuxGS-Backend.js).
                 printCatalogItemTechniqueSection = function (itemBaseDefName) {
                     let techniqueDisplayBuilder = new TechniqueRepeaterDisplayBuilder(WuxDef.Get("Action"));
                     let hasTechniqueField = WuxDef.Get(itemBaseDefName ?? "Action").getAttribute(`-${WuxDef.GetVariable("ItemName", WuxDef._max)}`);
@@ -1798,8 +1947,7 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                 // a full page of already-learned styles would otherwise be very long;
                 // (3) no Select button (there's nothing to select - it's already
                 // learned) - Delete replaces the old Inspect button, moved below the
-                // effects section. Variant buttons work the same as the catalog
-                // (listenerSwapStyleListTechniqueVariant, WuxGS-Backend.js).
+                // effects section.
                 // TechniqueDataAttributeHandler.setTechniqueInfo populates every field
                 // read here (performAddItem, Worker-InspectPopup.js, for newly-learned
                 // styles; WuxWorkerStyles.RefreshStyleListDisplay backfills existing

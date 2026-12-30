@@ -4,8 +4,7 @@
 // Styles as the learned unit: each style is a TechAutoFilter definition (not a
 // BaseGroup category) whose Description holds its technique rule, for example
 // "group:Style_PreciseBlade". Learning a style grants every technique its rule
-// matches: the base techniques plus any variants still tied to them (techSet =
-// the base's name). The style catalog's own buttons (openStyleFilterTechniqueInspection,
+// matches. The style catalog's own buttons (openStyleFilterTechniqueInspection,
 // Worker-InspectPopup.js) parse the same rules with ParseRules.
 var WuxStyleSets = WuxStyleSets || (function () {
     'use strict';
@@ -62,22 +61,10 @@ var WuxStyleSets = WuxStyleSets || (function () {
             return description.split("\n").slice(1).join(" ").trim();
         },
 
-        // A style's base techniques: every matched technique, with a matched
-        // variant counted as its base (same collapse as the catalog's
-        // getFilteredBaseStyles, Worker-InspectPopup.js).
-        findBaseTechniques = function (filters) {
-            let allStyleNames = [...WuxTechs.GetSortedGroup("style", "Style"), "Style"];
-            let matched = WuxTechs.Filter([...filters, new DatabaseFilterData("style", allStyleNames)]);
-            let bases = [];
-            let added = new Set();
-            for (let technique of matched) {
-                if (technique == undefined) continue;
-                let base = technique.techSet == "Style" ? technique : WuxTechs.Get(technique.techSet);
-                if (base == undefined || base.techSet != "Style" || added.has(base.name)) continue;
-                added.add(base.name);
-                bases.push(base);
-            }
-            return bases;
+        // A style's techniques: every matched one that belongs to a style.
+        findTechniques = function (filters) {
+            return WuxTechs.Filter([...filters, new DatabaseFilterData("style", "Style")])
+                .filter(technique => technique != undefined && technique.techSet == "Style");
         },
 
         loadStyles = function () {
@@ -91,15 +78,7 @@ var WuxStyleSets = WuxStyleSets || (function () {
                 if (definition.subGroup === "BaseGroup") continue;
                 let filters = parseRules(definition.getDescription());
                 if (filters.length === 0) continue;
-                let bases = findBaseTechniques(filters);
-                let baseNames = bases.map(technique => technique.name);
-                let allNames = [];
-                bases.forEach(function (base) {
-                    allNames.push(base.name);
-                    WuxTechs.Filter(new DatabaseFilterData("style", base.name)).forEach(function (variant) {
-                        if (!allNames.includes(variant.name)) allNames.push(variant.name);
-                    });
-                });
+                let techniqueNames = [...new Set(findTechniques(filters).map(technique => technique.name))];
 
                 let style = {
                     key: definition.name,
@@ -107,11 +86,10 @@ var WuxStyleSets = WuxStyleSets || (function () {
                     category: definition.subGroup,
                     description: getStyleDescription(definition.getDescription()),
                     filters: filters,
-                    baseNames: baseNames,
-                    techniqueNames: allNames
+                    techniqueNames: techniqueNames
                 };
                 styleCache.set(style.key, style);
-                allNames.forEach(function (name) {
+                techniqueNames.forEach(function (name) {
                     if (!techniqueToStyle.has(name)) techniqueToStyle.set(name, style.key);
                 });
             }
@@ -156,17 +134,10 @@ var WuxStyleSets = WuxStyleSets || (function () {
             return styleCache.has(name);
         },
 
-        // The style that grants a technique (or a variant of it), or undefined.
+        // The style that grants a technique, or undefined.
         getKeyForTechnique = function (techniqueName) {
             loadStyles();
-            if (techniqueToStyle.has(techniqueName)) {
-                return techniqueToStyle.get(techniqueName);
-            }
-            let technique = WuxTechs.Get(techniqueName);
-            if (technique == undefined) {
-                return undefined;
-            }
-            return techniqueToStyle.get(technique.getRootName());
+            return techniqueToStyle.get(techniqueName);
         },
 
         // A name from the style catalog's selection: a style key, or a technique
@@ -175,25 +146,20 @@ var WuxStyleSets = WuxStyleSets || (function () {
             return isStyleKey(name) ? name : getKeyForTechnique(name);
         },
 
-        getBaseTechniques = function (key) {
-            let style = get(key);
-            return style == undefined ? [] : style.baseNames.map(name => WuxTechs.Get(name)).filter(technique => technique != undefined);
-        },
-
         getAllTechniques = function (key) {
             let style = get(key);
             return style == undefined ? [] : style.techniqueNames.map(name => WuxTechs.Get(name)).filter(technique => technique != undefined);
         },
 
         // The text a learned style's row and the catalog's Selected sidebar show
-        // under its name: its category, then one base technique per line.
+        // under its name: its category, then one technique per line.
         describe = function (key) {
             let style = get(key);
             if (style == undefined) {
                 return "";
             }
             let lines = [style.category];
-            getBaseTechniques(key).forEach(function (technique) {
+            getAllTechniques(key).forEach(function (technique) {
                 let level = Format.GetLevelPrerequisites(technique.tier);
                 let affinity = technique.affinity !== "" ? ` · ${technique.affinity.split(";").map(s => s.trim()).join("/")}` : "";
                 lines.push(`${technique.name} (Level ${level > 0 ? level : 1}${affinity})`);
@@ -286,7 +252,6 @@ var WuxStyleSets = WuxStyleSets || (function () {
         IsPerkStyle: isPerkStyle,
         GetKeyForTechnique: getKeyForTechnique,
         ResolveKey: resolveKey,
-        GetBaseTechniques: getBaseTechniques,
         GetAllTechniques: getAllTechniques,
         Describe: describe,
         GetSkillGroups: getSkillGroups,

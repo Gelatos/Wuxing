@@ -1130,28 +1130,6 @@ class TechniqueData extends WuxDatabaseData {
         return parts.length === 1 && ["Wood", "Fire", "Earth", "Metal", "Water"].includes(parts[0]) ? parts[0] : "0";
     }
 
-    // Neutral always passes; otherwise the character needs at least one of the
-    // technique's required affinities (same rule FormeTechniqueDatabase.checkTechniqueIsActive
-    // applies for the technique's own affinity, exposed here so a technique can check
-    // itself against any given affinity list without needing that class).
-    hasRequiredAffinity(userAffinities) {
-        return this.getAffinityParts().some(part => part == "Neutral" || userAffinities.includes(part));
-    }
-
-    // A variant's techSet holds its base technique's name ("Heal Wound" is under techSet
-    // "Heal"). A true base's own techSet is a general category ("Style"/"Gear"/etc), never
-    // a real technique name, so checking WuxTechs.Get against each techSet part reliably
-    // finds the real root. Only styles still have variants; gear's became styles.
-    getRootName() {
-        let techSetParts = this.techSet.split(";").map(part => part.trim()).filter(part => part != "");
-        for (let i = 0; i < techSetParts.length; i++) {
-            if (WuxTechs.Get(techSetParts[i]) != undefined) {
-                return techSetParts[i];
-            }
-        }
-        return this.name;
-    }
-
     addDefinition(definition) {
         if (!this.definitions.includes(definition)) {
             this.definitions.push(definition);
@@ -2811,6 +2789,7 @@ class TechniqueDisplayData {
         this.actionType = ""
         // The action type as the card's chip shows it: "TurnStart" reads "Turn Start".
         this.actionLabel = "";
+        this.givesQi = false;
         this.actionName = "";
         this.actionsDesc = [];
 
@@ -2864,6 +2843,8 @@ class TechniqueDisplayData {
         this.actionsDesc = [];
         this.actionType = technique.action;
         this.actionLabel = technique.action.replace(/([a-z])([A-Z])/g, "$1 $2");
+        // A free technique that gives its user Qi: a second line on its card's side bar.
+        this.givesQi = WuxTechSections.IsQiAction(technique);
         
         let actionTypeDef = WuxDef.Get(`TechFilterType_${technique.action}Action`);
         this.actionsDesc.push(`[${actionTypeDef.getTitle()}]`);
@@ -2942,7 +2923,7 @@ class TechniqueDisplayData {
             // "this" in place (appends to this.descriptions permanently). Since
             // setTechTargetData runs fresh on every TechniqueDisplayData construction
             // (card build, then again for the Manual popup, then again on every
-            // rank change/variant swap/refresh), each call kept re-appending the
+            // rank change/refresh), each call kept re-appending the
             // same sub-definition text onto the shared cached object, so the
             // description grew a duplicate copy every time it was rebuilt. Built as
             // a new array instead (matching addSubDefinition's own concat shape),
@@ -3256,6 +3237,9 @@ class TechniqueDisplayData {
         let output = `{{Name=${this.name}}}{{type-${this.actionType}=1}}{{action=${this.actionName}}}`;
         if (this.itemGroup != "") {
             output += `{{item-${this.itemGroup}=1}}`;
+        }
+        if (this.givesQi) {
+            output += `{{gives-qi=1}}`;
         }
         if (this.enCost != "") {
             output += `{{En=${this.enCost}}}`;

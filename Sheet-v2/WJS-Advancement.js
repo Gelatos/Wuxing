@@ -862,22 +862,11 @@ var WuxWorkerPerks = WuxWorkerPerks || (function () {
 			let repeater = attributeHandler.getRepeatingSection("RepeatingPerks");
 			let formeNameVar = WuxDef.GetVariable("Forme_Name");
 			repeater.addFieldNames([formeNameVar]);
-			attributeHandler.addMod([
-				WuxDef.GetVariable("Affinity"), WuxDef.GetVariable("AdvancedAffinity"), WuxDef.GetVariable("Ancestry"),
-				WuxDef.GetVariable("Forme_ShowFromNonElement")
-			]);
 
 			attributeHandler.addGetAttrCallback(function (attrHandler) {
-				let showElementRestricted = attrHandler.parseString(WuxDef.GetVariable("Forme_ShowFromNonElement")) != "0";
-				let advancedAffinities = attrHandler.parseString(WuxDef.GetVariable("AdvancedAffinity")).split(";").map(s => s.trim()).filter(s => s !== "");
-				let userAffinities = showElementRestricted ? undefined : [
-					attrHandler.parseString(WuxDef.GetVariable("Affinity")),
-					...advancedAffinities,
-					attrHandler.parseString(WuxDef.GetVariable("Ancestry"))
-				];
 				repeater.ids.forEach(function (id) {
 					let perkTechniqueName = attrHandler.parseString(repeater.getFieldName(id, formeNameVar));
-					WuxWorkerStyles.PopulateStyleTechniqueDisplay(attrHandler, repeater, id, perkTechniqueName, userAffinities);
+					WuxWorkerStyles.PopulateStyleTechniqueDisplay(attrHandler, repeater, id, perkTechniqueName);
 				});
 			});
 			attributeHandler.run();

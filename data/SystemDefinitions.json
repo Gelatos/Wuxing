@@ -2250,11 +2250,6 @@
       "Variable": "techisvisible{0}{1}"
     },
     {
-      "Name": "TechVariant",
-      "Group": "Untyped",
-      "Variable": "techvariant{0}{1}"
-    },
-    {
       "Name": "TechRequirement",
       "Group": "Untyped",
       "Variable": "techrequirement{0}{1}"
@@ -3331,13 +3326,6 @@
       "Group": "System",
       "Sub Group": "SysTech Properties3",
       "Description": "The top right section of a Technique details resource costs to use the Technique. You must consume these resources before the Technique can be used. The two Resource Costs that will appear here are Qi and Will."
-    },
-    {
-      "Name": "Variants",
-      "Title": "Variants",
-      "Group": "System",
-      "Sub Group": "SysTech Properties4",
-      "Description": "Some Techniques offer multiple variant techniques all in one. You can swap between these techniques by using the buttons listed here."
     },
     {
       "Name": "Effects",

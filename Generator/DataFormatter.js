@@ -580,9 +580,6 @@ function AssessTechniqueAtRow(sheet, rowIndex) {
     if (techniqueData != undefined) {
         let assessment = new TechniqueAssessment(techniqueData.tech, sheet, techniqueData.row, versionColumn, assessColumn, groupsColumn);
         assessment.printCellValues();
-        if (sheet.getSheetName() == "CustomTechniques") {
-            assessment.printCellJson(true);
-        }
         if (rowIndex != techniqueData.row) {
             assessingCell.setValue("");
         }
@@ -681,7 +678,7 @@ function GetTechniqueForAssessment(sheet, row, assessColumn) {
 
 function GetTechniqueFromSheetRow(sheet, row, assessColumn) {
     let techLine = sheet.getRange(row, 1, 1, assessColumn - 1).getValues()[0];
-    if (sheet.getSheetName() == "Techniques" || sheet.getSheetName() == "CustomTechniques") {
+    if (sheet.getSheetName() == "Techniques") {
         return new TechniqueData(techLine);
     } else if (sheet.getSheetName() == "Items") {
         let itemData = new ItemData(techLine);
