@@ -23,7 +23,7 @@ var DisplayCoreCharacterSheet = DisplayCoreCharacterSheet || (function () {
         // phone - in list order. A card's contents start with their own header.
         // size: undefined (one column), "Wide" or "Full" (both span the full width).
         // The card's first header becomes its title (wuxCharCardTitle); later headers in it
-        // (Boons, skill groups...) stay sub-headers.
+        // (Harmony, skill groups...) stay sub-headers.
         card = function (contents, size) {
             contents = contents.replace(`<div class="wuxHeader">`, `<div class="wuxHeader wuxCharCardTitle">`);
             return `<div class="wuxCharCard${size ? ` wuxCharCard${size}` : ""}">${contents}</div>`;
@@ -72,7 +72,7 @@ var DisplayCoreCharacterSheet = DisplayCoreCharacterSheet || (function () {
                             let statCard = (contents, size) =>
                                 card(`<div class="wuxCharacterStatistics">${contents}</div>`, size);
                             // Character Data and Advancement share the first card, so they
-                            // always sit at the top; Resources, Status and Boons share the next.
+                            // always sit at the top; Resources, Status and Harmony share the next.
                             // Class Data heads the second column, above Attributes.
                             return cardColumns([[
                                 card(basics() + advancement()),
@@ -329,11 +329,8 @@ var DisplayCoreCharacterSheet = DisplayCoreCharacterSheet || (function () {
                                     def => harmfulStatuses.includes(def.name) ? "wuxLampTileHarm" : "wuxLampTileGood");
                             }
 
-                            let boonDefs = WuxDef.Filter([new DatabaseFilterData("group", "Boon")]);
-                            if (boonDefs.length > 0) {
-                                contents += WuxSheetMain.Header(WuxDef.Get("Title_Boon").getTitle());
-                                contents += WuxDefinition.BuildBoonTiles();
-                            }
+                            contents += WuxSheetMain.Header(WuxDef.Get("Title_Harmony").getTitle());
+                            contents += WuxDefinition.BuildHarmonyTiles();
 
                             return WuxSheetMain.Table.FlexTableGroup(contents);
                         },
@@ -1614,9 +1611,9 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                             ${select("Check against", "_coredefense", withNone(defenseOptions), "wuxCustomTechCheck")}
                             ${text("Trigger", "_trigger", "What sets it off", "wuxCustomTechWide wuxCustomTechTrigger")}
                         </div>
-                        ${buildCustomFold("More costs and limits", getAttribute("_opencosts"), [{title: "Will", attribute: getAttribute("_magic")}, {title: "Boon", attribute: getAttribute("_boon")}, {title: "Limit", attribute: getAttribute("_limits")}, {title: "Requirement", attribute: getAttribute("_requirement"), isText: true}], `
+                        ${buildCustomFold("More costs and limits", getAttribute("_opencosts"), [{title: "Will", attribute: getAttribute("_magic")}, {title: "Harmony", attribute: getAttribute("_boon")}, {title: "Limit", attribute: getAttribute("_limits")}, {title: "Requirement", attribute: getAttribute("_requirement"), isText: true}], `
                             ${select("Will cost", "_magic", [{key: "0", title: "None"}, {key: "1", title: "Magic, by CR"}, {key: "2", title: "Magic, doubled"}])}
-                            ${select("Boon cost", "_boon", getOptions(["0", "1"]))}
+                            ${select("Harmony cost", "_boon", getOptions(["0", "1"]))}
                             ${select("Limit", "_limits", withNone(getOptions(getUsed("limits"))))}
                             ${text("Requirement", "_requirement", "What must be true to use it", "wuxCustomTechWide")}`)}
                         ${buildCustomFold("Affinity, accuracy and traits", getAttribute("_opentraits"), [{title: "Affinity", attribute: getAttribute("_affinity")}, {title: "Accuracy", attribute: getAttribute("_impacts")}, {title: "Advantage", attribute: getAttribute("_adv")}, {title: "Gear trait", attribute: getAttribute("_itemtraits")}].concat(WuxCustomTechs.Keywords.map(keyword => ({title: getKeywordTitle(keyword), attribute: getAttribute(keyword.suffix)}))), `

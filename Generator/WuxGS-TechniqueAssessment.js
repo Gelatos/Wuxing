@@ -153,7 +153,7 @@ class TechniqueAssessment {
     // Quicks or one Full, plus 2x from Swifts and 2x from an ally's Tempo) can't drop a healthy
     // character. That only needs 12x for a Full and 6x for a Quick, so a technique with a rider (bonus
     // damage that needs a status or Burst) may reach those at any Qi cost. The rest climb to them.
-    // A Tempo stays at 4x and a Swift at 2x, rider or not. A technique that costs a Boon has no cap.
+    // A Tempo stays at 4x and a Swift at 2x, rider or not. A technique that costs Harmony has no cap.
     getDamageCap() {
         if (this.technique.boon > 0) {
             return Infinity;

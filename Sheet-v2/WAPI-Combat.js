@@ -368,6 +368,82 @@ var FocusEffects = FocusEffects || (function () {
     };
 }());
 
+// Harmony on a character's sheet (WuxHarmony, WAPI-Database.js): opening a Dantian, spending the
+// highest one, and losing them to neglect. Generic NPC tokens share a sheet, so they have none and
+// techniques don't charge them for it.
+var Harmony = Harmony || (function () {
+    'use strict';
+
+    var
+        getLevel = function (charId) {
+            return WuxHarmony.GetLevel(WuxHarmony.GetVariables().map(variable => getAttrByName(charId, variable)));
+        },
+        // Opens the lowest ones up to level and closes the rest. Creates the attributes if the
+        // sheet has never stored them.
+        setLevel = function (charId, level) {
+            WuxHarmony.GetVariables().forEach(function (variable, index) {
+                let value = index < level ? "on" : "0";
+                let attribute = findObjs({_characterid: charId, _type: "attribute", name: variable}, {caseInsensitive: true})[0];
+                if (attribute == undefined) {
+                    createObj("attribute", {_characterid: charId, name: variable, current: value});
+                }
+                else if (attribute.get("current") !== value) {
+                    attribute.set("current", value);
+                }
+            });
+        },
+        // Opens one Dantian (0 is the Lower) if those below it are open. Returns the chat line.
+        open = function (tokenTargetData, index) {
+            let name = tokenTargetData.displayName;
+            if (!tokenTargetData.isCharacter()) {
+                return `${name} has no Harmony`;
+            }
+            let dantian = WuxHarmony.GetDantian();
+            let title = WuxHarmony.GetName(dantian[index]);
+            let level = getLevel(tokenTargetData.charId);
+            if (level > index) {
+                return `${name}'s ${title} is already open`;
+            }
+            if (level < index) {
+                return `${name}'s ${title} can't open while their ${WuxHarmony.GetName(dantian[level])} is closed`;
+            }
+            setLevel(tokenTargetData.charId, index + 1);
+            return `${name} opens their ${title}`;
+        },
+        canSpend = function (tokenTargetData, amount) {
+            return !tokenTargetData.isCharacter() || getLevel(tokenTargetData.charId) >= amount;
+        },
+        // Closes the highest ones. Returns the chat line.
+        spend = function (tokenTargetData, amount) {
+            if (!tokenTargetData.isCharacter()) {
+                return "";
+            }
+            let level = getLevel(tokenTargetData.charId);
+            let newLevel = Math.max(0, level - amount);
+            setLevel(tokenTargetData.charId, newLevel);
+            let closed = WuxHarmony.GetDantian().slice(newLevel, level).reverse().map(WuxHarmony.GetName);
+            return `Spent ${amount} Harmony: ${closed.join(", ")} closed`;
+        },
+        // Neglect: closes every Dantian from this one up. Returns the chat line.
+        lose = function (tokenTargetData, index) {
+            let name = tokenTargetData.displayName;
+            let level = tokenTargetData.isCharacter() ? getLevel(tokenTargetData.charId) : 0;
+            if (level <= index) {
+                return `${name} has no Harmony to lose from this`;
+            }
+            setLevel(tokenTargetData.charId, index);
+            return `${name}'s Harmony drops to ${index}`;
+        };
+
+    return {
+        GetLevel: getLevel,
+        Open: open,
+        CanSpend: canSpend,
+        Spend: spend,
+        Lose: lose
+    };
+}());
+
 // Wounds, which outlast a conflict, and Push Through, which spends them for one. Each Wound a
 // character starts a conflict with takes 1 of their starting Qi (setEnergyToStart, WAPI-Target.js);
 // at Round Start they may push through one to get it back. Only unique characters have Wounds:
@@ -1616,6 +1692,9 @@ class TechniqueConsumptionResolver extends TechniqueResolverData {
         if (techniqueData.will != 0) {
             this.resources["WILL"] = techniqueData.will;
         }
+        if (techniqueData.harmony > 0) {
+            this.resources["Harmony"] = techniqueData.harmony;
+        }
         this.focus = techniqueData.focus;
         this.item = techniqueData.item || "";
     }
@@ -1650,6 +1729,10 @@ class TechniqueConsumptionResolver extends TechniqueResolverData {
                 case "WILL":
                     this.checkConsumeWill(techniqueConsumptionResolver, attributeHandler, resourceName, resourceValue);
                     break;
+                case "Harmony":
+                    this.newResourceValues[resourceName] = this.getResourceObject(
+                        Harmony.CanSpend(this.tokenEffect.tokenTargetData, resourceValue), resourceName, resourceValue, "", undefined, this.consumeHarmony);
+                    break;
             }
         });
     }
@@ -1675,6 +1758,14 @@ class TechniqueConsumptionResolver extends TechniqueResolverData {
             resourceObject.results, attrHandler, resourceObject.attributeVar, techniqueConsumptionResolver.tokenEffect.tokenTargetData);
     }
     
+    consumeHarmony(techniqueConsumptionResolver, attrHandler, resourceObject) {
+        let tokenEffect = techniqueConsumptionResolver.tokenEffect;
+        let message = Harmony.Spend(tokenEffect.tokenTargetData, resourceObject.resourceValue);
+        if (message != "") {
+            tokenEffect.addMessage(message);
+        }
+    }
+
     checkConsumeWill(techniqueConsumptionResolver, attributeHandler, resourceName, resourceValue) {
         this.tokenEffect.tokenTargetData.addWill(attributeHandler, resourceValue * -1, function (results, attrHandler, attributeVar) {
             techniqueConsumptionResolver.newResourceValues[resourceName] = techniqueConsumptionResolver.getResourceObject(

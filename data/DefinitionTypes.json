@@ -339,10 +339,10 @@
       "Variable": "emo"
     },
     {
-      "Name": "Boon",
-      "Title": "Boon",
+      "Name": "Harmony",
+      "Title": "Harmony",
       "Group": "Type",
-      "Abbr": "Boon",
+      "Abbr": "Harmony",
       "Variable": "boon"
     },
     {

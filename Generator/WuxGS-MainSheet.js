@@ -1224,19 +1224,21 @@ var WuxDefinition = WuxDefinition || (function () {
         // The badge opens a Manual page with just this definition (OpenManualWithDefinitions,
         // Worker-Manual.js). A link that jumps to it inside the full Manual doesn't work: a click
         // follows a link or presses a button, never both.
-        buildLampTiles = function (definitions, getColorClass) {
+        buildLampTiles = function (definitions, getColorClass, getLabel) {
             let escape = text => (text || "").replace(/"/g, "&quot;");
             return `<div class="wuxLampTiles">${definitions.map(def =>
                 `<div class="wuxLampTile wuxSwitchRow ${getColorClass(def)}">
                 <input type="checkbox" class="wuxLampTileInput" name="${def.getAttribute()}" title="${escape(def.shortDescription)}">
-                <span class="wuxLampTileFace">${def.getTitle()}</span>
+                <span class="wuxLampTileFace">${getLabel ? getLabel(def) : def.getTitle()}</span>
                 ${WuxSheetMain.Button(def.getAttribute(WuxDef._moreinfo), `<span class="wuxHeaderInfoIcon">i</span>`,
                     "wuxManualButton wuxHeaderManualButton wuxSwitchRowInfo")}
                 </div>`).join("")}</div>`;
         },
 
-        buildBoonTiles = function () {
-            return buildLampTiles(WuxDef.Filter([new DatabaseFilterData("group", "Boon")]), () => "wuxLampTileBoon");
+        // The three Dantian, lowest first: "Rest" over "Lower Dantian".
+        buildHarmonyTiles = function () {
+            return buildLampTiles(WuxHarmony.GetDantian(), () => "wuxLampTileHarmony",
+                def => `${def.abbreviation}<span class="wuxLampTileNote">${def.getTitle()}</span>`);
         },
 
         // extraContent (optional) - see buildTextInput's own comment above, same shape.
@@ -1280,7 +1282,7 @@ var WuxDefinition = WuxDefinition || (function () {
         BuildResourceField: buildResourceField,
         BuildSurgeAndWounds: buildSurgeAndWounds,
         BuildLampTiles: buildLampTiles,
-        BuildBoonTiles: buildBoonTiles,
+        BuildHarmonyTiles: buildHarmonyTiles,
         BuildSelect: buildSelect
     }
 }());
@@ -1431,7 +1433,7 @@ var WuxSheetSidebar = WuxSheetSidebar || (function () {
             </div>`;
         },
 
-        // Small muted label splitting one section into parts (e.g. "Boons" under Resources).
+        // Small muted label splitting one section into parts (e.g. "Harmony" under Resources).
         sidebarSubLabel = function (label) {
             return `<div class="wuxSidebarSubLabel"><span>${label}</span></div>`;
         },
@@ -1512,7 +1514,7 @@ var WuxSheetSidebar = WuxSheetSidebar || (function () {
         },
 
         // A labelled on/off switch row bound to one checkbox attribute (drawn by CSS, same
-        // look as the boon rows but blue when on).
+        // look as the Harmony rows but blue when on).
         sidebarSwitch = function (fieldName, title, tooltip, value) {
             return `<label class="wuxSidebarSwitch" title="${(tooltip || "").replace(/"/g, "&quot;")}">
                 <input type="checkbox" name="${fieldName}"${value != undefined ? ` value="${value}"` : ""}>
@@ -1545,12 +1547,12 @@ var WuxSheetSidebar = WuxSheetSidebar || (function () {
             return `<div class="wuxSidebarRollSkill">${buildRollSkillButtonBare("wuxSidebarPrimaryButton")}</div>`;
         },
 
-        // Resources: Surge, Wounds and the boons, as on the Character page's card. Keeps the Check
+        // Resources: Surge, Wounds and Harmony, as on the Character page's card. Keeps the Check
         // definition's attribute for its open/closed state (it used to be Checks & Boons).
         buildResourcesSection = function () {
             let contents = `<div class="wuxStyledPage wuxSidebarResources">${WuxDefinition.BuildSurgeAndWounds()}
-                ${sidebarSubLabel(WuxDef.Get("Title_Boon").getTitle())}
-                ${WuxDefinition.BuildBoonTiles()}</div>`;
+                ${sidebarSubLabel(WuxDef.Get("Title_Harmony").getTitle())}
+                ${WuxDefinition.BuildHarmonyTiles()}</div>`;
             return sidebarSection(WuxDef.Get("Page_OverviewResources").getTitle(), WuxDef.Get("Check").getAttribute(), contents,
                 "wuxSidebarResourcesSection");
         },

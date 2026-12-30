@@ -1,7 +1,7 @@
 {
   "tab": "Techniques",
   "columns": ["Action","TechSet","Group","Version","Affinity","Tier","Action#2","Generated Groups","Keywords","Impacts","EN Cst","Is Magic","Boon Cst","Limits","Skill","Adv?","Range","Target","Size","Requirement","ItemTraits","Trigger","Flavor","Core Defense","Defense","E_Target","E_Type","E_SubType","D_Val","D_Type","Formula","D_Effect","D_Traits","Assessment","Pts","C.Pts","Notes"],
-  "headers": {"Action#2":"Action","EN Cst":"Qi Cst"},
+  "headers": {"Action#2":"Action","EN Cst":"Qi Cst","Boon Cst":"Harmony Cst"},
   "rows": [
     {
       "Action": "Technique Name",
@@ -537,11 +537,11 @@
     {
       "Action": "Tireless",
       "TechSet": "Perk",
-      "Version": "3.5",
+      "Version": "3.6",
       "Tier": "1",
       "Action#2": "Passive",
       "Flavor": "A few hours of rest carry you further than a full night carries others.",
-      "D_Effect": "You need only 3 hours of sleep to gain the Rest boon, and you keep the boon for 48 hours without sleep instead of 24.",
+      "D_Effect": "You need only 3 hours of sleep to open your Lower Dantian, and it stays open for 48 hours without sleep instead of 24.",
       "Assessment": "???",
       "Pts": "0 < 15 < 30\n0; 0"
     },
@@ -559,11 +559,11 @@
     {
       "Action": "Slow Burner",
       "TechSet": "Perk",
-      "Version": "3.5",
+      "Version": "3.6",
       "Tier": "1",
       "Action#2": "Passive",
       "Flavor": "One good meal keeps you going for days.",
-      "D_Effect": "You keep the Savor boon for 48 hours instead of 24.",
+      "D_Effect": "Your Middle Dantian stays open for 48 hours without eating instead of 24.",
       "Assessment": "???",
       "Pts": "0 < 15 < 30\n0; 0"
     },
@@ -5214,9 +5214,9 @@
       "Pts": "7; (Heal Will) + 3(Unavoidable)"
     },
     {
-      "Action": "Booned Counseling",
+      "Action": "Harmonic Counseling",
       "TechSet": "Preacher",
-      "Version": "3.2",
+      "Version": "3.1",
       "Tier": "4",
       "Action#2": "Reaction",
       "Generated Groups": "TechFilterType_Utility; Trait_Cleanse",
@@ -5234,7 +5234,7 @@
       "Pts": "20 <24. <28\n25; 18"
     },
     {
-      "Action": "Booned Counseling",
+      "Action": "Harmonic Counseling",
       "E_Type": "WILL",
       "E_SubType": "Heal",
       "Formula": "Edge",
@@ -5625,9 +5625,9 @@
       "Pts": "5; (Add Rally)"
     },
     {
-      "Action": "Bardic Boon",
+      "Action": "Bardic Harmony",
       "TechSet": "Bard",
-      "Version": "3.3",
+      "Version": "3.1",
       "Tier": "4",
       "Action#2": "Quick",
       "Generated Groups": "TechFilterType_Utility; Trait_Qi",
@@ -5637,23 +5637,23 @@
       "Range": "1-5",
       "Target": "Target",
       "Size": "1",
-      "Flavor": "Your bardic skill manifests a boon for an ally at the perfect moment.",
+      "Flavor": "Your bardic skill brings an ally into harmony at the perfect moment.",
       "Core Defense": "16",
-      "D_Effect": "The target gains their Rest Boon.",
+      "D_Effect": "The target gains 1 Harmony, opening their lowest closed Dantian.",
       "Assessment": "Average",
       "Pts": "20 <24. <28\n23; 0",
       "C.Pts": "6",
-      "Notes": "This is a cool effect that trades Boons to people that need it (6)"
+      "Notes": "This is a cool effect that trades Harmony to people that need it (6)"
     },
     {
-      "Action": "Bardic Boon",
+      "Action": "Bardic Harmony",
       "Defense": "Core",
       "E_Type": "Qi",
       "Formula": "2",
       "Pts": "12; (Qi)"
     },
     {
-      "Action": "Bardic Boon",
+      "Action": "Bardic Harmony",
       "Defense": "Core",
       "E_Type": "Status",
       "E_SubType": "Add",

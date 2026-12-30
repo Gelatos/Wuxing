@@ -1425,6 +1425,7 @@ class TechniqueResources extends dbObj {
         this.will = json.will;
         this.focus = json.focus === true;
         this.item = json.item || "";
+        this.harmony = parseInt(json.harmony) || 0;
     }
 
     importSheets(dataArray) {
@@ -1439,6 +1440,8 @@ class TechniqueResources extends dbObj {
         i++;
         this.item = dataArray[i] ? "" + dataArray[i] : "";
         i++;
+        this.harmony = parseInt(dataArray[i]) || 0;
+        i++;
     }
 
     createEmpty() {
@@ -1448,6 +1451,7 @@ class TechniqueResources extends dbObj {
         this.will = 0;
         this.focus = false;
         this.item = "";
+        this.harmony = 0;
     }
 
     sanitizeSheetRollAction(sheetRoll) {
@@ -2779,6 +2783,7 @@ class TechniqueDisplayData {
         this.fieldName = "";
         this.enCost = 0;
         this.willCost = 0;
+        this.harmonyCost = 0;
         this.trigger = "";
         this.flavorText = "";
         this.isOnEnter = false;
@@ -2833,6 +2838,7 @@ class TechniqueDisplayData {
         this.name = technique.getName();
         this.enCost = technique.getQi();
         this.willCost = technique.willPower;
+        this.harmonyCost = parseInt(technique.boon) || 0;
         this.fieldName = Format.ToFieldName(technique.name);
         this.trigger = technique.trigger;
         this.flavorText = technique.flavorText;
@@ -2998,10 +3004,6 @@ class TechniqueDisplayData {
                 this.traitsDesc.push(`[${socialElementDefinition.getTitle()}]`);
                 this.traitsDesc = this.traitsDesc.concat(socialElementDefinition.descriptions);
             }
-        }
-        
-        if (technique.boon > 0) {
-            this.traits += "You must consume a Boon to use this technique. ";
         }
         
         let itemTraits = WuxDef.GetValues(technique.itemTraits, ";");
@@ -3247,6 +3249,9 @@ class TechniqueDisplayData {
         if (this.willCost != "") {
             output += `{{Will=${this.willCost}}}`;
         }
+        if (this.harmonyCost > 0) {
+            output += `{{Harmony=${this.harmonyCost}}}`;
+        }
         if (this.range != "") {
             output += `{{Range=${this.range}}}`;
         }
@@ -3276,8 +3281,8 @@ class TechniqueDisplayData {
         }
         output += this.rollTemplateEffects();
         if (addTechnique) {
-            if (this.enCost > 0 || this.willCost > 0 || this.technique.limits == "Focus" || this.itemName != "") {
-                let consumeData = new TechniqueResources([this.technique.name, this.enCost, this.willCost, this.technique.limits == "Focus", this.itemName]);
+            if (this.enCost > 0 || this.willCost > 0 || this.harmonyCost > 0 || this.technique.limits == "Focus" || this.itemName != "") {
+                let consumeData = new TechniqueResources([this.technique.name, this.enCost, this.willCost, this.technique.limits == "Focus", this.itemName, this.harmonyCost]);
                 output += `{{consumeData=!ctech ${consumeData.sanitizeSheetRollAction(JSON.stringify(consumeData))}$$${this.sheetname}}}`;
             }
             if (this.technique.effects.keys.length > 0) {
@@ -7513,5 +7518,40 @@ var WuxEpicBonuses = WuxEpicBonuses || (function () {
         EpicValue: epicValue,
         Stats: stats,
         GetVariables: getVariables
+    };
+}());
+
+// Harmony: the three Dantian, lowest first (Rest, Food, Passion). One only counts while those
+// below it are open, so a character's Harmony is how many are open in a row from the bottom.
+// Saved under the old boon attributes (boon-rest, boon-savor, boon-passion).
+var WuxHarmony = WuxHarmony || (function () {
+    'use strict';
+
+    var
+        getDantian = function () {
+            return ["Harmony_Rest", "Harmony_Food", "Harmony_Passion"].map(name => WuxDef.Get(name));
+        },
+        getVariables = function () {
+            return getDantian().map(definition => definition.getVariable());
+        },
+        // "Lower Dantian (Rest)"
+        getName = function (definition) {
+            return `${definition.getTitle()} (${definition.abbreviation})`;
+        },
+        isOpen = function (value) {
+            return value != undefined && value !== "" && value !== "0" && value !== 0;
+        },
+        // values: each Dantian's attribute value, lowest first.
+        getLevel = function (values) {
+            let firstClosed = values.findIndex(value => !isOpen(value));
+            return firstClosed === -1 ? values.length : firstClosed;
+        };
+
+    return {
+        GetDantian: getDantian,
+        GetVariables: getVariables,
+        GetName: getName,
+        IsOpen: isOpen,
+        GetLevel: getLevel
     };
 }());

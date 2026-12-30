@@ -249,6 +249,9 @@ class BaseTechniqueDisplayBuilder extends BaseFeatureDisplayBuilder {
     printWillCostField (contents) {
         return `<span class="wuxFeatWill">${contents} Will</span>`;
     }
+    printHarmonyCostField (contents) {
+        return `<span class="wuxFeatHarmony">${contents} ${WuxDef.GetTitle("Harmony")}</span>`;
+    }
 
     printTrigger() {}
     printTriggerField (contents) {
@@ -377,6 +380,9 @@ class TechniqueDisplayBuilder extends BaseTechniqueDisplayBuilder {
         }
         if (this.displayData.willCost != "") {
             contents += this.printWillCostField(this.printSpan(this.displayData.willCost));
+        }
+        if (this.displayData.harmonyCost > 0) {
+            contents += this.printHarmonyCostField(this.printSpan(this.displayData.harmonyCost));
         }
         return this.printCostField(contents != "" ? contents : `<span class="wuxFeatFreeText">Free</span>`);
     }
@@ -625,15 +631,17 @@ class TechniqueRepeaterDisplayBuilder extends BaseTechniqueDisplayBuilder {
             )
         );
     }
-    // Qi and Will (Will piggybacks on TechQiCost's max slot - see WJS-Service.js),
-    // or "Free" when both are 0: the two flags in front of it must both read "0".
+    // Qi, Will (it piggybacks on TechQiCost's max slot - see WJS-Service.js) and Harmony,
+    // or "Free" when all are 0: the three flags in front of it must all read "0".
     printCost() {
         let enField = this.getActionTypeAttribute("TechQiCost");
         let willField = this.getActionTypeAttribute("TechQiCost", WuxDef._max);
+        let harmonyField = this.getActionTypeAttribute("TechHarmonyCost");
         return this.printCostField(
             `${WuxSheetMain.HiddenSpanField(enField, this.printQiCostField(this.printSpan(enField)))}
             ${WuxSheetMain.HiddenSpanField(willField, this.printWillCostField(this.printSpan(willField)))}
-            <input type="hidden" class="wuxFeatFreeA-flag" name="${enField}" value="0"><input type="hidden" class="wuxFeatFreeB-flag" name="${willField}" value="0"><span class="wuxFeatFreeText">Free</span>`);
+            ${WuxSheetMain.HiddenSpanField(harmonyField, this.printHarmonyCostField(this.printSpan(harmonyField)))}
+            <input type="hidden" class="wuxFeatFreeA-flag" name="${enField}" value="0"><input type="hidden" class="wuxFeatFreeB-flag" name="${willField}" value="0"><input type="hidden" class="wuxFeatFreeC-flag" name="${harmonyField}" value="0"><span class="wuxFeatFreeText">Free</span>`);
     }
     printTrigger() {
         // Trigger text is piggybacked onto TechRange's max slot.

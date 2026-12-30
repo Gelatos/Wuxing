@@ -57,7 +57,8 @@
                         <div class="wuxFeatCellMain">
                             {{#En}}<span class="wuxFeatQi">{{En}} Qi</span>{{/En}}
                             {{#Will}}<span class="wuxFeatWill">{{Will}} Will</span>{{/Will}}
-                            {{^En}}{{^Will}}<span class="wuxFeatFreeText">Free</span>{{/Will}}{{/En}}
+                            {{#Harmony}}<span class="wuxFeatHarmony">{{Harmony}} Harmony</span>{{/Harmony}}
+                            {{^En}}{{^Will}}{{^Harmony}}<span class="wuxFeatFreeText">Free</span>{{/Harmony}}{{/Will}}{{/En}}
                         </div>
                     </div>
                 </div>

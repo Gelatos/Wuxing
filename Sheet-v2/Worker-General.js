@@ -2,6 +2,23 @@ var WuxWorkerGeneral = WuxWorkerGeneral || (function () {
     'use strict';
 
     var
+        // A Dantian was opened or closed on the sheet: closes any that are open above a closed one.
+        settleHarmony = function () {
+            let attributeHandler = new WorkerAttributeHandler();
+            let variables = WuxHarmony.GetVariables();
+            attributeHandler.addMod(variables);
+            attributeHandler.addGetAttrCallback(function (attrHandler) {
+                let values = variables.map(variable => attrHandler.parseString(variable));
+                let level = WuxHarmony.GetLevel(values);
+                variables.forEach(function (variable, index) {
+                    if (index >= level && WuxHarmony.IsOpen(values[index])) {
+                        attrHandler.addUpdate(variable, "0");
+                    }
+                });
+            });
+            attributeHandler.run();
+        },
+
         // How Regen Value, max HP and max Will compare with the average job at this Character Rank
         // (the colour they show in). Call rateHealthMods first. The averages follow the stats'
         // formulas and the role boosts to them (data/), so they change together.
@@ -1005,6 +1022,7 @@ var WuxWorkerGeneral = WuxWorkerGeneral || (function () {
         }
 
     return {
+        SettleHarmony: settleHarmony,
         UpdatePerkMaxRanks: updatePerkMaxRanks,
         UpdateStats: updateStats,
         RateHealthMods: rateHealthMods,

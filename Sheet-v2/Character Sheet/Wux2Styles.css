@@ -1662,7 +1662,7 @@ input[type=hidden].wuxSidebarSectionBody-flag[value="on"] + .wuxSidebarSectionBo
     border-color: #c8b189;
 }
 
-/* Small divider label inside a section ("Boons", "Speaking"). */
+/* Small divider label inside a section ("Harmony", "Speaking"). */
 .wuxFloatSidebar .wuxSidebarSubLabel {
     display: flex;
     align-items: center;
@@ -1980,7 +1980,7 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
     margin-top: 3px;
 }
 
-/* Settings switch row (WuxSheetSidebar.sidebarSwitch): same look as a boon row, blue when
+/* Settings switch row (WuxSheetSidebar.sidebarSwitch): same look as a Harmony row, blue when
    on. The checkbox covers the row, invisible. */
 .wuxFloatSidebar .wuxSidebarSwitch,
 .wuxStyledPage .wuxSidebarSwitch {
@@ -2160,7 +2160,7 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
     Styled pages (Character's Overview / Details / Post, Advancement)
 ========================================*/
 /* The sidebar's look on these pages, scoped to .wuxStyledPage (DisplayCoreCharacterSheet
-   .print, and the Advancement page prints in WuxGS-Advancement.js). Roll Skill, the status switches and the boon switches
+   .print, and the Advancement page prints in WuxGS-Advancement.js). Roll Skill, the status switches and the Harmony switches
    reuse the sidebar rules (their selector lists include .wuxStyledPage); the rest is
    here. Field-label buttons (.wuxManualButton), lock and Hide/Show buttons keep their look:
    only buttons marked .wuxPageButton change. */
@@ -2340,7 +2340,7 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
     Lamp tiles
 ========================================*/
 
-/* Status and Boons (buildLampTiles, WuxGS-MainSheet.js): on/off tiles, as many to a row as fit (110px keeps
+/* Status and Harmony (buildLampTiles, WuxGS-MainSheet.js): on/off tiles, as many to a row as fit (110px keeps
    two to a row in the narrowest card). The
    see-through checkbox covers the tile; when it is on, the lamp and the edge light up. */
 .wuxStyledPage .wuxLampTiles {
@@ -2440,16 +2440,35 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
     box-shadow: 0 0 6px #d0604e;
 }
 
-.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxLampTileBoon .wuxLampTileInput:checked + .wuxLampTileFace {
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxLampTileHarmony .wuxLampTileInput:checked + .wuxLampTileFace {
     color: #f7f3ee;
     background: #2d2110;
     border-color: #e2b85c;
 }
 
-.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxLampTileBoon .wuxLampTileInput:checked + .wuxLampTileFace::before {
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxLampTileHarmony .wuxLampTileInput:checked + .wuxLampTileFace::before {
     background: #e2b85c;
     border-color: #e2b85c;
     box-shadow: 0 0 6px #e2b85c;
+}
+
+/* A Dantian's tile: what opens it, over which one it is. */
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxLampTileHarmony,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxLampTileHarmony .wuxLampTileFace {
+    height: 40px;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxLampTileHarmony .wuxLampTileFace {
+    padding-top: 4px;
+    line-height: 16px;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxLampTileHarmony .wuxLampTileNote {
+    display: block;
+    color: #a8987a;
+    font-size: 10px;
+    font-weight: normal;
+    line-height: 13px;
 }
 
 /* Inputs on the styled pages: a lighter slate than the panel, so they read as fields to
@@ -13510,6 +13529,13 @@ div.wuxButton.wuxManualButton:hover span {
     color: #8fc4ff;
 }
 
+.wuxFeatCard .wuxFeatHarmony,
+.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatHarmony
+{
+    display: block;
+    color: #7fd6a8;
+}
+
 .wuxFeatCard .wuxFeatFreeText,
 .sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatFreeText
 {
@@ -13578,14 +13604,14 @@ div.wuxButton.wuxManualButton:hover span {
     font-weight: bold;
 }
 
-/* Cost reads Free only when both the Qi and the Will flag are 0 */
+/* Cost reads Free only when the Qi, Will and Harmony flags are all 0 */
 
-.wuxFeatFreeA-flag + .wuxFeatFreeB-flag + .wuxFeatFreeText
+.wuxFeatFreeA-flag + .wuxFeatFreeB-flag + .wuxFeatFreeC-flag + .wuxFeatFreeText
 {
     display: none;
 }
 
-.wuxFeatFreeA-flag[value="0"] + .wuxFeatFreeB-flag[value="0"] + .wuxFeatFreeText
+.wuxFeatFreeA-flag[value="0"] + .wuxFeatFreeB-flag[value="0"] + .wuxFeatFreeC-flag[value="0"] + .wuxFeatFreeText
 {
     display: inline;
 }

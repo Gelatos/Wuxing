@@ -144,7 +144,7 @@ var WuxWorkerManual = WuxWorkerManual || (function () {
                 case "Language":
                     return `${definition.subGroup} ${definition.group}`;
                 case "Attribute":
-                case "Boon":
+                case "Harmony":
                 case "Defense":
                 case "Trait":
                     return definition.group;

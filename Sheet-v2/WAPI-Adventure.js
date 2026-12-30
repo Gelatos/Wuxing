@@ -646,9 +646,7 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                 });
 
                 if (isSavory) {
-                    const savorVar = WuxDef.GetVariable("Boon_Savor");
-                    attrHandler.addUpdate(savorVar, "on");
-                    outputLines.push(`${tokenTargetData.displayName} gains Savoury Boon`);
+                    outputLines.push(Harmony.Open(tokenTargetData, 1));
                 }
 
                 const messageObject = new SystemInfoMessage(outputLines);
@@ -660,7 +658,7 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
         },
 
         // !givemeal <mealName>[|||savoury] — feeds a meal to each selected token.
-        // If "savoury" is appended, also applies the Savoury Boon to each character.
+        // If "savoury" is appended, also opens each character's Middle Dantian (Food), if the Lower one is open.
         commandGiveMeal = function (msg, targets, content) {
             const parts    = content.split("|||");
             const mealName = parts[0] ? parts[0].trim() : "";
@@ -1287,7 +1285,6 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
 
             const surgeVar     = WuxDef.GetVariable("Surge");
             const exhaustedDef = WuxDef.Get("Stat_Exhausted");
-            const restBoonVar  = WuxDef.GetVariable("Boon_Rest");
 
             const results = new Array(targets.length);
             let pending   = targets.length;
@@ -1300,12 +1297,12 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                     if (exhaustedDef && exhaustedDef.presetStatus) {
                         handler.addUpdate(exhaustedDef.getVariable(), exhaustedDef.hasRanks ? 0 : "");
                     }
-                    handler.addUpdate(restBoonVar, "on");
+                    const harmonyLine = Harmony.Open(tokenTargetData, 0);
 
                     const healedWounds = Wounds.Rest(tokenTargetData);
 
                     results[index] = { name: tokenTargetData.displayName, surgeMax: surgeMax,
-                        healedWounds: healedWounds, wounds: Wounds.GetCount(tokenTargetData) };
+                        healedWounds: healedWounds, wounds: Wounds.GetCount(tokenTargetData), harmonyLine: harmonyLine };
                     pending--;
 
                     if (pending === 0) {
@@ -1321,7 +1318,7 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                             }
                         });
                         outputLines.push("Exhaustion removed");
-                        outputLines.push("Rest Boon granted");
+                        results.forEach(function (r) { outputLines.push(r.harmonyLine); });
 
                         const messageObject = new SystemInfoMessage(outputLines);
                         messageObject.setSender("Wuxing");
@@ -1330,6 +1327,23 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                 });
                 attrHandler.run();
             });
+        },
+
+        // !passion, !wenthungry and !nosleep (GM only): changes the Harmony of each selected token.
+        // change(tokenTargetData) makes the change and returns its chat line.
+        commandHarmony = function (msg, change) {
+            if (!playerIsGM(msg.playerid)) {
+                sendChat("System", `/w "${msg.who}" Only GMs can change Harmony.`, null, { noarchive: true });
+                return;
+            }
+            const targets = TokenReference.GetTokenTargetDataArray(msg);
+            if (targets.length === 0) {
+                sendChat("System", `/w GM No tokens selected.`, null, { noarchive: true });
+                return;
+            }
+            const messageObject = new SystemInfoMessage(targets.map(change));
+            messageObject.setSender("Wuxing");
+            WuxMessage.SendToSenderAndGM(messageObject, msg);
         },
 
         formatComponentsForDisplay = function (componentsStr) {
@@ -1826,6 +1840,15 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                     break;
                 case "!rest":
                     commandRest(msg);
+                    break;
+                case "!passion":
+                    commandHarmony(msg, tokenTargetData => Harmony.Open(tokenTargetData, 2));
+                    break;
+                case "!wenthungry":
+                    commandHarmony(msg, tokenTargetData => Harmony.Lose(tokenTargetData, 1));
+                    break;
+                case "!nosleep":
+                    commandHarmony(msg, tokenTargetData => Harmony.Lose(tokenTargetData, 0));
                     break;
                 case "!seematerials":
                     commandSeeMaterials(msg);

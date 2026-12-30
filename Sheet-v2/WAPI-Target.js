@@ -2241,6 +2241,11 @@ var TargetReference = TargetReference || (function () {
                     adventureButtons.push(tokenOptionButton("Give Meal", `givemeal ?{Choose Meal|${mealOptions}}|||?{Savoury?|No|Yes,savoury}`));
                 }
                 output += tokenOptionRow("Adventure", adventureButtons);
+                output += tokenOptionRow("Harmony", [
+                    tokenOptionButton("Passion", "passion"),
+                    tokenOptionButton("Went Hungry", "wenthungry"),
+                    tokenOptionButton("No Sleep", "nosleep")
+                ]);
                 output += tokenOptionRow("Cooking", [
                     tokenOptionButton("Start", "startcooking"),
                     tokenOptionButton("Cook", "cook"),

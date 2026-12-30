@@ -1,4 +1,19 @@
-var wuxCurrentVersion = "2.0.72";
+var wuxCurrentVersion = "2.0.73";
+
+// Boons became Harmony: three Dantian that open in order (WuxHarmony), kept in the boon attributes.
+// Food without Rest isn't allowed any more, so it closes. Techniques that cost Harmony now show it
+// with their costs and charge it from their button, and only four have a new data version, so every row is rebuilt.
+var upgrade_to_2_0_73 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.73");
+	let variables = WuxHarmony.GetVariables();
+	attributeHandler.addMod(variables);
+	attributeHandler.addGetAttrCallback(function (attrHandler) {
+		let level = WuxHarmony.GetLevel(variables.map(variable => attrHandler.parseString(variable)));
+		variables.forEach((variable, index) => attrHandler.addUpdate(variable, index < level ? "on" : "0"));
+	});
+	WuxWorkerActions.UpdateAllFormeActions(attributeHandler, {value: true});
+	attributeHandler.run();
+};
 
 // Average skills are rated by their own number (WuxWorkerSkills.RateSkill), so their bars differ.
 var upgrade_to_2_0_72 = function (currentVersion) {
@@ -978,9 +993,8 @@ var upgrade_to_2_0_2 = function (currentVersion) {
 		attributeHandler.addUpdate(def.getVariable(), def.hasRanks ? 0 : "");
 	}
 
-	const boonDefs = WuxDef.Filter([new DatabaseFilterData("group", "Boon")]);
-	for (const def of boonDefs) {
-		attributeHandler.addUpdate(def.getVariable(), "");
+	for (const variable of WuxHarmony.GetVariables()) {
+		attributeHandler.addUpdate(variable, "0");
 	}
 
 	attributeHandler.run();
@@ -1218,6 +1232,9 @@ var versioning = function () {
 			case wuxCurrentVersion:
 				console.log(`Wuxing Sheet modified from 5th Edition OGL by Roll20 v${wuxCurrentVersion}`);
 				WuxWorkerActions.RemoveDuplicateTechniques().then(WuxWorkerActions.CheckPickFilters);
+				break;
+			case "2.0.72":
+				upgrade_to_2_0_73(v["version"]);
 				break;
 			case "2.0.71":
 				upgrade_to_2_0_72(v["version"]);

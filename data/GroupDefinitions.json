@@ -827,21 +827,31 @@
       "Variable": "Deepnight"
     },
     {
-      "Title": "Boons"
+      "Title": "Harmony"
     },
     {
       "Name": "Rest",
-      "Title": "Rest",
-      "Group": "Boon",
-      "Description": "A boon representing restfulness. This boon is usually gained after finishing a night's rest with at least 6 hours of sleep. This boon can only be gained once every 24 hours. This boon is lost after 24 hours without sleep.",
+      "Title": "Lower Dantian",
+      "Group": "Harmony",
+      "Description": "Rest, the foundation of Harmony. It opens after a night's rest with at least 6 hours of sleep, at most once every 24 hours. After 24 hours without sleep it closes, and so do the Middle and Upper Dantian.",
+      "Abbr": "Rest",
       "Variable": "rest"
     },
     {
-      "Name": "Savor",
-      "Title": "Food",
-      "Group": "Boon",
-      "Description": "A boon for being well fed. This boon is usually gained not just by eating but rather after enjoying a satisfying, well-cooked meal. See the rules of cooking for more information. This boon can only be gained once every 6 hours. This boon is lost after 24 hours of not eating.",
+      "Name": "Food",
+      "Title": "Middle Dantian",
+      "Group": "Harmony",
+      "Description": "Food. While your Lower Dantian is open, this opens after you enjoy a satisfying, well-cooked meal, at most once every 6 hours. Just eating is not enough; see the rules of cooking. After 24 hours without eating it closes, and so does the Upper Dantian.",
+      "Abbr": "Food",
       "Variable": "savor"
+    },
+    {
+      "Name": "Passion",
+      "Title": "Upper Dantian",
+      "Group": "Harmony",
+      "Description": "Passion. While your Middle Dantian is open, this opens when you act on your Motivation in a way that costs or risks something, at most once a day. The GM decides when it counts.",
+      "Abbr": "Passion",
+      "Variable": "passion"
     },
     {
       "Title": "Influence and Severity"

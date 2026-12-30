@@ -81,25 +81,25 @@
       "Description": "A flat DC is a term used to represent a DC that is a consistent DC and is not in opposition to a character. "
     },
     {
-      "Name": "Boon",
-      "Title": "Boon",
+      "Name": "Harmony",
+      "Title": "Harmony",
       "Group": "Untyped"
     },
     {
-      "Name": "Boon",
-      "Title": "Boons",
+      "Name": "Harmony",
+      "Title": "Harmony",
       "Group": "Title",
-      "Description": "Boons are resources that can be called upon in critical moments via powerful techniques. These boons are usually gained by performing acts of self care and motivation."
+      "Description": "Harmony is how well you are living. Look after your body and your spirit and your three Dantian open; each open Dantian is 1 Harmony, which powerful techniques can call upon in critical moments."
     },
     {
-      "Name": "Boon",
+      "Name": "Harmony",
       "Group": "Title",
-      "Description": "Boons come in three different variations; Boons of Rest, Savor, and Impulse. These three types of boons have different conditions when they become available. Once a boon is gained you cannot gain another boon of that type until that boon is spent or is expired. As such, you can at most have three boons available at a time. "
+      "Description": "The Dantian open in order: the Lower through Rest, the Middle through Food, and the Upper through Passion. A Dantian can only open while the ones below it are open, and when one closes from neglect, those above it close too. You can have at most 3 Harmony."
     },
     {
-      "Name": "Boon",
+      "Name": "Harmony",
       "Group": "Title",
-      "Description": "When a technique requires that a boon is spent you may choose to spend any boon you currently have available. If none are available you cannot use the technique. "
+      "Description": "Spending 1 Harmony always closes your highest open Dantian, so Rest is the last to go. If none are open you cannot use the technique. You can open a spent Dantian again the same day, as often as each one allows."
     },
     {
       "Name": "BoostStyleTech",

@@ -235,7 +235,7 @@
       "Name": "Overview",
       "Title": "Sheet",
       "Group": "Page",
-      "Description": "The Sheet tab holds everything you need in play: your vitals, status, boons, attributes, defenses, skills and knowledge. From here you can also enter Advancement and Training to improve or change your character's build."
+      "Description": "The Sheet tab holds everything you need in play: your vitals, status, Harmony, attributes, defenses, skills and knowledge. From here you can also enter Advancement and Training to improve or change your character's build."
     },
     {
       "Name": "OverviewCharacter",
@@ -246,7 +246,7 @@
     {
       "Name": "OverviewCharacter",
       "Group": "Page",
-      "Description": "You can enter the Advancement section from here to update or change character statistics and level up your character. You can also update core resources on your character such as Surge, boons, or status effects."
+      "Description": "You can enter the Advancement section from here to update or change character statistics and level up your character. You can also update core resources on your character such as Surge, Harmony, or status effects."
     },
     {
       "Name": "OverviewResources",
@@ -331,7 +331,7 @@
     {
       "Name": "GearConsumables",
       "Group": "Page",
-      "Description": "Food and Reageants are items that can be combined to create meals or consumables. Meals allow you to gain temporary bonuses and allow you to check your Savor Boon."
+      "Description": "Food and Reageants are items that can be combined to create meals or consumables. Meals allow you to gain temporary bonuses and allow you to open your Middle Dantian."
     },
     {
       "Name": "GearGoods",
@@ -2290,9 +2290,9 @@
       "Variable": "techwillcost{0}{1}"
     },
     {
-      "Name": "TechBoonCost",
+      "Name": "TechHarmonyCost",
       "Group": "Untyped",
-      "Variable": "techbooncost{0}{1}"
+      "Variable": "techharmonycost{0}{1}"
     },
     {
       "Name": "TechTargetingData",
@@ -2894,7 +2894,7 @@
     {
       "Name": "HighQualityMeals",
       "Group": "System",
-      "Description": "A character that consumes a high quality meal always gains their Savor Boon. Some recipes and preparations from certain character abilities may add additional benefits to consuming a high quality meal."
+      "Description": "A character that consumes a high quality meal opens their Middle Dantian, as long as their Lower Dantian is open. Some recipes and preparations from certain character abilities may add additional benefits to consuming a high quality meal."
     },
     {
       "Title": "Basics"

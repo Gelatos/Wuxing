@@ -1026,7 +1026,8 @@ var PopupBuilder = PopupBuilder || (function () {
             output += listenerCloseManual();
             output += listenerOpenManualForStatus();
             output += listenerOpenManualForSkillExpertise();
-            output += listenerOpenManualForBoons();
+            output += listenerOpenManualForHarmony();
+            output += listenerHarmony();
             output += listenerOpenManualForJobRoles();
             output += listenerOpenManualForLanguages();
             output += listenerOpenManualForStyleFilterOptions();
@@ -1271,16 +1272,19 @@ var PopupBuilder = PopupBuilder || (function () {
         listenerOpenManualForSkillExpertise = function () {
             return listenerOpenManualForDefinitions([WuxDef.Get("SkillExpertise")]);
         },
-        // Character Overview's Boon "More Info" buttons (WuxGS-Base.js's
+        // Character Overview's Harmony "More Info" buttons (WuxGS-Base.js's
         // resources) - now reuse the same openManualButton markup as Status
         // above instead of WuxSheetMain.MoreInfo's pure-CSS inline reveal, so
         // this needs its own listener the same shape as
-        // listenerOpenManualForStatus. Same unfiltered "group Boon" list the
+        // listenerOpenManualForStatus. Same list of Dantian the
         // generator uses to decide which defs get the button at all - unlike
-        // Status, every Boon def gets one, no presetStatus/hasRanks split.
-        listenerOpenManualForBoons = function () {
-            let boonDefs = WuxDef.Filter([new DatabaseFilterData("group", "Boon")]);
-            return listenerOpenManualForDefinitions(boonDefs);
+        // Status, every Dantian gets one, no presetStatus/hasRanks split.
+        listenerOpenManualForHarmony = function () {
+            return listenerOpenManualForDefinitions(WuxHarmony.GetDantian());
+        },
+        // A Dantian opens only while those below it are open, and closing one closes those above.
+        listenerHarmony = function () {
+            return WuxSheetBackend.OnChange(WuxHarmony.GetVariables(), `WuxWorkerGeneral.SettleHarmony()`, true);
         },
         // Jobs page's role/sub-role buttons (WuxGS-Advancement.js's
         // buildJobDescription) - same conversion, dropping the old hover

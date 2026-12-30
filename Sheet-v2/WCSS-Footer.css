@@ -3110,6 +3110,13 @@ div.wuxButton.wuxManualButton:hover span {
     color: #8fc4ff;
 }
 
+.wuxFeatCard .wuxFeatHarmony,
+.sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatHarmony
+{
+    display: block;
+    color: #7fd6a8;
+}
+
 .wuxFeatCard .wuxFeatFreeText,
 .sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatFreeText
 {
@@ -3178,14 +3185,14 @@ div.wuxButton.wuxManualButton:hover span {
     font-weight: bold;
 }
 
-/* Cost reads Free only when both the Qi and the Will flag are 0 */
+/* Cost reads Free only when the Qi, Will and Harmony flags are all 0 */
 
-.wuxFeatFreeA-flag + .wuxFeatFreeB-flag + .wuxFeatFreeText
+.wuxFeatFreeA-flag + .wuxFeatFreeB-flag + .wuxFeatFreeC-flag + .wuxFeatFreeText
 {
     display: none;
 }
 
-.wuxFeatFreeA-flag[value="0"] + .wuxFeatFreeB-flag[value="0"] + .wuxFeatFreeText
+.wuxFeatFreeA-flag[value="0"] + .wuxFeatFreeB-flag[value="0"] + .wuxFeatFreeC-flag[value="0"] + .wuxFeatFreeText
 {
     display: inline;
 }
