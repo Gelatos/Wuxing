@@ -83,8 +83,9 @@ var DisplayCoreCharacterSheet = DisplayCoreCharacterSheet || (function () {
                                 card(defenseTiles()),
                                 card(derivedTiles())
                             ], [
-                                // Knowledge is the last group of the Skills card.
-                                statCard(WuxSheetMain.Header(WuxDef.GetTitle("Skill")) + stats.printSkills() + stats.printKnowledges())
+                                // Knowledge is the last group of the Skills card. The groups sit in
+                                // two columns when the card is wide enough (wuxCharSkillGroups, WCSS-Base.css).
+                                statCard(`${WuxSheetMain.Header(WuxDef.GetTitle("Skill"))}<div class="wuxCharSkillGroups">${stats.printSkills()}${stats.printKnowledges()}</div>`)
                             ]]);
                         },
 

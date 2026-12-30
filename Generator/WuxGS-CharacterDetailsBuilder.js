@@ -403,7 +403,7 @@ class ExtendedCharacterStatisticsBuilder extends CharacterStatisticsBuilder {
                 </div>
             </div>`;
         }
-        return contents;
+        return `<div class="wuxCharSkillGroup">${contents}</div>`;
     }
 
     // A skill group's header with its own Roll button, which rolls that group straight
@@ -419,23 +419,24 @@ class ExtendedCharacterStatisticsBuilder extends CharacterStatisticsBuilder {
     }
 
     printSkills() {
-        let contents = "";
+        let groups = "";
 
         let skillGroups = ["ActiveSkills", "SocialSkills", "WorldSkills"];
         for (let skillGroup of skillGroups) {
 
             let subSkillGroups = WuxDef.Filter([new DatabaseFilterData("subGroup", skillGroup)]);
             for (let subSkillGroup of subSkillGroups) {
-                contents += this.printSkillGroupHeader(`${subSkillGroup.getTitle()} Skills`, subSkillGroup.getTitle());
+                let contents = this.printSkillGroupHeader(`${subSkillGroup.getTitle()} Skills`, subSkillGroup.getTitle());
 
                 let skillDefinitions = WuxDef.Filter([new DatabaseFilterData("group", "Skill"),
                     new DatabaseFilterData("subGroup", subSkillGroup.getTitle())]);
                 for (let definition of skillDefinitions) {
                     contents += this.printStat(definition, definition.getTitle(), definition.getAttribute(), true);
                 }
+                groups += `<div class="wuxCharSkillGroup">${contents}</div>`;
             }
         }
-        return contents;
+        return groups;
     }
 
 }

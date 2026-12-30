@@ -2862,6 +2862,23 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
     margin-right: 0;
 }
 
+/* The Skills card's groups: two columns when the card is wide enough for both (when it has
+   a row to itself), read down the left one first. A group never splits between them. The
+   space above a group is padding, so the tops of both columns line up; the space below
+   holds its last row's rating bar, which would otherwise spill onto the next column. */
+.wuxCharCard .wuxCharSkillGroups {
+    grid-column: 1 / -1;
+    columns: 256px 2;
+    column-gap: 8px;
+}
+
+.wuxCharCard .wuxCharSkillGroup {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+    padding: 10px 0 2px;
+    break-inside: avoid;
+}
+
 /* Skill group headers (CharacterStatisticsBuilder printSkillGroupHeader): the title on
    the left, that group's Roll button on the right. Capped, so on a wide card the button
    stays near its title; the buttons still line up from group to group. */
@@ -2870,7 +2887,7 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-top: 12px;
+    margin-top: 0;
     padding-bottom: 2px;
 }
 
