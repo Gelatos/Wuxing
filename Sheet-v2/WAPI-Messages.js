@@ -296,7 +296,7 @@ class TableMessage {
                 tableHeader += `<th>${this.headers[i]}</th>`;
             }
             else {
-                tableHeader += `<th style="margin-left: 15px; text-align: right">${this.headers[i]}</th>`;
+                tableHeader += `<th class="sheet-wuxRollTableGroup" style="text-align: right">${this.headers[i]}</th>`;
             }
         }
 
@@ -315,7 +315,7 @@ class TableMessage {
             tableRows += `<tr>${tableRow}</tr>`;
         }
 
-        return `<table class="sheet-wuxFlexTable"><tr>${tableHeader}</tr>${tableRows}</table>`;
+        return `<table class="sheet-wuxRollTable"><tr>${tableHeader}</tr>${tableRows}</table>`;
     }
 
     addTargetModifierTable(tokenTargetDataArray, variableName) {
@@ -337,7 +337,10 @@ class TableMessage {
         });
         data.sort((a, b) => b.total - a.total);
         data.forEach(results => {
-            this.addRow([results.tokenTargetData.displayName, `${Format.ShowTooltip(`${results.total}`, results.message)}`]);
+            // The sheet's Display Name can be blank; then the token's name, or the character's.
+            let target = results.tokenTargetData;
+            let name = target.displayName || (target.token && target.token.get("name")) || target.charName;
+            this.addRow([name, `${Format.ShowTooltip(`${results.total}`, results.message)}`]);
         });
         return data;
     }

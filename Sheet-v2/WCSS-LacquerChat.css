@@ -133,6 +133,37 @@
     font-size: 14px;
 }
 
+/* Check and initiative tables (TableMessage, WAPI-Messages.js): the name on the left, the
+   numbers against the right edge, and a line between rows to lead the eye across. */
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxRollTable {
+    width: 100%;
+    margin: 0;
+    border-collapse: collapse;
+}
+
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxRollTable th {
+    padding: 0 0 5px 0;
+    border-bottom: 1px solid #7a5628;
+    font-family: "Noto Serif TC", "Source Serif Pro", Georgia, serif;
+    font-size: 14px;
+    font-weight: bold;
+    text-align: left;
+    vertical-align: bottom;
+    color: #f0cd7f;
+}
+
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxRollTable .sheet-wuxRollTableGroup {
+    padding-left: 12px;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 12px;
+    color: #c9ab78;
+}
+
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxRollTable td {
+    padding: 4px 0;
+    border-top: 1px solid #3d2917;
+}
+
 .sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxOptHeader {
     border-bottom: 1px solid #7a5628;
 }

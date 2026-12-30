@@ -2004,6 +2004,12 @@ var TargetReference = TargetReference || (function () {
                     content = getCharacterSheetTarget(content);
                     commandRollSkillGroupCheck(msg.who, content.targets, content.content);
                     break;
+                case "!tnotice":
+                    commandRankSkillCheck(msg, "Skill_Notice");
+                    break;
+                case "!tempathy":
+                    commandRankSkillCheck(msg, "Skill_Empathy");
+                    break;
                 case "!intro":
                     commandIntroduce(msg, TokenReference.GetTokenTargetDataArray(msg));
                     break;
@@ -2767,11 +2773,39 @@ var TargetReference = TargetReference || (function () {
             }
         },
 
+        // !tnotice, !tempathy - GM only: each selected token makes its own check with the skill, and
+        // the results are whispered to the GM from highest to lowest.
+        commandRankSkillCheck = function (msg, skillKey) {
+            let skillDef = WuxDef.Get(skillKey);
+            if (!playerIsGM(msg.playerid)) {
+                sendChat("System", `/w "${msg.who}" Only GMs can roll a group ${skillDef.getTitle()} check.`, null, { noarchive: true });
+                return;
+            }
+
+            let targets = TokenReference.GetTokenTargetDataArray(msg).filter(target => target.charId);
+            if (targets.length == 0) {
+                sendChat("System", `/w GM Select the tokens to roll ${skillDef.getTitle()} for first.`, null, { noarchive: true });
+                return;
+            }
+
+            let tableData = new TableMessage(["Name", skillDef.getTitle()]);
+            tableData.addTargetModifierTable(targets, skillDef.getVariable());
+            let systemMessage = new SystemInfoMessage(tableData.print());
+            systemMessage.setSender("System");
+            WuxMessage.Send(systemMessage, "GM");
+        },
+
+        // A check table's heading: the group's name, plus the advantage when there is any.
+        getCheckTitle = function (name, advantage) {
+            let value = parseInt(advantage);
+            return value ? `${name} (Adv ${value > 0 ? "+" : ""}${value})` : name;
+        },
+
         commandRollSkillGroupCheck = function (sender, targets, content) {
             content = content.split(";");
             let subGroup = content[0];
             let advantage = content.length > 1 ? content[1] : 0;
-            let tableName = `${content}`;
+            let tableName = getCheckTitle(subGroup, advantage);
 
             if (subGroup == "Lore") {
                 _.each(targets, function (tokenTargetData) {
@@ -2898,7 +2932,7 @@ var TargetReference = TargetReference || (function () {
         // Data Checkers
 
         checkLore = function (sender, tokenTargetData, advantage) {
-            let tableData = new TableMessage([tokenTargetData.displayName, `Lore,${advantage}`]);
+            let tableData = new TableMessage([tokenTargetData.displayName, getCheckTitle("Lore", advantage)]);
             let attributeHandler = new SandboxAttributeHandler(tokenTargetData.charId);
 
             let recallVar = WuxDef.GetVariable("Recall");
