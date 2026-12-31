@@ -29,7 +29,7 @@
       "E_SubType": "Surge",
       "Formula": "TargetHV",
       "Assessment": "Too Strong",
-      "Pts": "6 <10. <14\n19; 6"
+      "Pts": "7 <11. <15\n19; 6"
     },
     {
       "Name": "Heal Gel",
@@ -59,7 +59,7 @@
       "E_Type": "Qi",
       "Formula": 2,
       "Assessment": "Too Strong",
-      "Pts": "6 <10. <14\n19; 12",
+      "Pts": "7 <11. <15\n20; 12",
       "C.Pts": -12,
       "Notes": "The damage is bad"
     },
@@ -69,7 +69,7 @@
       "D_Val": 2,
       "Formula": 0,
       "D_Effect": "Psyche",
-      "Pts": "7; (Psyche) + 8(Unavoidable) + -12(Custom)",
+      "Pts": "8; (Psyche) + 8(Unavoidable) + -12(Custom)",
       "D_Type": "P"
     },
     {
@@ -94,7 +94,7 @@
       "E_SubType": "Remove",
       "D_Effect": "Aflame",
       "Assessment": "Too Weak",
-      "Pts": "6 <10. <14\n4; 4"
+      "Pts": "7 <11. <15\n4; 4"
     },
     {
       "Name": "Cleansing Liquid",
@@ -125,7 +125,7 @@
       "E_SubType": "Remove",
       "D_Effect": "Chilled",
       "Assessment": "Too Weak",
-      "Pts": "6 <10. <14\n1; 1"
+      "Pts": "7 <11. <15\n1; 1"
     },
     {
       "Name": "Instant Heat",
@@ -156,7 +156,7 @@
       "E_SubType": "Remove",
       "D_Effect": "Static",
       "Assessment": "Weak",
-      "Pts": "6 <10. <14\n7; 1"
+      "Pts": "7 <11. <15\n7; 1"
     },
     {
       "Name": "Static Remover",
@@ -231,7 +231,7 @@
       "Core Defense": 10,
       "E_Type": "Overdose",
       "Assessment": "Too Strong",
-      "Pts": "6 <10. <14\n32; 0"
+      "Pts": "7 <11. <15\n32; 0"
     },
     {
       "Name": "Dash Drug",
@@ -270,7 +270,7 @@
       "Core Defense": 10,
       "E_Type": "Overdose",
       "Assessment": "Too Strong",
-      "Pts": "6 <10. <14\n26; 0"
+      "Pts": "7 <11. <15\n26; 0"
     },
     {
       "Name": "Power Tonic",
@@ -311,7 +311,7 @@
       "Core Defense": 10,
       "E_Type": "Overdose",
       "Assessment": "Too Strong",
-      "Pts": "6 <10. <14\n18; 0"
+      "Pts": "7 <11. <15\n18; 0"
     },
     {
       "Name": "Instant Calm",
@@ -342,7 +342,7 @@
       "Core Defense": 10,
       "E_Type": "Overdose",
       "Assessment": "Too Strong",
-      "Pts": "6 <10. <14\n26; 0"
+      "Pts": "7 <11. <15\n26; 0"
     },
     {
       "Name": "Thermal Stabilizer",
@@ -383,8 +383,8 @@
       "Flavor": "The world seems to slow down just enough for you to move first.",
       "Core Defense": 10,
       "E_Type": "Overdose",
-      "Assessment": "Too Strong",
-      "Pts": "6 <10. <14\n15; 0"
+      "Assessment": "Strong",
+      "Pts": "7 <11. <15\n15; 0"
     },
     {
       "Name": "Quicksilver",
@@ -416,7 +416,7 @@
       "Core Defense": 10,
       "E_Type": "Overdose",
       "Assessment": "Too Strong",
-      "Pts": "6 <10. <14\n33; 0"
+      "Pts": "7 <11. <15\n33; 0"
     },
     {
       "Name": "Steel Nerve",
@@ -463,7 +463,7 @@
       "Formula": "Potency",
       "D_Effect": "Force",
       "Assessment": "Weak",
-      "Pts": "6 <10. <14\n8; 8"
+      "Pts": "7 <11. <15\n8; 8"
     },
     {
       "Name": "Blast Bomb",
@@ -490,8 +490,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*2",
       "D_Effect": "Force",
-      "Assessment": "Weak",
-      "Pts": "21 <25. <29\n21; 21"
+      "Assessment": "Average",
+      "Pts": "15 <21. <27\n21; 21"
     },
     {
       "Name": "Dynamite",
@@ -515,8 +515,8 @@
       "Flavor": "The fuse keeps burning long after you've walked away, counting down to the inevitable.",
       "Core Defense": "Evasion",
       "D_Effect": "This technique does not trigger until 3 rounds have passed after it has been used at which point it explodes at the start of the 4th round.",
-      "Assessment": "Weak",
-      "Pts": "21 <25. <29\n22; 0",
+      "Assessment": "Average",
+      "Pts": "15 <21. <27\n22; 0",
       "C.Pts": -20
     },
     {
@@ -607,7 +607,7 @@
       "E_Type": "Status",
       "E_SubType": "Remove Will",
       "Assessment": "Too Strong",
-      "Pts": "1 <5. <9\n18; 18"
+      "Pts": "2 <6. <10\n18; 18"
     },
     {
       "Name": "Common Beer",
@@ -908,8 +908,8 @@
       "E_Type": "Surge",
       "E_SubType": "Heal",
       "Formula": 1,
-      "Assessment": "Average",
-      "Pts": "0 < 15 < 30\n13; 13",
+      "Assessment": "Too Strong",
+      "Pts": "0 < 15 < 30\n39; 13",
       "Generated Groups": "TechFilterType_Utility; Trait_Heal"
     },
     {
@@ -917,7 +917,8 @@
       "E_Target": "Self",
       "E_Type": "Wounds",
       "E_SubType": "Heal",
-      "Formula": 1
+      "Formula": 1,
+      "Pts": "26; (Heal Wounds)"
     },
     {
       "Name": "Energizing Meal",
@@ -950,14 +951,17 @@
       "E_Type": "Status",
       "E_SubType": "Add",
       "D_Effect": "Encouraged",
-      "Generated Groups": "TechFilterType_Utility"
+      "Generated Groups": "TechFilterType_Utility",
+      "Assessment": "Strong",
+      "Pts": "0 < 15 < 30\n25; 9"
     },
     {
       "Name": "Vigorous Meal",
       "E_Target": "Self",
       "E_Type": "Status",
       "E_SubType": "Add",
-      "D_Effect": "Empowered"
+      "D_Effect": "Empowered",
+      "Pts": "16; (Add Empowered) + 10(MultiStat)"
     },
     {
       "Name": "Calming Meal",

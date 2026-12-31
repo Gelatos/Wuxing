@@ -652,7 +652,7 @@
       "Description": "Will is a representation of a character's mental fortitude. Techniques that use magic will often consume this as a resource. Some attacks will target Will to deal damage to it as well. When Will drops to 0, harmful effects will often occur, depending on the type of action that dealt damage to your Will. Will is a resource that continuously replenishes. When it drops to 0 it will immediately return to full by consuming a Surge. ",
       "Abbr": "WILL",
       "Variable": "will",
-      "Formula": "36; CR*36; Attr_CNV",
+      "Formula": "24; CR*24; Attr_CNV",
       "Modifiers": "_tech;_gear;_affinity;_perk",
       "Is Resourse": true
     },
@@ -881,13 +881,13 @@
       "Group": "Social",
       "Description": "Favor is a measure of how much a character is agreeable to you during a diplomatic request. Favor is most often used as a bonus when making a request check.",
       "Variable": "favor",
-      "Formula": 30,
+      "Formula": 47,
       "Is Resourse": true
     },
     {
       "Name": "Favor",
       "Group": "Social",
-      "Description": "There is a cap to the amount of favor that can be added during a request check. This cap is equal to half of the DC of your request."
+      "Description": "There is a cap to the amount of favor that can be added during a request check. This cap is equal to half of the DC of your request, rounded down."
     },
     {
       "Name": "TargetFavor",
@@ -975,7 +975,7 @@
     {
       "Name": "RequestCheck",
       "Group": "Social",
-      "Description": "The request check then gets calculated. When adding favor you are capped to half of the DC of the request."
+      "Description": "The request check then gets calculated. When adding favor you are capped to half of the DC of the request, rounded down."
     },
     {
       "Name": "RequestCheck",
@@ -1372,40 +1372,34 @@
       "Description": "In order to affect a material with this technique, you must have an affinity to the material."
     },
     {
-      "Name": "Social",
-      "Title": "Social",
-      "Group": "Trait",
-      "Description": "This technique can be affected by a target's opinion of you. Agreeable and Oppositional emotions apply to this technique."
-    },
-    {
       "Name": "Soc-Wood",
-      "Title": "Socialize-Wood",
+      "Title": "Earnest Tone",
       "Group": "Trait",
-      "Description": "When you use this technique you will use your core personality or an argument based in a Wood personality, whichever is more advantageous to you. If this technique's element matches your core personality, you instead cannot gain disadvantage based on the personality of the target."
+      "Description": "You have advantage on this check against a Fire personality (Zealot, Charmer, Catalyst or Leader). Personality never gives you disadvantage on this check, and you still gain advantage from your own core personality as usual."
     },
     {
       "Name": "Soc-Fire",
-      "Title": "Socialize-Fire",
+      "Title": "Bold Tone",
       "Group": "Trait",
-      "Description": "When you use this technique you will use your core personality or an argument based in a Fire personality, whichever is more advantageous to you. If this technique's element matches your core personality, you instead cannot gain disadvantage based on the personality of the target."
+      "Description": "You have advantage on this check against an Earth personality (Bastion, Realist, Traditionalist or Provider). Personality never gives you disadvantage on this check, and you still gain advantage from your own core personality as usual."
     },
     {
       "Name": "Soc-Earth",
-      "Title": "Socialize-Earth",
+      "Title": "Empathetic Tone",
       "Group": "Trait",
-      "Description": "When you use this technique you will use your core personality or an argument based in a Earth personality, whichever is more advantageous to you. If this technique's element matches your core personality, you instead cannot gain disadvantage based on the personality of the target."
+      "Description": "You have advantage on this check against a Metal personality (Stoic, Purist, Arbiter or Blade). Personality never gives you disadvantage on this check, and you still gain advantage from your own core personality as usual."
     },
     {
       "Name": "Soc-Metal",
-      "Title": "Socialize-Metal",
+      "Title": "Methodical Tone",
       "Group": "Trait",
-      "Description": "When you use this technique you will use your core personality or an argument based in a Metal personality, whichever is more advantageous to you. If this technique's element matches your core personality, you instead cannot gain disadvantage based on the personality of the target."
+      "Description": "You have advantage on this check against a Water personality (Sage, Mystic, Schemer or Adapter). Personality never gives you disadvantage on this check, and you still gain advantage from your own core personality as usual."
     },
     {
       "Name": "Soc-Water",
-      "Title": "Socialize-Water",
+      "Title": "Subtle Tone",
       "Group": "Trait",
-      "Description": "When you use this technique you will use your core personality or an argument based in a Water personality, whichever is more advantageous to you. If this technique's element matches your core personality, you instead cannot gain disadvantage based on the personality of the target."
+      "Description": "You have advantage on this check against a Wood personality (Cultivator, Pioneer, Visionary or Idealist). Personality never gives you disadvantage on this check, and you still gain advantage from your own core personality as usual."
     },
     {
       "Name": "SkillCheck-DC",

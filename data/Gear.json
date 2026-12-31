@@ -338,8 +338,8 @@
       "E_Type": "Damage",
       "Formula": "Potency*2",
       "D_Effect": "Piercing",
-      "Assessment": "Strong",
-      "Pts": "21 <25. <29\n27; 27"
+      "Assessment": "Weak",
+      "Pts": "23 <29. <35\n27; 27"
     },
     {
       "Name": "Flamethrower",
@@ -369,8 +369,8 @@
       "E_Type": "Damage",
       "Formula": "Potency",
       "D_Effect": "Fire",
-      "Assessment": "Average",
-      "Pts": "38 <44. <50\n43; 13"
+      "Assessment": "Strong",
+      "Pts": "33 <39. <45\n43; 13"
     },
     {
       "Name": "Flamethrower",
@@ -469,7 +469,7 @@
       "E_SubType": "Remove",
       "D_Effect": "Soaked",
       "Assessment": "Too Weak",
-      "Pts": "6 <10. <14\n5; 5"
+      "Pts": "7 <11. <15\n5; 5"
     },
     {
       "Name": "Etherlink",
@@ -566,7 +566,7 @@
       "E_SubType": "Add",
       "D_Effect": "Light",
       "Assessment": "Average",
-      "Pts": "1 <5. <9\n5; 5",
+      "Pts": "2 <6. <10\n5; 5",
       "Version": "3.1",
       "Generated Groups": "TechFilterType_Utility; Trait_Terrain"
     },
@@ -588,7 +588,7 @@
       "E_SubType": "Add",
       "D_Effect": "Light",
       "Assessment": "Strong",
-      "Pts": "1 <5. <9\n8; 8",
+      "Pts": "2 <6. <10\n8; 8",
       "Version": "3.1",
       "Generated Groups": "TechFilterType_Utility; Trait_Terrain"
     },
@@ -612,7 +612,7 @@
       "E_SubType": "Add",
       "D_Effect": "Light",
       "Assessment": "Average",
-      "Pts": "3 <7. <11\n7; 7",
+      "Pts": "4 <8. <12\n7; 7",
       "Version": "3.1",
       "Generated Groups": "TechFilterType_Utility; Trait_Terrain"
     },
@@ -634,14 +634,14 @@
       "Flavor": "A length of good rope has talked its way out of more trouble than any blade.",
       "Core Defense": "Evasion",
       "Defense": "Core",
-      "D_Effect": "You bind an end of the rope to the target. This may cause the rope to cause the restrained status if another end of the rope is secured to an immovable object.",
+      "D_Effect": "You bind an end of the rope to the target. If another end of the rope is secured to an immovable object, the target gains the Restrained status.",
       "Assessment": "???",
-      "Pts": "21 <25. <29\n0; 0"
+      "Pts": "15 <21. <27\n0; 0"
     },
     {
       "Name": "Rope",
       "Defense": "Core",
-      "D_Effect": "A knot in the rope can be removed with a successful DC 12 Physique or Agility Skill check.",
+      "D_Effect": "A knot in the rope can be removed with a successful DC 12 Physique or Agility check, which the target can make as a Quick action with Skill Check. This ends Restrained if the rope caused it.",
       "Pts": "0; "
     },
     {
@@ -663,14 +663,14 @@
       "Flavor": "The lock clicks shut, and just like that, the fight is over.",
       "Core Defense": "Evasion",
       "Defense": "Core",
-      "D_Effect": "You successfully secure one clasp of the manacles. This may cause the manacles to cause the restrained status if a second clasp is secured to an immovable object.",
+      "D_Effect": "You successfully secure one clasp of the manacles. If a second clasp is secured to an immovable object, the target gains the Restrained status.",
       "Assessment": "???",
-      "Pts": "21 <25. <29\n0; 0"
+      "Pts": "15 <21. <27\n0; 0"
     },
     {
       "Name": "Manacles",
       "Defense": "Core",
-      "D_Effect": "One manacle clasp can be removed with access to the key for the restraint or with a successful DC 16 Tinker skill check.",
+      "D_Effect": "One manacle clasp can be removed with access to the key for the restraint or with a successful DC 16 Tinker check, which the target can make as a Quick action with Skill Check. This ends Restrained if the manacles caused it.",
       "Pts": "0; "
     },
     {
@@ -696,12 +696,12 @@
       "Defense": "Core",
       "D_Effect": "You successfully secure one Magic Restraint. This on its own does nothing until five have been secured.",
       "Assessment": "???",
-      "Pts": "21 <25. <29\n0; 0"
+      "Pts": "15 <21. <27\n0; 0"
     },
     {
       "Name": "Magic Restraints",
       "Defense": "Core",
-      "D_Effect": "A Magic Restraint can be removed with access to the key for the restraint or with a successful DC 16 Tinker Quick-skill check.",
+      "D_Effect": "A Magic Restraint can be removed with access to the key for the restraint or with a successful DC 16 Tinker check, made as a Quick action with Skill Check. This doesn't end Restrained, which ends with the check listed by what caused it.",
       "Pts": "0; "
     },
     {
@@ -862,7 +862,7 @@
       "Requirement": "The target must be another Etherlink which you know the frequency ID.",
       "D_Effect": "The target hears a message you speak.",
       "Assessment": "???",
-      "Pts": "3 <7. <11\n0; 0"
+      "Pts": "4 <8. <12\n0; 0"
     },
     {
       "Name": "Echonode Headset",
@@ -917,7 +917,7 @@
       "E_SubType": "Remove",
       "D_Effect": "Blinded",
       "Assessment": "Strong",
-      "Pts": "6 <10. <14\n14; 14"
+      "Pts": "7 <11. <15\n14; 14"
     },
     {
       "Name": "Vision Enhancers",
@@ -946,7 +946,7 @@
       "E_SubType": "Remove",
       "D_Effect": "Hidden",
       "Assessment": "Too Weak",
-      "Pts": "6 <10. <14\n5; 5"
+      "Pts": "7 <11. <15\n5; 5"
     },
     {
       "Name": "Wayfarer Backpack",
@@ -1200,7 +1200,7 @@
       "Formula": 3,
       "D_Effect": "in a straight line.",
       "Assessment": "Weak",
-      "Pts": "3 <7. <11\n5; 5"
+      "Pts": "4 <8. <12\n5; 5"
     },
     {
       "Name": "Jump Boots",
@@ -1227,7 +1227,7 @@
       "Formula": 2,
       "D_Effect": "vertically upward. ",
       "Assessment": "Weak",
-      "Pts": "3 <7. <11\n4; 4"
+      "Pts": "4 <8. <12\n4; 4"
     },
     {
       "Name": "Dash Boots",
@@ -1252,7 +1252,7 @@
       "E_Type": "Move",
       "Formula": "Cmb_MvDash",
       "Assessment": "Weak",
-      "Pts": "3 <7. <11\n5; 5"
+      "Pts": "4 <8. <12\n5; 5"
     },
     {
       "Name": "Gear"
@@ -1468,7 +1468,7 @@
       "E_SubType": "Add",
       "D_Effect": "Light",
       "Assessment": "Average",
-      "Pts": "3 <7. <11\n8; 8"
+      "Pts": "4 <8. <12\n8; 8"
     },
     {
       "Name": "Mirror",
@@ -1499,7 +1499,7 @@
       "Flavor": "The needle settles, and suddenly you know exactly which way is which.",
       "D_Effect": "You know which direction is north.",
       "Assessment": "???",
-      "Pts": "1 <5. <9\n0; 0"
+      "Pts": "2 <6. <10\n0; 0"
     },
     {
       "Name": "Spyglass",

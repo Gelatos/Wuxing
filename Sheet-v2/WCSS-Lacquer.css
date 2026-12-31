@@ -93,7 +93,39 @@
     font-size: 17px;
     font-weight: bold;
     color: #f0cd7f;
-    border-bottom: 1px solid #7a5628;
+    padding-bottom: 8px;
+    border-bottom: 0;
+    background: linear-gradient(to right, #b32a1f 0%, #7a1c14 45%, transparent 92%) no-repeat 0 100% / 100% 2px;
+}
+
+/* Pops of vermilion: a tilted seal before each card's title, over a brushstroke that fades
+   out (the rule above), and a small tick before each group within a card. On the Gear page
+   the seal goes on the name, since those titles lay out their name and button in a row. */
+.wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxHeader.wuxCharCardTitle::before,
+.wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxHeader.wuxCharCardTitle .wuxGearCardName::before {
+    content: "";
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    margin-right: 9px;
+    background: #b32a1f;
+    box-shadow: inset 0 0 0 1px #d2584a;
+    transform: rotate(-4deg);
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxHeader.wuxCharCardTitle:has(.wuxGearCardName)::before {
+    display: none;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxSkillGroupHeader .wuxSkillGroupTitle::before,
+.wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxStatTileGroupTitle::before {
+    content: "";
+    display: inline-block;
+    width: 3px;
+    height: 10px;
+    margin-right: 6px;
+    vertical-align: -1px;
+    background: #b32a1f;
 }
 
 .wuxCharacterSheet .wuxSheetBody .wuxStylesSectionTitle {

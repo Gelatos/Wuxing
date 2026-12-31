@@ -1110,7 +1110,7 @@ var WuxWorkerActionsService = WuxWorkerActionsService || (function () {
 // Bump whenever the code that builds a technique row's display changes (effect text,
 // roll template, buttons) so every row rebuilds once to pick the change up. Stored as the
 // first part of each row's stat signature (see getCharacterStatSignature).
-const FormeTechniqueRowDisplayVersion = "11";
+const FormeTechniqueRowDisplayVersion = "14";
 
 // The techniques of a learned style (its key) or job (its name), for the Styles and Job
 // filters' dropdowns (WuxTechSections.PickFilters).

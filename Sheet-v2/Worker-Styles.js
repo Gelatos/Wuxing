@@ -1074,11 +1074,11 @@ var WuxWorkerStyles = WuxWorkerStyles || (function () {
             "Cold Dive Kick": "Cold Stomp Kick",
             "Flame Skyfall Kick": "Flame Meteor Heel",
             "Cold Skyfall Kick": "Cold Meteor Heel",
-            "Flying Wind Kick": "Flying Wind Hook Kick",
+            "Flying Wind Kick": "Lightning Hook Kick",
             "Lightning Clashing Strike": "Lightning Tornado Kick",
             // Weapon variants rebuilt on the Coiling Lash, Relentless Greatblade,
             // Sudden Blades, Drawing Hammer and Volley Archery bases.
-            "Cryoshock Whip Trip": "Cryoshock Coiling Trip",
+            "Cryoshock Whip Trip": "Ironsand Coiling Trip",
             "Flaming Barrage": "Flaming Relentless Barrage",
             "Lighting Barrage": "Lightning Relentless Barrage",
             "Rush. Frostbloom Point": "Frostbloom Sudden Point",
@@ -1086,7 +1086,7 @@ var WuxWorkerStyles = WuxWorkerStyles || (function () {
             "Vacuum Hammer": "Vacuum Draw",
             "Blinding Arrow": "Blinding Flare",
             // Unarmed variants rebuilt on the martial-arts style bases.
-            "Cold Fist": "Cold Beak Strike",
+            "Cold Fist": "Vining Beak Strike",
             "Flying Flame Kick": "Flame Stumbling Kick",
             "Vining Driver": "Vining Shoulder Check",
             "Vining Cannon": "Vining Iron Ram",
@@ -1229,9 +1229,9 @@ var WuxWorkerStyles = WuxWorkerStyles || (function () {
         },
 
         // Styles split up so each style has one skill, and Charming Favor, which was
-        // merged into Appeals (upgrade_to_2_0_46).
+        // merged into a style that has since been split up too (upgrade_to_2_0_46).
         migrateSplitStyles = function (attributeHandler) {
-            migrateRemovedStyles(attributeHandler, ["Influence", "Proposals"], {CharmingFavor: "Appeals"});
+            migrateRemovedStyles(attributeHandler, ["Influence", "Proposals", "CharmingFavor"]);
         },
 
         // mergedStyles (optional): old name -> the style it was merged into. A character

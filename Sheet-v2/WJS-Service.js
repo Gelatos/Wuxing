@@ -1814,6 +1814,9 @@ class TechniqueDataAttributeHandler extends DatabaseItemAttributeHandler {
 			// instead of TechCoreDefense's base slot needing its own write.
 			this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
 				this.getVariable("TechCoreDefense", WuxDef._max), displayData.checkType);
+			// Its base slot holds the element of a Social technique's tone, shown in the check.
+			this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
+				this.getVariable("TechCoreDefense"), displayData.tone != undefined ? displayData.tone.element : "0");
 			this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
 				this.getVariable("TechCheckEffect"), displayData.getCheckEffects("\n"));
 			this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
@@ -1921,6 +1924,8 @@ class TechniqueDataAttributeHandler extends DatabaseItemAttributeHandler {
 		// Check title text is piggybacked onto TechCoreDefense's max slot.
 		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
 			this.getVariable("TechCoreDefense", WuxDef._max), 0);
+		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
+			this.getVariable("TechCoreDefense"), 0);
 		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
 			this.getVariable("TechCheckEffect"), 0);
 		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,

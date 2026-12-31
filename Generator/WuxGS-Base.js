@@ -1346,6 +1346,16 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                         ${buildRuleUse("Call Assist")}
                     </div>`;
                 },
+                // The Quick section's own skill check, for breaking free and the like: it rolls
+                // a skill group, as the Roll Skill button does.
+                buildSkillCheck = function () {
+                    let definition = WuxDef.Get("Action_SkillCheck");
+                    return `<div class="wuxTechRule wuxTechSkillCheck">
+                        <div class="wuxTechRuleFigure"><div class="wuxTechRuleNumber">2d6</div>+ your skill</div>
+                        <div class="wuxTechRuleText"><div class="wuxTechRuleTitle">${definition.getTitle()}</div>${formatGuideText(definition.getDescription(" "))}</div>
+                        <button class="wuxTechRuleUse" type="roll" value="${WuxSheetSidebar.GetRollSkillValue()}"><span>Roll</span></button>
+                    </div>`;
+                },
                 buildCallAssistReminder = function () {
                     let definition = WuxDef.Get("Action_CallAssistReminder");
                     return `<div class="wuxTechAssistReminder"><span class="wuxTechGuideTerm wuxTechGuideTermTempo">${definition.getTitle()}</span> ${formatGuideText(definition.getDescription(" "))}</div>`;
@@ -1471,6 +1481,7 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                         <div class="wuxTechHeader wuxTechHeader${section.key}"${pointsTitle}>${repeaterDefinition.getTitle()}${hasActionPoints
                             ? TechniqueDisplayBuilder.PrintActionPoints(` wuxActionPoints${section.actionPoints}`) : ""}</div>
                         ${repeaterDefinition.getDescription() != "" ? `<div class="wuxTechAbout">${repeaterDefinition.getDescription(" ")}</div>` : ""}
+                        ${section.key === "Quick" ? buildSkillCheck() : ""}
                         ${basicCards != "" ? buildBasicTechniqueFold(section, basicCards) : ""}
                         ${consumableCards != "" ? `<div class="wuxConsumables">
                             <div class="wuxLearnedTechBar">${WuxDef.GetTitle("Title_InstantConsumables")}</div>
@@ -1608,6 +1619,7 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                             ${number("Size or count", "_size")}
                             ${select("Skill", "_skill", withNone(skillOptions))}
                             ${select("Check against", "_coredefense", withNone(defenseOptions), "wuxCustomTechCheck")}
+                            ${select("Tone", "_tone", withNone(TechniqueDisplayData.getTones().map(tone => ({key: tone.element, title: `${tone.name} (advantage against ${tone.strongAgainst})`}))), "wuxCustomTechTone")}
                             ${text("Trigger", "_trigger", "What sets it off", "wuxCustomTechWide wuxCustomTechTrigger")}
                         </div>
                         ${buildCustomFold("More costs and limits", getAttribute("_opencosts"), [{title: "Will", attribute: getAttribute("_magic")}, {title: "Harmony", attribute: getAttribute("_boon")}, {title: "Limit", attribute: getAttribute("_limits")}, {title: "Requirement", attribute: getAttribute("_requirement"), isText: true}], `
@@ -2022,8 +2034,14 @@ var DisplayStylesPage = DisplayStylesPage || (function () {
         },
 
         // The World skills hold no styles; their cards show the skill, its rules and
-        // basic techniques. Same grouping as GetSkillGroups (WJS-StyleSets.js).
+        // basic techniques. Same grouping as GetSkillGroups (WJS-StyleSets.js), in this
+        // page's own order (any group not listed goes last).
         getWorldSkillGroups = function () {
+            const pageOrder = ["Perception", "Device", "Craft"];
+            let getPlace = entry => {
+                let index = pageOrder.indexOf(entry.group.getTitle());
+                return index === -1 ? pageOrder.length : index;
+            };
             let skillDefinitions = WuxDef.Filter([new DatabaseFilterData("group", "Skill")]);
             return WuxDef.Filter([new DatabaseFilterData("group", "SkillGroup"), new DatabaseFilterData("subGroup", "WorldSkills")])
                 .map(function (groupDefinition) {
@@ -2034,7 +2052,8 @@ var DisplayStylesPage = DisplayStylesPage || (function () {
                         }
                     });
                     return {group: groupDefinition, skills: skills};
-                }).filter(entry => entry.skills.length > 0);
+                }).filter(entry => entry.skills.length > 0)
+                .sort((a, b) => getPlace(a) - getPlace(b));
         },
 
         buildSection = function (title, cards) {
@@ -2568,13 +2587,16 @@ var DisplayPopups = DisplayPopups || (function () {
                 // TechAutoFilter field (the same one that opens it everywhere,
                 // WuxWorkerInspectPopup.OpenStyleFilterTechniqueInspection); the open
                 // one is lit (its _max) and learned ones ticked (_learn).
-                // Dots for the elements a style's techniques use (their affinities), in
-                // the generating cycle's order.
+                // Icons for what a style's techniques draw on: a plain ring first if any of
+                // them need no magic (WuxStyleSets.HasNonMagicTechnique), then the elements
+                // they use (their affinities), in the generating cycle's order.
                 printStyleElementDots = function (key) {
                     let used = new Set();
                     WuxStyleSets.GetAllTechniques(key).forEach(technique => (technique.affinity || "").split(";")
                         .map(part => part.trim()).filter(part => part !== "").forEach(part => used.add(part)));
-                    let dots = ["Wood", "Fire", "Earth", "Metal", "Water"].filter(element => used.has(element))
+                    let noMagic = WuxStyleSets.HasNonMagicTechnique(key)
+                        ? `<span class="wuxStyleDot wuxStyleDot-NoMagic" title="No magic needed"></span>` : "";
+                    let dots = noMagic + ["Wood", "Fire", "Earth", "Metal", "Water"].filter(element => used.has(element))
                         .map(element => `<span class="wuxStyleDot wuxStyleDot-${element}" title="${element}"></span>`).join("");
                     return dots === "" ? "" : `<span class="wuxStyleDots">${dots}</span>`;
                 },
@@ -2773,6 +2795,8 @@ var DisplayPopups = DisplayPopups || (function () {
                 // these shows: "open" (Select style), "selected", "learned" (Forget
                 // style), "forgetting" (to be forgotten on save: Keep style), or
                 // "locked" (the note in its lock slot says which skill to take).
+                // The note sits right under the title row, by the button it holds back.
+                // The description must be in a span: Roll20 never fills text into a div.
                 printStyleViewHead = function () {
                     let viewDef = WuxDef.Get("Popup_StyleView");
                     return `<div class="wuxStyleViewHead">
@@ -2786,18 +2810,18 @@ var DisplayPopups = DisplayPopups || (function () {
                             ${WuxSheetMain.Button(viewDef.getAttribute("forget"),
                                 `<span class="wuxStyleViewForgetOff">Forget style</span><span class="wuxStyleViewForgetOn">Keep style</span>`, "wuxStyleViewForget")}
                         </div>
-                        <div class="wuxViewFacts">
-                            ${printViewFact("Category", `<span name="${viewDef.getAttribute("category")}"></span>`)}
-                            ${printViewFact("Skills", `<span name="${viewDef.getAttribute("skills")}"></span>`)}
-                            ${printViewFact("Techniques", `<span name="${viewDef.getAttribute(WuxDef._info)}"></span>`)}
-                        </div>
                         <div class="wuxStyleViewLock"><span name="${viewDef.getAttribute("lock")}"></span>
                             <div class="wuxStyleViewTakeSkills">${WuxSheetMain.SlotDisplay("Skill Points", WuxDef.Get("Skill").getAttribute(WuxDef._error),
                                 WuxDef.Get("Skill").getAttribute(), WuxDef.Get("Skill").getAttribute(WuxDef._max))}${WuxStyleSets.GetStyleSkillDefinitions().map(definition =>
                                 WuxSheetMain.HiddenField(definition.getAttribute("_styletakeshow"),
                                     WuxSheetMain.Button(definition.getAttribute("_styletake"), `Take ${definition.getTitle()}`, "wuxStyleViewTakeSkill"))).join("")}</div>
                         </div>
-                        <div class="wuxStyleViewDesc" name="${viewDef.getAttribute("desc")}"></div>
+                        <div class="wuxViewFacts">
+                            ${printViewFact("Category", `<span name="${viewDef.getAttribute("category")}"></span>`)}
+                            ${printViewFact("Skills", `<span name="${viewDef.getAttribute("skills")}"></span>`)}
+                            ${printViewFact("Techniques", `<span name="${viewDef.getAttribute(WuxDef._info)}"></span>`)}
+                        </div>
+                        <div class="wuxViewDescription"><span name="${viewDef.getAttribute("desc")}"></span></div>
                         <div class="wuxStyleViewNote">Learning this style grants every technique below. Higher-level ones unlock as you level.</div>
                     </div>`;
                 },
@@ -3035,8 +3059,8 @@ var DisplayPopups = DisplayPopups || (function () {
                         WuxSheetMain.Button(def.getAttribute(), title, `wuxCatalogTab${extraClass ? ` ${extraClass}` : ""}`);
                     // An Awakening's styles come only with its perk (WuxStyleSets.IsPerkStyle):
                     // no tab, and no group tab once none of its styles is left.
-                    let groupFilters = baseDef => WuxDef.Filter([new DatabaseFilterData("group", "TechAutoFilter"), new DatabaseFilterData("subGroup", baseDef.getTitle())])
-                        .filter(filterDef => !WuxStyleSets.IsPerkStyle(filterDef.name));
+                    let groupFilters = baseDef => WuxStyleSets.Sort(WuxDef.Filter([new DatabaseFilterData("group", "TechAutoFilter"), new DatabaseFilterData("subGroup", baseDef.getTitle())])
+                        .filter(filterDef => !WuxStyleSets.IsPerkStyle(filterDef.name)), filterDef => filterDef.name);
                     let baseGroups = WuxDef.Filter([new DatabaseFilterData("group", "TechAutoFilter"), new DatabaseFilterData("subGroup", "BaseGroup")])
                         .filter(baseDef => groupFilters(baseDef).length > 0);
                     let recommendedDef = WuxDef.Get("Forme_RecommendedStyles");

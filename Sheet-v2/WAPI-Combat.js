@@ -2058,6 +2058,8 @@ class TechniqueUseResolver extends TechniqueResolverData {
         this.passedDodge = false;
         this.passedCheck = false;
         this.empoweredApplied = false;
+        // The request check so far and the chat line showing it (addRequestCheck).
+        this.requestCheck = undefined;
         // The check's working (advantage sources, status changes, defense results) - shown in the
         // hover text of the single check line instead of as separate chat lines.
         this.checkDetails = [];
@@ -2281,10 +2283,10 @@ class TechniqueUseResolver extends TechniqueResolverData {
     //   consume  - the status is removed when the check is rolled
     //   label    - the word shown in chat ("Rallied"), when it differs from the status title
     //   when     - optional extra condition on the resolver
-    // Sender rules come first, then target rules; social-only target rules apply when the
-    // technique has the Social form. Values follow the descriptions in data/Status.json.
+    // Sender rules come first, then target rules; social-only target rules apply to a Social or
+    // Aside technique. Values follow the descriptions in data/Status.json.
     static advantageRules() {
-        const isSocial = resolver => resolver.technique.forms.indexOf("Social") >= 0;
+        const isSocial = resolver => TechniqueDisplayData.isSocialAction(resolver.technique.action);
         return [
             {status: "Stat_Injured", side: "sender", amount: -1, when: resolver => resolver.technique.action != "Tempo"},
             {status: "Stat_Impaired", side: "sender", amount: -1},
@@ -2296,7 +2298,9 @@ class TechniqueUseResolver extends TechniqueResolverData {
             {status: "Stat_Exhausted", side: "sender", amount: -2},
             {status: "Stat_Agreeable", side: "target", amount: 1, perRank: true, when: isSocial},
             {status: "Stat_Oppositional", side: "target", amount: -1, perRank: true, when: isSocial},
-            {personality: true, when: resolver => isSocial(resolver) && !resolver.technique.effects.hasRequestCheck()},
+            // Only the skill check: a request's total (addRequestCheck) never counts personality.
+            {personality: true, when: isSocial},
+            {status: "Stat_Flustered", side: "target", amount: 1},
             {status: "Stat_Hindered", side: "target", amount: 1, consume: true},
             {status: "Stat_Prone", side: "target", amount: 1},
             {status: "Stat_Restrained", side: "target", amount: 1},
@@ -2394,11 +2398,12 @@ class TechniqueUseResolver extends TechniqueResolverData {
         let defenderElement = WuxDef.Get(targetPersonality).subGroup;
         Debug.Log(`[Personality] Attacker element: "${attackerElement}". Defender element: "${defenderElement}".`);
 
-        let techniqueTraits = this.technique.getTraits();
-        let castElements = techniqueTraits
-            .filter(trait => trait.startsWith("Soc-"))
-            .map(trait => trait.substring("Soc-".length));
-        Debug.Log(`[Personality] Technique "${this.technique.name}" traits: [${techniqueTraits.join(", ")}]. Cast elements: [${castElements.join(", ")}].`);
+        // The technique's tone is one of its forms (Soc-<Element>), not a trait.
+        let techniqueForms = this.technique.forms.split(";").map(form => form.trim());
+        let castElements = techniqueForms
+            .filter(form => form.startsWith("Soc-"))
+            .map(form => form.substring("Soc-".length));
+        Debug.Log(`[Personality] Technique "${this.technique.name}" forms: [${techniqueForms.join(", ")}]. Cast elements: [${castElements.join(", ")}].`);
 
         let candidateElements = new Set([attackerElement].concat(castElements));
 
@@ -2675,7 +2680,7 @@ class TechniqueUseResolver extends TechniqueResolverData {
                 }
                 let burstEffect = new TechniqueEffect(techniqueEffect);
                 burstEffect.dVal *= burstDamageRank;
-                burstEffect.formula.setMultipliers(burstDamageRank);
+                burstEffect.formula.multiplyBy(burstDamageRank);
                 senderData.removeStatus(attrSetters.sender, "Stat_Burst");
                 let burstRoll = this.buildRoll(burstEffect, attrGetters,
                     this.getDamageType(attrGetters, techniqueEffect), techniqueEffect.traits);
@@ -2796,12 +2801,19 @@ class TechniqueUseResolver extends TechniqueResolverData {
             `${Format.ShowTooltip(roll.total, roll.message)} ${rule.resource}`);
     }
 
+    // All of a technique's Request effects make one check with one total: the first adds the
+    // target's modifiers, and any after it (what a passed skill check adds) only their own amount.
     addRequestCheck(techniqueEffect, attrGetters) {
         let roll = this.calculateFormula(techniqueEffect, attrGetters.sender);
         if (techniqueEffect.formula.hasWorker(WuxDef.GetVariable("TargetFavor"))) {
             let favorValue = this.targetTokenEffect.tokenTargetData.getFavor();
             let favorMax = this.targetTokenEffect.tokenTargetData.getMaxFavor();
             roll.addModToRoll(Math.min(favorValue, favorMax), "Favor");
+        }
+        if (this.requestCheck != undefined) {
+            this.requestCheck.roll.addDieRoll(roll);
+            this.messages[this.requestCheck.messageIndex] = this.formatRequestCheck();
+            return;
         }
         let agreeable = this.targetTokenEffect.tokenTargetData.getStatusRank(attrGetters.target, "Stat_Agreeable");
         if (agreeable > 0) {
@@ -2815,8 +2827,13 @@ class TechniqueUseResolver extends TechniqueResolverData {
             roll.addModToRoll(5, "Flustered");
         }
         
-        let message = `Request Check: ${Format.ShowTooltip(roll.total, roll.message)}`;
-        this.addMessage(message);
+        this.requestCheck = {roll: roll, messageIndex: this.messages.length};
+        this.addMessage(this.formatRequestCheck());
+    }
+
+    formatRequestCheck() {
+        let roll = this.requestCheck.roll;
+        return `Request Check: ${Format.ShowTooltip(roll.total, roll.message)}`;
     }
     
     addStatusEffect(techniqueEffect, attrGetters, attrSetters) {

@@ -1945,6 +1945,12 @@
       "Description": "Free actions that give you Qi, once you have met their condition."
     },
     {
+      "Name": "SkillCheck",
+      "Title": "Skill Check",
+      "Group": "Action",
+      "Description": "As a {Quick} action, roll a skill group and take the result of the skill you need. Use it to break free when you are Restrained or Grappled, or whenever something asks for a check."
+    },
+    {
       "Name": "CallAssist",
       "Title": "Call an assist",
       "Group": "Action",
@@ -3248,7 +3254,7 @@
       "Title": "Playing To Character",
       "Group": "System",
       "Sub Group": "SysEncounter2",
-      "Description": "When using techniques during a Negotiation, it is expected that characters say or do something to appeal to the target. This is required whenever using a Technique that has the Social keyword."
+      "Description": "When using techniques during a Negotiation, it is expected that characters say or do something to appeal to the target. This is required whenever using a Social or Aside technique."
     },
     {
       "Name": "Personality",
@@ -3274,7 +3280,7 @@
       "Title": "Handling Non-Social Techniques",
       "Group": "System",
       "Sub Group": "SysEncounter3",
-      "Description": "Generally during a negotiation, a character is expected to use Techniques with the Social keyword but not always. Many techniques will target Willpower and are acceptable for a Negotiation. "
+      "Description": "Generally during a negotiation, a character is expected to use Social and Aside techniques but not always. Many techniques will target Willpower and are acceptable for a Negotiation. "
     },
     {
       "Name": "OutOfStyleAction",

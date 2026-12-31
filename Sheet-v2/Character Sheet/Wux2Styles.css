@@ -14070,6 +14070,76 @@ div.wuxButton.wuxManualButton:hover span {
     position: relative;
 }
 
+/* A Social technique's tone, on its check (printToneLines, WuxGS-FeatureDisplayBuilder.js). */
+.wuxFeatCard .wuxFeatTone
+{
+    display: none;
+    margin: 1px 0 5px;
+    padding: 2px 7px;
+    border: 1px solid #6b5326;
+    border-radius: 3px;
+    background-color: #2a1e12;
+    color: #f0dfb4;
+}
+
+.wuxFeatCard .wuxFeatTone-flag[value="Wood"] ~ .wuxFeatTone-Wood,
+.wuxFeatCard .wuxFeatTone-flag[value="Fire"] ~ .wuxFeatTone-Fire,
+.wuxFeatCard .wuxFeatTone-flag[value="Earth"] ~ .wuxFeatTone-Earth,
+.wuxFeatCard .wuxFeatTone-flag[value="Metal"] ~ .wuxFeatTone-Metal,
+.wuxFeatCard .wuxFeatTone-flag[value="Water"] ~ .wuxFeatTone-Water
+{
+    display: block;
+}
+
+.wuxFeatCard .wuxFeatToneIcon
+{
+    padding-right: 11px;
+    background-repeat: no-repeat;
+    background-position: left center;
+    background-size: 12px 12px;
+}
+
+.wuxFeatCard .wuxFeatToneIcon-Wood
+{
+    background-image: url(https://i.imgur.com/pjMuXYy.png);
+    filter: brightness(0) saturate(100%) invert(55%) sepia(67%) saturate(700%) hue-rotate(100deg) brightness(100%);
+}
+
+.wuxFeatCard .wuxFeatToneIcon-Fire
+{
+    background-image: url(https://i.imgur.com/aD41Ap4.png);
+    filter: brightness(0) saturate(100%) invert(15%) sepia(100%) saturate(2000%) hue-rotate(350deg) brightness(92%);
+}
+
+.wuxFeatCard .wuxFeatToneIcon-Earth
+{
+    background-image: url(https://i.imgur.com/1efdxRx.png);
+    filter: brightness(0) saturate(100%) invert(52%) sepia(100%) saturate(700%) hue-rotate(10deg) brightness(100%);
+}
+
+.wuxFeatCard .wuxFeatToneIcon-Metal
+{
+    background-image: url(https://i.imgur.com/CFQ9LJx.png);
+    filter: brightness(0) saturate(100%) invert(28%) sepia(100%) saturate(1000%) hue-rotate(250deg) brightness(90%);
+}
+
+.wuxFeatCard .wuxFeatToneIcon-Water
+{
+    background-image: url(https://i.imgur.com/KAcJG5h.png);
+    filter: brightness(0) saturate(100%) invert(52%) sepia(97%) saturate(500%) hue-rotate(200deg) brightness(105%);
+}
+
+/* The same line on a technique's chat card. */
+.sheet-rolltemplate-technique .sheet-wuxFeatChatTone
+{
+    margin: 4px 6px 3px;
+    padding: 2px 7px;
+    border: 1px solid #6b5326;
+    border-radius: 3px;
+    background-color: #2a1e12;
+    color: #f0dfb4;
+}
+
 /* A hovered block's outline lightens; its text keeps its color and its colored
    left edge stays. Plain :hover - the button's checkbox covers the block, and the
    earlier lift (with :has) didn't show in Roll20. */
@@ -16731,6 +16801,31 @@ div.wuxButton.wuxManualButton:hover span {
     color: #ffbf3a;
 }
 
+/* The Quick section's skill check (buildSkillCheck, WuxGS-Base.js), in the section itself and
+   so only with the filters that show everyone's actions. */
+.wuxTechFilter-flag[value="All"] ~ .wuxTechSections .wuxTechSkillCheck,
+.wuxTechFilter-flag[value="Combat"] ~ .wuxTechSections .wuxTechSkillCheck
+{
+    display: flex;
+}
+
+.wuxTechRule.wuxTechSkillCheck
+{
+    background: #211812;
+    border-color: #cb9a30;
+}
+
+.wuxTechSkillCheck .wuxTechRuleFigure
+{
+    border-right-color: #5a4630;
+}
+
+.wuxTechSkillCheck .wuxTechRuleNumber,
+.wuxTechSkillCheck .wuxTechRuleTitle
+{
+    color: #e8c46a;
+}
+
 /* Roll20 puts a die in front of every roll button's text. A new kind of roll button needs a
    line here, unless it is a wuxButton or wuxSmallButton (WCSS-Base.css). */
 .wuxTechRuleUse::before,
@@ -16804,6 +16899,17 @@ div.wuxButton.wuxManualButton:hover span {
 .wuxSheetBody .wuxStyledPage .wuxTechRule.wuxTechFreeMove:hover .wuxTechRuleUse
 {
     background: #ffd88a;
+}
+
+.wuxSheetBody .wuxStyledPage .wuxTechRule.wuxTechSkillCheck .wuxTechRuleUse
+{
+    background: #cb9a30;
+    color: #211812;
+}
+
+.wuxSheetBody .wuxStyledPage .wuxTechRule.wuxTechSkillCheck:hover .wuxTechRuleUse
+{
+    background: #e8c46a;
 }
 
 /* The free Swift and Aside techniques that give Qi (buildQiActions, WuxGS-Base.js): Swift ones
@@ -21503,6 +21609,16 @@ div.wuxButton.wuxManualButton:hover span {
     filter: brightness(0) saturate(100%) invert(52%) sepia(97%) saturate(500%) hue-rotate(200deg) brightness(105%);
 }
 
+/* No magic needed: an empty ring in the text's own colour, so it shows on the parchment and
+   on the dark open row alike. */
+.wuxStyleDot.wuxStyleDot-NoMagic
+{
+    box-sizing: border-box;
+    border: 1.5px solid currentColor;
+    border-radius: 50%;
+    opacity: 0.75;
+}
+
 /* Style view header: a learned style marked to forget shows Keep style. */
 .wuxStyleViewForgettingTag
 {
@@ -23097,6 +23213,18 @@ div.wuxButton.wuxManualButton:hover span {
     display: block;
 }
 
+/* Only a Social or Aside technique has a tone. */
+.wuxCustomTechGrid .wuxCustomTechTone
+{
+    display: none;
+}
+
+.wuxCustomTechGrid .wuxCustomTechAction-flag[value="Social"] ~ .wuxCustomTechTone,
+.wuxCustomTechGrid .wuxCustomTechAction-flag[value="Aside"] ~ .wuxCustomTechTone
+{
+    display: block;
+}
+
 /* A check needs a skill. */
 .wuxCustomTechGrid .wuxCustomTechCheck
 {
@@ -24127,7 +24255,39 @@ input[type=hidden].wuxPageSet-Flag[value="Advancement"] ~ .wuxSheetBody .wuxAdvT
     font-size: 17px;
     font-weight: bold;
     color: #f0cd7f;
-    border-bottom: 1px solid #7a5628;
+    padding-bottom: 8px;
+    border-bottom: 0;
+    background: linear-gradient(to right, #b32a1f 0%, #7a1c14 45%, transparent 92%) no-repeat 0 100% / 100% 2px;
+}
+
+/* Pops of vermilion: a tilted seal before each card's title, over a brushstroke that fades
+   out (the rule above), and a small tick before each group within a card. On the Gear page
+   the seal goes on the name, since those titles lay out their name and button in a row. */
+.wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxHeader.wuxCharCardTitle::before,
+.wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxHeader.wuxCharCardTitle .wuxGearCardName::before {
+    content: "";
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    margin-right: 9px;
+    background: #b32a1f;
+    box-shadow: inset 0 0 0 1px #d2584a;
+    transform: rotate(-4deg);
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxHeader.wuxCharCardTitle:has(.wuxGearCardName)::before {
+    display: none;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxSkillGroupHeader .wuxSkillGroupTitle::before,
+.wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxStatTileGroupTitle::before {
+    content: "";
+    display: inline-block;
+    width: 3px;
+    height: 10px;
+    margin-right: 6px;
+    vertical-align: -1px;
+    background: #b32a1f;
 }
 
 .wuxCharacterSheet .wuxSheetBody .wuxStylesSectionTitle {

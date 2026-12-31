@@ -59,8 +59,8 @@
     {
       "Name": "Grappled",
       "Type": "Status",
-      "Description": "You cannot make any voluntary movements, although involuntary movements are unaffected. You move when the controlling character moves, mirroring their movement. A grapple automatically ends when either character breaks adjacency, such as if they are knocked back by another effect or if the controller chooses to end the grapple, which they can do at any time.",
-      "Short Description": "Cannot Dash or take reactions. The character that is not the controller becomes restrained and moves with the controller.",
+      "Description": "You cannot make any voluntary movements, although involuntary movements are unaffected. You move when the controlling character moves, mirroring their movement. A grapple automatically ends when either character breaks adjacency, such as if they are knocked back by another effect or if the controller chooses to end the grapple, which they can do at any time. \nThe grappled character can break free as a Quick action with Skill Check: a Physique or Agility check against the controller's Brace. On a success, the grapple ends.",
+      "Short Description": "Cannot Dash or take reactions. The character that is not the controller cannot voluntarily move and moves with the controller. They can break free with a Physique or Agility check against the controller's Brace.",
       "Value": 5,
       "canBeFiltered": true
     },
@@ -105,8 +105,8 @@
     {
       "Name": "Restrained",
       "Type": "Status",
-      "Description": "You cannot make any voluntary movements, although involuntary movements are unaffected.",
-      "Short Description": "Cannot voluntarily Move.\nAttacks against you gain +1 Advantage.",
+      "Description": "You cannot make any voluntary movements, although involuntary movements are unaffected. \nWhat restrains you says which skill check breaks you free. You can make it as a Quick action with Skill Check. On a success, Restrained ends.",
+      "Short Description": "Cannot voluntarily Move.\nAttacks against you gain +1 Advantage.\nEnds with the skill check listed by what restrains you.",
       "Value": 8
     },
     {
@@ -307,7 +307,7 @@
     {
       "Name": "Agreeable",
       "Type": "Emotion",
-      "Description": "The opponent's side has made a point that you are positively influenced by. Techniques with the Social Keyword used against you gain advantage equal to your Agreeable rank. Requests made against you gain [5 * rank] on their check."
+      "Description": "The opponent's side has made a point that you are positively influenced by. Social and Aside techniques used against you gain advantage equal to your Agreeable rank. Requests made against you gain [5 * rank] on their check."
     },
     {
       "Name": "Angered",
@@ -367,7 +367,7 @@
     {
       "Name": "Oppositional",
       "Type": "Emotion",
-      "Description": "The opponent's side has made a point that insults you. Techniques with the Social Keyword used against you gain disadvantage equal to your Oppositional rank. Requests made against you lose [5 * rank] on their check."
+      "Description": "The opponent's side has made a point that insults you. Social and Aside techniques used against you gain disadvantage equal to your Oppositional rank. Requests made against you lose [5 * rank] on their check."
     },
     {
       "Name": "Persevering",

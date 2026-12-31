@@ -93,12 +93,14 @@ var WuxWorkerSkills = WuxWorkerSkills || (function () {
         // Skills whose training should auto-open the matching Actions page filter category.
         // Any Skill with subGroup Persuade/Cunning is treated as a Social skill.
         skillAutoFilterCategories = {
-            Martial: "AutoFilter_MeleeWeapons",
-            Aim: "AutoFilter_RangedWeapons",
-            Physique: "AutoFilter_Athletics",
-            Agility: "AutoFilter_Athletics"
+            Martial: ["AutoFilter_MeleeWeapons"],
+            Aim: ["AutoFilter_RangedWeapons"],
+            Physique: ["AutoFilter_Athletics"],
+            Agility: ["AutoFilter_Athletics"]
         },
         socialSkillSubGroups = ["Persuade", "Cunning"],
+        // Social styles come in three groups: Negotiation, Combat and Versatile.
+        socialAutoFilterCategories = ["AutoFilter_Social", "AutoFilter_SocialCombat", "AutoFilter_SocialVersatile"],
 
         // A skill's rating. Average is 1 + CR; above it are the four good steps. Skills never read
         // as below average: from there down it is "a1" to "a3" by the skill's own number (an
@@ -138,11 +140,11 @@ var WuxWorkerSkills = WuxWorkerSkills || (function () {
                         }
                         skillPointValue += trainingBonus;
 
-                        let autoFilterCategory = skillAutoFilterCategories[skillDefinition.title]
-                            || (socialSkillSubGroups.includes(skillDefinition.subGroup) ? "AutoFilter_Social" : undefined);
-                        if (autoFilterCategory != undefined) {
-                            attrHandler.addUpdate(WuxDef.Get(autoFilterCategory).getVariable(WuxDef._expand), "1");
-                        }
+                        let autoFilterCategories = skillAutoFilterCategories[skillDefinition.title]
+                            || (socialSkillSubGroups.includes(skillDefinition.subGroup) ? socialAutoFilterCategories : []);
+                        autoFilterCategories.forEach(category => {
+                            attrHandler.addUpdate(WuxDef.Get(category).getVariable(WuxDef._expand), "1");
+                        });
                     }
                     attrHandler.addUpdate(skillDefinition.getVariable(WuxDef._max), skillPointValueNoCr);
                     attrHandler.addUpdate(skillDefinition.getVariable(), skillPointValue);

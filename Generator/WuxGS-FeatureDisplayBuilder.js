@@ -306,6 +306,11 @@ class BaseTechniqueDisplayBuilder extends BaseFeatureDisplayBuilder {
     printCheckEffectsField (input, title, contents) {
         return this.printSectionField(input, title, contents);
     }
+    // A Social technique's tone, above the check's effects. The flag holds the tone's element
+    // and shows its line (WCSS-Footer.css). On one line: the section keeps line breaks.
+    printToneLines (flag, tones) {
+        return flag + tones.map(tone => `<div class="wuxFeatTone wuxFeatTone-${tone.element}"><strong>${tone.name} tone:</strong> advantage against <span class="wuxFeatToneIcon wuxFeatToneIcon-${tone.strongAgainst}">&nbsp;</span>${tone.strongAgainst} personalities</div>`).join("");
+    }
 
     printEndEffects() {}
     printEndEffectsField(contents) {
@@ -437,8 +442,13 @@ class TechniqueDisplayBuilder extends BaseTechniqueDisplayBuilder {
             this.printSectionFlag(this.displayData.checkType),
             this.printTooltip(this.displayData.checkType, "Skill Check Effects", this.displayData.checkEffect.effectTypeDesc,
                 this.displayData.definition.getAttribute("_moreinfo_check")),
-            this.printSpan(this.displayData.getCheckEffects("\n"))
+            this.printTone() + this.printSpan(this.displayData.getCheckEffects("\n"))
         );
+    }
+    printTone() {
+        let tone = this.displayData.tone;
+        return tone == undefined ? ""
+            : this.printToneLines(`<input type="hidden" class="wuxFeatTone-flag" value="${tone.element}">`, [tone]);
     }
     printEndEffects() {
         if (!this.displayData.endEffectDesc) {
@@ -700,7 +710,9 @@ class TechniqueRepeaterDisplayBuilder extends BaseTechniqueDisplayBuilder {
                 this.printAttributeTooltip(this.printSpanActionTypeAttribute("TechCoreDefense", WuxDef._max),
                     this.getActionTypeAttribute("TechCheckEffect", WuxDef._max),
                     this.getActionTypeAttribute("TechCheckEffect", WuxDef._moreinfo)),
-                this.printSpan(fieldName)
+                // The tone's element is on TechCoreDefense's base slot.
+                this.printToneLines(`<input type="hidden" class="wuxFeatTone-flag" name="${this.getActionTypeAttribute("TechCoreDefense")}" value="0">`,
+                    TechniqueDisplayData.getTones()) + this.printSpan(fieldName)
             )
         );
     }

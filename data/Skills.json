@@ -69,7 +69,7 @@
       "Ability Score": "Attr_INT",
       "Description": "Charm is a social skill used when attempting to meet another emotionally. This can be done through empathy, support, romance, and allure. Charm is used both for persuasion and deception, as long as the attempt is meant to appeal emotionally. ",
       "QuickDesc": "Persuade with Flattery and Charisma",
-      "StyleDesc": "Favour-building and appeals through flattery and charisma.",
+      "StyleDesc": "Flattery, manners, hospitality, flirting, sympathy, stories, warmth and fame to win favor, plus showing off in a fight.",
       "Rules": "System_Requests; System_ImprovingFavor"
     },
     {
@@ -97,7 +97,7 @@
       "Ability Score": "Attr_CNV",
       "Description": "Demoralize is a social skill associated with negativity and intimidating behaviour. Techniques that key off this skill usually attack willpower and invoke many negative emotions to control others' behaviour. ",
       "QuickDesc": "Manipulate with Insults and Intimidation",
-      "StyleDesc": "Intimidation and pressure through insults and threats."
+      "StyleDesc": "Intimidation and pressure through insults, threats, contempt, shame, strange behavior and despair."
     },
     {
       "Name": "Disguise"
@@ -114,7 +114,7 @@
       "Ability Score 2": "Attr_CNV",
       "Description": "You must have an elemental aspect to use this skill. ",
       "QuickDesc": "Fire, Lightning, Cold, and Sound Magic",
-      "StyleDesc": "Fire, lightning and cold bolts, guards and fields, plus flight on jets of flame."
+      "StyleDesc": "Fire, lightning and cold as bolts, fields and guards, draining heat, building up static, burning away air, plus flight on jets of flame."
     },
     {
       "Name": "Energize",
@@ -159,8 +159,8 @@
       "Subgroup": "Magic",
       "Ability Score": "Attr_PRC",
       "Description": "You must have an elemental aspect to use this skill. ",
-      "QuickDesc": "Wind, Gravity, and Stasis Magic",
-      "StyleDesc": "Wind blades and currents, tides, dust, and flight on wind or magnetism."
+      "QuickDesc": "Wind, Blast, Sand, Metal, and Water Magic",
+      "StyleDesc": "Moving wind, hurricanes, blasts of pressure, sand, metal, water and dust, plus flight on wind or magnetism."
     },
     {
       "Name": "Flux",
@@ -197,7 +197,7 @@
       "Ability Score": "Attr_CNV",
       "Description": "Inspire is a social skill used to evoke feelings of hope and to counter dispair. Inspire is used when motivating action. Techniques that use inspire often provide emotional boosts and bolster willpower. Inspire is also often used in persuasion attempts to convince another to help. ",
       "QuickDesc": "Persuade with Hope and Motivation",
-      "StyleDesc": "Favour-building and proposals through hope and motivation.",
+      "StyleDesc": "Passion, authority, joy, tough love and great causes that win favor and requests, plus battle cries and restored will.",
       "Rules": "System_Requests; System_ImprovingFavor"
     },
     {
@@ -234,8 +234,8 @@
       "Ability Score": "Attr_BOD",
       "Ability Score 2": "Attr_CNV",
       "Description": "You must have an elemental aspect to use this skill. ",
-      "QuickDesc": "Wood, Glass, Rock, Metal, and Ice Magic",
-      "StyleDesc": "Conjuring wood, stone, iron, ice and glass, armour and guards, plus smoke, acids, poisons and miasma."
+      "QuickDesc": "Plant, Glass, Lava, Stone, Mud, Metal, and Ice Magic",
+      "StyleDesc": "Conjuring simple things out of nothing: wood, thorns, glass, lava, stone, mud, iron, chains, ice, smoke, poison and everyday objects."
     },
     {
       "Name": "Materialize",
@@ -274,7 +274,7 @@
       "Ability Score 2": "Attr_RSN",
       "Description": "Misdirect is a social skill used to obscure information through lies or omitting facts. Misdirect is most often applicable when using outright lies or tactics that try to redirect a conversation or one's attention.",
       "QuickDesc": "Manipulate with Deception and Omission",
-      "StyleDesc": "Provocation and goading through deception."
+      "StyleDesc": "Provocation, lies, bluffs, confusing talk, reverse psychology and long cons, plus feints and diversions in a fight."
     },
     {
       "Name": "Musicianship",
@@ -311,8 +311,8 @@
       "Ability Score": "Attr_QCK",
       "Ability Score 2": "Attr_INT",
       "Description": "You must have an elemental aspect to use this skill. ",
-      "QuickDesc": "Health and Empowerment Magic",
-      "StyleDesc": "Healing and cleansing magic, plus earthen empowerment and leaping."
+      "QuickDesc": "Body, Mind, and Healing Magic",
+      "StyleDesc": "Acupoints, life energy, fevers and tides in the body, killing intent, passions and other states of mind, plus healing."
     },
     {
       "Name": "Physio",
@@ -348,7 +348,7 @@
       "Ability Score": "Attr_RSN",
       "Description": "Rationalize is a social skill used when persuading another through reason and logic. Rationalize is usually a tool for negotiation when appealing to a logical mindset such as when pragmatism is necessary. It can also be used to deceive using misinformation and selling it as truth.",
       "QuickDesc": "Persuade with Reason and Logic",
-      "StyleDesc": "Reasoned favour, proposals and influence through logic.",
+      "StyleDesc": "Evidence, sales talk, mediation, bargaining, treaties, teaching and hard questions, plus battle strategy.",
       "Rules": "System_Requests; System_ImprovingFavor"
     },
     {
@@ -404,8 +404,8 @@
       "Ability Score": "Attr_PRC",
       "Ability Score 2": "Attr_RSN",
       "Description": "You must have an elemental aspect to use this skill and available material to affect of which you have an elemental affinity it is composed of. ",
-      "QuickDesc": "Plant, Terrain, and Water Magic",
-      "StyleDesc": "Reshaping plants, terrain, water, ice and dust: overgrowth, hazardous ground, cataclysms and dust grasps."
+      "QuickDesc": "Plant, Glass, Stone, Metal, and Water Magic",
+      "StyleDesc": "Reshaping plants, wood, glass, stone, metal, water and dust: walls, traps, mirrors, mist, shells and passages."
     },
     {
       "Name": "Transmute",

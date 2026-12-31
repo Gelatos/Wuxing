@@ -607,10 +607,6 @@ class TechniqueEffectDatabase extends Database {
         return this.filter(new DatabaseFilterData("type", "Boost"));
     }
 
-    hasRequestCheck() {
-        return this.filter(new DatabaseFilterData("type", "Request")).length > 0;
-    }
-
     sanitizeSheetRollAction() {
         let sheetRoll = JSON.stringify(this);
         sheetRoll = sheetRoll.replace(/"/g, "%%");
@@ -973,11 +969,10 @@ class TechniqueData extends WuxDatabaseData {
             return isMagic;
         }
 
-        // Set so a caster can use about as many magic techniques before running out of Will as
-        // before Will was raised to follow HP.
-        // Always a multiple of 5: 15 a tier for a Full or Social action, and half that, rounded
-        // to the nearest 5 (up when between two), for the rest.
-        let fives = this.action === "Full" || this.action === "Social" ? 3 * this.tier : Math.round(1.5 * this.tier);
+        // Set against the Will formula (data/Definitions.json), so a caster's Will always covers
+        // about as many magic techniques: change them together.
+        // Always a multiple of 5: 10 a tier for a Full or Social action and 5 for the rest.
+        let fives = this.action === "Full" || this.action === "Social" ? 2 * this.tier : this.tier;
         return 5 * fives * isMagic;
     }
     setRangeType() {
@@ -1544,6 +1539,7 @@ class TechniqueUseEffect extends dbObj {
         this.coreDefense = json.coreDefense;
         this.impacts = json.impacts;
         this.forms = json.forms ?? "";
+        this.action = json.action ?? "";
         this.traits = undefined;
         this.effects = new TechniqueEffectDatabase(json.effects);
         this.willBreakEffect = json.willBreakEffect == undefined ? undefined : new TechniqueEffect(json.willBreakEffect);
@@ -1565,16 +1561,17 @@ class TechniqueUseEffect extends dbObj {
     }
 
     importFromTechnique(technique) {
-        this.import(technique.name, technique.rank, technique.skill, technique.coreDefense, technique.impacts, technique.getEffects(), technique.forms, technique.willBreakEffect);
+        this.import(technique.name, technique.rank, technique.skill, technique.coreDefense, technique.impacts, technique.getEffects(), technique.forms, technique.willBreakEffect, technique.action);
     }
 
-    import(name, rank, skill, coreDefense, impacts, effects, forms, willBreakEffect) {
+    import(name, rank, skill, coreDefense, impacts, effects, forms, willBreakEffect, action) {
         this.name = name;
         this.rank = rank;
         this.skill = skill;
         this.coreDefense = coreDefense;
         this.impacts = impacts;
         this.forms = forms ?? "";
+        this.action = action ?? "";
         if (effects != undefined) {
             this.effects = effects;
         } else {
@@ -1591,6 +1588,7 @@ class TechniqueUseEffect extends dbObj {
         this.coreDefense = "";
         this.impacts = "";
         this.forms = "";
+        this.action = "";
         this.traits = undefined;
         this.effects = new TechniqueEffectDatabase();
         this.willBreakEffect = undefined;
@@ -2816,6 +2814,7 @@ class TechniqueDisplayData {
         this.coreEffect = "";
         this.coreDefense = "";
         this.checkType = "";
+        this.tone = undefined;
         this.checkEffect = "";
         this.endEffectDesc = "";
         this.willBreakEffect = "";
@@ -2826,6 +2825,7 @@ class TechniqueDisplayData {
         this.setActionName(technique);
         this.setTechTargetData(technique);
         this.setTraitsData(technique);
+        this.setTone(technique);
         this.setEffects(technique, characterAttributeHandler);
     }
 
@@ -2972,40 +2972,33 @@ class TechniqueDisplayData {
         return max == 1 ? "adjacent only" : "adjacent ok";
     }
 
+    // Whether a technique counts as social, by its action type alone: Agreeable, Oppositional,
+    // personality and its tone only apply to a Social or Aside technique.
+    static isSocialAction(action) {
+        return action === "Social" || action === "Aside";
+    }
+
+    // The tones a social technique can have (its Soc-<Element> form), shown on its check.
+    // strongAgainst: the personality element it has advantage against, the next one in the
+    // generating cycle, as in getPersonalityAdvantage (WAPI-Combat.js).
+    static getTones() {
+        return [
+            {element: "Wood", name: "Earnest", strongAgainst: "Fire"},
+            {element: "Fire", name: "Bold", strongAgainst: "Earth"},
+            {element: "Earth", name: "Empathetic", strongAgainst: "Metal"},
+            {element: "Metal", name: "Methodical", strongAgainst: "Water"},
+            {element: "Water", name: "Subtle", strongAgainst: "Wood"}
+        ];
+    }
+    setTone(technique) {
+        this.tone = !TechniqueDisplayData.isSocialAction(technique.action) ? undefined
+            : TechniqueDisplayData.getTones().find(tone => technique.forms.indexOf(`Soc-${tone.element}`) >= 0);
+    }
+
     setTraitsData(technique) {
         this.traits = "";
         this.traitsDesc = [];
 
-        if (technique.forms.indexOf("Social") >= 0) {
-            // Soc-<Element> forms (Trait_Soc-Wood/Fire/Earth/Metal/Water) describe
-            // an approach a Social technique can be performed with - each has its
-            // own trait definition/description, layered on top of (not replacing)
-            // the base Trait_Social one below.
-            let socialElementMessages = {
-                "Soc-Wood": "This Social technique may be performed earnestly (Wood)",
-                "Soc-Fire": "This Social technique may be performed boldly (Fire)",
-                "Soc-Earth": "This Social technique may be performed empathetically (Earth)",
-                "Soc-Metal": "This Social technique may be performed methodically (Metal)",
-                "Soc-Water": "This Social technique may be performed subtly (Water)"
-            };
-            let matchedSocialElement = Object.keys(socialElementMessages).find(form => technique.forms.indexOf(form) >= 0);
-            this.traits += matchedSocialElement ? `${socialElementMessages[matchedSocialElement]}. ` : `This is a Social technique. `;
-
-            let socialDefinition = WuxDef.Get("Trait_Social");
-            if (this.traitsDesc.length > 0) {
-                this.traitsDesc.push("");
-            }
-            this.traitsDesc.push(`[${socialDefinition.getTitle()}]`);
-            this.traitsDesc = this.traitsDesc.concat(socialDefinition.descriptions);
-
-            if (matchedSocialElement != undefined) {
-                let socialElementDefinition = WuxDef.Get(`Trait_${matchedSocialElement}`);
-                this.traitsDesc.push("");
-                this.traitsDesc.push(`[${socialElementDefinition.getTitle()}]`);
-                this.traitsDesc = this.traitsDesc.concat(socialElementDefinition.descriptions);
-            }
-        }
-        
         let itemTraits = WuxDef.GetValues(technique.itemTraits, ";");
         if (itemTraits.length > 0) {
             this.traits += "You must equip gear with the trait";
@@ -3080,6 +3073,9 @@ class TechniqueDisplayData {
                 checkDef = WuxDef.Get("Trait_SkillCheck-DC");
             }
             let checkDesc = [checkDef];
+            if (this.tone != undefined) {
+                checkDesc.push(WuxDef.Get(`Trait_Soc-${this.tone.element}`));
+            }
 
             if (technique.impacts.includes("Truehit")) {
                 let trueHitDef = WuxDef.Get("Trait_Truehit");
@@ -3355,6 +3351,9 @@ class TechniqueDisplayData {
         }
         if (this.checkEffect != "") {
             output += `{{Def-${this.coreDefense}=1}}{{CheckTitle=${this.checkType}}}`;
+            if (this.tone != undefined) {
+                output += `{{Tone=${this.tone.name}}}{{ToneAgainst=${this.tone.strongAgainst}}}`;
+            }
             output += this.iterateRollTemplateEffects(this.checkEffect, "Check");
         }
         if (this.endEffectDesc) {
@@ -3503,7 +3502,7 @@ class BaseTechniqueEffectDisplayData {
                         this.addDefintionToEffectDescription(filter);
                     });
                 }
-                this.formatRequestEffect(effect);
+                this.formatRequestEffect(effect, technique);
                 break;
             case "Status":
                 let state = WuxDef.Get(effect.effect);
@@ -3777,7 +3776,17 @@ class BaseTechniqueEffectDisplayData {
         }
     }
 
-    formatRequestEffect(effect) {
+    // technique: only on the card, where a passed check's part adds to the request check the
+    // technique makes either way (addRequestCheck, WAPI-Combat.js).
+    formatRequestEffect(effect, technique) {
+        if (technique != undefined && effect.defense != "") {
+            let isAddition = false;
+            technique.effects.iterate(other => isAddition = isAddition || (other.type == "Request" && other.defense == ""));
+            if (isAddition) {
+                this.effectDescription += `Add ${this.formatCalcBonus(effect).trim()} to the request check`;
+                return;
+            }
+        }
         this.effectDescription += `Make a request check on the target with ${this.formatCalcBonus(effect)}`;
         if (effect.subType == "Bargain") {
             this.effectDescription += `. When making your request, you may attempt to bargain at the same time by offering goods, services, or favors. You may also choose to threaten and offering them things they do not want at the risk of angering them. This may increase the results of your request check. `;
@@ -3987,8 +3996,10 @@ class BaseTechniqueEffectDisplayData {
     }
 
     formatQiEffect(effect) {
-        let effectTotal = this.formatCalcBonus(effect);
-        this.effectDescription += `${this.formatTargetGain(effect)} ${effectTotal} ${WuxDef.GetTitle("Qi")}`;
+        let effectTotal = `${this.formatCalcBonus(effect)}`.trim();
+        // A plain negative amount drains it (Drain Ki): "loses 2", not "gains -2".
+        let isDrain = /^-\s*\d+$/.test(effectTotal);
+        this.effectDescription += `${isDrain ? this.formatTargetLose(effect) : this.formatTargetGain(effect)} ${isDrain ? effectTotal.slice(1).trim() : effectTotal} ${WuxDef.GetTitle("Qi")}`;
     }
 
     formatFreeFocusEffect() {
@@ -4673,10 +4684,13 @@ class FormulaData {
         }
     }
     
-    setMultipliers(multiplier) {
-        for (let i = 0; i < this.workers.length; i++) {
-            this.workers[i].multiplier = multiplier;
-        }
+    // Makes the whole formula worth this many times as much (Burst ranks). Copies the workers
+    // first: importJson shares them with the formula this one was made from.
+    multiplyBy(amount) {
+        this.workers = this.workers.map(function (worker) {
+            let multiplier = parseFloat(worker.multiplier);
+            return Object.assign({}, worker, {multiplier: isNaN(multiplier) ? worker.multiplier : multiplier * amount});
+        });
     }
 
     makeWorker(variableName, definitionName, value, multiplier, max) {

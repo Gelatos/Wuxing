@@ -481,36 +481,36 @@
       "Name": "Simple",
       "Title": "Simple DC 20",
       "Group": "RequestType",
-      "Description": "These are tasks a character could perform without a lot of effort or risk on their part. Examples include offering information, gaining access to a relatively insecure location, or being given an insignificant amount of coin or dust.",
+      "Description": "Simple Tasks - DC 20 (max Favor 10). These are tasks a character could perform without a lot of effort or risk on their part. Examples include offering information, gaining access to a relatively insecure location, or being given an insignificant amount of coin or dust.",
       "Formula": 10
     },
     {
       "Name": "Inconvenient",
-      "Title": "Inconvenient DC 30",
+      "Title": "Inconvenient DC 40",
       "Group": "RequestType",
-      "Description": "Inconvenient Tasks - DC 30 (max Favor 15). These tasks pose some kind of non-physical hindrance to the character. These may minorly impact their social lives or cause them to anger an authority without seriously disrupting their lives. Persuading a character to offer information that may be difficult to trace back to the character or getting them to ask another for a favor are some examples of this task.",
-      "Formula": 15
-    },
-    {
-      "Name": "Disruptive",
-      "Title": "Disruptive DC 40",
-      "Group": "RequestType",
-      "Description": "Disruptive Tasks - DC 40 (max Favor 20). These are tasks that are risky to the character. These tasks can delve into possible physical harm such as guarding a location that isn't currently hostile. These requests can also involve the performance of crime or subterfuge, as long as the character believes the risks are not grave enough to lead to imprisonment or ostracization.",
+      "Description": "Inconvenient Tasks - DC 40 (max Favor 20). These tasks pose some kind of non-physical hindrance to the character. These may minorly impact their social lives or cause them to anger an authority without seriously disrupting their lives. Persuading a character to offer information that may be difficult to trace back to the character or getting them to ask another for a favor are some examples of this task.",
       "Formula": 20
     },
     {
-      "Name": "Serious",
-      "Title": "Serious DC 50",
+      "Name": "Disruptive",
+      "Title": "Disruptive DC 60",
       "Group": "RequestType",
-      "Description": "Serious Tasks - DC 50 (max Favor 25). These tasks can cause serious harm to a character. These can be physical in nature such as a task to actively engage in battle. They can also be societal such as performing a crime that could face imprisonment. These tasks should not appear to be out of the skillset of the character but should obviously provide serious risk to their person.",
-      "Formula": 25
+      "Description": "Disruptive Tasks - DC 60 (max Favor 30). These are tasks that are risky to the character. These tasks can delve into possible physical harm such as guarding a location that isn't currently hostile. These requests can also involve the performance of crime or subterfuge, as long as the character believes the risks are not grave enough to lead to imprisonment or ostracization.",
+      "Formula": 30
+    },
+    {
+      "Name": "Serious",
+      "Title": "Serious DC 80",
+      "Group": "RequestType",
+      "Description": "Serious Tasks - DC 80 (max Favor 40). These tasks can cause serious harm to a character. These can be physical in nature such as a task to actively engage in battle. They can also be societal such as performing a crime that could face imprisonment. These tasks should not appear to be out of the skillset of the character but should obviously provide serious risk to their person.",
+      "Formula": 40
     },
     {
       "Name": "Life-Changing",
-      "Title": "Life-Changing DC 60",
+      "Title": "Life-Changing DC 95",
       "Group": "RequestType",
-      "Description": "Life-Changing Tasks - DC 60 (max Favor 30). These tasks are daunting and require great will to be convinced of performing. These tasks can motivate a character to risk death or a complete change in their place in society. ",
-      "Formula": 30
+      "Description": "Life-Changing Tasks - DC 95 (max Favor 47). These tasks are daunting and require great will to be convinced of performing. These tasks can motivate a character to risk death or a complete change in their place in society. ",
+      "Formula": 47
     },
     {
       "Title": "Region Types"
@@ -2336,6 +2336,41 @@
       "Description": "group:Style_WhipArts\nSnap, grab and swing with a whip, controlling distance and pulling foes where you want them."
     },
     {
+      "Name": "FlashingBlades",
+      "Title": "Flashing Blades",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Melee Weapon Styles",
+      "Description": "group:Style_FlashingBlades\nCut several foes before any of them have time to react."
+    },
+    {
+      "Name": "FinishingGreatblade",
+      "Title": "Finishing Greatblade",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Melee Weapon Styles",
+      "Description": "group:Style_FinishingGreatblade\nEnd a fight with heavy cuts that hit hardest when a foe is already down."
+    },
+    {
+      "Name": "ShatteringHammer",
+      "Title": "Shattering Hammer",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Melee Weapon Styles",
+      "Description": "group:Style_ShatteringHammer\nSwing hard enough to break stone, concentration and whoever is in front of you."
+    },
+    {
+      "Name": "ClearingPolearm",
+      "Title": "Clearing Polearm",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Melee Weapon Styles",
+      "Description": "group:Style_ClearingPolearm\nSweep whole groups away and keep them out of reach."
+    },
+    {
+      "Name": "SeizingLash",
+      "Title": "Seizing Lash",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Melee Weapon Styles",
+      "Description": "group:Style_SeizingLash\nCatch foes from a distance and drag them wherever you want."
+    },
+    {
       "Name": "RangedWeapons",
       "Title": "Ranged Weapon Styles",
       "Group": "TechAutoFilter",
@@ -2454,6 +2489,34 @@
       "Description": "group:Style_QuickBladecasting\nThrow blades on the move with fast, hindering casts that keep foes off balance."
     },
     {
+      "Name": "UnerringArchery",
+      "Title": "Unerring Archery",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Ranged Weapon Styles",
+      "Description": "group:Style_UnerringArchery\nFire arrows that find a target through any gap, crowd or distance."
+    },
+    {
+      "Name": "ShowdownGunplay",
+      "Title": "Showdown Gunplay",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Ranged Weapon Styles",
+      "Description": "group:Style_ShowdownGunplay\nWin a standoff with fast draws, bold risks and a shot for every foe."
+    },
+    {
+      "Name": "PerfectSniping",
+      "Title": "Perfect Sniping",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Ranged Weapon Styles",
+      "Description": "group:Style_PerfectSniping\nTake your time and put everything into a single shot."
+    },
+    {
+      "Name": "HundredBlades",
+      "Title": "Hundred Blades",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Ranged Weapon Styles",
+      "Description": "group:Style_HundredBlades\nThrow so many blades that no one can dodge them all."
+    },
+    {
       "Name": "Athletics",
       "Title": "Athletics Styles",
       "Group": "TechAutoFilter",
@@ -2537,6 +2600,13 @@
       "Description": "group:Style_GrindingFist\nGrinding knuckles and hammerfists that wear down a foe's endurance blow by blow."
     },
     {
+      "Name": "GroundTumbling",
+      "Title": "Ground Tumbling",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Athletics Styles",
+      "Description": "group:Style_GroundTumbling\nThrow yourself to the ground on purpose, then fight from there with scissoring legs and rising kicks."
+    },
+    {
       "Name": "IronBody",
       "Title": "Iron Body",
       "Group": "TechAutoFilter",
@@ -2548,7 +2618,7 @@
       "Title": "Joint Locks",
       "Group": "TechAutoFilter",
       "Sub Group": "Athletics Styles",
-      "Description": "group:Style_JointLocks\nTwist joints to jolt and break a foe's guard, controlling them through pain."
+      "Description": "group:Style_JointLocks\nTwist joints to break a foe's guard and focus, controlling them through pain."
     },
     {
       "Name": "MantisHooks",
@@ -2565,11 +2635,25 @@
       "Description": "group:Style_MonkeySpirit\nLeap, swing and bound around the field, striking from unexpected angles."
     },
     {
+      "Name": "MountainBreaker",
+      "Title": "Mountain Breaker",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Athletics Styles",
+      "Description": "group:Style_MountainBreaker\nThrow your whole body into blows strong enough to crack stone."
+    },
+    {
       "Name": "PressurePoints",
       "Title": "Pressure Points",
       "Group": "TechAutoFilter",
       "Sub Group": "Athletics Styles",
       "Description": "group:Style_PressurePoints\nPrecise strikes to vital points that seal a foe's flow and paralyze their limbs."
+    },
+    {
+      "Name": "RagingOx",
+      "Title": "Raging Ox",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Athletics Styles",
+      "Description": "group:Style_RagingOx\nGive up your guard, or set yourself ablaze, and put everything into a charge no one can stop."
     },
     {
       "Name": "RedirectingHands",
@@ -2614,6 +2698,13 @@
       "Description": "group:Style_TigerClaw\nRaking claws and pouncing strikes that maul foes with ferocious power."
     },
     {
+      "Name": "VanishingStrikes",
+      "Title": "Vanishing Strikes",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Athletics Styles",
+      "Description": "group:Style_VanishingStrikes\nMove too fast to follow, and be gone before anyone can answer."
+    },
+    {
       "Name": "WhirlwindKicks",
       "Title": "Whirlwind Kicks",
       "Group": "TechAutoFilter",
@@ -2627,67 +2718,324 @@
       "Sub Group": "BaseGroup"
     },
     {
+      "Name": "Bargaining",
+      "Title": "Bargaining",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Negotiation Styles",
+      "Description": "group:Style_Bargaining\nTrade, offer and haggle until both sides can agree."
+    },
+    {
+      "Name": "BurningPassion",
+      "Title": "Burning Passion",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Negotiation Styles",
+      "Description": "group:Style_BurningPassion\nSpeak with so much feeling that other people get caught up in it."
+    },
+    {
+      "Name": "CaptivatingStories",
+      "Title": "Captivating Stories",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Negotiation Styles",
+      "Description": "group:Style_CaptivatingStories\nTell stories so well that people forget about everything else."
+    },
+    {
+      "Name": "CommandingPresence",
+      "Title": "Commanding Presence",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Negotiation Styles",
+      "Description": "group:Style_CommandingPresence\nSpeak like a leader and expect people to follow."
+    },
+    {
+      "Name": "FamousName",
+      "Title": "Famous Name",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Negotiation Styles",
+      "Description": "group:Style_FamousName\nUse your fame so that people want to please you."
+    },
+    {
+      "Name": "GraciousHost",
+      "Title": "Gracious Host",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Negotiation Styles",
+      "Description": "group:Style_GraciousHost\nMake people feel welcome with food, drink and small gifts."
+    },
+    {
+      "Name": "GreatCause",
+      "Title": "Great Cause",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Negotiation Styles",
+      "Description": "group:Style_GreatCause\nSpeak for something bigger than yourself until other people join you."
+    },
+    {
+      "Name": "HardEvidence",
+      "Title": "Hard Evidence",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Negotiation Styles",
+      "Description": "group:Style_HardEvidence\nLay out the facts until there is only one answer left."
+    },
+    {
+      "Name": "HoneyedWords",
+      "Title": "Honeyed Words",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Negotiation Styles",
+      "Description": "group:Style_HoneyedWords\nTell people exactly what they want to hear until they can't refuse you."
+    },
+    {
+      "Name": "Mediation",
+      "Title": "Mediation",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Negotiation Styles",
+      "Description": "group:Style_Mediation\nSettle arguments by finding terms that both sides can accept."
+    },
+    {
+      "Name": "PatientTeaching",
+      "Title": "Patient Teaching",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Negotiation Styles",
+      "Description": "group:Style_PatientTeaching\nExplain things step by step until people reach your answer themselves."
+    },
+    {
+      "Name": "ReversePsychology",
+      "Title": "Reverse Psychology",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Negotiation Styles",
+      "Description": "group:Style_ReversePsychology\nTell people the opposite of what you want and let them argue with you."
+    },
+    {
+      "Name": "SalesPitch",
+      "Title": "Sales Pitch",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Negotiation Styles",
+      "Description": "group:Style_SalesPitch\nTalk fast and sell people on things they never asked for."
+    },
+    {
+      "Name": "SocialGraces",
+      "Title": "Social Graces",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Negotiation Styles",
+      "Description": "group:Style_SocialGraces\nWin people over with good manners and perfect poise."
+    },
+    {
+      "Name": "StirringSpeeches",
+      "Title": "Stirring Speeches",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Negotiation Styles",
+      "Description": "group:Style_StirringSpeeches\nSpeak about a better future until people want to be part of it."
+    },
+    {
+      "Name": "Sympathy",
+      "Title": "Sympathy",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Negotiation Styles",
+      "Description": "group:Style_Sympathy\nListen to people and comfort them until they open up to you."
+    },
+    {
+      "Name": "TreatyMaking",
+      "Title": "Treaty Making",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Negotiation Styles",
+      "Description": "group:Style_TreatyMaking\nWrite agreements that rivals, guilds and nations are willing to keep."
+    },
+    {
+      "Name": "SocialCombat",
+      "Title": "Combat Styles",
+      "Group": "TechAutoFilter",
+      "Sub Group": "BaseGroup"
+    },
+    {
+      "Name": "BattleCries",
+      "Title": "Battle Cries",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Combat Styles",
+      "Description": "group:Style_BattleCries\nShout encouragement that gets your allies moving in a fight."
+    },
+    {
+      "Name": "BattleFeints",
+      "Title": "Battle Feints",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Combat Styles",
+      "Description": "group:Style_BattleFeints\nFake your next move so that foes guard the wrong side."
+    },
+    {
+      "Name": "BattlePlans",
+      "Title": "Battle Plans",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Combat Styles",
+      "Description": "group:Style_BattlePlans\nRead a fight, point out mistakes and tell allies where to be."
+    },
+    {
+      "Name": "BreakingRanks",
+      "Title": "Breaking Ranks",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Combat Styles",
+      "Description": "group:Style_BreakingRanks\nScare a whole group until they stop fighting together."
+    },
+    {
+      "Name": "CreatingDiversions",
+      "Title": "Creating Diversions",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Combat Styles",
+      "Description": "group:Style_CreatingDiversions\nMake a scene so that no one notices what is really happening."
+    },
+    {
+      "Name": "FightingWithFlair",
+      "Title": "Fighting With Flair",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Combat Styles",
+      "Description": "group:Style_FightingWithFlair\nFight with so much style that your foes stop to watch."
+    },
+    {
+      "Name": "GrandStrategy",
+      "Title": "Grand Strategy",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Combat Styles",
+      "Description": "group:Style_GrandStrategy\nPlan several moves ahead and put everyone where you need them."
+    },
+    {
+      "Name": "LastStand",
+      "Title": "Last Stand",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Combat Styles",
+      "Description": "group:Style_LastStand\nKeep your allies on their feet when a fight is going badly."
+    },
+    {
+      "Name": "SocialVersatile",
+      "Title": "Versatile Styles",
+      "Group": "TechAutoFilter",
+      "Sub Group": "BaseGroup"
+    },
+    {
+      "Name": "Allure",
+      "Title": "Allure",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Versatile Styles",
+      "Description": "group:Style_Allure\nFlirt and tease until people lose their composure around you."
+    },
+    {
       "Name": "Antagonism",
       "Title": "Antagonism",
       "Group": "TechAutoFilter",
-      "Sub Group": "Negotiation Styles",
+      "Sub Group": "Versatile Styles",
       "Description": "group:Style_Antagonism\nInsult and belittle others until they can see no one but you."
-    },
-    {
-      "Name": "Appeals",
-      "Title": "Appeals",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Negotiation Styles",
-      "Description": "group:Style_Appeals\nWin people over with flattery and honeyed words, then make requests they'd hate to turn down."
     },
     {
       "Name": "Bewilderment",
       "Title": "Bewilderment",
       "Group": "TechAutoFilter",
-      "Sub Group": "Negotiation Styles",
+      "Sub Group": "Versatile Styles",
       "Description": "group:Style_Bewilderment\nTalk and move in circles until no one can follow what you're doing."
+    },
+    {
+      "Name": "CrossExamination",
+      "Title": "Cross-Examination",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Versatile Styles",
+      "Description": "group:Style_CrossExamination\nAsk question after question until the answers stop adding up."
+    },
+    {
+      "Name": "CrushingDespair",
+      "Title": "Crushing Despair",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Versatile Styles",
+      "Description": "group:Style_CrushingDespair\nTake away a person's hope until they stop fighting back."
     },
     {
       "Name": "Deception",
       "Title": "Deception",
       "Group": "TechAutoFilter",
-      "Sub Group": "Negotiation Styles",
+      "Sub Group": "Versatile Styles",
       "Description": "group:Style_Deception\nLie so well that people stop believing what they know to be true."
+    },
+    {
+      "Name": "DisarmingWarmth",
+      "Title": "Disarming Warmth",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Versatile Styles",
+      "Description": "group:Style_DisarmingWarmth\nBe so friendly that people calm down and drop their guard."
+    },
+    {
+      "Name": "FeignedWeakness",
+      "Title": "Feigned Weakness",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Versatile Styles",
+      "Description": "group:Style_FeignedWeakness\nAct weak and helpless, then catch people when they lower their guard."
+    },
+    {
+      "Name": "HighStakesBluffs",
+      "Title": "High Stakes Bluffs",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Versatile Styles",
+      "Description": "group:Style_HighStakesBluffs\nBet everything on a lie and act as if you can't lose."
+    },
+    {
+      "Name": "InfectiousJoy",
+      "Title": "Infectious Joy",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Versatile Styles",
+      "Description": "group:Style_InfectiousJoy\nLaugh, sing and celebrate until everyone around you joins in."
     },
     {
       "Name": "Intimidation",
       "Title": "Intimidation",
       "Group": "TechAutoFilter",
-      "Sub Group": "Negotiation Styles",
+      "Sub Group": "Versatile Styles",
       "Description": "group:Style_Intimidation\nLoom, threaten and terrify until no one dares to stand against you."
+    },
+    {
+      "Name": "LiftingSpirits",
+      "Title": "Lifting Spirits",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Versatile Styles",
+      "Description": "group:Style_LiftingSpirits\nGive people hope and restore their will to go on."
+    },
+    {
+      "Name": "LongCon",
+      "Title": "Long Con",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Versatile Styles",
+      "Description": "group:Style_LongCon\nSet up a lie well in advance and let people walk into it."
     },
     {
       "Name": "Provocation",
       "Title": "Provocation",
       "Group": "TechAutoFilter",
-      "Sub Group": "Negotiation Styles",
+      "Sub Group": "Versatile Styles",
       "Description": "group:Style_Provocation\nGoad others into a rage, then point that rage wherever you want it."
     },
     {
-      "Name": "ReasonedFavor",
-      "Title": "Reasoned Favor",
+      "Name": "PublicShaming",
+      "Title": "Public Shaming",
       "Group": "TechAutoFilter",
-      "Sub Group": "Negotiation Styles",
-      "Description": "group:Style_ReasonedFavor\nWin people over with sound reasoning, then make requests they can't argue with."
+      "Sub Group": "Versatile Styles",
+      "Description": "group:Style_PublicShaming\nEmbarrass people in front of others until they want to hide."
     },
     {
-      "Name": "RousingConviction",
-      "Title": "Rousing Conviction",
+      "Name": "SilentContempt",
+      "Title": "Silent Contempt",
       "Group": "TechAutoFilter",
-      "Sub Group": "Negotiation Styles",
-      "Description": "group:Style_RousingConviction\nSpeak with such passion that people take up your cause as their own."
+      "Sub Group": "Versatile Styles",
+      "Description": "group:Style_SilentContempt\nTreat people as if they aren't worth your time."
+    },
+    {
+      "Name": "ToughLove",
+      "Title": "Tough Love",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Versatile Styles",
+      "Description": "group:Style_ToughLove\nPush people to do better by refusing to go easy on them."
     },
     {
       "Name": "Undermining",
       "Title": "Undermining",
       "Group": "TechAutoFilter",
-      "Sub Group": "Negotiation Styles",
+      "Sub Group": "Versatile Styles",
       "Description": "group:Style_Undermining\nWear away at someone's confidence until they no longer trust themselves."
+    },
+    {
+      "Name": "UnsettlingBehavior",
+      "Title": "Unsettling Behavior",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Versatile Styles",
+      "Description": "group:Style_UnsettlingBehavior\nAct so strangely that people want to get away from you."
     },
     {
       "Name": "WoodMagic",
@@ -2703,6 +3051,20 @@
       "Description": "group:Style_BloomingFields\nBloom fields of flowers that heal and cleanse allies."
     },
     {
+      "Name": "ButterflyDream",
+      "Title": "Butterfly Dream",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Wood Magic Styles",
+      "Description": "group:Style_ButterflyDream\nConjure petals, butterflies and half-real visions that drag the minds around you down into a dream."
+    },
+    {
+      "Name": "EvergreenHeart",
+      "Title": "Evergreen Heart",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Wood Magic Styles",
+      "Description": "group:Style_EvergreenHeart\nGrow compassion, hope and longing in other hearts until they have no will left to fight."
+    },
+    {
       "Name": "Herbalism",
       "Title": "Herbalism",
       "Group": "TechAutoFilter",
@@ -2710,11 +3072,32 @@
       "Description": "group:Style_Herbalism\nConjure herbs and aromas that soothe, cure and renew."
     },
     {
+      "Name": "HurricaneWinds",
+      "Title": "Hurricane Winds",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Wood Magic Styles",
+      "Description": "group:Style_HurricaneWinds\nMove the wind with enough force to lift and scatter a crowd."
+    },
+    {
+      "Name": "LivingTimber",
+      "Title": "Living Timber",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Wood Magic Styles",
+      "Description": "group:Style_LivingTimber\nReshape trees and wooden objects into limbs, splinters, bridges and cages."
+    },
+    {
       "Name": "Overgrowth",
       "Title": "Overgrowth",
       "Group": "TechAutoFilter",
       "Sub Group": "Wood Magic Styles",
       "Description": "group:Style_Overgrowth\nGrow plants that entangle foes and cultivate thorny fields."
+    },
+    {
+      "Name": "ThornConjuring",
+      "Title": "Thorn Conjuring",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Wood Magic Styles",
+      "Description": "group:Style_ThornConjuring\nConjure thorns, briars and brambles that cut anyone who touches them."
     },
     {
       "Name": "TimberConjuring",
@@ -2759,18 +3142,18 @@
       "Description": "group:Style_WindForce\nGusts of wind that push foes and lift them off their feet."
     },
     {
-      "Name": "WindGliding",
-      "Title": "Wind Gliding",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Wood Magic Styles",
-      "Description": "group:Style_WindGliding\nUse the wind to soften landings, sustain flight and stop a fall."
-    },
-    {
       "Name": "WindborneFlight",
       "Title": "Windborne Flight",
       "Group": "TechAutoFilter",
       "Sub Group": "Wood Magic Styles",
-      "Description": "group:Style_WindborneFlight\nRide the wind to glide, fly and burst through the air."
+      "Description": "group:Style_WindborneFlight\nRide the wind to glide, fly and burst through the air, and to stop a fall."
+    },
+    {
+      "Name": "WitherAndBloom",
+      "Title": "Wither and Bloom",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Wood Magic Styles",
+      "Description": "group:Style_WitherAndBloom\nDraw the life energy out of some bodies until they wither, and let it bloom again in others."
     },
     {
       "Name": "WoodDust",
@@ -2786,11 +3169,32 @@
       "Sub Group": "BaseGroup"
     },
     {
+      "Name": "BlastPressure",
+      "Title": "Blast Pressure",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Fire Magic Styles",
+      "Description": "group:Style_BlastPressure\nBurst the air with explosive force to throw foes back and knock them down."
+    },
+    {
+      "Name": "BlastStep",
+      "Title": "Blast Step",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Fire Magic Styles",
+      "Description": "group:Style_BlastStep\nSet off blasts at close range to launch yourself, your allies and your foes."
+    },
+    {
       "Name": "BlazingFlames",
       "Title": "Blazing Flames",
       "Group": "TechAutoFilter",
       "Sub Group": "Fire Magic Styles",
       "Description": "group:Style_BlazingFlames\nRelease sudden bursts and pulses of searing flame."
+    },
+    {
+      "Name": "BurntAir",
+      "Title": "Burnt Air",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Fire Magic Styles",
+      "Description": "group:Style_BurntAir\nBurn the air out of a space so foes can't breathe, and let the rush of new air drag them in."
     },
     {
       "Name": "FireBolts",
@@ -2828,18 +3232,46 @@
       "Description": "group:Style_Glassworking\nConjure glass into spikes, storms and walls."
     },
     {
-      "Name": "JetControl",
-      "Title": "Jet Control",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Fire Magic Styles",
-      "Description": "group:Style_JetControl\nUse jets of flame to soften landings, sustain flight and stop a fall."
-    },
-    {
       "Name": "JetFlight",
       "Title": "Jet Flight",
       "Group": "TechAutoFilter",
       "Sub Group": "Fire Magic Styles",
-      "Description": "group:Style_JetFlight\nPropel yourself through the air on jets of flame."
+      "Description": "group:Style_JetFlight\nPropel yourself through the air on jets of flame, and use them to stop a fall."
+    },
+    {
+      "Name": "LavaConjuring",
+      "Title": "Lava Conjuring",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Fire Magic Styles",
+      "Description": "group:Style_LavaConjuring\nConjure molten rock that burns whatever it lands on."
+    },
+    {
+      "Name": "MirrorGlass",
+      "Title": "Mirror Glass",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Fire Magic Styles",
+      "Description": "group:Style_MirrorGlass\nShape glass into mirrors and lenses to dazzle foes, hide and see around corners."
+    },
+    {
+      "Name": "QiDeviation",
+      "Title": "Qi Deviation",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Fire Magic Styles",
+      "Description": "group:Style_QiDeviation\nLet your Qi run wild until it burns you from the inside, then let that fire loose on everyone near you."
+    },
+    {
+      "Name": "SevenPassions",
+      "Title": "Seven Passions",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Fire Magic Styles",
+      "Description": "group:Style_SevenPassions\nSet fire to the feelings of everyone around you until they can't think past them."
+    },
+    {
+      "Name": "ShatteredGlass",
+      "Title": "Shattered Glass",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Fire Magic Styles",
+      "Description": "group:Style_ShatteredGlass\nShape glass dust into shards, spears and broken ground."
     },
     {
       "Name": "Smoke",
@@ -2847,6 +3279,27 @@
       "Group": "TechAutoFilter",
       "Sub Group": "Fire Magic Styles",
       "Description": "group:Style_Smoke\nFill an area with choking smoke and burning ash."
+    },
+    {
+      "Name": "WanderingFlames",
+      "Title": "Wandering Flames",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Fire Magic Styles",
+      "Description": "group:Style_WanderingFlames\nMove fires that are already burning: whip them at foes, send them along the ground and take them off your allies."
+    },
+    {
+      "Name": "WhiteFlame",
+      "Title": "White Flame",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Fire Magic Styles",
+      "Description": "group:Style_WhiteFlame\nBurn your fire so hot that it turns white."
+    },
+    {
+      "Name": "YangFever",
+      "Title": "Yang Fever",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Fire Magic Styles",
+      "Description": "group:Style_YangFever\nRaise the Yang in other bodies until they burn up with fever."
     },
     {
       "Name": "EarthMagic",
@@ -2860,6 +3313,13 @@
       "Group": "TechAutoFilter",
       "Sub Group": "Earth Magic Styles",
       "Description": "group:Style_Cataclysm\nUnleash spikes, tremors and earthquakes across a wide area."
+    },
+    {
+      "Name": "CrushingSand",
+      "Title": "Crushing Sand",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Earth Magic Styles",
+      "Description": "group:Style_CrushingSand\nShape sand into hands and fists that hit foes, hold them still and crush them."
     },
     {
       "Name": "EarthenEmpowerment",
@@ -2876,6 +3336,20 @@
       "Description": "group:Style_EarthenLeaping\nEmpower your legs and back with earth to leap and carry heavy loads."
     },
     {
+      "Name": "GiantStones",
+      "Title": "Giant Stones",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Earth Magic Styles",
+      "Description": "group:Style_GiantStones\nCreate boulders, domes and walls far larger than most conjurers can."
+    },
+    {
+      "Name": "GoldenBell",
+      "Title": "Golden Bell",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Earth Magic Styles",
+      "Description": "group:Style_GoldenBell\nRoot yourself in place and harden your flesh until blows ring off you like a temple bell."
+    },
+    {
       "Name": "HazardousGround",
       "Title": "Hazardous Ground",
       "Group": "TechAutoFilter",
@@ -2883,11 +3357,39 @@
       "Description": "group:Style_HazardousGround\nTurn the ground into quicksand, burning coals or seismic hazards."
     },
     {
+      "Name": "MudConjuring",
+      "Title": "Mud Conjuring",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Earth Magic Styles",
+      "Description": "group:Style_MudConjuring\nConjure thick mud that slows, sticks and buries."
+    },
+    {
+      "Name": "RaisedStone",
+      "Title": "Raised Stone",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Earth Magic Styles",
+      "Description": "group:Style_RaisedStone\nPull pillars, walls and shelters of stone up out of the ground."
+    },
+    {
       "Name": "SandGuard",
       "Title": "Sand Guard",
       "Group": "TechAutoFilter",
       "Sub Group": "Earth Magic Styles",
       "Description": "group:Style_SandGuard\nRaise sand and earth to shield yourself and allies."
+    },
+    {
+      "Name": "ScouringSand",
+      "Title": "Scouring Sand",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Earth Magic Styles",
+      "Description": "group:Style_ScouringSand\nThrow sand hard enough to sting, scour and blind your foes."
+    },
+    {
+      "Name": "ShiftingDunes",
+      "Title": "Shifting Dunes",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Earth Magic Styles",
+      "Description": "group:Style_ShiftingDunes\nReshape loose earth into waves that carry allies and knock foes off their feet."
     },
     {
       "Name": "StoneConjuring",
@@ -2917,6 +3419,55 @@
       "Sub Group": "BaseGroup"
     },
     {
+      "Name": "BarbedGround",
+      "Title": "Barbed Ground",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Metal Magic Styles",
+      "Description": "group:Style_BarbedGround\nSpread metal over the ground and shape it into nails, barbs and fences."
+    },
+    {
+      "Name": "BoneResonance",
+      "Title": "Bone Resonance",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Metal Magic Styles",
+      "Description": "group:Style_BoneResonance\nFind the note that each body rings at, then sound it until bones and nerves give way."
+    },
+    {
+      "Name": "ChainLightning",
+      "Title": "Chain Lightning",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Metal Magic Styles",
+      "Description": "group:Style_ChainLightning\nSend lightning jumping from one foe to the next."
+    },
+    {
+      "Name": "ChangingSteel",
+      "Title": "Changing Steel",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Metal Magic Styles",
+      "Description": "group:Style_ChangingSteel\nCarry metal that you reshape into the right weapon for each moment."
+    },
+    {
+      "Name": "ChargedBody",
+      "Title": "Charged Body",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Metal Magic Styles",
+      "Description": "group:Style_ChargedBody\nHold lightning in your own body at a cost, then release it in stronger strikes."
+    },
+    {
+      "Name": "FlyingSwords",
+      "Title": "Flying Swords",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Metal Magic Styles",
+      "Description": "group:Style_FlyingSwords\nLift metal weapons with your will and send them to cut, guard and pin."
+    },
+    {
+      "Name": "HeavyChains",
+      "Title": "Heavy Chains",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Metal Magic Styles",
+      "Description": "group:Style_HeavyChains\nConjure chains, shackles and iron weights that drag foes down."
+    },
+    {
       "Name": "IronArmor",
       "Title": "Iron Armor",
       "Group": "TechAutoFilter",
@@ -2931,6 +3482,13 @@
       "Description": "group:Style_IronConjuring\nConjure steel spikes, shard storms and walls of iron."
     },
     {
+      "Name": "KillingIntent",
+      "Title": "Killing Intent",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Metal Magic Styles",
+      "Description": "group:Style_KillingIntent\nLet your will to kill cut into a foe's mind until their own body refuses to obey them."
+    },
+    {
       "Name": "Lightning",
       "Title": "Lightning",
       "Group": "TechAutoFilter",
@@ -2938,18 +3496,11 @@
       "Description": "group:Style_Lightning\nCall down shafts and bolts of lightning."
     },
     {
-      "Name": "MagneticFlight",
-      "Title": "Magnetic Flight",
+      "Name": "LodestoneBody",
+      "Title": "Lodestone Body",
       "Group": "TechAutoFilter",
       "Sub Group": "Metal Magic Styles",
-      "Description": "group:Style_MagneticFlight\nRide magnetic currents to glide, fly and hover."
-    },
-    {
-      "Name": "MagneticGliding",
-      "Title": "Magnetic Gliding",
-      "Group": "TechAutoFilter",
-      "Sub Group": "Metal Magic Styles",
-      "Description": "group:Style_MagneticGliding\nUse magnetism to soften landings, sustain flight and stop a fall."
+      "Description": "group:Style_LodestoneBody\nTurn the bodies of your foes into lodestones, then drag them together or throw them apart."
     },
     {
       "Name": "MetalDust",
@@ -2957,6 +3508,13 @@
       "Group": "TechAutoFilter",
       "Sub Group": "Metal Magic Styles",
       "Description": "group:Style_MetalDust\nTransmute dust into raw metal, steel and mithral."
+    },
+    {
+      "Name": "Overload",
+      "Title": "Overload",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Metal Magic Styles",
+      "Description": "group:Style_Overload\nBuild up charge in your foes, then set it off."
     },
     {
       "Name": "ShockBolts",
@@ -2973,10 +3531,45 @@
       "Description": "group:Style_ShockGuard\nWrap yourself and allies in crackling protective energy."
     },
     {
+      "Name": "StaticFields",
+      "Title": "Static Fields",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Metal Magic Styles",
+      "Description": "group:Style_StaticFields\nCharge the air in an area so it shocks anyone who passes."
+    },
+    {
+      "Name": "SteelArsenal",
+      "Title": "Steel Arsenal",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Metal Magic Styles",
+      "Description": "group:Style_SteelArsenal\nReshape a container of metal dust into whatever a battle calls for."
+    },
+    {
+      "Name": "SteelThread",
+      "Title": "Steel Thread",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Metal Magic Styles",
+      "Description": "group:Style_SteelThread\nMove metal wire through the air to trip, bind and pull foes like puppets."
+    },
+    {
+      "Name": "StoredForce",
+      "Title": "Stored Force",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Metal Magic Styles",
+      "Description": "group:Style_StoredForce\nTake the motion out of others, hold it while you stand still, and release it all in one blow."
+    },
+    {
       "Name": "WaterMagic",
       "Title": "Water Magic Styles",
       "Group": "TechAutoFilter",
       "Sub Group": "BaseGroup"
+    },
+    {
+      "Name": "BitterCold",
+      "Title": "Bitter Cold",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Water Magic Styles",
+      "Description": "group:Style_BitterCold\nMake the air in an area too cold to stand in."
     },
     {
       "Name": "ColdBolts",
@@ -2993,6 +3586,34 @@
       "Description": "group:Style_ColdGuard\nWrap yourself and allies in protective cold."
     },
     {
+      "Name": "ColdWithin",
+      "Title": "Cold Within",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Water Magic Styles",
+      "Description": "group:Style_ColdWithin\nLet the cold into your own body at a cost, then turn it on your foes."
+    },
+    {
+      "Name": "DeepCurrents",
+      "Title": "Deep Currents",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Water Magic Styles",
+      "Description": "group:Style_DeepCurrents\nBring nearby water to the battlefield, then use its currents against anyone standing in it."
+    },
+    {
+      "Name": "FathomlessMind",
+      "Title": "Fathomless Mind",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Water Magic Styles",
+      "Description": "group:Style_FathomlessMind\nKeep a calm face over deep thoughts, see through every mind, and let others lose themselves in yours."
+    },
+    {
+      "Name": "FlowingRibbons",
+      "Title": "Flowing Ribbons",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Water Magic Styles",
+      "Description": "group:Style_FlowingRibbons\nCarry water with you and move it in ribbons that whip, shield and cut."
+    },
+    {
       "Name": "Frost",
       "Title": "Frost",
       "Group": "TechAutoFilter",
@@ -3005,6 +3626,13 @@
       "Group": "TechAutoFilter",
       "Sub Group": "Water Magic Styles",
       "Description": "group:Style_FrozenFields\nFill an area with freezing mist that chills everyone inside."
+    },
+    {
+      "Name": "HeatDrain",
+      "Title": "Heat Drain",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Water Magic Styles",
+      "Description": "group:Style_HeatDrain\nDraw the heat out of foes and flames, and leave only cold behind."
     },
     {
       "Name": "IceConjuring",
@@ -3035,11 +3663,32 @@
       "Description": "group:Style_Messaging\nSend spoken messages across great distances."
     },
     {
+      "Name": "MoonTides",
+      "Title": "Moon Tides",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Water Magic Styles",
+      "Description": "group:Style_MoonTides\nMove the tides inside every body the way the moon moves the sea, so strength floods and drains at your call."
+    },
+    {
+      "Name": "NumbingCold",
+      "Title": "Numbing Cold",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Water Magic Styles",
+      "Description": "group:Style_NumbingCold\nChill foes until they grow numb, stiff and slow."
+    },
+    {
       "Name": "Purification",
       "Title": "Purification",
       "Group": "TechAutoFilter",
       "Sub Group": "Water Magic Styles",
       "Description": "group:Style_Purification\nCleanse ailments, revitalize allies and purge harmful effects."
+    },
+    {
+      "Name": "RisingMist",
+      "Title": "Rising Mist",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Water Magic Styles",
+      "Description": "group:Style_RisingMist\nTurn water into mist to hide in, then turn it back into water where it hurts."
     },
     {
       "Name": "Springs",
@@ -3083,6 +3732,13 @@
       "Sub Group": "BaseGroup"
     },
     {
+      "Name": "AcupointSealing",
+      "Title": "Acupoint Sealing",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Universal Magic Styles",
+      "Description": "group:Style_AcupointSealing\nPress ki into a foe's acupoints to numb limbs, choke off Qi and lock the body in place."
+    },
+    {
       "Name": "BurstArts",
       "Title": "Burst Arts",
       "Group": "TechAutoFilter",
@@ -3109,6 +3765,27 @@
       "Group": "TechAutoFilter",
       "Sub Group": "Universal Magic Styles",
       "Description": "group:Style_DustShaping\nShape elemental dust into clouds, camouflage, crafts and weapons."
+    },
+    {
+      "Name": "ForbiddenArts",
+      "Title": "Forbidden Arts",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Universal Magic Styles",
+      "Description": "group:Style_ForbiddenArts\nDangerous inner arts that strain your own body to overwhelm everyone nearby."
+    },
+    {
+      "Name": "HardenedShell",
+      "Title": "Hardened Shell",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Universal Magic Styles",
+      "Description": "group:Style_HardenedShell\nPack dust into a hard shell around yourself, then break it open on your foes."
+    },
+    {
+      "Name": "HeartDemons",
+      "Title": "Heart Demons",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Universal Magic Styles",
+      "Description": "group:Style_HeartDemons\nInvite your own inner demon in, borrow its strength, then turn it loose on someone else's mind."
     },
     {
       "Name": "HeavyDustGrasp",
@@ -3139,11 +3816,25 @@
       "Description": "group:Style_MatterConstruction\nConstruct platforms and walls from elemental matter."
     },
     {
+      "Name": "MatterWorking",
+      "Title": "Matter Working",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Universal Magic Styles",
+      "Description": "group:Style_MatterWorking\nOpen walls, seal doors, mend objects and move through solid matter."
+    },
+    {
       "Name": "RawForce",
       "Title": "Raw Force",
       "Group": "TechAutoFilter",
       "Sub Group": "Universal Magic Styles",
       "Description": "group:Style_RawForce\nStrike with pure force that shoves foes back and knocks them to the ground."
+    },
+    {
+      "Name": "SimpleObjects",
+      "Title": "Simple Objects",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Universal Magic Styles",
+      "Description": "group:Style_SimpleObjects\nConjure plain, useful things such as rope, ladders, tents and boats."
     },
     {
       "Name": "SpiritWalking",
@@ -3241,6 +3932,13 @@
       "Group": "TechAutoFilter",
       "Sub Group": "Special Magic Styles",
       "Description": "group:Style_KindlingLife\nMend wounds with fire energy and rekindle the spark of life, even calling back a departing soul."
+    },
+    {
+      "Name": "MagneticFlight",
+      "Title": "Magnetic Flight",
+      "Group": "TechAutoFilter",
+      "Sub Group": "Special Magic Styles",
+      "Description": "group:Style_MagneticFlight\nRide magnetic currents to glide, fly and hover, and to stop a fall."
     },
     {
       "Name": "Mana",

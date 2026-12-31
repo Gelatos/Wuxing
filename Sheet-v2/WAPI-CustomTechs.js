@@ -164,7 +164,7 @@ var WuxCustomTechs = WuxCustomTechs || (function () {
         {key: "VeryHardDC", title: "Very Hard DC", bonus: 16}
     ];
     // A checkbox each. Truehit is an accuracy (impacts), not one of these.
-    const keywords = ["OnEnter", "Social", "Soc-Wood", "Soc-Fire", "Soc-Earth", "Soc-Metal", "Soc-Water"]
+    const keywords = ["OnEnter"]
         .map(key => ({key: key, suffix: `_kw${key.toLowerCase().replace("-", "")}`}));
 
     // The usual amounts to choose from, by what is measured; the first is the default. "custom"
@@ -218,7 +218,13 @@ var WuxCustomTechs = WuxCustomTechs || (function () {
             .trim().replace(/%(?=$|")/g, " percent").replace(/&(?=:)/g, "and");
     };
 
-    const getKeywords = spec => `${spec.keywords || ""}`.split(";").map(word => word.trim()).filter(word => word !== "");
+    // The tone's element, "0" without one. It is saved as a Soc-<Element> keyword but has its own
+    // field, shown for a Social or Aside technique (the only ones a tone counts on:
+    // TechniqueDisplayData.isSocialAction).
+    const tonePrefix = "Soc-";
+    const getToneElement = spec => (getKeywords(spec).find(word => word.startsWith(tonePrefix)) || `${tonePrefix}0`).slice(tonePrefix.length);
+    // "Social" was a keyword until the action type took over: left out of techniques saved with it.
+    const getKeywords = spec => `${spec.keywords || ""}`.split(";").map(word => word.trim()).filter(word => word !== "" && word !== "Social");
     const getKind = key => kinds.find(kind => kind.key === key),
         getGroupKey = function (kindKey) {
             let group = groups.find(group => getGroupKinds(group).some(kind => kind.key === kindKey));
@@ -399,8 +405,14 @@ var WuxCustomTechs = WuxCustomTechs || (function () {
                 spec.effects.push({defense: json.endEffectConditionName, effect: clean(json.endEffectConditionEffect)});
             }
             // Older Will costs followed other rules, so only a newer one can tell that it is doubled.
-            if (json.forms != undefined && spec.magic === 1 && parseInt(json.willPower) > build(spec).willPower) {
-                spec.magic = 2;
+            // It may also be the single cost from before Will and its costs were lowered.
+            if (json.forms != undefined && spec.magic === 1) {
+                let tier = parseInt(json.tier) || 0;
+                let olderCost = 5 * (json.action === "Full" || json.action === "Social" ? 3 * tier : Math.round(1.5 * tier));
+                let willCost = parseInt(json.willPower);
+                if (willCost > build(spec).willPower && willCost !== olderCost) {
+                    spec.magic = 2;
+                }
             }
             return spec;
         },
@@ -517,7 +529,7 @@ var WuxCustomTechs = WuxCustomTechs || (function () {
             return WuxDef.GetVariable("CustomTech", suffix);
         },
         getFieldSuffixes = function () {
-            let suffixes = ["_name"].concat(formColumns.map(column => `_${column.key.toLowerCase()}`), keywords.map(keyword => keyword.suffix));
+            let suffixes = ["_name", "_tone"].concat(formColumns.map(column => `_${column.key.toLowerCase()}`), keywords.map(keyword => keyword.suffix));
             for (let i = 1; i <= effectCount; i++) {
                 effectFields.forEach(field => suffixes.push(`_e${i}${field}`));
             }
@@ -535,6 +547,7 @@ var WuxCustomTechs = WuxCustomTechs || (function () {
             }
             let words = spec != undefined ? getKeywords(spec) : [];
             keywords.forEach(keyword => fields[keyword.suffix] = words.includes(keyword.key) ? "on" : "0");
+            fields._tone = spec != undefined ? getToneElement(spec) : "0";
             folds.forEach(suffix => fields[suffix] = "0");
             for (let i = 1; i <= effectCount; i++) {
                 let effect = spec != undefined ? spec.effects[i - 1] : undefined;
@@ -591,13 +604,12 @@ var WuxCustomTechs = WuxCustomTechs || (function () {
                 spec.coreDefense = "";
             }
             let words = keywords.filter(keyword => getField(keyword.suffix) === "on").map(keyword => keyword.key);
-            // An element of Social only counts along with it.
-            if (words.some(word => word.startsWith("Soc-")) && !words.includes("Social")) {
-                words.unshift("Social");
+            if (!isUnset(getField("_tone"))) {
+                words.push(`${tonePrefix}${getField("_tone")}`);
             }
             if (old != undefined) {
-                // Any the form has no checkbox for.
-                words = words.concat(getKeywords(old).filter(word => !keywords.some(keyword => keyword.key === word)));
+                // Any the form has no field for.
+                words = words.concat(getKeywords(old).filter(word => !word.startsWith(tonePrefix) && !keywords.some(keyword => keyword.key === word)));
             }
             spec.keywords = words.join("; ");
             for (let i = 1; i <= effectCount; i++) {

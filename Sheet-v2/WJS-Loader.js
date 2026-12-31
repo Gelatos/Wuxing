@@ -1,4 +1,318 @@
-var wuxCurrentVersion = "2.0.73";
+var wuxCurrentVersion = "2.1.12";
+
+// Will damage and Qi costs changed on about 130 techniques: rewrites learned techniques.
+var upgrade_to_2_1_12 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.1.12");
+	WuxWorkerActions.UpdateAllFormeActions(attributeHandler, {value: true});
+	attributeHandler.run();
+};
+
+// 26 styles reach higher tiers: rewrites learned techniques. Any now above
+// the character's CR stays listed, marked with the CR it requires.
+var upgrade_to_2_1_11 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.1.11");
+	WuxWorkerActions.UpdateAllFormeActions(attributeHandler, {value: true});
+	attributeHandler.run();
+};
+
+// Will is a third lower before role boosts, and so are the Will costs of magic techniques.
+var upgrade_to_2_1_10 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.1.10");
+	WuxWorkerGeneral.RefreshMaxWill(attributeHandler);
+	WuxWorkerActions.UpdateAllFormeActions(attributeHandler, {value: true});
+	attributeHandler.run();
+};
+
+// Request techniques have new bonuses to go with the new request DCs. Rewrites learned techniques.
+var upgrade_to_2_1_9 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.1.9");
+	WuxWorkerActions.UpdateAllFormeActions(attributeHandler, {value: true});
+	attributeHandler.run();
+};
+
+// The Social trait is gone: a technique is social by its action type (Social or Aside), and only
+// those have a tone. Rewrites learned techniques, custom ones too.
+var upgrade_to_2_1_8 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.1.8");
+	WuxWorkerActions.UpdateAllFormeActions(attributeHandler, {value: true});
+	attributeHandler.run();
+};
+
+// Social styles are sorted into Negotiation, Combat and Versatile. Six gained a technique or had one
+// change its action type: rewrites learned techniques, moves those and adds the new ones.
+var upgrade_to_2_1_7 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.1.7");
+	WuxWorkerActions.UpdateAllFormeActions(attributeHandler, {value: true});
+	attributeHandler.run();
+};
+
+// Perfect Introduction must be the first technique used in a conflict, and hits harder: rewrites
+// learned techniques.
+var upgrade_to_2_1_6 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.1.6");
+	WuxWorkerActions.UpdateAllFormeActions(attributeHandler, {value: true});
+	attributeHandler.run();
+};
+
+// Gracious Host techniques need the drinks, gifts and seats they use: rewrites learned techniques.
+var upgrade_to_2_1_5 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.1.5");
+	WuxWorkerActions.UpdateAllFormeActions(attributeHandler, {value: true});
+	attributeHandler.run();
+};
+
+// Appeals, Rousing Conviction and Reasoned Favor were split into themed styles. A character who
+// learned one forgets it and gets its point back.
+var upgrade_to_2_1_4 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.1.4");
+	WuxWorkerStyles.MigrateRemovedStyles(attributeHandler, ["Appeals", "RousingConviction", "ReasonedFavor"]);
+	attributeHandler.addFinishCallback(function () {
+		WuxWorkerActions.TriggerBuilderActionUpdate();
+	});
+	attributeHandler.run();
+};
+
+// Feigned Weakness targets Insight: rewrites learned techniques.
+var upgrade_to_2_1_3 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.1.3");
+	WuxWorkerActions.UpdateAllFormeActions(attributeHandler, {value: true});
+	attributeHandler.run();
+};
+
+// Feigned Weakness uses Misdirect and Lifting Spirits gained Social techniques: rewrites learned
+// techniques and adds the new ones.
+var upgrade_to_2_1_2 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.1.2");
+	WuxWorkerActions.UpdateAllFormeActions(attributeHandler, {value: true});
+	attributeHandler.run();
+};
+
+// Favor from a Will Break is (Tier + 1)d6 + Edge, and other Favor is limited: rewrites learned
+// techniques.
+var upgrade_to_2_1_1 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.1.1");
+	WuxWorkerActions.UpdateAllFormeActions(attributeHandler, {value: true});
+	attributeHandler.run();
+};
+
+// Will damage has a cap, so no turn can empty a full Will: rewrites learned techniques.
+var upgrade_to_2_1_0 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.1.0");
+	WuxWorkerActions.UpdateAllFormeActions(attributeHandler, {value: true});
+	attributeHandler.run();
+};
+
+// Freezebind deals Cold damage instead of Energy: rewrites learned techniques.
+var upgrade_to_2_0_99 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.99");
+	WuxWorkerActions.UpdateAllFormeActions(attributeHandler, {value: true});
+	attributeHandler.run();
+};
+
+// Lightning gained Lightning Strike and Forked Lightning: adds them for characters who already
+// learned the style.
+var upgrade_to_2_0_98 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.98");
+	WuxWorkerActions.UpdateAllFormeActions(attributeHandler, {value: true});
+	attributeHandler.run();
+};
+
+// Shackles, Rope and Manacles say how to end Restrained: rewrites learned techniques.
+var upgrade_to_2_0_97 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.97");
+	WuxWorkerActions.UpdateAllFormeActions(attributeHandler, {value: true});
+	attributeHandler.run();
+};
+
+// Every Will Break effect now comes with Will damage: rewrites learned techniques.
+var upgrade_to_2_0_96 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.96");
+	WuxWorkerActions.UpdateAllFormeActions(attributeHandler, {value: true});
+	attributeHandler.run();
+};
+
+// Restrained is now for shackles only, others give Immobilized: rewrites learned techniques.
+var upgrade_to_2_0_95 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.95");
+	WuxWorkerActions.UpdateAllFormeActions(attributeHandler, {value: true});
+	attributeHandler.run();
+};
+
+// Immobilized now needs 4 Qi or a Will Break: rewrites learned techniques with the new effects.
+var upgrade_to_2_0_94 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.94");
+	WuxWorkerActions.UpdateAllFormeActions(attributeHandler, {value: true});
+	attributeHandler.run();
+};
+
+// Seven Materialize styles gained a technique: adds them for characters who already learned one.
+var upgrade_to_2_0_93 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.93");
+	WuxWorkerActions.UpdateAllFormeActions(attributeHandler, {value: true});
+	attributeHandler.run();
+};
+
+// Cataclysm gained Sinkhole: adds it for characters who already learned the style.
+var upgrade_to_2_0_92 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.92");
+	WuxWorkerActions.UpdateAllFormeActions(attributeHandler, {value: true});
+	attributeHandler.run();
+};
+
+// Techniques that need a material in the scene hit harder: brings the rows up to date.
+var upgrade_to_2_0_91 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.91");
+	WuxWorkerActions.UpdateAllFormeActions(attributeHandler, {value: true});
+	attributeHandler.run();
+};
+
+// Overgrowth, Blooming Fields, Springs and Ice Sheets gained techniques: adds them for
+// characters who already learned the styles.
+var upgrade_to_2_0_90 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.90");
+	WuxWorkerActions.UpdateAllFormeActions(attributeHandler, {value: true});
+	attributeHandler.run();
+};
+
+// Setups that put a bad status on their user are Quick or Full actions now, never Swift:
+// brings the technique rows up to date.
+var upgrade_to_2_0_89 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.89");
+	WuxWorkerActions.UpdateAllFormeActions(attributeHandler, {value: true});
+	attributeHandler.run();
+};
+
+// Dodge now costs at least 3 Qi, and Stored Force's setup is a Full action: brings the
+// technique rows up to date.
+var upgrade_to_2_0_88 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.88");
+	WuxWorkerActions.UpdateAllFormeActions(attributeHandler, {value: true});
+	attributeHandler.run();
+};
+
+// Desert Storm is now Scouring Sand and Sand Burial is now Crushing Sand.
+var upgrade_to_2_0_87 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.87");
+	WuxWorkerStyles.MigrateRemovedStyles(attributeHandler, [], {DesertStorm: "ScouringSand", SandBurial: "CrushingSand"});
+	attributeHandler.addFinishCallback(function () {
+		WuxWorkerActions.TriggerBuilderActionUpdate();
+	});
+	attributeHandler.run();
+};
+
+// Plainer flavor text on about 310 more techniques: brings the rows up to date.
+var upgrade_to_2_0_86 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.86");
+	WuxWorkerActions.UpdateAllFormeActions(attributeHandler, {value: true});
+	attributeHandler.run();
+};
+
+// Plainer flavor text on about 100 techniques: brings the rows up to date.
+var upgrade_to_2_0_85 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.85");
+	WuxWorkerActions.UpdateAllFormeActions(attributeHandler, {value: true});
+	attributeHandler.run();
+};
+
+// Seeded Flesh was dropped (its point comes back), Butterfly Dream moved to Materialize, and
+// Moon Tides was reworked.
+var upgrade_to_2_0_84 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.84");
+	WuxWorkerStyles.MigrateRemovedStyles(attributeHandler, ["SeededFlesh"]);
+	attributeHandler.addFinishCallback(function () {
+		WuxWorkerActions.TriggerBuilderActionUpdate();
+	});
+	attributeHandler.run();
+};
+
+// Qi Deviation's attacks hit areas, and Fevered Palm became Fevered Breath: brings the rows up to date.
+var upgrade_to_2_0_83 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.83");
+	WuxWorkerActions.UpdateAllFormeActions(attributeHandler);
+	attributeHandler.run();
+};
+
+// Style damage of 3 or more Potency Dice became multiples of Potency: brings the rows up to date.
+var upgrade_to_2_0_82 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.82");
+	WuxWorkerActions.UpdateAllFormeActions(attributeHandler);
+	attributeHandler.run();
+};
+
+// Wind Gliding was merged into Windborne Flight, as Jet Control was into Jet Flight.
+var upgrade_to_2_0_81 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.81");
+	WuxWorkerStyles.MigrateRemovedStyles(attributeHandler, [], {WindGliding: "WindborneFlight"});
+	attributeHandler.addFinishCallback(function () {
+		WuxWorkerActions.TriggerBuilderActionUpdate();
+	});
+	attributeHandler.run();
+};
+
+// Jet Control was merged into Jet Flight. A character who learned it has Jet Flight instead,
+// for the same point; one who had both gets a point back.
+var upgrade_to_2_0_80 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.80");
+	WuxWorkerStyles.MigrateRemovedStyles(attributeHandler, [], {JetControl: "JetFlight"});
+	attributeHandler.addFinishCallback(function () {
+		WuxWorkerActions.TriggerBuilderActionUpdate();
+	});
+	attributeHandler.run();
+};
+
+// Magnetic Gliding's techniques joined Magnetic Flight, so they come with its Awakening. A
+// character who learned the old style forgets it and gets its point back.
+var upgrade_to_2_0_79 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.79");
+	WuxWorkerStyles.MigrateRemovedStyles(attributeHandler, ["MagneticGliding"]);
+	attributeHandler.addFinishCallback(function () {
+		WuxWorkerActions.TriggerBuilderActionUpdate();
+	});
+	attributeHandler.run();
+};
+
+// Magnetic Flight became an Awakening that expands Force Magic, taken with Perk Points. A
+// character who learned the style forgets it and gets its point back.
+var upgrade_to_2_0_78 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.78");
+	WuxWorkerStyles.MigrateRemovedStyles(attributeHandler, ["MagneticFlight"]);
+	attributeHandler.addFinishCallback(function () {
+		WuxWorkerActions.TriggerBuilderActionUpdate();
+	});
+	attributeHandler.run();
+};
+
+// Eight unarmed and whip styles keep one element now, so one technique in each has a new element
+// and name: rebuilds the rows, which drops the old names.
+var upgrade_to_2_0_77 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.77");
+	WuxWorkerActions.UpdateAllFormeActions(attributeHandler);
+	attributeHandler.run();
+};
+
+// Five elemental techniques have their elemental statuses back: brings their rows up to date.
+var upgrade_to_2_0_76 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.76");
+	WuxWorkerActions.UpdateAllFormeActions(attributeHandler);
+	attributeHandler.run();
+};
+
+// Only jobs react before an attack resolves now: the style Reactions that did wait for its result,
+// or became Quick and Swift actions. Brings the rows up to date.
+var upgrade_to_2_0_75 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.75");
+	WuxWorkerActions.UpdateAllFormeActions(attributeHandler);
+	attributeHandler.run();
+};
+
+// Weapon and unarmed styles gained techniques that put a status on their user and others that pay
+// it off, and element conditions left the techniques without that element: brings the rows up to
+// date.
+var upgrade_to_2_0_74 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.74");
+	WuxWorkerActions.UpdateAllFormeActions(attributeHandler);
+	attributeHandler.run();
+};
 
 // Boons became Harmony: three Dantian that open in order (WuxHarmony), kept in the boon attributes.
 // Food without Rest isn't allowed any more, so it closes. Techniques that cost Harmony now show it
@@ -302,9 +616,9 @@ var upgrade_to_2_0_47 = function (currentVersion) {
 
 // A style only has techniques of one skill, so some techniques moved to other styles, and
 // Influence Modifying and Proposals were split up. A character who learned one of those two
-// forgets it and gets its point back. Charming Favor was merged into Appeals, and a character
-// who learned it has Appeals instead (WuxWorkerStyles.MigrateSplitStyles). 2.0.45 did only the
-// first part, so it comes here too.
+// forgets it and gets its point back, and so does one who learned Charming Favor, which was
+// merged into Appeals (split up itself in 2.1.4; WuxWorkerStyles.MigrateSplitStyles). 2.0.45 did
+// only the first part, so it comes here too.
 var upgrade_to_2_0_46 = function (currentVersion) {
 	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.0.46");
 	WuxWorkerStyles.MigrateSplitStyles(attributeHandler);
@@ -1232,6 +1546,123 @@ var versioning = function () {
 			case wuxCurrentVersion:
 				console.log(`Wuxing Sheet modified from 5th Edition OGL by Roll20 v${wuxCurrentVersion}`);
 				WuxWorkerActions.RemoveDuplicateTechniques().then(WuxWorkerActions.CheckPickFilters);
+				break;
+			case "2.1.11":
+				upgrade_to_2_1_12(v["version"]);
+				break;
+			case "2.1.10":
+				upgrade_to_2_1_11(v["version"]);
+				break;
+			case "2.1.9":
+				upgrade_to_2_1_10(v["version"]);
+				break;
+			case "2.1.8":
+				upgrade_to_2_1_9(v["version"]);
+				break;
+			case "2.1.7":
+				upgrade_to_2_1_8(v["version"]);
+				break;
+			case "2.1.6":
+				upgrade_to_2_1_7(v["version"]);
+				break;
+			case "2.1.5":
+				upgrade_to_2_1_6(v["version"]);
+				break;
+			case "2.1.4":
+				upgrade_to_2_1_5(v["version"]);
+				break;
+			case "2.1.3":
+				upgrade_to_2_1_4(v["version"]);
+				break;
+			case "2.1.2":
+				upgrade_to_2_1_3(v["version"]);
+				break;
+			case "2.1.1":
+				upgrade_to_2_1_2(v["version"]);
+				break;
+			case "2.1.0":
+				upgrade_to_2_1_1(v["version"]);
+				break;
+			case "2.0.99":
+				upgrade_to_2_1_0(v["version"]);
+				break;
+			case "2.0.98":
+				upgrade_to_2_0_99(v["version"]);
+				break;
+			case "2.0.97":
+				upgrade_to_2_0_98(v["version"]);
+				break;
+			case "2.0.96":
+				upgrade_to_2_0_97(v["version"]);
+				break;
+			case "2.0.95":
+				upgrade_to_2_0_96(v["version"]);
+				break;
+			case "2.0.94":
+				upgrade_to_2_0_95(v["version"]);
+				break;
+			case "2.0.93":
+				upgrade_to_2_0_94(v["version"]);
+				break;
+			case "2.0.92":
+				upgrade_to_2_0_93(v["version"]);
+				break;
+			case "2.0.91":
+				upgrade_to_2_0_92(v["version"]);
+				break;
+			case "2.0.90":
+				upgrade_to_2_0_91(v["version"]);
+				break;
+			case "2.0.89":
+				upgrade_to_2_0_90(v["version"]);
+				break;
+			case "2.0.88":
+				upgrade_to_2_0_89(v["version"]);
+				break;
+			case "2.0.87":
+				upgrade_to_2_0_88(v["version"]);
+				break;
+			case "2.0.86":
+				upgrade_to_2_0_87(v["version"]);
+				break;
+			case "2.0.85":
+				upgrade_to_2_0_86(v["version"]);
+				break;
+			case "2.0.84":
+				upgrade_to_2_0_85(v["version"]);
+				break;
+			case "2.0.83":
+				upgrade_to_2_0_84(v["version"]);
+				break;
+			case "2.0.82":
+				upgrade_to_2_0_83(v["version"]);
+				break;
+			case "2.0.81":
+				upgrade_to_2_0_82(v["version"]);
+				break;
+			case "2.0.80":
+				upgrade_to_2_0_81(v["version"]);
+				break;
+			case "2.0.79":
+				upgrade_to_2_0_80(v["version"]);
+				break;
+			case "2.0.78":
+				upgrade_to_2_0_79(v["version"]);
+				break;
+			case "2.0.77":
+				upgrade_to_2_0_78(v["version"]);
+				break;
+			case "2.0.76":
+				upgrade_to_2_0_77(v["version"]);
+				break;
+			case "2.0.75":
+				upgrade_to_2_0_76(v["version"]);
+				break;
+			case "2.0.74":
+				upgrade_to_2_0_75(v["version"]);
+				break;
+			case "2.0.73":
+				upgrade_to_2_0_74(v["version"]);
 				break;
 			case "2.0.72":
 				upgrade_to_2_0_73(v["version"]);

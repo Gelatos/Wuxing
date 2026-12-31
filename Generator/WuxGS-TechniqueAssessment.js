@@ -14,8 +14,10 @@ class TechniqueAssessment {
         this.isInvalid = false;
         this.invalidReason = "";
         this.cappedDamage = [];
+        this.cappedWill = [];
         this.hasDamageRider = false;
         this.damageCapWarning = "";
+        this.favorWarning = "";
 
         this.impactTraits = {};
         this.utilitySet = false;
@@ -175,12 +177,42 @@ class TechniqueAssessment {
         return [4, 4, 4, 5, 6, 6][qi];
     }
 
+    // The most Potency a technique's Will damage may add up to: no technique empties a full Will on
+    // its own. The lowest Will is about 9x, which breaks in about 2 turns of Social techniques, so
+    // 6x and one more 1x hit are safe in a turn but an ally's 2x Tempo or several Asides may not be.
+    // Unlike HP, a rider or a Harmony cost never raises it.
+    getWillCap() {
+        switch (this.technique.action) {
+            case "Swift":
+            case "Aside":
+                return 1;
+            case "Tempo":
+                return 2;
+            default:
+                return this.isFullAction() ? 6 : 3;
+        }
+    }
+
+    // Adds an effect that lowers a target's Will (Psyche damage or lost Will) to the total checked
+    // against the Will cap, counted the same way as HP damage.
+    addCappedWill(effect, attributeHandler) {
+        if (effect.target == "Self") {
+            return;
+        }
+        let ranks = effect.subType == "Burst Damage" ? 3 : 1;
+        this.cappedWill.push(ranks * this.getDiceFormula(effect, attributeHandler).value / this.potencyPoints);
+    }
+
     // Adds a damage effect to the total checked against the cap: every one that deals HP damage to a
-    // target (not Psyche, which hits Will), and bonus damage as if its condition is met (Burst Damage
+    // target (Psyche hits Will, which has a cap of its own), and bonus damage as if its condition is met (Burst Damage
     // for all 3 ranks a character can hold). Potency Dice and Edge count for their share of a full
     // Potency, so 6 Potency Dice (24 points) count as 4 Potency.
     addCappedDamage(effect, attributeHandler) {
-        if (effect.target == "Self" || effect.effect == "Dmg_Psyche") {
+        if (effect.effect == "Dmg_Psyche") {
+            this.addCappedWill(effect, attributeHandler);
+            return;
+        }
+        if (effect.target == "Self") {
             return;
         }
         if (["Status", "Cond", "Burst Damage"].includes(effect.subType.split(":")[0])) {
@@ -192,13 +224,49 @@ class TechniqueAssessment {
 
     checkDamageCap() {
         let format = value => `${Math.round(value * 10) / 10}`;
-        let total = this.cappedDamage.reduce((sum, value) => sum + value, 0);
-        let cap = this.getDamageCap();
-        if (total <= cap + 0.001) {
+        let check = function (name, values, cap) {
+            let total = values.reduce((sum, value) => sum + value, 0);
+            if (total <= cap + 0.001) {
+                return "";
+            }
+            let parts = values.length > 1 ? ` (${values.map(format).join(" + ")})` : "";
+            return `Over the damage cap: all ${name} damage together is worth ${format(total)}x Potency${parts}, and the cap is ${cap}x.`;
+        };
+        this.damageCapWarning = [
+            check("HP", this.cappedDamage, this.getDamageCap()),
+            check("Will", this.cappedWill, this.getWillCap())
+        ].filter(warning => warning != "").join("\n");
+    }
+
+    // Favor belongs behind a Will Break, where it is always (Tier + 1)d6 + Edge. Favor gained without
+    // one is at most 2 at tier 1-2, 3 at tier 3-4 and 4 from tier 5, and costs at least 3 Qi unless a
+    // job grants it.
+    checkFavorLimit(effect, attributeHandler) {
+        let favor = this.getDiceFormula(effect, attributeHandler).value;
+        if (effect.target == "Self" || favor <= 0) {
             return;
         }
-        let parts = this.cappedDamage.length > 1 ? ` (${this.cappedDamage.map(format).join(" + ")})` : "";
-        this.damageCapWarning = `Over the damage cap: all HP damage together is worth ${format(total)}x Potency${parts}, and the cap is ${cap}x.`;
+        let tier = parseInt(this.technique.tier);
+        let warnings = [];
+        if (effect.defense == "WillBreak") {
+            let workers = effect.formula.workers;
+            let isEdge = workers.length == 1 && workers[0].definitionName == "Edge" && parseFloat(workers[0].multiplier) == 1;
+            if (parseInt(effect.dVal) != tier + 1 || PotencyRoll.isPotencyDice(effect) || PotencyRoll.getDiceType(effect) != 6 || !isEdge) {
+                warnings.push(`Favor from a Will Break is ${tier + 1}d6 + Edge at tier ${tier}`);
+            }
+        } else {
+            let limit = tier >= 5 ? 4 : tier >= 3 ? 3 : 2;
+            if (favor > limit) {
+                warnings.push(`Favor without a Will Break is at most ${limit} at tier ${tier}`);
+            }
+            let isJob = !["", "Style", "Basic", "Perk", "Gear", "Custom"].includes(this.technique.techSet);
+            if (!isJob && !(parseInt(this.technique.en) >= 3)) {
+                warnings.push("Favor without a Will Break costs at least 3 Qi outside of jobs");
+            }
+        }
+        if (warnings.length > 0) {
+            this.favorWarning = `Favor limit: ${warnings.join("; ")}.`;
+        }
     }
 
     printCellValues() {
@@ -206,6 +274,9 @@ class TechniqueAssessment {
         this.checkDamageCap();
         if (this.damageCapWarning != "" && !this.isInvalid) {
             this.assessment += " (Over Cap)";
+        }
+        if (this.favorWarning != "" && !this.isInvalid) {
+            this.assessment += " (Favor Limit)";
         }
         this.printAssessmentNote();
         this.printAssessmentPointValues();
@@ -241,6 +312,7 @@ class TechniqueAssessment {
 
     getAssessmentNote() {
         let output = this.damageCapWarning != "" ? `${this.damageCapWarning}\n` : "";
+        output += this.favorWarning != "" ? `${this.favorWarning}\n` : "";
         output += `Point ${this.pointsCalc != "" ? this.pointsCalc : " (Avg)"}: `;
         output += this.pointVarianceRange();
         output += `\nTotal Points: ${this.points}\n${this.pointsRubric}`;
@@ -446,16 +518,14 @@ class TechniqueAssessment {
             pointCalc: []
         }
 
-        // A 2 Qi technique is worth 25 points, and each Qi more or less is 8 points more or less
-        // (9 at no Qi). A Full (or Social) action is worth 40 at 2 Qi and 24 at 1 Qi or none;
-        // past 2 Qi it gains 6 at 3 Qi, then 4 for each Qi after.
+        // By Qi cost, a technique is worth 9, 17, 25, 31, 37 or 41 points at 0 to 5 Qi: 8 more for
+        // each of the first two Qi, 6 for the third and fourth and 4 for each after. A Full (or
+        // Social) action is always worth 10 more than any other action at the same cost.
+        let qi = Math.max(0, energy);
+        output.points = 9 + (Math.min(qi, 2) * 8) + (Math.min(Math.max(qi - 2, 0), 2) * 6) + (Math.max(qi - 4, 0) * 4);
         if (technique.action == "Full" || technique.action == "Social") {
-            let qi = Math.max(1, energy);
-            output.points = qi <= 2 ? 40 + (qi - 2) * 16 : 46 + (qi - 3) * 4;
+            output.points += 10;
             output.pointCalc.push(technique.action);
-        }
-        else {
-            output.points = 25 + (energy - 2) * 8;
         }
 
         // Higher tiers are worth a little more: 1.5 points a tier past the first,
@@ -710,11 +780,10 @@ class TechniqueAssessment {
                 this.will += output.value;
                 this.lowWill += output.lowValue;
                 this.highWill += output.highValue;
+                // Will damage is worth the same as HP damage, or half when the technique also deals HP
+                // damage. Its cap (getWillCap) is what limits it.
                 if (this.dps > 0) {
                     output.value = Math.floor(output.value * 0.5);
-                }
-                else {
-                    output.value = Math.ceil(output.value * (1.5 - (this.patience * (!this.isFullAction() ? 0.5 : 0.25))));
                 }
             }
             message = `(Psyche)`;
@@ -847,6 +916,7 @@ class TechniqueAssessment {
                 if (effect.target == "Self") {
                     output.value = Math.floor(output.value * -0.5);
                 } else {
+                    this.addCappedWill(effect, attributeHandler);
                     this.will += output.value;
                     this.lowWill += output.lowValue;
                     this.highWill += output.highValue;
@@ -954,6 +1024,7 @@ class TechniqueAssessment {
                 message = `(Heal Favor)`;
                 break;
             default:
+                this.checkFavorLimit(effect, attributeHandler);
                 this.favor += output.value;
                 this.lowFavor += output.lowValue;
                 this.highFavor += output.highValue;

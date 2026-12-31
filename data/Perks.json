@@ -232,6 +232,17 @@
       "Skill": "Flux"
     },
     {
+      "Name": "Magnetic Flight Awakening",
+      "Group": "Branch Perks",
+      "Cost": "1",
+      "Description": "Requires Force Magic and Flux.",
+      "Style": "Magnetic Flight",
+      "Requires": "Force Magic",
+      "Category": "Metal",
+      "Tab": "Awakenings",
+      "Skill": "Flux"
+    },
+    {
       "Name": "Time Magic",
       "Group": "Branch Perks",
       "Cost": "3",

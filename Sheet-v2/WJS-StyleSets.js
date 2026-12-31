@@ -67,6 +67,36 @@ var WuxStyleSets = WuxStyleSets || (function () {
                 .filter(technique => technique != undefined && technique.techSet == "Style");
         },
 
+        // Style keys (or anything with one, through getKey) in list order: categories in data
+        // order, then weapon type, then the level of the style's lowest technique, then title.
+        sortStyles = function (items, getKey) {
+            loadStyles();
+            let order = [...styleCache.keys()];
+            let rank = item => order.indexOf(getKey == undefined ? item : getKey(item));
+            return [...items].sort((a, b) => rank(a) - rank(b));
+        },
+
+        // Puts styleCache in list order. Weapon types keep the order they first appear in.
+        sortStyleCache = function () {
+            let categories = [], weapons = [];
+            let place = (list, value) => {
+                if (!list.includes(value)) list.push(value);
+                return list.indexOf(value);
+            };
+            let entries = [...styleCache.values()].map(style => {
+                let tiers = getAllTechniques(style.key).map(technique => parseInt(technique.tier)).filter(tier => !isNaN(tier));
+                return {
+                    style: style,
+                    category: place(categories, style.category),
+                    weapon: place(weapons, getWeapon(style.key)),
+                    tier: tiers.length > 0 ? Math.min(...tiers) : 0
+                };
+            });
+            entries.sort((a, b) => a.category - b.category || a.weapon - b.weapon || a.tier - b.tier
+                || (a.style.title < b.style.title ? -1 : a.style.title > b.style.title ? 1 : 0));
+            styleCache = new Map(entries.map(entry => [entry.style.key, entry.style]));
+        },
+
         loadStyles = function () {
             if (styleCache != undefined) {
                 return;
@@ -93,6 +123,7 @@ var WuxStyleSets = WuxStyleSets || (function () {
                     if (!techniqueToStyle.has(name)) techniqueToStyle.set(name, style.key);
                 });
             }
+            sortStyleCache();
         },
 
         getAll = function () {
@@ -149,6 +180,15 @@ var WuxStyleSets = WuxStyleSets || (function () {
         getAllTechniques = function (key) {
             let style = get(key);
             return style == undefined ? [] : style.techniqueNames.map(name => WuxTechs.Get(name)).filter(technique => technique != undefined);
+        },
+
+        // Whether any of a style's techniques need no magic at all: no affinity, no Will cost
+        // (the technique data's Is Magic column) and not made with a Magic skill.
+        hasNonMagicTechnique = function (key) {
+            let magicSkills = WuxDef.Filter([new DatabaseFilterData("group", "Skill"), new DatabaseFilterData("subGroup", "Magic")])
+                .map(definition => definition.getTitle());
+            return getAllTechniques(key).some(technique => (technique.affinity || "").trim() === ""
+                && !(parseInt(technique.willPower) > 0) && !magicSkills.includes((technique.skill || "").trim()));
         },
 
         // The text a learned style's row and the catalog's Selected sidebar show
@@ -228,7 +268,7 @@ var WuxStyleSets = WuxStyleSets || (function () {
             return styleSkillCache.has(key) ? styleSkillCache.get(key) : [];
         },
 
-        // The style keys under a skill title (or GENERAL_STYLE_SKILL), in data order.
+        // The style keys under a skill title (or GENERAL_STYLE_SKILL), in list order (sortStyleCache).
         getStylesForSkill = function (skillTitle) {
             loadSkills();
             return stylesBySkill.has(skillTitle) ? stylesBySkill.get(skillTitle) : [];
@@ -245,6 +285,7 @@ var WuxStyleSets = WuxStyleSets || (function () {
     return {
         ParseRules: parseRules,
         GetAll: getAll,
+        Sort: sortStyles,
         GetWeapon: getWeapon,
         Get: get,
         IsStyleKey: isStyleKey,
@@ -253,6 +294,7 @@ var WuxStyleSets = WuxStyleSets || (function () {
         GetKeyForTechnique: getKeyForTechnique,
         ResolveKey: resolveKey,
         GetAllTechniques: getAllTechniques,
+        HasNonMagicTechnique: hasNonMagicTechnique,
         Describe: describe,
         GetSkillGroups: getSkillGroups,
         GetStyleSkillDefinitions: getStyleSkillDefinitions,

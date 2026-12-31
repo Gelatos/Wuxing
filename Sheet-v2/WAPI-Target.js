@@ -2678,17 +2678,20 @@ var TargetReference = TargetReference || (function () {
             sendTokenUpdateMessage(msg, targets, ` Request set to ${content}. Max Favor set to ${favorValue}.`);
         },
         
+        // Above 0 sets Agreeable to that rank, below 0 sets Oppositional, 0 clears both. The rank
+        // replaces the old one, and is always stored as a positive number.
         commandSetInfluence = function (msg, targets, content) {
-            let rank = parseInt(content);
+            let influence = parseInt(content);
+            let rank = Math.abs(influence);
             _.each(targets, function (tokenTargetData) {
                 let attributeHandler = new SandboxAttributeHandler(tokenTargetData.charId);
-                if (rank > 0) {
+                if (influence > 0) {
                     tokenTargetData.removeStatus(attributeHandler, "Stat_Oppositional");
-                    tokenTargetData.addStatus(attributeHandler, "Stat_Agreeable", rank);
+                    tokenTargetData.setStatus(attributeHandler, "Stat_Agreeable", rank);
                 }
-                else if (rank < 0) {
+                else if (influence < 0) {
                     tokenTargetData.removeStatus(attributeHandler, "Stat_Agreeable");
-                    tokenTargetData.addStatus(attributeHandler, "Stat_Oppositional", rank);
+                    tokenTargetData.setStatus(attributeHandler, "Stat_Oppositional", rank);
                 }
                 else {
                     tokenTargetData.removeStatus(attributeHandler, "Stat_Agreeable");
@@ -2697,11 +2700,11 @@ var TargetReference = TargetReference || (function () {
                 attributeHandler.run();
             });
             
-            if (rank > 0) {
-                sendTokenUpdateMessage(msg, targets, `: Added ${WuxDef.GetTitle("Stat_Agreeable")} Rank ${rank}`);
+            if (influence > 0) {
+                sendTokenUpdateMessage(msg, targets, `: Set ${WuxDef.GetTitle("Stat_Agreeable")} Rank ${rank}`);
             }
-            else if (rank < 0) {
-                sendTokenUpdateMessage(msg, targets, `: Added ${WuxDef.GetTitle("Stat_Oppositional")} Rank ${rank}`);
+            else if (influence < 0) {
+                sendTokenUpdateMessage(msg, targets, `: Set ${WuxDef.GetTitle("Stat_Oppositional")} Rank ${rank}`);
             }
             else {
                 sendTokenUpdateMessage(msg, targets, `: Removed all Influence modifiers`);

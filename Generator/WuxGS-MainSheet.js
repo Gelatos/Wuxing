@@ -1554,10 +1554,9 @@ var WuxSheetSidebar = WuxSheetSidebar || (function () {
             return `${sidebarSubLabel("Speaking")}${buildLanguageChips()}`;
         },
 
-        // Bare button only, no "Checks" title/collapsible wrapper - reused directly by other
-        // pages (Character Core's Resources section, Details page's Skills section) that want
-        // just the button without a redundant second "Checks" header of their own.
-        buildRollSkillButtonBare = function (extraClass) {
+        // The roll of the Roll Skill button and the Actions page's Skill Check: asks for a skill group
+        // and any advantage, then rolls every skill in the group.
+        getRollSkillValue = function () {
             let subGroups = WuxDef.Filter([new DatabaseFilterData("group", "SkillGroup")]);
             let skillGroupText = "";
             for (let i = 0; i < subGroups.length; i++) {
@@ -1566,8 +1565,14 @@ var WuxSheetSidebar = WuxSheetSidebar || (function () {
                 }
                 skillGroupText += subGroups[i].getTitle();
             }
-            let rollSkillValue = `!cskillgroupcheck @{${WuxDef.GetVariable("SheetName")}}@@@?{Choose a Skill Group to Roll|${skillGroupText}|Lore};?{Advantage|0}`;
-            return `<button class="wuxButton wuxSizePercent${extraClass ? ` ${extraClass}` : ""}" type="roll" value="${rollSkillValue}"><span>Roll Skill</span></button>`;
+            return `!cskillgroupcheck @{${WuxDef.GetVariable("SheetName")}}@@@?{Choose a Skill Group to Roll|${skillGroupText}|Lore};?{Advantage|0}`;
+        },
+
+        // Bare button only, no "Checks" title/collapsible wrapper - reused directly by other
+        // pages (Character Core's Resources section, Details page's Skills section) that want
+        // just the button without a redundant second "Checks" header of their own.
+        buildRollSkillButtonBare = function (extraClass) {
+            return `<button class="wuxButton wuxSizePercent${extraClass ? ` ${extraClass}` : ""}" type="roll" value="${getRollSkillValue()}"><span>Roll Skill</span></button>`;
         },
 
         // Roll Skill, above the sections so it can't be folded away.
@@ -1697,6 +1702,7 @@ var WuxSheetSidebar = WuxSheetSidebar || (function () {
         BuildPointsSection: buildPointsSection,
         BuildChatSection: buildChatSection,
         BuildLanguageSection: buildLanguageSection,
+        GetRollSkillValue: getRollSkillValue,
         BuildRollSkillButtonBare: buildRollSkillButtonBare,
         BuildSwitch: sidebarSwitch,
         BuildTechDebugSection: buildTechDebugSection,

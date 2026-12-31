@@ -39,7 +39,8 @@ const EFFECTS = "@effects";
 // come from the sheet's own style lists: GroupDefinitions rows in TechAutoFilter, by Sub Group.
 const STYLE_CATEGORIES = {
     "Melee Weapon Styles": "Melee", "Ranged Weapon Styles": "Ranged", "Athletics Styles": "Athletics",
-    "Negotiation Styles": "Negotiation", "Wood Magic Styles": "Wood", "Fire Magic Styles": "Fire",
+    "Negotiation Styles": "Negotiation", "Combat Styles": "Social combat", "Versatile Styles": "Social versatile",
+    "Wood Magic Styles": "Wood", "Fire Magic Styles": "Fire",
     "Earth Magic Styles": "Earth", "Metal Magic Styles": "Metal", "Water Magic Styles": "Water",
     "Universal Magic Styles": "Universal", "General Styles": "General", "Special Magic Styles": "Special",
 };
@@ -1608,7 +1609,7 @@ function showRating({ assessment, stored, note, version, error }) {
     $("#ratingValue").textContent = text;
     const band = ratingClass(text);
     if (band) box.classList.add(band);
-    const extra = String(note || "").split("\n").filter((line) => line.startsWith("Over the damage cap:"));
+    const extra = String(note || "").split("\n").filter((line) => /^(Over the damage cap|Favor limit):/.test(line));
     if (text === "???") extra.push("\"???\" means this entry's points add up to exactly 0, so the rating code can't place it.");
     if (stored && stored !== assessment) extra.push(`Stored rating was "${stored}"; it updates when you next edit this entry.`);
     if (version) extra.push(`Version will go ${version.from ?? "(new)"} → ${version.to} when you save.`);

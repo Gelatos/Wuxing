@@ -4428,7 +4428,7 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
         // A group tab in the catalog header (a BaseGroup definition, which has no
         // rules of its own) opens that group's first filter.
         if (pressedDef.subGroup === "BaseGroup") {
-            let firstFilter = WuxDef.Filter([new DatabaseFilterData("group", "TechAutoFilter"), new DatabaseFilterData("subGroup", pressedDef.getTitle())])[0];
+            let firstFilter = WuxStyleSets.Sort(WuxDef.Filter([new DatabaseFilterData("group", "TechAutoFilter"), new DatabaseFilterData("subGroup", pressedDef.getTitle())]), filterDef => filterDef.name)[0];
             if (firstFilter == undefined) return;
             pressedDef = firstFilter;
         }
