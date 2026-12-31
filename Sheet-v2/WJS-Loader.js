@@ -1,4 +1,16 @@
-var wuxCurrentVersion = "2.1.12";
+var wuxCurrentVersion = "2.1.13";
+
+// Attributes can be Peerless (+4) from CR 4: stores how many the character may have.
+var upgrade_to_2_1_13 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.1.13");
+	let worker = new WuxAttributeWorkerBuild();
+	attributeHandler.addMod(worker.getLimitMods().concat(worker.attrBuildDraft));
+	attributeHandler.addGetAttrCallback(function (attrHandler) {
+		worker.setBuildStatsDraft(attrHandler);
+		worker.updatePeerless(attrHandler);
+	});
+	attributeHandler.run();
+};
 
 // Will damage and Qi costs changed on about 130 techniques: rewrites learned techniques.
 var upgrade_to_2_1_12 = function (currentVersion) {
@@ -1546,6 +1558,9 @@ var versioning = function () {
 			case wuxCurrentVersion:
 				console.log(`Wuxing Sheet modified from 5th Edition OGL by Roll20 v${wuxCurrentVersion}`);
 				WuxWorkerActions.RemoveDuplicateTechniques().then(WuxWorkerActions.CheckPickFilters);
+				break;
+			case "2.1.12":
+				upgrade_to_2_1_13(v["version"]);
 				break;
 			case "2.1.11":
 				upgrade_to_2_1_12(v["version"]);

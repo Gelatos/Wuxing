@@ -585,6 +585,7 @@ var WuxWorkerGeneral = WuxWorkerGeneral || (function () {
             // their "points spent vs max" tracking goes stale against the imported values.
             let attributeWorker = new WuxAttributeWorkerBuild();
             let skillWorker = new WuxSkillWorkerBuild();
+            attributeHandler.addMod(attributeWorker.getLimitMods());
             attributeHandler.addMod([attributeWorker.attrMax, attributeWorker.attrBuildDraft,
                 skillWorker.attrMax, skillWorker.attrBuildDraft]);
 
@@ -893,7 +894,7 @@ var WuxWorkerGeneral = WuxWorkerGeneral || (function () {
             if (definition.group == "Skill") {
                 let isTrained = isOn(WuxDef._rank);
                 let expertiseDef = WuxDef.Get("SkillExpertise");
-                if (isTrained && isOn(WuxDef._expertise)) {
+                if (isTrained && isOn(WuxDef._expertise) && expertiseDef.formula.getValue() >= definition.formula.getValue(attrHandler)) {
                     addLine({label: expertiseDef.getTitle(), note: "replaces the attribute", value: expertiseDef.formula.getValue()});
                 }
                 else {

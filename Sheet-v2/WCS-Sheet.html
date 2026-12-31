@@ -384,15 +384,22 @@
                                 <span class="wuxCharSwapAffinityChip"><span class="wuxCharSwapDot"></span><span name="attr_affinity"></span></span></div>
                                 </div>
                             </div>
-</div></div><div class="wuxCharCard"><div class="wuxHeader wuxCharCardTitle">Attributes</div><div class="wuxSlotSection"><span class="wuxSlotLabel">Attr. Pts</span><input type="hidden" class="wuxSlotStateFlag" name="attr_atr_error" value="0"><span class="wuxSlotData"><span name="attr_atr" value="0">0</span> / <span name="attr_atr_max">0</span></span></div>
+</div></div><div class="wuxCharCard"><div class="wuxHeader wuxCharCardTitle">Attributes</div><div class="wuxSlotSection"><span class="wuxSlotLabel">Attr. Pts</span><input type="hidden" class="wuxSlotStateFlag" name="attr_atr_error" value="0"><span class="wuxSlotData"><span name="attr_atr" value="0">0</span> / <span name="attr_atr_max">0</span></span></div><input type="hidden" class="wuxPeerlessMax-flag" name="attr_atr_peerlessmax" value="0"><div class="wuxPeerlessSlot"><div class="wuxSlotSection"><span class="wuxSlotLabel">Peerless</span><input type="hidden" class="wuxSlotStateFlag" name="attr_atr_peerlesserror" value="0"><span class="wuxSlotData"><span name="attr_atr_peerless" value="0">0</span> / <span name="attr_atr_peerlessmax">0</span></span></div></div>
                                 <div class="wuxAttributeTiles"><div class="wuxAttributeTile"><div class="wuxAttributeTitle"><div class="wuxButton wuxManualButton wuxHeaderManualButton wuxAttributeTitleButton">
             <input type="checkbox" name="attr_atr-bod_moreinfo">
             <span><span class="wuxHeader">Body<span class="wuxHeaderInfoIcon">i</span></span></span>
             </div></div>
                                 <div class="wuxAttributePick">
                                     <input type="hidden" class="wuxAttributeRank-flag" name="attr_atr-bod" value="0">
-                                    <div class="wuxAttributeRanks"><div class="wuxAttributeRank wuxAttributeRank0"><span class="wuxAttributeBonus">+0</span><span class="wuxAttributeBar">Mediocre</span></div><div class="wuxAttributeRank wuxAttributeRank3"><span class="wuxAttributeBonus">+3</span><span class="wuxAttributeBar">Great</span></div><div class="wuxAttributeRank wuxAttributeRank2"><span class="wuxAttributeBonus">+2</span><span class="wuxAttributeBar">Good</span></div><div class="wuxAttributeRank wuxAttributeRank1"><span class="wuxAttributeBonus">+1</span><span class="wuxAttributeBar">Average</span></div><div class="wuxAttributeRank wuxAttributeRank-1"><span class="wuxAttributeBonus">-1</span><span class="wuxAttributeBar">Bad</span></div></div>
-                                    <select class="wuxInput wuxAttributeSelect" name="attr_atr-bod" value="0">
+                                    <div class="wuxAttributeRanks"><div class="wuxAttributeRank wuxAttributeRank0"><span class="wuxAttributeBonus">+0</span><span class="wuxAttributeBar">Mediocre</span></div><div class="wuxAttributeRank wuxAttributeRank4"><span class="wuxAttributeBonus">+4</span><span class="wuxAttributeBar">Peerless</span></div><div class="wuxAttributeRank wuxAttributeRank3"><span class="wuxAttributeBonus">+3</span><span class="wuxAttributeBar">Great</span></div><div class="wuxAttributeRank wuxAttributeRank2"><span class="wuxAttributeBonus">+2</span><span class="wuxAttributeBar">Good</span></div><div class="wuxAttributeRank wuxAttributeRank1"><span class="wuxAttributeBonus">+1</span><span class="wuxAttributeBar">Average</span></div><div class="wuxAttributeRank wuxAttributeRank-1"><span class="wuxAttributeBonus">-1</span><span class="wuxAttributeBar">Bad</span></div></div>
+                                    <select class="wuxInput wuxAttributeSelect wuxAttributeSelectPeerless" name="attr_atr-bod" value="0">
+<option value="0">Mediocre (+0)</option>
+<option value="4">Peerless (+4)</option>
+<option value="3">Great (+3)</option>
+<option value="2">Good (+2)</option>
+<option value="1">Average (+1)</option>
+<option value="-1">Bad (-1)</option>
+</select><select class="wuxInput wuxAttributeSelect wuxAttributeSelectBasic" name="attr_atr-bod" value="0">
 <option value="0">Mediocre (+0)</option>
 <option value="3">Great (+3)</option>
 <option value="2">Good (+2)</option>
@@ -405,8 +412,15 @@
             </div></div>
                                 <div class="wuxAttributePick">
                                     <input type="hidden" class="wuxAttributeRank-flag" name="attr_atr-prc" value="0">
-                                    <div class="wuxAttributeRanks"><div class="wuxAttributeRank wuxAttributeRank0"><span class="wuxAttributeBonus">+0</span><span class="wuxAttributeBar">Mediocre</span></div><div class="wuxAttributeRank wuxAttributeRank3"><span class="wuxAttributeBonus">+3</span><span class="wuxAttributeBar">Great</span></div><div class="wuxAttributeRank wuxAttributeRank2"><span class="wuxAttributeBonus">+2</span><span class="wuxAttributeBar">Good</span></div><div class="wuxAttributeRank wuxAttributeRank1"><span class="wuxAttributeBonus">+1</span><span class="wuxAttributeBar">Average</span></div><div class="wuxAttributeRank wuxAttributeRank-1"><span class="wuxAttributeBonus">-1</span><span class="wuxAttributeBar">Bad</span></div></div>
-                                    <select class="wuxInput wuxAttributeSelect" name="attr_atr-prc" value="0">
+                                    <div class="wuxAttributeRanks"><div class="wuxAttributeRank wuxAttributeRank0"><span class="wuxAttributeBonus">+0</span><span class="wuxAttributeBar">Mediocre</span></div><div class="wuxAttributeRank wuxAttributeRank4"><span class="wuxAttributeBonus">+4</span><span class="wuxAttributeBar">Peerless</span></div><div class="wuxAttributeRank wuxAttributeRank3"><span class="wuxAttributeBonus">+3</span><span class="wuxAttributeBar">Great</span></div><div class="wuxAttributeRank wuxAttributeRank2"><span class="wuxAttributeBonus">+2</span><span class="wuxAttributeBar">Good</span></div><div class="wuxAttributeRank wuxAttributeRank1"><span class="wuxAttributeBonus">+1</span><span class="wuxAttributeBar">Average</span></div><div class="wuxAttributeRank wuxAttributeRank-1"><span class="wuxAttributeBonus">-1</span><span class="wuxAttributeBar">Bad</span></div></div>
+                                    <select class="wuxInput wuxAttributeSelect wuxAttributeSelectPeerless" name="attr_atr-prc" value="0">
+<option value="0">Mediocre (+0)</option>
+<option value="4">Peerless (+4)</option>
+<option value="3">Great (+3)</option>
+<option value="2">Good (+2)</option>
+<option value="1">Average (+1)</option>
+<option value="-1">Bad (-1)</option>
+</select><select class="wuxInput wuxAttributeSelect wuxAttributeSelectBasic" name="attr_atr-prc" value="0">
 <option value="0">Mediocre (+0)</option>
 <option value="3">Great (+3)</option>
 <option value="2">Good (+2)</option>
@@ -419,8 +433,15 @@
             </div></div>
                                 <div class="wuxAttributePick">
                                     <input type="hidden" class="wuxAttributeRank-flag" name="attr_atr-qck" value="0">
-                                    <div class="wuxAttributeRanks"><div class="wuxAttributeRank wuxAttributeRank0"><span class="wuxAttributeBonus">+0</span><span class="wuxAttributeBar">Mediocre</span></div><div class="wuxAttributeRank wuxAttributeRank3"><span class="wuxAttributeBonus">+3</span><span class="wuxAttributeBar">Great</span></div><div class="wuxAttributeRank wuxAttributeRank2"><span class="wuxAttributeBonus">+2</span><span class="wuxAttributeBar">Good</span></div><div class="wuxAttributeRank wuxAttributeRank1"><span class="wuxAttributeBonus">+1</span><span class="wuxAttributeBar">Average</span></div><div class="wuxAttributeRank wuxAttributeRank-1"><span class="wuxAttributeBonus">-1</span><span class="wuxAttributeBar">Bad</span></div></div>
-                                    <select class="wuxInput wuxAttributeSelect" name="attr_atr-qck" value="0">
+                                    <div class="wuxAttributeRanks"><div class="wuxAttributeRank wuxAttributeRank0"><span class="wuxAttributeBonus">+0</span><span class="wuxAttributeBar">Mediocre</span></div><div class="wuxAttributeRank wuxAttributeRank4"><span class="wuxAttributeBonus">+4</span><span class="wuxAttributeBar">Peerless</span></div><div class="wuxAttributeRank wuxAttributeRank3"><span class="wuxAttributeBonus">+3</span><span class="wuxAttributeBar">Great</span></div><div class="wuxAttributeRank wuxAttributeRank2"><span class="wuxAttributeBonus">+2</span><span class="wuxAttributeBar">Good</span></div><div class="wuxAttributeRank wuxAttributeRank1"><span class="wuxAttributeBonus">+1</span><span class="wuxAttributeBar">Average</span></div><div class="wuxAttributeRank wuxAttributeRank-1"><span class="wuxAttributeBonus">-1</span><span class="wuxAttributeBar">Bad</span></div></div>
+                                    <select class="wuxInput wuxAttributeSelect wuxAttributeSelectPeerless" name="attr_atr-qck" value="0">
+<option value="0">Mediocre (+0)</option>
+<option value="4">Peerless (+4)</option>
+<option value="3">Great (+3)</option>
+<option value="2">Good (+2)</option>
+<option value="1">Average (+1)</option>
+<option value="-1">Bad (-1)</option>
+</select><select class="wuxInput wuxAttributeSelect wuxAttributeSelectBasic" name="attr_atr-qck" value="0">
 <option value="0">Mediocre (+0)</option>
 <option value="3">Great (+3)</option>
 <option value="2">Good (+2)</option>
@@ -433,8 +454,15 @@
             </div></div>
                                 <div class="wuxAttributePick">
                                     <input type="hidden" class="wuxAttributeRank-flag" name="attr_atr-cnv" value="0">
-                                    <div class="wuxAttributeRanks"><div class="wuxAttributeRank wuxAttributeRank0"><span class="wuxAttributeBonus">+0</span><span class="wuxAttributeBar">Mediocre</span></div><div class="wuxAttributeRank wuxAttributeRank3"><span class="wuxAttributeBonus">+3</span><span class="wuxAttributeBar">Great</span></div><div class="wuxAttributeRank wuxAttributeRank2"><span class="wuxAttributeBonus">+2</span><span class="wuxAttributeBar">Good</span></div><div class="wuxAttributeRank wuxAttributeRank1"><span class="wuxAttributeBonus">+1</span><span class="wuxAttributeBar">Average</span></div><div class="wuxAttributeRank wuxAttributeRank-1"><span class="wuxAttributeBonus">-1</span><span class="wuxAttributeBar">Bad</span></div></div>
-                                    <select class="wuxInput wuxAttributeSelect" name="attr_atr-cnv" value="0">
+                                    <div class="wuxAttributeRanks"><div class="wuxAttributeRank wuxAttributeRank0"><span class="wuxAttributeBonus">+0</span><span class="wuxAttributeBar">Mediocre</span></div><div class="wuxAttributeRank wuxAttributeRank4"><span class="wuxAttributeBonus">+4</span><span class="wuxAttributeBar">Peerless</span></div><div class="wuxAttributeRank wuxAttributeRank3"><span class="wuxAttributeBonus">+3</span><span class="wuxAttributeBar">Great</span></div><div class="wuxAttributeRank wuxAttributeRank2"><span class="wuxAttributeBonus">+2</span><span class="wuxAttributeBar">Good</span></div><div class="wuxAttributeRank wuxAttributeRank1"><span class="wuxAttributeBonus">+1</span><span class="wuxAttributeBar">Average</span></div><div class="wuxAttributeRank wuxAttributeRank-1"><span class="wuxAttributeBonus">-1</span><span class="wuxAttributeBar">Bad</span></div></div>
+                                    <select class="wuxInput wuxAttributeSelect wuxAttributeSelectPeerless" name="attr_atr-cnv" value="0">
+<option value="0">Mediocre (+0)</option>
+<option value="4">Peerless (+4)</option>
+<option value="3">Great (+3)</option>
+<option value="2">Good (+2)</option>
+<option value="1">Average (+1)</option>
+<option value="-1">Bad (-1)</option>
+</select><select class="wuxInput wuxAttributeSelect wuxAttributeSelectBasic" name="attr_atr-cnv" value="0">
 <option value="0">Mediocre (+0)</option>
 <option value="3">Great (+3)</option>
 <option value="2">Good (+2)</option>
@@ -447,8 +475,15 @@
             </div></div>
                                 <div class="wuxAttributePick">
                                     <input type="hidden" class="wuxAttributeRank-flag" name="attr_atr-rsn" value="0">
-                                    <div class="wuxAttributeRanks"><div class="wuxAttributeRank wuxAttributeRank0"><span class="wuxAttributeBonus">+0</span><span class="wuxAttributeBar">Mediocre</span></div><div class="wuxAttributeRank wuxAttributeRank3"><span class="wuxAttributeBonus">+3</span><span class="wuxAttributeBar">Great</span></div><div class="wuxAttributeRank wuxAttributeRank2"><span class="wuxAttributeBonus">+2</span><span class="wuxAttributeBar">Good</span></div><div class="wuxAttributeRank wuxAttributeRank1"><span class="wuxAttributeBonus">+1</span><span class="wuxAttributeBar">Average</span></div><div class="wuxAttributeRank wuxAttributeRank-1"><span class="wuxAttributeBonus">-1</span><span class="wuxAttributeBar">Bad</span></div></div>
-                                    <select class="wuxInput wuxAttributeSelect" name="attr_atr-rsn" value="0">
+                                    <div class="wuxAttributeRanks"><div class="wuxAttributeRank wuxAttributeRank0"><span class="wuxAttributeBonus">+0</span><span class="wuxAttributeBar">Mediocre</span></div><div class="wuxAttributeRank wuxAttributeRank4"><span class="wuxAttributeBonus">+4</span><span class="wuxAttributeBar">Peerless</span></div><div class="wuxAttributeRank wuxAttributeRank3"><span class="wuxAttributeBonus">+3</span><span class="wuxAttributeBar">Great</span></div><div class="wuxAttributeRank wuxAttributeRank2"><span class="wuxAttributeBonus">+2</span><span class="wuxAttributeBar">Good</span></div><div class="wuxAttributeRank wuxAttributeRank1"><span class="wuxAttributeBonus">+1</span><span class="wuxAttributeBar">Average</span></div><div class="wuxAttributeRank wuxAttributeRank-1"><span class="wuxAttributeBonus">-1</span><span class="wuxAttributeBar">Bad</span></div></div>
+                                    <select class="wuxInput wuxAttributeSelect wuxAttributeSelectPeerless" name="attr_atr-rsn" value="0">
+<option value="0">Mediocre (+0)</option>
+<option value="4">Peerless (+4)</option>
+<option value="3">Great (+3)</option>
+<option value="2">Good (+2)</option>
+<option value="1">Average (+1)</option>
+<option value="-1">Bad (-1)</option>
+</select><select class="wuxInput wuxAttributeSelect wuxAttributeSelectBasic" name="attr_atr-rsn" value="0">
 <option value="0">Mediocre (+0)</option>
 <option value="3">Great (+3)</option>
 <option value="2">Good (+2)</option>
@@ -461,8 +496,15 @@
             </div></div>
                                 <div class="wuxAttributePick">
                                     <input type="hidden" class="wuxAttributeRank-flag" name="attr_atr-int" value="0">
-                                    <div class="wuxAttributeRanks"><div class="wuxAttributeRank wuxAttributeRank0"><span class="wuxAttributeBonus">+0</span><span class="wuxAttributeBar">Mediocre</span></div><div class="wuxAttributeRank wuxAttributeRank3"><span class="wuxAttributeBonus">+3</span><span class="wuxAttributeBar">Great</span></div><div class="wuxAttributeRank wuxAttributeRank2"><span class="wuxAttributeBonus">+2</span><span class="wuxAttributeBar">Good</span></div><div class="wuxAttributeRank wuxAttributeRank1"><span class="wuxAttributeBonus">+1</span><span class="wuxAttributeBar">Average</span></div><div class="wuxAttributeRank wuxAttributeRank-1"><span class="wuxAttributeBonus">-1</span><span class="wuxAttributeBar">Bad</span></div></div>
-                                    <select class="wuxInput wuxAttributeSelect" name="attr_atr-int" value="0">
+                                    <div class="wuxAttributeRanks"><div class="wuxAttributeRank wuxAttributeRank0"><span class="wuxAttributeBonus">+0</span><span class="wuxAttributeBar">Mediocre</span></div><div class="wuxAttributeRank wuxAttributeRank4"><span class="wuxAttributeBonus">+4</span><span class="wuxAttributeBar">Peerless</span></div><div class="wuxAttributeRank wuxAttributeRank3"><span class="wuxAttributeBonus">+3</span><span class="wuxAttributeBar">Great</span></div><div class="wuxAttributeRank wuxAttributeRank2"><span class="wuxAttributeBonus">+2</span><span class="wuxAttributeBar">Good</span></div><div class="wuxAttributeRank wuxAttributeRank1"><span class="wuxAttributeBonus">+1</span><span class="wuxAttributeBar">Average</span></div><div class="wuxAttributeRank wuxAttributeRank-1"><span class="wuxAttributeBonus">-1</span><span class="wuxAttributeBar">Bad</span></div></div>
+                                    <select class="wuxInput wuxAttributeSelect wuxAttributeSelectPeerless" name="attr_atr-int" value="0">
+<option value="0">Mediocre (+0)</option>
+<option value="4">Peerless (+4)</option>
+<option value="3">Great (+3)</option>
+<option value="2">Good (+2)</option>
+<option value="1">Average (+1)</option>
+<option value="-1">Bad (-1)</option>
+</select><select class="wuxInput wuxAttributeSelect wuxAttributeSelectBasic" name="attr_atr-int" value="0">
 <option value="0">Mediocre (+0)</option>
 <option value="3">Great (+3)</option>
 <option value="2">Good (+2)</option>
@@ -1149,18 +1191,25 @@
 <div class="wuxInfoContent">
 <div class="wuxHeader2">Attributes</div>
 
-<span class="wuxDescription">Attributes are the inherent characteristics of your character. Characters have a numerical rating for each attribute, which determines the modifier they grant to skills and defenses.</span><span class="wuxDescription">Attributes range from a +3 bonus to a -1 penalty. Whenever you raise an attribute to a rank you spend an equal number of attribute points.</span><span class="wuxDescription">By reducing an attribute below 0, you gain an equal number of attribute points. At most, a character can gain only one attribute point in this way.</span><span class="wuxDescription">You gain a number of attribute points equal to 6 + your Character Rank.</span>
+<span class="wuxDescription">Attributes are the inherent characteristics of your character. Characters have a numerical rating for each attribute, which determines the modifier they grant to skills and defenses.</span><span class="wuxDescription">Attributes range from a -1 penalty to a +3 bonus. Whenever you raise an attribute to a rank you spend an equal number of attribute points.</span><span class="wuxDescription">Until Character Rank 4, +3 is the highest you can choose. From CR 4 you can also buy a rank above it, Peerless (+4), for 4 attribute points in all, or 1 more if the attribute is already at +3. You can have one Peerless attribute at CR 4, and one more for each Character Rank after that.</span><span class="wuxDescription">By reducing an attribute below 0, you gain an equal number of attribute points. At most, a character can gain only one attribute point in this way.</span><span class="wuxDescription">You gain a number of attribute points equal to 6 + your Character Rank.</span>
 </div>
 </div>
-<div class="wuxSlotSection"><span class="wuxSlotLabel">Attr. Pts</span><input type="hidden" class="wuxSlotStateFlag" name="attr_atr_error" value="0"><span class="wuxSlotData"><span name="attr_atr" value="0">0</span> / <span name="attr_atr_max">0</span></span></div>
+<div class="wuxSlotSection"><span class="wuxSlotLabel">Attr. Pts</span><input type="hidden" class="wuxSlotStateFlag" name="attr_atr_error" value="0"><span class="wuxSlotData"><span name="attr_atr" value="0">0</span> / <span name="attr_atr_max">0</span></span></div><input type="hidden" class="wuxPeerlessMax-flag" name="attr_atr_peerlessmax" value="0"><div class="wuxPeerlessSlot"><div class="wuxSlotSection"><span class="wuxSlotLabel">Peerless</span><input type="hidden" class="wuxSlotStateFlag" name="attr_atr_peerlesserror" value="0"><span class="wuxSlotData"><span name="attr_atr_peerless" value="0">0</span> / <span name="attr_atr_peerlessmax">0</span></span></div></div>
                                 <div class="wuxAttributeTiles"><div class="wuxAttributeTile"><div class="wuxAttributeTitle"><div class="wuxButton wuxManualButton wuxHeaderManualButton wuxAttributeTitleButton">
             <input type="checkbox" name="attr_atr-bod_moreinfo">
             <span><span class="wuxHeader">Body<span class="wuxHeaderInfoIcon">i</span></span></span>
             </div></div>
                                 <div class="wuxAttributePick">
                                     <input type="hidden" class="wuxAttributeRank-flag" name="attr_atr-bod" value="0">
-                                    <div class="wuxAttributeRanks"><div class="wuxAttributeRank wuxAttributeRank0"><span class="wuxAttributeBonus">+0</span><span class="wuxAttributeBar">Mediocre</span></div><div class="wuxAttributeRank wuxAttributeRank3"><span class="wuxAttributeBonus">+3</span><span class="wuxAttributeBar">Great</span></div><div class="wuxAttributeRank wuxAttributeRank2"><span class="wuxAttributeBonus">+2</span><span class="wuxAttributeBar">Good</span></div><div class="wuxAttributeRank wuxAttributeRank1"><span class="wuxAttributeBonus">+1</span><span class="wuxAttributeBar">Average</span></div><div class="wuxAttributeRank wuxAttributeRank-1"><span class="wuxAttributeBonus">-1</span><span class="wuxAttributeBar">Bad</span></div></div>
-                                    <select class="wuxInput wuxAttributeSelect" name="attr_atr-bod" value="0">
+                                    <div class="wuxAttributeRanks"><div class="wuxAttributeRank wuxAttributeRank0"><span class="wuxAttributeBonus">+0</span><span class="wuxAttributeBar">Mediocre</span></div><div class="wuxAttributeRank wuxAttributeRank4"><span class="wuxAttributeBonus">+4</span><span class="wuxAttributeBar">Peerless</span></div><div class="wuxAttributeRank wuxAttributeRank3"><span class="wuxAttributeBonus">+3</span><span class="wuxAttributeBar">Great</span></div><div class="wuxAttributeRank wuxAttributeRank2"><span class="wuxAttributeBonus">+2</span><span class="wuxAttributeBar">Good</span></div><div class="wuxAttributeRank wuxAttributeRank1"><span class="wuxAttributeBonus">+1</span><span class="wuxAttributeBar">Average</span></div><div class="wuxAttributeRank wuxAttributeRank-1"><span class="wuxAttributeBonus">-1</span><span class="wuxAttributeBar">Bad</span></div></div>
+                                    <select class="wuxInput wuxAttributeSelect wuxAttributeSelectPeerless" name="attr_atr-bod" value="0">
+<option value="0">Mediocre (+0)</option>
+<option value="4">Peerless (+4)</option>
+<option value="3">Great (+3)</option>
+<option value="2">Good (+2)</option>
+<option value="1">Average (+1)</option>
+<option value="-1">Bad (-1)</option>
+</select><select class="wuxInput wuxAttributeSelect wuxAttributeSelectBasic" name="attr_atr-bod" value="0">
 <option value="0">Mediocre (+0)</option>
 <option value="3">Great (+3)</option>
 <option value="2">Good (+2)</option>
@@ -1173,8 +1222,15 @@
             </div></div>
                                 <div class="wuxAttributePick">
                                     <input type="hidden" class="wuxAttributeRank-flag" name="attr_atr-prc" value="0">
-                                    <div class="wuxAttributeRanks"><div class="wuxAttributeRank wuxAttributeRank0"><span class="wuxAttributeBonus">+0</span><span class="wuxAttributeBar">Mediocre</span></div><div class="wuxAttributeRank wuxAttributeRank3"><span class="wuxAttributeBonus">+3</span><span class="wuxAttributeBar">Great</span></div><div class="wuxAttributeRank wuxAttributeRank2"><span class="wuxAttributeBonus">+2</span><span class="wuxAttributeBar">Good</span></div><div class="wuxAttributeRank wuxAttributeRank1"><span class="wuxAttributeBonus">+1</span><span class="wuxAttributeBar">Average</span></div><div class="wuxAttributeRank wuxAttributeRank-1"><span class="wuxAttributeBonus">-1</span><span class="wuxAttributeBar">Bad</span></div></div>
-                                    <select class="wuxInput wuxAttributeSelect" name="attr_atr-prc" value="0">
+                                    <div class="wuxAttributeRanks"><div class="wuxAttributeRank wuxAttributeRank0"><span class="wuxAttributeBonus">+0</span><span class="wuxAttributeBar">Mediocre</span></div><div class="wuxAttributeRank wuxAttributeRank4"><span class="wuxAttributeBonus">+4</span><span class="wuxAttributeBar">Peerless</span></div><div class="wuxAttributeRank wuxAttributeRank3"><span class="wuxAttributeBonus">+3</span><span class="wuxAttributeBar">Great</span></div><div class="wuxAttributeRank wuxAttributeRank2"><span class="wuxAttributeBonus">+2</span><span class="wuxAttributeBar">Good</span></div><div class="wuxAttributeRank wuxAttributeRank1"><span class="wuxAttributeBonus">+1</span><span class="wuxAttributeBar">Average</span></div><div class="wuxAttributeRank wuxAttributeRank-1"><span class="wuxAttributeBonus">-1</span><span class="wuxAttributeBar">Bad</span></div></div>
+                                    <select class="wuxInput wuxAttributeSelect wuxAttributeSelectPeerless" name="attr_atr-prc" value="0">
+<option value="0">Mediocre (+0)</option>
+<option value="4">Peerless (+4)</option>
+<option value="3">Great (+3)</option>
+<option value="2">Good (+2)</option>
+<option value="1">Average (+1)</option>
+<option value="-1">Bad (-1)</option>
+</select><select class="wuxInput wuxAttributeSelect wuxAttributeSelectBasic" name="attr_atr-prc" value="0">
 <option value="0">Mediocre (+0)</option>
 <option value="3">Great (+3)</option>
 <option value="2">Good (+2)</option>
@@ -1187,8 +1243,15 @@
             </div></div>
                                 <div class="wuxAttributePick">
                                     <input type="hidden" class="wuxAttributeRank-flag" name="attr_atr-qck" value="0">
-                                    <div class="wuxAttributeRanks"><div class="wuxAttributeRank wuxAttributeRank0"><span class="wuxAttributeBonus">+0</span><span class="wuxAttributeBar">Mediocre</span></div><div class="wuxAttributeRank wuxAttributeRank3"><span class="wuxAttributeBonus">+3</span><span class="wuxAttributeBar">Great</span></div><div class="wuxAttributeRank wuxAttributeRank2"><span class="wuxAttributeBonus">+2</span><span class="wuxAttributeBar">Good</span></div><div class="wuxAttributeRank wuxAttributeRank1"><span class="wuxAttributeBonus">+1</span><span class="wuxAttributeBar">Average</span></div><div class="wuxAttributeRank wuxAttributeRank-1"><span class="wuxAttributeBonus">-1</span><span class="wuxAttributeBar">Bad</span></div></div>
-                                    <select class="wuxInput wuxAttributeSelect" name="attr_atr-qck" value="0">
+                                    <div class="wuxAttributeRanks"><div class="wuxAttributeRank wuxAttributeRank0"><span class="wuxAttributeBonus">+0</span><span class="wuxAttributeBar">Mediocre</span></div><div class="wuxAttributeRank wuxAttributeRank4"><span class="wuxAttributeBonus">+4</span><span class="wuxAttributeBar">Peerless</span></div><div class="wuxAttributeRank wuxAttributeRank3"><span class="wuxAttributeBonus">+3</span><span class="wuxAttributeBar">Great</span></div><div class="wuxAttributeRank wuxAttributeRank2"><span class="wuxAttributeBonus">+2</span><span class="wuxAttributeBar">Good</span></div><div class="wuxAttributeRank wuxAttributeRank1"><span class="wuxAttributeBonus">+1</span><span class="wuxAttributeBar">Average</span></div><div class="wuxAttributeRank wuxAttributeRank-1"><span class="wuxAttributeBonus">-1</span><span class="wuxAttributeBar">Bad</span></div></div>
+                                    <select class="wuxInput wuxAttributeSelect wuxAttributeSelectPeerless" name="attr_atr-qck" value="0">
+<option value="0">Mediocre (+0)</option>
+<option value="4">Peerless (+4)</option>
+<option value="3">Great (+3)</option>
+<option value="2">Good (+2)</option>
+<option value="1">Average (+1)</option>
+<option value="-1">Bad (-1)</option>
+</select><select class="wuxInput wuxAttributeSelect wuxAttributeSelectBasic" name="attr_atr-qck" value="0">
 <option value="0">Mediocre (+0)</option>
 <option value="3">Great (+3)</option>
 <option value="2">Good (+2)</option>
@@ -1201,8 +1264,15 @@
             </div></div>
                                 <div class="wuxAttributePick">
                                     <input type="hidden" class="wuxAttributeRank-flag" name="attr_atr-cnv" value="0">
-                                    <div class="wuxAttributeRanks"><div class="wuxAttributeRank wuxAttributeRank0"><span class="wuxAttributeBonus">+0</span><span class="wuxAttributeBar">Mediocre</span></div><div class="wuxAttributeRank wuxAttributeRank3"><span class="wuxAttributeBonus">+3</span><span class="wuxAttributeBar">Great</span></div><div class="wuxAttributeRank wuxAttributeRank2"><span class="wuxAttributeBonus">+2</span><span class="wuxAttributeBar">Good</span></div><div class="wuxAttributeRank wuxAttributeRank1"><span class="wuxAttributeBonus">+1</span><span class="wuxAttributeBar">Average</span></div><div class="wuxAttributeRank wuxAttributeRank-1"><span class="wuxAttributeBonus">-1</span><span class="wuxAttributeBar">Bad</span></div></div>
-                                    <select class="wuxInput wuxAttributeSelect" name="attr_atr-cnv" value="0">
+                                    <div class="wuxAttributeRanks"><div class="wuxAttributeRank wuxAttributeRank0"><span class="wuxAttributeBonus">+0</span><span class="wuxAttributeBar">Mediocre</span></div><div class="wuxAttributeRank wuxAttributeRank4"><span class="wuxAttributeBonus">+4</span><span class="wuxAttributeBar">Peerless</span></div><div class="wuxAttributeRank wuxAttributeRank3"><span class="wuxAttributeBonus">+3</span><span class="wuxAttributeBar">Great</span></div><div class="wuxAttributeRank wuxAttributeRank2"><span class="wuxAttributeBonus">+2</span><span class="wuxAttributeBar">Good</span></div><div class="wuxAttributeRank wuxAttributeRank1"><span class="wuxAttributeBonus">+1</span><span class="wuxAttributeBar">Average</span></div><div class="wuxAttributeRank wuxAttributeRank-1"><span class="wuxAttributeBonus">-1</span><span class="wuxAttributeBar">Bad</span></div></div>
+                                    <select class="wuxInput wuxAttributeSelect wuxAttributeSelectPeerless" name="attr_atr-cnv" value="0">
+<option value="0">Mediocre (+0)</option>
+<option value="4">Peerless (+4)</option>
+<option value="3">Great (+3)</option>
+<option value="2">Good (+2)</option>
+<option value="1">Average (+1)</option>
+<option value="-1">Bad (-1)</option>
+</select><select class="wuxInput wuxAttributeSelect wuxAttributeSelectBasic" name="attr_atr-cnv" value="0">
 <option value="0">Mediocre (+0)</option>
 <option value="3">Great (+3)</option>
 <option value="2">Good (+2)</option>
@@ -1215,8 +1285,15 @@
             </div></div>
                                 <div class="wuxAttributePick">
                                     <input type="hidden" class="wuxAttributeRank-flag" name="attr_atr-rsn" value="0">
-                                    <div class="wuxAttributeRanks"><div class="wuxAttributeRank wuxAttributeRank0"><span class="wuxAttributeBonus">+0</span><span class="wuxAttributeBar">Mediocre</span></div><div class="wuxAttributeRank wuxAttributeRank3"><span class="wuxAttributeBonus">+3</span><span class="wuxAttributeBar">Great</span></div><div class="wuxAttributeRank wuxAttributeRank2"><span class="wuxAttributeBonus">+2</span><span class="wuxAttributeBar">Good</span></div><div class="wuxAttributeRank wuxAttributeRank1"><span class="wuxAttributeBonus">+1</span><span class="wuxAttributeBar">Average</span></div><div class="wuxAttributeRank wuxAttributeRank-1"><span class="wuxAttributeBonus">-1</span><span class="wuxAttributeBar">Bad</span></div></div>
-                                    <select class="wuxInput wuxAttributeSelect" name="attr_atr-rsn" value="0">
+                                    <div class="wuxAttributeRanks"><div class="wuxAttributeRank wuxAttributeRank0"><span class="wuxAttributeBonus">+0</span><span class="wuxAttributeBar">Mediocre</span></div><div class="wuxAttributeRank wuxAttributeRank4"><span class="wuxAttributeBonus">+4</span><span class="wuxAttributeBar">Peerless</span></div><div class="wuxAttributeRank wuxAttributeRank3"><span class="wuxAttributeBonus">+3</span><span class="wuxAttributeBar">Great</span></div><div class="wuxAttributeRank wuxAttributeRank2"><span class="wuxAttributeBonus">+2</span><span class="wuxAttributeBar">Good</span></div><div class="wuxAttributeRank wuxAttributeRank1"><span class="wuxAttributeBonus">+1</span><span class="wuxAttributeBar">Average</span></div><div class="wuxAttributeRank wuxAttributeRank-1"><span class="wuxAttributeBonus">-1</span><span class="wuxAttributeBar">Bad</span></div></div>
+                                    <select class="wuxInput wuxAttributeSelect wuxAttributeSelectPeerless" name="attr_atr-rsn" value="0">
+<option value="0">Mediocre (+0)</option>
+<option value="4">Peerless (+4)</option>
+<option value="3">Great (+3)</option>
+<option value="2">Good (+2)</option>
+<option value="1">Average (+1)</option>
+<option value="-1">Bad (-1)</option>
+</select><select class="wuxInput wuxAttributeSelect wuxAttributeSelectBasic" name="attr_atr-rsn" value="0">
 <option value="0">Mediocre (+0)</option>
 <option value="3">Great (+3)</option>
 <option value="2">Good (+2)</option>
@@ -1229,8 +1306,15 @@
             </div></div>
                                 <div class="wuxAttributePick">
                                     <input type="hidden" class="wuxAttributeRank-flag" name="attr_atr-int" value="0">
-                                    <div class="wuxAttributeRanks"><div class="wuxAttributeRank wuxAttributeRank0"><span class="wuxAttributeBonus">+0</span><span class="wuxAttributeBar">Mediocre</span></div><div class="wuxAttributeRank wuxAttributeRank3"><span class="wuxAttributeBonus">+3</span><span class="wuxAttributeBar">Great</span></div><div class="wuxAttributeRank wuxAttributeRank2"><span class="wuxAttributeBonus">+2</span><span class="wuxAttributeBar">Good</span></div><div class="wuxAttributeRank wuxAttributeRank1"><span class="wuxAttributeBonus">+1</span><span class="wuxAttributeBar">Average</span></div><div class="wuxAttributeRank wuxAttributeRank-1"><span class="wuxAttributeBonus">-1</span><span class="wuxAttributeBar">Bad</span></div></div>
-                                    <select class="wuxInput wuxAttributeSelect" name="attr_atr-int" value="0">
+                                    <div class="wuxAttributeRanks"><div class="wuxAttributeRank wuxAttributeRank0"><span class="wuxAttributeBonus">+0</span><span class="wuxAttributeBar">Mediocre</span></div><div class="wuxAttributeRank wuxAttributeRank4"><span class="wuxAttributeBonus">+4</span><span class="wuxAttributeBar">Peerless</span></div><div class="wuxAttributeRank wuxAttributeRank3"><span class="wuxAttributeBonus">+3</span><span class="wuxAttributeBar">Great</span></div><div class="wuxAttributeRank wuxAttributeRank2"><span class="wuxAttributeBonus">+2</span><span class="wuxAttributeBar">Good</span></div><div class="wuxAttributeRank wuxAttributeRank1"><span class="wuxAttributeBonus">+1</span><span class="wuxAttributeBar">Average</span></div><div class="wuxAttributeRank wuxAttributeRank-1"><span class="wuxAttributeBonus">-1</span><span class="wuxAttributeBar">Bad</span></div></div>
+                                    <select class="wuxInput wuxAttributeSelect wuxAttributeSelectPeerless" name="attr_atr-int" value="0">
+<option value="0">Mediocre (+0)</option>
+<option value="4">Peerless (+4)</option>
+<option value="3">Great (+3)</option>
+<option value="2">Good (+2)</option>
+<option value="1">Average (+1)</option>
+<option value="-1">Bad (-1)</option>
+</select><select class="wuxInput wuxAttributeSelect wuxAttributeSelectBasic" name="attr_atr-int" value="0">
 <option value="0">Mediocre (+0)</option>
 <option value="3">Great (+3)</option>
 <option value="2">Good (+2)</option>
@@ -4089,18 +4173,25 @@ Will Break Effects
 <div class="wuxInfoContent">
 <div class="wuxHeader2">Attributes</div>
 
-<span class="wuxDescription">Attributes are the inherent characteristics of your character. Characters have a numerical rating for each attribute, which determines the modifier they grant to skills and defenses.</span><span class="wuxDescription">Attributes range from a +3 bonus to a -1 penalty. Whenever you raise an attribute to a rank you spend an equal number of attribute points.</span><span class="wuxDescription">By reducing an attribute below 0, you gain an equal number of attribute points. At most, a character can gain only one attribute point in this way.</span><span class="wuxDescription">You gain a number of attribute points equal to 6 + your Character Rank.</span>
+<span class="wuxDescription">Attributes are the inherent characteristics of your character. Characters have a numerical rating for each attribute, which determines the modifier they grant to skills and defenses.</span><span class="wuxDescription">Attributes range from a -1 penalty to a +3 bonus. Whenever you raise an attribute to a rank you spend an equal number of attribute points.</span><span class="wuxDescription">Until Character Rank 4, +3 is the highest you can choose. From CR 4 you can also buy a rank above it, Peerless (+4), for 4 attribute points in all, or 1 more if the attribute is already at +3. You can have one Peerless attribute at CR 4, and one more for each Character Rank after that.</span><span class="wuxDescription">By reducing an attribute below 0, you gain an equal number of attribute points. At most, a character can gain only one attribute point in this way.</span><span class="wuxDescription">You gain a number of attribute points equal to 6 + your Character Rank.</span>
 </div>
 </div>
-<div class="wuxSlotSection"><span class="wuxSlotLabel">Attr. Pts</span><input type="hidden" class="wuxSlotStateFlag" name="attr_atr_error" value="0"><span class="wuxSlotData"><span name="attr_atr" value="0">0</span> / <span name="attr_atr_max">0</span></span></div>
+<div class="wuxSlotSection"><span class="wuxSlotLabel">Attr. Pts</span><input type="hidden" class="wuxSlotStateFlag" name="attr_atr_error" value="0"><span class="wuxSlotData"><span name="attr_atr" value="0">0</span> / <span name="attr_atr_max">0</span></span></div><input type="hidden" class="wuxPeerlessMax-flag" name="attr_atr_peerlessmax" value="0"><div class="wuxPeerlessSlot"><div class="wuxSlotSection"><span class="wuxSlotLabel">Peerless</span><input type="hidden" class="wuxSlotStateFlag" name="attr_atr_peerlesserror" value="0"><span class="wuxSlotData"><span name="attr_atr_peerless" value="0">0</span> / <span name="attr_atr_peerlessmax">0</span></span></div></div>
                                 <div class="wuxAttributeTiles"><div class="wuxAttributeTile"><div class="wuxAttributeTitle"><div class="wuxButton wuxManualButton wuxHeaderManualButton wuxAttributeTitleButton">
             <input type="checkbox" name="attr_atr-bod_moreinfo">
             <span><span class="wuxHeader">Body<span class="wuxHeaderInfoIcon">i</span></span></span>
             </div></div>
                                 <div class="wuxAttributePick">
                                     <input type="hidden" class="wuxAttributeRank-flag" name="attr_atr-bod" value="0">
-                                    <div class="wuxAttributeRanks"><div class="wuxAttributeRank wuxAttributeRank0"><span class="wuxAttributeBonus">+0</span><span class="wuxAttributeBar">Mediocre</span></div><div class="wuxAttributeRank wuxAttributeRank3"><span class="wuxAttributeBonus">+3</span><span class="wuxAttributeBar">Great</span></div><div class="wuxAttributeRank wuxAttributeRank2"><span class="wuxAttributeBonus">+2</span><span class="wuxAttributeBar">Good</span></div><div class="wuxAttributeRank wuxAttributeRank1"><span class="wuxAttributeBonus">+1</span><span class="wuxAttributeBar">Average</span></div><div class="wuxAttributeRank wuxAttributeRank-1"><span class="wuxAttributeBonus">-1</span><span class="wuxAttributeBar">Bad</span></div></div>
-                                    <select class="wuxInput wuxAttributeSelect" name="attr_atr-bod" value="0">
+                                    <div class="wuxAttributeRanks"><div class="wuxAttributeRank wuxAttributeRank0"><span class="wuxAttributeBonus">+0</span><span class="wuxAttributeBar">Mediocre</span></div><div class="wuxAttributeRank wuxAttributeRank4"><span class="wuxAttributeBonus">+4</span><span class="wuxAttributeBar">Peerless</span></div><div class="wuxAttributeRank wuxAttributeRank3"><span class="wuxAttributeBonus">+3</span><span class="wuxAttributeBar">Great</span></div><div class="wuxAttributeRank wuxAttributeRank2"><span class="wuxAttributeBonus">+2</span><span class="wuxAttributeBar">Good</span></div><div class="wuxAttributeRank wuxAttributeRank1"><span class="wuxAttributeBonus">+1</span><span class="wuxAttributeBar">Average</span></div><div class="wuxAttributeRank wuxAttributeRank-1"><span class="wuxAttributeBonus">-1</span><span class="wuxAttributeBar">Bad</span></div></div>
+                                    <select class="wuxInput wuxAttributeSelect wuxAttributeSelectPeerless" name="attr_atr-bod" value="0">
+<option value="0">Mediocre (+0)</option>
+<option value="4">Peerless (+4)</option>
+<option value="3">Great (+3)</option>
+<option value="2">Good (+2)</option>
+<option value="1">Average (+1)</option>
+<option value="-1">Bad (-1)</option>
+</select><select class="wuxInput wuxAttributeSelect wuxAttributeSelectBasic" name="attr_atr-bod" value="0">
 <option value="0">Mediocre (+0)</option>
 <option value="3">Great (+3)</option>
 <option value="2">Good (+2)</option>
@@ -4113,8 +4204,15 @@ Will Break Effects
             </div></div>
                                 <div class="wuxAttributePick">
                                     <input type="hidden" class="wuxAttributeRank-flag" name="attr_atr-prc" value="0">
-                                    <div class="wuxAttributeRanks"><div class="wuxAttributeRank wuxAttributeRank0"><span class="wuxAttributeBonus">+0</span><span class="wuxAttributeBar">Mediocre</span></div><div class="wuxAttributeRank wuxAttributeRank3"><span class="wuxAttributeBonus">+3</span><span class="wuxAttributeBar">Great</span></div><div class="wuxAttributeRank wuxAttributeRank2"><span class="wuxAttributeBonus">+2</span><span class="wuxAttributeBar">Good</span></div><div class="wuxAttributeRank wuxAttributeRank1"><span class="wuxAttributeBonus">+1</span><span class="wuxAttributeBar">Average</span></div><div class="wuxAttributeRank wuxAttributeRank-1"><span class="wuxAttributeBonus">-1</span><span class="wuxAttributeBar">Bad</span></div></div>
-                                    <select class="wuxInput wuxAttributeSelect" name="attr_atr-prc" value="0">
+                                    <div class="wuxAttributeRanks"><div class="wuxAttributeRank wuxAttributeRank0"><span class="wuxAttributeBonus">+0</span><span class="wuxAttributeBar">Mediocre</span></div><div class="wuxAttributeRank wuxAttributeRank4"><span class="wuxAttributeBonus">+4</span><span class="wuxAttributeBar">Peerless</span></div><div class="wuxAttributeRank wuxAttributeRank3"><span class="wuxAttributeBonus">+3</span><span class="wuxAttributeBar">Great</span></div><div class="wuxAttributeRank wuxAttributeRank2"><span class="wuxAttributeBonus">+2</span><span class="wuxAttributeBar">Good</span></div><div class="wuxAttributeRank wuxAttributeRank1"><span class="wuxAttributeBonus">+1</span><span class="wuxAttributeBar">Average</span></div><div class="wuxAttributeRank wuxAttributeRank-1"><span class="wuxAttributeBonus">-1</span><span class="wuxAttributeBar">Bad</span></div></div>
+                                    <select class="wuxInput wuxAttributeSelect wuxAttributeSelectPeerless" name="attr_atr-prc" value="0">
+<option value="0">Mediocre (+0)</option>
+<option value="4">Peerless (+4)</option>
+<option value="3">Great (+3)</option>
+<option value="2">Good (+2)</option>
+<option value="1">Average (+1)</option>
+<option value="-1">Bad (-1)</option>
+</select><select class="wuxInput wuxAttributeSelect wuxAttributeSelectBasic" name="attr_atr-prc" value="0">
 <option value="0">Mediocre (+0)</option>
 <option value="3">Great (+3)</option>
 <option value="2">Good (+2)</option>
@@ -4127,8 +4225,15 @@ Will Break Effects
             </div></div>
                                 <div class="wuxAttributePick">
                                     <input type="hidden" class="wuxAttributeRank-flag" name="attr_atr-qck" value="0">
-                                    <div class="wuxAttributeRanks"><div class="wuxAttributeRank wuxAttributeRank0"><span class="wuxAttributeBonus">+0</span><span class="wuxAttributeBar">Mediocre</span></div><div class="wuxAttributeRank wuxAttributeRank3"><span class="wuxAttributeBonus">+3</span><span class="wuxAttributeBar">Great</span></div><div class="wuxAttributeRank wuxAttributeRank2"><span class="wuxAttributeBonus">+2</span><span class="wuxAttributeBar">Good</span></div><div class="wuxAttributeRank wuxAttributeRank1"><span class="wuxAttributeBonus">+1</span><span class="wuxAttributeBar">Average</span></div><div class="wuxAttributeRank wuxAttributeRank-1"><span class="wuxAttributeBonus">-1</span><span class="wuxAttributeBar">Bad</span></div></div>
-                                    <select class="wuxInput wuxAttributeSelect" name="attr_atr-qck" value="0">
+                                    <div class="wuxAttributeRanks"><div class="wuxAttributeRank wuxAttributeRank0"><span class="wuxAttributeBonus">+0</span><span class="wuxAttributeBar">Mediocre</span></div><div class="wuxAttributeRank wuxAttributeRank4"><span class="wuxAttributeBonus">+4</span><span class="wuxAttributeBar">Peerless</span></div><div class="wuxAttributeRank wuxAttributeRank3"><span class="wuxAttributeBonus">+3</span><span class="wuxAttributeBar">Great</span></div><div class="wuxAttributeRank wuxAttributeRank2"><span class="wuxAttributeBonus">+2</span><span class="wuxAttributeBar">Good</span></div><div class="wuxAttributeRank wuxAttributeRank1"><span class="wuxAttributeBonus">+1</span><span class="wuxAttributeBar">Average</span></div><div class="wuxAttributeRank wuxAttributeRank-1"><span class="wuxAttributeBonus">-1</span><span class="wuxAttributeBar">Bad</span></div></div>
+                                    <select class="wuxInput wuxAttributeSelect wuxAttributeSelectPeerless" name="attr_atr-qck" value="0">
+<option value="0">Mediocre (+0)</option>
+<option value="4">Peerless (+4)</option>
+<option value="3">Great (+3)</option>
+<option value="2">Good (+2)</option>
+<option value="1">Average (+1)</option>
+<option value="-1">Bad (-1)</option>
+</select><select class="wuxInput wuxAttributeSelect wuxAttributeSelectBasic" name="attr_atr-qck" value="0">
 <option value="0">Mediocre (+0)</option>
 <option value="3">Great (+3)</option>
 <option value="2">Good (+2)</option>
@@ -4141,8 +4246,15 @@ Will Break Effects
             </div></div>
                                 <div class="wuxAttributePick">
                                     <input type="hidden" class="wuxAttributeRank-flag" name="attr_atr-cnv" value="0">
-                                    <div class="wuxAttributeRanks"><div class="wuxAttributeRank wuxAttributeRank0"><span class="wuxAttributeBonus">+0</span><span class="wuxAttributeBar">Mediocre</span></div><div class="wuxAttributeRank wuxAttributeRank3"><span class="wuxAttributeBonus">+3</span><span class="wuxAttributeBar">Great</span></div><div class="wuxAttributeRank wuxAttributeRank2"><span class="wuxAttributeBonus">+2</span><span class="wuxAttributeBar">Good</span></div><div class="wuxAttributeRank wuxAttributeRank1"><span class="wuxAttributeBonus">+1</span><span class="wuxAttributeBar">Average</span></div><div class="wuxAttributeRank wuxAttributeRank-1"><span class="wuxAttributeBonus">-1</span><span class="wuxAttributeBar">Bad</span></div></div>
-                                    <select class="wuxInput wuxAttributeSelect" name="attr_atr-cnv" value="0">
+                                    <div class="wuxAttributeRanks"><div class="wuxAttributeRank wuxAttributeRank0"><span class="wuxAttributeBonus">+0</span><span class="wuxAttributeBar">Mediocre</span></div><div class="wuxAttributeRank wuxAttributeRank4"><span class="wuxAttributeBonus">+4</span><span class="wuxAttributeBar">Peerless</span></div><div class="wuxAttributeRank wuxAttributeRank3"><span class="wuxAttributeBonus">+3</span><span class="wuxAttributeBar">Great</span></div><div class="wuxAttributeRank wuxAttributeRank2"><span class="wuxAttributeBonus">+2</span><span class="wuxAttributeBar">Good</span></div><div class="wuxAttributeRank wuxAttributeRank1"><span class="wuxAttributeBonus">+1</span><span class="wuxAttributeBar">Average</span></div><div class="wuxAttributeRank wuxAttributeRank-1"><span class="wuxAttributeBonus">-1</span><span class="wuxAttributeBar">Bad</span></div></div>
+                                    <select class="wuxInput wuxAttributeSelect wuxAttributeSelectPeerless" name="attr_atr-cnv" value="0">
+<option value="0">Mediocre (+0)</option>
+<option value="4">Peerless (+4)</option>
+<option value="3">Great (+3)</option>
+<option value="2">Good (+2)</option>
+<option value="1">Average (+1)</option>
+<option value="-1">Bad (-1)</option>
+</select><select class="wuxInput wuxAttributeSelect wuxAttributeSelectBasic" name="attr_atr-cnv" value="0">
 <option value="0">Mediocre (+0)</option>
 <option value="3">Great (+3)</option>
 <option value="2">Good (+2)</option>
@@ -4155,8 +4267,15 @@ Will Break Effects
             </div></div>
                                 <div class="wuxAttributePick">
                                     <input type="hidden" class="wuxAttributeRank-flag" name="attr_atr-rsn" value="0">
-                                    <div class="wuxAttributeRanks"><div class="wuxAttributeRank wuxAttributeRank0"><span class="wuxAttributeBonus">+0</span><span class="wuxAttributeBar">Mediocre</span></div><div class="wuxAttributeRank wuxAttributeRank3"><span class="wuxAttributeBonus">+3</span><span class="wuxAttributeBar">Great</span></div><div class="wuxAttributeRank wuxAttributeRank2"><span class="wuxAttributeBonus">+2</span><span class="wuxAttributeBar">Good</span></div><div class="wuxAttributeRank wuxAttributeRank1"><span class="wuxAttributeBonus">+1</span><span class="wuxAttributeBar">Average</span></div><div class="wuxAttributeRank wuxAttributeRank-1"><span class="wuxAttributeBonus">-1</span><span class="wuxAttributeBar">Bad</span></div></div>
-                                    <select class="wuxInput wuxAttributeSelect" name="attr_atr-rsn" value="0">
+                                    <div class="wuxAttributeRanks"><div class="wuxAttributeRank wuxAttributeRank0"><span class="wuxAttributeBonus">+0</span><span class="wuxAttributeBar">Mediocre</span></div><div class="wuxAttributeRank wuxAttributeRank4"><span class="wuxAttributeBonus">+4</span><span class="wuxAttributeBar">Peerless</span></div><div class="wuxAttributeRank wuxAttributeRank3"><span class="wuxAttributeBonus">+3</span><span class="wuxAttributeBar">Great</span></div><div class="wuxAttributeRank wuxAttributeRank2"><span class="wuxAttributeBonus">+2</span><span class="wuxAttributeBar">Good</span></div><div class="wuxAttributeRank wuxAttributeRank1"><span class="wuxAttributeBonus">+1</span><span class="wuxAttributeBar">Average</span></div><div class="wuxAttributeRank wuxAttributeRank-1"><span class="wuxAttributeBonus">-1</span><span class="wuxAttributeBar">Bad</span></div></div>
+                                    <select class="wuxInput wuxAttributeSelect wuxAttributeSelectPeerless" name="attr_atr-rsn" value="0">
+<option value="0">Mediocre (+0)</option>
+<option value="4">Peerless (+4)</option>
+<option value="3">Great (+3)</option>
+<option value="2">Good (+2)</option>
+<option value="1">Average (+1)</option>
+<option value="-1">Bad (-1)</option>
+</select><select class="wuxInput wuxAttributeSelect wuxAttributeSelectBasic" name="attr_atr-rsn" value="0">
 <option value="0">Mediocre (+0)</option>
 <option value="3">Great (+3)</option>
 <option value="2">Good (+2)</option>
@@ -4169,8 +4288,15 @@ Will Break Effects
             </div></div>
                                 <div class="wuxAttributePick">
                                     <input type="hidden" class="wuxAttributeRank-flag" name="attr_atr-int" value="0">
-                                    <div class="wuxAttributeRanks"><div class="wuxAttributeRank wuxAttributeRank0"><span class="wuxAttributeBonus">+0</span><span class="wuxAttributeBar">Mediocre</span></div><div class="wuxAttributeRank wuxAttributeRank3"><span class="wuxAttributeBonus">+3</span><span class="wuxAttributeBar">Great</span></div><div class="wuxAttributeRank wuxAttributeRank2"><span class="wuxAttributeBonus">+2</span><span class="wuxAttributeBar">Good</span></div><div class="wuxAttributeRank wuxAttributeRank1"><span class="wuxAttributeBonus">+1</span><span class="wuxAttributeBar">Average</span></div><div class="wuxAttributeRank wuxAttributeRank-1"><span class="wuxAttributeBonus">-1</span><span class="wuxAttributeBar">Bad</span></div></div>
-                                    <select class="wuxInput wuxAttributeSelect" name="attr_atr-int" value="0">
+                                    <div class="wuxAttributeRanks"><div class="wuxAttributeRank wuxAttributeRank0"><span class="wuxAttributeBonus">+0</span><span class="wuxAttributeBar">Mediocre</span></div><div class="wuxAttributeRank wuxAttributeRank4"><span class="wuxAttributeBonus">+4</span><span class="wuxAttributeBar">Peerless</span></div><div class="wuxAttributeRank wuxAttributeRank3"><span class="wuxAttributeBonus">+3</span><span class="wuxAttributeBar">Great</span></div><div class="wuxAttributeRank wuxAttributeRank2"><span class="wuxAttributeBonus">+2</span><span class="wuxAttributeBar">Good</span></div><div class="wuxAttributeRank wuxAttributeRank1"><span class="wuxAttributeBonus">+1</span><span class="wuxAttributeBar">Average</span></div><div class="wuxAttributeRank wuxAttributeRank-1"><span class="wuxAttributeBonus">-1</span><span class="wuxAttributeBar">Bad</span></div></div>
+                                    <select class="wuxInput wuxAttributeSelect wuxAttributeSelectPeerless" name="attr_atr-int" value="0">
+<option value="0">Mediocre (+0)</option>
+<option value="4">Peerless (+4)</option>
+<option value="3">Great (+3)</option>
+<option value="2">Good (+2)</option>
+<option value="1">Average (+1)</option>
+<option value="-1">Bad (-1)</option>
+</select><select class="wuxInput wuxAttributeSelect wuxAttributeSelectBasic" name="attr_atr-int" value="0">
 <option value="0">Mediocre (+0)</option>
 <option value="3">Great (+3)</option>
 <option value="2">Good (+2)</option>
@@ -16451,7 +16577,7 @@ Will Break Effects
 <span class="wuxDescription">A Style is a collection of techniques. You may learn a number of styles equal to your Style Points. A Style Point is gained every time your Character Rank is raised.</span><span class="wuxDescription">Styles are divided into categories based on theming and how they are used. You can open pages containing styles you may wish to learn by opening one of these categories. You may also choose to allow the system to recommend styles for you to use by using the Recommended Styles button. This will curate a small selection of styles that match the skills you've selected on this page.</span><span class="wuxDescription">Each style you select costs one style point. You start with three style points and gain an additional one every time you gain CR. Heroic characters can go past that: further points come from Training Points.</span><div class="wuxHeader2">Skills</div>
 
 <span class="wuxDescription">Skills represent a broad application of techniques and ability. Anytime you do anything complex in Wuxing you will be making a skill check to determine your success. In addition, most techniques will require the use of a skill to function.</span><span class="wuxDescription">Skills are all tied to at least one of the six attributes. Some have two and the skill will take the better of the two. As a base, a skill modifier is equal to its associated attribute. When you are trained in a skill your modifier increases to 2 + your CR.</span><span class="wuxDescription">You begin play with 6 skill points. You gain an additional skill point whenever you increase your CR. You may choose to gain additional skill points by spending perk points.</span><span class="wuxDescription">Some skills in this section may have a red color. That means a job or a style you have learned uses that skill. You should prioritize training these skills.</span>
-                <div class="wuxDescription"><strong>Skill Expertise.</strong> When gaining expertise in a skill you treat any attribute bonuses associated with the skill as if they are at the maximum value (3).</div>
+                <div class="wuxDescription"><strong>Skill Expertise.</strong> When gaining expertise in a skill you treat any attribute bonuses associated with the skill as if they are at Great (+3). A Peerless (+4) attribute still counts as 4.</div>
 </div>
 </div>
 <div class="wuxStylesPoints">
@@ -31786,9 +31912,19 @@ All of the character's defenses and senses are considered to be 0.</div></div><d
 <div class="wuxBuyLine"><span class="wuxGainsLabel">Initiative and Recall</span><span class="wuxBuyFigure" name="attr_popup-advancegainschecks"></span></div>
 </div>
 
+                        <input type="hidden" class="wuxHiddenField-flag" name="attr_popup-advancegainspeerless" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxBuyLine"><span class="wuxGainsLabel">Peerless (+4) attributes</span><span class="wuxBuyFigure" name="attr_popup-advancegainspeerless"></span></div>
+</div>
+
                         <input type="hidden" class="wuxHiddenField-flag" name="attr_popup-advancegainstechniques" value="0">
             <div class="wuxHiddenField">
 <div class="wuxGainsNote"><span name="attr_popup-advancegainstechniques"></span></div>
+</div>
+
+                        <input type="hidden" class="wuxHiddenField-flag" name="attr_popup-advancegainspeerlessnote" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxGainsNote"><span name="attr_popup-advancegainspeerlessnote"></span></div>
 </div>
 
                         <input type="hidden" class="wuxHiddenField-flag" name="attr_popup-advancegainsnothing" value="0">

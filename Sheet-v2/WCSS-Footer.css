@@ -8160,6 +8160,33 @@ div.wuxButton.wuxManualButton:hover span {
     height: 67px;
 }
 
+/* The Peerless (+4) counter beside Attr. Pts, from CR 4 (its max is 0 before). */
+.wuxStyledPage .wuxPeerlessSlot
+{
+    display: inline-block;
+    vertical-align: middle;
+}
+
+.wuxStyledPage .wuxPeerlessMax-flag[value="0"] + .wuxPeerlessSlot,
+.wuxStyledPage .wuxPeerlessMax-flag[value=""] + .wuxPeerlessSlot
+{
+    display: none;
+}
+
+/* The dropdown with Peerless (+4) from CR 4, the one without it before. */
+.wuxStyledPage .wuxAttributeTile .wuxAttributeSelectBasic,
+.wuxStyledPage .wuxPeerlessMax-flag[value="0"] ~ .wuxAttributeTiles .wuxAttributeSelectPeerless,
+.wuxStyledPage .wuxPeerlessMax-flag[value=""] ~ .wuxAttributeTiles .wuxAttributeSelectPeerless
+{
+    display: none;
+}
+
+.wuxStyledPage .wuxPeerlessMax-flag[value="0"] ~ .wuxAttributeTiles .wuxAttributeSelectBasic,
+.wuxStyledPage .wuxPeerlessMax-flag[value=""] ~ .wuxAttributeTiles .wuxAttributeSelectBasic
+{
+    display: block;
+}
+
 /* The picked rank; +0 unless the flag says otherwise. */
 .wuxStyledPage .wuxAttributeTile .wuxAttributeRank
 {
@@ -8174,7 +8201,8 @@ div.wuxButton.wuxManualButton:hover span {
 .wuxStyledPage .wuxAttributeTile .wuxAttributeRank-flag[value="-1"] + .wuxAttributeRanks .wuxAttributeRank0,
 .wuxStyledPage .wuxAttributeTile .wuxAttributeRank-flag[value="1"] + .wuxAttributeRanks .wuxAttributeRank0,
 .wuxStyledPage .wuxAttributeTile .wuxAttributeRank-flag[value="2"] + .wuxAttributeRanks .wuxAttributeRank0,
-.wuxStyledPage .wuxAttributeTile .wuxAttributeRank-flag[value="3"] + .wuxAttributeRanks .wuxAttributeRank0
+.wuxStyledPage .wuxAttributeTile .wuxAttributeRank-flag[value="3"] + .wuxAttributeRanks .wuxAttributeRank0,
+.wuxStyledPage .wuxAttributeTile .wuxAttributeRank-flag[value="4"] + .wuxAttributeRanks .wuxAttributeRank0
 {
     display: none;
 }
@@ -8182,7 +8210,8 @@ div.wuxButton.wuxManualButton:hover span {
 .wuxStyledPage .wuxAttributeTile .wuxAttributeRank-flag[value="-1"] + .wuxAttributeRanks .wuxAttributeRank-1,
 .wuxStyledPage .wuxAttributeTile .wuxAttributeRank-flag[value="1"] + .wuxAttributeRanks .wuxAttributeRank1,
 .wuxStyledPage .wuxAttributeTile .wuxAttributeRank-flag[value="2"] + .wuxAttributeRanks .wuxAttributeRank2,
-.wuxStyledPage .wuxAttributeTile .wuxAttributeRank-flag[value="3"] + .wuxAttributeRanks .wuxAttributeRank3
+.wuxStyledPage .wuxAttributeTile .wuxAttributeRank-flag[value="3"] + .wuxAttributeRanks .wuxAttributeRank3,
+.wuxStyledPage .wuxAttributeTile .wuxAttributeRank-flag[value="4"] + .wuxAttributeRanks .wuxAttributeRank4
 {
     display: block;
 }
@@ -8217,6 +8246,12 @@ div.wuxButton.wuxManualButton:hover span {
     color: #35bd80;
 }
 
+.wuxStyledPage .wuxAttributeTile .wuxAttributeRank4 .wuxAttributeBonus
+{
+    background: radial-gradient(ellipse at 50% 100%, rgba(214, 173, 82, 0.38), transparent 72%);
+    color: #ffe9b0;
+}
+
 .wuxStyledPage .wuxAttributeTile .wuxAttributeRank0 .wuxAttributeBonus
 {
     color: #a08c72;
@@ -8229,7 +8264,8 @@ div.wuxButton.wuxManualButton:hover span {
 
 .wuxStyledPage .wuxAttributeTile .wuxAttributeRank1 .wuxAttributeBonus::after,
 .wuxStyledPage .wuxAttributeTile .wuxAttributeRank2 .wuxAttributeBonus::after,
-.wuxStyledPage .wuxAttributeTile .wuxAttributeRank3 .wuxAttributeBonus::after
+.wuxStyledPage .wuxAttributeTile .wuxAttributeRank3 .wuxAttributeBonus::after,
+.wuxStyledPage .wuxAttributeTile .wuxAttributeRank4 .wuxAttributeBonus::after
 {
     content: "";
     position: absolute;
@@ -8253,6 +8289,12 @@ div.wuxButton.wuxManualButton:hover span {
     background: #35c787;
 }
 
+.wuxStyledPage .wuxAttributeTile .wuxAttributeRank4 .wuxAttributeBonus::after
+{
+    width: 100%;
+    background: #f0cd7f;
+}
+
 /* The arrow is the two small gradients. */
 .wuxStyledPage .wuxAttributeTile .wuxAttributeBar
 {
@@ -8273,6 +8315,14 @@ div.wuxButton.wuxManualButton:hover span {
     color: #f0cd7f;
 }
 
+/* Peerless (+4): a gold bar with a dark name and arrow. */
+.wuxStyledPage .wuxAttributeTile .wuxAttributeRank4 .wuxAttributeBar
+{
+    background-color: #cb9a30;
+    background-image: linear-gradient(45deg, transparent 50%, #2a120c 50%), linear-gradient(135deg, #2a120c 50%, transparent 50%), linear-gradient(to bottom, #e0b858, #b98a28);
+    color: #2a120c;
+}
+
 .wuxStyledPage .wuxAttributeTile .wuxAttributePick:hover
 {
     background: #3a281c;
@@ -8281,6 +8331,11 @@ div.wuxButton.wuxManualButton:hover span {
 .wuxStyledPage .wuxAttributeTile .wuxAttributePick:hover .wuxAttributeBar
 {
     background-image: linear-gradient(45deg, transparent 50%, #f6d88f 50%), linear-gradient(135deg, #f6d88f 50%, transparent 50%), linear-gradient(to bottom, #6b4c36, #4d3628);
+}
+
+.wuxStyledPage .wuxAttributeTile .wuxAttributePick:hover .wuxAttributeRank4 .wuxAttributeBar
+{
+    background-image: linear-gradient(45deg, transparent 50%, #2a120c 50%), linear-gradient(135deg, #2a120c 50%, transparent 50%), linear-gradient(to bottom, #f0cd7f, #cb9a30);
 }
 
 /* In the sidebar: two to a row and smaller, the physical attributes down the left and the

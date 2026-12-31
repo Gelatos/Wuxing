@@ -203,7 +203,7 @@
       "Name": "SkillExpertise",
       "Title": "Skill Expertise",
       "Group": "Untyped",
-      "Description": "When gaining expertise in a skill you treat any attribute bonuses associated with the skill as if they are at the maximum value (3).",
+      "Description": "When gaining expertise in a skill you treat any attribute bonuses associated with the skill as if they are at Great (+3). A Peerless (+4) attribute still counts as 4.",
       "Variable": "potencyskill{0}",
       "Formula": 3
     },

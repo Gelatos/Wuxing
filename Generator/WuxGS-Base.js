@@ -2432,7 +2432,9 @@ var DisplayPopups = DisplayPopups || (function () {
                         ${line("defenses", "All defenses")}
                         ${line("skills", "Trained skills and lores")}
                         ${line("checks", "Initiative and Recall")}
+                        ${line("peerless", "Peerless (+4) attributes")}
                         ${text("techniques", "wuxGainsNote")}
+                        ${text("peerlessnote", "wuxGainsNote")}
                         ${text("nothing", "wuxGainsNote")}
                         <div class="wuxBuyButtons">${WuxSheetMain.Button(activeAttr, "Continue", "wuxBuyConfirm")}</div>
                     </div>

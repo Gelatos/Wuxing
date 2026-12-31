@@ -150,7 +150,12 @@
     {
       "Name": "Attributes",
       "Group": "Page",
-      "Description": "Attributes range from a +3 bonus to a -1 penalty. Whenever you raise an attribute to a rank you spend an equal number of attribute points."
+      "Description": "Attributes range from a -1 penalty to a +3 bonus. Whenever you raise an attribute to a rank you spend an equal number of attribute points."
+    },
+    {
+      "Name": "Attributes",
+      "Group": "Page",
+      "Description": "Until Character Rank 4, +3 is the highest you can choose. From CR 4 you can also buy a rank above it, Peerless (+4), for 4 attribute points in all, or 1 more if the attribute is already at +3. You can have one Peerless attribute at CR 4, and one more for each Character Rank after that."
     },
     {
       "Name": "Attributes",

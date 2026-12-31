@@ -606,16 +606,30 @@ var WuxSpendingLimit = WuxSpendingLimit || (function () {
 			attributeHandler.run();
 		},
 
-		// The player changed a field that spends worker's points: calls onAllowed, or puts
-		// the field back to what it was. value: what the build stores for it.
+		// The player changed a field that spends worker's points: calls onAllowed with the value
+		// taken, or puts the field back to what it was. value: what the build stores for it.
+		// A worker with getLimitedValue may lower the value first, and the warning says why.
 		check = function (eventinfo, worker, value, onAllowed) {
 			let attributeHandler = new WorkerAttributeHandler();
 			attributeHandler.addMod([worker.attrMax, worker.attrBuildDraft, warningVar]);
+			if (worker.getLimitedValue != undefined) {
+				attributeHandler.addMod(worker.getLimitMods());
+			}
 			attributeHandler.addGetAttrCallback(function (attrHandler) {
+				let limited = worker.getLimitedValue != undefined && !isAllowed(attrHandler)
+					? worker.getLimitedValue(attrHandler, eventinfo.sourceAttribute, value) : undefined;
+				if (limited != undefined) {
+					value = limited.value;
+					attrHandler.addUpdate(eventinfo.sourceAttribute, value);
+				}
 				let shortfall = getFieldShortfall(attrHandler, worker, eventinfo.sourceAttribute, value);
 				if (shortfall == undefined) {
-					clearWarningIn(attrHandler);
-					attributeHandler.addFinishCallback(() => { onAllowed(); });
+					if (limited != undefined) {
+						attrHandler.addUpdate(warningVar, limited.message);
+					} else {
+						clearWarningIn(attrHandler);
+					}
+					attributeHandler.addFinishCallback(() => { onAllowed(value); });
 					return;
 				}
 				Debug.Log(`Refused ${eventinfo.sourceAttribute}: ${JSON.stringify(shortfall)}`);
@@ -1351,6 +1365,65 @@ class WuxStyleWorkerBuild extends WuxWorkerBuild {
 class WuxAttributeWorkerBuild extends WuxWorkerBuild {
 	constructor() {
 		super("Attribute");
+		this.crMaxVar = WuxDef.GetVariable("CR", WuxDef._max);
+	}
+
+	// How many attributes may be Peerless (+4): one at CR 4 and one more each CR after. By the
+	// highest CR, like the points, so playing at a lower CR doesn't break the build.
+	static getPeerlessMax(maxCr) {
+		return Math.max(0, Math.min(6, maxCr - 3));
+	}
+
+	// The Peerless attributes in the build, leaving out exceptName's.
+	getPeerlessCount(exceptName) {
+		let count = 0;
+		// An empty draft ("{}") imports without its lists.
+		if (this.buildStats.keys == undefined) {
+			return count;
+		}
+		this.iterateBuildStats(function (buildStat) {
+			if (parseInt(buildStat.value) >= WuxAttributeWorkerBuild.PeerlessValue
+				&& (exceptName == undefined || buildStat.name.toLowerCase() !== exceptName.toLowerCase())) {
+				count++;
+			}
+		});
+		return count;
+	}
+
+	getLimitMods() {
+		return [this.crMaxVar];
+	}
+
+	// Peerless without one to spare becomes Great (+3) (WuxSpendingLimit.Check).
+	getLimitedValue(attrHandler, fieldName, value) {
+		if (!(parseInt(value) >= WuxAttributeWorkerBuild.PeerlessValue)) {
+			return undefined;
+		}
+		let max = WuxAttributeWorkerBuild.getPeerlessMax(attrHandler.parseInt(this.crMaxVar));
+		this.setBuildStatsDraft(attrHandler);
+		if (this.getPeerlessCount(fieldName) < max) {
+			return undefined;
+		}
+		return {
+			value: `${WuxAttributeWorkerBuild.PeerlessValue - 1}`,
+			message: max == 0
+				? "Set to Great (+3): Peerless (+4) attributes start at CR 4."
+				: `Set to Great (+3): you can have ${max} Peerless (+4) attribute${max > 1 ? "s" : ""} at your CR.`
+		};
+	}
+
+	changeWorkerAttribute(attributeHandler, updatingAttr, newValue) {
+		attributeHandler.addMod(this.getLimitMods());
+		super.changeWorkerAttribute(attributeHandler, updatingAttr, newValue);
+	}
+
+	// The Peerless counter beside the points (buildTiles, WuxGS-Advancement.js).
+	updatePeerless(attributeHandler) {
+		let max = WuxAttributeWorkerBuild.getPeerlessMax(attributeHandler.parseInt(this.crMaxVar));
+		let left = max - this.getPeerlessCount();
+		attributeHandler.addUpdate(this.definition.getVariable("_peerless"), left);
+		attributeHandler.addUpdate(this.definition.getVariable("_peerlessmax"), max);
+		attributeHandler.addUpdate(this.definition.getVariable("_peerlesserror"), left == 0 ? "0" : left > 0 ? "1" : "-1");
 	}
 
 	getSpentPoints() {
@@ -1363,6 +1436,7 @@ class WuxAttributeWorkerBuild extends WuxWorkerBuild {
 
 		attributeHandler.addUpdate(this.definition.getVariable(), buildPointsMax - buildPoints);
 		attributeHandler.addUpdate(this.definition.getVariable(WuxDef._error), buildPoints == buildPointsMax ? "0" : buildPoints < buildPointsMax ? "1" : "-1");
+		this.updatePeerless(attributeHandler);
 	}
 
 	getPointsTotal() {
@@ -1390,6 +1464,8 @@ class WuxAttributeWorkerBuild extends WuxWorkerBuild {
 		return points;
 	}
 }
+
+WuxAttributeWorkerBuild.PeerlessValue = 4;
 
 class WuxPerkWorkerBuild extends WuxWorkerBuild {
 	constructor() {

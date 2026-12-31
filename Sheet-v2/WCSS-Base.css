@@ -3287,6 +3287,8 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
 .wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxStatTile .wuxStatSummary-flag[value="2"] + .wuxStatSummary-value::after,
 .wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxStatTile .wuxStatSummary-flag[value="3"] + .wuxStatSummary-value::after,
 .wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxStatTile .wuxStatSummary-flag[value="4"] + .wuxStatSummary-value::after,
+.wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxStatTile .wuxStatSummary-flag[value="5"] + .wuxStatSummary-value::after,
+.wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxCharacterStatistics .wuxStatSummary-flag[value="5"] + .wuxStatSummary-value::after,
 .wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxCharacterStatistics .wuxStatSummary-flag[value="a1"] + .wuxStatSummary-value::after,
 .wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxCharacterStatistics .wuxStatSummary-flag[value="a2"] + .wuxStatSummary-value::after,
 .wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxCharacterStatistics .wuxStatSummary-flag[value="a3"] + .wuxStatSummary-value::after,
@@ -3309,7 +3311,8 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
 .wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxStatTile .wuxStatSummary-flag[value="1"] + .wuxStatSummary-value::after,
 .wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxStatTile .wuxStatSummary-flag[value="2"] + .wuxStatSummary-value::after,
 .wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxStatTile .wuxStatSummary-flag[value="3"] + .wuxStatSummary-value::after,
-.wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxStatTile .wuxStatSummary-flag[value="4"] + .wuxStatSummary-value::after {
+.wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxStatTile .wuxStatSummary-flag[value="4"] + .wuxStatSummary-value::after,
+.wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxStatTile .wuxStatSummary-flag[value="5"] + .wuxStatSummary-value::after {
     left: -1px;
     bottom: -2px;
     height: 3px;
@@ -3353,7 +3356,15 @@ input[type=hidden].wuxChatPrefixMode-flag[value="on"] + .wuxChatTypeChips {
     background: #35c787;
 }
 
-.wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxStatTile .wuxStatSummary-flag[value="4"] + .wuxStatSummary-value::after {
+/* A Peerless (+4) attribute: gold. */
+.wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxStatTile .wuxStatSummary-flag[value="5"] + .wuxStatSummary-value::after,
+.wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxCharacterStatistics .wuxStatSummary-flag[value="5"] + .wuxStatSummary-value::after {
+    width: 100%;
+    background: #f0cd7f;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxStatTile .wuxStatSummary-flag[value="4"] + .wuxStatSummary-value::after,
+.wuxCharacterSheet .wuxSheetBody .wuxCharCard .wuxStatTile .wuxStatSummary-flag[value="5"] + .wuxStatSummary-value::after {
     width: calc(100% + 2px);
 }
 

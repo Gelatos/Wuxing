@@ -652,10 +652,18 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                             return WuxSheetMain.PageCard(WuxDef.Get("Page_Attributes"), buildTiles());
                         },
 
+                        // How many more attributes can be Peerless (+4), from CR 4 (hidden before:
+                        // its max is 0). WuxAttributeWorkerBuild.updatePeerless, WJS-Service.js.
+                        buildPeerlessCounter = function () {
+                            let max = WuxDef.GetAttribute("Attribute", "_peerlessmax");
+                            return `<input type="hidden" class="wuxPeerlessMax-flag" name="${max}" value="0"><div class="wuxPeerlessSlot">${
+                                WuxSheetMain.SlotDisplay("Peerless", WuxDef.GetAttribute("Attribute", "_peerlesserror"), WuxDef.GetAttribute("Attribute", "_peerless"), max)}</div>`;
+                        },
+
                         // The points and the tiles, without the card: also in the build
                         // sidebar (buildStatSummaryStack, WuxGS-Base.js).
                         buildTiles = function () {
-                            return `${WuxSheetMain.SlotDisplay("Attr. Pts", WuxDef.GetAttribute("Attribute", WuxDef._error), WuxDef.GetAttribute("Attribute"), WuxDef.GetAttribute("Attribute", WuxDef._max))}
+                            return `${WuxSheetMain.SlotDisplay("Attr. Pts", WuxDef.GetAttribute("Attribute", WuxDef._error), WuxDef.GetAttribute("Attribute"), WuxDef.GetAttribute("Attribute", WuxDef._max))}${buildPeerlessCounter()}
                                 <div class="wuxAttributeTiles">${buildAttributes().join("")}</div>`;
                         },
                         buildAttributes = function () {
@@ -673,7 +681,11 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                         // the rank's name. Both are one dropdown: a see-through select covers
                         // them, and the attribute's flag shows the picked rank's number and name.
                         printAttribute = function (attributeDefinition, attributeValuesFilter) {
-                            let select = WuxSheetMain.Select(attributeDefinition.getAttribute(), attributeValuesFilter, false, "wuxAttributeSelect");
+                            // Two dropdowns for the same attribute: the one without Peerless (+4) shows
+                            // while the character can't have any (wuxPeerlessMax-flag, WCSS-Footer.css).
+                            let select = WuxSheetMain.Select(attributeDefinition.getAttribute(), attributeValuesFilter, false, "wuxAttributeSelect wuxAttributeSelectPeerless")
+                                + WuxSheetMain.Select(attributeDefinition.getAttribute(), attributeValuesFilter.filter(rank => rank.name != "AttributeValuePeerless"),
+                                    false, "wuxAttributeSelect wuxAttributeSelectBasic");
                             let title = WuxSheetMain.Button(attributeDefinition.getAttribute(WuxDef._moreinfo),
                                 `<span class="wuxHeader">${attributeDefinition.title.trim()}<span class="wuxHeaderInfoIcon">i</span></span>`,
                                 "wuxManualButton wuxHeaderManualButton wuxAttributeTitleButton");

@@ -104,7 +104,7 @@ var WuxWorkerSkills = WuxWorkerSkills || (function () {
 
         // A skill's rating. Average is 1 + CR; above it are the four good steps. Skills never read
         // as below average: from there down it is "a1" to "a3" by the skill's own number (an
-        // untrained skill is its attribute, 0 to 3), or "0" with nothing in it. The rating sets
+        // untrained skill is its attribute, 0 to 4), or "0" with nothing in it. The rating sets
         // the length of the skill's bar (WCSS-Base.css, "Stat rating meter").
         rateSkill = function (value, crValue) {
             let evaluation = Format.EvaluateAgainstAverage(value, 1 + crValue, false);
@@ -135,8 +135,8 @@ var WuxWorkerSkills = WuxWorkerSkills || (function () {
                     let skillExpertise = attrHandler.parseString(skillDefinition.getVariable(WuxDef._expertise));
                     if (skillRank == "on") {
                         if (skillExpertise == "on") {
-                            skillExpertise = skillExpertiseDef.formula.getValue();
-                            skillPointValue = skillExpertise;
+                            // A Peerless (+4) attribute is worth more than Expertise.
+                            skillPointValue = Math.max(skillExpertiseDef.formula.getValue(), skillPointValueNoCr);
                         }
                         skillPointValue += trainingBonus;
 

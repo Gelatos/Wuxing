@@ -432,6 +432,11 @@ var WuxWorkerAdvancement = WuxWorkerAdvancement || (function () {
 			["skills", "checks"].forEach(name => write(name, hasNewStats ? gain(after.cr - before.cr) : "0"));
 			write("techniques", hasNewRank && WuxTechs.Filter(new DatabaseFilterData("tier", after.maxCr)).length > 0
 				? `You can now use the CR ${after.maxCr} techniques of your jobs and styles.` : "0");
+			let [peerlessBefore, peerlessAfter] = [before, after].map(stats => WuxAttributeWorkerBuild.getPeerlessMax(stats.maxCr));
+			write("peerless", hasNewRank ? change(peerlessBefore, peerlessAfter) : "0");
+			let newPeerless = peerlessAfter - peerlessBefore;
+			write("peerlessnote", hasNewRank && newPeerless > 0
+				? `You can now raise ${newPeerless}${peerlessBefore > 0 ? " more" : ""} attribute${newPeerless > 1 ? "s" : ""} to Peerless (+4).` : "0");
 			write("nothing", hasPoints || hasNewRank ? "0" : "No new points at this level. The next ones come with your next Character Rank.");
 			attrHandler.addUpdate(gainsDef.getVariable(), "on");
 		},
@@ -1101,14 +1106,15 @@ var WuxWorkerAttributes = WuxWorkerAttributes || (function () {
 
 	var
 		updateBuildPoints = function (eventinfo) {
-			WuxSpendingLimit.Check(eventinfo, new WuxAttributeWorkerBuild(), eventinfo.newValue, () => applyBuildPoints(eventinfo));
+			WuxSpendingLimit.Check(eventinfo, new WuxAttributeWorkerBuild(), eventinfo.newValue, value => applyBuildPoints(eventinfo, value));
 		},
 
-		applyBuildPoints = async function (eventinfo) {
+		// value: what the attribute was set to, which can be less than the player picked.
+		applyBuildPoints = async function (eventinfo, value) {
 			Debug.Log("Update Attributes");
 			let attributeHandler = new WorkerAttributeHandler();
 			let worker = new WuxAttributeWorkerBuild();
-			worker.changeWorkerAttribute(attributeHandler, eventinfo.sourceAttribute, eventinfo.newValue);
+			worker.changeWorkerAttribute(attributeHandler, eventinfo.sourceAttribute, value);
 			updateStats(attributeHandler);
 			WuxWorkerSkills.UpdateStats(attributeHandler);
 			// The lore totals add Recall, which comes from Reason.
@@ -1143,8 +1149,11 @@ var WuxWorkerAttributes = WuxWorkerAttributes || (function () {
 		
 		// An attribute's rating: average is 1 (rating 0) and below it is one step a point. Only
 		// Good (+2) and Great (+3) are above, so they take the middle and top of the four good
-		// steps (Format.EvaluateAgainstAverage).
+		// steps (Format.EvaluateAgainstAverage). Peerless (+4) has a rating of its own, "5" (gold).
 		rateAttribute = function (value) {
+			if (value >= WuxAttributeWorkerBuild.PeerlessValue) {
+				return "5";
+			}
 			let diff = value - 1;
 			return Format.EvaluationToAttrValue(diff > 0 ? Math.min(4, diff * 2) : diff);
 		},

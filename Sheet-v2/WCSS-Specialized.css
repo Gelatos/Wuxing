@@ -413,6 +413,12 @@ input[type=hidden].wuxStatSummary-flag[value="4"] + .wuxStatSummary-value
     color: #35bd80;
 }
 
+/* A Peerless (+4) attribute (rateAttribute, WJS-Advancement.js). */
+input[type=hidden].wuxStatSummary-flag[value="5"] + .wuxStatSummary-value
+{
+    color: #ffe08f;
+}
+
 .wuxCharacterStatistics
 {
     position: relative;
