@@ -205,6 +205,26 @@ class BaseTechniqueDisplayBuilder extends BaseFeatureDisplayBuilder {
         }
     }
 
+    // A technique in one line, in front of its card, which opens under it ("Starred techniques",
+    // WCSS-Footer.css). openField: "on" while the card is open. unusableField: why it can't be
+    // used, or "0"; left out where that can't happen. lead: what comes before the name.
+    printLineField(openField, unusableField, lead, name, text, roll) {
+        return `<input type="hidden" class="wuxTechOpen-flag" name="${openField}" value="0">
+            <div class="wuxTechLine">
+                ${lead}
+                ${this.printElementFlag()}
+                ${unusableField != undefined ? `<input type="hidden" class="wuxFeatUnusable-flag" name="${unusableField}" value="0">` : ""}
+                <div class="wuxTechLineInfo wuxFeatNameHost">
+                    <input type="checkbox" class="wuxTechLineToggle" name="${openField}" value="on" title="Show or hide the full card">
+                    <span class="wuxTechLineName"><span class="wuxTechLineCaret wuxTechLineCaretOpen">&#9662;</span><span class="wuxTechLineCaret wuxTechLineCaretClosed">&#9656;</span>${name}${this.printElementSymbol()}</span>
+                    <span class="wuxTechLineCost">${this.printCost()}</span>
+                    ${text}
+                    ${unusableField != undefined ? `<span class="wuxTechLineWarning">&#9888; Can't be used: <span name="${unusableField}"></span></span>` : ""}
+                </div>
+                <button class="wuxTechLineUse" type="roll" value="${roll}"><span>Use</span></button>
+            </div>`;
+    }
+
     // The flavor text sits under the title and controls, above the strip.
     printHeaderBlock() {
         return this.printHeaderBlockField(
@@ -420,7 +440,7 @@ class TechniqueDisplayBuilder extends BaseTechniqueDisplayBuilder {
         return this.printCoreEffectsField(
             this.printTooltip("Effects", "Core Effects", this.displayData.coreEffect.effectTypeDesc,
                 this.displayData.definition.getAttribute("_moreinfo_core")),
-            this.printSpan(this.displayData.getCoreEffects("\n"))
+            this.printEffectText("_techcore", this.displayData.getCoreEffects("\n"))
         );
     }
     // Trait_OnEnter is a fixed, technique-independent definition (same
@@ -435,15 +455,22 @@ class TechniqueDisplayBuilder extends BaseTechniqueDisplayBuilder {
         return this.printOnEnterField(this.printMoreInfoButton("On Enter Effects", onEnterDef.getAttribute(WuxDef._moreinfo)));
     }
 
+    // suffix: see WuxTechSections.GetStatText.
+    printEffectText(suffix, contents) {
+        return this.printSpan(contents);
+    }
+    getCheckTitle() {
+        return this.displayData.checkType;
+    }
     printCheckEffects() {
         if (this.displayData.checkEffect == "") {
             return "";
         }
         return this.printCheckEffectsField(
             this.printSectionFlag(this.displayData.checkType),
-            this.printTooltip(this.displayData.checkType, "Skill Check Effects", this.displayData.checkEffect.effectTypeDesc,
+            this.printTooltip(this.getCheckTitle(), "Skill Check Effects", this.displayData.checkEffect.effectTypeDesc,
                 this.displayData.definition.getAttribute("_moreinfo_check")),
-            this.printTone() + this.printSpan(this.displayData.getCheckEffects("\n"))
+            this.printTone() + this.printEffectText("_techcheck", this.displayData.getCheckEffects("\n"))
         );
     }
     printTone() {
@@ -464,7 +491,7 @@ class TechniqueDisplayBuilder extends BaseTechniqueDisplayBuilder {
         return this.printWillBreakEffectsField(
             this.printTooltip("Will Break Effects", "Will Break Effects", this.displayData.willBreakEffect.effectTypeDesc,
                 this.displayData.definition.getAttribute("_moreinfo_willbreak")),
-            this.printSpan(this.displayData.getWillBreakEffects("\n"))
+            this.printEffectText("_techbreak", this.displayData.getWillBreakEffects("\n"))
         );
     }
 }
@@ -475,16 +502,48 @@ class TechniqueDisplayBuilderUsable extends TechniqueDisplayBuilder {
     }
 }
 
-class TechniqueDisplayBuilderUsableWithCount extends TechniqueDisplayBuilderUsable {
+// A basic action or a consumable on the Actions page: its line, then its card. Both are printed
+// into the sheet; the worker fills in the texts that have the character's numbers in them.
+class TechniqueDisplayBuilderPrinted extends TechniqueDisplayBuilderUsable {
+    // suffix: see WuxTechSections.GetStatText. Until the worker has written it, it names the stats.
+    printStatText(suffix, className) {
+        let technique = this.displayData.technique;
+        let field = `attr_${WuxTechSections.GetBasicVariable(technique, suffix)}`;
+        let text = WuxTechSections.GetStatText(technique, suffix).replace(/\s*\n\s*/g, ". ").replace(/"/g, "&quot;");
+        return `<input type="hidden" name="${field}" value="${text}"><span${className != undefined ? ` class="${className}"` : ""} name="${field}"></span>`;
+    }
+    printEffectText(suffix, contents) {
+        return WuxTechSections.HasStatText(this.displayData.technique, suffix) ? this.printStatText(suffix) : super.printEffectText(suffix, contents);
+    }
+    getCheckTitle() {
+        return WuxTechSections.HasStatText(this.displayData.technique, "_techskill") ? this.printStatText("_techskill") : super.getCheckTitle();
+    }
+    // lead: see printLineField.
+    printTechniqueLine(lead) {
+        let technique = this.displayData.technique;
+        return this.printLineField(`attr_${WuxTechSections.GetBasicVariable(technique, "_techopen")}`, this.getUnusableAttribute(), lead || "",
+            this.printSpan(this.displayData.name),
+            WuxTechSections.HasStatText(technique, "_techline") ? this.printStatText("_techline", "wuxTechLineText")
+                : `<span class="wuxTechLineText">${WuxTechSections.GetStatText(technique, "_techline")}</span>`,
+            this.displayData.getSheetRollTemplate(true));
+    }
+}
+
+class TechniqueDisplayBuilderUsableWithCount extends TechniqueDisplayBuilderPrinted {
     setCountAttribute(countAttribute) {
         this.countAttribute = countAttribute;
     }
-    printName() {
-        // A consumable always shows how many are left, even its last one.
-        let countInput = this.countAttribute
+    // A consumable always shows how many are left, even its last one.
+    printCount() {
+        return this.countAttribute
             ? `<span class="wuxFeatureHeaderNameCount">&times;<span name="${this.countAttribute}">0</span></span>`
             : "";
-        let contents = `${countInput}${this.printUseButton(this.displayData.getSheetRollTemplate(true), this.printSpan(this.displayData.name))}`;
+    }
+    printTechniqueLine() {
+        return super.printTechniqueLine(`<span class="wuxTechLineCount">${this.printCount()}</span>`);
+    }
+    printName() {
+        let contents = `${this.printCount()}${this.printUseButton(this.displayData.getSheetRollTemplate(true), this.printSpan(this.displayData.name))}`;
         return this.printNameField(contents);
     }
 }
@@ -494,7 +553,7 @@ class TechniqueDisplayBuilderUsableWithCount extends TechniqueDisplayBuilderUsab
 // below) - Show/Hide Effects, and rank buttons on the ones that can be ranked. displayData is
 // built with stat references (buildBasicTechniqueCard, WuxGS-Base.js), which show on the card as
 // live values and stay references in its roll.
-class BasicTechniqueDisplayBuilder extends TechniqueDisplayBuilderUsable {
+class BasicTechniqueDisplayBuilder extends TechniqueDisplayBuilderPrinted {
     getBasicAttribute(suffix) {
         return `attr_${WuxTechSections.GetBasicVariable(this.displayData.technique, suffix)}`;
     }
@@ -800,6 +859,35 @@ class TechniqueRepeaterDisplayBuilderUsable extends TechniqueRepeaterDisplayBuil
         // HiddenAuxField (the "0"/default branch), not HiddenField - see
         // printShowEffectsToggle's own comment on why "0" means shown here.
         return this.printInfoBlockField(WuxSheetMain.HiddenAuxField(showEffectsAttr, effectsContent));
+    }
+}
+
+// A row of the Actions page (printFormTechniqueFullActionDisplay, WuxGS-Base.js): the technique in
+// one line, then its card. The stylesheet shows the card for a starred technique and the line for
+// the others, whose card opens under the line ("Starred techniques", WCSS-Footer.css).
+class TechniqueRepeaterDisplayBuilderStarred extends TechniqueRepeaterDisplayBuilderUsable {
+    print() {
+        return `${this.printTechniqueLine()}
+            ${super.print()}`;
+    }
+    // "on" = starred. Nothing but this checkbox writes it.
+    printStar() {
+        return `<div class="wuxTechStar" title="Star: keep this technique's card at the top">
+            <input type="checkbox" class="wuxTechStarToggle" name="${this.getActionTypeAttribute("TechStar")}" value="on">
+            <span class="wuxTechStarOff">&#9734;</span><span class="wuxTechStarOn">&#9733;</span>
+        </div>`;
+    }
+    printTechniqueLine() {
+        return `<input type="hidden" class="wuxTechStar-flag" name="${this.getActionTypeAttribute("TechStar")}" value="0">
+            ${this.printLineField(this.getActionTypeAttribute("TechStar", WuxDef._expand), this.getUnusableAttribute(), this.printStar(),
+                this.printSpanActionTypeAttribute("TechName"),
+                `<span class="wuxTechLineText" name="${this.getActionTypeAttribute("TechStar", WuxDef._max)}"></span>`,
+                `@{${WuxDef.GetVariable("Action_Use")}}`)}`;
+    }
+    // The card's own star sits at the end of its Show/Hide Effects row, where it takes no room.
+    printShowEffectsToggle() {
+        return `${super.printShowEffectsToggle()}
+            ${this.printStar()}`;
     }
 }
 

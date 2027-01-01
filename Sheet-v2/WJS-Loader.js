@@ -1,4 +1,39 @@
-var wuxCurrentVersion = "2.1.14";
+var wuxCurrentVersion = "2.1.19";
+
+// The cards of basic actions and consumables show worked-out numbers: writes them.
+var upgrade_to_2_1_19 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.1.19");
+	WuxWorkerActions.UpdateAllFormeActions(attributeHandler);
+	attributeHandler.run();
+};
+
+// Basic actions and consumables have a one-line version too: writes the ones with stats in them.
+var upgrade_to_2_1_18 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.1.18");
+	WuxWorkerActions.UpdateAllFormeActions(attributeHandler);
+	attributeHandler.run();
+};
+
+// The one-line version of a technique whose damage has no type says "damage": writes them again.
+var upgrade_to_2_1_17 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.1.17");
+	WuxWorkerActions.UpdateAllFormeActions(attributeHandler);
+	attributeHandler.run();
+};
+
+// The Actions page's techniques are sorted by Qi cost: puts the rows in that order.
+var upgrade_to_2_1_16 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.1.16");
+	WuxWorkerActions.UpdateAllFormeActions(attributeHandler);
+	attributeHandler.run();
+};
+
+// The Actions page's rows also hold a one-line version of their technique: fills it in.
+var upgrade_to_2_1_15 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.1.15");
+	WuxWorkerActions.UpdateAllFormeActions(attributeHandler);
+	attributeHandler.run();
+};
 
 // Ingredients the API handed out had no description, value, type or traits: fills them in.
 var upgrade_to_2_1_14 = function (currentVersion) {
@@ -1565,6 +1600,21 @@ var versioning = function () {
 			case wuxCurrentVersion:
 				console.log(`Wuxing Sheet modified from 5th Edition OGL by Roll20 v${wuxCurrentVersion}`);
 				WuxWorkerActions.RemoveDuplicateTechniques().then(WuxWorkerActions.CheckPickFilters);
+				break;
+			case "2.1.18":
+				upgrade_to_2_1_19(v["version"]);
+				break;
+			case "2.1.17":
+				upgrade_to_2_1_18(v["version"]);
+				break;
+			case "2.1.16":
+				upgrade_to_2_1_17(v["version"]);
+				break;
+			case "2.1.15":
+				upgrade_to_2_1_16(v["version"]);
+				break;
+			case "2.1.14":
+				upgrade_to_2_1_15(v["version"]);
 				break;
 			case "2.1.13":
 				upgrade_to_2_1_14(v["version"]);

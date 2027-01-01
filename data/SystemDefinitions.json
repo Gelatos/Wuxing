@@ -1942,6 +1942,21 @@
       "Group": "Action"
     },
     {
+      "Name": "OtherTechniques",
+      "Title": "Everything Else",
+      "Group": "Action"
+    },
+    {
+      "Name": "ShowCards",
+      "Title": "Show All as Cards",
+      "Group": "Action"
+    },
+    {
+      "Name": "ShowRows",
+      "Title": "Show as Rows",
+      "Group": "Action"
+    },
+    {
       "Name": "GuideRoundStart",
       "Title": "A new round begins",
       "Group": "Action",
@@ -2400,6 +2415,11 @@
       "Variable": "techflavortext{0}{1}"
     },
     {
+      "Name": "TechStar",
+      "Group": "Untyped",
+      "Variable": "techstar{0}{1}"
+    },
+    {
       "Name": "TechShowEffects",
       "Group": "Untyped",
       "Variable": "techshoweffects{0}{1}"
@@ -2535,10 +2555,28 @@
       "Group": "Gear"
     },
     {
+      "Name": "Filter",
+      "Title": "Inventory Filters",
+      "Group": "Gear",
+      "Description": "Which of the Inventory page's cards are showing."
+    },
+    {
       "Name": "DeleteMode",
       "Title": "Delete Mode",
       "Group": "Gear",
-      "Description": "While this is on, every item on the Inventory page shows a Delete button in place of its quantity and other buttons."
+      "Description": "While this is on, every item on the Inventory page shows its quantity and a Delete button in place of its other buttons."
+    },
+    {
+      "Name": "GiveMode",
+      "Title": "Give Mode",
+      "Group": "Gear",
+      "Description": "While this is on, every item on the Inventory page shows its quantity and a Give button in place of its other buttons."
+    },
+    {
+      "Name": "SellMode",
+      "Title": "Sell Mode",
+      "Group": "Gear",
+      "Description": "While this is on, every item on the Inventory page shows its quantity and a Sell button in place of its other buttons."
     },
     {
       "Name": "Inspect",

@@ -1927,6 +1927,13 @@ class TechniqueDataAttributeHandler extends DatabaseItemAttributeHandler {
 		}
 		return displayData.getRollTemplate(true);
 	}
+	// The Actions page's rows: the technique in one line, on TechStar's max slot. Its base slot is
+	// the player's star, which nothing here may write.
+	setShortEffects(technique, characterAttributeHandler) {
+		this.attrHandler.addRepeatingSectionRowUpdate(this.repeater?.definitionId,
+			this.getVariable("TechStar", WuxDef._max),
+			new TechniqueShortEffects(technique, characterAttributeHandler).getText() || technique.flavorText || "0");
+	}
 	// The fields (without a repeating row prefix) a full rebuild of a row writes:
 	// everything clearTechniqueInfo resets plus the Use roll template. Reading these
 	// before a rebuild lets WorkerAttributeHandler.run skip the unchanged ones.
@@ -1936,6 +1943,7 @@ class TechniqueDataAttributeHandler extends DatabaseItemAttributeHandler {
 		let fieldNameHandler = new TechniqueDataAttributeHandler(capture, this.baseDefinitionName, this.baseSuffix);
 		fieldNameHandler.clearTechniqueInfo();
 		names.add(fieldNameHandler.getVariableWithoutBase("Action_Use"));
+		names.add(fieldNameHandler.getVariable("TechStar", WuxDef._max));
 		return [...names];
 	}
 	clearTechniqueInfo () {

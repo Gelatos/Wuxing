@@ -4172,6 +4172,178 @@ class TechniqueEffectDisplayData extends BaseTechniqueEffectDisplayData {
     }
 }
 
+// A technique's effects in a few words, for its one-line version on the Actions page
+// (printTechniqueLine, WuxGS-FeatureDisplayBuilder.js): "Gain Dodge, 20 Piercing, +8 Piercing if
+// Hindered". In the card's order, so a condition stays in front of what it applies to. The
+// amounts are the card's own; the card has the full wording.
+class TechniqueShortEffects extends BaseTechniqueEffectDisplayData {
+    constructor(technique, characterAttributeHandler) {
+        super();
+        this.characterAttributeHandler = characterAttributeHandler;
+        this.parts = [];
+        // As on the card, a passed check adds to the request the technique makes either way.
+        this.hasRequest = false;
+        technique.getEffects().iterate(effect => this.hasRequest = this.hasRequest || (effect.type == "Request" && effect.defense == ""));
+        technique.getEffects().iterate((effect) => {
+            if (effect.defense == "" || effect.defense == "Core") {
+                this.addPart(this.shortenEffect(effect));
+            }
+        });
+        if (technique.willBreakEffect != undefined) {
+            this.addPart(`${WuxDef.GetTitle("WillBreak")}: ${this.shortenEffect(technique.willBreakEffect)}`, true);
+        }
+    }
+    formatCalcBonus(effect) {
+        // Only the numbers: "20(PT)" is 20 and "2d6+0(Edge)" is 2d6. The card names the stats.
+        return TechniqueEffectDisplayData.prototype.formatCalcBonus.call(this, effect)
+            .replace(/(\d)\([^)]*\)/g, "$1")
+            .replace(/\[[^:\]]*:(-?\d+)]/g, "$1")
+            .replace(/\s*\+\s*0(?![\dd])/g, "").trim();
+    }
+    formatEffectDice(effect) {
+        return PotencyRoll.formatDice(effect, this.characterAttributeHandler);
+    }
+    // A sentence (a written description) stands apart from the short phrases around it.
+    addPart(text, isSentence) {
+        text = `${text}`.replace(/\s+/g, " ").trim().replace(/\.$/, "");
+        if (text == "") {
+            return;
+        }
+        this.parts.push({text: text, isSentence: isSentence || text.length > 40 || text.includes(". ")});
+    }
+    getText() {
+        let output = "";
+        this.parts.forEach((part, index) => {
+            let isNewSentence = index == 0 || part.isSentence || this.parts[index - 1].isSentence;
+            output += index == 0 ? "" : isNewSentence ? ". " : ", ";
+            output += isNewSentence ? part.text.charAt(0).toUpperCase() + part.text.slice(1) : part.text;
+        });
+        // More than fits on the line on a wide sheet, so the rest would only be stored.
+        return output.length > 200 ? `${output.slice(0, 197).trim()}...` : output;
+    }
+    shortenEffect(effect) {
+        let isSelf = effect.target == "Self";
+        let amount = this.formatCalcBonus(effect);
+        let title = () => WuxDef.GetTitle(effect.effect);
+        let subTypes = effect.subType.split(":");
+        switch (effect.type) {
+            case "Damage":
+                let damage = `${amount} ${`${title()}`.trim() || "damage"}${isSelf ? " to yourself" : ""}`;
+                switch (subTypes[0]) {
+                    case "Status":
+                        return `+${damage} if ${WuxDef.GetTitle(Format.GetDefinitionName("Status", subTypes[1]))}`;
+                    case "Cond":
+                        return `+${damage} if you have ${WuxDef.GetTitle(Format.GetDefinitionName("Status", subTypes[1]))}`;
+                    case "Burst Damage":
+                        return `${damage} per Burst`;
+                    case "Special":
+                        return effect.effect;
+                }
+                return damage;
+            case "Break":
+                return `${amount} to objects`;
+            case "HP":
+                return subTypes[0] == "Heal" ? `heal ${amount} ${WuxDef.GetTitle("HP")}`
+                    : subTypes[0] == "Surge" ? `spend a ${WuxDef.GetTitle("Surge")} to heal ${amount} ${WuxDef.GetTitle("HP")}`
+                    : subTypes[0] == "Special" ? effect.effect
+                    : `${amount} ${title()}${isSelf ? " to yourself" : ""}`;
+            case "WILL":
+                return effect.subType == "Heal" ? `heal ${amount} ${WuxDef.GetTitle("WILL")}`
+                    : `${amount} ${WuxDef.GetTitle("WILL")} damage${isSelf ? " to yourself" : ""}`;
+            case "Vitality":
+            case "Surge":
+                return `${effect.subType == "Heal" ? "+" : "-"}${amount} ${WuxDef.GetTitle(effect.type == "Surge" ? "Surge" : "Cmb_Vitality")}`;
+            case "Wounds":
+                return `heal ${amount} ${amount == "1" ? "Wound" : WuxDef.GetTitle("Cmb_Wounds")}`;
+            case "Favor":
+                return `${effect.subType == "Heal" ? "-" : amount.startsWith("-") ? "" : "+"}${amount} ${WuxDef.GetTitle("Soc_Favor")}`;
+            case "Impatience":
+                return `${effect.subType == "Heal" ? "-" : amount.startsWith("-") ? "" : "+"}${amount} ${WuxDef.GetTitle("Soc_Impatience")}`;
+            case "Request":
+                return effect.defense == "" || !this.hasRequest ? `request check with ${amount}` : `+${amount} to the request check`;
+            case "Status":
+                return this.shortenStatus(effect, WuxDef.GetTitle(effect.effect), amount, isSelf);
+            case "Resistance":
+                return `${amount} ${WuxDef.GetTitle("Resistance")} against ${title()}`;
+            case "Boost":
+                return `${title()} ${effect.subType == "Set" ? "is" : effect.subType == "Penalty" ? "-" : "+"}${effect.subType == "Set" ? " " : ""}${amount}`;
+            case "Terrain":
+                return effect.subType == "Remove" ? `remove ${title()}` : `area is ${title()}`;
+            case "Structure":
+                return effect.subType == "Count" ? `create ${amount} ${effect.effect}` : "";
+            case "Move":
+                return this.shortenMove(effect, amount, isSelf);
+            case "Qi":
+                return /^-/.test(amount) ? `${isSelf ? "lose" : "target loses"} ${amount.slice(1).trim()} ${WuxDef.GetTitle("Qi")}`
+                    : `${isSelf ? "gain" : "target gains"} ${amount} ${WuxDef.GetTitle("Qi")}`;
+            case "CallAssist":
+                return "target may use a Tempo action";
+            case "FreeFocus":
+                return "focus for free";
+            case "BreakFocus":
+                return "end one of the target's focused techniques";
+            case "Influence":
+                return subTypes[0] == "Add" ? `add the influence "${effect.effect}"` : this.getFullText(effect);
+        }
+        return effect.effect.replace(/^While you maintain focus on this technique, /, "Focus: ");
+    }
+    shortenStatus(effect, title, amount, isSelf) {
+        let status = amount == "" ? title : `${title} ${amount}`;
+        switch (effect.subType) {
+            case "Focus":
+                return `${isSelf ? "gain " : ""}${status} while focused`;
+            case "Trigger":
+                return `trigger ${title}`;
+            case "Remove":
+                return `${isSelf ? "lose" : "remove"} ${title}`;
+            case "Remove Any":
+                return `remove any condition`;
+            case "Remove All":
+                return `remove all conditions`;
+            case "Remove Will":
+                return `remove all emotions`;
+        }
+        return `${isSelf ? "gain " : ""}${status}`;
+    }
+    shortenMove(effect, amount, isSelf) {
+        // Where to, when the technique says: "push 2 away from the blast". A jump's is its height.
+        if (effect.subType != "Jump") {
+            amount = `${amount} ${effect.effect}`.trim();
+        }
+        let mover = isSelf ? "" : "target may ";
+        switch (effect.subType) {
+            case "Pushed":
+                return `push ${amount}`;
+            case "Pulled":
+                return `pull ${amount}`;
+            case "ForceMove":
+                return `force move ${amount}`;
+            case "Fall":
+                return isSelf ? "fall" : "target falls";
+            case "Fly":
+            case "Teleport":
+            case "Sneak":
+                return `${mover}${effect.subType.toLowerCase()} ${amount}`;
+            case "Jump":
+                return `${mover}jump`;
+            case "Float":
+                return `${mover}float`;
+            case "FreeMove":
+                return `${mover}free move ${amount}`;
+            case "Temporal":
+            case "Charge":
+                return this.getFullText(effect);
+        }
+        return `${mover}move ${amount}`;
+    }
+    // The card's own sentence, for the few effects that have no shorter form.
+    getFullText(effect) {
+        this.effectDescription = "";
+        effect.type == "Influence" ? this.formatInfluenceMeterEffect(effect) : this.formatMoveEffect(effect);
+        return this.effectDescription;
+    }
+}
+
 class TechniqueEffectDisplayUseData extends BaseTechniqueEffectDisplayData {
 
     // senderAttributeHandler (optional): the acting character's own live

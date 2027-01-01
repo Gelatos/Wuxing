@@ -2781,12 +2781,14 @@ div.wuxButton.wuxManualButton:hover span {
 /* Technique element: the symbol after the name of a technique tied to exactly one element
    (printElementFlag, WuxGS-FeatureDisplayBuilder.js). The icons are plain line art, coloured
    by the filters .wuxAffinityIcon(Element) uses. */
-.wuxFeatCard .wuxFeatElement
+.wuxFeatCard .wuxFeatElement,
+.wuxTechLine .wuxFeatElement
 {
     display: none;
 }
 
-.wuxFeatCard .wuxFeatElement-flag:not([value="0"]) ~ .wuxFeatNameHost .wuxFeatElement
+.wuxFeatCard .wuxFeatElement-flag:not([value="0"]) ~ .wuxFeatNameHost .wuxFeatElement,
+.wuxTechLine .wuxFeatElement-flag:not([value="0"]) ~ .wuxFeatNameHost .wuxFeatElement
 {
     display: inline;
 }
@@ -2807,7 +2809,8 @@ div.wuxButton.wuxManualButton:hover span {
 
 /* Part of the text, not an inline-block: the line could break in front of one of those.
    The space in it and the padding make it 14px wide. */
-.wuxFeatCard .wuxFeatElement .wuxFeatElementIcon
+.wuxFeatCard .wuxFeatElement .wuxFeatElementIcon,
+.wuxTechLine .wuxFeatElement .wuxFeatElementIcon
 {
     display: inline;
     padding: 0 11px 0 0;
@@ -2816,31 +2819,36 @@ div.wuxButton.wuxManualButton:hover span {
     background-size: 14px 14px;
 }
 
-.wuxFeatCard .wuxFeatElement-flag[value="Wood"] ~ .wuxFeatNameHost .wuxFeatElementIcon
+.wuxFeatCard .wuxFeatElement-flag[value="Wood"] ~ .wuxFeatNameHost .wuxFeatElementIcon,
+.wuxTechLine .wuxFeatElement-flag[value="Wood"] ~ .wuxFeatNameHost .wuxFeatElementIcon
 {
     background-image: url(https://i.imgur.com/pjMuXYy.png);
     filter: brightness(0) saturate(100%) invert(55%) sepia(67%) saturate(700%) hue-rotate(100deg) brightness(100%);
 }
 
-.wuxFeatCard .wuxFeatElement-flag[value="Fire"] ~ .wuxFeatNameHost .wuxFeatElementIcon
+.wuxFeatCard .wuxFeatElement-flag[value="Fire"] ~ .wuxFeatNameHost .wuxFeatElementIcon,
+.wuxTechLine .wuxFeatElement-flag[value="Fire"] ~ .wuxFeatNameHost .wuxFeatElementIcon
 {
     background-image: url(https://i.imgur.com/aD41Ap4.png);
     filter: brightness(0) saturate(100%) invert(15%) sepia(100%) saturate(2000%) hue-rotate(350deg) brightness(92%);
 }
 
-.wuxFeatCard .wuxFeatElement-flag[value="Earth"] ~ .wuxFeatNameHost .wuxFeatElementIcon
+.wuxFeatCard .wuxFeatElement-flag[value="Earth"] ~ .wuxFeatNameHost .wuxFeatElementIcon,
+.wuxTechLine .wuxFeatElement-flag[value="Earth"] ~ .wuxFeatNameHost .wuxFeatElementIcon
 {
     background-image: url(https://i.imgur.com/1efdxRx.png);
     filter: brightness(0) saturate(100%) invert(52%) sepia(100%) saturate(700%) hue-rotate(10deg) brightness(100%);
 }
 
-.wuxFeatCard .wuxFeatElement-flag[value="Metal"] ~ .wuxFeatNameHost .wuxFeatElementIcon
+.wuxFeatCard .wuxFeatElement-flag[value="Metal"] ~ .wuxFeatNameHost .wuxFeatElementIcon,
+.wuxTechLine .wuxFeatElement-flag[value="Metal"] ~ .wuxFeatNameHost .wuxFeatElementIcon
 {
     background-image: url(https://i.imgur.com/CFQ9LJx.png);
     filter: brightness(0) saturate(100%) invert(28%) sepia(100%) saturate(1000%) hue-rotate(250deg) brightness(90%);
 }
 
-.wuxFeatCard .wuxFeatElement-flag[value="Water"] ~ .wuxFeatNameHost .wuxFeatElementIcon
+.wuxFeatCard .wuxFeatElement-flag[value="Water"] ~ .wuxFeatNameHost .wuxFeatElementIcon,
+.wuxTechLine .wuxFeatElement-flag[value="Water"] ~ .wuxFeatNameHost .wuxFeatElementIcon
 {
     background-image: url(https://i.imgur.com/KAcJG5h.png);
     filter: brightness(0) saturate(100%) invert(52%) sepia(97%) saturate(500%) hue-rotate(200deg) brightness(105%);
@@ -5147,24 +5155,56 @@ div.wuxButton.wuxManualButton:hover span {
     background: linear-gradient(to bottom, #7fd87f, #7fd87f);
 }
 
-/* Delete Mode (Gear_DeleteMode): a row's header keeps its name and type, and has Delete in
-   place of its quantity and buttons. Opened cards lose theirs too. */
-.wuxGearItemHead .wuxRepeatingTechActionButton.wuxGearHeadButton.wuxGearHeadDelete,
-.wuxBelt .wuxBeltDelete,
-.wuxDeleteMode-flag[value="on"] + .wuxGearPage .wuxGearItemHead .wuxGearQtyStepper,
-.wuxDeleteMode-flag[value="on"] + .wuxGearPage .wuxGearItemHead .wuxGearEquipPill,
-.wuxDeleteMode-flag[value="on"] + .wuxGearPage .wuxGearItemHead .wuxRepeatingTechActionButton.wuxGearHeadButton,
-.wuxDeleteMode-flag[value="on"] + .wuxGearPage .wuxGearItemHead .wuxGearOnBeltText,
-.wuxDeleteMode-flag[value="on"] + .wuxGearPage .wuxGearItemBody .wuxEquipableButtonRow,
-.wuxDeleteMode-flag[value="on"] + .wuxGearPage .wuxBelt .wuxBeltUse,
-.wuxDeleteMode-flag[value="on"] + .wuxGearPage .wuxBelt .wuxBeltRemove,
-.wuxGearHeaderTools .wuxDeleteMode-flag[value="on"] + .wuxDeleteModeButton,
-.wuxGearHeaderTools .wuxLeaveDeleteModeButton
+/* The Inventory page's filter (Gear_Filter): the cards the chosen one leaves out. Any other
+   value shows them all, like "All". */
+.wuxGearFilter-flag[value="Equipment"] ~ .wuxGearPage .wuxGearGroupGear,
+.wuxGearFilter-flag[value="Equipment"] ~ .wuxGearPage .wuxGearGroupFoods,
+.wuxGearFilter-flag[value="Equipment"] ~ .wuxGearPage .wuxGearGroupCrafting,
+.wuxGearFilter-flag[value="Gear"] ~ .wuxGearPage .wuxGearGroupEquipment,
+.wuxGearFilter-flag[value="Gear"] ~ .wuxGearPage .wuxGearGroupFoods,
+.wuxGearFilter-flag[value="Gear"] ~ .wuxGearPage .wuxGearGroupCrafting,
+.wuxGearFilter-flag[value="Foods"] ~ .wuxGearPage .wuxGearGroupEquipment,
+.wuxGearFilter-flag[value="Foods"] ~ .wuxGearPage .wuxGearGroupGear,
+.wuxGearFilter-flag[value="Foods"] ~ .wuxGearPage .wuxGearGroupCrafting,
+.wuxGearFilter-flag[value="Crafting"] ~ .wuxGearPage .wuxGearGroupEquipment,
+.wuxGearFilter-flag[value="Crafting"] ~ .wuxGearPage .wuxGearGroupGear,
+.wuxGearFilter-flag[value="Crafting"] ~ .wuxGearPage .wuxGearGroupFoods
 {
     display: none;
 }
 
-.wuxDeleteMode-flag[value="on"] + .wuxGearPage .wuxGearItemHead .wuxRepeatingTechActionButton.wuxGearHeadButton.wuxGearHeadDelete
+/* Give, Sell and Delete Mode (Gear_GiveMode, Gear_SellMode, Gear_DeleteMode): a row's header
+   keeps its name and type, and has its quantity as plain text (wuxGearModeCount) and that one
+   button in place of the others. Opened cards lose theirs too. Units on the belt can't be given
+   or sold, so in those modes a tile keeps its x, which stores one. */
+.wuxGearItemHead .wuxRepeatingTechActionButton.wuxGearHeadButton.wuxGearHeadDelete,
+.wuxGearItemHead .wuxRepeatingTechActionButton.wuxGearHeadButton.wuxGearHeadGive,
+.wuxGearItemHead .wuxRepeatingTechActionButton.wuxGearHeadButton.wuxGearHeadSell,
+.wuxGearItemHead .wuxGearModeCount,
+.wuxBelt .wuxBeltDelete,
+.wuxDeleteMode-flag[value="on"] + .wuxGearPage .wuxGearItemHead .wuxGearQtyStepper,
+.wuxDeleteMode-flag[value="on"] + .wuxGearPage .wuxGearItemHead .wuxGearEquipPill,
+.wuxDeleteMode-flag[value="on"] + .wuxGearPage .wuxGearItemHead .wuxRepeatingTechActionButton.wuxGearHeadButton,
+.wuxDeleteMode-flag[value="on"] + .wuxGearPage .wuxGearItemBody .wuxEquipableButtonRow,
+.wuxDeleteMode-flag[value="on"] + .wuxGearPage .wuxBelt .wuxBeltUse,
+.wuxDeleteMode-flag[value="on"] + .wuxGearPage .wuxBelt .wuxBeltRemove,
+.wuxGiveMode-flag[value="on"] ~ .wuxGearPage .wuxGearItemHead .wuxGearQtyStepper,
+.wuxSellMode-flag[value="on"] ~ .wuxGearPage .wuxGearItemHead .wuxGearQtyStepper,
+.wuxGiveMode-flag[value="on"] ~ .wuxGearPage .wuxGearItemHead .wuxGearEquipPill,
+.wuxSellMode-flag[value="on"] ~ .wuxGearPage .wuxGearItemHead .wuxGearEquipPill,
+.wuxGiveMode-flag[value="on"] ~ .wuxGearPage .wuxGearItemHead .wuxRepeatingTechActionButton.wuxGearHeadButton,
+.wuxSellMode-flag[value="on"] ~ .wuxGearPage .wuxGearItemHead .wuxRepeatingTechActionButton.wuxGearHeadButton,
+.wuxGiveMode-flag[value="on"] ~ .wuxGearPage .wuxGearItemBody .wuxEquipableButtonRow,
+.wuxSellMode-flag[value="on"] ~ .wuxGearPage .wuxGearItemBody .wuxEquipableButtonRow,
+.wuxGiveMode-flag[value="on"] ~ .wuxGearPage .wuxBelt .wuxBeltUse,
+.wuxSellMode-flag[value="on"] ~ .wuxGearPage .wuxBelt .wuxBeltUse
+{
+    display: none;
+}
+
+.wuxDeleteMode-flag[value="on"] + .wuxGearPage .wuxGearItemHead .wuxRepeatingTechActionButton.wuxGearHeadButton.wuxGearHeadDelete,
+.wuxGiveMode-flag[value="on"] ~ .wuxGearPage .wuxGearItemHead .wuxRepeatingTechActionButton.wuxGearHeadButton.wuxGearHeadGive,
+.wuxSellMode-flag[value="on"] ~ .wuxGearPage .wuxGearItemHead .wuxRepeatingTechActionButton.wuxGearHeadButton.wuxGearHeadSell
 {
     display: inline-block;
 }
@@ -5201,8 +5241,6 @@ div.wuxButton.wuxManualButton:hover span {
     border-color: #f0cd7f;
 }
 
-/* Its button in the page header, beside Your Wealth: a tab button like the Character page's
-   sub-page ones, so its look is theirs (WCSS-Base.css). */
 .wuxGearHeaderTools
 {
     display: flex;
@@ -5212,39 +5250,127 @@ div.wuxButton.wuxManualButton:hover span {
     gap: 4px 10px;
 }
 
-/* While the mode is on: the button that leaves it, lit like the current sub-page. */
-.wuxGearHeaderTools .wuxDeleteMode-flag[value="on"] ~ .wuxLeaveDeleteModeButton
+.wuxDeleteMode-flag[value="on"] + .wuxGearPage .wuxGearItemHead .wuxGearModeCount,
+.wuxGiveMode-flag[value="on"] ~ .wuxGearPage .wuxGearItemHead .wuxGearModeCount,
+.wuxSellMode-flag[value="on"] ~ .wuxGearPage .wuxGearItemHead .wuxGearModeCount
 {
-    display: block;
+    display: inline-block;
+    flex: 0 0 auto;
+    min-width: 30px;
+    padding: 0 4px;
+    border: 1px solid #5c4020;
+    box-sizing: border-box;
+    background-color: #0c0807;
+    color: #f7e2a3;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 12px;
+    font-weight: bold;
+    line-height: 18px;
+    text-align: center;
 }
 
-.wuxCharacterSheet .wuxSheetBody .wuxFloatHeader .wuxLeaveDeleteModeButton .wuxTabButton span,
-.wuxCharacterSheet .wuxSheetBody .wuxFloatHeader .wuxLeaveDeleteModeButton .wuxTabButton input:hover + span,
-.wuxCharacterSheet .wuxSheetBody .wuxFloatHeader .wuxLeaveDeleteModeButton .wuxTabButton input:checked + span
-{
-    color: #241a05;
-    background: linear-gradient(to bottom, #f2d68a 0%, #d4ac4f 100%);
-    border-color: #8a6a22;
-}
-
-.wuxCharacterSheet .wuxSheetBody .wuxFloatHeader .wuxLeaveDeleteModeButton .wuxTabButton input:hover + span
-{
-    background: linear-gradient(to bottom, #fbe6a8 0%, #e2bd62 100%);
-}
-
-/* Its footer bar, in place of the page's other one. */
-.wuxCharacterSheet .wuxSheetBody .wuxMainFooter.wuxDeleteFooter
+.wuxGearList .editmode .wuxGearItemHead .wuxGearModeCount
 {
     display: none;
 }
 
-.wuxCharacterSheet .wuxSheetBody .wuxDeletePage-flag[value="Gear"] + .wuxDeleteMode-flag[value="on"] + .wuxMainFooter.wuxDeleteFooter
+/* The modes' buttons, in the filter card's title row: small gold outlines. While one is on: only
+   the button that leaves it, filled gold. */
+.wuxGearModes
+{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.wuxGearModes .wuxGearModeLeave,
+.wuxGearModes .wuxGiveMode-flag[value="on"] ~ .wuxGearModeEnter,
+.wuxGearModes .wuxSellMode-flag[value="on"] ~ .wuxGearModeEnter,
+.wuxGearModes .wuxDeleteMode-flag[value="on"] ~ .wuxGearModeEnter
+{
+    display: none;
+}
+
+.wuxGearModes .wuxGiveMode-flag[value="on"] ~ .wuxGearModeLeaveGive,
+.wuxGearModes .wuxSellMode-flag[value="on"] ~ .wuxGearModeLeaveSell,
+.wuxGearModes .wuxDeleteMode-flag[value="on"] ~ .wuxGearModeLeaveDelete
+{
+    display: block;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxGearModes .wuxButton.wuxPageButton.wuxGearModeButton,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxGearModes .wuxButton.wuxPageButton.wuxGearModeLeaveButton
+{
+    width: auto;
+    min-width: 0;
+    height: 26px;
+    margin: 0;
+    padding: 0 13px;
+    box-sizing: border-box;
+    border: 1px solid #a88443;
+    background: transparent;
+    box-shadow: none;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxGearModes .wuxButton.wuxPageButton.wuxGearModeButton:hover
+{
+    border-color: #f2d68a;
+    background: #2e1d12;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxGearModes .wuxButton.wuxPageButton.wuxGearModeLeaveButton,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxGearModes .wuxButton.wuxPageButton.wuxGearModeLeaveButton:hover
+{
+    background: linear-gradient(to bottom, #f2d68a 0%, #d4ac4f 100%);
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxGearModes .wuxButton.wuxPageButton.wuxGearModeButton input,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxGearModes .wuxButton.wuxPageButton.wuxGearModeLeaveButton input
+{
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    cursor: pointer;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxGearModes .wuxButton.wuxPageButton.wuxGearModeButton span,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxGearModes .wuxButton.wuxPageButton.wuxGearModeButton:hover span,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxGearModes .wuxButton.wuxPageButton.wuxGearModeLeaveButton span,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxGearModes .wuxButton.wuxPageButton.wuxGearModeLeaveButton:hover span
+{
+    height: 24px;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 12px;
+    font-weight: bold;
+    line-height: 24px;
+    color: #f2d68a;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxGearModes .wuxButton.wuxPageButton.wuxGearModeLeaveButton span,
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxGearModes .wuxButton.wuxPageButton.wuxGearModeLeaveButton:hover span
+{
+    color: #241a05;
+}
+
+/* Their footer bar, in place of the page's other one. */
+.wuxCharacterSheet .wuxSheetBody .wuxMainFooter.wuxModeFooter
+{
+    display: none;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxModePage-flag[value="Gear"] + .wuxDeleteMode-flag[value="on"] + .wuxMainFooter.wuxModeFooter,
+.wuxCharacterSheet .wuxSheetBody .wuxModePage-flag[value="Gear"] + .wuxGiveMode-flag[value="on"] + .wuxMainFooter.wuxModeFooter,
+.wuxCharacterSheet .wuxSheetBody .wuxModePage-flag[value="Gear"] + .wuxSellMode-flag[value="on"] + .wuxMainFooter.wuxModeFooter
 {
     display: flex;
 }
 
-.wuxCharacterSheet .wuxSheetBody .wuxDeletePage-flag[value="Gear"] + .wuxDeleteMode-flag[value="on"] ~ .wuxPageSet-Builder .wuxMainFooter.wuxBuildFooter,
-.wuxCharacterSheet .wuxSheetBody .wuxDeletePage-flag[value="Gear"] + .wuxDeleteMode-flag[value="on"] ~ .wuxPageSet-Core .wuxMainFooter.wuxPhaseFooter
+.wuxCharacterSheet .wuxSheetBody .wuxModePage-flag[value="Gear"] + .wuxDeleteMode-flag[value="on"] ~ .wuxPageSet-Builder .wuxMainFooter.wuxBuildFooter,
+.wuxCharacterSheet .wuxSheetBody .wuxModePage-flag[value="Gear"] + .wuxDeleteMode-flag[value="on"] ~ .wuxPageSet-Core .wuxMainFooter.wuxPhaseFooter,
+.wuxCharacterSheet .wuxSheetBody .wuxModePage-flag[value="Gear"] + .wuxGiveMode-flag[value="on"] ~ .wuxPageSet-Builder .wuxMainFooter.wuxBuildFooter,
+.wuxCharacterSheet .wuxSheetBody .wuxModePage-flag[value="Gear"] + .wuxSellMode-flag[value="on"] ~ .wuxPageSet-Builder .wuxMainFooter.wuxBuildFooter,
+.wuxCharacterSheet .wuxSheetBody .wuxModePage-flag[value="Gear"] + .wuxGiveMode-flag[value="on"] ~ .wuxPageSet-Core .wuxMainFooter.wuxPhaseFooter,
+.wuxCharacterSheet .wuxSheetBody .wuxModePage-flag[value="Gear"] + .wuxSellMode-flag[value="on"] ~ .wuxPageSet-Core .wuxMainFooter.wuxPhaseFooter
 {
     display: none;
 }
@@ -5485,6 +5611,8 @@ div.wuxButton.wuxManualButton:hover span {
 }
 
 .wuxDeleteMode-flag[value="on"] + .wuxGearPage .wuxGearUse .wuxGearNoneLeft,
+.wuxGiveMode-flag[value="on"] ~ .wuxGearPage .wuxGearUse .wuxGearNoneLeft,
+.wuxSellMode-flag[value="on"] ~ .wuxGearPage .wuxGearUse .wuxGearNoneLeft,
 .wuxGearList .editmode .wuxGearUse .wuxGearNoneLeft
 {
     display: none;
@@ -6172,7 +6300,8 @@ div.wuxButton.wuxManualButton:hover span {
     look, with the technique filters as two rows of pills: phases, then kinds.
 ========================================*/
 
-.wuxActionsPage .wuxActionsFilterRow
+.wuxActionsPage .wuxActionsFilterRow,
+.wuxGearFilters .wuxActionsFilterRow
 {
     display: flex;
     flex-wrap: wrap;
@@ -6186,7 +6315,8 @@ div.wuxButton.wuxManualButton:hover span {
     margin: 4px 0 8px;
 }
 
-.wuxActionsPage .wuxActionsFilterRow .wuxFlexTable
+.wuxActionsPage .wuxActionsFilterRow .wuxFlexTable,
+.wuxGearFilters .wuxActionsFilterRow .wuxFlexTable
 {
     display: flex;
     flex-wrap: wrap;
@@ -6194,7 +6324,8 @@ div.wuxButton.wuxManualButton:hover span {
     width: auto;
 }
 
-.wuxActionsPage .wuxActionsFilterRow .wuxFlexTableItemGroup
+.wuxActionsPage .wuxActionsFilterRow .wuxFlexTableItemGroup,
+.wuxGearFilters .wuxActionsFilterRow .wuxFlexTableItemGroup
 {
     flex: 0 0 auto;
     min-width: 0;
@@ -6202,7 +6333,8 @@ div.wuxButton.wuxManualButton:hover span {
     padding: 0;
 }
 
-.wuxActionsPage .wuxTechFilterPresetButton span
+.wuxActionsPage .wuxTechFilterPresetButton span,
+.wuxGearFilters .wuxTechFilterPresetButton span
 {
     padding: 0 12px;
     box-sizing: border-box;
@@ -6215,14 +6347,16 @@ div.wuxButton.wuxManualButton:hover span {
     border-radius: 12px;
 }
 
-.wuxActionsPage .wuxTechFilterPresetButton input[type=radio]:hover + span
+.wuxActionsPage .wuxTechFilterPresetButton input[type=radio]:hover + span,
+.wuxGearFilters .wuxTechFilterPresetButton input[type=radio]:hover + span
 {
     color: #f7f3ee;
     background: #211714;
     border-color: #71B9DE;
 }
 
-.wuxActionsPage .wuxTechFilterPresetButton input[type=radio]:checked + span
+.wuxActionsPage .wuxTechFilterPresetButton input[type=radio]:checked + span,
+.wuxGearFilters .wuxTechFilterPresetButton input[type=radio]:checked + span
 {
     color: #ffffff;
     font-size: 11px;
@@ -6530,6 +6664,7 @@ div.wuxButton.wuxManualButton:hover span {
 /* Roll20 puts a die in front of every roll button's text. A new kind of roll button needs a
    line here, unless it is a wuxButton or wuxSmallButton (WCSS-Base.css). */
 .wuxTechRuleUse::before,
+.wuxTechLineUse::before,
 .wuxQiUse::before,
 .wuxPushUse::before,
 .wuxFocusUse::before,
@@ -8050,6 +8185,389 @@ div.wuxButton.wuxManualButton:hover span {
 {
     display: none;
 }
+
+/*========================================
+    Starred techniques (Actions page, buildLearnedTechniques in WuxGS-Base.js). A starred
+    technique shows as its card, ahead of the section's others, which are one line each
+    (printTechniqueLine, WuxGS-FeatureDisplayBuilder.js) until opened. They fold away under the
+    Everything Else bar while the section has starred ones. Job, Styles, Perks and Gear list a
+    kind of technique in full, so they never fold it. .wuxTechCards-flag "on" shows every card.
+========================================*/
+/* The rows and the bar share one flex box, so that the bar can sit among the rows: starred
+   ones, the bar, then the rest. */
+.wuxTechSection .wuxLearnedTechs
+{
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    counter-reset: wuxothertechs;
+}
+
+.wuxLearnedTechs .wuxRepeatingFlexSection.wuxFormeTechRepeater,
+.wuxLearnedTechs .wuxFormeTechRepeater .repcontainer
+{
+    display: contents;
+}
+
+.wuxLearnedTechs .repcontainer > .repitem
+{
+    order: 3;
+}
+
+.wuxLearnedTechs .repcontainer > .repitem:has(.wuxTechStar-flag[value="on"])
+{
+    order: 1;
+}
+
+.wuxLearnedTechs .wuxTechOthersBar
+{
+    order: 2;
+}
+
+.wuxLearnedTechs .repcontainer > .repitem:has(.wuxTechStar-flag:not([value="on"]))
+{
+    counter-increment: wuxothertechs;
+}
+
+/* One line or a card. */
+.wuxTechLine
+{
+    display: none;
+}
+
+.wuxTechCards-flag:not([value="on"]) ~ .wuxTechSections .wuxLearnedTechs .repcontainer > .repitem:has(.wuxTechStar-flag:not([value="on"]))
+{
+    flex: 0 0 100% !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+}
+
+.wuxTechCards-flag:not([value="on"]) ~ .wuxTechSections .wuxTechStar-flag:not([value="on"]) ~ .wuxTechLine
+{
+    display: flex;
+}
+
+.wuxTechCards-flag:not([value="on"]) ~ .wuxTechSections .wuxTechStar-flag:not([value="on"]) ~ .wuxFeature
+{
+    display: none;
+}
+
+.wuxTechCards-flag:not([value="on"]) ~ .wuxTechSections .wuxTechStar-flag:not([value="on"]) ~ .wuxTechOpen-flag[value="on"] ~ .wuxFeature
+{
+    display: block;
+    width: 240px;
+    margin: 4px 0 8px 30px;
+}
+
+/* Basic actions and consumables: the same, without stars. */
+.wuxTechCards-flag:not([value="on"]) ~ .wuxTechSections .wuxBasicTechGrid .wuxBasicTech,
+.wuxTechCards-flag:not([value="on"]) ~ .wuxTechSections .wuxBasicTechGrid .wuxConsumable
+{
+    flex: 0 0 100%;
+    width: 100%;
+    min-width: 0;
+}
+
+.wuxTechCards-flag:not([value="on"]) ~ .wuxTechSections .wuxBasicTechGrid .wuxTechLine
+{
+    display: flex;
+}
+
+.wuxTechCards-flag:not([value="on"]) ~ .wuxTechSections .wuxBasicTechGrid .wuxTechOpen-flag:not([value="on"]) ~ .wuxFeature
+{
+    display: none;
+}
+
+.wuxTechCards-flag:not([value="on"]) ~ .wuxTechSections .wuxBasicTechGrid .wuxTechOpen-flag[value="on"] ~ .wuxFeature
+{
+    width: 240px;
+    margin: 4px 0 8px 30px;
+}
+
+/* How many are left, where a learned technique has its star. */
+.wuxTechLine .wuxTechLineCount
+{
+    flex: 0 0 30px;
+    align-self: center;
+    text-align: center;
+}
+
+/* No star: the name still lines up with the learned techniques'. */
+.wuxBasicTech .wuxTechLine
+{
+    padding-left: 30px;
+}
+
+/* The line: star, name, cost, effects, Use. */
+.wuxTechSections .wuxTechLine
+{
+    align-items: stretch;
+    box-sizing: border-box;
+    min-height: 28px;
+    border-bottom: 1px solid #2f211c;
+    color: #f2ece3;
+    font-size: 13px;
+    line-height: 18px;
+}
+
+.wuxTechSections .wuxTechLine:hover
+{
+    background: #211714;
+}
+
+.wuxTechLine .wuxTechLineInfo
+{
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    align-content: center;
+    min-width: 0;
+}
+
+.wuxTechSections .wuxTechLine input[type=checkbox].wuxTechLineToggle,
+.wuxTechSections .wuxTechStar input[type=checkbox].wuxTechStarToggle,
+.wuxTechSections .wuxTechOthersBar input[type=checkbox].wuxTechOthersToggle
+{
+    position: absolute;
+    display: block;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 2;
+}
+
+.wuxTechLine .wuxTechLineName
+{
+    flex: 0 0 224px;
+    box-sizing: border-box;
+    min-width: 0;
+    padding: 4px 8px 4px 2px;
+    color: #f0cd7f;
+    font-weight: bold;
+}
+
+/* Shows that the line opens its card, and whether it is open. */
+.wuxTechLine .wuxTechLineCaret
+{
+    display: inline-block;
+    width: 14px;
+    color: #4CAF50;
+}
+
+.wuxTechLine .wuxTechLineCaretOpen,
+.wuxTechLine .wuxTechLineToggle:checked ~ .wuxTechLineName .wuxTechLineCaretClosed
+{
+    display: none;
+}
+
+.wuxTechLine .wuxTechLineToggle:checked ~ .wuxTechLineName .wuxTechLineCaretOpen
+{
+    display: inline-block;
+}
+
+.wuxTechLine .wuxTechLineInfo:hover .wuxTechLineName,
+.wuxTechLine .wuxTechLineInfo:hover .wuxTechLineCaret
+{
+    color: #f6d88f;
+}
+
+.wuxTechLine .wuxTechLineCost
+{
+    flex: 0 0 92px;
+    color: #d1bd9c;
+    font-size: 12px;
+}
+
+.wuxTechLine .wuxTechLineCost .wuxFeatCellLabel
+{
+    display: none;
+}
+
+.wuxTechLine .wuxTechLineCost .wuxFeatQi,
+.wuxTechLine .wuxTechLineCost .wuxFeatWill,
+.wuxTechLine .wuxTechLineCost .wuxFeatHarmony
+{
+    white-space: nowrap;
+}
+
+/* Beside the cost while it has 320px there; on a narrower sheet, a second row of its own. */
+.wuxTechLine .wuxTechLineText,
+.wuxTechLine .wuxTechLineWarning
+{
+    flex: 1 1 320px;
+    box-sizing: border-box;
+    min-width: 0;
+    padding: 4px 8px 4px 2px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.wuxTechLine .wuxTechLineWarning
+{
+    display: none;
+    color: #ff7a66;
+}
+
+.wuxTechLine .wuxFeatUnusable-flag:not([value="0"]) ~ .wuxTechLineInfo .wuxTechLineWarning
+{
+    display: block;
+}
+
+.wuxTechLine .wuxFeatUnusable-flag:not([value="0"]) ~ .wuxTechLineInfo .wuxTechLineText,
+.wuxSheetBody .wuxStyledPage .wuxTechLine .wuxFeatUnusable-flag:not([value="0"]) ~ .wuxTechLineUse
+{
+    display: none;
+}
+
+.wuxSheetBody .wuxStyledPage .wuxTechLine .wuxTechLineUse
+{
+    flex: 0 0 52px;
+    align-self: center;
+    box-sizing: border-box;
+    height: 22px;
+    margin: 0 4px 0 0;
+    padding: 0;
+    background: #cb9a30;
+    border: none;
+    border-radius: 3px;
+    box-shadow: none;
+    text-shadow: none;
+    color: #2a120c;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 12px;
+    font-weight: bold;
+    line-height: 22px;
+}
+
+.wuxSheetBody .wuxStyledPage .wuxTechLine .wuxTechLineUse:hover
+{
+    background: #f0cd7f;
+}
+
+/* The star, on the line and at the end of the card's Show/Hide Effects row. */
+.wuxTechStar
+{
+    position: relative;
+    flex: 0 0 30px;
+    color: #8f7650;
+    font-size: 16px;
+    line-height: 28px;
+    text-align: center;
+}
+
+.wuxTechStar:hover
+{
+    color: #f6d88f;
+}
+
+.wuxTechStar .wuxTechStarOn,
+.wuxTechStar .wuxTechStarToggle:checked ~ .wuxTechStarOff
+{
+    display: none;
+}
+
+.wuxTechStar .wuxTechStarToggle:checked ~ .wuxTechStarOn
+{
+    display: inline;
+    color: #f0cd7f;
+}
+
+.wuxLearnedTechs .wuxFeatCard .wuxCatalogSelectSection
+{
+    position: relative;
+}
+
+/* In front of the row's own button, whose checkbox is at 100 (.wuxButton, WCSS-Base.css). */
+.wuxLearnedTechs .wuxFeatCard .wuxTechStar
+{
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 30px;
+    font-size: 14px;
+    line-height: 18px;
+    z-index: 101;
+}
+
+/* Everything Else: only between starred techniques and others. */
+.wuxTechSections .wuxTechOthersBar
+{
+    position: relative;
+    display: none;
+    flex: 0 0 100%;
+    box-sizing: border-box;
+    align-items: center;
+    gap: 6px;
+    height: 24px;
+    margin: 8px 0 4px;
+    padding: 0 8px;
+    background: #140e0c;
+    border: 1px solid #412d28;
+    border-radius: 4px;
+    color: #f2ece3;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.wuxTechSections .wuxTechOthersBar:hover
+{
+    background: #211714;
+    border-color: #71B9DE;
+}
+
+.wuxTechOthersBar .wuxTechOthersCaret
+{
+    color: #4CAF50;
+}
+
+.wuxTechOthersBar .wuxTechOthersTitle::after
+{
+    content: " (" counter(wuxothertechs) ")";
+}
+
+.wuxTechFilter-flag:not([value="Job"]):not([value="Styles"]):not([value="Perks"]):not([value="Gear"]):not([value="Consumables"]) ~ .wuxTechCards-flag:not([value="on"]) ~ .wuxTechSections .wuxLearnedTechs:has(.repitem .wuxTechRow-flag:not([value="0"]):not([value~="Unusable"]) ~ .wuxTechStar-flag[value="on"]):has(.repitem .wuxTechRow-flag:not([value="0"]):not([value~="Unusable"]) ~ .wuxTechStar-flag:not([value="on"])) .wuxTechOthersBar
+{
+    display: flex;
+}
+
+.wuxTechOthersBar .wuxTechOthersCaretOpen,
+.wuxTechOthers-flag[value="on"] ~ .wuxTechOthersBar .wuxTechOthersCaretClosed
+{
+    display: none;
+}
+
+.wuxTechOthers-flag[value="on"] ~ .wuxTechOthersBar .wuxTechOthersCaretOpen
+{
+    display: inline;
+}
+
+/* Folded. Not display: none, which would leave them out of the bar's count. */
+.wuxTechFilter-flag:not([value="Job"]):not([value="Styles"]):not([value="Perks"]):not([value="Gear"]) ~ .wuxTechCards-flag:not([value="on"]) ~ .wuxTechSections .wuxLearnedTechs:has(.repitem .wuxTechRow-flag:not([value="0"]):not([value~="Unusable"]) ~ .wuxTechStar-flag[value="on"]) .wuxTechOthers-flag:not([value="on"]) ~ .wuxFormeTechRepeater .repcontainer > .repitem:has(.wuxTechStar-flag:not([value="on"]))
+{
+    position: absolute;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+}
+
+/* The Show All as Cards button, or the one that goes back. */
+.wuxActionsTools .wuxTechCardsTool-flag[value="on"] ~ .wuxButton.wuxActionsToolShowCards,
+.wuxActionsTools .wuxTechCardsTool-flag:not([value="on"]) ~ .wuxButton.wuxActionsToolShowRows
+{
+    display: none;
+}
+
 
 /*========================================
     Class Data card (Character page, DisplayCoreCharacterSheet classData in

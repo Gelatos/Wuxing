@@ -701,12 +701,51 @@ var DisplayGearSheet = DisplayGearSheet || (function () {
                         </div>`);
                     let crafting = card(`${craftingHeader()}
                         ${craftingProjects()}`);
-                    // Delete Mode: each item's header shows Delete in place of its other controls
-                    // (WCSS-Footer.css). Its button is in the page header, beside Your Wealth
-                    // (buildDeleteModeButton, WuxGS-MainSheet.js); the footer bar leaves
-                    // it (buildDeleteFooter, WuxGS-MainSheet.js), and so does another page.
-                    let deleteMode = `<input type="hidden" class="wuxDeleteMode-flag" name="${WuxDef.GetAttribute("Gear_DeleteMode")}" value="0">`;
-                    return WuxSheetMain.Build(`${deleteMode}<div class="wuxGearPage">${equipment}${gear}${foods}${crafting}</div>`);
+                    // Give, Sell and Delete Mode: each item's header shows only that button in place of its
+                    // other controls (WCSS-Footer.css). Their buttons are in the filters' card
+                    // (modeButtons); the footer bar leaves them (buildModeFooter,
+                    // WuxGS-MainSheet.js), and so does another page.
+                    let modeFlags = ["Give", "Sell", "Delete"].map(name =>
+                        WuxSheetMain.CustomInput("hidden", WuxDef.GetAttribute(`Gear_${name}Mode`), `wux${name}Mode-flag`, ` value="0"`)).join("");
+                    // The stylesheet hides the cards the chosen filter leaves out (wuxGearFilter-flag).
+                    let group = (name, contents) => `<div class="wuxGearGroup wuxGearGroup${name}">${contents}</div>`;
+                    return WuxSheetMain.Build(`${card(filterButtons())}
+                        ${WuxSheetMain.CustomInput("hidden", WuxDef.GetAttribute("Gear_Filter"), "wuxGearFilter-flag", ` value="All"`)}
+                        ${modeFlags}<div class="wuxGearPage">${group("Equipment", equipment)}${group("Gear", gear)}${group("Foods", foods)}${group("Crafting", crafting)}</div>`);
+                },
+
+                // Which cards show: a radio group that only the stylesheet reads, like the Actions
+                // page's filters (buildFilterButtons) and with their look.
+                filterButtons = function () {
+                    let filterDef = WuxDef.Get("Gear_Filter");
+                    let filters = [
+                        {value: "All", title: "All"},
+                        {value: "Equipment", title: WuxDef.GetTitle("Equipment")},
+                        {value: "Gear", title: WuxDef.GetTitle("RepeatingGear")},
+                        {value: "Foods", title: WuxDef.GetTitle("RepeatingFoods")},
+                        {value: "Crafting", title: WuxDef.GetTitle("Gear_Crafting")}
+                    ];
+                    let buttons = filters.map(filter => WuxSheetMain.Table.FlexTableGroup(
+                        `<div class="wuxTechFilterPresetButton">
+                            ${WuxSheetMain.CustomInput("radio", filterDef.getAttribute(), "", ` value="${filter.value}"${filter.value === "All" ? " checked" : ""}`)}<span>${filter.title}</span>
+                        </div>`)).join("");
+                    return `${WuxSheetMain.Header(`<span class="wuxGearCardTitle"><span class="wuxGearCardName">${filterDef.getTitle("")}</span>${modeButtons()}</span>`)}
+                        <div class="wuxActionsFilters wuxGearFilters"><div class="wuxActionsFilterRow">${WuxSheetMain.Table.FlexTable(buttons)}</div></div>`;
+                },
+
+                // Turns Give, Sell or Delete Mode on, in the filter card's title row. While one is,
+                // only the button that leaves it is here, so only one is ever on.
+                modeButtons = function () {
+                    let names = ["Give", "Sell", "Delete"];
+                    let modeDefs = names.map(name => WuxDef.Get(`Gear_${name}Mode`));
+                    let flags = names.map((name, i) =>
+                        WuxSheetMain.CustomInput("hidden", modeDefs[i].getAttribute(), `wux${name}Mode-flag`, ` value="0"`)).join("");
+                    let buttons = names.map(function (name, i) {
+                        let button = (title, className) => WuxSheetMain.Button(modeDefs[i].getAttribute(), title, `wuxPageButton ${className}`);
+                        return `<div class="wuxGearModeEnter" title="${modeDefs[i].getDescription()}">${button(modeDefs[i].getTitle(""), "wuxGearModeButton")}</div>
+                            <div class="wuxGearModeLeave wuxGearModeLeave${name}">${button(`Leave ${modeDefs[i].getTitle("")}`, "wuxGearModeLeaveButton")}</div>`;
+                    }).join("");
+                    return `<div class="wuxGearModes">${flags}${buttons}</div>`;
                 },
 
                 // A card's title, with the button that opens its catalog at the right. The
@@ -797,7 +836,7 @@ var DisplayGearSheet = DisplayGearSheet || (function () {
                         ${WuxSheetMain.Button(WuxDef.GetAttribute("Gear_Equip"), addToBeltDef.getTitle(), "wuxRepeatingTechActionButton wuxGearHeadButton wuxGearHeadBelt")}`;
 
                     return WuxSheetMain.HiddenField(getGearAttribute("ItemIsVisible"),
-                        itemRow(headActions, giveButton("Consumables") + sellButton("Consumables") + deleteButton(), "belt"));
+                        itemRow(headActions + giveButton("Consumables", true) + sellButton("Consumables", true), giveButton("Consumables") + sellButton("Consumables") + deleteButton(), "belt"));
                 },
 
                 // The belt: one tile per consumable slot, each holding one equipped unit
@@ -838,7 +877,7 @@ var DisplayGearSheet = DisplayGearSheet || (function () {
 
                 // What is used in one list, what things are made from in another (kindList).
                 storedGear = function () {
-                    let rowContents = itemRow(buyPopupButton("wuxGearHeadButton wuxGearHeadBuy"), giveButton("Gear") + sellButton("Gear") + deleteButton());
+                    let rowContents = itemRow(buyPopupButton("wuxGearHeadButton wuxGearHeadBuy") + giveButton("Gear", true) + sellButton("Gear", true), giveButton("Gear") + sellButton("Gear") + deleteButton());
                     return `<div class="wuxGearSection">${WuxSheetMain.Header("Tools and Supplies")}
                             ${kindList("RepeatingGear", "wuxKindItems", rowContents)}</div>
                         <div class="wuxGearSection">${WuxSheetMain.Header("Crafting Materials")}
@@ -863,9 +902,9 @@ var DisplayGearSheet = DisplayGearSheet || (function () {
                     // copy of the field.
                     let cookingFlag = `<input type="hidden" class="wuxCookActive-flag" name="${WuxDef.GetAttribute("Gear_ActiveRecipe")}" value="0">`;
                     return `<div class="wuxGearSection">${WuxSheetMain.Header("Beverages and Drugs")}
-                            ${kindList("RepeatingFoods", "wuxKindItems", itemRow(useButton() + buyButton, moreButtons))}</div>
+                            ${kindList("RepeatingFoods", "wuxKindItems", itemRow(useButton() + buyButton + giveButton("Foods", true) + sellButton("Foods", true), moreButtons))}</div>
                         <div class="wuxGearSection">${WuxSheetMain.Header("Ingredients")}
-                            ${cookingFlag}${kindList("RepeatingFoods", "wuxKindGoods", itemRow(cookButton + buyButton, buyPopupButton("wuxActBuy wuxGearCardBuy") + moreButtons))}</div>`;
+                            ${cookingFlag}${kindList("RepeatingFoods", "wuxKindGoods", itemRow(cookButton + buyButton + giveButton("Foods", true) + sellButton("Foods", true), buyPopupButton("wuxActBuy wuxGearCardBuy") + moreButtons))}</div>`;
                 },
 
                 // A stored list's rows of one kind, or None: wuxKindItems or wuxKindGoods. Both show
@@ -993,7 +1032,7 @@ var DisplayGearSheet = DisplayGearSheet || (function () {
                 // sidebar's Settings (buildSettingsSection, WuxGS-MainSheet.js).
                 addRepeaterContentsEquipment = function () {
                     return WuxSheetMain.HiddenField(getGearAttribute("ItemIsVisible"),
-                        itemRow(equipPill(), giveButton("Equipment") + sellButton("Equipment") + deleteButton(), "equip"));
+                        itemRow(equipPill() + giveButton("Equipment", true) + sellButton("Equipment", true), giveButton("Equipment") + sellButton("Equipment") + deleteButton(), "equip"));
                 },
 
                 getGearAttribute = function (attribute, suffix) {
@@ -1040,6 +1079,7 @@ var DisplayGearSheet = DisplayGearSheet || (function () {
                                     <input type="hidden" class="wuxFeatChip-flag" name="${getGearAttribute("ItemGroup")}">
                                     <span class="wuxFeatChip"><span name="${getGearAttribute("ItemGroup")}"></span></span>
                                     ${quantityStepper()}
+                                    <span class="wuxGearModeCount" name="${getGearAttribute("ItemCount")}"></span>
                                     ${headActions}
                                     ${deleteButton("wuxGearHeadButton wuxGearHeadDelete")}
                                 </div>
@@ -1082,19 +1122,20 @@ var DisplayGearSheet = DisplayGearSheet || (function () {
 
                 // Whispers the item's card to the player, whose button gives it to a token's
                 // character (!giveitem, WAPI-Adventure.js). listName: one of the API's lists
-                // there (giveLists).
-                giveButton = function (listName) {
+                // there (giveLists). isInHeader: the one in a row's header, which only Give Mode shows.
+                giveButton = function (listName, isInHeader) {
                     let itemNameVar = WuxDef.Get("Gear").getVariable(`-${WuxDef.GetVariable("ItemName")}`);
-                    return `<button class="wuxRepeatingTechActionButton wuxActUse wuxGearGiveButton" type="roll" value="!giveitem @{character_id}|||${listName}|||@{${itemNameVar}}"><span>${WuxDef.GetTitle("Gear_Give")}</span></button>`;
+                    return `<button class="wuxRepeatingTechActionButton ${isInHeader ? "wuxGearHeadButton wuxGearHeadGive" : "wuxActUse wuxGearGiveButton"}" type="roll" value="!giveitem @{character_id}|||${listName}|||@{${itemNameVar}}"><span>${WuxDef.GetTitle("Gear_Give")}</span></button>`;
                 },
 
                 // Asks how many, then sells them for half their value (!sellitem, WAPI-Adventure.js).
-                // listName: as for giveButton.
-                sellButton = function (listName) {
+                // listName: as for giveButton. isInHeader: the one in a row's header, which only
+                // Sell Mode shows.
+                sellButton = function (listName, isInHeader) {
                     let gearDef = WuxDef.Get("Gear");
                     let itemNameVar = gearDef.getVariable(`-${WuxDef.GetVariable("ItemName")}`);
                     let itemCountVar = gearDef.getVariable(`-${WuxDef.GetVariable("ItemCount")}`);
-                    return `<button class="wuxRepeatingTechActionButton wuxActUse wuxGearSellButton" type="roll" value="!sellitem @{character_id}|||${listName}|||@{${itemNameVar}}|||?{Sell how many of @{${itemCountVar}} for half their value?|1}"><span>${WuxDef.GetTitle("Gear_Sell")}</span></button>`;
+                    return `<button class="wuxRepeatingTechActionButton ${isInHeader ? "wuxGearHeadButton wuxGearHeadSell" : "wuxActUse wuxGearSellButton"}" type="roll" value="!sellitem @{character_id}|||${listName}|||@{${itemNameVar}}|||?{Sell how many of @{${itemCountVar}} for half their value?|1}"><span>${WuxDef.GetTitle("Gear_Sell")}</span></button>`;
                 },
 
                 // Use on a drink or drug (!useitem, WAPI-Adventure.js), or None left at 0. The
@@ -1279,16 +1320,18 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                     ].map(data => WuxSheetMain.Button(`attr_${WuxTechSections.GetBasicFoldButtonVariable(data.isShowing)}`,
                         `<span style="color:#4CAF50;">${data.glyph}</span> ${data.label} ${basicsDef.getTitle()}`, `wuxPageButton wuxActionsTool wuxActionsTool${data.label}Basics`)).join("\n");
 
-                    let sectionExpandField = titleDef.getAttribute(WuxDef._expand);
-                    let sectionHeader = WuxSheetMain.Header(
-                        WuxSheetMain.CollapsibleHeader(`<span>${titleDef.getTitle()}</span>`,
-                            sectionExpandField, buildLoadFormeButton()));
-                    let sectionContent = WuxSheetMain.HiddenAuxField(sectionExpandField,
-                        `<div class="wuxActionsFilters">${buttonRows}</div>
-                        <div class="wuxActionsTools">${showHideAllEffectsButtons}
-                        ${basicsButtons}</div>`);
+                    // Every technique as its card, or only the starred ones. Both buttons are the
+                    // same checkbox, and the stylesheet shows one of them.
+                    let cardsField = WuxDef.GetAttribute("Action_ShowCards");
+                    let cardsButtons = `${WuxSheetMain.CustomInput("hidden", cardsField, "wuxTechCardsTool-flag", ` value="0"`)}
+                        ${["ShowCards", "ShowRows"].map(name => WuxSheetMain.Button(cardsField, WuxDef.GetTitle(`Action_${name}`),
+                            `wuxPageButton wuxActionsTool wuxActionsTool${name}`)).join("\n")}`;
 
-                    return sectionHeader + sectionContent;
+                    return `${WuxSheetMain.Header(`<span class="wuxStyleHeaderButtonContainer">${buildLoadFormeButton()}</span><span>${titleDef.getTitle()}</span>`)}
+                        <div class="wuxActionsFilters">${buttonRows}</div>
+                        <div class="wuxActionsTools">${showHideAllEffectsButtons}
+                        ${basicsButtons}
+                        ${cardsButtons}</div>`;
                 },
 
                 // One section per action type: its basic actions, the consumables on the
@@ -1297,7 +1340,7 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                 // keeps the choice.
                 buildTechniqueSections = function () {
                     let filterField = WuxDef.GetAttribute("Action_FormeTechniques", "FilterPreset");
-                    let consumables = getConsumables();
+                    let consumables = WuxTechSections.GetConsumables();
                     let sections = WuxTechSections.Sections.map(section => {
                         let repeaterId = WuxTechSections.GetRepeaterId(section.key);
                         let basicCards = WuxTechSections.GetBasicTechniques()
@@ -1309,6 +1352,7 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                         return {section: section, basicCards: basicCards, consumableCards: consumableCards};
                     });
                     return `${WuxSheetMain.CustomInput("hidden", filterField, "wuxTechFilter-flag", ` value="All"`)}
+                    ${WuxSheetMain.CustomInput("hidden", WuxDef.GetAttribute("Action_ShowCards"), "wuxTechCards-flag", ` value="0"`)}
                     ${WuxSheetMain.CustomInput("hidden", `attr_${WuxTechSections.GetTurnVariable()}`, "wuxTechTurn-flag", ` value="0"`)}
                     ${WuxTechSections.PickFilters.map(pickFilter => WuxSheetMain.CustomInput("hidden",
                         `attr_${WuxTechSections.GetPickVariable(pickFilter)}`, pickFilter.flagClass, ` value="0"`)).join("\n")}
@@ -1504,7 +1548,10 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                     let groupCheckVariables = WuxTechSections.GetBasicGroupChecks().map(WuxTechSections.GetGroupCheckVariable);
                     let variables = new Set(groupCheckVariables);
                     for (let match of basicCards.matchAll(/<span name="attr_([^"]+)"><\/span>/g)) {
-                        variables.add(match[1]);
+                        // The texts the worker writes have their own default (printStatText).
+                        if (!basicCards.includes(`<input type="hidden" name="attr_${match[1]}"`)) {
+                            variables.add(match[1]);
+                        }
                     }
                     variables.delete(WuxDef.GetVariable("CR"));
                     let fields = [...variables].map(variable =>
@@ -1519,7 +1566,7 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                 // (FormeTechniqueDatabase.syncBasicTechniques, Worker-Actions.js).
                 buildBasicTechnique = function (technique) {
                     let getAttribute = suffix => `attr_${WuxTechSections.GetBasicVariable(technique, suffix)}`;
-                    let contents = buildBasicTechniqueCard(technique.name);
+                    let contents = buildBasicTechniqueCard(technique.name, true);
                     // "0" while it's hidden, like a row's flag.
                     let flag = WuxTechSections.IsRestricted(technique)
                         ? WuxSheetMain.CustomInput("hidden", getAttribute("_techshown"), "wuxBasicTech-flag", ` value="0"`)
@@ -1541,10 +1588,12 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                     displayData.sheetname = `@{${WuxTechSections.GetSheetNameVariable()}}`;
                     return displayData;
                 },
-                buildBasicTechniqueCard = function (techniqueName) {
+                // hasLine: its one-line version goes in front (printLineField, WuxGS-FeatureDisplayBuilder.js).
+                buildBasicTechniqueCard = function (techniqueName, hasLine) {
                     let builder = new BasicTechniqueDisplayBuilder(getBasicDisplayData(techniqueName));
                     builder.setFeatureBonusClasses("wuxActionFeature");
-                    return builder.print();
+                    return hasLine ? `${builder.printTechniqueLine()}
+                        ${builder.print()}` : builder.print();
                 },
 
                 // A section's basic actions under a bar that folds them away. Each section keeps
@@ -1588,16 +1637,27 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                             <div class="wuxBasicTechGrid">${consumableCards}</div>
                         </div>` : ""}
                         <div class="wuxLearnedTechBar">${WuxDef.Get("Action_LearnedTechniques").getTitle()}</div>
-                        ${buildRepeater(repeaterDefinition.getVariable(), row, "wuxFormeTechRepeater")}
+                        ${buildLearnedTechniques(section, buildRepeater(repeaterDefinition.getVariable(), row, "wuxFormeTechRepeater"))}
                     </div></div>`;
                 },
 
-                // Every consumable with a technique, by kind, as the shop lists them.
-                getConsumables = function () {
-                    return WuxDef.Filter([new DatabaseFilterData("group", "ConsuType")]).flatMap(consuType =>
-                        WuxItems.Filter(new DatabaseFilterData("group", consuType.descriptions[0].split(":")[1])))
-                        .filter(item => item != undefined && item.hasTechnique);
+                // A section's rows, and the bar that folds away the ones without a star. The stylesheet
+                // puts it between the starred ones and the rest; it comes after them here so that
+                // it can count them ("Starred techniques", WCSS-Footer.css).
+                buildLearnedTechniques = function (section, rows) {
+                    let foldField = `attr_${WuxTechSections.GetOthersFoldVariable(section.key)}`;
+                    return `<div class="wuxLearnedTechs">
+                        ${WuxSheetMain.CustomInput("hidden", foldField, "wuxTechOthers-flag", ` value="0"`)}
+                        ${rows}
+                        <div class="wuxTechOthersBar">
+                            <input type="checkbox" class="wuxTechOthersToggle" name="${foldField}" value="on">
+                            <span class="wuxTechOthersCaret wuxTechOthersCaretOpen">&#9662;</span>
+                            <span class="wuxTechOthersCaret wuxTechOthersCaretClosed">&#9656;</span>
+                            <span class="wuxTechOthersTitle">${WuxDef.GetTitle("Action_OtherTechniques")}</span>
+                        </div>
+                    </div>`;
                 },
+
                 // One consumable's card, printed here like a basic action's. Its flag is how many
                 // are on the belt (Worker-Gear.js), so the stylesheet shows it while there are any.
                 buildConsumable = function (item) {
@@ -1613,7 +1673,8 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                     techDisplayDataBuilder.setFeatureBonusClasses("wuxActionFeature");
                     techDisplayDataBuilder.setCountAttribute(countAttribute);
                     return `${WuxSheetMain.CustomInput("hidden", countAttribute, "wuxConsumable-flag", ` value="0"`)}
-                        <div class="wuxConsumable">${techDisplayDataBuilder.print()}</div>`;
+                        <div class="wuxConsumable">${techDisplayDataBuilder.printTechniqueLine()}
+                            ${techDisplayDataBuilder.print()}</div>`;
                 },
 
                 // The player's own techniques (WuxCustomTechs): a list, and the form that makes and
@@ -1800,7 +1861,7 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                 },
 
                 printFormTechniqueFullActionDisplay = function () {
-                    let techniqueDisplayBuilder = new TechniqueRepeaterDisplayBuilderUsable(WuxDef.Get("Action"));
+                    let techniqueDisplayBuilder = new TechniqueRepeaterDisplayBuilderStarred(WuxDef.Get("Action"));
                     return `<input type="hidden" name="${WuxDef.GetAttribute("Action_Use")}" value="" />
                     <input type="hidden" name="${getActionTypeAttribute("TechName", WuxDef._max)}" value="" />
                     ${techniqueDisplayBuilder.print()}`;

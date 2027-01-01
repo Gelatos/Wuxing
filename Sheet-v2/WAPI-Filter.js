@@ -77,9 +77,49 @@ var WuxTechSections = WuxTechSections || (function () {
                 keys.indexOf(getKey(a.action)) - keys.indexOf(getKey(b.action)) || a.name.localeCompare(b.name));
         },
         // A basic action's own attribute: "_techshown", "_techunusable" (why it can't be used, or "0")
-        // or "_techeffects" (its effects are collapsed).
+        // "_techeffects" (its effects are collapsed), "_techopen" ("on" while its line shows its
+        // card) or a text with the character's numbers (statTexts). A consumable has the last two.
         getBasicVariable = function (technique, suffix) {
             return technique.createDefinition(WuxDef.Get("Technique")).getVariable(suffix);
+        },
+        // Every consumable with a technique, by kind, as the shop lists them.
+        getConsumables = function () {
+            return WuxDef.Filter([new DatabaseFilterData("group", "ConsuType")]).flatMap(consuType =>
+                WuxItems.Filter(new DatabaseFilterData("group", consuType.descriptions[0].split(":")[1])))
+                .filter(item => item != undefined && item.hasTechnique);
+        },
+        // The texts of a basic action or a consumable that can have the character's stats in them,
+        // by the suffix of their attribute (getBasicVariable): its one-line version, and its
+        // card's effects, check title and Will Break effects. handler: the character's stats;
+        // without it they are named ("[PT] Force").
+        statTexts = {
+            _techline: (technique, handler) => new TechniqueShortEffects(technique, handler).getText() || technique.flavorText || "0",
+            _techcore: (technique, handler) => getCardText(technique, handler, "coreEffect", data => data.getCoreEffects("\n")),
+            _techskill: (technique, handler) => getCardText(technique, handler, "checkEffect", data => data.checkType),
+            _techcheck: (technique, handler) => getCardText(technique, handler, "checkEffect", data => data.getCheckEffects("\n")),
+            _techbreak: (technique, handler) => getCardText(technique, handler, "willBreakEffect", data => data.getWillBreakEffects("\n"))
+        },
+        getCardText = function (technique, handler, part, getText) {
+            let displayData = new TechniqueDisplayData(technique, undefined, handler);
+            return displayData[part] == "" ? "0" : getText(displayData);
+        },
+        getStatText = function (technique, suffix, handler) {
+            return statTexts[suffix](technique, handler);
+        },
+        // Whether that text has the character's own numbers in it. The worker writes those
+        // (syncStatTexts, Worker-Actions.js); the others are printed into the sheet.
+        hasStatText = function (technique, suffix) {
+            return getStatText(technique, suffix, {
+                useAttributeReferences: true,
+                getGroupCheckVariable: getGroupCheckVariable,
+                parseString: () => "0",
+                parseInt: () => 0
+            }).includes("@{");
+        },
+        // Every text the worker writes: {technique, suffix}.
+        getStatTexts = function () {
+            return getBasicTechniques().concat(getConsumables().map(item => item.technique)).flatMap(technique =>
+                Object.keys(statTexts).filter(suffix => hasStatText(technique, suffix)).map(suffix => ({technique: technique, suffix: suffix})));
         },
         // Whether only some characters can use it, so its card waits for the worker to show it.
         isRestricted = function (technique) {
@@ -99,6 +139,11 @@ var WuxTechSections = WuxTechSections || (function () {
         // Whether a section's basic actions are folded away: "on" = folded.
         getBasicFoldVariable = function (action) {
             return WuxDef.GetVariable("Action_BasicTechniques", `_${getKey(action).toLowerCase()}${WuxDef._expand}`);
+        },
+        // Whether a section's techniques without a star are listed: "on" = listed, otherwise folded
+        // away while the section has starred ones. Only the stylesheet reads it.
+        getOthersFoldVariable = function (action) {
+            return WuxDef.GetVariable("Action_OtherTechniques", `_${getKey(action).toLowerCase()}${WuxDef._expand}`);
         },
         // The same for every section that has basic actions.
         getBasicFoldVariables = function () {
@@ -175,10 +220,15 @@ var WuxTechSections = WuxTechSections || (function () {
         GetStageClasses: getStageClasses,
         GetBasicTechniques: getBasicTechniques,
         GetBasicVariable: getBasicVariable,
+        GetConsumables: getConsumables,
+        GetStatText: getStatText,
+        HasStatText: hasStatText,
+        GetStatTexts: getStatTexts,
         IsRestricted: isRestricted,
         GetGroupCheckVariable: getGroupCheckVariable,
         GetBasicGroupChecks: getBasicGroupChecks,
         GetBasicFoldVariable: getBasicFoldVariable,
+        GetOthersFoldVariable: getOthersFoldVariable,
         GetBasicFoldVariables: getBasicFoldVariables,
         GetBasicFoldButtonVariable: getBasicFoldButtonVariable,
         GetTurnVariable: getTurnVariable,

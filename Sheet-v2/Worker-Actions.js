@@ -34,6 +34,7 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
             formeTech.addCharacterFormulaAttributes(characterAttrHandler);
             characterAttrHandler.addGetAttrCallback(function () {
                 formeTech.syncBasicGroupChecks(attrHandler, characterAttrHandler);
+                formeTech.syncStatTexts(attrHandler, characterAttrHandler);
                 return formeTech.readOutOfDateRows(attrHandler, characterAttrHandler, forceRebuild).then(function () {
                     formeTech.updateDataAndVisibilityOfRepeaterTechniques(attrHandler, characterAttrHandler, forceRebuild);
                     formeTech.addMissingCustomTechniques(attrHandler, characterAttrHandler);
@@ -1110,7 +1111,7 @@ var WuxWorkerActionsService = WuxWorkerActionsService || (function () {
 // Bump whenever the code that builds a technique row's display changes (effect text,
 // roll template, buttons) so every row rebuilds once to pick the change up. Stored as the
 // first part of each row's stat signature (see getCharacterStatSignature).
-const FormeTechniqueRowDisplayVersion = "14";
+const FormeTechniqueRowDisplayVersion = "16";
 
 // The techniques of a learned style (its key) or job (its name), for the Styles and Job
 // filters' dropdowns (WuxTechSections.PickFilters).
@@ -1262,14 +1263,15 @@ class FormeTechniqueDatabaseBase {
     getSortOrderAttribute(repeaterId) {
         return `_reporder_${WuxDef.GetVariable(repeaterId)}`;
     }
-    // Sorts each section by name. Rows that aren't showing are sorted too, so equipping or
+    // Sorts each section by Qi cost, then name. Rows that aren't showing are sorted too, so equipping or
     // unequipping something moves nothing. attrHandler has the sections' stored order: a
     // section already in order is left alone - Roll20 redraws the whole section on every
     // setSectionOrder call.
     setSortOrder(attrHandler) {
         this.repeaterIds.forEach((repeaterId) => {
             let rowIds = this.rowIds[repeaterId];
-            let sortedIds = Object.keys(rowIds).sort((a, b) => a.localeCompare(b)).map(name => rowIds[name]);
+            let getQi = name => parseInt(this.techDictionary.get(name).technique.getQi()) || 0;
+            let sortedIds = Object.keys(rowIds).sort((a, b) => getQi(a) - getQi(b) || a.localeCompare(b)).map(name => rowIds[name]);
             if (sortedIds.length < 2) {
                 return;
             }
@@ -1437,6 +1439,7 @@ class FormeTechniqueDatabaseBase {
         let technique = techniqueData.technique;
         let signature = this.getCharacterStatSignature(techniqueData, characterAttrHandler);
         techniqueAttributeHandler.setTechniqueInfo(technique, true, characterAttrHandler);
+        techniqueAttributeHandler.setShortEffects(technique, characterAttrHandler);
         techniqueAttributeHandler.setStatSignature(signature);
     }
     setRowIsSet(techniqueAttributeHandler, techniqueData, id) {
@@ -1706,7 +1709,8 @@ class FormeTechniqueDatabase extends FormeTechniqueDatabaseBase {
     // they show and why the character can't use them.
     getBasicSyncVariables() {
         let variables = [WuxTechSections.GetSheetNameVariable()]
-            .concat(WuxTechSections.GetBasicGroupChecks().map(WuxTechSections.GetGroupCheckVariable));
+            .concat(WuxTechSections.GetBasicGroupChecks().map(WuxTechSections.GetGroupCheckVariable))
+            .concat(WuxTechSections.GetStatTexts().map(text => WuxTechSections.GetBasicVariable(text.technique, text.suffix)));
         WuxTechSections.GetBasicTechniques().forEach((technique) => {
             if (WuxTechSections.IsRestricted(technique)) {
                 variables.push(WuxTechSections.GetBasicVariable(technique, "_techshown"),
@@ -1804,6 +1808,9 @@ class FormeTechniqueDatabase extends FormeTechniqueDatabaseBase {
         WuxTechSections.GetBasicGroupChecks().forEach((groupName) => {
             characterAttrHandler.addMod(this.getGroupSkillVariables(groupName));
         });
+        WuxTechSections.GetStatTexts().forEach((text) => {
+            characterAttrHandler.addMod(this.getCharacterFormulaAttributes(text.technique));
+        });
     }
     getGroupSkillVariables(groupName) {
         return WuxDef.GetGroupVariables(new DatabaseFilterData("subGroup", groupName));
@@ -1813,6 +1820,14 @@ class FormeTechniqueDatabase extends FormeTechniqueDatabaseBase {
         WuxTechSections.GetBasicGroupChecks().forEach((groupName) => {
             let highest = Math.max(0, ...this.getGroupSkillVariables(groupName).map(variable => characterAttrHandler.parseInt(variable)));
             this.updateIfChanged(attrHandler, WuxTechSections.GetGroupCheckVariable(groupName), highest);
+        });
+    }
+    // The lines and card texts of basic actions and consumables that have the character's numbers
+    // in them.
+    syncStatTexts(attrHandler, characterAttrHandler) {
+        WuxTechSections.GetStatTexts().forEach((text) => {
+            this.updateIfChanged(attrHandler, WuxTechSections.GetBasicVariable(text.technique, text.suffix),
+                WuxTechSections.GetStatText(text.technique, text.suffix, characterAttrHandler));
         });
     }
     // callback(technique, rank, source)

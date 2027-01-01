@@ -647,7 +647,7 @@ var GearBuilder = GearBuilder || (function () {
             output += listenerEquipConsumable();
             output += listenerUnequipConsumable();
             output += listenerRemoveFromBelt();
-            output += listenerLeaveDeleteMode();
+            output += listenerLeaveModes();
             output += listenerConsumableUsedByApi();
             output += listenerDeleteRepeatingConsumable();
             output += listenerBuySyncedConsumable();
@@ -776,9 +776,9 @@ var GearBuilder = GearBuilder || (function () {
                 [`${WuxDef.GetVariable("RepeatingConsumables")}:${WuxDef.GetVariable("Gear_Equip")}`],
                 `WuxWorkerGear.EquipConsumable(eventinfo)`, true);
         },
-        // Going to another page leaves the Inventory page's Delete Mode.
-        listenerLeaveDeleteMode = function () {
-            return WuxSheetBackend.OnChange([WuxDef.GetVariable("Page")], `WuxWorkerGear.LeaveDeleteMode()`, true);
+        // Going to another page leaves the Inventory page's Give, Sell or Delete Mode.
+        listenerLeaveModes = function () {
+            return WuxSheetBackend.OnChange([WuxDef.GetVariable("Page")], `WuxWorkerGear.LeaveModes()`, true);
         },
         // The belt tiles' × buttons (Gear page, Consumables), and their Delete in Delete Mode.
         // The API's Consume Resources writes the belt's build with setWithWorker after

@@ -115,7 +115,9 @@ var WuxSheetMain = WuxSheetMain || (function () {
         ${contents}
         </div>
         ${buildSpendingWarning()}
-        ${buildDeleteFooter()}
+        ${buildModeFooter("Delete")}
+        ${buildModeFooter("Sell")}
+        ${buildModeFooter("Give")}
         ${WuxSheet.PageSetDisplay("Builder", buildMainFooter())}
         ${WuxSheet.PageSetDisplay("Core", buildPhaseFooter())}
         </div>`;
@@ -129,13 +131,13 @@ var WuxSheetMain = WuxSheetMain || (function () {
             <div class="wuxSpendingWarning"><span class="wuxBeltWarningIcon">!</span><span class="wuxSpendingWarningText" name="${attribute}"></span><div class="wuxSpendingWarningClose"><input type="checkbox" name="${attribute}" value="0"><span>&#215;</span></div></div>`;
         },
 
-        // The Inventory page's footer in Delete Mode (Gear_DeleteMode, DisplayGearSheet in
-        // WuxGS-Base.js), in place of the ones below: a bar that unticks the mode.
-        buildDeleteFooter = function () {
-            let modeDef = WuxDef.Get("Gear_DeleteMode");
-            return `${customInput("hidden", WuxDef.GetAttribute("Page"), "wuxDeletePage-flag", ` value="Origin"`)}
-            ${customInput("hidden", modeDef.getAttribute(), "wuxDeleteMode-flag", ` value="0"`)}
-            <div class="wuxMainFooter wuxBuildFooter wuxDeleteFooter">
+        // The Inventory page's footer in Give, Sell or Delete Mode (Gear_GiveMode and so on;
+        // DisplayGearSheet in WuxGS-Base.js), in place of the ones below: a bar that unticks the mode.
+        buildModeFooter = function (name) {
+            let modeDef = WuxDef.Get(`Gear_${name}Mode`);
+            return `${customInput("hidden", WuxDef.GetAttribute("Page"), "wuxModePage-flag", ` value="Origin"`)}
+            ${customInput("hidden", modeDef.getAttribute(), `wux${name}Mode-flag`, ` value="0"`)}
+            <div class="wuxMainFooter wuxBuildFooter wuxModeFooter">
             <div class="wuxPhaseButton"><input type="checkbox" name="${modeDef.getAttribute()}"><span>Leave ${modeDef.getTitle("")}</span></div>
             </div>`;
         },
@@ -1876,22 +1878,11 @@ var WuxSheetNavigation = WuxSheetNavigation || (function () {
             return `<div class="wuxNavRow">${buildSidebarToggleButton()}${buildManualOpenButton()}${tabs}</div>`;
         },
 
-        // Turns on the Inventory page's Delete Mode (DisplayGearSheet, WuxGS-Base.js), styled as
-        // the Character page's sub-page buttons in the same spot. While it is on, a lit button
-        // that leaves it is here instead, as in the footer bar (buildDeleteFooter).
-        buildDeleteModeButton = function () {
-            let modeDef = WuxDef.Get("Gear_DeleteMode");
-            let button = (title) => buildTabButtonRow(buildTabButton("checkbox", modeDef.getAttribute(), "on", title, ""));
-            return `<input type="hidden" class="wuxDeleteMode-flag" name="${modeDef.getAttribute()}" value="0">
-            <div class="wuxDeleteModeButton" title="${modeDef.getDescription()}">${button(modeDef.getTitle(""))}</div>
-            <div class="wuxLeaveDeleteModeButton">${button(`Leave ${modeDef.getTitle("")}`)}</div>`;
-        },
-
         buildSideTab = function () {
             // The character's Jin. A click opens the sidebar on its Currency section
             // (WuxWorkerGeneral.OpenCurrency, which also unticks the box).
             let jinDisplay = `<div class="wuxSlotSection wuxWealthChip" title="${WuxDef.GetTitle("Title_YourJin")}"><input type="checkbox" name="${WuxDef.GetAttribute("Page_Sidebar", "_currency")}"><span class="wuxSlotData"><span name="${WuxDef.GetAttribute("Jin")}"></span>${WuxSheetMain.JinCoin()}</span></div>`;
-            let contents = WuxSheet.PageDisplay("Gear", `<div class="wuxGearHeaderTools">${buildDeleteModeButton()}${jinDisplay}</div>`);
+            let contents = WuxSheet.PageDisplay("Gear", `<div class="wuxGearHeaderTools">${jinDisplay}</div>`);
 
             for (let pageSet of Object.keys(finishFields)) {
                 let finishField = `${WuxDef.GetAttribute(finishFields[pageSet])}${WuxDef._finish}`;

@@ -174,6 +174,7 @@
 }
 
 .wuxCharacterSheet .wuxSheetBody .wuxTechSection .wuxBasicTechBar,
+.wuxCharacterSheet .wuxSheetBody .wuxTechSection .wuxTechOthersBar,
 .wuxCharacterSheet .wuxSheetBody .wuxTechSection .wuxLearnedTechBar {
     background: #080504;
     border-color: #5d4023;
@@ -190,6 +191,7 @@
 }
 
 .wuxCharacterSheet .wuxSheetBody .wuxActionsPage .wuxTechFilterPresetButton input:checked + span,
+.wuxCharacterSheet .wuxSheetBody .wuxGearFilters .wuxTechFilterPresetButton input:checked + span,
 .wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxTechTurnBar .wuxButton.wuxPageButton.wuxTechTurnEndButton span,
 .wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxCharSwap .wuxJobSelection-flag[value="on"] + .wuxButton.wuxCharSwapChip span,
 .wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxJobSelection .wuxJobSelection-flag[value="on"] + .wuxButton span,

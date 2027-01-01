@@ -1042,12 +1042,14 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
             removeFromBelt(eventinfo, index, true);
         },
 
-        // The player went to another page.
-        leaveDeleteMode = function () {
-            let modeVar = WuxDef.GetVariable("Gear_DeleteMode");
-            getAttrs([modeVar], function (values) {
-                if (values[modeVar] === "on") {
-                    setAttrs({[modeVar]: "0"}, {silent: true});
+        // The player went to another page: turns off Give, Sell and Delete Mode.
+        leaveModes = function () {
+            let modeVars = ["Give", "Sell", "Delete"].map(name => WuxDef.GetVariable(`Gear_${name}Mode`));
+            getAttrs(modeVars, function (values) {
+                let changes = {};
+                modeVars.filter(modeVar => values[modeVar] === "on").forEach(modeVar => changes[modeVar] = "0");
+                if (Object.keys(changes).length > 0) {
+                    setAttrs(changes, {silent: true});
                 }
             });
         },
@@ -2184,7 +2186,7 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
         RefreshSlotStates: refreshSlotStates,
         RemoveFromBelt: removeFromBelt,
         DeleteFromBelt: deleteFromBelt,
-        LeaveDeleteMode: leaveDeleteMode,
+        LeaveModes: leaveModes,
         RefreshBelt: refreshBelt,
         RefreshBeltAfterUse: refreshBeltAfterUse,
         MergeEquippedIntoList: mergeEquippedIntoList,
