@@ -1,6 +1,6 @@
 {
   "tab": "Consumables",
-  "columns": ["Name","Group","Category","Bulk","Value","Traits","Description","ValMod","Skill","DC","Time","Components","Techniques","Version","Action","Generated Groups","Keywords","Impacts","EN Cst","Is Magic","Boon Cst","Limits","Skill#2","Adv?","Range","Target","Size","Requirement","ItemTraits","Trigger","Flavor","Core Defense","Defense","E_Target","E_Type","E_SubType","D_Val","D_Type","Formula","D_Effect","D_Traits","Assessment","Pts","C.Pts","Notes"],
+  "columns": ["Name","Group","Category","Bulk","Value","Traits","Description","ValMod","Skill","DC","Time","Wait","Components","Techniques","Version","Action","Generated Groups","Keywords","Impacts","EN Cst","Is Magic","Boon Cst","Limits","Skill#2","Adv?","Range","Target","Size","Requirement","ItemTraits","Trigger","Flavor","Core Defense","Defense","E_Target","E_Type","E_SubType","D_Val","D_Type","Formula","D_Effect","D_Traits","Assessment","Pts","C.Pts","Notes"],
   "headers": {"Skill#2":"Skill","EN Cst":"Qi Cst","Boon Cst":"Harmony Cst"},
   "rows": [
     {
@@ -958,7 +958,8 @@
       "Description": "A common beer found just about anywhere.",
       "ValMod": 1.5,
       "Skill": "Cook",
-      "Time": 24,
+      "Time": 1,
+      "Wait": 3,
       "Components": "3 Goods_Coastal Wheat; 1 Goods_Yeast        ",
       "Assessment": "",
       "Pts": ""
@@ -973,7 +974,8 @@
       "ValMod": 1.5,
       "Skill": "Cook",
       "DC": 12,
-      "Time": 24,
+      "Time": 1,
+      "Wait": 3,
       "Components": "3 Goods_Maidenhair; 1 Goods_Yeast",
       "Assessment": "",
       "Pts": ""
@@ -988,7 +990,8 @@
       "ValMod": 1.5,
       "Skill": "Cook",
       "DC": 12,
-      "Time": 24,
+      "Time": 1,
+      "Wait": 3,
       "Components": "3 Goods_Thousandcorn; 1 Goods_Honey; 1 Goods_Yeast",
       "Assessment": "",
       "Pts": ""
@@ -1003,7 +1006,8 @@
       "ValMod": 2,
       "Skill": "Cook",
       "DC": 12,
-      "Time": 24,
+      "Time": 1,
+      "Wait": 5,
       "Components": "4 Goods_Thousandcorn; 1 Goods_Yeast",
       "Assessment": "",
       "Pts": ""
@@ -1018,7 +1022,8 @@
       "ValMod": 3,
       "Skill": "Cook",
       "DC": 12,
-      "Time": 24,
+      "Time": 1,
+      "Wait": 5,
       "Components": "3 Goods_Barley; 1 Goods_Yeast",
       "Assessment": "",
       "Pts": ""
@@ -1033,7 +1038,8 @@
       "ValMod": 2,
       "Skill": "Cook",
       "DC": 12,
-      "Time": 24,
+      "Time": 1,
+      "Wait": 5,
       "Components": "3 Goods_Blue Popato; 1 Goods_Yeast",
       "Assessment": "",
       "Pts": ""
@@ -1048,7 +1054,8 @@
       "ValMod": 2,
       "Skill": "Cook",
       "DC": 14,
-      "Time": 24,
+      "Time": 1,
+      "Wait": 7,
       "Components": "3 Goods_Clear Grapes; 1 Goods_Yeast",
       "Assessment": "",
       "Pts": ""
@@ -1063,7 +1070,8 @@
       "ValMod": 2,
       "Skill": "Cook",
       "DC": 14,
-      "Time": 24,
+      "Time": 1,
+      "Wait": 7,
       "Components": "3 Goods_Highland Grapes; 1 Goods_Yeast",
       "Assessment": "",
       "Pts": ""
@@ -1078,7 +1086,8 @@
       "ValMod": 4,
       "Skill": "Cook",
       "DC": 14,
-      "Time": 24,
+      "Time": 1,
+      "Wait": 7,
       "Components": "4 Goods_Clear Grapes; 1 Goods_Highland Grapes; 1 Goods_Yeast",
       "Assessment": ""
     },
@@ -1092,7 +1101,8 @@
       "ValMod": 2,
       "Skill": "Cook",
       "DC": 12,
-      "Time": 24,
+      "Time": 1,
+      "Wait": 5,
       "Components": "3 Goods_Syrup Sugarcane; 1 Goods_Yeast",
       "Assessment": "",
       "Pts": ""
@@ -1107,7 +1117,8 @@
       "ValMod": 5,
       "Skill": "Cook",
       "DC": 15,
-      "Time": 24,
+      "Time": 1,
+      "Wait": 10,
       "Components": "4 GoodsGroup_Sugar; 2 Goods_Honey; 1 Goods_Yeast",
       "Assessment": "",
       "Pts": ""
@@ -1122,7 +1133,8 @@
       "ValMod": 10,
       "Skill": "Cook",
       "DC": 16,
-      "Time": 24,
+      "Time": 1,
+      "Wait": 10,
       "Components": "5 Goods_Ice Grapes; 1 Goods_Yeast",
       "Assessment": "",
       "Pts": ""

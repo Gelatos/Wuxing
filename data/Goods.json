@@ -12,7 +12,7 @@
       "Bulk": 1,
       "Value": 5,
       "Traits": "Flammable; Sturdy",
-      "Description": "A common type of wood. While Pine is the listed value, these statistics are shared amongst all wood.",
+      "Description": "A soft, common wood used for building, furniture, and tool handles. Other ordinary woods use these same statistics.",
       "Affinity": "Wood",
       "Rarity": 1
     },
@@ -22,7 +22,7 @@
       "Bulk": 1,
       "Value": 5,
       "Traits": "Flammable; Flexible",
-      "Description": "Cotton is a naturally occurring staple fiber. Its flexibility, warmth, and ease to grow makes it popular when used to make clothing and fabric.",
+      "Description": "Soft plant fiber spun into thread and woven into cloth.",
       "Affinity": "Wood",
       "Rarity": 1
     },
@@ -32,7 +32,7 @@
       "Bulk": 1,
       "Value": 5,
       "Traits": "Flammable; Flexible",
-      "Description": "This plant is thick and fibrous. It is often used to create durable materials.",
+      "Description": "A coarse plant fiber made into rope, sacks, and paper.",
       "Affinity": "Wood",
       "Rarity": 1
     },
@@ -42,7 +42,7 @@
       "Bulk": 1,
       "Value": 5,
       "Traits": "Sharp; Sturdy; Transparent",
-      "Description": "Glass is a non-crystalline, often transparent amorphous solid, that has widespread practical, technological, and decorative use.",
+      "Description": "Melted sand cooled into a hard, clear sheet. It breaks into sharp pieces.",
       "Affinity": "Fire",
       "Rarity": 1
     },
@@ -52,7 +52,7 @@
       "Bulk": 1,
       "Value": 10,
       "Traits": "Sturdy",
-      "Description": "This type of clay hardens into sturdy rock. It is commonly used when making bricks.",
+      "Description": "Soft earth that hardens when fired, used for bricks, tiles, and pottery.",
       "Affinity": "Earth",
       "Rarity": 1
     },
@@ -62,7 +62,7 @@
       "Bulk": 1,
       "Value": 10,
       "Traits": "Sturdy",
-      "Description": "Granite is a coarse-grained igneous rock.",
+      "Description": "A hard, speckled stone used for walls, floors, and foundations.",
       "Affinity": "Earth",
       "Rarity": 1
     },
@@ -72,7 +72,7 @@
       "Bulk": 1,
       "Value": 15,
       "Traits": "Sharp; Sturdy",
-      "Description": "Iron is one of the most common metals.",
+      "Description": "A common metal used for tools, weapons, and armor.",
       "Affinity": "Metal",
       "Rarity": 1
     },
@@ -82,7 +82,7 @@
       "Bulk": 1,
       "Value": 5,
       "Traits": "Flexible; Frozen",
-      "Description": "Snow is a powdery substance made from solidified water. When this is stored as dust it is typically in water form. Magic can instantly solidify water into snow.",
+      "Description": "Soft, loose ice crystals. When carried as dust it is kept as water, which magic can freeze back into snow.",
       "Affinity": "Water",
       "Rarity": 1
     },
@@ -92,7 +92,7 @@
       "Bulk": 1,
       "Value": 5,
       "Traits": "Frozen; Sharp; Sturdy; Transparent",
-      "Description": "Ice is solid water. When this is stored as dust it is typically in water form. Magic can instantly solidify water into ice.",
+      "Description": "Frozen water, hard and clear. When carried as dust it is kept as water, which magic can freeze back into ice.",
       "Affinity": "Water",
       "Rarity": 1
     },
@@ -102,7 +102,7 @@
       "Bulk": 1,
       "Value": 5,
       "Traits": "Sturdy",
-      "Description": "A lightweight, porous volcanic stone useful for scrubbing and polishing.",
+      "Description": "A light volcanic stone full of tiny holes, used for scrubbing and polishing.",
       "Affinity": "Earth",
       "Location": "Volcanic",
       "Rarity": 1
@@ -113,7 +113,7 @@
       "Bulk": 1,
       "Value": 8,
       "Traits": "Sturdy",
-      "Description": "A dense, dark volcanic rock formed from rapidly cooled lava.",
+      "Description": "A dense, dark stone formed from cooled lava.",
       "Affinity": "Earth",
       "Location": "Volcanic",
       "Rarity": 1
@@ -124,7 +124,7 @@
       "Bulk": 1,
       "Value": 90,
       "Traits": "Flammable; Sturdy",
-      "Description": "Ironwood is a sturdy and rare tree that is unnaturally hard as it has grown with iron.",
+      "Description": "Wood from a rare tree that takes up iron as it grows. It is far harder than ordinary wood.",
       "Affinity": "Wood; Metal",
       "Rarity": 2
     },
@@ -134,7 +134,7 @@
       "Bulk": 1,
       "Value": 60,
       "Traits": "Sharp; Transparent",
-      "Description": "This glass found near volcanoes has a light red tint. It is stronger than most glass and leaves burns when swung.",
+      "Description": "Red-tinted glass found near volcanoes. It is stronger than ordinary glass, and its edge burns what it cuts.",
       "Affinity": "Fire",
       "Rarity": 2
     },
@@ -144,7 +144,7 @@
       "Bulk": 1,
       "Value": 30,
       "Traits": "Sturdy; Transparent",
-      "Description": "This rock has a transparent sheen that hides a strong durability.",
+      "Description": "A clear stone that is much tougher than glass.",
       "Affinity": "Earth",
       "Rarity": 2
     },
@@ -154,7 +154,7 @@
       "Bulk": 1,
       "Value": 30,
       "Traits": "Sharp; Sturdy",
-      "Description": "This enhanced steel is made from ether and does not occur naturally in the world.",
+      "Description": "Refined iron that is harder and holds a better edge.",
       "Affinity": "Metal",
       "Rarity": 2
     },
@@ -164,7 +164,7 @@
       "Bulk": 1,
       "Value": 60,
       "Traits": "Frozen; Sharp; Sturdy",
-      "Description": "This type of ice is incredibly thick and sturdy as the ice has frozen in one large mass all at once. It has become completely opaque with a slight tint of blue.",
+      "Description": "Thick, blue-white ice that froze all at once. It is much harder than ordinary ice and can't be seen through.",
       "Affinity": "Water",
       "Rarity": 2
     },
@@ -174,7 +174,7 @@
       "Bulk": 1,
       "Value": 210,
       "Traits": "Sharp; Transparent",
-      "Description": "Magically created glass that is tough and sturdy glass has a faint green tint. It burns with acid when it is used to strike.",
+      "Description": "Magically made glass with a green tint. It is stronger than ordinary glass, and its edge burns like acid.",
       "Affinity": "Wood; Fire",
       "Rarity": 3
     },
@@ -184,7 +184,7 @@
       "Bulk": 1,
       "Value": 210,
       "Traits": "Sharp; Transparent",
-      "Description": "This magically created glass has a light red tint like fireglass. It is stronger than its natural brother and likewise leaves burns when swung.",
+      "Description": "Magically made glass with a red tint. It is stronger than fireglass, and its edge burns what it cuts.",
       "Affinity": "Fire; Earth",
       "Rarity": 3
     },
@@ -194,7 +194,7 @@
       "Bulk": 1,
       "Value": 150,
       "Traits": "Sharp; Sturdy",
-      "Description": "Platinum is one of the strongest metals in existance. It is sought for its incredible durability.",
+      "Description": "A pale metal that is stronger than steel and very hard to damage.",
       "Affinity": "Metal",
       "Rarity": 3
     },
@@ -204,7 +204,7 @@
       "Bulk": 1,
       "Value": 150,
       "Traits": "Sturdy",
-      "Description": "A magically created material that is an earthy red in color. It's well known for its incredible durability.\n\nThis material is aspected to Fire but is also resistant to Metal.",
+      "Description": "A magically made, earthy red material that is very hard to break.",
       "Affinity": "Fire; Earth",
       "Rarity": 3
     },
@@ -214,7 +214,7 @@
       "Bulk": 1,
       "Value": 300,
       "Traits": "Sharp; Sturdy",
-      "Description": "This black stone is the strongest, naturally occuring, material that is known to man. Incredibly rare, it is sought for its strength.",
+      "Description": "A rare black stone, the strongest material found in nature.",
       "Affinity": "Metal; Earth",
       "Rarity": 4
     },
@@ -224,7 +224,7 @@
       "Bulk": 1,
       "Value": 240,
       "Traits": "Sharp; Sturdy",
-      "Description": "A magically created metal made with water to create a remarkably light material with incredible strength.",
+      "Description": "A magically made metal formed with water. It is very strong and unusually light.",
       "Affinity": "Metal; Water",
       "Rarity": 4
     },
@@ -234,7 +234,7 @@
       "Bulk": 1,
       "Value": 360,
       "Traits": "Sharp; Sturdy",
-      "Description": "This obsidian has a white, metallic sheen. It has been created magically and only by the most powerful of mages.",
+      "Description": "Obsidian with a white, metallic sheen. Only the most powerful mages can make it.",
       "Affinity": "Metal; Earth",
       "Rarity": 4
     },
@@ -244,7 +244,7 @@
       "Bulk": 1,
       "Value": 300,
       "Traits": "Sharp; Sturdy",
-      "Description": "This pure white crystal-like substance is cold to the touch like ice but strangely doesn't melt.",
+      "Description": "A pure white crystal that is as cold as ice but never melts.",
       "Affinity": "Water; Earth",
       "Rarity": 4
     },
@@ -257,7 +257,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "Water",
+      "Description": "Clean, fresh water for drinking, cooking, and mixing.",
       "Affinity": "Water",
       "Rarity": 1
     },
@@ -268,7 +268,7 @@
       "Bulk": 1,
       "Value": 15,
       "Traits": "Edible",
-      "Description": "Created from beast bones, this protein is squishy and has a neutral flavor.",
+      "Description": "A soft gel with little flavor, boiled from beast bones and used to thicken food.",
       "Affinity": "Wood",
       "Rarity": 1
     },
@@ -279,6 +279,7 @@
       "Bulk": 1,
       "Value": 5,
       "Traits": "Edible",
+      "Description": "Oil pressed from plants, used for frying and dressing food.",
       "Affinity": "Fire",
       "Rarity": 1
     },
@@ -289,7 +290,7 @@
       "Bulk": 1,
       "Value": 5,
       "Traits": "Edible",
-      "Description": "Oil.",
+      "Description": "Plain oil for cooking and for burning in lanturns and stoves.",
       "Affinity": "Fire",
       "Rarity": 1
     },
@@ -299,7 +300,7 @@
       "Bulk": 1,
       "Value": 10,
       "Traits": "Edible",
-      "Description": "A variety of common spices used to enhance the properties of ingredients.",
+      "Description": "A mix of common spices that strengthens the effect of other ingredients.",
       "Affinity": "Wood",
       "Rarity": 1
     },
@@ -308,7 +309,7 @@
       "Group": "Goods",
       "Bulk": 1,
       "Value": 120,
-      "Description": "A variety of gears, shaped metals, and widgets to build mechanical devices.",
+      "Description": "Gears, springs, and shaped metal pieces for building mechanical devices.",
       "Affinity": "Metal",
       "Rarity": 2
     },
@@ -318,7 +319,7 @@
       "Category": "Acid",
       "Bulk": 1,
       "Value": 15,
-      "Description": "A common acid.",
+      "Description": "A common acid used for etching and cleaning metal.",
       "Affinity": "Wood",
       "Rarity": 1
     },
@@ -328,7 +329,7 @@
       "Category": "Gear",
       "Bulk": 1,
       "Value": 15,
-      "Description": "You can use this thick block of soap to scrub clothes, pots, linens, or anything else that might be dirty. ",
+      "Description": "A block of soap for washing clothes, dishes, and people.",
       "Affinity": "Wood",
       "Rarity": 1
     },
@@ -338,7 +339,7 @@
       "Category": "Gear",
       "Bulk": 1,
       "Value": 5,
-      "Description": "This mineral is very attractive.",
+      "Description": "A piece of magnetic metal that pulls on iron.",
       "Affinity": "Metal",
       "Rarity": 1
     },
@@ -348,7 +349,7 @@
       "Category": "Wax",
       "Bulk": 1,
       "Value": 5,
-      "Description": "Waxes are a diverse class of organic compounds that are malleable solids.",
+      "Description": "Soft wax from beehives, used for candles and for waterproofing cloth.",
       "Affinity": "Wood",
       "Rarity": 1
     },
@@ -357,7 +358,7 @@
       "Group": "Goods",
       "Bulk": 1,
       "Value": 3,
-      "Description": "A low grade alcohol for disinfecting.",
+      "Description": "Low-grade alcohol for cleaning wounds and tools.",
       "Affinity": "Water",
       "Rarity": 1
     },
@@ -367,7 +368,7 @@
       "Category": "Explosive",
       "Bulk": 1,
       "Value": 15,
-      "Description": "A powdery substance that explodes when ignited.",
+      "Description": "A powder that explodes when lit, used in bombs.",
       "Affinity": "Fire",
       "Rarity": 2
     },
@@ -377,7 +378,7 @@
       "Bulk": 1,
       "Value": 15,
       "Traits": "Sharp; Sturdy",
-      "Description": "Nickel is a slightly golden, common metal.",
+      "Description": "A common metal with a faint gold color, used in most magitech devices.",
       "Affinity": "Metal",
       "Rarity": 1
     },
@@ -387,7 +388,7 @@
       "Bulk": 1,
       "Value": 60,
       "Traits": "Sturdy",
-      "Description": "This brittle, orange crystal can hold onto ki-infused magical energy incredibly well.",
+      "Description": "A brittle orange crystal that stores magical energy well.",
       "Affinity": "Earth",
       "Rarity": 2
     },
@@ -397,7 +398,7 @@
       "Bulk": 1,
       "Value": 90,
       "Traits": "Sturdy",
-      "Description": " In its most pure form, this is a beautiful clear gemstone with an incredible durability. However most often it is most often found in a variety of different colors swirling with a hazy energy within. What is uniquely special about this gemstone is when it is formed it quickly takes on an elemental property of the environment it is placed within. Green mana gems are associated with wood, red with fire, yellow with earth, violet with metal, and blue with water.\n\nMana gems that have a spirit manifest within them have especially interesting qualities. If both the spirit and the mana gem's elemental affinity match, then the gem can glow a soft light at the spirit's whim. More incredibly, an ethereal caster can cast spells through the mana gem if a spirit is within it. See <a href='character-casting.html#gemCasting'>Gem Casting</a> for more information.",
+      "Description": "A gemstone that takes on the element of the place where it forms: green for Wood, red for Fire, yellow for Earth, violet for Metal, and blue for Water. A spirit of the same element living inside it can make it glow.",
       "Affinity": "Earth",
       "Rarity": 2
     },
@@ -407,7 +408,7 @@
       "Bulk": 1,
       "Value": 30,
       "Traits": "Sharp; Transparent",
-      "Description": "Morillite is a crystal that is brittle like glass. It can form in a variety of colors but is most often a soft vermillion. When magical energy flows through it, the crystal will shine. It seems to have properties that allow it to hold ki temporarily.",
+      "Description": "A brittle crystal, usually pale red, that shines when magical energy flows through it. It can hold that energy for a short time.",
       "Affinity": "Earth",
       "Rarity": 2
     },
@@ -417,7 +418,7 @@
       "Bulk": 1,
       "Value": 60,
       "Traits": "Sturdy",
-      "Description": "Sigilite, or more well known as binding stone, is a black stone with a glass-like sheen. When placed in close proximity to a source of ki, it disrupts its creation preventing magical effects from occurring. Because of this property, binding stone is often used in restraints to inhibit the casting of magic while not restricting the wearer's movement.\n\nSigilite's range to disrupt ki is dependant on the amount concentrated in an area. 1 lb. of Sigilite can disrupt ki up to 1 foot away maximizing out to 10 feet for 10 lbs. of Sigilite. Often when making restraints, Sigilite will be used in amounts as small as 0.1 lb as a cost saving alternative due to the closeness of the restraints to the ki source.",
+      "Description": "A glassy black stone, also called binding stone, that stops magic from forming close to it. It is used in restraints for mages.",
       "Affinity": "Earth",
       "Rarity": 2
     },
@@ -426,7 +427,7 @@
       "Group": "Material",
       "Bulk": 1,
       "Value": 30,
-      "Description": "A valuable metal that has a shimmery appearance. Is often used in technology and jewelry.",
+      "Description": "A bright, valuable metal used in jewelry and devices.",
       "Affinity": "Metal",
       "Rarity": 2
     },
@@ -435,7 +436,7 @@
       "Group": "Material",
       "Bulk": 1,
       "Value": 100,
-      "Description": "While valuable for its appearance and use as currency, gold has its uses in magical application too. Gold has the unique property of acting as a mana stabilizer, able to prevent mana from separating. This has made gold important in day to day life, used in building and item construction frequently.\n\nOnce gold has been mixed with an object, it masks magical energy making it difficult to detect. The object becomes almost impossible to tell apart from an object made from natural forming substances.\n\nGold formed into a magical item often has the gold deep within the object, stretched thin and weaving all over the interior of the object to ensure a stable material. Skilled artisans may use the gold to create more intricate designs on the surface. Gold has always been a beautiful accent to a piece and to use it creatively in an item is a sign of artistic talent of the craftsman.",
+      "Description": "A valuable metal used for money and jewelry. Worked into a magically made item, it keeps the item from breaking down and hides its magic.",
       "Affinity": "Metal",
       "Rarity": 2
     },
@@ -444,7 +445,7 @@
       "Group": "Material",
       "Bulk": 1,
       "Value": 120,
-      "Description": "Ventu Stone is a type of green emerald with a swirling, wind-like, core. This wind is ether that creates a unique magical resonance. Those with communication spells can target the ventu stone itself instead of a location to deliver their messages, as long as they are aware of the magical resonance. The holder of the ventu stone can then put a little magical energy into the stone to hear the message. This message is communicated directly to the person that supplies the magic.",
+      "Description": "A green stone with a moving, wind-like core. Someone who knows the stone's resonance can send a communication spell to it, and whoever holds it can use a little magic to hear the message.",
       "Affinity": "Metal",
       "Rarity": 2
     },
@@ -454,7 +455,7 @@
       "Bulk": 1,
       "Value": 250,
       "Traits": "Transparent",
-      "Description": "Colloquially called Spirit Stone, Pnevmarite is a violet stone with an amber glow has the unique property of repelling spirits from passing through its aura. It effectively prevents manifestation by spirits.\n\nHowever, while Pnevmarite can prevent spirits from manifesting and possession, it cannot prevent a spirit from entering its aura if a spirit has already manifested in a creature or object that is entering the Pnevmarite protected area.\n\nPnevmarite has a secondary property. It is capable of storing mana within it to release it at a later time. This property is still being explored and as such the limits of pnevarmite are currently unknown.",
+      "Description": "A violet stone with an amber glow, also called Spirit Stone. Spirits can't come near it unless they are already inside a creature or object. It also stores magical energy, which powers magitech.",
       "Affinity": "Earth",
       "Rarity": 3
     },
@@ -500,7 +501,7 @@
       "Category": "Bone",
       "Bulk": 2,
       "Value": 10,
-      "Description": "A large white bone from a beast.",
+      "Description": "A large, heavy bone from a beast.",
       "Affinity": "Metal",
       "Location": "Beast"
     },
@@ -510,7 +511,7 @@
       "Category": "Bone",
       "Bulk": 1,
       "Value": 5,
-      "Description": "A hollow bone of a bird.",
+      "Description": "A light, hollow bone from a bird.",
       "Affinity": "Metal",
       "Location": "Bird"
     },
@@ -520,7 +521,7 @@
       "Category": "Bone",
       "Bulk": 2,
       "Value": 5,
-      "Description": "A large bone from a lizard.",
+      "Description": "A thick bone from a large lizard.",
       "Affinity": "Metal",
       "Location": "Lizard"
     },
@@ -530,7 +531,7 @@
       "Category": "Pelt",
       "Bulk": 5,
       "Value": 45,
-      "Description": "A portion of the pelt of a beast.",
+      "Description": "A piece of furred hide from a beast.",
       "Affinity": "Earth",
       "Location": "Beast"
     },
@@ -540,7 +541,7 @@
       "Category": "Pelt",
       "Bulk": 3,
       "Value": 20,
-      "Description": "The feathers and skin of a bird.",
+      "Description": "The skin of a bird with the feathers still on.",
       "Affinity": "Earth",
       "Location": "Bird"
     },
@@ -550,7 +551,7 @@
       "Category": "Pelt",
       "Bulk": 5,
       "Value": 15,
-      "Description": "The rough hide of a large lizard.",
+      "Description": "Rough, scaly hide from a large lizard.",
       "Affinity": "Earth",
       "Location": "Lizard"
     },
@@ -1783,7 +1784,7 @@
       "Category": "Explosive",
       "Bulk": 1,
       "Value": 10,
-      "Description": "A black powder used to create explosions.",
+      "Description": "A yellow mineral powder that burns easily, used to make explosives.",
       "Affinity": "Fire",
       "Location": "Mountain; Volcanic",
       "Rarity": 1
@@ -1829,7 +1830,7 @@
       "Group": "Compound",
       "Bulk": 1,
       "Value": 35,
-      "Description": "Ignarock is a dense, dark red-brown stone veined with glowing orange fissures that pulse faintly with inner heat. When exposed to friction, pressure, or ki, Ignarock rapidly generates intense warmth, making it highly prized for heating devices and forging tools.",
+      "Description": "A dark red stone with glowing orange cracks. It heats up quickly when rubbed, pressed, or touched by magic, so it is used in heaters and forges.",
       "Affinity": "Fire",
       "Location": "Mountain; Volcanic",
       "Rarity": 2
@@ -2058,7 +2059,7 @@
       "Bulk": 1,
       "Value": 20,
       "Traits": "Sturdy; Transparent",
-      "Description": "Fossilized tree resin found in old-growth forests, prized for trapping small insects in perfect clarity.",
+      "Description": "Hardened tree resin from old forests, clear and golden. Some pieces have an insect trapped inside.",
       "Affinity": "Earth",
       "Location": "Forest",
       "Rarity": 2
@@ -2070,7 +2071,7 @@
       "Bulk": 1,
       "Value": 8,
       "Traits": "Flammable",
-      "Description": "A sticky sap collected from forest conifers, used as a natural adhesive and fire starter.",
+      "Description": "Sticky sap from pine trees, used as glue and to start fires.",
       "Affinity": "Wood",
       "Location": "Forest",
       "Rarity": 1
@@ -2255,7 +2256,7 @@
       "Bulk": 1,
       "Value": 8,
       "Traits": "Flammable",
-      "Description": "Dense, compacted plant matter dug from the bog. It burns slow and hot once dried.",
+      "Description": "Packed plant matter dug from bogs. Once dried, it burns slowly and hot.",
       "Affinity": "Wood",
       "Location": "Swamp",
       "Rarity": 1
@@ -2266,7 +2267,7 @@
       "Bulk": 1,
       "Value": 5,
       "Traits": "Flexible",
-      "Description": "Tall, fibrous stalks harvested from the swamp's edge, woven into baskets and thatch.",
+      "Description": "Tall stalks from the edges of swamps, woven into baskets, mats, and roofs.",
       "Affinity": "Wood",
       "Location": "Swamp",
       "Rarity": 1
@@ -2276,7 +2277,7 @@
       "Group": "Animal Good",
       "Bulk": 1,
       "Value": 10,
-      "Description": "A blood-feeding worm found clinging to submerged roots. Used in old medicine to treat swelling and poor circulation.",
+      "Description": "A blood-sucking worm from swamp water, used in old medicine for swelling and poor circulation.",
       "Affinity": "Water",
       "Location": "Swamp",
       "Rarity": 1
@@ -2287,7 +2288,7 @@
       "Category": "Explosive",
       "Bulk": 1,
       "Value": 12,
-      "Description": "A flammable gas that bubbles up from the decaying muck of the swamp.",
+      "Description": "A flammable gas collected where it bubbles up from swamp mud.",
       "Affinity": "Fire",
       "Location": "Swamp",
       "Rarity": 1
@@ -2406,7 +2407,7 @@
       "Category": "Explosive",
       "Bulk": 1,
       "Value": 30,
-      "Description": "A crystallized deposit of sulfur and mineral salts found near active vents, highly combustible.",
+      "Description": "A crystal of sulfur and mineral salts found near volcanic vents. It catches fire very easily.",
       "Affinity": "Fire",
       "Location": "Volcanic; Mountain",
       "Rarity": 2
@@ -2416,7 +2417,7 @@
       "Group": "Animal Good",
       "Bulk": 1,
       "Value": 25,
-      "Description": "The heat-resistant wing of a moth that nests near active volcanic vents.",
+      "Description": "A heat-resistant wing from a moth that lives near volcanic vents.",
       "Affinity": "Fire",
       "Location": "Volcanic",
       "Rarity": 2
@@ -2501,7 +2502,7 @@
       "Category": "Pelt",
       "Bulk": 4,
       "Value": 40,
-      "Description": "A thick, coarse hide from a plains bison, prized for durable leatherwork.",
+      "Description": "Thick, coarse hide from a bison, used for sturdy leather.",
       "Affinity": "Earth",
       "Location": "Plains",
       "Rarity": 1
@@ -2721,7 +2722,7 @@
       "Bulk": 1,
       "Value": 5,
       "Traits": "Flexible; Sturdy",
-      "Description": "Tough, flexible vines harvested from the jungle canopy, used for binding and weaving.",
+      "Description": "Tough, flexible strands from jungle vines, used for tying and weaving.",
       "Affinity": "Wood",
       "Location": "Jungle",
       "Rarity": 1
@@ -2744,7 +2745,7 @@
       "Category": "Pelt",
       "Bulk": 3,
       "Value": 60,
-      "Description": "The spotted hide of a jungle predator, valued for its exotic pattern.",
+      "Description": "The spotted fur of a jungle cat, bought mostly for its looks.",
       "Affinity": "Earth",
       "Location": "Jungle",
       "Rarity": 2

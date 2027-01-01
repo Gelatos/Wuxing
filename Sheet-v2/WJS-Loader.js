@@ -1,4 +1,11 @@
-var wuxCurrentVersion = "2.1.13";
+var wuxCurrentVersion = "2.1.14";
+
+// Ingredients the API handed out had no description, value, type or traits: fills them in.
+var upgrade_to_2_1_14 = function (currentVersion) {
+	let attributeHandler = loaderAttrubuteHandler(currentVersion, "2.1.14");
+	WuxWorkerGear.FillGoodsDetails(attributeHandler);
+	attributeHandler.run();
+};
 
 // Attributes can be Peerless (+4) from CR 4: stores how many the character may have.
 var upgrade_to_2_1_13 = function (currentVersion) {
@@ -1558,6 +1565,9 @@ var versioning = function () {
 			case wuxCurrentVersion:
 				console.log(`Wuxing Sheet modified from 5th Edition OGL by Roll20 v${wuxCurrentVersion}`);
 				WuxWorkerActions.RemoveDuplicateTechniques().then(WuxWorkerActions.CheckPickFilters);
+				break;
+			case "2.1.13":
+				upgrade_to_2_1_14(v["version"]);
 				break;
 			case "2.1.12":
 				upgrade_to_2_1_13(v["version"]);

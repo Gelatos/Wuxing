@@ -169,13 +169,13 @@
     {
       "Name": "Advancement",
       "Group": "Type",
-      "Description": "Heroic characters gain Training Points instead: one per level, plus any bonus Training Points converted from PP."
+      "Description": "Heroic characters gain Training Points instead: one per level, plus any Extra Training."
     },
     {
       "Name": "Training",
       "Title": "Training Points",
       "Group": "Type",
-      "Description": "Training Points are extra build points for heroic characters. A heroic character has Training Points equal to their level, plus any bonus Training Points converted from PP. They are spent for you: once your Job, Style or Knowledge points run out, the next points in those sections come from Training Points, and removing a choice gives Training Points back first. A job costs two Training Points; a style or knowledge point costs one.",
+      "Description": "Training Points are extra build points for heroic characters. A heroic character has Training Points equal to their level, plus any Extra Training. They are spent for you: once your Job, Style or Knowledge points run out, the next points in those sections come from Training Points, and removing a choice gives Training Points back first. A job costs two Training Points; a style or knowledge point costs one.",
       "Abbr": "Trn",
       "Variable": "trn",
       "Is Resourse": true
@@ -183,7 +183,7 @@
     {
       "Name": "Training",
       "Group": "Type",
-      "Description": "Whenever you gain 100 PP, you gain one bonus Training Point."
+      "Description": "Every 100 PP becomes one point of Extra Training."
     },
     {
       "Name": "Perk",

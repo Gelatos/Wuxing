@@ -1214,7 +1214,7 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
                 }
 
                 let attributeHandler2 = new WorkerAttributeHandler();
-                WuxWorkerInspectPopup.OpenConsumableInspection(attributeHandler2, "Owned Consumables", inventoryItems, ["Add Consumable"]);
+                WuxWorkerInspectPopup.OpenConsumableInspection(attributeHandler2, "Owned Consumables", inventoryItems, ["Add Items"]);
                 attributeHandler2.run();
             });
 
@@ -1290,7 +1290,7 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
                 }
 
                 let attributeHandler2 = new WorkerAttributeHandler();
-                WuxWorkerInspectPopup.OpenConsumableInspection(attributeHandler2, "Equipped Consumables", inventoryItems, ["Add Consumable"]);
+                WuxWorkerInspectPopup.OpenConsumableInspection(attributeHandler2, "Equipped Consumables", inventoryItems, ["Add Items"]);
                 attributeHandler2.run();
             });
 
@@ -1346,7 +1346,7 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
                 }
             }
 
-            WuxWorkerInspectPopup.OpenGearFilterInspection(filters, matchedDef.title, ["Add Gear", "Purchase Gear"]);
+            WuxWorkerInspectPopup.OpenGearFilterInspection(filters, matchedDef.title, ["Add Items", "Purchase Items"]);
         },
 
         buyGoodsItemWithCount = function (eventinfo, quantity, costMultiplier) {
@@ -1423,7 +1423,7 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
                     inventoryItems = inventoryItems.concat(groups[key].rest);
                 }
                 let attributeHandler2 = new WorkerAttributeHandler();
-                WuxWorkerInspectPopup.OpenGearInspection(attributeHandler2, "Owned Gear", inventoryItems, ["Add Gear", "Purchase Gear"]);
+                WuxWorkerInspectPopup.OpenGearInspection(attributeHandler2, "Owned Gear", inventoryItems, ["Add Items", "Purchase Items"]);
                 attributeHandler2.run();
             });
             attributeHandler.run();
@@ -1468,7 +1468,7 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
                     inventoryItems = inventoryItems.concat(groups[key].rest);
                 }
                 let attributeHandler2 = new WorkerAttributeHandler();
-                WuxWorkerInspectPopup.OpenGoodsInspection(attributeHandler2, "Owned Goods", inventoryItems, ["Add Good", "Purchase Good"]);
+                WuxWorkerInspectPopup.OpenGoodsInspection(attributeHandler2, "Owned Goods", inventoryItems, ["Add Items", "Purchase Items"]);
                 attributeHandler2.run();
             });
             attributeHandler.run();
@@ -1543,7 +1543,7 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
                 }
             }
 
-            WuxWorkerInspectPopup.OpenGoodsForGearFilterInspection(filters, matchedDef.title, ["Add Gear", "Purchase Gear"]);
+            WuxWorkerInspectPopup.OpenGoodsForGearFilterInspection(filters, matchedDef.title, ["Add Items", "Purchase Items"]);
         },
 
         openFindFoodsItem = function (eventinfo) {
@@ -1565,7 +1565,7 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
                 }
             }
 
-            WuxWorkerInspectPopup.OpenFoodsFilterInspection(filters, matchedDef.title, ["Add Food", "Purchase Food"]);
+            WuxWorkerInspectPopup.OpenFoodsFilterInspection(filters, matchedDef.title, ["Add Items", "Purchase Items"]);
         },
 
         openFindIngsItem = function (eventinfo) {
@@ -1587,7 +1587,7 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
                 }
             }
 
-            WuxWorkerInspectPopup.OpenIngsFilterInspection(filters, matchedDef.title, ["Add Ingredient", "Purchase Ingredient"]);
+            WuxWorkerInspectPopup.OpenIngsFilterInspection(filters, matchedDef.title, ["Add Items", "Purchase Items"]);
         },
 
         inspectFoodsItem = function (eventinfo) {
@@ -1632,7 +1632,7 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
                     inventoryItems = inventoryItems.concat(groups[key].rest);
                 }
                 let attributeHandler2 = new WorkerAttributeHandler();
-                WuxWorkerInspectPopup.OpenFoodsInspection(attributeHandler2, "Owned Foods", inventoryItems, ["Add Food", "Purchase Food"]);
+                WuxWorkerInspectPopup.OpenFoodsInspection(attributeHandler2, "Owned Foods", inventoryItems, ["Add Items", "Purchase Items"]);
                 attributeHandler2.run();
             });
             attributeHandler.run();
@@ -1736,6 +1736,33 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
 
             WuxWorkerActions.UpdateAllActionsFromMenu(attributeHandler);
             attributeHandler.run();
+        },
+
+        // Ingredients the API handed out (foraging, hunting, loot) used to be written without
+        // their description, value, type and traits, and gear ones without being marked as
+        // Goods, which Buy needs for their price. Fills those in on the rows already owned.
+        fillGoodsDetails = function (attributeHandler) {
+            let itemNameVar = getGearVariable("ItemName");
+            let itemMainGroupVar = getGearVariable("ItemMainGroup");
+            let repeaters = ["RepeatingFoods", "RepeatingGear"].map(function (repeaterName) {
+                attributeHandler.addRepeatingSection(repeaterName);
+                let repeater = attributeHandler.getRepeatingSection(repeaterName);
+                repeater.addFieldNames([itemNameVar]);
+                return repeater;
+            });
+            attributeHandler.addGetAttrCallback(function (attrHandler) {
+                repeaters.forEach(function (repeater) {
+                    repeater.iterate(function (id) {
+                        let itemName = attrHandler.parseString(repeater.getFieldName(id, itemNameVar));
+                        let item = WuxGoods.Get(itemName);
+                        if (item.name !== itemName || itemName === "") return;
+                        let itemData = new ItemDataAttributeHandler(attrHandler, "Gear");
+                        itemData.setRepeaterData(repeater, id);
+                        itemData.setSharedItemInfo(item);
+                        attrHandler.addUpdate(repeater.getFieldName(id, itemMainGroupVar), "Goods");
+                    });
+                });
+            });
         },
 
         updateConsumables = function (eventinfo) {
@@ -2117,6 +2144,7 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
         RefreshBelt: refreshBelt,
         RefreshBeltAfterUse: refreshBeltAfterUse,
         MergeEquippedIntoList: mergeEquippedIntoList,
+        FillGoodsDetails: fillGoodsDetails,
         DeleteGear: deleteGear,
         InspectGear: inspectGear,
         UnequipSetGear: unequipSetGear,

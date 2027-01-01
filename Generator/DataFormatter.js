@@ -824,8 +824,8 @@ class GearValueAssessment {
             if (componentType == "Goods") {
                 component = WuxGoods.Get(componentName);
             } else if (componentType == "GoodsCat") {
-                let filteredGoods = WuxGoods.Filter([new DatabaseFilterData("category", componentName)]);
-                component = filteredGoods[0];
+                // Goods aren't indexed by category, so Filter can't find them by it.
+                component = WuxGoods.GetKeys().map(key => WuxGoods.Get(key)).find(goods => goods.category === componentName);
             } else if (componentType == "GoodsGroup") {
                 component = WuxGoods.Filter([new DatabaseFilterData("group", componentName)])[0];
             } else if (componentType == "Item") {

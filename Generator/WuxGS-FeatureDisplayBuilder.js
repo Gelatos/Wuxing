@@ -835,7 +835,7 @@ class BaseItemDisplayBuilder extends BaseFeatureDisplayBuilder {
     }
     printBulk() {}
     printBulkField (contents) {
-        return this.printCellField("", "Bulk", contents, this.printPerFive());
+        return this.printCellField("", "Bulk", contents);
     }
     printBaseValue() {}
     printBaseValueField (contents) {

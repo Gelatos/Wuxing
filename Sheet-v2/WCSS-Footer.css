@@ -1073,7 +1073,8 @@ input[type=hidden].wuxManualCategory-Flag[value="MoreInfo"] + .wuxPopup.wuxManua
     color: #8a5f12;
 }
 
-/* An item's - amount + in its sidebar line; hidden for a technique (amount "0"). */
+/* An item's - amount + in its sidebar line, the amount typed in; hidden for a technique
+   (amount "0"). */
 .wuxCartStepper
 {
     position: relative;
@@ -1131,17 +1132,31 @@ input[type=hidden].wuxManualCategory-Flag[value="MoreInfo"] + .wuxPopup.wuxManua
     color: #e8c77a;
 }
 
-.wuxCartAmount
+.wuxCharacterSheet .wuxCartSidebar .wuxCartStepper .wuxCartAmount
 {
     flex: 0 0 auto;
-    min-width: 16px;
+    width: 30px;
+    height: 18px;
+    margin: 0;
     padding: 0 2px;
+    box-sizing: border-box;
     text-align: center;
     font-family: Helvetica, Arial, sans-serif;
-    font-size: 10.5px;
+    font-size: 11px;
     font-weight: bold;
     line-height: 16px;
-    color: #6b4f16;
+    color: #3a2a10;
+    background: #fffaf0;
+    border: 0;
+    border-left: 1px solid #d8c8a6;
+    border-right: 1px solid #d8c8a6;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.wuxCharacterSheet .wuxCartSidebar .wuxCartStepper .wuxCartAmount:focus
+{
+    outline: 1px solid #a3241d;
 }
 
 .wuxCartRemove
@@ -7855,12 +7870,20 @@ div.wuxButton.wuxManualButton:hover span {
 
 .wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapToggle:checked + .wuxCharSwapSpiritList
 {
+    z-index: 110;
     padding: 4px;
     margin: -4px;
     background: #0d0908;
     border: 1px solid #412d28;
     border-radius: 15px;
     box-shadow: 0 6px 14px rgba(0, 0, 0, 0.5);
+}
+
+/* Open, the list and the toggle over its top entry sit above the click boxes of the buttons
+   in the cards below (z-index 100, WCSS-Base.css), which would take its clicks. */
+.wuxStyledPage .wuxCharSwap .wuxCharSwapSpiritRow .wuxCharSwapToggle:checked
+{
+    z-index: 111;
 }
 
 /* The job: the equipped one's name, or that there is none. A click opens the Change Job
@@ -11221,6 +11244,689 @@ div.wuxButton.wuxManualButton:hover span {
     display: none;
 }
 
+/* The crafting view (printCraftViewList, WuxGS-Base.js): the item view's list and
+   header, and on each card what it takes to make it in place of Select. The open
+   category's sub categories sit indented under it. */
+.wuxStyleViewList .wuxStyleViewItem.wuxCraftViewSub
+{
+    margin-left: 14px;
+}
+
+.wuxInspectPopup .wuxCraftView-flag[value="on"] ~ .wuxInspectionPopupContentData .wuxFeatCard .wuxCatalogSelectSection
+{
+    display: none;
+}
+
+.wuxCraftCardPick
+{
+    display: none;
+    margin: 8px 0 6px;
+}
+
+.wuxInspectPopup .wuxCraftView-flag[value="on"] ~ .wuxInspectionPopupContentData .wuxCraftCardPick
+{
+    display: block;
+}
+
+.wuxCraftCard
+{
+    display: none;
+    margin: 8px 0 6px;
+    padding: 6px 8px;
+    border: 1px solid #5d4a2a;
+    background: #16100e;
+}
+
+.wuxInspectPopup .wuxCraftView-flag[value="on"] ~ .wuxInspectionPopupContentData .wuxCraftCard
+{
+    display: block;
+}
+
+.wuxCraftCardStatus
+{
+    margin-bottom: 4px;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 11.5px;
+    font-weight: bold;
+    line-height: 15px;
+    color: #ffa25e;
+}
+
+.wuxCraftCardState-flag[value="ready"] + .wuxCraftCardStatus
+{
+    color: #b6d59c;
+}
+
+.wuxCraftCardState-flag[value="untrained"] + .wuxCraftCardStatus
+{
+    color: #e0a39b;
+}
+
+.wuxCraftCardLine
+{
+    display: flex;
+    gap: 6px;
+    margin-top: 2px;
+}
+
+.wuxCraftCardLabel
+{
+    flex: 0 0 48px;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 10px;
+    font-weight: bold;
+    line-height: 15px;
+    color: #a9a083;
+}
+
+.wuxCraftCardText
+{
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 11.5px;
+    line-height: 15px;
+    color: #f7f3ee;
+    overflow-wrap: break-word;
+}
+
+.wuxCraftCardMissing-flag[value="0"] + .wuxCraftCardMissing
+{
+    display: none;
+}
+
+/* Each missing thing on a line of its own: as many as the flag says. */
+.wuxCraftMiss
+{
+    display: none;
+}
+
+.wuxCraftCardMissing-flag[value="1"] + .wuxCraftCardMissing .wuxCraftMissFor-1,
+.wuxCraftCardMissing-flag[value="2"] + .wuxCraftCardMissing .wuxCraftMissFor-2,
+.wuxCraftCardMissing-flag[value="3"] + .wuxCraftCardMissing .wuxCraftMissFor-3,
+.wuxCraftCardMissing-flag[value="4"] + .wuxCraftCardMissing .wuxCraftMissFor-4,
+.wuxCraftCardMissing-flag[value="5"] + .wuxCraftCardMissing .wuxCraftMissFor-5,
+.wuxCraftCardMissing-flag[value="6"] + .wuxCraftCardMissing .wuxCraftMissFor-6,
+.wuxCraftCardMissing-flag[value="7"] + .wuxCraftCardMissing .wuxCraftMissFor-7
+{
+    display: block;
+}
+
+/* A missing thing, pressed to open the shop page that sells it: a plain text link, light
+   on the cards and dark in the set-up. */
+.wuxInspectPopup .wuxButton.wuxCraftFind
+{
+    display: inline-block;
+    min-width: 0;
+    max-width: 100%;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    text-align: left;
+}
+
+.wuxInspectPopup .wuxButton.wuxCraftFind span
+{
+    display: inline;
+    width: auto;
+    padding: 0;
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: normal;
+    line-height: inherit;
+    text-align: left;
+    text-decoration: underline;
+    color: #a03325;
+    overflow-wrap: break-word;
+}
+
+.wuxInspectPopup .wuxCraftCard .wuxButton.wuxCraftFind span
+{
+    color: #ffa25e;
+}
+
+.wuxInspectPopup .wuxButton.wuxCraftFind:hover span
+{
+    color: #6b1a10;
+}
+
+.wuxInspectPopup .wuxCraftCard .wuxButton.wuxCraftFind:hover span
+{
+    color: #ffd0a8;
+}
+
+/* In the set-up, a part there is enough of isn't a link. */
+.wuxInspectPopup .wuxCraftSetupPart-flag[value="ok"] + .wuxCraftSetupPart .wuxButton.wuxCraftFind
+{
+    pointer-events: none;
+}
+
+.wuxInspectPopup .wuxCraftSetupPart-flag[value="ok"] + .wuxCraftSetupPart .wuxButton.wuxCraftFind span
+{
+    text-decoration: none;
+    color: #3b2f1c;
+}
+
+.wuxCraftFindLine
+{
+    margin-top: 3px;
+    font-size: 12.5px;
+    line-height: 17px;
+}
+
+.wuxCraftFind-flag[value="0"] + .wuxCraftFindLine
+{
+    display: none;
+}
+
+/* The crafting view's sidebar (printCraftSetup, WuxGS-Base.js): the selected item's
+   set-up, in the Selected sidebar's place and colours. */
+.wuxCraftSide
+{
+    display: none;
+}
+
+.wuxCraftSide-flag[value="on"] + .wuxCraftSide
+{
+    display: flex;
+}
+
+.wuxCraftSetup
+{
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 0 14px 12px;
+    overflow-y: auto;
+    color: #3b2f1c;
+}
+
+.wuxCraftSetup-flag[value="0"] + .wuxCraftSetup,
+.wuxCraftSetup-flag[value="0"] + .wuxCraftSetupFoot
+{
+    display: none;
+}
+
+.wuxCraftSetupTitle
+{
+    font-family: "Candal", serif;
+    font-size: 16px;
+    line-height: 20px;
+    color: #3b2f1c;
+}
+
+.wuxCraftSetupKind-flag[value="recipe"] + .wuxCraftSetupBlueprint,
+.wuxCraftSetupKind-flag[value="blueprint"] + .wuxCraftSetupRecipe
+{
+    display: none;
+}
+
+.wuxCraftSetupLabel
+{
+    margin: 10px 0 3px;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 11px;
+    font-weight: bold;
+    line-height: 15px;
+    color: #69502a;
+}
+
+.wuxCraftSetupText
+{
+    font-size: 12.5px;
+    line-height: 16px;
+}
+
+.wuxCraftSetupWays
+{
+    display: flex;
+    gap: 6px;
+}
+
+.wuxCraftSetupWay
+{
+    flex: 1 1 0;
+}
+
+.wuxCraftSetupShow-flag[value="0"] + .wuxCraftSetupWay
+{
+    display: none;
+}
+
+.wuxInspectPopup .wuxButton.wuxCraftSetupChoice
+{
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    margin: 0;
+    padding: 5px 8px;
+    border: 1px solid #cdb88f;
+    border-radius: 0;
+    background: #fffaf0;
+    box-shadow: none;
+    text-align: center;
+}
+
+.wuxInspectPopup .wuxButton.wuxCraftSetupChoice span
+{
+    padding: 0;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 12px;
+    font-weight: bold;
+    line-height: 16px;
+    color: #3b2f1c;
+    text-decoration: none;
+}
+
+.wuxInspectPopup .wuxButton.wuxCraftSetupChoice:hover
+{
+    border-color: #9d7725;
+}
+
+.wuxInspectPopup .wuxCraftSetupLit-flag[value="on"] + .wuxButton.wuxCraftSetupChoice
+{
+    border-color: #3b2f1c;
+    background: #3b2f1c;
+}
+
+.wuxInspectPopup .wuxCraftSetupLit-flag[value="on"] + .wuxButton.wuxCraftSetupChoice span
+{
+    color: #f3ecdd;
+}
+
+/* A material: its name, elements and amount on one line, its traits below. Only the
+   owned ones show, and one that can't be used is faded and can't be picked. */
+.wuxCraftSetupMaterial
+{
+    display: none;
+    margin-bottom: 4px;
+}
+
+.wuxCraftSetupMaterial-flag:not([value="0"]) + .wuxCraftSetupMaterial
+{
+    display: block;
+}
+
+.wuxInspectPopup .wuxCraftSetupMaterial .wuxButton.wuxCraftSetupChoice .wuxCraftSetupRow
+{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 6px;
+    padding: 0;
+    text-align: left;
+}
+
+.wuxInspectPopup .wuxCraftSetupMaterial .wuxButton.wuxCraftSetupChoice .wuxCraftSetupRow span
+{
+    width: auto;
+    padding: 0;
+    text-align: left;
+}
+
+.wuxInspectPopup .wuxCraftSetupMaterial .wuxButton.wuxCraftSetupChoice .wuxStyleDots
+{
+    display: inline-flex;
+    flex: 0 0 auto;
+    gap: 3px;
+    margin: 0;
+}
+
+.wuxInspectPopup .wuxCraftSetupMaterial .wuxButton.wuxCraftSetupChoice .wuxStyleDots .wuxStyleDot
+{
+    display: inline-block;
+    flex: 0 0 13px;
+    width: 13px;
+    height: 13px;
+    line-height: 13px;
+}
+
+.wuxInspectPopup .wuxCraftSetupMaterial .wuxButton.wuxCraftSetupChoice .wuxCraftSetupHave
+{
+    margin-left: auto;
+    font-weight: normal;
+}
+
+.wuxInspectPopup .wuxCraftSetupMaterial .wuxButton.wuxCraftSetupChoice .wuxCraftSetupTraits
+{
+    flex: 1 0 100%;
+    font-size: 11px;
+    font-weight: normal;
+    line-height: 14px;
+    color: #69552f;
+}
+
+.wuxInspectPopup .wuxCraftSetupMaterial .wuxCraftSetupLit-flag[value="on"] + .wuxButton.wuxCraftSetupChoice .wuxCraftSetupTraits
+{
+    color: #e2d8c3;
+}
+
+.wuxCraftSetupMaterial-flag[value="few"] + .wuxCraftSetupMaterial,
+.wuxCraftSetupMaterial-flag[value="no"] + .wuxCraftSetupMaterial
+{
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+.wuxCraftSetupMaterial-flag[value="few"] + .wuxCraftSetupMaterial input,
+.wuxCraftSetupMaterial-flag[value="no"] + .wuxCraftSetupMaterial input
+{
+    pointer-events: none;
+}
+
+.wuxCraftSetupNote
+{
+    margin-top: 2px;
+    font-size: 12px;
+    line-height: 16px;
+    color: #6b5b3e;
+}
+
+.wuxCraftSetupAbout
+{
+    margin: 0 0 5px;
+}
+
+.wuxCraftSetupNote-flag[value="0"] + .wuxCraftSetupNote
+{
+    display: none;
+}
+
+.wuxCraftSetupCount
+{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.wuxCraftSetupStepper
+{
+    display: flex;
+    flex: 0 0 auto;
+    border: 1px solid #9d7725;
+}
+
+.wuxInspectPopup .wuxButton.wuxCraftSetupStep
+{
+    width: 26px;
+    min-width: 26px;
+    height: 26px;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: #d9b257;
+    box-shadow: none;
+    text-align: center;
+}
+
+.wuxInspectPopup .wuxButton.wuxCraftSetupStep span
+{
+    padding: 0;
+    font-size: 15px;
+    font-weight: bold;
+    line-height: 26px;
+    color: #2a120c;
+}
+
+.wuxInspectPopup .wuxCraftSetupStepper .wuxCraftSetupInput
+{
+    box-sizing: border-box;
+    width: 44px;
+    height: 26px;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: #fffaf0;
+    font-size: 14px;
+    font-weight: bold;
+    text-align: center;
+    color: #3b2f1c;
+}
+
+.wuxCraftSetupMax
+{
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 12px;
+    line-height: 15px;
+    color: #6b5b3e;
+}
+
+.wuxCraftSetupParts-flag[value="0"] + .wuxCraftSetupPartsLabel
+{
+    display: none;
+}
+
+.wuxCraftSetupPart
+{
+    display: none;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 2px 0;
+    border-bottom: 1px dashed #cdb88f;
+    font-size: 12.5px;
+    line-height: 16px;
+}
+
+.wuxCraftSetupPart-flag:not([value="0"]) + .wuxCraftSetupPart
+{
+    display: flex;
+}
+
+.wuxCraftSetupPartHave
+{
+    flex: 0 0 auto;
+    color: #2f6438;
+}
+
+.wuxCraftSetupPart-flag[value="few"] + .wuxCraftSetupPart .wuxCraftSetupPartHave
+{
+    color: #a03325;
+}
+
+.wuxCraftSetupStatus
+{
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 12.5px;
+    font-weight: bold;
+    line-height: 17px;
+    color: #a03325;
+}
+
+.wuxCraftSetupState-flag[value="ready"] + .wuxCraftSetupStatus
+{
+    color: #2f6438;
+}
+
+.wuxCraftSetupStart
+{
+    display: none;
+    margin-top: 8px;
+}
+
+.wuxCraftSetupState-flag[value="ready"] + .wuxCraftSetupStart
+{
+    display: flex;
+}
+
+/* The Crafting card's projects (craftingProjects, WuxGS-Base.js). */
+.wuxProjectList
+{
+    max-width: 760px;
+}
+
+/* "Nothing being made.": gone once there is a project. */
+.wuxProjectList:has(.repitem) + .wuxGearNone
+{
+    display: none;
+}
+
+.wuxProject
+{
+    margin-bottom: 4px;
+    padding: 8px 10px;
+    background-color: #1b1310;
+    border: 1px solid #412d28;
+    border-left: 3px solid #cb9a30;
+    border-radius: 0 6px 6px 0;
+    color: #f7f3ee;
+    font-size: 12px;
+    line-height: 16px;
+}
+
+.wuxProjectRow
+{
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 4px 8px;
+}
+
+.wuxProjectName
+{
+    min-width: 0;
+    color: #f0cd7f;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.wuxProjectProgress
+{
+    flex: 0 0 auto;
+    color: #cab38d;
+}
+
+.wuxProjectTrack
+{
+    display: flex;
+    gap: 3px;
+    margin: 6px 0;
+}
+
+.wuxProjectStep
+{
+    display: none;
+    flex: 1 1 0;
+    box-sizing: border-box;
+    height: 10px;
+    background-color: #120c0a;
+    border: 1px solid #6b4f24;
+}
+
+.wuxProjectStep-flag:not([value="0"]) + .wuxProjectStep
+{
+    display: block;
+}
+
+.wuxProjectStep-flag[value="on"] + .wuxProjectStep
+{
+    background-color: #35c787;
+    border-color: #96d6b6;
+}
+
+.wuxProjectFacts
+{
+    flex: 1 1 auto;
+    min-width: 0;
+    color: #cab38d;
+}
+
+.wuxProjectCheck
+{
+    color: #f7f3ee;
+}
+
+/* Craft Check while there is work, then Mark Long Rest while a drink ferments. */
+.wuxProject .wuxProjectCraft
+{
+    display: none;
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 6px 14px;
+    border: 1px solid #e0b858;
+    border-radius: 4px;
+    background: #cb9a30;
+    color: #2a120c;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 12px;
+    font-weight: bold;
+    line-height: 16px;
+    text-shadow: none;
+    box-shadow: none;
+}
+
+.wuxProject .wuxProjectState-flag[value="work"] + .wuxProjectCraft,
+.wuxProject .wuxProjectState-flag[value="wait"] ~ .wuxProjectWait
+{
+    display: block;
+}
+
+.wuxProject .wuxProjectCraft:hover
+{
+    background: #e0b858;
+}
+
+/* Collect: a finished project that is still on the card. */
+.wuxProject .wuxButton.wuxProjectCollect
+{
+    display: none;
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 0;
+    margin: 0;
+    padding: 1px 12px;
+    border: 1px solid #8fe0b4;
+    border-radius: 4px;
+    background: #2f7a55;
+}
+
+.wuxProject .wuxProjectState-flag[value="done"] ~ .wuxProjectCollect
+{
+    display: block;
+}
+
+.wuxProject .wuxButton.wuxProjectCollect span
+{
+    color: #eafff3;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 12px;
+    font-weight: bold;
+    line-height: 14px;
+}
+
+.wuxProject .wuxProjectCraft::before
+{
+    display: none;
+    content: "";
+}
+
+.wuxProject .wuxButton.wuxProjectDelete
+{
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 0;
+    margin: 0;
+    padding: 1px 8px;
+    border: 1px solid #7a2a24;
+    border-radius: 4px;
+    background: #5a2420;
+}
+
+.wuxProject .wuxButton.wuxProjectDelete span
+{
+    color: #ffd9d4;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 11px;
+    font-weight: bold;
+    line-height: 14px;
+}
+
 /* The head's parts that only some perks have: the description, the technique
    count and note (a perk that grants techniques), and Add a rank (Skill Points). */
 .wuxPerkViewHead .wuxPerkViewAddRank
@@ -11582,6 +12288,21 @@ div.wuxButton.wuxManualButton:hover span {
         height: calc(20% + 50px);
         min-height: 200px;
         max-height: none;
+    }
+
+    /* The crafting set-up needs more room to choose in, and none with nothing selected. */
+    .wuxInspectPopup .wuxCartSidebar.wuxCraftSide
+    {
+        flex: 0 0 48%;
+        height: 48%;
+    }
+
+    .wuxInspectPopup .wuxCartSidebar.wuxCraftSide:has(.wuxCraftSetup-flag[value="0"])
+    {
+        flex: 0 0 auto;
+        height: auto;
+        min-height: 0;
+        padding-bottom: 8px;
     }
 
     .wuxInspectPopup .wuxCartHead
@@ -13263,6 +13984,39 @@ input[type=hidden].wuxPageSet-Flag[value="Advancement"] ~ .wuxSheetBody .wuxAdvT
 {
     color: #ffe9b8;
     text-decoration: underline;
+}
+
+/* Extra Training, under the tiles: only heroic characters have Training Points. */
+.wuxAdvExtra
+{
+    align-items: center;
+    gap: 12px;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid #3d2917;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxAdvExtra-flag + .wuxAdvExtra
+{
+    display: none;
+}
+
+input[type=hidden].wuxPageSet-Flag[value="Advancement"] ~ .wuxSheetBody .wuxAdvExtra-flag[value="1"] + .wuxAdvExtra
+{
+    display: flex;
+}
+
+.wuxAdvExtraField
+{
+    flex: 0 0 140px;
+}
+
+.wuxAdvExtraText
+{
+    flex: 1 1 auto;
+    font-size: 12px;
+    line-height: 16px;
+    color: #ddcfb6;
 }
 
 /*========================================

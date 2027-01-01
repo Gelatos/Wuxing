@@ -659,7 +659,48 @@ var GearBuilder = GearBuilder || (function () {
             output += listenerRemoveAllConsumables();
             output += listenerUnequipAllConsumables();
             output += listenerSetGearOptions();
+            output += listenerCraftingCatalog();
             return output;
+        },
+        // The Crafting card's New Project button (craftingHeader, WuxGS-Base.js) opens the
+        // item popup in its crafting mode, and in there the category list (printCraftViewList)
+        // and the tabs choosing what is listed (printCraftTabs).
+        listenerCraftingCatalog = function () {
+            return WuxSheetBackend.OnChange([WuxDef.GetVariable("Gear_NewProject")],
+                `WuxWorkerInspectPopup.OpenCrafting()`, true)
+                + WuxSheetBackend.OnChange(WuxCrafting.GetCategories().flatMap(category => [category.key]
+                    .concat(category.subs.length > 1 ? category.subs.map(sub => `${category.key}_${sub.key}`) : []))
+                    .map(key => WuxDef.GetVariable("Popup_CraftView", `item_${key}`)),
+                `WuxWorkerInspectPopup.OpenCraftingCategory(eventinfo)`, true)
+                + WuxCrafting.GetSections().map(section => section.key).concat(["ready"]).map(filter => WuxSheetBackend.OnChange([WuxDef.GetVariable("Popup_CraftView", filter)],
+                `WuxWorkerInspectPopup.SetCraftingFilter("${filter}")`, true)).join("")
+                + listenerCraftingSetup();
+        },
+        // A crafting card's Select button (printCatalogCraftSection) and the set-up beside the
+        // cards (printCraftSetup): by hand or with magic, the material, how many, and Start
+        // Project. Then the Crafting card's own Delete and Collect buttons (craftingProjects).
+        listenerCraftingSetup = function () {
+            let setupVar = suffix => WuxDef.GetVariable("Popup_CraftSetup", suffix);
+            return WuxSheetBackend.OnChange([`${WuxDef.GetVariable("ItemPopupValues")}:${WuxDef.GetVariable("Popup_CraftCard", "pick")}`],
+                `WuxWorkerInspectPopup.PickCraftingItem(eventinfo)`, true)
+                // Something missing, on a card or in the set-up, opens the shop page that sells it.
+                + WuxSheetBackend.OnChange(Array.from({length: WuxCrafting.GetMaxMissing()}, (empty, index) =>
+                    `${WuxDef.GetVariable("ItemPopupValues")}:${WuxDef.GetVariable("Popup_CraftCard", `find${index + 1}`)}`)
+                    .concat(Array.from({length: WuxCrafting.GetMaxParts()}, (empty, index) => setupVar(`findpart${index + 1}`)))
+                    .concat([setupVar("findmat"), setupVar("findkit")]),
+                `WuxWorkerInspectPopup.FindCraftingPart(eventinfo)`, true)
+                + ["hand", "magic"].map(way => WuxSheetBackend.OnChange([setupVar(way)],
+                `WuxWorkerInspectPopup.SetCraftingWay("${way}")`, true)).join("")
+                + WuxSheetBackend.OnChange(WuxCrafting.GetMaterials().map(material => setupVar(`mat_${material.key}`)),
+                `WuxWorkerInspectPopup.SetCraftingMaterial(eventinfo)`, true)
+                + WuxSheetBackend.OnChange([setupVar("up")], `WuxWorkerInspectPopup.StepCraftingCount(1)`, true)
+                + WuxSheetBackend.OnChange([setupVar("down")], `WuxWorkerInspectPopup.StepCraftingCount(-1)`, true)
+                + WuxSheetBackend.OnChange([setupVar("count")], `WuxWorkerInspectPopup.StepCraftingCount(0)`, true)
+                + WuxSheetBackend.OnChange([setupVar("start")], `WuxWorkerInspectPopup.StartCraftingProject()`, true)
+                + WuxSheetBackend.OnChange([`${WuxDef.GetVariable("RepeatingCrafting")}:${WuxDef.GetVariable("Gear_Delete")}`],
+                `WuxWorkerInspectPopup.DeleteCraftingProject(eventinfo)`, true)
+                + WuxSheetBackend.OnChange([`${WuxDef.GetVariable("RepeatingCrafting")}:${WuxDef.GetVariable("Gear_Project", "collect")}`],
+                `WuxWorkerInspectPopup.CollectCraftingProject(eventinfo)`, true);
         },
         listenerFindItemsButtons = function () {
             let equipmentTypes = WuxDef.Filter([new DatabaseFilterData("group", "EquipmentType")]);
@@ -1118,7 +1159,7 @@ var PopupBuilder = PopupBuilder || (function () {
                 `WuxWorkerInspectPopup.AddSelectedInspectElement2()`, false)}
                 ${listenerCartRemoveButtons()}`;
         },
-        // The catalog popup's Selected sidebar: each line's remove button
+        // The catalog popup's Selected sidebar: each line's remove, - and +, and typed amount
         // (InspectionPopup.printCartSidebar, WuxGS-Base.js).
         listenerCartRemoveButtons = function () {
             let output = "";
@@ -1129,6 +1170,8 @@ var PopupBuilder = PopupBuilder || (function () {
                     `WuxWorkerInspectPopup.StepCartEntry(${i}, 1)`, true);
                 output += WuxSheetBackend.OnChange([WuxDef.GetVariable("Popup_CartStep", `Down${i}`)],
                     `WuxWorkerInspectPopup.StepCartEntry(${i}, -1)`, true);
+                output += WuxSheetBackend.OnChange([WuxDef.GetVariable("Popup_CartStep", `Set${i}`)],
+                    `WuxWorkerInspectPopup.TypeCartEntry(${i}, eventinfo)`, true);
             }
             return output;
         },

@@ -789,6 +789,7 @@ var WuxWorkerGeneral = WuxWorkerGeneral || (function () {
                     case WuxDef.GetTitle("Popup_TechniqueInspectionName"):
                     case WuxDef.GetTitle("Popup_PerkInspectionName"):
                     case WuxDef.GetTitle("Popup_GoodsInspectionName"):
+                    case WuxDef.GetTitle("Popup_CraftingInspectionName"):
                         WuxWorkerInspectPopup.Close();
                         break;
                 }

@@ -678,8 +678,8 @@ var DisplayGearSheet = DisplayGearSheet || (function () {
                 // the belt and the stored consumables on the right, stacked when the sheet
                 // is too narrow for both), Gear, and Food and Reagents, with the Cooking
                 // Event beside its list while a recipe is being cooked (cookingEvents), or
-                // under it on a narrow sheet. Jin is in the sidebar's Currency section
-                // (WuxSheetSidebar).
+                // under it on a narrow sheet, then Crafting. Jin is in the sidebar's Currency
+                // section (WuxSheetSidebar).
                 print = function () {
                     let card = DisplayCoreCharacterSheet.Card;
                     let header = WuxSheetMain.Header;
@@ -699,7 +699,9 @@ var DisplayGearSheet = DisplayGearSheet || (function () {
                             <input type="hidden" class="wuxCookColumn-flag" name="${WuxDef.GetAttribute("Gear_ActiveRecipe")}" value="0">
                             <div class="wuxGearCardCooking">${cookingEvents()}</div>
                         </div>`);
-                    return WuxSheetMain.Build(`<div class="wuxGearPage">${equipment}${gear}${foods}</div>`);
+                    let crafting = card(`${craftingHeader()}
+                        ${craftingProjects()}`);
+                    return WuxSheetMain.Build(`<div class="wuxGearPage">${equipment}${gear}${foods}${crafting}</div>`);
                 },
 
                 // A card's title, with the button that opens its catalog at the right. The
@@ -707,13 +709,64 @@ var DisplayGearSheet = DisplayGearSheet || (function () {
                 // popup (WuxGearCatalogs).
                 cardHeader = function (titleName, sectionName) {
                     let firstType = WuxGearCatalogs.GetTypes(WuxGearCatalogs.GetSection(sectionName))[0];
-                    let button = WuxSheetMain.Button(firstType.getAttribute(), WuxDef.GetTitle("Title_OpenCatalog"), "wuxPageButton wuxGearCatalogButton");
+                    return cardHeaderRow(titleName, firstType.getAttribute(), WuxDef.GetTitle("Title_OpenCatalog"));
+                },
+
+                // A card's title with one gold button at the right.
+                cardHeaderRow = function (titleName, buttonAttribute, buttonTitle) {
+                    let button = WuxSheetMain.Button(buttonAttribute, buttonTitle, "wuxPageButton wuxGearCatalogButton");
                     return WuxSheetMain.Header(`<span class="wuxGearCardTitle"><span class="wuxGearCardName">${WuxDef.GetTitle(titleName)}</span>${button}</span>`);
                 },
 
+                // The Crafting card's title, with New Project where the other cards have Open
+                // Catalog. It opens the item popup in its crafting mode
+                // (WuxWorkerInspectPopup.OpenCrafting).
+                craftingHeader = function () {
+                    let newProjectDef = WuxDef.Get("Gear_NewProject");
+                    return cardHeaderRow("Gear_Crafting", newProjectDef.getAttribute(), newProjectDef.getTitle());
+                },
+
+                // What this character is making, a row per project (Gear_Project, written by
+                // WuxCrafting.MakeProject when it starts): its name and progress, a step for
+                // each success it needs, its check, and the parts it took. Craft Check rolls in
+                // the API (!craftcheck, WAPI-Adventure.js). The last success puts the item in its
+                // Gear list and removes the project, or starts a drink's wait, whose long rests
+                // are marked off one by one (!craftwait). Collect is for a finished project that
+                // is still here. With no rows, a line says so (WCSS-Footer.css).
+                craftingProjects = function () {
+                    let projectDef = WuxDef.Get("Gear_Project");
+                    let deleteDef = WuxDef.Get("Gear_Delete");
+                    let field = (fieldClass, suffix) => `<span class="${fieldClass}" name="${projectDef.getAttribute(suffix)}"></span>`;
+                    let steps = "";
+                    for (let i = 1; i <= WuxCrafting.GetMaxSteps(); i++) {
+                        steps += `<input type="hidden" class="wuxProjectStep-flag" name="${projectDef.getAttribute(`step${i}`)}" value="0"><div class="wuxProjectStep"></div>`;
+                    }
+                    // What the roll buttons below send: Roll20 only reads @{...} from the row when
+                    // the row has a field for it, and from the character otherwise.
+                    let sent = ["id", "waited"].map(suffix => `<input type="hidden" name="${projectDef.getAttribute(suffix)}" value="0">`).join("");
+                    let row = `<div class="wuxProject">
+                        ${sent}
+                        <div class="wuxProjectRow">${field("wuxProjectName", "")}${field("wuxProjectProgress", "progress")}</div>
+                        <div class="wuxProjectTrack">${steps}</div>
+                        <div class="wuxProjectRow">
+                            <div class="wuxProjectFacts">
+                                <div>${field("wuxProjectCheck", "check")}</div>
+                                <div>Made from ${field("wuxProjectParts", "parts")}</div>
+                            </div>
+                            ${WuxSheetMain.Button(deleteDef.getAttribute(), deleteDef.getTitle(""), "wuxProjectDelete")}
+                            <input type="hidden" class="wuxProjectState-flag" name="${projectDef.getAttribute("state")}" value="0">
+                            <button class="wuxProjectCraft" type="roll" value="!craftcheck @{character_id}|||@{${projectDef.getVariable("id")}}">${field("wuxProjectAction", "action")}</button>
+                            <button class="wuxProjectCraft wuxProjectWait" type="roll" value="!craftwait @{character_id}|||@{${projectDef.getVariable("id")}}|||@{${projectDef.getVariable("waited")}}">Mark Long Rest</button>
+                            ${WuxSheetMain.Button(projectDef.getAttribute("collect"), "Collect", "wuxProjectCollect")}
+                        </div>
+                    </div>`;
+                    return `<div class="wuxProjectList">${buildRepeater(WuxDef.GetVariable("RepeatingCrafting"), row)}</div>
+                        ${noneRow("Nothing being made.")}`;
+                },
+
                 // An item list's empty state.
-                noneRow = function () {
-                    return `<div class="wuxGearNone">None</div>`;
+                noneRow = function (text) {
+                    return `<div class="wuxGearNone">${text || "None"}</div>`;
                 },
 
                 // Slot meter with Unequip All at its right (shown while anything is equipped).
@@ -1857,7 +1910,7 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                     itemDisplayBuilder.setHeadContents(`<div class="wuxCatalogSelectSection">
                         <input type="hidden" name="${WuxDef.GetAttribute("Popup_ItemSelectCount")}" value="0">
                         ${WuxSheetMain.Button(WuxDef.GetAttribute("Popup_ItemSelectCount", "2"), printCatalogSelectLabel(), "wuxCatalogSelectButton")}
-                    </div>`);
+                    </div>${printCatalogCraftSection()}`);
                     let cardContent = `${selectedFlag}
                     <div class="wuxFeature">
                         ${itemDisplayBuilder.printCard(printCatalogItemTechniqueSection())}
@@ -1865,6 +1918,39 @@ var DisplayActionSheet = DisplayActionSheet || (function () {
                     // HiddenFieldToggle shows param2 when the field is non-"0" ("on" for a
                     // real item) and param3 when "0" (a divider row).
                     return WuxSheetMain.HiddenFieldToggle(itemSelectTypeField, cardContent, headerContent);
+                },
+                // In the popup's crafting mode, in place of the Select button: a Select button
+                // of its own, which sets the item up beside the cards (printCraftSetup) and
+                // puts nothing in a cart; then whether the character can make the item, its
+                // check, work, needs and what is missing (Popup_CraftCard,
+                // CraftingInspectPopupAttributeHandler in Worker-InspectPopup.js). CSS hides
+                // it in every other catalog, where a reused row can still hold an old one.
+                printCatalogCraftSection = function () {
+                    let cardDef = WuxDef.Get("Popup_CraftCard");
+                    let line = (label, suffix) => `<div class="wuxCraftCardLine"><span class="wuxCraftCardLabel">${label}</span>
+                        <span class="wuxCraftCardText" name="${cardDef.getAttribute(suffix)}"></span></div>`;
+                    // A link for each thing missing, which opens the shop page that sells it. The
+                    // number missing shows the first so many (wuxCraftMissFor-<number>).
+                    let maxMissing = WuxCrafting.GetMaxMissing();
+                    let missing = "";
+                    for (let i = 1; i <= maxMissing; i++) {
+                        let numbers = Array.from({length: maxMissing - i + 1}, (empty, index) => `wuxCraftMissFor-${i + index}`).join(" ");
+                        missing += `<div class="wuxCraftMiss ${numbers}">${WuxSheetMain.Button(cardDef.getAttribute(`find${i}`),
+                            `<span name="${cardDef.getAttribute(`missing${i}`)}"></span>`, "wuxCraftFind")}</div>`;
+                    }
+                    return `<div class="wuxCraftCardPick">
+                        ${WuxSheetMain.Button(cardDef.getAttribute("pick"), printCatalogSelectLabel(), "wuxCatalogSelectButton")}
+                    </div>
+                    <div class="wuxCraftCard">
+                        <input type="hidden" class="wuxCraftCardState-flag" name="${cardDef.getAttribute("state")}" value="0">
+                        <div class="wuxCraftCardStatus"><span name="${cardDef.getAttribute("status")}"></span></div>
+                        ${line("Check", "check")}
+                        ${line("Work", "work")}
+                        ${line("Needs", "needs")}
+                        <input type="hidden" class="wuxCraftCardMissing-flag" name="${cardDef.getAttribute("missing")}" value="0">
+                        <div class="wuxCraftCardMissing"><div class="wuxCraftCardLine"><span class="wuxCraftCardLabel">Missing</span>
+                            <div class="wuxCraftCardText">${missing}</div></div></div>
+                    </div>`;
                 },
                 // An item card's technique, always shown when the item has one: its
                 // has-a-technique flag is piggybacked onto ItemName's max slot under
@@ -2570,11 +2656,17 @@ var DisplayPopups = DisplayPopups || (function () {
                     // its item cards.
                     contents += `<input type="hidden" class="wuxItemViewList-flag" name="${WuxDef.GetAttribute("Popup_InspectSelectType", "ItemView")}" value="0">`;
                     contents += printItemViewList();
+                    // The crafting view (the Gear page's New Project): the categories with
+                    // something to craft down the left, the open one's header above its
+                    // item cards. Styled as the item view, and has no sidebar.
+                    contents += `<input type="hidden" class="wuxItemViewList-flag wuxCraftView-flag" name="${WuxDef.GetAttribute("Popup_InspectSelectType", "CraftView")}" value="0">`;
+                    contents += printCraftViewList();
                     contents += `<div class="wuxInspectionPopupContentData">
                         ${WuxSheetMain.HiddenField(WuxDef.GetAttribute("Popup_InspectSelectType", "StyleView"), printStyleViewHead())}
                         ${WuxSheetMain.HiddenField(WuxDef.GetAttribute("Popup_InspectSelectType", "JobView"), printJobViewHead(jobsDictionary))}
                         ${WuxSheetMain.HiddenField(WuxDef.GetAttribute("Popup_InspectSelectType", "PerkView"), printPerkViewHead())}
                         ${WuxSheetMain.HiddenField(WuxDef.GetAttribute("Popup_InspectSelectType", "ItemView"), printItemViewHead())}
+                        ${WuxSheetMain.HiddenField(WuxDef.GetAttribute("Popup_InspectSelectType", "CraftView"), printCraftViewHead())}
                         ${WuxSheetMain.HiddenField(WuxDef.GetAttribute("Popup_InspectSelectType", WuxDef._max), DisplayActionSheet.RepeatingCatalogTechSection())}
                         ${WuxSheetMain.HiddenField(WuxDef.GetAttribute("Popup_InspectSelectType", "2"), DisplayActionSheet.RepeatingCatalogItemSection())}
                     </div>`;
@@ -2582,6 +2674,9 @@ var DisplayPopups = DisplayPopups || (function () {
                     // (suffix "NoCart", setCatalogTabs in Worker-InspectPopup.js).
                     contents += `<input type="hidden" class="wuxCartHide-flag" name="${WuxDef.GetAttribute("Popup_InspectSelectType", "NoCart")}" value="0">`;
                     contents += printCartSidebar(jobsDictionary);
+                    // The crafting view's sidebar, in place of the Selected one.
+                    contents += `<input type="hidden" class="wuxCraftSide-flag" name="${WuxDef.GetAttribute("Popup_InspectSelectType", "CraftView")}" value="0">`;
+                    contents += printCraftSetup();
                     return `<div class="wuxInspectionPopupContents">${contents}</div>`;
                 },
                 // The style view's left column: for the open skill (its _styletab flag),
@@ -2935,6 +3030,129 @@ var DisplayPopups = DisplayPopups || (function () {
                     </div>`;
                 },
 
+                // The crafting view's left column: the categories by section (WuxCrafting,
+                // WJS-Crafting.js), the open one with its sub categories under it, each with
+                // how many items it lists now. A sub category is a page of cards, and so is a
+                // category with only one. Ones with nothing listed are hidden: a section's tab
+                // lists only its own, "I can make now" every section with something to make.
+                printCraftViewList = function () {
+                    let viewDef = WuxDef.Get("Popup_CraftView");
+                    let entry = (key, title, entryClass) => WuxSheetMain.HiddenField(viewDef.getAttribute(`show_${key}`),
+                        `<input type="hidden" class="wuxStyleViewItem-flag" name="${viewDef.getAttribute(`lit_${key}`)}" value="0">
+                        <div class="wuxStyleViewItem${entryClass}">
+                            ${WuxSheetMain.Button(viewDef.getAttribute(`item_${key}`), title, "wuxStyleViewItemButton")}
+                            <span class="wuxItemViewCount" name="${viewDef.getAttribute(`count_${key}`)}"></span>
+                        </div>`);
+                    let item = category => entry(category.key, category.title, "") + (category.subs.length <= 1 ? ""
+                        : WuxSheetMain.HiddenField(viewDef.getAttribute(`subs_${category.key}`),
+                            category.subs.map(sub => entry(`${category.key}_${sub.key}`, sub.title, " wuxCraftViewSub")).join("")));
+                    let list = section => WuxSheetMain.HiddenField(viewDef.getAttribute(`section_${section.key}`),
+                        `<div class="wuxStyleViewSkill">${section.title}</div>
+                        ${WuxCrafting.GetCategories().filter(category => category.section === section).map(item).join("")}`);
+                    return `<div class="wuxStyleViewList wuxItemViewList">${printDropToggle("droplist")}<div class="wuxStyleViewListInner">
+                        ${WuxCrafting.GetSections().map(list).join("")}</div></div>`;
+                },
+
+                // The open crafting sub category: its title, category, skill and item count.
+                printCraftViewHead = function () {
+                    let field = suffix => `<span name="${WuxDef.GetAttribute("Popup_CraftView", suffix)}"></span>`;
+                    return `<div class="wuxStyleViewHead wuxItemViewHead">
+                        <div class="wuxStyleViewTitleRow">
+                            <span class="wuxStyleViewTitle" name="${WuxDef.GetAttribute("Popup_CraftView", "title")}"></span>
+                        </div>
+                        <div class="wuxViewFacts">
+                            ${printViewFact("Category", field("category"))}
+                            ${printViewFact("Skill", field("skill"))}
+                            ${printViewFact("Items", field("count"))}
+                        </div>
+                    </div>`;
+                },
+
+                // The crafting view's sidebar: the selected item's set-up (Popup_CraftSetup,
+                // written by CraftingInspectionPopup.writeSetup, Worker-InspectPopup.js). A
+                // blueprint picks by hand or with magic and one of the owned materials, each
+                // with its elements and traits; a recipe picks how many. Then its parts, needed
+                // and owned, its check and its work. Start Project shows once everything is there.
+                printCraftSetup = function () {
+                    let setupDef = WuxDef.Get("Popup_CraftSetup");
+                    let attr = suffix => setupDef.getAttribute(suffix);
+                    let flag = (flagClass, suffix) => `<input type="hidden" class="${flagClass}" name="${attr(suffix)}" value="0">`;
+                    let way = (suffix, title) => `${flag("wuxCraftSetupShow-flag", `show${suffix}`)}<div class="wuxCraftSetupWay">
+                        ${flag("wuxCraftSetupLit-flag", `lit${suffix}`)}${WuxSheetMain.Button(attr(suffix), title, "wuxCraftSetupChoice")}</div>`;
+                    let material = entry => `${flag("wuxCraftSetupMaterial-flag", `matstate_${entry.key}`)}<div class="wuxCraftSetupMaterial">
+                        ${flag("wuxCraftSetupLit-flag", `matlit_${entry.key}`)}${WuxSheetMain.Button(attr(`mat_${entry.key}`),
+                            `<span class="wuxCraftSetupRow"><span class="wuxCraftSetupName">${entry.name}</span><span class="wuxStyleDots">${entry.elements.map(element =>
+                                `<span class="wuxStyleDot wuxStyleDot-${element}" title="${element}"></span>`).join("")}</span>
+                            <span class="wuxCraftSetupHave" name="${attr(`mathave_${entry.key}`)}"></span>
+                            <span class="wuxCraftSetupTraits">${entry.traits.join(", ")}</span></span>`, "wuxCraftSetupChoice")}</div>`;
+                    let part = "";
+                    for (let i = 1; i <= WuxCrafting.GetMaxParts(); i++) {
+                        part += `${flag("wuxCraftSetupPart-flag", `partstate${i}`)}<div class="wuxCraftSetupPart">
+                            ${WuxSheetMain.Button(attr(`findpart${i}`), `<span name="${attr(`part${i}`)}"></span>`, "wuxCraftFind")}
+                            <span class="wuxCraftSetupPartHave" name="${attr(`parthave${i}`)}"></span></div>`;
+                    }
+                    let text = (label, suffix) => `<div class="wuxCraftSetupLabel">${label}</div>
+                        <div class="wuxCraftSetupText"><span name="${attr(suffix)}"></span></div>`;
+                    return `<div class="wuxCartSidebar wuxCraftSide">
+                        <div class="wuxCartHead"><span class="wuxCartTitle">${setupDef.getTitle()}</span></div>
+                        ${flag("wuxCartEmpty-flag", "")}
+                        <div class="wuxCartEmpty">Select an item to set up its project.</div>
+                        ${flag("wuxCraftSetup-flag", "")}
+                        <div class="wuxCraftSetup">
+                            <div class="wuxCraftSetupTitle"><span name="${attr("")}"></span></div>
+                            ${flag("wuxCraftSetupKind-flag", "kind")}
+                            <div class="wuxCraftSetupBlueprint">
+                                <div class="wuxCraftSetupLabel">How</div>
+                                <div class="wuxCraftSetupWays">${way("hand", "By hand")}${way("magic", "With magic")}</div>
+                                <div class="wuxCraftSetupLabel">Material, <span name="${attr("matneed")}"></span></div>
+                                <div class="wuxCraftSetupNote wuxCraftSetupAbout"><span name="${attr("mattext")}"></span></div>
+                                ${WuxCrafting.GetMaterials().map(material).join("")}
+                                ${flag("wuxCraftSetupNote-flag", "matnote")}
+                                <div class="wuxCraftSetupNote"><span name="${attr("matnote")}"></span></div>
+                                ${flag("wuxCraftFind-flag", "matmissing")}
+                                <div class="wuxCraftFindLine">${WuxSheetMain.Button(attr("findmat"), "See materials in the catalog", "wuxCraftFind")}</div>
+                            </div>
+                            ${flag("wuxCraftSetupKind-flag", "kind")}
+                            <div class="wuxCraftSetupRecipe">
+                                <div class="wuxCraftSetupLabel">How many</div>
+                                <div class="wuxCraftSetupCount">
+                                    <div class="wuxCraftSetupStepper">
+                                        ${WuxSheetMain.Button(attr("down"), "&minus;", "wuxCraftSetupStep")}
+                                        <input type="number" class="wuxCraftSetupInput" name="${attr("count")}" value="1" min="1">
+                                        ${WuxSheetMain.Button(attr("up"), "&plus;", "wuxCraftSetupStep")}
+                                    </div>
+                                    <span class="wuxCraftSetupMax" name="${attr("max")}"></span>
+                                </div>
+                            </div>
+                            ${flag("wuxCraftSetupParts-flag", "partstate1")}
+                            <div class="wuxCraftSetupLabel wuxCraftSetupPartsLabel">Parts</div>
+                            ${part}
+                            ${text("Check", "check")}
+                            ${text("Work", "work")}
+                        </div>
+                        ${flag("wuxCraftSetup-flag", "state")}
+                        <div class="wuxCartCheckout wuxCraftSetupFoot">
+                            ${flag("wuxCraftSetupState-flag", "state")}
+                            <div class="wuxCraftSetupStatus"><span name="${attr("status")}"></span></div>
+                            ${flag("wuxCraftFind-flag", "kitmissing")}
+                            <div class="wuxCraftFindLine">${WuxSheetMain.Button(attr("findkit"),
+                                `See <span name="${attr("kitmissing")}"></span> in the catalog`, "wuxCraftFind")}</div>
+                            ${flag("wuxCraftSetupState-flag", "state")}
+                            <div class="wuxCraftSetupStart">${WuxSheetMain.Button(attr("start"), "Start Project", "wuxPopupActionButton")}</div>
+                        </div>
+                    </div>`;
+                },
+
+                // The crafting view's tabs: a section's categories, or only what the character
+                // has the training and parts for, from all of them.
+                printCraftTabs = function () {
+                    let viewDef = WuxDef.Get("Popup_CraftView");
+                    let tab = (filter, title) => `<input type="hidden" class="wuxCatalogTab-flag" name="${viewDef.getAttribute(`lit${filter}`)}" value="0">`
+                        + WuxSheetMain.Button(viewDef.getAttribute(filter), title, "wuxCatalogTab");
+                    return WuxSheetMain.HiddenField(WuxDef.GetAttribute("Popup_InspectSelectType", "CraftView"),
+                        `<div class="wuxCatalogTabs">${WuxCrafting.GetSections().map(section => tab(section.key, section.title)).join("")}${tab("ready", "I can make now")}</div>`);
+                },
+
                 // The header holds the catalog's tabs, so they stay in view while the
                 // list scrolls. Jin, cost and Add/Purchase are in the Selected sidebar.
                 printHeader = function () {
@@ -2944,7 +3162,7 @@ var DisplayPopups = DisplayPopups || (function () {
                 // The Selected sidebar: what the player has picked, kept while they
                 // switch tabs or filters (InspectCart, Worker-InspectPopup.js), then
                 // Jin, cost and Add/Purchase. Each line works like an owned item on the
-                // Gear page: name, amount (with - and + for items) and remove, with its
+                // Gear page: name, amount (typed, or with - and +, for items) and remove, with its
                 // details behind a click.
                 // The worker writes a line's name (and show flag), amount and details
                 // into Popup_CartSlot<i>, its _max and its _info.
@@ -2966,7 +3184,7 @@ var DisplayPopups = DisplayPopups || (function () {
                                 <input type="hidden" class="wuxCartStep-flag" name="${WuxDef.GetAttribute("Popup_CartSlot", `${i}${WuxDef._max}`)}" value="0">
                                 <div class="wuxCartStepper">
                                     <div class="wuxCartStepButton" title="${stepDef.getTitle()}"><input type="checkbox" name="${stepDef.getAttribute(`Down${i}`)}"><span>&minus;</span></div>
-                                    <span class="wuxCartAmount" name="${WuxDef.GetAttribute("Popup_CartSlot", `${i}${WuxDef._max}`)}"></span>
+                                    <input type="number" class="wuxCartAmount" name="${stepDef.getAttribute(`Set${i}`)}" value="0" min="0" max="999" title="${stepDef.getTitle()}">
                                     <div class="wuxCartStepButton" title="${stepDef.getTitle()}"><input type="checkbox" name="${stepDef.getAttribute(`Up${i}`)}"><span>+</span></div>
                                 </div>
                                 <div class="wuxCartRemove" title="${removeDef.getTitle()}"><input type="checkbox" class="wuxCartRemoveBox" name="${removeDef.getAttribute(`${i}`)}"><span>&times;</span></div>
@@ -3047,6 +3265,7 @@ var DisplayPopups = DisplayPopups || (function () {
                     output += printStyleCatalogTabs();
                     output += printStyleSkillTabs();
                     output += printPerkCatalogTabs();
+                    output += printCraftTabs();
                     return `<div class="wuxCatalogTabsWrap">${output}</div>`;
                 },
 

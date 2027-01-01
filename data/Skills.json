@@ -84,7 +84,7 @@
       "Ability Score 2": "Attr_CNV",
       "Description": "Cook is a technical skill used when dealing with ingredients to be used for consumption and nutrition. This skill is not only used for traditional cooking but anytime food is prepared such as creating beverages. Food is an important resource to survive and keep spirits high. ",
       "QuickDesc": "Craft Food and Drink",
-      "Rules": "System_Cooking"
+      "Rules": "System_Cooking; System_CraftingRecipe; System_CraftSkillCheck; System_CraftTime; System_CraftingComponent"
     },
     {
       "Name": "Deception",
@@ -131,7 +131,7 @@
       "Ability Score": "Attr_RSN",
       "Description": "Engineer is a crafting skill that is a requirement to craft complicated devices that deal with machinery or magic.",
       "QuickDesc": "Create Machinery",
-      "Rules": "System_CraftingRecipe; System_CraftSkillCheck; System_CraftTime; System_CraftingComponent; System_CraftMaterials"
+      "Rules": "System_CraftingBlueprint; System_CraftSkillCheckBlueprint; System_CraftTimeBlueprint; System_CraftingComponent; System_CraftMaterials"
     },
     {
       "Name": "Empathy",
@@ -180,7 +180,8 @@
       "Ability Score": "Attr_QCK",
       "Ability Score 2": "Attr_RSN",
       "Description": "Glyphwork is a technical skill that allows one to create and manipulate pnevmarite technology. If a device requires magical tooling, this skill will often be used to work with it. ",
-      "QuickDesc": "Use and Modify Magitech"
+      "QuickDesc": "Use and Modify Magitech",
+      "Rules": "System_CraftingRecipe; System_CraftSkillCheck; System_CraftTime; System_CraftingComponent"
     },
     {
       "Name": "Grappling",

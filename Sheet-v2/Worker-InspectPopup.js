@@ -362,6 +362,11 @@ const computeCatalogItemCost = function (item, isGoods, count) {
 // amount ("0" for a technique, which has none) and its _info the details. Popup_Cart's _max is the count ("0" when
 // empty) and its _info the "+N more" note past the last line.
 const INSPECT_CART_SLOTS = 20;
+// The most of one thing that can be typed on a sidebar line.
+const INSPECT_CART_MAX_AMOUNT = 999;
+// Changes to the cart, and Add/Purchase, run one after the other (WorkerAttributeHandler.
+// turnName): clicking Purchase right after typing an amount buys the amount typed.
+const INSPECT_CART_TURN = "InspectCart";
 
 // The Gear page catalog sections (WuxGearCatalogs in WuxGS-Base.js; keep the two in
 // step). A catalog opened on one category is titled with that category's name.
@@ -511,6 +516,9 @@ class InspectCart {
             attrHandler.addUpdate(WuxDef.GetVariable("Popup_CartSlot", `${i}`), line ? line.name : "0");
             // The amount, which also shows the line's - and + ("0" hides them: a technique).
             attrHandler.addUpdate(WuxDef.GetVariable("Popup_CartSlot", `${i}${WuxDef._max}`), line ? line.amount : "0");
+            // The same amount in the box the player types in (typeCartEntry). It has a field of
+            // its own: Roll20 doesn't report what was typed into a _max one.
+            attrHandler.addUpdate(WuxDef.GetVariable("Popup_CartStep", `Set${i}`), line ? line.amount : "0");
             attrHandler.addUpdate(WuxDef.GetVariable("Popup_CartSlot", `${i}${WuxDef._info}`), line ? line.details : "");
         }
         attrHandler.addUpdate(WuxDef.GetVariable("Popup_Cart", WuxDef._max), lines.length > 0 ? `${lines.length}` : "0");
@@ -633,6 +641,8 @@ class InspectPopupAttributeHandler extends BasePopupAttributeHandler {
         this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectType", "3"), "0");
         this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectType", "4"), "0");
         this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectType", "JobView"), "0");
+        // Only the crafting catalog turns it on (CraftingInspectPopupAttributeHandler).
+        this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectType", "CraftView"), "0");
         this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectId"), "");
         this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectAddType"), "");
         this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectShowAdd"), "0");
@@ -1722,22 +1732,26 @@ class InspectionPopup {
         if (this.attributeHandler.getRepeatingSection(this.inspectPopupInventoryId) == undefined) {
             this.attributeHandler.addRepeatingSection(this.inspectPopupInventoryId);
         }
-        this.attributeHandler.addGetAttrCallback(function (attrHandler) {
-            inspectPopup.setup(attrHandler);
-            inspectPopup.inspectPopupAttrHandler.hide();
+        this.attributeHandler.addGetAttrCallback(attrHandler => inspectPopup.closeNow(attrHandler));
+    }
 
-            let repeater = attrHandler.getRepeatingSection(inspectPopup.inspectPopupInventoryId);
-            if (repeater.ids.length > INSPECTION_POPUP_MAX_RETAINED_ROWS) {
-                repeater.iteratorIndex = INSPECTION_POPUP_MAX_RETAINED_ROWS;
-                repeater.removeAllIdsAfterIteratorIndex();
-            }
+    // Closes as part of a callback that is already running; its section has to be read.
+    closeNow(attrHandler) {
+        let inspectPopup = this;
+        inspectPopup.setup(attrHandler);
+        inspectPopup.inspectPopupAttrHandler.hide();
 
-            // The rows kept after trimming are reused as-is by the next population
-            // (iterateAndSetItems, InspectPopupAttributeHandler above) - unset them
-            // now rather than leaving whatever item data/visibility they last held
-            // sitting there until that next population happens to overwrite them.
-            repeater.ids.forEach(id => inspectPopup.inspectPopupAttrHandler.setInventoryItemVisibility(id, false));
-        });
+        let repeater = attrHandler.getRepeatingSection(inspectPopup.inspectPopupInventoryId);
+        if (repeater.ids.length > INSPECTION_POPUP_MAX_RETAINED_ROWS) {
+            repeater.iteratorIndex = INSPECTION_POPUP_MAX_RETAINED_ROWS;
+            repeater.removeAllIdsAfterIteratorIndex();
+        }
+
+        // The rows kept after trimming are reused as-is by the next population
+        // (iterateAndSetItems, InspectPopupAttributeHandler above) - unset them
+        // now rather than leaving whatever item data/visibility they last held
+        // sitting there until that next population happens to overwrite them.
+        repeater.ids.forEach(id => inspectPopup.inspectPopupAttrHandler.setInventoryItemVisibility(id, false));
     }
     selectItem(selectedId) {
         let inspectPopup = this;
@@ -2075,12 +2089,16 @@ class PerkTechniqueInspectionPopup extends InspectionPopup {
             handler.toggleSelectedItem(rowId, itemName, selectedRaw, owned, skillRanks));
     }
 
-    // The Selected sidebar's - and + on Skill Points: its ranks in the selection.
+    // The Selected sidebar's - and +, or typed amount, on Skill Points: its ranks in the selection.
     setRankedCount(count) {
         this.changeSelection((handler, attrHandler, owned, skillRanks, selectedRaw) => {
             let names = InspectCart.parseSelectedNames(selectedRaw).filter(name => name !== SKILL_POINTS_PERK);
             for (let i = 0; i < count; i++) names.push(SKILL_POINTS_PERK);
-            if (handler.refusePerkSelection(names, owned, skillRanks)) return;
+            if (handler.refusePerkSelection(names, owned, skillRanks)) {
+                // A typed amount goes back to what is selected.
+                InspectCart.writeLines(attrHandler, makePerkCartLines(InspectCart.parseSelectedNames(selectedRaw)));
+                return;
+            }
             handler.writePerkSelection(names, owned, skillRanks);
         });
     }
@@ -2416,8 +2434,10 @@ class ItemInspectionPopup extends InspectionPopup {
         super.selectItem(selectedId);
     }
 
-    addItem() {
-        this.attributeHandler.addMod(WuxDef.GetVariable("Popup_InspectAddType"));
+    // What adding to this catalog's Gear page list reads first, and adding one of an item to
+    // it: shared by Add Items, Purchase Items and a finished crafting project
+    // (WuxWorkerInspectPopup.CollectCraftingProject).
+    addListMods() {
         this.attributeHandler.addMod(WuxDef.GetVariable("EquipmentSlots"));
         this.attributeHandler.addMod(WuxDef.GetVariable("Equipment", WuxDef._build));
         this.attributeHandler.addMod(WuxDef.GetVariable("Equipment", WuxDef._build + WuxDef._max));
@@ -2428,6 +2448,15 @@ class ItemInspectionPopup extends InspectionPopup {
         this.attributeHandler.addRepeatingSection("RepeatingSyncedEquipment");
         this.attributeHandler.getRepeatingSection("RepeatingSyncedEquipment").addFieldNames([this.getGearVariable("ItemName"), this.getGearVariable("ItemIsVisible"), this.getGearVariable("ItemCount")]);
         WuxWorkerActions.UpdateAllActionsFromMenu(this.attributeHandler);
+    }
+
+    addToList(attrHandler, item) {
+        this.performAddSelectedInspectElementEquipment(attrHandler, item);
+    }
+
+    addItem() {
+        this.attributeHandler.addMod(WuxDef.GetVariable("Popup_InspectAddType"));
+        this.addListMods();
         this.forEachSelectedItem((attrHandler, itemName, count) => {
             for (let i = 0; i < count; i++) {
                 this.performAddItem(attrHandler, itemName);
@@ -2438,16 +2467,7 @@ class ItemInspectionPopup extends InspectionPopup {
     addItem2() {
         this.attributeHandler.addMod(WuxDef.GetVariable("Popup_InspectAddType", "2"));
         this.attributeHandler.addMod(WuxDef.GetVariable("Jin"));
-        this.attributeHandler.addMod(WuxDef.GetVariable("EquipmentSlots"));
-        this.attributeHandler.addMod(WuxDef.GetVariable("Equipment", WuxDef._build));
-        this.attributeHandler.addMod(WuxDef.GetVariable("Equipment", WuxDef._build + WuxDef._max));
-        this.attributeHandler.addMod(WuxDef.GetVariable("Gear_AutoEquipItems"));
-        this.attributeHandler.addMod(WuxDef.GetVariable("Gear_EquipmentSlot", WuxDef._gear));
-        this.attributeHandler.addRepeatingSection("RepeatingEquipment");
-        this.attributeHandler.getRepeatingSection("RepeatingEquipment").addFieldNames([this.getGearVariable("ItemName"), this.getGearVariable("ItemIsVisible"), this.getGearVariable("ItemCount")]);
-        this.attributeHandler.addRepeatingSection("RepeatingSyncedEquipment");
-        this.attributeHandler.getRepeatingSection("RepeatingSyncedEquipment").addFieldNames([this.getGearVariable("ItemName"), this.getGearVariable("ItemIsVisible"), this.getGearVariable("ItemCount")]);
-        WuxWorkerActions.UpdateAllActionsFromMenu(this.attributeHandler);
+        this.addListMods();
         this.forEachSelectedItem((attrHandler, itemName, count) => {
             for (let i = 0; i < count; i++) {
                 this.performAddItem2(attrHandler, itemName);
@@ -2462,12 +2482,6 @@ class ItemInspectionPopup extends InspectionPopup {
                 let item = WuxItems.Get(itemName);
                 if (item == undefined) break;
                 this.performAddSelectedInspectElementEquipment(attrHandler, item);
-                break;
-            }
-            case "Add Good": {
-                let item = WuxGoods.Get(itemName);
-                if (item == undefined) break;
-                this.performAddSelectedInspectElementGoods(attrHandler, item);
                 break;
             }
         }
@@ -2503,7 +2517,8 @@ class ItemInspectionPopup extends InspectionPopup {
         if (duplicateId != null) {
             Debug.Log(`Equipment ${item.name} already owned, incrementing count`);
             let countField = existingRepeater.getFieldName(duplicateId, itemCountVar);
-            let currentCount = attrHandler.parseInt(countField) || 1;
+            // Never written means the one it came with; 0 is a row that was stepped down to none.
+            let currentCount = attrHandler.parseString(countField) === "" ? 1 : attrHandler.parseInt(countField);
             attrHandler.addUpdate(countField, currentCount + 1);
             if (attrHandler.parseString(existingRepeater.getFieldName(duplicateId, this.getGearVariable("ItemIsVisible"))) !== "on") {
                 attrHandler.addUpdate(existingRepeater.getFieldName(duplicateId, this.getGearVariable("ItemIsVisible")), "on");
@@ -2628,12 +2643,6 @@ class ItemInspectionPopup extends InspectionPopup {
             attrHandler.addUpdate(existingRepeater.getFieldName(id, slotOpenVar), slotOpenState);
         });
     };
-    performAddSelectedInspectElementGoods(attrHandler, item) {
-        Debug.Log(`Adding Goods ${item.name}`);
-        let repeater = new WorkerRepeatingSectionHandler("RepeatingGoods");
-        let newRowId = repeater.generateRowId();
-        this.performAddSelectedInspectElementItem(attrHandler, repeater, newRowId, item);
-    };
     getGearVariable(variable, suffix) {
         let baseDefinition = WuxDef.Get("Gear");
         return baseDefinition.getVariable(`-${WuxDef.GetVariable(variable, suffix)}`);
@@ -2715,16 +2724,15 @@ class ConsumablesInspectionPopup extends ItemInspectionPopup {
 
     // The equipment catalog's Add Items (performAddItem2 below is its Purchase Items),
     // for the consumables in the same cart: they go to storage or the belt, not the
-    // equipment list. "Add Consumable" is the Owned Consumables popup's.
+    // equipment list. The Owned Consumables popup adds this way too.
     performAddItem(attrHandler, itemName) {
-        if (!["Add Items", "Add Consumable"].includes(attrHandler.parseString(WuxDef.GetVariable("Popup_InspectAddType")))) return;
+        if (attrHandler.parseString(WuxDef.GetVariable("Popup_InspectAddType")) !== "Add Items") return;
         let item = WuxItems.Get(itemName);
         if (item == undefined) return;
         this.performAddSelectedInspectElementConsumable(attrHandler, item);
     }
 
-    addItem() {
-        this.attributeHandler.addMod(WuxDef.GetVariable("Popup_InspectAddType"));
+    addListMods() {
         this.attributeHandler.addMod(WuxDef.GetVariable("ConsumableSlots"));
         this.attributeHandler.addMod(WuxDef.GetVariable("Gear_ConsumableSlot", WuxDef._build));
         this.attributeHandler.addMod(WuxDef.GetVariable("Gear_ConsumableSlot", WuxDef._build + WuxDef._max));
@@ -2732,6 +2740,15 @@ class ConsumablesInspectionPopup extends ItemInspectionPopup {
         this.consuItemCountAttrMap = WuxWorkerGear.BuildConsuItemCountMap(this.attributeHandler);
         this.attributeHandler.addRepeatingSection("RepeatingConsumables");
         this.attributeHandler.getRepeatingSection("RepeatingConsumables").addFieldNames([this.getGearVariable("ItemName"), this.getGearVariable("ItemIsVisible"), this.getGearVariable("ItemCount")]);
+    }
+
+    addToList(attrHandler, item) {
+        this.performAddSelectedInspectElementConsumable(attrHandler, item);
+    }
+
+    addItem() {
+        this.attributeHandler.addMod(WuxDef.GetVariable("Popup_InspectAddType"));
+        this.addListMods();
         // forEachSelectedItem (ItemInspectionPopup, not the base class's single-
         // select InspectionPopup.prototype.addItem) - this popup type's attribute
         // handler shares ItemInspectPopupAttributeHandler's quantity-based
@@ -2750,13 +2767,7 @@ class ConsumablesInspectionPopup extends ItemInspectionPopup {
     addItem2() {
         this.attributeHandler.addMod(WuxDef.GetVariable("Popup_InspectAddType", "2"));
         this.attributeHandler.addMod(WuxDef.GetVariable("Jin"));
-        this.attributeHandler.addMod(WuxDef.GetVariable("ConsumableSlots"));
-        this.attributeHandler.addMod(WuxDef.GetVariable("Gear_ConsumableSlot", WuxDef._build));
-        this.attributeHandler.addMod(WuxDef.GetVariable("Gear_ConsumableSlot", WuxDef._build + WuxDef._max));
-        this.attributeHandler.addMod(WuxDef.GetVariable("Gear_AutoEquipItems"));
-        this.consuItemCountAttrMap = WuxWorkerGear.BuildConsuItemCountMap(this.attributeHandler);
-        this.attributeHandler.addRepeatingSection("RepeatingConsumables");
-        this.attributeHandler.getRepeatingSection("RepeatingConsumables").addFieldNames([this.getGearVariable("ItemName"), this.getGearVariable("ItemIsVisible"), this.getGearVariable("ItemCount")]);
+        this.addListMods();
         // forEachSelectedItem - see addItem above for why the old single-select
         // InspectionPopup.prototype.addItem2 is unsafe here.
         this.forEachSelectedItem((attrHandler, itemName, count) => {
@@ -2896,10 +2907,18 @@ class GearInspectionPopup extends InspectionPopup {
         super.selectItem(selectedId);
     }
 
-    addItem() {
-        this.attributeHandler.addMod(WuxDef.GetVariable("Popup_InspectAddType"));
+    addListMods() {
         this.attributeHandler.addRepeatingSection("RepeatingGear");
         this.attributeHandler.getRepeatingSection("RepeatingGear").addFieldNames([this.getGearVariable("ItemName"), this.getGearVariable("ItemIsVisible"), this.getGearVariable("ItemCount")]);
+    }
+
+    addToList(attrHandler, item) {
+        this._addGearItem(attrHandler, item.name);
+    }
+
+    addItem() {
+        this.attributeHandler.addMod(WuxDef.GetVariable("Popup_InspectAddType"));
+        this.addListMods();
         // forEachSelectedItem (ItemInspectionPopup, not the base class's single-
         // select InspectionPopup.prototype.addItem) - this popup type's attribute
         // handler shares ItemInspectPopupAttributeHandler's quantity-based
@@ -2918,8 +2937,7 @@ class GearInspectionPopup extends InspectionPopup {
     addItem2() {
         this.attributeHandler.addMod(WuxDef.GetVariable("Popup_InspectAddType", "2"));
         this.attributeHandler.addMod(WuxDef.GetVariable("Jin"));
-        this.attributeHandler.addRepeatingSection("RepeatingGear");
-        this.attributeHandler.getRepeatingSection("RepeatingGear").addFieldNames([this.getGearVariable("ItemName"), this.getGearVariable("ItemIsVisible"), this.getGearVariable("ItemCount")]);
+        this.addListMods();
         // forEachSelectedItem - see addItem above for why the old single-select
         // InspectionPopup.prototype.addItem2 is unsafe here.
         this.forEachSelectedItem((attrHandler, itemName, count) => {
@@ -2930,7 +2948,7 @@ class GearInspectionPopup extends InspectionPopup {
     }
 
     performAddItem(attrHandler, itemName) {
-        if (attrHandler.parseString(WuxDef.GetVariable("Popup_InspectAddType")) !== "Add Gear") return;
+        if (attrHandler.parseString(WuxDef.GetVariable("Popup_InspectAddType")) !== "Add Items") return;
         this._addGearItem(attrHandler, itemName);
     }
 
@@ -2943,7 +2961,7 @@ class GearInspectionPopup extends InspectionPopup {
     // into a new bucket of 5 - regular (non-goods) items still charge every
     // single unit, since ceil(n/1) always exceeds ceil((n-1)/1).
     performAddItem2(attrHandler, itemName) {
-        if (attrHandler.parseString(WuxDef.GetVariable("Popup_InspectAddType", "2")) !== "Purchase Gear") return;
+        if (attrHandler.parseString(WuxDef.GetVariable("Popup_InspectAddType", "2")) !== "Purchase Items") return;
         let isGoods = itemName.startsWith("Goods:");
         let actualName = isGoods ? itemName.slice(6) : itemName;
         let item = isGoods ? WuxGoods.Get(actualName) : WuxItems.Get(actualName);
@@ -3071,7 +3089,7 @@ class GoodsInspectionPopup extends InspectionPopup {
     }
 
     performAddItem(attrHandler, itemName) {
-        if (attrHandler.parseString(WuxDef.GetVariable("Popup_InspectAddType")) !== "Add Good") return;
+        if (attrHandler.parseString(WuxDef.GetVariable("Popup_InspectAddType")) !== "Add Items") return;
         this._addGoodsItem(attrHandler, itemName);
     }
 
@@ -3084,7 +3102,7 @@ class GoodsInspectionPopup extends InspectionPopup {
     // unit of THIS item within the current purchase) - units 2-5, 7-10, etc.
     // are already covered by the bucket they just joined.
     performAddItem2(attrHandler, itemName) {
-        if (attrHandler.parseString(WuxDef.GetVariable("Popup_InspectAddType", "2")) !== "Purchase Good") return;
+        if (attrHandler.parseString(WuxDef.GetVariable("Popup_InspectAddType", "2")) !== "Purchase Items") return;
         let item = WuxGoods.Get(itemName);
         if (item == undefined) return;
         let newCount = this._addGoodsItem(attrHandler, itemName, 1);
@@ -3203,7 +3221,7 @@ class GoodsForGearInspectionPopup extends InspectionPopup {
     }
 
     performAddItem(attrHandler, itemName) {
-        if (attrHandler.parseString(WuxDef.GetVariable("Popup_InspectAddType")) !== "Add Gear") return;
+        if (attrHandler.parseString(WuxDef.GetVariable("Popup_InspectAddType")) !== "Add Items") return;
         this._addGoodsForGearItem(attrHandler, itemName);
     }
 
@@ -3214,7 +3232,7 @@ class GoodsForGearInspectionPopup extends InspectionPopup {
     // unit and only deduct Jin when this unit pushes the item's running total
     // into a new bucket of 5.
     performAddItem2(attrHandler, itemName) {
-        if (attrHandler.parseString(WuxDef.GetVariable("Popup_InspectAddType", "2")) !== "Purchase Gear") return;
+        if (attrHandler.parseString(WuxDef.GetVariable("Popup_InspectAddType", "2")) !== "Purchase Items") return;
         let item = WuxGoods.Get(itemName);
         if (item == undefined) return;
         let newCount = this._addGoodsForGearItem(attrHandler, itemName, 1);
@@ -3301,10 +3319,18 @@ class FoodsInspectionPopup extends InspectionPopup {
         super.selectItem(selectedId);
     }
 
-    addItem() {
-        this.attributeHandler.addMod(WuxDef.GetVariable("Popup_InspectAddType"));
+    addListMods() {
         this.attributeHandler.addRepeatingSection("RepeatingFoods");
         this.attributeHandler.getRepeatingSection("RepeatingFoods").addFieldNames([this.getGearVariable("ItemName"), this.getGearVariable("ItemIsVisible"), this.getGearVariable("ItemCount")]);
+    }
+
+    addToList(attrHandler, item) {
+        this._addFoodsItem(attrHandler, item.name);
+    }
+
+    addItem() {
+        this.attributeHandler.addMod(WuxDef.GetVariable("Popup_InspectAddType"));
+        this.addListMods();
         // forEachSelectedItem (ItemInspectionPopup, not the base class's single-
         // select InspectionPopup.prototype.addItem) - this popup type's attribute
         // handler shares ItemInspectPopupAttributeHandler's quantity-based
@@ -3323,8 +3349,7 @@ class FoodsInspectionPopup extends InspectionPopup {
     addItem2() {
         this.attributeHandler.addMod(WuxDef.GetVariable("Popup_InspectAddType", "2"));
         this.attributeHandler.addMod(WuxDef.GetVariable("Jin"));
-        this.attributeHandler.addRepeatingSection("RepeatingFoods");
-        this.attributeHandler.getRepeatingSection("RepeatingFoods").addFieldNames([this.getGearVariable("ItemName"), this.getGearVariable("ItemIsVisible"), this.getGearVariable("ItemCount")]);
+        this.addListMods();
         // forEachSelectedItem - see addItem above for why the old single-select
         // InspectionPopup.prototype.addItem2 is unsafe here.
         this.forEachSelectedItem((attrHandler, itemName, count) => {
@@ -3335,7 +3360,7 @@ class FoodsInspectionPopup extends InspectionPopup {
     }
 
     performAddItem(attrHandler, itemName) {
-        if (attrHandler.parseString(WuxDef.GetVariable("Popup_InspectAddType")) !== "Add Food") return;
+        if (attrHandler.parseString(WuxDef.GetVariable("Popup_InspectAddType")) !== "Add Items") return;
         this._addFoodsItem(attrHandler, itemName);
     }
 
@@ -3348,7 +3373,7 @@ class FoodsInspectionPopup extends InspectionPopup {
     // into a new bucket of 5 - regular (non-goods) items still charge every
     // single unit, since ceil(n/1) always exceeds ceil((n-1)/1).
     performAddItem2(attrHandler, itemName) {
-        if (attrHandler.parseString(WuxDef.GetVariable("Popup_InspectAddType", "2")) !== "Purchase Food") return;
+        if (attrHandler.parseString(WuxDef.GetVariable("Popup_InspectAddType", "2")) !== "Purchase Items") return;
         let isGoods = itemName.startsWith("Goods:");
         let actualName = isGoods ? itemName.slice(6) : itemName;
         let item = isGoods ? WuxGoods.Get(actualName) : WuxItems.Get(actualName);
@@ -3474,7 +3499,7 @@ class IngsInspectionPopup extends InspectionPopup {
     }
 
     performAddItem(attrHandler, itemName) {
-        if (attrHandler.parseString(WuxDef.GetVariable("Popup_InspectAddType")) !== "Add Ingredient") return;
+        if (attrHandler.parseString(WuxDef.GetVariable("Popup_InspectAddType")) !== "Add Items") return;
         this._addIngsItem(attrHandler, itemName);
     }
 
@@ -3485,7 +3510,7 @@ class IngsInspectionPopup extends InspectionPopup {
     // unit and only deduct Jin when this unit pushes the item's running total
     // into a new bucket of 5.
     performAddItem2(attrHandler, itemName) {
-        if (attrHandler.parseString(WuxDef.GetVariable("Popup_InspectAddType", "2")) !== "Purchase Ingredient") return;
+        if (attrHandler.parseString(WuxDef.GetVariable("Popup_InspectAddType", "2")) !== "Purchase Items") return;
         let item = WuxGoods.Get(itemName);
         if (item == undefined) return;
         let newCount = this._addIngsItem(attrHandler, itemName, 1);
@@ -3557,6 +3582,434 @@ class IngsInspectionPopup extends InspectionPopup {
     }
 }
 
+// The item popup's crafting mode (the Gear page's New Project): the same item cards,
+// listing what can be crafted (WuxCrafting, WJS-Crafting.js) with what each takes and
+// whether the character can make it now. Selecting one sets its project up in the sidebar
+// (Popup_CraftSetup). It has a popup type of its own that no buying code knows, no Add or
+// Purchase and no cart, so nothing can be bought from it.
+class CraftingInspectPopupAttributeHandler extends ItemInspectPopupAttributeHandler {
+    constructor(attributeHandler) {
+        super(attributeHandler);
+        this.titleDefinitionName = "Popup_CraftingInspectionName";
+    }
+
+    static getCraftCardSuffixes() {
+        return ["state", "status", "check", "work", "needs", "missing"]
+            .concat(Array.from({length: WuxCrafting.GetMaxMissing()}, (empty, index) => `missing${index + 1}`));
+    }
+
+    // Every Popup_CraftView slot the list, header and tabs use, read when the catalog opens
+    // so only the changed ones are written. A category of one sub category is a page
+    // itself; one of several lists them under it (subs_<category>) while it's open.
+    static getCraftViewSuffixes() {
+        let entry = key => [`count_${key}`, `lit_${key}`, `show_${key}`];
+        return ["open", "opensub", "filter", "litready", "title", "category", "skill", "count"]
+            .concat(WuxCrafting.GetSections().flatMap(section => [`lit${section.key}`, `section_${section.key}`]))
+            .concat(WuxCrafting.GetCategories().flatMap(category => entry(category.key)
+                .concat(category.subs.length > 1 ? [`subs_${category.key}`].concat(category.subs.flatMap(sub =>
+                    entry(`${category.key}_${sub.key}`))) : [])));
+    }
+
+    setCatalogTabs(inventoryTitle) {
+        super.setCatalogTabs(inventoryTitle);
+        this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectType", "CraftView"), "on");
+        this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectType", "NoCart"), "on");
+        this.writeCraftView();
+    }
+
+    // Another page of the catalog that is already open: the rest of the popup stays as it
+    // is, so none of it is written again. In a narrow window the list is a dropdown, which
+    // closes unless there is still a sub category to pick in it (keepListOpen).
+    showPage(inventoryItems, keepListOpen) {
+        if (!keepListOpen) {
+            this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectType", "droplist"), "0");
+        }
+        this.writeCraftView();
+        this.iterateAndSetItems(inventoryItems);
+    }
+
+    // Removes the spare rows (hidden, kept to be reused) past the longest page of any item
+    // catalog, such as the ones left by a list that wasn't paged: every open reads them all.
+    removeSpareRows() {
+        const longestPage = 15;
+        this.repeater.ids.slice(longestPage).forEach(id => this.repeater.removeId(id));
+    }
+
+    // craftView (CraftingInspectionPopup.open): what the list, header and tabs show.
+    writeCraftView() {
+        let view = this.craftView;
+        let write = (suffix, value) => this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_CraftView", suffix), value);
+        let writeEntry = (key, count, isOpen, isLit) => {
+            write(`count_${key}`, `${count}`);
+            write(`lit_${key}`, isLit ? "on" : "0");
+            write(`show_${key}`, count > 0 || isOpen ? "on" : "0");
+        };
+        write("open", view.category.key);
+        write("opensub", view.sub.key);
+        write("filter", view.filter);
+        write("litready", view.filter === "ready" ? "on" : "0");
+        WuxCrafting.GetSections().forEach(section => {
+            write(`lit${section.key}`, view.filter === section.key ? "on" : "0");
+            write(`section_${section.key}`, section === view.category.section || WuxCrafting.GetCategories().some(category =>
+                category.section === section && view.counts.get(category) > 0) ? "on" : "0");
+        });
+        write("title", view.sub.title);
+        write("category", view.category.subs.length > 1 ? view.category.title : view.category.section.title);
+        write("skill", view.skillText);
+        write("count", `${view.entries.length}`);
+        WuxCrafting.GetCategories().forEach(category => {
+            let isOpen = category === view.category;
+            let hasSubs = category.subs.length > 1;
+            writeEntry(category.key, view.counts.get(category), isOpen, isOpen && !hasSubs);
+            if (!hasSubs) return;
+            write(`subs_${category.key}`, isOpen ? "on" : "0");
+            category.subs.forEach(sub => writeEntry(`${category.key}_${sub.key}`, view.counts.get(sub), sub === view.sub, sub === view.sub));
+        });
+    }
+
+    setInventoryItemData(id, itemData) {
+        super.setInventoryItemData(id, itemData);
+        if (itemData.isTitle || itemData.craft == undefined) return;
+        // The item being set up stays selected while its list changes (craftItem).
+        this.attrHandler.addUpdate(this.repeater.getFieldName(id, WuxDef.GetVariable("Popup_ItemSelectIsOn")),
+            itemData.name === this.craftItem ? "on" : "0");
+        // Missing lines past the last one are hidden by their number (missing), so they
+        // aren't written.
+        CraftingInspectPopupAttributeHandler.getCraftCardSuffixes().filter(suffix => itemData.craft[suffix] != undefined).forEach(suffix =>
+            this.attrHandler.addUpdate(this.repeater.getFieldName(id, WuxDef.GetVariable("Popup_CraftCard", suffix)), itemData.craft[suffix]));
+    }
+}
+
+class CraftingInspectionPopup extends InspectionPopup {
+    setup(attrHandler) {
+        this.inspectPopupAttrHandler = new CraftingInspectPopupAttributeHandler(attrHandler);
+    }
+
+    // The lists that can hold parts: goods are in Gear and Food, and a tonic's Heal Gel is
+    // in Consumables. What's on the belt isn't counted, only what's stored.
+    static getPartLists() {
+        return ["RepeatingGear", "RepeatingFoods", "RepeatingConsumables"];
+    }
+
+    static getGearVariable(name) {
+        return WuxDef.Get("Gear").getVariable(`-${WuxDef.GetVariable(name)}`);
+    }
+
+    // Everything readCharacter and writeSetup need read first.
+    addCharacterMods() {
+        let attributeHandler = this.attributeHandler;
+        attributeHandler.diffMainUpdate = true;
+        attributeHandler.addMod([WuxDef.GetVariable("CR"), WuxDef.GetVariable("Affinity"), WuxDef.GetVariable("AdvancedAffinity")]
+            .concat(WuxCrafting.GetSkills().flatMap(skill =>
+                [WuxDef.GetVariable(`Skill_${skill}`), WuxDef.GetVariable(`Skill_${skill}`, WuxDef._rank)]))
+            .concat(getJobDefinitions().map(definition => definition.getVariable()))
+            .concat(Object.keys(CraftingInspectionPopup.getSetupFields()).map(suffix => CraftingInspectionPopup.getSetupVariable(suffix))));
+        addLearnedStyleSetSection(attributeHandler);
+        CraftingInspectionPopup.getPartLists().forEach(list => {
+            attributeHandler.addRepeatingSection(list);
+            attributeHandler.getRepeatingSection(list).addFieldNames(
+                ["ItemName", "ItemCount"].map(name => CraftingInspectionPopup.getGearVariable(name)));
+        });
+        attributeHandler.addRepeatingSection(this.inspectPopupInventoryId);
+    }
+
+    static getSetupVariable(suffix) {
+        return WuxDef.GetVariable("Popup_CraftSetup", suffix);
+    }
+
+    // What the set-up sidebar shows (printCraftSetup, WuxGS-Base.js), by Popup_CraftSetup
+    // suffix. setup: WuxCrafting.GetSetup's, or undefined for the fields' names alone.
+    static getSetupFields(setup) {
+        let recipe = setup != undefined ? setup.recipe : {name: "0", bulk: 0};
+        let ways = setup != undefined ? setup.ways : [];
+        // Untrained: By hand still shows, unlit, as the way it would be made.
+        let isShown = way => ways.includes(way) || (way === "hand" && ways.length === 0);
+        let fields = {
+            "": recipe.name, kind: recipe.isBlueprint ? "blueprint" : "recipe",
+            way: "hand", material: "0", count: "1", max: " ", matneed: `${recipe.bulk} bulk`, mattext: " ", matnote: "0", matmissing: "0", kitmissing: "0",
+            check: " ", work: " ", state: "0", status: " "
+        };
+        ["hand", "magic"].forEach(way => {
+            fields[`show${way}`] = isShown(way) ? "on" : "0";
+            fields[`lit${way}`] = setup != undefined && ways.includes(way) && way === setup.way ? "on" : "0";
+        });
+        WuxCrafting.GetMaterials().forEach(material => {
+            let owned = setup != undefined ? setup.materials.find(entry => entry.key === material.key) : undefined;
+            fields[`matstate_${material.key}`] = owned != undefined ? owned.state : "0";
+            fields[`matlit_${material.key}`] = owned != undefined && owned.name === setup.material ? "on" : "0";
+            fields[`mathave_${material.key}`] = owned == undefined ? " " : owned.state === "no" ? "no affinity" : `${owned.have} bulk`;
+        });
+        for (let i = 1; i <= WuxCrafting.GetMaxParts(); i++) {
+            let part = setup != undefined ? setup.parts[i - 1] : undefined;
+            fields[`partstate${i}`] = part == undefined ? "0" : part.have < part.need ? "few" : "ok";
+            fields[`part${i}`] = part == undefined ? " " : part.label;
+            fields[`parthave${i}`] = part == undefined ? " " : `need ${part.need}, have ${part.have}`;
+        }
+        if (setup != undefined) {
+            Object.assign(fields, {
+                way: setup.way, material: setup.material || "0", count: `${setup.count}`, mattext: setup.materialText, matnote: setup.materialNote || "0",
+                matmissing: setup.missingMaterial || "0", kitmissing: setup.missingKit || "0",
+                max: setup.maxCount > 0 ? `You have parts for ${setup.maxCount}` : "You don't have parts for one",
+                check: setup.check, work: setup.work, state: setup.state, status: setup.text
+            });
+        }
+        return fields;
+    }
+
+    // The choices made so far: {item, way, material, count}.
+    readSetupChoice(attrHandler) {
+        let read = suffix => attrHandler.parseString(CraftingInspectionPopup.getSetupVariable(suffix));
+        return {item: read(""), way: read("way"), material: read("material"), count: read("count")};
+    }
+
+    // Writes the set-up for the choices, or none ("0") without an item to make.
+    writeSetup(attrHandler, character, choice) {
+        let recipe = WuxCrafting.GetRecipe(choice.item);
+        if (recipe == undefined) {
+            attrHandler.addUpdate(CraftingInspectionPopup.getSetupVariable(""), "0");
+            attrHandler.addUpdate(CraftingInspectionPopup.getSetupVariable("state"), "0");
+            return;
+        }
+        let fields = CraftingInspectionPopup.getSetupFields(WuxCrafting.GetSetup(recipe, character, choice));
+        for (let suffix in fields) {
+            attrHandler.addUpdate(CraftingInspectionPopup.getSetupVariable(suffix), fields[suffix]);
+        }
+    }
+
+    // Changes one thing in the set-up: change(choice) edits or replaces the choices.
+    changeSetup(change) {
+        let inspectPopup = this;
+        this.addCharacterMods();
+        this.attributeHandler.addGetAttrCallback(function (attrHandler) {
+            let choice = inspectPopup.readSetupChoice(attrHandler);
+            inspectPopup.writeSetup(attrHandler, inspectPopup.readCharacter(attrHandler), change(choice) || choice);
+        });
+    }
+
+    // A card's Select button: sets its item up from the start, or drops it if it's the one
+    // already being set up. Only one card is ever selected.
+    pickItem(eventinfo) {
+        let inspectPopup = this;
+        let nameVar = WuxDef.GetVariable("Popup_ItemSelectName");
+        let isOnVar = WuxDef.GetVariable("Popup_ItemSelectIsOn");
+        this.addCharacterMods();
+        this.attributeHandler.getRepeatingSection(this.inspectPopupInventoryId).addFieldNames([nameVar, isOnVar]);
+        this.attributeHandler.addGetAttrCallback(function (attrHandler) {
+            let repeater = attrHandler.getRepeatingSection(inspectPopup.inspectPopupInventoryId);
+            let name = attrHandler.parseString(repeater.getFieldName(repeater.getIdFromFieldName(eventinfo.sourceAttribute), nameVar));
+            if (WuxCrafting.GetRecipe(name) == undefined) return;
+            let item = inspectPopup.readSetupChoice(attrHandler).item === name ? "0" : name;
+            repeater.ids.forEach(id => attrHandler.addUpdate(repeater.getFieldName(id, isOnVar),
+                attrHandler.parseString(repeater.getFieldName(id, nameVar)) === item ? "on" : "0"));
+            inspectPopup.writeSetup(attrHandler, inspectPopup.readCharacter(attrHandler), {item: item});
+        });
+    }
+
+    // A missing thing's link, on a card (Popup_CraftCard find1 and on) or in the set-up
+    // (Popup_CraftSetup findpart1 and on, findmat and findkit): open(sub) is given the shop
+    // page that sells it. Nothing in the crafting catalog changes.
+    findMissing(eventinfo, open) {
+        let inspectPopup = this;
+        let attributeHandler = this.attributeHandler;
+        let suffix = (eventinfo.sourceAttribute || "").toLowerCase().match(/find(part\d+|mat|kit|\d+)$/);
+        if (suffix == null) return;
+        let isCard = /^\d+$/.test(suffix[1]);
+        let textVar = isCard ? WuxDef.GetVariable("Popup_CraftCard", `missing${suffix[1]}`)
+            : CraftingInspectionPopup.getSetupVariable({mat: "matmissing", kit: "kitmissing"}[suffix[1]] || suffix[1]);
+        attributeHandler.addMod([WuxDef.GetVariable("Affinity"), WuxDef.GetVariable("AdvancedAffinity")]);
+        if (isCard) {
+            attributeHandler.addRepeatingSection(this.inspectPopupInventoryId);
+            attributeHandler.getRepeatingSection(this.inspectPopupInventoryId).addFieldNames([textVar]);
+        } else {
+            attributeHandler.addMod(textVar);
+        }
+        attributeHandler.addGetAttrCallback(function (attrHandler) {
+            let fieldName = textVar;
+            if (isCard) {
+                let repeater = attrHandler.getRepeatingSection(inspectPopup.inspectPopupInventoryId);
+                fieldName = repeater.getFieldName(repeater.getIdFromFieldName(eventinfo.sourceAttribute), textVar);
+            }
+            let text = attrHandler.parseString(fieldName);
+            let sub = ["", "0"].includes(text) ? undefined : WuxCrafting.GetCatalogPage(text, inspectPopup.readElements(attrHandler));
+            if (sub != undefined) open(sub);
+        });
+    }
+
+    // The set-up's Start Project button: takes the parts out of the Gear lists, adds the
+    // project to the Crafting card and closes the catalog. What is owned is read again, so
+    // if something was used since, the set-up shows what is missing instead.
+    startProject() {
+        let inspectPopup = this;
+        this.addCharacterMods();
+        this.attributeHandler.addRepeatingSection("RepeatingCrafting");
+        this.attributeHandler.addGetAttrCallback(function (attrHandler) {
+            let choice = inspectPopup.readSetupChoice(attrHandler);
+            let recipe = WuxCrafting.GetRecipe(choice.item);
+            if (recipe == undefined) return;
+            let character = inspectPopup.readCharacter(attrHandler);
+            let setup = WuxCrafting.GetSetup(recipe, character, choice);
+            if (!setup.canStart) {
+                inspectPopup.writeSetup(attrHandler, character, choice);
+                return;
+            }
+            setup.usedUp.forEach((count, name) => inspectPopup.useUpItem(attrHandler, name, count));
+            let projects = attrHandler.getRepeatingSection("RepeatingCrafting");
+            let rowId = projects.generateRowId();
+            projects.addIds(rowId);
+            // Its Craft Check button sends the id, so the API finds the row.
+            let project = Object.assign(WuxCrafting.MakeProject(setup), {id: rowId});
+            for (let suffix in project) {
+                attrHandler.addUpdate(projects.getFieldName(rowId, WuxDef.GetVariable("Gear_Project", suffix)), project[suffix]);
+            }
+            CraftingInspectionPopup.writeProjectIds(attrHandler);
+            inspectPopup.writeSetup(attrHandler, character, {item: "0"});
+            inspectPopup.closeNow(attrHandler);
+        });
+    }
+
+    // The Crafting card's row ids in one attribute, for the API's Rest card: finding them
+    // there would take a scan of every attribute the character has.
+    static writeProjectIds(attrHandler) {
+        attrHandler.addUpdate(WuxDef.GetVariable("Gear_Project", "ids"),
+            attrHandler.getRepeatingSection("RepeatingCrafting").ids.join(",") || "0");
+    }
+
+    // Takes count of an item from its rows in the part lists. A row that runs out stays, at
+    // 0, like the ones cooking uses up.
+    useUpItem(attrHandler, name, count) {
+        let nameVar = CraftingInspectionPopup.getGearVariable("ItemName");
+        let countVar = CraftingInspectionPopup.getGearVariable("ItemCount");
+        CraftingInspectionPopup.getPartLists().forEach(list => {
+            let repeater = attrHandler.getRepeatingSection(list);
+            repeater.ids.forEach(id => {
+                let have = attrHandler.parseInt(repeater.getFieldName(id, countVar)) || 0;
+                if (count <= 0 || have <= 0 || attrHandler.parseString(repeater.getFieldName(id, nameVar)) !== name) return;
+                let used = Math.min(count, have);
+                attrHandler.addUpdate(repeater.getFieldName(id, countVar), have - used);
+                count -= used;
+            });
+        });
+    }
+
+    // page: {category, sub}, the keys of the category and sub category to list, without sub
+    // for the category's first. filter: the tab, a section's key (WuxCrafting.GetSections)
+    // or "ready". undefined keeps the one showing. isNew: a new project, with nothing
+    // selected yet.
+    open(page, filter, isNew) {
+        let inspectPopup = this;
+        let attributeHandler = this.attributeHandler;
+        let viewVar = suffix => WuxDef.GetVariable("Popup_CraftView", suffix);
+        this.addCharacterMods();
+        let isOpenVar = WuxDef.GetVariable("Popup_InspectSelectType", "CraftView");
+        attributeHandler.addMod([WuxDef.GetVariable("Popup_InspectSelectId"), isOpenVar]
+            .concat(CraftingInspectPopupAttributeHandler.getCraftViewSuffixes().map(viewVar)));
+        attributeHandler.getRepeatingSection(this.inspectPopupInventoryId)
+            .addFieldNames(ItemInspectPopupAttributeHandler.getCatalogRowFieldNames()
+                .concat(CraftingInspectPopupAttributeHandler.getCraftCardSuffixes().map(suffix => WuxDef.GetVariable("Popup_CraftCard", suffix))));
+
+        attributeHandler.addGetAttrCallback(function (attrHandler) {
+            let character = inspectPopup.readCharacter(attrHandler);
+            let view = inspectPopup.makeCraftView(character,
+                page || {category: attrHandler.parseString(viewVar("open")), sub: attrHandler.parseString(viewVar("opensub"))},
+                filter || attrHandler.parseString(viewVar("filter")), page != undefined);
+            inspectPopup.setup(attrHandler);
+            inspectPopup.inspectPopupAttrHandler.craftView = view;
+            let choice = isNew ? {item: "0"} : inspectPopup.readSetupChoice(attrHandler);
+            inspectPopup.inspectPopupAttrHandler.craftItem = choice.item;
+            inspectPopup.writeSetup(attrHandler, character, choice);
+            let rows = inspectPopup.makeCraftRows(view);
+            if (!isNew && attrHandler.parseString(isOpenVar) === "on") {
+                let isCategoryPick = page != undefined && page.sub == undefined;
+                inspectPopup.inspectPopupAttrHandler.showPage(rows, isCategoryPick && view.category.subs.length > 1);
+                return;
+            }
+            inspectPopup.inspectPopupAttrHandler.removeSpareRows();
+            // Not titled as the category: that is what lights a shop catalog's tabs.
+            inspectPopup.inspectPopupAttrHandler.show("Crafting", rows, []);
+        });
+    }
+
+    // What the character has to craft with, as WuxCrafting.GetStatus and GetSetup take it.
+    readElements(attrHandler) {
+        return new Set([attrHandler.parseString(WuxDef.GetVariable("Affinity"))]
+            .concat(attrHandler.parseString(WuxDef.GetVariable("AdvancedAffinity")).split(";").map(part => part.trim()))
+            .filter(part => ["Wood", "Fire", "Earth", "Metal", "Water"].includes(part)));
+    }
+
+    readCharacter(attrHandler) {
+        let skills = new Set(WuxCrafting.GetSkills().filter(skill =>
+            attrHandler.parseString(WuxDef.GetVariable(`Skill_${skill}`, WuxDef._rank)) == "on"));
+        let jobTitles = new Set(getJobDefinitions().filter(definition => attrHandler.parseString(definition.getVariable()) == "on")
+            .map(definition => definition.getTitle()));
+        let elements = this.readElements(attrHandler);
+        let owned = new Map();
+        CraftingInspectionPopup.getPartLists().forEach(list => {
+            let repeater = attrHandler.getRepeatingSection(list);
+            repeater.ids.forEach(id => {
+                let name = attrHandler.parseString(repeater.getFieldName(id, CraftingInspectionPopup.getGearVariable("ItemName")));
+                let count = attrHandler.parseInt(repeater.getFieldName(id, CraftingInspectionPopup.getGearVariable("ItemCount"))) || 0;
+                if (name !== "" && count > 0) owned.set(name, (owned.get(name) || 0) + count);
+            });
+        });
+        return {
+            skills: skills, elements: elements, owned: owned,
+            bonuses: new Map(WuxCrafting.GetSkills().map(skill => [skill, attrHandler.parseInt(WuxDef.GetVariable(`Skill_${skill}`))])),
+            hasMagic: WuxCrafting.KnowsMagicCraft(skills, elements, readLearnedStyleKeys(attrHandler), jobTitles,
+                attrHandler.parseInt(WuxDef.GetVariable("CR")))
+        };
+    }
+
+    // The open sub category with its recipes' statuses, and how many items each category
+    // and sub category lists (counts, by the WuxCrafting object): a section's tab lists its
+    // own categories, "ready" what can be made in all of them. When the open page isn't
+    // listed, it moves to the first that is, in the same category if there is one.
+    // isPagePick: the page was picked, so its section's tab is the open one.
+    makeCraftView(character, page, filter, isPagePick) {
+        let isReady = filter === "ready";
+        let categories = WuxCrafting.GetCategories();
+        let category = WuxCrafting.GetCategory(page.category) || categories[0];
+        let section = (!isPagePick && WuxCrafting.GetSections().find(entry => entry.key === filter)) || category.section;
+        let counts = new Map();
+        let makeEntries = sub => sub.recipes.map(recipe => ({recipe: recipe, status: WuxCrafting.GetStatus(recipe, character)}))
+            .filter(entry => !isReady || entry.status.canMake);
+        categories.forEach(category => {
+            // A section's tab counts without working any status out.
+            category.subs.forEach(sub => counts.set(sub, isReady ? makeEntries(sub).length
+                : category.section === section ? sub.recipes.length : 0));
+            counts.set(category, category.subs.reduce((total, sub) => total + counts.get(sub), 0));
+        });
+        let hasAny = entry => counts.get(entry) > 0;
+        if (!hasAny(category)) {
+            category = categories.find(hasAny) || category;
+        }
+        let sub = category.subs.find(entry => entry.key === page.sub) || category.subs[0];
+        if (!hasAny(sub)) {
+            sub = category.subs.find(hasAny) || sub;
+        }
+        let skillText = category.skills.map(skill =>
+            `${WuxCrafting.GetSkillTitle(skill)}, ${character.skills.has(skill) ? "trained" : "not trained"}`).join("; ");
+        if (category.isBlueprint && character.hasMagic) {
+            skillText += "; can use magic";
+        }
+        return {category: category, sub: sub, filter: isReady ? "ready" : section.key, counts: counts,
+            entries: makeEntries(sub), skillText: skillText};
+    }
+
+    // The open sub category's cards.
+    makeCraftRows(view) {
+        if (view.entries.length === 0) {
+            return [makeCatalogDivider("Nothing you can make right now", "", " ", "none")];
+        }
+        return view.entries.map(entry => {
+            let row = new InspectionInventoryItem(entry.recipe.name, entry.recipe.name, false, "", 0, []);
+            row.craft = Object.assign(WuxCrafting.Describe(entry.recipe),
+                {state: entry.status.state, status: entry.status.text, missing: `${entry.status.missing.length}`});
+            entry.status.missing.forEach((text, index) => row.craft[`missing${index + 1}`] = text);
+            return row;
+        });
+    }
+}
+
 var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
     const getOpenInspectionPopup = function (callback) {
         let attributeHandler = new WorkerAttributeHandler();
@@ -3612,9 +4065,12 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
     // per other catalog its cart holds entries from, all sharing one handler. The
     // open one is first: it closes the popup. callback(popups, addPopups): addPopups
     // are the ones with something to add (the open item catalog may have nothing in
-    // the cart, e.g. consumables bought from the Weapon tab).
-    const getOpenInspectionPopups = function (callback) {
+    // the cart, e.g. consumables bought from the Weapon tab). purchasing: nothing happens
+    // when the cart costs more than the player has.
+    const getOpenInspectionPopups = function (callback, purchasing) {
         let attributeHandler = new WorkerAttributeHandler();
+        attributeHandler.turnName = INSPECT_CART_TURN;
+        if (purchasing) attributeHandler.addMod(WuxDef.GetVariable("Jin"));
         let selectTypeVariable = WuxDef.GetVariable("Popup_InspectSelectType");
         let jobViewVariable = WuxDef.GetVariable("Popup_InspectSelectType", "JobView");
         attributeHandler.addMod([selectTypeVariable, WuxDef.GetVariable("Popup_Cart"), jobViewVariable]);
@@ -3629,7 +4085,10 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
             let addPopups = popups;
             if (isItemCatalogSelectType(selectType)) {
                 let types = [];
-                let entries = InspectCart.read(attrHandler).e;
+                let cart = InspectCart.read(attrHandler);
+                // Purchase is greyed out then, but not yet right after a typed amount.
+                if (purchasing && InspectCart.itemTotal(cart) > attrHandler.parseInt(WuxDef.GetVariable("Jin"))) return;
+                let entries = cart.e;
                 entries.forEach(entry => {
                     if (entry.t !== selectType && isItemCatalogSelectType(entry.t) && !types.includes(entry.t)) {
                         types.push(entry.t);
@@ -3958,6 +4417,7 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
         // already there. The amount is changed in the Selected sidebar (stepCartEntry).
         toggleItemSelected = function (eventinfo) {
             let attributeHandler = new WorkerAttributeHandler();
+            attributeHandler.turnName = INSPECT_CART_TURN;
             attributeHandler.addRepeatingSection("ItemPopupValues");
 
             let itemCountVar = WuxDef.GetVariable("Popup_ItemSelectCount");
@@ -3997,7 +4457,7 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
                 addPopups.forEach(inspectPopup => inspectPopup.addItem2());
                 inspectPopups[0].close();
                 inspectPopups[0].attributeHandler.run();
-            });
+            }, true);
         };
 
     // Every Gear page catalog's category (Equipment, Gear, Goods, Goods for Gear, Foods,
@@ -4023,6 +4483,9 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
     const openItemSubCategory = function (eventinfo) {
         let sub = WuxGearSets.GetByButton(eventinfo.sourceAttribute);
         if (sub == undefined) return;
+        openItemPage(sub);
+    };
+    const openItemPage = function (sub) {
         pendingItemSubCategory = sub;
         let tabEvent = {sourceAttribute: sub.type.getVariable(), newValue: "on"};
         switch (sub.type.group) {
@@ -4036,6 +4499,149 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
         pendingItemSubCategory = undefined;
     };
 
+    // The crafting catalog (CraftingInspectionPopup), one sub category at a time like the
+    // shops'. New Project starts it on the first; its list and tabs reopen it with one of
+    // the two changed.
+    const openCraftingCatalog = function (page, filter, isNew) {
+        let attributeHandler = new WorkerAttributeHandler();
+        new CraftingInspectionPopup(attributeHandler).open(page, filter, isNew);
+        let loader = new LoadingScreenHandler(attributeHandler, {hideWithLastWrite: true});
+        return loader.run();
+    };
+    const openCrafting = function () {
+        Debug.Log("Open Crafting Catalog");
+        return openCraftingCatalog({category: WuxCrafting.GetCategories()[0].key}, WuxCrafting.GetSections()[0].key, true);
+    };
+    // A category in the list, which opens on its first sub category, or a sub category.
+    const openCraftingCategory = function (eventinfo) {
+        let source = (eventinfo.sourceAttribute || "").toLowerCase();
+        let isSource = key => WuxDef.GetVariable("Popup_CraftView", `item_${key}`).toLowerCase() === source;
+        let page = WuxCrafting.GetCategories().flatMap(category =>
+            [{category: category.key}].concat(category.subs.map(sub => ({category: category.key, sub: sub.key}))))
+            .find(entry => isSource(entry.sub != undefined ? `${entry.category}_${entry.sub}` : entry.category));
+        if (page == undefined) return;
+        return openCraftingCatalog(page);
+    };
+    const setCraftingFilter = function (filter) {
+        return openCraftingCatalog(undefined, filter);
+    };
+    // The set-up beside the cards: selecting a card's item, then its choices.
+    const pickCraftingItem = function (eventinfo) {
+        let attributeHandler = new WorkerAttributeHandler();
+        new CraftingInspectionPopup(attributeHandler).pickItem(eventinfo);
+        return attributeHandler.run();
+    };
+    // Something missing was pressed: the crafting catalog becomes the shop, on its page.
+    const findCraftingPart = function (eventinfo) {
+        let attributeHandler = new WorkerAttributeHandler();
+        new CraftingInspectionPopup(attributeHandler).findMissing(eventinfo, openItemPage);
+        return attributeHandler.run();
+    };
+    const changeCraftingSetup = function (change) {
+        let attributeHandler = new WorkerAttributeHandler();
+        new CraftingInspectionPopup(attributeHandler).changeSetup(change);
+        return attributeHandler.run();
+    };
+    const setCraftingWay = function (way) {
+        return changeCraftingSetup(choice => Object.assign(choice, {way: way}));
+    };
+    const setCraftingMaterial = function (eventinfo) {
+        let source = (eventinfo.sourceAttribute || "").toLowerCase();
+        let material = WuxCrafting.GetMaterials().find(entry =>
+            CraftingInspectionPopup.getSetupVariable(`mat_${entry.key}`).toLowerCase() === source);
+        if (material == undefined) return;
+        return changeCraftingSetup(choice => Object.assign(choice, {material: material.name}));
+    };
+    // step 0: the amount was typed in.
+    const stepCraftingCount = function (step) {
+        return changeCraftingSetup(choice => Object.assign(choice, {count: (Number(choice.count) || 0) + step}));
+    };
+
+    // One start at a time: a second press before the first is saved would read the same
+    // parts again and make the project twice.
+    let isStartingProject = false;
+    const startCraftingProject = async function () {
+        if (isStartingProject) return;
+        isStartingProject = true;
+        try {
+            let attributeHandler = new WorkerAttributeHandler();
+            new CraftingInspectionPopup(attributeHandler).startProject();
+            await attributeHandler.run();
+        } finally {
+            isStartingProject = false;
+        }
+    };
+    // A project's Delete button on the Crafting card. Its parts are already used up.
+    const deleteCraftingProject = function (eventinfo) {
+        let attributeHandler = new WorkerAttributeHandler();
+        attributeHandler.addRepeatingSection("RepeatingCrafting");
+        attributeHandler.addGetAttrCallback(function (attrHandler) {
+            let projects = attrHandler.getRepeatingSection("RepeatingCrafting");
+            let source = projects.getIdFromFieldName(eventinfo.sourceAttribute).toLowerCase();
+            projects.ids.filter(id => id.toLowerCase() === source).forEach(id => projects.removeId(id));
+            CraftingInspectionPopup.writeProjectIds(attrHandler);
+        });
+        return attributeHandler.run();
+    };
+
+    // Puts a finished project's item in its Inventory list, the same way Add Items does, and
+    // takes the project off the Crafting card (the API does it itself after a last success,
+    // !craftcheck). rowId: in any case, as Roll20 may lower it. One call at a time: a
+    // second press before the first is saved would add the item twice.
+    let collectingProjects = Promise.resolve();
+    const collectProjects = function (rowId) {
+        let characterId = getActiveCharacterId();
+        let keepCharacter = () => {
+            if (characterId) setActiveCharacterId(characterId);
+        };
+        collectingProjects = collectingProjects.then(async function () {
+            keepCharacter();
+            let finished = await readFinishedProjects();
+            for (let project of finished) {
+                if (project.id.toLowerCase() !== rowId.toLowerCase()) continue;
+                keepCharacter();
+                await addCollectedItem(project.id, project.item, project.count);
+            }
+        }).catch(error => Debug.LogError(`[collectProjects] ${error.message}`));
+        return collectingProjects;
+    };
+    // The card's projects with no work or wait left: [{id, item, count}].
+    const readFinishedProjects = async function () {
+        let projectVar = suffix => WuxDef.GetVariable("Gear_Project", suffix);
+        let finished = [];
+        let attributeHandler = new WorkerAttributeHandler();
+        attributeHandler.addRepeatingSection("RepeatingCrafting");
+        attributeHandler.getRepeatingSection("RepeatingCrafting").addFieldNames(["item", "count", "state"].map(projectVar));
+        attributeHandler.addGetAttrCallback(function (attrHandler) {
+            let projects = attrHandler.getRepeatingSection("RepeatingCrafting");
+            projects.iterate(function (id) {
+                let name = attrHandler.parseString(projects.getFieldName(id, projectVar("item")));
+                if (attrHandler.parseString(projects.getFieldName(id, projectVar("state"))) !== "done" || !WuxItems.Has(name)) return;
+                finished.push({id: id, item: WuxItems.Get(name), count: attrHandler.parseInt(projects.getFieldName(id, projectVar("count"))) || 1});
+            });
+        });
+        await attributeHandler.run();
+        return finished;
+    };
+    const addCollectedItem = function (projectId, item, count) {
+        let attributeHandler = new WorkerAttributeHandler();
+        let catalog = getItemCatalogs()[WuxCrafting.GetGearList(item.name).catalog];
+        let inspectPopup = new catalog.popupClass(attributeHandler);
+        inspectPopup.addListMods();
+        attributeHandler.addRepeatingSection("RepeatingCrafting");
+        attributeHandler.addGetAttrCallback(function (attrHandler) {
+            for (let i = 0; i < count; i++) {
+                inspectPopup.addToList(attrHandler, item);
+            }
+            attrHandler.getRepeatingSection("RepeatingCrafting").removeId(projectId);
+            CraftingInspectionPopup.writeProjectIds(attrHandler);
+        });
+        return attributeHandler.run();
+    };
+    // The Crafting card's Collect button, on a project whose work is done.
+    const collectCraftingProject = function (eventinfo) {
+        return collectProjects(new WorkerRepeatingSectionHandler("RepeatingCrafting").getIdFromFieldName(eventinfo.sourceAttribute));
+    };
     const performItemFilterInspection = function (filters, title, addType) {
         performCatalogFilterInspection("Item", filters, title, addType);
     };
@@ -4970,10 +5576,19 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
         changeCartEntry(index, count => Math.max(0, count + delta));
     };
 
+    // An amount typed on line i: 0 removes the entry, and anything that isn't an amount
+    // (blank, below 0) puts the current one back.
+    const typeCartEntry = function (index, eventinfo) {
+        if (eventinfo.sourceType !== "player") return;
+        let amount = parseInt(eventinfo.newValue);
+        changeCartEntry(index, count => isNaN(amount) || amount < 0 ? count : Math.min(amount, INSPECT_CART_MAX_AMOUNT));
+    };
+
     // Sets the amount of the cart entry on sidebar line i to getCount(its amount):
     // 0 takes it out. A technique (no amount) can only be taken out.
     const changeCartEntry = function (index, getCount) {
         let attributeHandler = new WorkerAttributeHandler();
+        attributeHandler.turnName = INSPECT_CART_TURN;
         let selectTypeVariable = WuxDef.GetVariable("Popup_InspectSelectType");
         let selectedListVariable = WuxDef.GetVariable("Popup_InspectSelectedList");
         let nameVar = WuxDef.GetVariable("Popup_ItemSelectName");
@@ -5001,8 +5616,8 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
                     let rowId = repeater.ids.find(id => attrHandler.parseString(repeater.getFieldName(id, nameVar)) === name);
                     inspectPopup.toggleNamedItem(name, rowId);
                 }
-                inspectPopup.attributeHandler.run();
-                return;
+                // Waited for, so the next change to the cart finds this one written.
+                return inspectPopup.attributeHandler.run();
             }
             if (selectType === "Popup_TechniqueInspectionName") {
                 if (getCount(1) > 0) return;
@@ -5049,6 +5664,7 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
         SelectTypeForPopup: getItemCatalogSelectTypeForPopup,
         RemoveCartEntry: removeCartEntry,
         StepCartEntry: stepCartEntry,
+        TypeCartEntry: typeCartEntry,
         OpenStyleFilterTechniqueInspection: openStyleFilterTechniqueInspection,
         OpenStyleView: openStyleView,
         OpenSkillStyles: openSkillStyles,
@@ -5065,6 +5681,17 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
         OpenPerkTab: openPerkTab,
         ViewPerk: viewPerk,
         OpenItemSubCategory: openItemSubCategory,
+        OpenCrafting: openCrafting,
+        OpenCraftingCategory: openCraftingCategory,
+        SetCraftingFilter: setCraftingFilter,
+        PickCraftingItem: pickCraftingItem,
+        FindCraftingPart: findCraftingPart,
+        SetCraftingWay: setCraftingWay,
+        SetCraftingMaterial: setCraftingMaterial,
+        StepCraftingCount: stepCraftingCount,
+        StartCraftingProject: startCraftingProject,
+        DeleteCraftingProject: deleteCraftingProject,
+        CollectCraftingProject: collectCraftingProject,
         SelectViewedPerk: selectViewedPerk,
         OpenConsumableInspection: openConsumableInspection,
         OpenConsumableFilterInspection: openConsumableFilterInspection,

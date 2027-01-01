@@ -18,7 +18,7 @@
             <input type="radio" class="wuxTabButton " name="attr_pag" value="Perks"><span>Perks</span>
             </div>
 <div class="wuxTabButton wuxTabButtonValue-Gear">
-            <input type="radio" class="wuxTabButton " name="attr_pag" value="Gear"><span>Gear</span>
+            <input type="radio" class="wuxTabButton " name="attr_pag" value="Gear"><span>Inventory</span>
             </div>
 <div class="wuxTabButton wuxTabButtonValue-Knowledge">
             <input type="radio" class="wuxTabButton " name="attr_pag" value="Knowledge"><span>Knowledge</span>
@@ -36,7 +36,7 @@
 <option value="Jobs">Jobs</option>
 <option value="Styles">Skills and Styles</option>
 <option value="Knowledge">Knowledge</option>
-<option value="Gear">Gear</option>
+<option value="Gear">Inventory</option>
 <option value="Perks">Perks</option>
 <option value="Advancement">Summary</option></select></div>
 <div class="wuxNavTabs wuxNavTabs-Advancement"><div class="wuxTabButtonRow">
@@ -69,13 +69,13 @@
             <input type="radio" class="wuxTabButton " name="attr_pag" value="Actions"><span>Actions</span>
             </div>
 <div class="wuxTabButton wuxTabButtonValue-Gear">
-            <input type="radio" class="wuxTabButton " name="attr_pag" value="Gear"><span>Gear</span>
+            <input type="radio" class="wuxTabButton " name="attr_pag" value="Gear"><span>Inventory</span>
             </div>
 <div class="wuxTabButton wuxTabButtonValue-Character">
             <input type="radio" class="wuxTabButton " name="attr_pag" value="Character"><span>Character</span>
             </div>
 </div><select class="wuxInput wuxNavDropdown" name="attr_pag"><option value="Character">Character</option>
-<option value="Gear">Gear</option>
+<option value="Gear">Inventory</option>
 <option value="Actions">Actions</option></select></div></div>
             <div class="wuxStickySideTab">
 <div class="wuxPage-Gear">
@@ -831,7 +831,7 @@
                 <input type="checkbox" name="attr_chat-posttarget" value="1">
                 <span class="wuxSidebarSwitchFace">Post To Notebook</span>
             </label>
-                <div class="wuxSidebarSubLabel"><span>Gear</span></div>
+                <div class="wuxSidebarSubLabel"><span>Inventory</span></div>
                 <label class="wuxSidebarSwitch" title="If this is on, when purchasing or adding items in this section, the item will automatically be equipped. If you are out of equipment slots the item will instead be added to storage.">
                 <input type="checkbox" name="attr_gear-autoequipitems">
                 <span class="wuxSidebarSwitchFace">Auto Equip Items</span>
@@ -1466,7 +1466,7 @@
 <div class="wuxInfoContent">
 <div class="wuxHeader2">Advancement</div>
 
-<span class="wuxDescription">As a character adventures, learns, and grows, they become more experienced in the world. Advancement tracks this progress through the character's level and experience. </span><span class="wuxDescription">Heroic characters gain a Training Point every level, and bonus Training Points from PP. They are spent on the Jobs, Styles and Knowledge pages: once a section runs out of its own points, the next ones come from Training Points. A job costs two Training Points; a style or knowledge point costs one. Look for the amber diamond - a section's counter turns amber while it is using Training Points, and the Add or Learn button says how many a choice will use.</span>
+<span class="wuxDescription">As a character adventures, learns, and grows, they become more experienced in the world. Advancement tracks this progress through the character's level and experience. </span><span class="wuxDescription">Heroic characters gain a Training Point every level, and Extra Training from PP. They are spent on the Jobs, Styles and Knowledge pages: once a section runs out of its own points, the next ones come from Training Points. A job costs two Training Points; a style or knowledge point costs one. Look for the amber diamond - a section's counter turns amber while it is using Training Points, and the Add or Learn button says how many a choice will use.</span>
 </div>
 </div>
 <div class="wuxFlexTableItemGroup">
@@ -1476,7 +1476,7 @@
 </div>
 </div></div><div class="wuxHeader2"><div class="wuxButton wuxManualButton wuxHeaderManualButton">
             <input type="checkbox" name="attr_trn-bonustraining_moreinfo">
-            <span>Bonus Training Points<span class="wuxHeaderInfoIcon">i</span></span>
+            <span>Extra Training<span class="wuxHeaderInfoIcon">i</span></span>
             </div></div>
 <input type="text" class="wuxMaxWidth100" name="attr_trn-bonustraining" />
 </div></div><div class="wuxCharCard"><div class="wuxFlexTableItemGroup wuxMinWidth300">
@@ -1870,6 +1870,15 @@
                             
                         </div>
                     </div>
+                </div>
+                <input type="hidden" class="wuxAdvExtra-flag" name="attr_ttl-isplayer" value="0">
+                <div class="wuxAdvExtra">
+                    <div class="wuxAdvExtraField"><div class="wuxHeader2"><div class="wuxButton wuxManualButton wuxHeaderManualButton">
+            <input type="checkbox" name="attr_trn-bonustraining_moreinfo">
+            <span>Extra Training<span class="wuxHeaderInfoIcon">i</span></span>
+            </div></div>
+<input type="number" class="wuxInput" name="attr_trn-bonustraining" value="0" /></div>
+                    <div class="wuxAdvExtraText">Adds to your Training Points, on top of the one you gain each level. PP adds to it for you.</div>
                 </div></div>
         </div>
         <input type="hidden" class="wuxSpendingWarning-flag" name="attr_forme-spendingwarning" value="0" />
@@ -6935,11 +6944,7 @@ Will Break Effects
 <div class="wuxFeatCell">
             <div class="wuxFeatCellLabel">Bulk</div>
             <div class="wuxFeatCellMain"><span name="attr_gear-itembulk"></span></div>
-            <input type="hidden" class="wuxHiddenField-flag" name="attr_gear-itemperfive" value="0">
-            <div class="wuxHiddenField">
-<div class="wuxFeatNote">per 5</div>
-</div>
-
+            
         </div>
 </div>
 
@@ -7396,11 +7401,7 @@ Will Break Effects
 <div class="wuxFeatCell">
             <div class="wuxFeatCellLabel">Bulk</div>
             <div class="wuxFeatCellMain"><span name="attr_gear-itembulk"></span></div>
-            <input type="hidden" class="wuxHiddenField-flag" name="attr_gear-itemperfive" value="0">
-            <div class="wuxHiddenField">
-<div class="wuxFeatNote">per 5</div>
-</div>
-
+            
         </div>
 </div>
 
@@ -7752,11 +7753,7 @@ Will Break Effects
 <div class="wuxFeatCell">
             <div class="wuxFeatCellLabel">Bulk</div>
             <div class="wuxFeatCellMain"><span name="attr_gear-itembulk"></span></div>
-            <input type="hidden" class="wuxHiddenField-flag" name="attr_gear-itemperfive" value="0">
-            <div class="wuxHiddenField">
-<div class="wuxFeatNote">per 5</div>
-</div>
-
+            
         </div>
 </div>
 
@@ -8107,11 +8104,7 @@ Will Break Effects
 <div class="wuxFeatCell">
             <div class="wuxFeatCellLabel">Bulk</div>
             <div class="wuxFeatCellMain"><span name="attr_gear-itembulk"></span></div>
-            <input type="hidden" class="wuxHiddenField-flag" name="attr_gear-itemperfive" value="0">
-            <div class="wuxHiddenField">
-<div class="wuxFeatNote">per 5</div>
-</div>
-
+            
         </div>
 </div>
 
@@ -8459,7 +8452,37 @@ Will Break Effects
                         </div></div>
 </div>
 </div></div>
-                        </div></div></div>
+                        </div></div><div class="wuxCharCard"><div class="wuxHeader wuxCharCardTitle"><span class="wuxGearCardTitle"><span class="wuxGearCardName">Crafting</span><div class="wuxButton wuxPageButton wuxGearCatalogButton">
+            <input type="checkbox" name="attr_gear-newproject">
+            <span>New Project</span>
+            </div></span></div>
+                        <div class="wuxProjectList"><div class="wuxNoRepControl">
+                                <fieldset class="repeating_crafting">
+                                    <div class="wuxProject">
+                        <input type="hidden" name="attr_gear-projectid" value="0"><input type="hidden" name="attr_gear-projectwaited" value="0">
+                        <div class="wuxProjectRow"><span class="wuxProjectName" name="attr_gear-project"></span><span class="wuxProjectProgress" name="attr_gear-projectprogress"></span></div>
+                        <div class="wuxProjectTrack"><input type="hidden" class="wuxProjectStep-flag" name="attr_gear-projectstep1" value="0"><div class="wuxProjectStep"></div><input type="hidden" class="wuxProjectStep-flag" name="attr_gear-projectstep2" value="0"><div class="wuxProjectStep"></div><input type="hidden" class="wuxProjectStep-flag" name="attr_gear-projectstep3" value="0"><div class="wuxProjectStep"></div><input type="hidden" class="wuxProjectStep-flag" name="attr_gear-projectstep4" value="0"><div class="wuxProjectStep"></div><input type="hidden" class="wuxProjectStep-flag" name="attr_gear-projectstep5" value="0"><div class="wuxProjectStep"></div><input type="hidden" class="wuxProjectStep-flag" name="attr_gear-projectstep6" value="0"><div class="wuxProjectStep"></div><input type="hidden" class="wuxProjectStep-flag" name="attr_gear-projectstep7" value="0"><div class="wuxProjectStep"></div><input type="hidden" class="wuxProjectStep-flag" name="attr_gear-projectstep8" value="0"><div class="wuxProjectStep"></div><input type="hidden" class="wuxProjectStep-flag" name="attr_gear-projectstep9" value="0"><div class="wuxProjectStep"></div><input type="hidden" class="wuxProjectStep-flag" name="attr_gear-projectstep10" value="0"><div class="wuxProjectStep"></div></div>
+                        <div class="wuxProjectRow">
+                            <div class="wuxProjectFacts">
+                                <div><span class="wuxProjectCheck" name="attr_gear-projectcheck"></span></div>
+                                <div>Made from <span class="wuxProjectParts" name="attr_gear-projectparts"></span></div>
+                            </div>
+                            <div class="wuxButton wuxProjectDelete">
+            <input type="checkbox" name="attr_gear-delete">
+            <span>Delete</span>
+            </div>
+                            <input type="hidden" class="wuxProjectState-flag" name="attr_gear-projectstate" value="0">
+                            <button class="wuxProjectCraft" type="roll" value="!craftcheck @{character_id}|||@{gear-projectid}"><span class="wuxProjectAction" name="attr_gear-projectaction"></span></button>
+                            <button class="wuxProjectCraft wuxProjectWait" type="roll" value="!craftwait @{character_id}|||@{gear-projectid}|||@{gear-projectwaited}">Mark Long Rest</button>
+                            <div class="wuxButton wuxProjectCollect">
+            <input type="checkbox" name="attr_gear-projectcollect">
+            <span>Collect</span>
+            </div>
+                        </div>
+                    </div>
+                                </fieldset>
+                            </div></div>
+                        <div class="wuxGearNone">Nothing being made.</div></div></div>
         </div>
         <input type="hidden" class="wuxSpendingWarning-flag" name="attr_forme-spendingwarning" value="0" />
             <div class="wuxSpendingWarning"><span class="wuxBeltWarningIcon">!</span><span class="wuxSpendingWarningText" name="attr_forme-spendingwarning"></span><div class="wuxSpendingWarningClose"><input type="checkbox" name="attr_forme-spendingwarning" value="0"><span>&#215;</span></div></div>
@@ -20844,7 +20867,7 @@ Target gains Distracted Status [Rank 1]</span></div>
                         <div class="wuxStyleSkillSection">
                 <input type="checkbox" class="wuxStyleSkillSectionToggle" name="attr_skl-glyphwork_rulesopen">
                 <div class="wuxStyleSkillSectionHead"><span class="wuxStyleSkillSectionCaret"></span>Rules</div>
-                <div class="wuxStyleSkillSectionBody"><div class="wuxStyleSkillRuleText">Glyphwork is a technical skill that allows one to create and manipulate pnevmarite technology. If a device requires magical tooling, this skill will often be used to work with it. </div></div>
+                <div class="wuxStyleSkillSectionBody"><div class="wuxStyleSkillRuleText">Glyphwork is a technical skill that allows one to create and manipulate pnevmarite technology. If a device requires magical tooling, this skill will often be used to work with it. </div><div class="wuxStyleSkillRule"><div class="wuxStyleSkillRuleTitle">Recipe Crafting</div><div class="wuxStyleSkillRuleText">These are the crafting rules to create one of this item. Because this is a recipe you can batch these items when crafting, allowing you to make multiples of this item with one crafting check.</div><div class="wuxStyleSkillRuleText">When crafting you will make a series of skill checks to determine your success in crafting. In addition, you will need the listed materials and components to successfully make this item. Alchemy recipes also need an Alchemy Kit, and Glyphwork recipes need Glyph Brushes.</div></div><div class="wuxStyleSkillRule"><div class="wuxStyleSkillRuleTitle">Craft Check</div><div class="wuxStyleSkillRuleText">This item requires that you pass a skill check. Make the listed skill check to pass the check.</div></div><div class="wuxStyleSkillRule"><div class="wuxStyleSkillRuleTitle">Craft Time</div><div class="wuxStyleSkillRuleText">The time listed is an interval for how many crafting checks you must make. Each time you make a check an amount of time will pass.</div><div class="wuxStyleSkillRuleText">For recipes, you will spend the duration of one short rest when making a check. Some drinks also list a wait. Once the work is finished, the drink ferments for that many long rests before it is ready. This takes no more checks, and you can work on other things in the meantime.</div></div><div class="wuxStyleSkillRule"><div class="wuxStyleSkillRuleTitle">Crafting Components</div><div class="wuxStyleSkillRuleText">Most items have some components listed. These are required items that must be consumed to create your item.</div></div></div>
             </div>
                         
                     </div>
@@ -20997,7 +21020,7 @@ Target gains Distracted Status [Rank 1]</span></div>
                         <div class="wuxStyleSkillSection">
                 <input type="checkbox" class="wuxStyleSkillSectionToggle" name="attr_skl-aesthetics_rulesopen">
                 <div class="wuxStyleSkillSectionHead"><span class="wuxStyleSkillSectionCaret"></span>Rules</div>
-                <div class="wuxStyleSkillSectionBody"><div class="wuxStyleSkillRuleText">Aesthetics is the ability to design. This could be used to make an art piece more appealing or make a chair more comfortable to sit on.</div><div class="wuxStyleSkillRule"><div class="wuxStyleSkillRuleTitle">Recipe Crafting</div><div class="wuxStyleSkillRuleText">These are the crafting rules to create one of this item. Because this is a recipe you can batch these items when crafting, allowing you to make multiples of this item with one crafting check.</div><div class="wuxStyleSkillRuleText">When crafting you will make a series of skill checks to determine your success in crafting. In addition, you will need the listed materials and components to successfully make this item.</div></div><div class="wuxStyleSkillRule"><div class="wuxStyleSkillRuleTitle">Craft Check</div><div class="wuxStyleSkillRuleText">This item requires that you pass a skill check. Make the listed skill check to pass the check.</div></div><div class="wuxStyleSkillRule"><div class="wuxStyleSkillRuleTitle">Craft Time</div><div class="wuxStyleSkillRuleText">The time listed is an interval for how many crafting checks you must make. Each time you make a check an amount of time will pass.</div><div class="wuxStyleSkillRuleText">For recipes, you will spend the duration of one short rest when making a check. </div></div><div class="wuxStyleSkillRule"><div class="wuxStyleSkillRuleTitle">Crafting Components</div><div class="wuxStyleSkillRuleText">Most items have some components listed. These are required items that must be consumed to create your item.</div></div><div class="wuxStyleSkillRule"><div class="wuxStyleSkillRuleTitle">X bulk Materials</div><div class="wuxStyleSkillRuleText">X is how many units of materials are needed to craft the item. The materials used for crafting the item are up to the crafter.</div></div></div>
+                <div class="wuxStyleSkillSectionBody"><div class="wuxStyleSkillRuleText">Aesthetics is the ability to design. This could be used to make an art piece more appealing or make a chair more comfortable to sit on.</div><div class="wuxStyleSkillRule"><div class="wuxStyleSkillRuleTitle">Recipe Crafting</div><div class="wuxStyleSkillRuleText">These are the crafting rules to create one of this item. Because this is a recipe you can batch these items when crafting, allowing you to make multiples of this item with one crafting check.</div><div class="wuxStyleSkillRuleText">When crafting you will make a series of skill checks to determine your success in crafting. In addition, you will need the listed materials and components to successfully make this item. Alchemy recipes also need an Alchemy Kit, and Glyphwork recipes need Glyph Brushes.</div></div><div class="wuxStyleSkillRule"><div class="wuxStyleSkillRuleTitle">Craft Check</div><div class="wuxStyleSkillRuleText">This item requires that you pass a skill check. Make the listed skill check to pass the check.</div></div><div class="wuxStyleSkillRule"><div class="wuxStyleSkillRuleTitle">Craft Time</div><div class="wuxStyleSkillRuleText">The time listed is an interval for how many crafting checks you must make. Each time you make a check an amount of time will pass.</div><div class="wuxStyleSkillRuleText">For recipes, you will spend the duration of one short rest when making a check. Some drinks also list a wait. Once the work is finished, the drink ferments for that many long rests before it is ready. This takes no more checks, and you can work on other things in the meantime.</div></div><div class="wuxStyleSkillRule"><div class="wuxStyleSkillRuleTitle">Crafting Components</div><div class="wuxStyleSkillRuleText">Most items have some components listed. These are required items that must be consumed to create your item.</div></div><div class="wuxStyleSkillRule"><div class="wuxStyleSkillRuleTitle">X bulk Materials</div><div class="wuxStyleSkillRuleText">X is how many units of materials are needed to craft the item. The materials used for crafting the item are up to the crafter.</div></div></div>
             </div>
                         
                     </div>
@@ -21027,7 +21050,7 @@ Target gains Distracted Status [Rank 1]</span></div>
                         <div class="wuxStyleSkillSection">
                 <input type="checkbox" class="wuxStyleSkillSectionToggle" name="attr_skl-alchemy_rulesopen">
                 <div class="wuxStyleSkillSectionHead"><span class="wuxStyleSkillSectionCaret"></span>Rules</div>
-                <div class="wuxStyleSkillSectionBody"><div class="wuxStyleSkillRuleText">Alchemy is a technical skill used when making alchemical creations. These creations typically take the form of medicines, poisons, salves, oils, and other consumable crafts.</div><div class="wuxStyleSkillRule"><div class="wuxStyleSkillRuleTitle">Recipe Crafting</div><div class="wuxStyleSkillRuleText">These are the crafting rules to create one of this item. Because this is a recipe you can batch these items when crafting, allowing you to make multiples of this item with one crafting check.</div><div class="wuxStyleSkillRuleText">When crafting you will make a series of skill checks to determine your success in crafting. In addition, you will need the listed materials and components to successfully make this item.</div></div><div class="wuxStyleSkillRule"><div class="wuxStyleSkillRuleTitle">Craft Check</div><div class="wuxStyleSkillRuleText">This item requires that you pass a skill check. Make the listed skill check to pass the check.</div></div><div class="wuxStyleSkillRule"><div class="wuxStyleSkillRuleTitle">Craft Time</div><div class="wuxStyleSkillRuleText">The time listed is an interval for how many crafting checks you must make. Each time you make a check an amount of time will pass.</div><div class="wuxStyleSkillRuleText">For recipes, you will spend the duration of one short rest when making a check. </div></div><div class="wuxStyleSkillRule"><div class="wuxStyleSkillRuleTitle">Crafting Components</div><div class="wuxStyleSkillRuleText">Most items have some components listed. These are required items that must be consumed to create your item.</div></div><div class="wuxStyleSkillRule"><div class="wuxStyleSkillRuleTitle">X bulk Materials</div><div class="wuxStyleSkillRuleText">X is how many units of materials are needed to craft the item. The materials used for crafting the item are up to the crafter.</div></div></div>
+                <div class="wuxStyleSkillSectionBody"><div class="wuxStyleSkillRuleText">Alchemy is a technical skill used when making alchemical creations. These creations typically take the form of medicines, poisons, salves, oils, and other consumable crafts.</div><div class="wuxStyleSkillRule"><div class="wuxStyleSkillRuleTitle">Recipe Crafting</div><div class="wuxStyleSkillRuleText">These are the crafting rules to create one of this item. Because this is a recipe you can batch these items when crafting, allowing you to make multiples of this item with one crafting check.</div><div class="wuxStyleSkillRuleText">When crafting you will make a series of skill checks to determine your success in crafting. In addition, you will need the listed materials and components to successfully make this item. Alchemy recipes also need an Alchemy Kit, and Glyphwork recipes need Glyph Brushes.</div></div><div class="wuxStyleSkillRule"><div class="wuxStyleSkillRuleTitle">Craft Check</div><div class="wuxStyleSkillRuleText">This item requires that you pass a skill check. Make the listed skill check to pass the check.</div></div><div class="wuxStyleSkillRule"><div class="wuxStyleSkillRuleTitle">Craft Time</div><div class="wuxStyleSkillRuleText">The time listed is an interval for how many crafting checks you must make. Each time you make a check an amount of time will pass.</div><div class="wuxStyleSkillRuleText">For recipes, you will spend the duration of one short rest when making a check. Some drinks also list a wait. Once the work is finished, the drink ferments for that many long rests before it is ready. This takes no more checks, and you can work on other things in the meantime.</div></div><div class="wuxStyleSkillRule"><div class="wuxStyleSkillRuleTitle">Crafting Components</div><div class="wuxStyleSkillRuleText">Most items have some components listed. These are required items that must be consumed to create your item.</div></div><div class="wuxStyleSkillRule"><div class="wuxStyleSkillRuleTitle">X bulk Materials</div><div class="wuxStyleSkillRuleText">X is how many units of materials are needed to craft the item. The materials used for crafting the item are up to the crafter.</div></div></div>
             </div>
                         
                     </div>
@@ -21057,7 +21080,7 @@ Target gains Distracted Status [Rank 1]</span></div>
                         <div class="wuxStyleSkillSection">
                 <input type="checkbox" class="wuxStyleSkillSectionToggle" name="attr_skl-cook_rulesopen">
                 <div class="wuxStyleSkillSectionHead"><span class="wuxStyleSkillSectionCaret"></span>Rules</div>
-                <div class="wuxStyleSkillSectionBody"><div class="wuxStyleSkillRuleText">Cook is a technical skill used when dealing with ingredients to be used for consumption and nutrition. This skill is not only used for traditional cooking but anytime food is prepared such as creating beverages. Food is an important resource to survive and keep spirits high. </div><div class="wuxStyleSkillRule"><div class="wuxStyleSkillRuleTitle">Cooking</div><div class="wuxStyleSkillRuleText">Cooking allows the creation of food for nutrition and if done well enough, to improve morale. The rules of cooking are very similar to crafting. You will begin by choosing ingredients and then consume them all in the process of cooking by making a Cook skill check. </div><div class="wuxStyleSkillRuleText">When starting to cook, you may choose to follow a recipe or go freestyle. A recipe will determine what ingredients you require, the dc of your skill check, and how many skill checks you will need to make. </div><div class="wuxStyleSkillRuleText">Choosing to go freestyle only requires that you add at least one edible goods item. However, to cook a high quality meal you need to add at least one edible goods from at least four different groups of items. </div><div class="wuxStyleSkillRuleText">Once all goods are prepared, make a Cook skill check. You always pass and create edible food on a roll of 6 or higher. Listed DCs for recipes are always for high quality variants of a meal. The DC for a freestyle meal is 14.</div><div class="wuxStyleSkillRuleText">A high quality meal always requires that the cook has access to Kitchen's Tools. Some locations to prepare a meal can make a DC easier to pass or be required for a recipe.</div><div class="wuxStyleSkillRuleText">When cooking, you may cook multiple meals at once. When doing this you multiply the number of ingredients spent by the number of meals you are making. However you still roll just one roll. You can make a maximum of 10 meals in this way per roll.</div><div class="wuxStyleSkillRuleText">Usually eating happens shortly after a meal has been cooked. Cooking and eating a Freestyle meal always takes the length of a Short Rest. Meals prepared from a recipe sometimes requires a longer period of time before the meal is ready for consumption.</div><div class="wuxStyleSkillRuleText">A character can only consume one meal every 4-6 hours.</div></div></div>
+                <div class="wuxStyleSkillSectionBody"><div class="wuxStyleSkillRuleText">Cook is a technical skill used when dealing with ingredients to be used for consumption and nutrition. This skill is not only used for traditional cooking but anytime food is prepared such as creating beverages. Food is an important resource to survive and keep spirits high. </div><div class="wuxStyleSkillRule"><div class="wuxStyleSkillRuleTitle">Cooking</div><div class="wuxStyleSkillRuleText">Cooking allows the creation of food for nutrition and if done well enough, to improve morale. The rules of cooking are very similar to crafting. You will begin by choosing ingredients and then consume them all in the process of cooking by making a Cook skill check. </div><div class="wuxStyleSkillRuleText">When starting to cook, you may choose to follow a recipe or go freestyle. A recipe will determine what ingredients you require, the dc of your skill check, and how many skill checks you will need to make. </div><div class="wuxStyleSkillRuleText">Choosing to go freestyle only requires that you add at least one edible goods item. However, to cook a high quality meal you need to add at least one edible goods from at least four different groups of items. </div><div class="wuxStyleSkillRuleText">Once all goods are prepared, make a Cook skill check. You always pass and create edible food on a roll of 6 or higher. Listed DCs for recipes are always for high quality variants of a meal. The DC for a freestyle meal is 14.</div><div class="wuxStyleSkillRuleText">A high quality meal always requires that the cook has access to Kitchen's Tools. Some locations to prepare a meal can make a DC easier to pass or be required for a recipe.</div><div class="wuxStyleSkillRuleText">When cooking, you may cook multiple meals at once. When doing this you multiply the number of ingredients spent by the number of meals you are making. However you still roll just one roll. You can make a maximum of 10 meals in this way per roll.</div><div class="wuxStyleSkillRuleText">Usually eating happens shortly after a meal has been cooked. Cooking and eating a Freestyle meal always takes the length of a Short Rest. Meals prepared from a recipe sometimes requires a longer period of time before the meal is ready for consumption.</div><div class="wuxStyleSkillRuleText">A character can only consume one meal every 4-6 hours.</div></div><div class="wuxStyleSkillRule"><div class="wuxStyleSkillRuleTitle">Recipe Crafting</div><div class="wuxStyleSkillRuleText">These are the crafting rules to create one of this item. Because this is a recipe you can batch these items when crafting, allowing you to make multiples of this item with one crafting check.</div><div class="wuxStyleSkillRuleText">When crafting you will make a series of skill checks to determine your success in crafting. In addition, you will need the listed materials and components to successfully make this item. Alchemy recipes also need an Alchemy Kit, and Glyphwork recipes need Glyph Brushes.</div></div><div class="wuxStyleSkillRule"><div class="wuxStyleSkillRuleTitle">Craft Check</div><div class="wuxStyleSkillRuleText">This item requires that you pass a skill check. Make the listed skill check to pass the check.</div></div><div class="wuxStyleSkillRule"><div class="wuxStyleSkillRuleTitle">Craft Time</div><div class="wuxStyleSkillRuleText">The time listed is an interval for how many crafting checks you must make. Each time you make a check an amount of time will pass.</div><div class="wuxStyleSkillRuleText">For recipes, you will spend the duration of one short rest when making a check. Some drinks also list a wait. Once the work is finished, the drink ferments for that many long rests before it is ready. This takes no more checks, and you can work on other things in the meantime.</div></div><div class="wuxStyleSkillRule"><div class="wuxStyleSkillRuleTitle">Crafting Components</div><div class="wuxStyleSkillRuleText">Most items have some components listed. These are required items that must be consumed to create your item.</div></div></div>
             </div>
                         
                     </div>
@@ -21087,7 +21110,7 @@ Target gains Distracted Status [Rank 1]</span></div>
                         <div class="wuxStyleSkillSection">
                 <input type="checkbox" class="wuxStyleSkillSectionToggle" name="attr_skl-engineer_rulesopen">
                 <div class="wuxStyleSkillSectionHead"><span class="wuxStyleSkillSectionCaret"></span>Rules</div>
-                <div class="wuxStyleSkillSectionBody"><div class="wuxStyleSkillRuleText">Engineer is a crafting skill that is a requirement to craft complicated devices that deal with machinery or magic.</div><div class="wuxStyleSkillRule"><div class="wuxStyleSkillRuleTitle">Recipe Crafting</div><div class="wuxStyleSkillRuleText">These are the crafting rules to create one of this item. Because this is a recipe you can batch these items when crafting, allowing you to make multiples of this item with one crafting check.</div><div class="wuxStyleSkillRuleText">When crafting you will make a series of skill checks to determine your success in crafting. In addition, you will need the listed materials and components to successfully make this item.</div></div><div class="wuxStyleSkillRule"><div class="wuxStyleSkillRuleTitle">Craft Check</div><div class="wuxStyleSkillRuleText">This item requires that you pass a skill check. Make the listed skill check to pass the check.</div></div><div class="wuxStyleSkillRule"><div class="wuxStyleSkillRuleTitle">Craft Time</div><div class="wuxStyleSkillRuleText">The time listed is an interval for how many crafting checks you must make. Each time you make a check an amount of time will pass.</div><div class="wuxStyleSkillRuleText">For recipes, you will spend the duration of one short rest when making a check. </div></div><div class="wuxStyleSkillRule"><div class="wuxStyleSkillRuleTitle">Crafting Components</div><div class="wuxStyleSkillRuleText">Most items have some components listed. These are required items that must be consumed to create your item.</div></div><div class="wuxStyleSkillRule"><div class="wuxStyleSkillRuleTitle">X bulk Materials</div><div class="wuxStyleSkillRuleText">X is how many units of materials are needed to craft the item. The materials used for crafting the item are up to the crafter.</div></div></div>
+                <div class="wuxStyleSkillSectionBody"><div class="wuxStyleSkillRuleText">Engineer is a crafting skill that is a requirement to craft complicated devices that deal with machinery or magic.</div><div class="wuxStyleSkillRule"><div class="wuxStyleSkillRuleTitle">Blueprint Crafting</div><div class="wuxStyleSkillRuleText">These are the crafting rules to create one of this item.</div><div class="wuxStyleSkillRuleText">When crafting you will make a series of skill checks to determine your success in crafting. In addition, you will need the listed materials and components to successfully make this item. Crafting by hand also needs Engineer's Tools. Crafting with magic needs a crafting spell instead, such as Dustcraft.</div></div><div class="wuxStyleSkillRule"><div class="wuxStyleSkillRuleTitle">Craft Check</div><div class="wuxStyleSkillRuleText">This item requires that you pass an Engineer skill check. Pass the listed DC to pass a crafting check. You must instead use the Transmute skill when crafting a blueprint with magic.</div></div><div class="wuxStyleSkillRule"><div class="wuxStyleSkillRuleTitle">Craft Time</div><div class="wuxStyleSkillRuleText">The time listed is an interval for how many crafting checks you must make.</div><div class="wuxStyleSkillRuleText">For blueprints, you will spend the duration of one long rest when making a check or one round when crafting with magic.</div></div><div class="wuxStyleSkillRule"><div class="wuxStyleSkillRuleTitle">Crafting Components</div><div class="wuxStyleSkillRuleText">Most items have some components listed. These are required items that must be consumed to create your item.</div></div><div class="wuxStyleSkillRule"><div class="wuxStyleSkillRuleTitle">X bulk Materials</div><div class="wuxStyleSkillRuleText">X is how many units of materials are needed to craft the item. The materials used for crafting the item are up to the crafter.</div></div></div>
             </div>
                         
                     </div>
@@ -22101,6 +22124,25 @@ Target gains Distracted Status [Rank 1]</span></div>
             <input type="checkbox" name="attr_popup-perktabexpertise">
             <span>Expertise</span>
             </div></div></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-inspectselecttypeCraftView" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxCatalogTabs"><input type="hidden" class="wuxCatalogTab-flag" name="attr_popup-craftviewlitequipment" value="0"><div class="wuxButton wuxCatalogTab">
+            <input type="checkbox" name="attr_popup-craftviewequipment">
+            <span>Equipment</span>
+            </div><input type="hidden" class="wuxCatalogTab-flag" name="attr_popup-craftviewlitconsumables" value="0"><div class="wuxButton wuxCatalogTab">
+            <input type="checkbox" name="attr_popup-craftviewconsumables">
+            <span>Consumables</span>
+            </div><input type="hidden" class="wuxCatalogTab-flag" name="attr_popup-craftviewlitgear" value="0"><div class="wuxButton wuxCatalogTab">
+            <input type="checkbox" name="attr_popup-craftviewgear">
+            <span>Gear</span>
+            </div><input type="hidden" class="wuxCatalogTab-flag" name="attr_popup-craftviewlitrecipes" value="0"><div class="wuxButton wuxCatalogTab">
+            <input type="checkbox" name="attr_popup-craftviewrecipes">
+            <span>Recipes</span>
+            </div><input type="hidden" class="wuxCatalogTab-flag" name="attr_popup-craftviewlitready" value="0"><div class="wuxButton wuxCatalogTab">
+            <input type="checkbox" name="attr_popup-craftviewready">
+            <span>I can make now</span>
+            </div></div>
 </div>
 </div>
                     <div class="wuxButton wuxPopupClose">
@@ -27556,6 +27598,13 @@ Target gains Distracted Status [Rank 1]</span></div>
             <span>Field Tools</span>
             </div>
                                     <span class="wuxItemViewCount">6</span>
+                                </div><input type="hidden" class="wuxStyleViewItem-flag" name="attr_equiptype-tool_sublit_exploration" value="0">
+                                <div class="wuxStyleViewItem">
+                                    <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_equiptype-tool_sub_exploration">
+            <span>Exploration</span>
+            </div>
+                                    <span class="wuxItemViewCount">6</span>
                                 </div><input type="hidden" class="wuxStyleViewItem-flag" name="attr_equiptype-tool_sublit_comms" value="0">
                                 <div class="wuxStyleViewItem">
                                     <div class="wuxButton wuxStyleViewItemButton">
@@ -27563,13 +27612,6 @@ Target gains Distracted Status [Rank 1]</span></div>
             <span>Comms</span>
             </div>
                                     <span class="wuxItemViewCount">4</span>
-                                </div><input type="hidden" class="wuxStyleViewItem-flag" name="attr_equiptype-tool_sublit_lights" value="0">
-                                <div class="wuxStyleViewItem">
-                                    <div class="wuxButton wuxStyleViewItemButton">
-            <input type="checkbox" name="attr_equiptype-tool_sub_lights">
-            <span>Lights</span>
-            </div>
-                                    <span class="wuxItemViewCount">3</span>
                                 </div><input type="hidden" class="wuxStyleViewItem-flag" name="attr_equiptype-tool_sublit_bindings" value="0">
                                 <div class="wuxStyleViewItem">
                                     <div class="wuxButton wuxStyleViewItemButton">
@@ -27626,32 +27668,67 @@ Target gains Distracted Status [Rank 1]</span></div>
             <input type="checkbox" name="attr_geartype-supplies_sub_rest_and_shelter">
             <span>Rest and Shelter</span>
             </div>
-                                    <span class="wuxItemViewCount">6</span>
+                                    <span class="wuxItemViewCount">4</span>
+                                </div><input type="hidden" class="wuxStyleViewItem-flag" name="attr_geartype-supplies_sublit_clothing" value="0">
+                                <div class="wuxStyleViewItem">
+                                    <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_geartype-supplies_sub_clothing">
+            <span>Clothing</span>
+            </div>
+                                    <span class="wuxItemViewCount">9</span>
                                 </div><input type="hidden" class="wuxStyleViewItem-flag" name="attr_geartype-supplies_sublit_containers" value="0">
                                 <div class="wuxStyleViewItem">
                                     <div class="wuxButton wuxStyleViewItemButton">
             <input type="checkbox" name="attr_geartype-supplies_sub_containers">
             <span>Containers</span>
             </div>
-                                    <span class="wuxItemViewCount">11</span>
+                                    <span class="wuxItemViewCount">6</span>
+                                </div><input type="hidden" class="wuxStyleViewItem-flag" name="attr_geartype-supplies_sublit_travel" value="0">
+                                <div class="wuxStyleViewItem">
+                                    <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_geartype-supplies_sub_travel">
+            <span>Travel</span>
+            </div>
+                                    <span class="wuxItemViewCount">4</span>
                                 </div>
 </div>
 <input type="hidden" class="wuxHiddenField-flag" name="attr_geartype-implements_max" value="0">
             <div class="wuxHiddenField">
-<div class="wuxStyleViewSkill">Implements</div><input type="hidden" class="wuxStyleViewItem-flag" name="attr_geartype-implements_sublit_sundries" value="0">
+<div class="wuxStyleViewSkill">Implements</div><input type="hidden" class="wuxStyleViewItem-flag" name="attr_geartype-implements_sublit_kits" value="0">
+                                <div class="wuxStyleViewItem">
+                                    <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_geartype-implements_sub_kits">
+            <span>Kits</span>
+            </div>
+                                    <span class="wuxItemViewCount">7</span>
+                                </div><input type="hidden" class="wuxStyleViewItem-flag" name="attr_geartype-implements_sublit_lights_and_fire" value="0">
+                                <div class="wuxStyleViewItem">
+                                    <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_geartype-implements_sub_lights_and_fire">
+            <span>Lights and Fire</span>
+            </div>
+                                    <span class="wuxItemViewCount">4</span>
+                                </div><input type="hidden" class="wuxStyleViewItem-flag" name="attr_geartype-implements_sublit_sundries" value="0">
                                 <div class="wuxStyleViewItem">
                                     <div class="wuxButton wuxStyleViewItemButton">
             <input type="checkbox" name="attr_geartype-implements_sub_sundries">
             <span>Sundries</span>
             </div>
                                     <span class="wuxItemViewCount">7</span>
-                                </div><input type="hidden" class="wuxStyleViewItem-flag" name="attr_geartype-implements_sublit_locks" value="0">
+                                </div><input type="hidden" class="wuxStyleViewItem-flag" name="attr_geartype-implements_sublit_hardware" value="0">
                                 <div class="wuxStyleViewItem">
                                     <div class="wuxButton wuxStyleViewItemButton">
-            <input type="checkbox" name="attr_geartype-implements_sub_locks">
-            <span>Locks</span>
+            <input type="checkbox" name="attr_geartype-implements_sub_hardware">
+            <span>Hardware</span>
             </div>
-                                    <span class="wuxItemViewCount">3</span>
+                                    <span class="wuxItemViewCount">4</span>
+                                </div><input type="hidden" class="wuxStyleViewItem-flag" name="attr_geartype-implements_sublit_instruments" value="0">
+                                <div class="wuxStyleViewItem">
+                                    <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_geartype-implements_sub_instruments">
+            <span>Instruments</span>
+            </div>
+                                    <span class="wuxItemViewCount">5</span>
                                 </div>
 </div>
 <input type="hidden" class="wuxHiddenField-flag" name="attr_geartype-records_max" value="0">
@@ -27662,14 +27739,14 @@ Target gains Distracted Status [Rank 1]</span></div>
             <input type="checkbox" name="attr_geartype-records_sub_writing">
             <span>Writing</span>
             </div>
-                                    <span class="wuxItemViewCount">3</span>
+                                    <span class="wuxItemViewCount">4</span>
                                 </div><input type="hidden" class="wuxStyleViewItem-flag" name="attr_geartype-records_sublit_information" value="0">
                                 <div class="wuxStyleViewItem">
                                     <div class="wuxButton wuxStyleViewItemButton">
             <input type="checkbox" name="attr_geartype-records_sub_information">
             <span>Information</span>
             </div>
-                                    <span class="wuxItemViewCount">2</span>
+                                    <span class="wuxItemViewCount">4</span>
                                 </div>
 </div>
 <input type="hidden" class="wuxHiddenField-flag" name="attr_goodstype-material_max" value="0">
@@ -27971,6 +28048,583 @@ Target gains Distracted Status [Rank 1]</span></div>
             </div>
                                     <span class="wuxItemViewCount">10</span>
                                 </div>
+</div>
+</div></div><input type="hidden" class="wuxItemViewList-flag wuxCraftView-flag" name="attr_popup-inspectselecttypeCraftView" value="0"><div class="wuxStyleViewList wuxItemViewList"><input type="checkbox" class="wuxDropToggle" name="attr_popup-inspectselecttypedroplist" value="on"><div class="wuxStyleViewListInner">
+                        <input type="hidden" class="wuxHiddenField-flag" name="attr_popup-craftviewsection_equipment" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill">Equipment</div>
+                        <input type="hidden" class="wuxHiddenField-flag" name="attr_popup-craftviewshow_weapon" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-craftviewlit_weapon" value="0">
+                        <div class="wuxStyleViewItem">
+                            <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-craftviewitem_weapon">
+            <span>Weapon</span>
+            </div>
+                            <span class="wuxItemViewCount" name="attr_popup-craftviewcount_weapon"></span>
+                        </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-craftviewsubs_weapon" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-craftviewshow_weapon_light_blades" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-craftviewlit_weapon_light_blades" value="0">
+                        <div class="wuxStyleViewItem wuxCraftViewSub">
+                            <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-craftviewitem_weapon_light_blades">
+            <span>Light Blades</span>
+            </div>
+                            <span class="wuxItemViewCount" name="attr_popup-craftviewcount_weapon_light_blades"></span>
+                        </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-craftviewshow_weapon_versatile_blades" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-craftviewlit_weapon_versatile_blades" value="0">
+                        <div class="wuxStyleViewItem wuxCraftViewSub">
+                            <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-craftviewitem_weapon_versatile_blades">
+            <span>Versatile Blades</span>
+            </div>
+                            <span class="wuxItemViewCount" name="attr_popup-craftviewcount_weapon_versatile_blades"></span>
+                        </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-craftviewshow_weapon_heavy_blades" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-craftviewlit_weapon_heavy_blades" value="0">
+                        <div class="wuxStyleViewItem wuxCraftViewSub">
+                            <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-craftviewitem_weapon_heavy_blades">
+            <span>Heavy Blades</span>
+            </div>
+                            <span class="wuxItemViewCount" name="attr_popup-craftviewcount_weapon_heavy_blades"></span>
+                        </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-craftviewshow_weapon_thrown_blades" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-craftviewlit_weapon_thrown_blades" value="0">
+                        <div class="wuxStyleViewItem wuxCraftViewSub">
+                            <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-craftviewitem_weapon_thrown_blades">
+            <span>Thrown Blades</span>
+            </div>
+                            <span class="wuxItemViewCount" name="attr_popup-craftviewcount_weapon_thrown_blades"></span>
+                        </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-craftviewshow_weapon_hammers" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-craftviewlit_weapon_hammers" value="0">
+                        <div class="wuxStyleViewItem wuxCraftViewSub">
+                            <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-craftviewitem_weapon_hammers">
+            <span>Hammers</span>
+            </div>
+                            <span class="wuxItemViewCount" name="attr_popup-craftviewcount_weapon_hammers"></span>
+                        </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-craftviewshow_weapon_polearms" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-craftviewlit_weapon_polearms" value="0">
+                        <div class="wuxStyleViewItem wuxCraftViewSub">
+                            <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-craftviewitem_weapon_polearms">
+            <span>Polearms</span>
+            </div>
+                            <span class="wuxItemViewCount" name="attr_popup-craftviewcount_weapon_polearms"></span>
+                        </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-craftviewshow_weapon_whips" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-craftviewlit_weapon_whips" value="0">
+                        <div class="wuxStyleViewItem wuxCraftViewSub">
+                            <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-craftviewitem_weapon_whips">
+            <span>Whips</span>
+            </div>
+                            <span class="wuxItemViewCount" name="attr_popup-craftviewcount_weapon_whips"></span>
+                        </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-craftviewshow_weapon_bows" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-craftviewlit_weapon_bows" value="0">
+                        <div class="wuxStyleViewItem wuxCraftViewSub">
+                            <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-craftviewitem_weapon_bows">
+            <span>Bows</span>
+            </div>
+                            <span class="wuxItemViewCount" name="attr_popup-craftviewcount_weapon_bows"></span>
+                        </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-craftviewshow_weapon_handguns" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-craftviewlit_weapon_handguns" value="0">
+                        <div class="wuxStyleViewItem wuxCraftViewSub">
+                            <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-craftviewitem_weapon_handguns">
+            <span>Handguns</span>
+            </div>
+                            <span class="wuxItemViewCount" name="attr_popup-craftviewcount_weapon_handguns"></span>
+                        </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-craftviewshow_weapon_longshots" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-craftviewlit_weapon_longshots" value="0">
+                        <div class="wuxStyleViewItem wuxCraftViewSub">
+                            <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-craftviewitem_weapon_longshots">
+            <span>Longshots</span>
+            </div>
+                            <span class="wuxItemViewCount" name="attr_popup-craftviewcount_weapon_longshots"></span>
+                        </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-craftviewshow_weapon_scattershots" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-craftviewlit_weapon_scattershots" value="0">
+                        <div class="wuxStyleViewItem wuxCraftViewSub">
+                            <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-craftviewitem_weapon_scattershots">
+            <span>Scattershots</span>
+            </div>
+                            <span class="wuxItemViewCount" name="attr_popup-craftviewcount_weapon_scattershots"></span>
+                        </div>
+</div>
+
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-craftviewshow_apparel" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-craftviewlit_apparel" value="0">
+                        <div class="wuxStyleViewItem">
+                            <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-craftviewitem_apparel">
+            <span>Apparel</span>
+            </div>
+                            <span class="wuxItemViewCount" name="attr_popup-craftviewcount_apparel"></span>
+                        </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-craftviewsubs_apparel" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-craftviewshow_apparel_head" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-craftviewlit_apparel_head" value="0">
+                        <div class="wuxStyleViewItem wuxCraftViewSub">
+                            <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-craftviewitem_apparel_head">
+            <span>Head</span>
+            </div>
+                            <span class="wuxItemViewCount" name="attr_popup-craftviewcount_apparel_head"></span>
+                        </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-craftviewshow_apparel_eyes" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-craftviewlit_apparel_eyes" value="0">
+                        <div class="wuxStyleViewItem wuxCraftViewSub">
+                            <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-craftviewitem_apparel_eyes">
+            <span>Eyes</span>
+            </div>
+                            <span class="wuxItemViewCount" name="attr_popup-craftviewcount_apparel_eyes"></span>
+                        </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-craftviewshow_apparel_chest" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-craftviewlit_apparel_chest" value="0">
+                        <div class="wuxStyleViewItem wuxCraftViewSub">
+                            <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-craftviewitem_apparel_chest">
+            <span>Chest</span>
+            </div>
+                            <span class="wuxItemViewCount" name="attr_popup-craftviewcount_apparel_chest"></span>
+                        </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-craftviewshow_apparel_arms" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-craftviewlit_apparel_arms" value="0">
+                        <div class="wuxStyleViewItem wuxCraftViewSub">
+                            <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-craftviewitem_apparel_arms">
+            <span>Arms</span>
+            </div>
+                            <span class="wuxItemViewCount" name="attr_popup-craftviewcount_apparel_arms"></span>
+                        </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-craftviewshow_apparel_back" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-craftviewlit_apparel_back" value="0">
+                        <div class="wuxStyleViewItem wuxCraftViewSub">
+                            <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-craftviewitem_apparel_back">
+            <span>Back</span>
+            </div>
+                            <span class="wuxItemViewCount" name="attr_popup-craftviewcount_apparel_back"></span>
+                        </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-craftviewshow_apparel_legs" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-craftviewlit_apparel_legs" value="0">
+                        <div class="wuxStyleViewItem wuxCraftViewSub">
+                            <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-craftviewitem_apparel_legs">
+            <span>Legs</span>
+            </div>
+                            <span class="wuxItemViewCount" name="attr_popup-craftviewcount_apparel_legs"></span>
+                        </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-craftviewshow_apparel_feet" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-craftviewlit_apparel_feet" value="0">
+                        <div class="wuxStyleViewItem wuxCraftViewSub">
+                            <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-craftviewitem_apparel_feet">
+            <span>Feet</span>
+            </div>
+                            <span class="wuxItemViewCount" name="attr_popup-craftviewcount_apparel_feet"></span>
+                        </div>
+</div>
+
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-craftviewshow_tool" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-craftviewlit_tool" value="0">
+                        <div class="wuxStyleViewItem">
+                            <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-craftviewitem_tool">
+            <span>Tool</span>
+            </div>
+                            <span class="wuxItemViewCount" name="attr_popup-craftviewcount_tool"></span>
+                        </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-craftviewsubs_tool" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-craftviewshow_tool_field_tools" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-craftviewlit_tool_field_tools" value="0">
+                        <div class="wuxStyleViewItem wuxCraftViewSub">
+                            <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-craftviewitem_tool_field_tools">
+            <span>Field Tools</span>
+            </div>
+                            <span class="wuxItemViewCount" name="attr_popup-craftviewcount_tool_field_tools"></span>
+                        </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-craftviewshow_tool_exploration" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-craftviewlit_tool_exploration" value="0">
+                        <div class="wuxStyleViewItem wuxCraftViewSub">
+                            <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-craftviewitem_tool_exploration">
+            <span>Exploration</span>
+            </div>
+                            <span class="wuxItemViewCount" name="attr_popup-craftviewcount_tool_exploration"></span>
+                        </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-craftviewshow_tool_comms" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-craftviewlit_tool_comms" value="0">
+                        <div class="wuxStyleViewItem wuxCraftViewSub">
+                            <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-craftviewitem_tool_comms">
+            <span>Comms</span>
+            </div>
+                            <span class="wuxItemViewCount" name="attr_popup-craftviewcount_tool_comms"></span>
+                        </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-craftviewshow_tool_bindings" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-craftviewlit_tool_bindings" value="0">
+                        <div class="wuxStyleViewItem wuxCraftViewSub">
+                            <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-craftviewitem_tool_bindings">
+            <span>Bindings</span>
+            </div>
+                            <span class="wuxItemViewCount" name="attr_popup-craftviewcount_tool_bindings"></span>
+                        </div>
+</div>
+
+</div>
+
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-craftviewsection_consumables" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill">Consumables</div>
+                        <input type="hidden" class="wuxHiddenField-flag" name="attr_popup-craftviewshow_recovery" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-craftviewlit_recovery" value="0">
+                        <div class="wuxStyleViewItem">
+                            <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-craftviewitem_recovery">
+            <span>Recovery</span>
+            </div>
+                            <span class="wuxItemViewCount" name="attr_popup-craftviewcount_recovery"></span>
+                        </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-craftviewshow_tonics" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-craftviewlit_tonics" value="0">
+                        <div class="wuxStyleViewItem">
+                            <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-craftviewitem_tonics">
+            <span>Tonics</span>
+            </div>
+                            <span class="wuxItemViewCount" name="attr_popup-craftviewcount_tonics"></span>
+                        </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-craftviewshow_bombs" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-craftviewlit_bombs" value="0">
+                        <div class="wuxStyleViewItem">
+                            <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-craftviewitem_bombs">
+            <span>Bombs</span>
+            </div>
+                            <span class="wuxItemViewCount" name="attr_popup-craftviewcount_bombs"></span>
+                        </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-craftviewshow_powders" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-craftviewlit_powders" value="0">
+                        <div class="wuxStyleViewItem">
+                            <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-craftviewitem_powders">
+            <span>Powders</span>
+            </div>
+                            <span class="wuxItemViewCount" name="attr_popup-craftviewcount_powders"></span>
+                        </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-craftviewshow_talismans" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-craftviewlit_talismans" value="0">
+                        <div class="wuxStyleViewItem">
+                            <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-craftviewitem_talismans">
+            <span>Talismans</span>
+            </div>
+                            <span class="wuxItemViewCount" name="attr_popup-craftviewcount_talismans"></span>
+                        </div>
+</div>
+
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-craftviewsection_gear" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill">Gear</div>
+                        <input type="hidden" class="wuxHiddenField-flag" name="attr_popup-craftviewshow_supplies" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-craftviewlit_supplies" value="0">
+                        <div class="wuxStyleViewItem">
+                            <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-craftviewitem_supplies">
+            <span>Supplies</span>
+            </div>
+                            <span class="wuxItemViewCount" name="attr_popup-craftviewcount_supplies"></span>
+                        </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-craftviewsubs_supplies" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-craftviewshow_supplies_rest_and_shelter" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-craftviewlit_supplies_rest_and_shelter" value="0">
+                        <div class="wuxStyleViewItem wuxCraftViewSub">
+                            <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-craftviewitem_supplies_rest_and_shelter">
+            <span>Rest and Shelter</span>
+            </div>
+                            <span class="wuxItemViewCount" name="attr_popup-craftviewcount_supplies_rest_and_shelter"></span>
+                        </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-craftviewshow_supplies_clothing" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-craftviewlit_supplies_clothing" value="0">
+                        <div class="wuxStyleViewItem wuxCraftViewSub">
+                            <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-craftviewitem_supplies_clothing">
+            <span>Clothing</span>
+            </div>
+                            <span class="wuxItemViewCount" name="attr_popup-craftviewcount_supplies_clothing"></span>
+                        </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-craftviewshow_supplies_containers" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-craftviewlit_supplies_containers" value="0">
+                        <div class="wuxStyleViewItem wuxCraftViewSub">
+                            <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-craftviewitem_supplies_containers">
+            <span>Containers</span>
+            </div>
+                            <span class="wuxItemViewCount" name="attr_popup-craftviewcount_supplies_containers"></span>
+                        </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-craftviewshow_supplies_travel" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-craftviewlit_supplies_travel" value="0">
+                        <div class="wuxStyleViewItem wuxCraftViewSub">
+                            <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-craftviewitem_supplies_travel">
+            <span>Travel</span>
+            </div>
+                            <span class="wuxItemViewCount" name="attr_popup-craftviewcount_supplies_travel"></span>
+                        </div>
+</div>
+
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-craftviewshow_implements" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-craftviewlit_implements" value="0">
+                        <div class="wuxStyleViewItem">
+                            <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-craftviewitem_implements">
+            <span>Implements</span>
+            </div>
+                            <span class="wuxItemViewCount" name="attr_popup-craftviewcount_implements"></span>
+                        </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-craftviewsubs_implements" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-craftviewshow_implements_kits" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-craftviewlit_implements_kits" value="0">
+                        <div class="wuxStyleViewItem wuxCraftViewSub">
+                            <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-craftviewitem_implements_kits">
+            <span>Kits</span>
+            </div>
+                            <span class="wuxItemViewCount" name="attr_popup-craftviewcount_implements_kits"></span>
+                        </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-craftviewshow_implements_lights_and_fire" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-craftviewlit_implements_lights_and_fire" value="0">
+                        <div class="wuxStyleViewItem wuxCraftViewSub">
+                            <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-craftviewitem_implements_lights_and_fire">
+            <span>Lights and Fire</span>
+            </div>
+                            <span class="wuxItemViewCount" name="attr_popup-craftviewcount_implements_lights_and_fire"></span>
+                        </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-craftviewshow_implements_sundries" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-craftviewlit_implements_sundries" value="0">
+                        <div class="wuxStyleViewItem wuxCraftViewSub">
+                            <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-craftviewitem_implements_sundries">
+            <span>Sundries</span>
+            </div>
+                            <span class="wuxItemViewCount" name="attr_popup-craftviewcount_implements_sundries"></span>
+                        </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-craftviewshow_implements_hardware" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-craftviewlit_implements_hardware" value="0">
+                        <div class="wuxStyleViewItem wuxCraftViewSub">
+                            <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-craftviewitem_implements_hardware">
+            <span>Hardware</span>
+            </div>
+                            <span class="wuxItemViewCount" name="attr_popup-craftviewcount_implements_hardware"></span>
+                        </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-craftviewshow_implements_instruments" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-craftviewlit_implements_instruments" value="0">
+                        <div class="wuxStyleViewItem wuxCraftViewSub">
+                            <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-craftviewitem_implements_instruments">
+            <span>Instruments</span>
+            </div>
+                            <span class="wuxItemViewCount" name="attr_popup-craftviewcount_implements_instruments"></span>
+                        </div>
+</div>
+
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-craftviewshow_records" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-craftviewlit_records" value="0">
+                        <div class="wuxStyleViewItem">
+                            <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-craftviewitem_records">
+            <span>Records</span>
+            </div>
+                            <span class="wuxItemViewCount" name="attr_popup-craftviewcount_records"></span>
+                        </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-craftviewsubs_records" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-craftviewshow_records_writing" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-craftviewlit_records_writing" value="0">
+                        <div class="wuxStyleViewItem wuxCraftViewSub">
+                            <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-craftviewitem_records_writing">
+            <span>Writing</span>
+            </div>
+                            <span class="wuxItemViewCount" name="attr_popup-craftviewcount_records_writing"></span>
+                        </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-craftviewshow_records_information" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-craftviewlit_records_information" value="0">
+                        <div class="wuxStyleViewItem wuxCraftViewSub">
+                            <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-craftviewitem_records_information">
+            <span>Information</span>
+            </div>
+                            <span class="wuxItemViewCount" name="attr_popup-craftviewcount_records_information"></span>
+                        </div>
+</div>
+
+</div>
+
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-craftviewsection_recipes" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill">Recipes</div>
+                        <input type="hidden" class="wuxHiddenField-flag" name="attr_popup-craftviewshow_beverages" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-craftviewlit_beverages" value="0">
+                        <div class="wuxStyleViewItem">
+                            <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-craftviewitem_beverages">
+            <span>Beverages</span>
+            </div>
+                            <span class="wuxItemViewCount" name="attr_popup-craftviewcount_beverages"></span>
+                        </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-craftviewsubs_beverages" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-craftviewshow_beverages_caffeine" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-craftviewlit_beverages_caffeine" value="0">
+                        <div class="wuxStyleViewItem wuxCraftViewSub">
+                            <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-craftviewitem_beverages_caffeine">
+            <span>Caffeine</span>
+            </div>
+                            <span class="wuxItemViewCount" name="attr_popup-craftviewcount_beverages_caffeine"></span>
+                        </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-craftviewshow_beverages_alcohol" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-craftviewlit_beverages_alcohol" value="0">
+                        <div class="wuxStyleViewItem wuxCraftViewSub">
+                            <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-craftviewitem_beverages_alcohol">
+            <span>Alcohol</span>
+            </div>
+                            <span class="wuxItemViewCount" name="attr_popup-craftviewcount_beverages_alcohol"></span>
+                        </div>
+</div>
+
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-craftviewshow_drugs" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-craftviewlit_drugs" value="0">
+                        <div class="wuxStyleViewItem">
+                            <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-craftviewitem_drugs">
+            <span>Drugs</span>
+            </div>
+                            <span class="wuxItemViewCount" name="attr_popup-craftviewcount_drugs"></span>
+                        </div>
+</div>
+
 </div>
 </div></div><div class="wuxInspectionPopupContentData">
                         <input type="hidden" class="wuxHiddenField-flag" name="attr_popup-inspectselecttypeStyleView" value="0">
@@ -28320,6 +28974,20 @@ Target gains Distracted Status [Rank 1]</span></div>
                     </div>
 </div>
 
+                        <input type="hidden" class="wuxHiddenField-flag" name="attr_popup-inspectselecttypeCraftView" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewHead wuxItemViewHead">
+                        <div class="wuxStyleViewTitleRow">
+                            <span class="wuxStyleViewTitle" name="attr_popup-craftviewtitle"></span>
+                        </div>
+                        <div class="wuxViewFacts">
+                            <span class="wuxViewFact"><span class="wuxViewFactLabel">Category</span><span class="wuxViewFactText"><span name="attr_popup-craftviewcategory"></span></span></span>
+                            <span class="wuxViewFact"><span class="wuxViewFactLabel">Skill</span><span class="wuxViewFactText"><span name="attr_popup-craftviewskill"></span></span></span>
+                            <span class="wuxViewFact"><span class="wuxViewFactLabel">Items</span><span class="wuxViewFactText"><span name="attr_popup-craftviewcount"></span></span></span>
+                        </div>
+                    </div>
+</div>
+
                         <input type="hidden" class="wuxHiddenField-flag" name="attr_popup-inspectselecttype_max" value="0">
             <div class="wuxHiddenField">
 <div class="wuxNoRepControl wuxRepeatingFlexSection wuxFormeTechRepeater wuxCatalogRepeater">
@@ -28603,6 +29271,45 @@ Will Break Effects
             <input type="checkbox" name="attr_popup-itemselectcount2">
             <span><span class="wuxCatalogSelectOff">Select</span><span class="wuxCatalogSelectOn">&#10003; Selected</span></span>
             </div>
+                    </div><div class="wuxCraftCardPick">
+                        <div class="wuxButton wuxCatalogSelectButton">
+            <input type="checkbox" name="attr_popup-craftcardpick">
+            <span><span class="wuxCatalogSelectOff">Select</span><span class="wuxCatalogSelectOn">&#10003; Selected</span></span>
+            </div>
+                    </div>
+                    <div class="wuxCraftCard">
+                        <input type="hidden" class="wuxCraftCardState-flag" name="attr_popup-craftcardstate" value="0">
+                        <div class="wuxCraftCardStatus"><span name="attr_popup-craftcardstatus"></span></div>
+                        <div class="wuxCraftCardLine"><span class="wuxCraftCardLabel">Check</span>
+                        <span class="wuxCraftCardText" name="attr_popup-craftcardcheck"></span></div>
+                        <div class="wuxCraftCardLine"><span class="wuxCraftCardLabel">Work</span>
+                        <span class="wuxCraftCardText" name="attr_popup-craftcardwork"></span></div>
+                        <div class="wuxCraftCardLine"><span class="wuxCraftCardLabel">Needs</span>
+                        <span class="wuxCraftCardText" name="attr_popup-craftcardneeds"></span></div>
+                        <input type="hidden" class="wuxCraftCardMissing-flag" name="attr_popup-craftcardmissing" value="0">
+                        <div class="wuxCraftCardMissing"><div class="wuxCraftCardLine"><span class="wuxCraftCardLabel">Missing</span>
+                            <div class="wuxCraftCardText"><div class="wuxCraftMiss wuxCraftMissFor-1 wuxCraftMissFor-2 wuxCraftMissFor-3 wuxCraftMissFor-4 wuxCraftMissFor-5 wuxCraftMissFor-6 wuxCraftMissFor-7"><div class="wuxButton wuxCraftFind">
+            <input type="checkbox" name="attr_popup-craftcardfind1">
+            <span><span name="attr_popup-craftcardmissing1"></span></span>
+            </div></div><div class="wuxCraftMiss wuxCraftMissFor-2 wuxCraftMissFor-3 wuxCraftMissFor-4 wuxCraftMissFor-5 wuxCraftMissFor-6 wuxCraftMissFor-7"><div class="wuxButton wuxCraftFind">
+            <input type="checkbox" name="attr_popup-craftcardfind2">
+            <span><span name="attr_popup-craftcardmissing2"></span></span>
+            </div></div><div class="wuxCraftMiss wuxCraftMissFor-3 wuxCraftMissFor-4 wuxCraftMissFor-5 wuxCraftMissFor-6 wuxCraftMissFor-7"><div class="wuxButton wuxCraftFind">
+            <input type="checkbox" name="attr_popup-craftcardfind3">
+            <span><span name="attr_popup-craftcardmissing3"></span></span>
+            </div></div><div class="wuxCraftMiss wuxCraftMissFor-4 wuxCraftMissFor-5 wuxCraftMissFor-6 wuxCraftMissFor-7"><div class="wuxButton wuxCraftFind">
+            <input type="checkbox" name="attr_popup-craftcardfind4">
+            <span><span name="attr_popup-craftcardmissing4"></span></span>
+            </div></div><div class="wuxCraftMiss wuxCraftMissFor-5 wuxCraftMissFor-6 wuxCraftMissFor-7"><div class="wuxButton wuxCraftFind">
+            <input type="checkbox" name="attr_popup-craftcardfind5">
+            <span><span name="attr_popup-craftcardmissing5"></span></span>
+            </div></div><div class="wuxCraftMiss wuxCraftMissFor-6 wuxCraftMissFor-7"><div class="wuxButton wuxCraftFind">
+            <input type="checkbox" name="attr_popup-craftcardfind6">
+            <span><span name="attr_popup-craftcardmissing6"></span></span>
+            </div></div><div class="wuxCraftMiss wuxCraftMissFor-7"><div class="wuxButton wuxCraftFind">
+            <input type="checkbox" name="attr_popup-craftcardfind7">
+            <span><span name="attr_popup-craftcardmissing7"></span></span>
+            </div></div></div></div></div>
                     </div>
             <input type="hidden" class="wuxHiddenField-flag" name="attr_act-itemdescription" value="0">
             <div class="wuxHiddenField">
@@ -28616,11 +29323,7 @@ Will Break Effects
 <div class="wuxFeatCell">
             <div class="wuxFeatCellLabel">Bulk</div>
             <div class="wuxFeatCellMain"><span name="attr_act-itembulk"></span></div>
-            <input type="hidden" class="wuxHiddenField-flag" name="attr_act-itemperfive" value="0">
-            <div class="wuxHiddenField">
-<div class="wuxFeatNote">per 5</div>
-</div>
-
+            
         </div>
 </div>
 
@@ -28922,7 +29625,7 @@ Will Break Effects
                                 <input type="hidden" class="wuxCartStep-flag" name="attr_popup-cartslot1_max" value="0">
                                 <div class="wuxCartStepper">
                                     <div class="wuxCartStepButton" title="Change Amount"><input type="checkbox" name="attr_popup-cartstepDown1"><span>&minus;</span></div>
-                                    <span class="wuxCartAmount" name="attr_popup-cartslot1_max"></span>
+                                    <input type="number" class="wuxCartAmount" name="attr_popup-cartstepSet1" value="0" min="0" max="999" title="Change Amount">
                                     <div class="wuxCartStepButton" title="Change Amount"><input type="checkbox" name="attr_popup-cartstepUp1"><span>+</span></div>
                                 </div>
                                 <div class="wuxCartRemove" title="Remove"><input type="checkbox" class="wuxCartRemoveBox" name="attr_popup-cartremove1"><span>&times;</span></div>
@@ -28937,7 +29640,7 @@ Will Break Effects
                                 <input type="hidden" class="wuxCartStep-flag" name="attr_popup-cartslot2_max" value="0">
                                 <div class="wuxCartStepper">
                                     <div class="wuxCartStepButton" title="Change Amount"><input type="checkbox" name="attr_popup-cartstepDown2"><span>&minus;</span></div>
-                                    <span class="wuxCartAmount" name="attr_popup-cartslot2_max"></span>
+                                    <input type="number" class="wuxCartAmount" name="attr_popup-cartstepSet2" value="0" min="0" max="999" title="Change Amount">
                                     <div class="wuxCartStepButton" title="Change Amount"><input type="checkbox" name="attr_popup-cartstepUp2"><span>+</span></div>
                                 </div>
                                 <div class="wuxCartRemove" title="Remove"><input type="checkbox" class="wuxCartRemoveBox" name="attr_popup-cartremove2"><span>&times;</span></div>
@@ -28952,7 +29655,7 @@ Will Break Effects
                                 <input type="hidden" class="wuxCartStep-flag" name="attr_popup-cartslot3_max" value="0">
                                 <div class="wuxCartStepper">
                                     <div class="wuxCartStepButton" title="Change Amount"><input type="checkbox" name="attr_popup-cartstepDown3"><span>&minus;</span></div>
-                                    <span class="wuxCartAmount" name="attr_popup-cartslot3_max"></span>
+                                    <input type="number" class="wuxCartAmount" name="attr_popup-cartstepSet3" value="0" min="0" max="999" title="Change Amount">
                                     <div class="wuxCartStepButton" title="Change Amount"><input type="checkbox" name="attr_popup-cartstepUp3"><span>+</span></div>
                                 </div>
                                 <div class="wuxCartRemove" title="Remove"><input type="checkbox" class="wuxCartRemoveBox" name="attr_popup-cartremove3"><span>&times;</span></div>
@@ -28967,7 +29670,7 @@ Will Break Effects
                                 <input type="hidden" class="wuxCartStep-flag" name="attr_popup-cartslot4_max" value="0">
                                 <div class="wuxCartStepper">
                                     <div class="wuxCartStepButton" title="Change Amount"><input type="checkbox" name="attr_popup-cartstepDown4"><span>&minus;</span></div>
-                                    <span class="wuxCartAmount" name="attr_popup-cartslot4_max"></span>
+                                    <input type="number" class="wuxCartAmount" name="attr_popup-cartstepSet4" value="0" min="0" max="999" title="Change Amount">
                                     <div class="wuxCartStepButton" title="Change Amount"><input type="checkbox" name="attr_popup-cartstepUp4"><span>+</span></div>
                                 </div>
                                 <div class="wuxCartRemove" title="Remove"><input type="checkbox" class="wuxCartRemoveBox" name="attr_popup-cartremove4"><span>&times;</span></div>
@@ -28982,7 +29685,7 @@ Will Break Effects
                                 <input type="hidden" class="wuxCartStep-flag" name="attr_popup-cartslot5_max" value="0">
                                 <div class="wuxCartStepper">
                                     <div class="wuxCartStepButton" title="Change Amount"><input type="checkbox" name="attr_popup-cartstepDown5"><span>&minus;</span></div>
-                                    <span class="wuxCartAmount" name="attr_popup-cartslot5_max"></span>
+                                    <input type="number" class="wuxCartAmount" name="attr_popup-cartstepSet5" value="0" min="0" max="999" title="Change Amount">
                                     <div class="wuxCartStepButton" title="Change Amount"><input type="checkbox" name="attr_popup-cartstepUp5"><span>+</span></div>
                                 </div>
                                 <div class="wuxCartRemove" title="Remove"><input type="checkbox" class="wuxCartRemoveBox" name="attr_popup-cartremove5"><span>&times;</span></div>
@@ -28997,7 +29700,7 @@ Will Break Effects
                                 <input type="hidden" class="wuxCartStep-flag" name="attr_popup-cartslot6_max" value="0">
                                 <div class="wuxCartStepper">
                                     <div class="wuxCartStepButton" title="Change Amount"><input type="checkbox" name="attr_popup-cartstepDown6"><span>&minus;</span></div>
-                                    <span class="wuxCartAmount" name="attr_popup-cartslot6_max"></span>
+                                    <input type="number" class="wuxCartAmount" name="attr_popup-cartstepSet6" value="0" min="0" max="999" title="Change Amount">
                                     <div class="wuxCartStepButton" title="Change Amount"><input type="checkbox" name="attr_popup-cartstepUp6"><span>+</span></div>
                                 </div>
                                 <div class="wuxCartRemove" title="Remove"><input type="checkbox" class="wuxCartRemoveBox" name="attr_popup-cartremove6"><span>&times;</span></div>
@@ -29012,7 +29715,7 @@ Will Break Effects
                                 <input type="hidden" class="wuxCartStep-flag" name="attr_popup-cartslot7_max" value="0">
                                 <div class="wuxCartStepper">
                                     <div class="wuxCartStepButton" title="Change Amount"><input type="checkbox" name="attr_popup-cartstepDown7"><span>&minus;</span></div>
-                                    <span class="wuxCartAmount" name="attr_popup-cartslot7_max"></span>
+                                    <input type="number" class="wuxCartAmount" name="attr_popup-cartstepSet7" value="0" min="0" max="999" title="Change Amount">
                                     <div class="wuxCartStepButton" title="Change Amount"><input type="checkbox" name="attr_popup-cartstepUp7"><span>+</span></div>
                                 </div>
                                 <div class="wuxCartRemove" title="Remove"><input type="checkbox" class="wuxCartRemoveBox" name="attr_popup-cartremove7"><span>&times;</span></div>
@@ -29027,7 +29730,7 @@ Will Break Effects
                                 <input type="hidden" class="wuxCartStep-flag" name="attr_popup-cartslot8_max" value="0">
                                 <div class="wuxCartStepper">
                                     <div class="wuxCartStepButton" title="Change Amount"><input type="checkbox" name="attr_popup-cartstepDown8"><span>&minus;</span></div>
-                                    <span class="wuxCartAmount" name="attr_popup-cartslot8_max"></span>
+                                    <input type="number" class="wuxCartAmount" name="attr_popup-cartstepSet8" value="0" min="0" max="999" title="Change Amount">
                                     <div class="wuxCartStepButton" title="Change Amount"><input type="checkbox" name="attr_popup-cartstepUp8"><span>+</span></div>
                                 </div>
                                 <div class="wuxCartRemove" title="Remove"><input type="checkbox" class="wuxCartRemoveBox" name="attr_popup-cartremove8"><span>&times;</span></div>
@@ -29042,7 +29745,7 @@ Will Break Effects
                                 <input type="hidden" class="wuxCartStep-flag" name="attr_popup-cartslot9_max" value="0">
                                 <div class="wuxCartStepper">
                                     <div class="wuxCartStepButton" title="Change Amount"><input type="checkbox" name="attr_popup-cartstepDown9"><span>&minus;</span></div>
-                                    <span class="wuxCartAmount" name="attr_popup-cartslot9_max"></span>
+                                    <input type="number" class="wuxCartAmount" name="attr_popup-cartstepSet9" value="0" min="0" max="999" title="Change Amount">
                                     <div class="wuxCartStepButton" title="Change Amount"><input type="checkbox" name="attr_popup-cartstepUp9"><span>+</span></div>
                                 </div>
                                 <div class="wuxCartRemove" title="Remove"><input type="checkbox" class="wuxCartRemoveBox" name="attr_popup-cartremove9"><span>&times;</span></div>
@@ -29057,7 +29760,7 @@ Will Break Effects
                                 <input type="hidden" class="wuxCartStep-flag" name="attr_popup-cartslot10_max" value="0">
                                 <div class="wuxCartStepper">
                                     <div class="wuxCartStepButton" title="Change Amount"><input type="checkbox" name="attr_popup-cartstepDown10"><span>&minus;</span></div>
-                                    <span class="wuxCartAmount" name="attr_popup-cartslot10_max"></span>
+                                    <input type="number" class="wuxCartAmount" name="attr_popup-cartstepSet10" value="0" min="0" max="999" title="Change Amount">
                                     <div class="wuxCartStepButton" title="Change Amount"><input type="checkbox" name="attr_popup-cartstepUp10"><span>+</span></div>
                                 </div>
                                 <div class="wuxCartRemove" title="Remove"><input type="checkbox" class="wuxCartRemoveBox" name="attr_popup-cartremove10"><span>&times;</span></div>
@@ -29072,7 +29775,7 @@ Will Break Effects
                                 <input type="hidden" class="wuxCartStep-flag" name="attr_popup-cartslot11_max" value="0">
                                 <div class="wuxCartStepper">
                                     <div class="wuxCartStepButton" title="Change Amount"><input type="checkbox" name="attr_popup-cartstepDown11"><span>&minus;</span></div>
-                                    <span class="wuxCartAmount" name="attr_popup-cartslot11_max"></span>
+                                    <input type="number" class="wuxCartAmount" name="attr_popup-cartstepSet11" value="0" min="0" max="999" title="Change Amount">
                                     <div class="wuxCartStepButton" title="Change Amount"><input type="checkbox" name="attr_popup-cartstepUp11"><span>+</span></div>
                                 </div>
                                 <div class="wuxCartRemove" title="Remove"><input type="checkbox" class="wuxCartRemoveBox" name="attr_popup-cartremove11"><span>&times;</span></div>
@@ -29087,7 +29790,7 @@ Will Break Effects
                                 <input type="hidden" class="wuxCartStep-flag" name="attr_popup-cartslot12_max" value="0">
                                 <div class="wuxCartStepper">
                                     <div class="wuxCartStepButton" title="Change Amount"><input type="checkbox" name="attr_popup-cartstepDown12"><span>&minus;</span></div>
-                                    <span class="wuxCartAmount" name="attr_popup-cartslot12_max"></span>
+                                    <input type="number" class="wuxCartAmount" name="attr_popup-cartstepSet12" value="0" min="0" max="999" title="Change Amount">
                                     <div class="wuxCartStepButton" title="Change Amount"><input type="checkbox" name="attr_popup-cartstepUp12"><span>+</span></div>
                                 </div>
                                 <div class="wuxCartRemove" title="Remove"><input type="checkbox" class="wuxCartRemoveBox" name="attr_popup-cartremove12"><span>&times;</span></div>
@@ -29102,7 +29805,7 @@ Will Break Effects
                                 <input type="hidden" class="wuxCartStep-flag" name="attr_popup-cartslot13_max" value="0">
                                 <div class="wuxCartStepper">
                                     <div class="wuxCartStepButton" title="Change Amount"><input type="checkbox" name="attr_popup-cartstepDown13"><span>&minus;</span></div>
-                                    <span class="wuxCartAmount" name="attr_popup-cartslot13_max"></span>
+                                    <input type="number" class="wuxCartAmount" name="attr_popup-cartstepSet13" value="0" min="0" max="999" title="Change Amount">
                                     <div class="wuxCartStepButton" title="Change Amount"><input type="checkbox" name="attr_popup-cartstepUp13"><span>+</span></div>
                                 </div>
                                 <div class="wuxCartRemove" title="Remove"><input type="checkbox" class="wuxCartRemoveBox" name="attr_popup-cartremove13"><span>&times;</span></div>
@@ -29117,7 +29820,7 @@ Will Break Effects
                                 <input type="hidden" class="wuxCartStep-flag" name="attr_popup-cartslot14_max" value="0">
                                 <div class="wuxCartStepper">
                                     <div class="wuxCartStepButton" title="Change Amount"><input type="checkbox" name="attr_popup-cartstepDown14"><span>&minus;</span></div>
-                                    <span class="wuxCartAmount" name="attr_popup-cartslot14_max"></span>
+                                    <input type="number" class="wuxCartAmount" name="attr_popup-cartstepSet14" value="0" min="0" max="999" title="Change Amount">
                                     <div class="wuxCartStepButton" title="Change Amount"><input type="checkbox" name="attr_popup-cartstepUp14"><span>+</span></div>
                                 </div>
                                 <div class="wuxCartRemove" title="Remove"><input type="checkbox" class="wuxCartRemoveBox" name="attr_popup-cartremove14"><span>&times;</span></div>
@@ -29132,7 +29835,7 @@ Will Break Effects
                                 <input type="hidden" class="wuxCartStep-flag" name="attr_popup-cartslot15_max" value="0">
                                 <div class="wuxCartStepper">
                                     <div class="wuxCartStepButton" title="Change Amount"><input type="checkbox" name="attr_popup-cartstepDown15"><span>&minus;</span></div>
-                                    <span class="wuxCartAmount" name="attr_popup-cartslot15_max"></span>
+                                    <input type="number" class="wuxCartAmount" name="attr_popup-cartstepSet15" value="0" min="0" max="999" title="Change Amount">
                                     <div class="wuxCartStepButton" title="Change Amount"><input type="checkbox" name="attr_popup-cartstepUp15"><span>+</span></div>
                                 </div>
                                 <div class="wuxCartRemove" title="Remove"><input type="checkbox" class="wuxCartRemoveBox" name="attr_popup-cartremove15"><span>&times;</span></div>
@@ -29147,7 +29850,7 @@ Will Break Effects
                                 <input type="hidden" class="wuxCartStep-flag" name="attr_popup-cartslot16_max" value="0">
                                 <div class="wuxCartStepper">
                                     <div class="wuxCartStepButton" title="Change Amount"><input type="checkbox" name="attr_popup-cartstepDown16"><span>&minus;</span></div>
-                                    <span class="wuxCartAmount" name="attr_popup-cartslot16_max"></span>
+                                    <input type="number" class="wuxCartAmount" name="attr_popup-cartstepSet16" value="0" min="0" max="999" title="Change Amount">
                                     <div class="wuxCartStepButton" title="Change Amount"><input type="checkbox" name="attr_popup-cartstepUp16"><span>+</span></div>
                                 </div>
                                 <div class="wuxCartRemove" title="Remove"><input type="checkbox" class="wuxCartRemoveBox" name="attr_popup-cartremove16"><span>&times;</span></div>
@@ -29162,7 +29865,7 @@ Will Break Effects
                                 <input type="hidden" class="wuxCartStep-flag" name="attr_popup-cartslot17_max" value="0">
                                 <div class="wuxCartStepper">
                                     <div class="wuxCartStepButton" title="Change Amount"><input type="checkbox" name="attr_popup-cartstepDown17"><span>&minus;</span></div>
-                                    <span class="wuxCartAmount" name="attr_popup-cartslot17_max"></span>
+                                    <input type="number" class="wuxCartAmount" name="attr_popup-cartstepSet17" value="0" min="0" max="999" title="Change Amount">
                                     <div class="wuxCartStepButton" title="Change Amount"><input type="checkbox" name="attr_popup-cartstepUp17"><span>+</span></div>
                                 </div>
                                 <div class="wuxCartRemove" title="Remove"><input type="checkbox" class="wuxCartRemoveBox" name="attr_popup-cartremove17"><span>&times;</span></div>
@@ -29177,7 +29880,7 @@ Will Break Effects
                                 <input type="hidden" class="wuxCartStep-flag" name="attr_popup-cartslot18_max" value="0">
                                 <div class="wuxCartStepper">
                                     <div class="wuxCartStepButton" title="Change Amount"><input type="checkbox" name="attr_popup-cartstepDown18"><span>&minus;</span></div>
-                                    <span class="wuxCartAmount" name="attr_popup-cartslot18_max"></span>
+                                    <input type="number" class="wuxCartAmount" name="attr_popup-cartstepSet18" value="0" min="0" max="999" title="Change Amount">
                                     <div class="wuxCartStepButton" title="Change Amount"><input type="checkbox" name="attr_popup-cartstepUp18"><span>+</span></div>
                                 </div>
                                 <div class="wuxCartRemove" title="Remove"><input type="checkbox" class="wuxCartRemoveBox" name="attr_popup-cartremove18"><span>&times;</span></div>
@@ -29192,7 +29895,7 @@ Will Break Effects
                                 <input type="hidden" class="wuxCartStep-flag" name="attr_popup-cartslot19_max" value="0">
                                 <div class="wuxCartStepper">
                                     <div class="wuxCartStepButton" title="Change Amount"><input type="checkbox" name="attr_popup-cartstepDown19"><span>&minus;</span></div>
-                                    <span class="wuxCartAmount" name="attr_popup-cartslot19_max"></span>
+                                    <input type="number" class="wuxCartAmount" name="attr_popup-cartstepSet19" value="0" min="0" max="999" title="Change Amount">
                                     <div class="wuxCartStepButton" title="Change Amount"><input type="checkbox" name="attr_popup-cartstepUp19"><span>+</span></div>
                                 </div>
                                 <div class="wuxCartRemove" title="Remove"><input type="checkbox" class="wuxCartRemoveBox" name="attr_popup-cartremove19"><span>&times;</span></div>
@@ -29207,7 +29910,7 @@ Will Break Effects
                                 <input type="hidden" class="wuxCartStep-flag" name="attr_popup-cartslot20_max" value="0">
                                 <div class="wuxCartStepper">
                                     <div class="wuxCartStepButton" title="Change Amount"><input type="checkbox" name="attr_popup-cartstepDown20"><span>&minus;</span></div>
-                                    <span class="wuxCartAmount" name="attr_popup-cartslot20_max"></span>
+                                    <input type="number" class="wuxCartAmount" name="attr_popup-cartstepSet20" value="0" min="0" max="999" title="Change Amount">
                                     <div class="wuxCartStepButton" title="Change Amount"><input type="checkbox" name="attr_popup-cartstepUp20"><span>+</span></div>
                                 </div>
                                 <div class="wuxCartRemove" title="Remove"><input type="checkbox" class="wuxCartRemoveBox" name="attr_popup-cartremove20"><span>&times;</span></div>
@@ -31167,6 +31870,324 @@ Will Break Effects
 <input type="hidden" class="wuxSlotStateFlag" name="attr_popup-inspectaddtypetpstate" value="0"><div class="wuxTrainingNote"><span class="wuxTrainingIcon">&#9670;</span> <span name="attr_popup-inspectaddtypetpnote"></span></div>
 </div>
 </div></div></div>
+                    </div><input type="hidden" class="wuxCraftSide-flag" name="attr_popup-inspectselecttypeCraftView" value="0"><div class="wuxCartSidebar wuxCraftSide">
+                        <div class="wuxCartHead"><span class="wuxCartTitle">Set-up</span></div>
+                        <input type="hidden" class="wuxCartEmpty-flag" name="attr_popup-craftsetup" value="0">
+                        <div class="wuxCartEmpty">Select an item to set up its project.</div>
+                        <input type="hidden" class="wuxCraftSetup-flag" name="attr_popup-craftsetup" value="0">
+                        <div class="wuxCraftSetup">
+                            <div class="wuxCraftSetupTitle"><span name="attr_popup-craftsetup"></span></div>
+                            <input type="hidden" class="wuxCraftSetupKind-flag" name="attr_popup-craftsetupkind" value="0">
+                            <div class="wuxCraftSetupBlueprint">
+                                <div class="wuxCraftSetupLabel">How</div>
+                                <div class="wuxCraftSetupWays"><input type="hidden" class="wuxCraftSetupShow-flag" name="attr_popup-craftsetupshowhand" value="0"><div class="wuxCraftSetupWay">
+                        <input type="hidden" class="wuxCraftSetupLit-flag" name="attr_popup-craftsetuplithand" value="0"><div class="wuxButton wuxCraftSetupChoice">
+            <input type="checkbox" name="attr_popup-craftsetuphand">
+            <span>By hand</span>
+            </div></div><input type="hidden" class="wuxCraftSetupShow-flag" name="attr_popup-craftsetupshowmagic" value="0"><div class="wuxCraftSetupWay">
+                        <input type="hidden" class="wuxCraftSetupLit-flag" name="attr_popup-craftsetuplitmagic" value="0"><div class="wuxButton wuxCraftSetupChoice">
+            <input type="checkbox" name="attr_popup-craftsetupmagic">
+            <span>With magic</span>
+            </div></div></div>
+                                <div class="wuxCraftSetupLabel">Material, <span name="attr_popup-craftsetupmatneed"></span></div>
+                                <div class="wuxCraftSetupNote wuxCraftSetupAbout"><span name="attr_popup-craftsetupmattext"></span></div>
+                                <input type="hidden" class="wuxCraftSetupMaterial-flag" name="attr_popup-craftsetupmatstate_pine" value="0"><div class="wuxCraftSetupMaterial">
+                        <input type="hidden" class="wuxCraftSetupLit-flag" name="attr_popup-craftsetupmatlit_pine" value="0"><div class="wuxButton wuxCraftSetupChoice">
+            <input type="checkbox" name="attr_popup-craftsetupmat_pine">
+            <span><span class="wuxCraftSetupRow"><span class="wuxCraftSetupName">Pine</span><span class="wuxStyleDots"><span class="wuxStyleDot wuxStyleDot-Wood" title="Wood"></span></span>
+                            <span class="wuxCraftSetupHave" name="attr_popup-craftsetupmathave_pine"></span>
+                            <span class="wuxCraftSetupTraits">Flammable, Sturdy</span></span></span>
+            </div></div><input type="hidden" class="wuxCraftSetupMaterial-flag" name="attr_popup-craftsetupmatstate_cotton" value="0"><div class="wuxCraftSetupMaterial">
+                        <input type="hidden" class="wuxCraftSetupLit-flag" name="attr_popup-craftsetupmatlit_cotton" value="0"><div class="wuxButton wuxCraftSetupChoice">
+            <input type="checkbox" name="attr_popup-craftsetupmat_cotton">
+            <span><span class="wuxCraftSetupRow"><span class="wuxCraftSetupName">Cotton</span><span class="wuxStyleDots"><span class="wuxStyleDot wuxStyleDot-Wood" title="Wood"></span></span>
+                            <span class="wuxCraftSetupHave" name="attr_popup-craftsetupmathave_cotton"></span>
+                            <span class="wuxCraftSetupTraits">Flammable, Flexible</span></span></span>
+            </div></div><input type="hidden" class="wuxCraftSetupMaterial-flag" name="attr_popup-craftsetupmatstate_hemp" value="0"><div class="wuxCraftSetupMaterial">
+                        <input type="hidden" class="wuxCraftSetupLit-flag" name="attr_popup-craftsetupmatlit_hemp" value="0"><div class="wuxButton wuxCraftSetupChoice">
+            <input type="checkbox" name="attr_popup-craftsetupmat_hemp">
+            <span><span class="wuxCraftSetupRow"><span class="wuxCraftSetupName">Hemp</span><span class="wuxStyleDots"><span class="wuxStyleDot wuxStyleDot-Wood" title="Wood"></span></span>
+                            <span class="wuxCraftSetupHave" name="attr_popup-craftsetupmathave_hemp"></span>
+                            <span class="wuxCraftSetupTraits">Flammable, Flexible</span></span></span>
+            </div></div><input type="hidden" class="wuxCraftSetupMaterial-flag" name="attr_popup-craftsetupmatstate_glass" value="0"><div class="wuxCraftSetupMaterial">
+                        <input type="hidden" class="wuxCraftSetupLit-flag" name="attr_popup-craftsetupmatlit_glass" value="0"><div class="wuxButton wuxCraftSetupChoice">
+            <input type="checkbox" name="attr_popup-craftsetupmat_glass">
+            <span><span class="wuxCraftSetupRow"><span class="wuxCraftSetupName">Glass</span><span class="wuxStyleDots"><span class="wuxStyleDot wuxStyleDot-Fire" title="Fire"></span></span>
+                            <span class="wuxCraftSetupHave" name="attr_popup-craftsetupmathave_glass"></span>
+                            <span class="wuxCraftSetupTraits">Sharp, Sturdy, Transparent</span></span></span>
+            </div></div><input type="hidden" class="wuxCraftSetupMaterial-flag" name="attr_popup-craftsetupmatstate_clay" value="0"><div class="wuxCraftSetupMaterial">
+                        <input type="hidden" class="wuxCraftSetupLit-flag" name="attr_popup-craftsetupmatlit_clay" value="0"><div class="wuxButton wuxCraftSetupChoice">
+            <input type="checkbox" name="attr_popup-craftsetupmat_clay">
+            <span><span class="wuxCraftSetupRow"><span class="wuxCraftSetupName">Clay</span><span class="wuxStyleDots"><span class="wuxStyleDot wuxStyleDot-Earth" title="Earth"></span></span>
+                            <span class="wuxCraftSetupHave" name="attr_popup-craftsetupmathave_clay"></span>
+                            <span class="wuxCraftSetupTraits">Sturdy</span></span></span>
+            </div></div><input type="hidden" class="wuxCraftSetupMaterial-flag" name="attr_popup-craftsetupmatstate_granite" value="0"><div class="wuxCraftSetupMaterial">
+                        <input type="hidden" class="wuxCraftSetupLit-flag" name="attr_popup-craftsetupmatlit_granite" value="0"><div class="wuxButton wuxCraftSetupChoice">
+            <input type="checkbox" name="attr_popup-craftsetupmat_granite">
+            <span><span class="wuxCraftSetupRow"><span class="wuxCraftSetupName">Granite</span><span class="wuxStyleDots"><span class="wuxStyleDot wuxStyleDot-Earth" title="Earth"></span></span>
+                            <span class="wuxCraftSetupHave" name="attr_popup-craftsetupmathave_granite"></span>
+                            <span class="wuxCraftSetupTraits">Sturdy</span></span></span>
+            </div></div><input type="hidden" class="wuxCraftSetupMaterial-flag" name="attr_popup-craftsetupmatstate_iron" value="0"><div class="wuxCraftSetupMaterial">
+                        <input type="hidden" class="wuxCraftSetupLit-flag" name="attr_popup-craftsetupmatlit_iron" value="0"><div class="wuxButton wuxCraftSetupChoice">
+            <input type="checkbox" name="attr_popup-craftsetupmat_iron">
+            <span><span class="wuxCraftSetupRow"><span class="wuxCraftSetupName">Iron</span><span class="wuxStyleDots"><span class="wuxStyleDot wuxStyleDot-Metal" title="Metal"></span></span>
+                            <span class="wuxCraftSetupHave" name="attr_popup-craftsetupmathave_iron"></span>
+                            <span class="wuxCraftSetupTraits">Sharp, Sturdy</span></span></span>
+            </div></div><input type="hidden" class="wuxCraftSetupMaterial-flag" name="attr_popup-craftsetupmatstate_snow" value="0"><div class="wuxCraftSetupMaterial">
+                        <input type="hidden" class="wuxCraftSetupLit-flag" name="attr_popup-craftsetupmatlit_snow" value="0"><div class="wuxButton wuxCraftSetupChoice">
+            <input type="checkbox" name="attr_popup-craftsetupmat_snow">
+            <span><span class="wuxCraftSetupRow"><span class="wuxCraftSetupName">Snow</span><span class="wuxStyleDots"><span class="wuxStyleDot wuxStyleDot-Water" title="Water"></span></span>
+                            <span class="wuxCraftSetupHave" name="attr_popup-craftsetupmathave_snow"></span>
+                            <span class="wuxCraftSetupTraits">Flexible, Frozen</span></span></span>
+            </div></div><input type="hidden" class="wuxCraftSetupMaterial-flag" name="attr_popup-craftsetupmatstate_ice" value="0"><div class="wuxCraftSetupMaterial">
+                        <input type="hidden" class="wuxCraftSetupLit-flag" name="attr_popup-craftsetupmatlit_ice" value="0"><div class="wuxButton wuxCraftSetupChoice">
+            <input type="checkbox" name="attr_popup-craftsetupmat_ice">
+            <span><span class="wuxCraftSetupRow"><span class="wuxCraftSetupName">Ice</span><span class="wuxStyleDots"><span class="wuxStyleDot wuxStyleDot-Water" title="Water"></span></span>
+                            <span class="wuxCraftSetupHave" name="attr_popup-craftsetupmathave_ice"></span>
+                            <span class="wuxCraftSetupTraits">Frozen, Sharp, Sturdy, Transparent</span></span></span>
+            </div></div><input type="hidden" class="wuxCraftSetupMaterial-flag" name="attr_popup-craftsetupmatstate_pumice" value="0"><div class="wuxCraftSetupMaterial">
+                        <input type="hidden" class="wuxCraftSetupLit-flag" name="attr_popup-craftsetupmatlit_pumice" value="0"><div class="wuxButton wuxCraftSetupChoice">
+            <input type="checkbox" name="attr_popup-craftsetupmat_pumice">
+            <span><span class="wuxCraftSetupRow"><span class="wuxCraftSetupName">Pumice</span><span class="wuxStyleDots"><span class="wuxStyleDot wuxStyleDot-Earth" title="Earth"></span></span>
+                            <span class="wuxCraftSetupHave" name="attr_popup-craftsetupmathave_pumice"></span>
+                            <span class="wuxCraftSetupTraits">Sturdy</span></span></span>
+            </div></div><input type="hidden" class="wuxCraftSetupMaterial-flag" name="attr_popup-craftsetupmatstate_basalt" value="0"><div class="wuxCraftSetupMaterial">
+                        <input type="hidden" class="wuxCraftSetupLit-flag" name="attr_popup-craftsetupmatlit_basalt" value="0"><div class="wuxButton wuxCraftSetupChoice">
+            <input type="checkbox" name="attr_popup-craftsetupmat_basalt">
+            <span><span class="wuxCraftSetupRow"><span class="wuxCraftSetupName">Basalt</span><span class="wuxStyleDots"><span class="wuxStyleDot wuxStyleDot-Earth" title="Earth"></span></span>
+                            <span class="wuxCraftSetupHave" name="attr_popup-craftsetupmathave_basalt"></span>
+                            <span class="wuxCraftSetupTraits">Sturdy</span></span></span>
+            </div></div><input type="hidden" class="wuxCraftSetupMaterial-flag" name="attr_popup-craftsetupmatstate_ironwood" value="0"><div class="wuxCraftSetupMaterial">
+                        <input type="hidden" class="wuxCraftSetupLit-flag" name="attr_popup-craftsetupmatlit_ironwood" value="0"><div class="wuxButton wuxCraftSetupChoice">
+            <input type="checkbox" name="attr_popup-craftsetupmat_ironwood">
+            <span><span class="wuxCraftSetupRow"><span class="wuxCraftSetupName">Ironwood</span><span class="wuxStyleDots"><span class="wuxStyleDot wuxStyleDot-Wood" title="Wood"></span><span class="wuxStyleDot wuxStyleDot-Metal" title="Metal"></span></span>
+                            <span class="wuxCraftSetupHave" name="attr_popup-craftsetupmathave_ironwood"></span>
+                            <span class="wuxCraftSetupTraits">Flammable, Sturdy</span></span></span>
+            </div></div><input type="hidden" class="wuxCraftSetupMaterial-flag" name="attr_popup-craftsetupmatstate_fireglass" value="0"><div class="wuxCraftSetupMaterial">
+                        <input type="hidden" class="wuxCraftSetupLit-flag" name="attr_popup-craftsetupmatlit_fireglass" value="0"><div class="wuxButton wuxCraftSetupChoice">
+            <input type="checkbox" name="attr_popup-craftsetupmat_fireglass">
+            <span><span class="wuxCraftSetupRow"><span class="wuxCraftSetupName">Fireglass</span><span class="wuxStyleDots"><span class="wuxStyleDot wuxStyleDot-Fire" title="Fire"></span></span>
+                            <span class="wuxCraftSetupHave" name="attr_popup-craftsetupmathave_fireglass"></span>
+                            <span class="wuxCraftSetupTraits">Sharp, Transparent</span></span></span>
+            </div></div><input type="hidden" class="wuxCraftSetupMaterial-flag" name="attr_popup-craftsetupmatstate_crystal" value="0"><div class="wuxCraftSetupMaterial">
+                        <input type="hidden" class="wuxCraftSetupLit-flag" name="attr_popup-craftsetupmatlit_crystal" value="0"><div class="wuxButton wuxCraftSetupChoice">
+            <input type="checkbox" name="attr_popup-craftsetupmat_crystal">
+            <span><span class="wuxCraftSetupRow"><span class="wuxCraftSetupName">Crystal</span><span class="wuxStyleDots"><span class="wuxStyleDot wuxStyleDot-Earth" title="Earth"></span></span>
+                            <span class="wuxCraftSetupHave" name="attr_popup-craftsetupmathave_crystal"></span>
+                            <span class="wuxCraftSetupTraits">Sturdy, Transparent</span></span></span>
+            </div></div><input type="hidden" class="wuxCraftSetupMaterial-flag" name="attr_popup-craftsetupmatstate_steel" value="0"><div class="wuxCraftSetupMaterial">
+                        <input type="hidden" class="wuxCraftSetupLit-flag" name="attr_popup-craftsetupmatlit_steel" value="0"><div class="wuxButton wuxCraftSetupChoice">
+            <input type="checkbox" name="attr_popup-craftsetupmat_steel">
+            <span><span class="wuxCraftSetupRow"><span class="wuxCraftSetupName">Steel</span><span class="wuxStyleDots"><span class="wuxStyleDot wuxStyleDot-Metal" title="Metal"></span></span>
+                            <span class="wuxCraftSetupHave" name="attr_popup-craftsetupmathave_steel"></span>
+                            <span class="wuxCraftSetupTraits">Sharp, Sturdy</span></span></span>
+            </div></div><input type="hidden" class="wuxCraftSetupMaterial-flag" name="attr_popup-craftsetupmatstate_glaceum" value="0"><div class="wuxCraftSetupMaterial">
+                        <input type="hidden" class="wuxCraftSetupLit-flag" name="attr_popup-craftsetupmatlit_glaceum" value="0"><div class="wuxButton wuxCraftSetupChoice">
+            <input type="checkbox" name="attr_popup-craftsetupmat_glaceum">
+            <span><span class="wuxCraftSetupRow"><span class="wuxCraftSetupName">Glaceum</span><span class="wuxStyleDots"><span class="wuxStyleDot wuxStyleDot-Water" title="Water"></span></span>
+                            <span class="wuxCraftSetupHave" name="attr_popup-craftsetupmathave_glaceum"></span>
+                            <span class="wuxCraftSetupTraits">Frozen, Sharp, Sturdy</span></span></span>
+            </div></div><input type="hidden" class="wuxCraftSetupMaterial-flag" name="attr_popup-craftsetupmatstate_viridium" value="0"><div class="wuxCraftSetupMaterial">
+                        <input type="hidden" class="wuxCraftSetupLit-flag" name="attr_popup-craftsetupmatlit_viridium" value="0"><div class="wuxButton wuxCraftSetupChoice">
+            <input type="checkbox" name="attr_popup-craftsetupmat_viridium">
+            <span><span class="wuxCraftSetupRow"><span class="wuxCraftSetupName">Viridium</span><span class="wuxStyleDots"><span class="wuxStyleDot wuxStyleDot-Wood" title="Wood"></span><span class="wuxStyleDot wuxStyleDot-Fire" title="Fire"></span></span>
+                            <span class="wuxCraftSetupHave" name="attr_popup-craftsetupmathave_viridium"></span>
+                            <span class="wuxCraftSetupTraits">Sharp, Transparent</span></span></span>
+            </div></div><input type="hidden" class="wuxCraftSetupMaterial-flag" name="attr_popup-craftsetupmatstate_rubrumium" value="0"><div class="wuxCraftSetupMaterial">
+                        <input type="hidden" class="wuxCraftSetupLit-flag" name="attr_popup-craftsetupmatlit_rubrumium" value="0"><div class="wuxButton wuxCraftSetupChoice">
+            <input type="checkbox" name="attr_popup-craftsetupmat_rubrumium">
+            <span><span class="wuxCraftSetupRow"><span class="wuxCraftSetupName">Rubrumium</span><span class="wuxStyleDots"><span class="wuxStyleDot wuxStyleDot-Fire" title="Fire"></span><span class="wuxStyleDot wuxStyleDot-Earth" title="Earth"></span></span>
+                            <span class="wuxCraftSetupHave" name="attr_popup-craftsetupmathave_rubrumium"></span>
+                            <span class="wuxCraftSetupTraits">Sharp, Transparent</span></span></span>
+            </div></div><input type="hidden" class="wuxCraftSetupMaterial-flag" name="attr_popup-craftsetupmatstate_platinum" value="0"><div class="wuxCraftSetupMaterial">
+                        <input type="hidden" class="wuxCraftSetupLit-flag" name="attr_popup-craftsetupmatlit_platinum" value="0"><div class="wuxButton wuxCraftSetupChoice">
+            <input type="checkbox" name="attr_popup-craftsetupmat_platinum">
+            <span><span class="wuxCraftSetupRow"><span class="wuxCraftSetupName">Platinum</span><span class="wuxStyleDots"><span class="wuxStyleDot wuxStyleDot-Metal" title="Metal"></span></span>
+                            <span class="wuxCraftSetupHave" name="attr_popup-craftsetupmathave_platinum"></span>
+                            <span class="wuxCraftSetupTraits">Sharp, Sturdy</span></span></span>
+            </div></div><input type="hidden" class="wuxCraftSetupMaterial-flag" name="attr_popup-craftsetupmatstate_adamantine" value="0"><div class="wuxCraftSetupMaterial">
+                        <input type="hidden" class="wuxCraftSetupLit-flag" name="attr_popup-craftsetupmatlit_adamantine" value="0"><div class="wuxButton wuxCraftSetupChoice">
+            <input type="checkbox" name="attr_popup-craftsetupmat_adamantine">
+            <span><span class="wuxCraftSetupRow"><span class="wuxCraftSetupName">Adamantine</span><span class="wuxStyleDots"><span class="wuxStyleDot wuxStyleDot-Fire" title="Fire"></span><span class="wuxStyleDot wuxStyleDot-Earth" title="Earth"></span></span>
+                            <span class="wuxCraftSetupHave" name="attr_popup-craftsetupmathave_adamantine"></span>
+                            <span class="wuxCraftSetupTraits">Sturdy</span></span></span>
+            </div></div><input type="hidden" class="wuxCraftSetupMaterial-flag" name="attr_popup-craftsetupmatstate_obsidian" value="0"><div class="wuxCraftSetupMaterial">
+                        <input type="hidden" class="wuxCraftSetupLit-flag" name="attr_popup-craftsetupmatlit_obsidian" value="0"><div class="wuxButton wuxCraftSetupChoice">
+            <input type="checkbox" name="attr_popup-craftsetupmat_obsidian">
+            <span><span class="wuxCraftSetupRow"><span class="wuxCraftSetupName">Obsidian</span><span class="wuxStyleDots"><span class="wuxStyleDot wuxStyleDot-Metal" title="Metal"></span><span class="wuxStyleDot wuxStyleDot-Earth" title="Earth"></span></span>
+                            <span class="wuxCraftSetupHave" name="attr_popup-craftsetupmathave_obsidian"></span>
+                            <span class="wuxCraftSetupTraits">Sharp, Sturdy</span></span></span>
+            </div></div><input type="hidden" class="wuxCraftSetupMaterial-flag" name="attr_popup-craftsetupmatstate_mithral" value="0"><div class="wuxCraftSetupMaterial">
+                        <input type="hidden" class="wuxCraftSetupLit-flag" name="attr_popup-craftsetupmatlit_mithral" value="0"><div class="wuxButton wuxCraftSetupChoice">
+            <input type="checkbox" name="attr_popup-craftsetupmat_mithral">
+            <span><span class="wuxCraftSetupRow"><span class="wuxCraftSetupName">Mithral</span><span class="wuxStyleDots"><span class="wuxStyleDot wuxStyleDot-Metal" title="Metal"></span><span class="wuxStyleDot wuxStyleDot-Water" title="Water"></span></span>
+                            <span class="wuxCraftSetupHave" name="attr_popup-craftsetupmathave_mithral"></span>
+                            <span class="wuxCraftSetupTraits">Sharp, Sturdy</span></span></span>
+            </div></div><input type="hidden" class="wuxCraftSetupMaterial-flag" name="attr_popup-craftsetupmatstate_white_obsidian" value="0"><div class="wuxCraftSetupMaterial">
+                        <input type="hidden" class="wuxCraftSetupLit-flag" name="attr_popup-craftsetupmatlit_white_obsidian" value="0"><div class="wuxButton wuxCraftSetupChoice">
+            <input type="checkbox" name="attr_popup-craftsetupmat_white_obsidian">
+            <span><span class="wuxCraftSetupRow"><span class="wuxCraftSetupName">White Obsidian</span><span class="wuxStyleDots"><span class="wuxStyleDot wuxStyleDot-Metal" title="Metal"></span><span class="wuxStyleDot wuxStyleDot-Earth" title="Earth"></span></span>
+                            <span class="wuxCraftSetupHave" name="attr_popup-craftsetupmathave_white_obsidian"></span>
+                            <span class="wuxCraftSetupTraits">Sharp, Sturdy</span></span></span>
+            </div></div><input type="hidden" class="wuxCraftSetupMaterial-flag" name="attr_popup-craftsetupmatstate_albryst" value="0"><div class="wuxCraftSetupMaterial">
+                        <input type="hidden" class="wuxCraftSetupLit-flag" name="attr_popup-craftsetupmatlit_albryst" value="0"><div class="wuxButton wuxCraftSetupChoice">
+            <input type="checkbox" name="attr_popup-craftsetupmat_albryst">
+            <span><span class="wuxCraftSetupRow"><span class="wuxCraftSetupName">Albryst</span><span class="wuxStyleDots"><span class="wuxStyleDot wuxStyleDot-Water" title="Water"></span><span class="wuxStyleDot wuxStyleDot-Earth" title="Earth"></span></span>
+                            <span class="wuxCraftSetupHave" name="attr_popup-craftsetupmathave_albryst"></span>
+                            <span class="wuxCraftSetupTraits">Sharp, Sturdy</span></span></span>
+            </div></div><input type="hidden" class="wuxCraftSetupMaterial-flag" name="attr_popup-craftsetupmatstate_nickel" value="0"><div class="wuxCraftSetupMaterial">
+                        <input type="hidden" class="wuxCraftSetupLit-flag" name="attr_popup-craftsetupmatlit_nickel" value="0"><div class="wuxButton wuxCraftSetupChoice">
+            <input type="checkbox" name="attr_popup-craftsetupmat_nickel">
+            <span><span class="wuxCraftSetupRow"><span class="wuxCraftSetupName">Nickel</span><span class="wuxStyleDots"><span class="wuxStyleDot wuxStyleDot-Metal" title="Metal"></span></span>
+                            <span class="wuxCraftSetupHave" name="attr_popup-craftsetupmathave_nickel"></span>
+                            <span class="wuxCraftSetupTraits">Sharp, Sturdy</span></span></span>
+            </div></div><input type="hidden" class="wuxCraftSetupMaterial-flag" name="attr_popup-craftsetupmatstate_altillite" value="0"><div class="wuxCraftSetupMaterial">
+                        <input type="hidden" class="wuxCraftSetupLit-flag" name="attr_popup-craftsetupmatlit_altillite" value="0"><div class="wuxButton wuxCraftSetupChoice">
+            <input type="checkbox" name="attr_popup-craftsetupmat_altillite">
+            <span><span class="wuxCraftSetupRow"><span class="wuxCraftSetupName">Altillite</span><span class="wuxStyleDots"><span class="wuxStyleDot wuxStyleDot-Earth" title="Earth"></span></span>
+                            <span class="wuxCraftSetupHave" name="attr_popup-craftsetupmathave_altillite"></span>
+                            <span class="wuxCraftSetupTraits">Sturdy</span></span></span>
+            </div></div><input type="hidden" class="wuxCraftSetupMaterial-flag" name="attr_popup-craftsetupmatstate_mana_gem" value="0"><div class="wuxCraftSetupMaterial">
+                        <input type="hidden" class="wuxCraftSetupLit-flag" name="attr_popup-craftsetupmatlit_mana_gem" value="0"><div class="wuxButton wuxCraftSetupChoice">
+            <input type="checkbox" name="attr_popup-craftsetupmat_mana_gem">
+            <span><span class="wuxCraftSetupRow"><span class="wuxCraftSetupName">Mana Gem</span><span class="wuxStyleDots"><span class="wuxStyleDot wuxStyleDot-Earth" title="Earth"></span></span>
+                            <span class="wuxCraftSetupHave" name="attr_popup-craftsetupmathave_mana_gem"></span>
+                            <span class="wuxCraftSetupTraits">Sturdy</span></span></span>
+            </div></div><input type="hidden" class="wuxCraftSetupMaterial-flag" name="attr_popup-craftsetupmatstate_morillite" value="0"><div class="wuxCraftSetupMaterial">
+                        <input type="hidden" class="wuxCraftSetupLit-flag" name="attr_popup-craftsetupmatlit_morillite" value="0"><div class="wuxButton wuxCraftSetupChoice">
+            <input type="checkbox" name="attr_popup-craftsetupmat_morillite">
+            <span><span class="wuxCraftSetupRow"><span class="wuxCraftSetupName">Morillite</span><span class="wuxStyleDots"><span class="wuxStyleDot wuxStyleDot-Earth" title="Earth"></span></span>
+                            <span class="wuxCraftSetupHave" name="attr_popup-craftsetupmathave_morillite"></span>
+                            <span class="wuxCraftSetupTraits">Sharp, Transparent</span></span></span>
+            </div></div><input type="hidden" class="wuxCraftSetupMaterial-flag" name="attr_popup-craftsetupmatstate_sigilite" value="0"><div class="wuxCraftSetupMaterial">
+                        <input type="hidden" class="wuxCraftSetupLit-flag" name="attr_popup-craftsetupmatlit_sigilite" value="0"><div class="wuxButton wuxCraftSetupChoice">
+            <input type="checkbox" name="attr_popup-craftsetupmat_sigilite">
+            <span><span class="wuxCraftSetupRow"><span class="wuxCraftSetupName">Sigilite</span><span class="wuxStyleDots"><span class="wuxStyleDot wuxStyleDot-Earth" title="Earth"></span></span>
+                            <span class="wuxCraftSetupHave" name="attr_popup-craftsetupmathave_sigilite"></span>
+                            <span class="wuxCraftSetupTraits">Sturdy</span></span></span>
+            </div></div><input type="hidden" class="wuxCraftSetupMaterial-flag" name="attr_popup-craftsetupmatstate_silver" value="0"><div class="wuxCraftSetupMaterial">
+                        <input type="hidden" class="wuxCraftSetupLit-flag" name="attr_popup-craftsetupmatlit_silver" value="0"><div class="wuxButton wuxCraftSetupChoice">
+            <input type="checkbox" name="attr_popup-craftsetupmat_silver">
+            <span><span class="wuxCraftSetupRow"><span class="wuxCraftSetupName">Silver</span><span class="wuxStyleDots"><span class="wuxStyleDot wuxStyleDot-Metal" title="Metal"></span></span>
+                            <span class="wuxCraftSetupHave" name="attr_popup-craftsetupmathave_silver"></span>
+                            <span class="wuxCraftSetupTraits"></span></span></span>
+            </div></div><input type="hidden" class="wuxCraftSetupMaterial-flag" name="attr_popup-craftsetupmatstate_gold" value="0"><div class="wuxCraftSetupMaterial">
+                        <input type="hidden" class="wuxCraftSetupLit-flag" name="attr_popup-craftsetupmatlit_gold" value="0"><div class="wuxButton wuxCraftSetupChoice">
+            <input type="checkbox" name="attr_popup-craftsetupmat_gold">
+            <span><span class="wuxCraftSetupRow"><span class="wuxCraftSetupName">Gold</span><span class="wuxStyleDots"><span class="wuxStyleDot wuxStyleDot-Metal" title="Metal"></span></span>
+                            <span class="wuxCraftSetupHave" name="attr_popup-craftsetupmathave_gold"></span>
+                            <span class="wuxCraftSetupTraits"></span></span></span>
+            </div></div><input type="hidden" class="wuxCraftSetupMaterial-flag" name="attr_popup-craftsetupmatstate_ventu_stone" value="0"><div class="wuxCraftSetupMaterial">
+                        <input type="hidden" class="wuxCraftSetupLit-flag" name="attr_popup-craftsetupmatlit_ventu_stone" value="0"><div class="wuxButton wuxCraftSetupChoice">
+            <input type="checkbox" name="attr_popup-craftsetupmat_ventu_stone">
+            <span><span class="wuxCraftSetupRow"><span class="wuxCraftSetupName">Ventu Stone</span><span class="wuxStyleDots"><span class="wuxStyleDot wuxStyleDot-Metal" title="Metal"></span></span>
+                            <span class="wuxCraftSetupHave" name="attr_popup-craftsetupmathave_ventu_stone"></span>
+                            <span class="wuxCraftSetupTraits"></span></span></span>
+            </div></div><input type="hidden" class="wuxCraftSetupMaterial-flag" name="attr_popup-craftsetupmatstate_pnevmarite" value="0"><div class="wuxCraftSetupMaterial">
+                        <input type="hidden" class="wuxCraftSetupLit-flag" name="attr_popup-craftsetupmatlit_pnevmarite" value="0"><div class="wuxButton wuxCraftSetupChoice">
+            <input type="checkbox" name="attr_popup-craftsetupmat_pnevmarite">
+            <span><span class="wuxCraftSetupRow"><span class="wuxCraftSetupName">Pnevmarite</span><span class="wuxStyleDots"><span class="wuxStyleDot wuxStyleDot-Earth" title="Earth"></span></span>
+                            <span class="wuxCraftSetupHave" name="attr_popup-craftsetupmathave_pnevmarite"></span>
+                            <span class="wuxCraftSetupTraits">Transparent</span></span></span>
+            </div></div><input type="hidden" class="wuxCraftSetupMaterial-flag" name="attr_popup-craftsetupmatstate_amber" value="0"><div class="wuxCraftSetupMaterial">
+                        <input type="hidden" class="wuxCraftSetupLit-flag" name="attr_popup-craftsetupmatlit_amber" value="0"><div class="wuxButton wuxCraftSetupChoice">
+            <input type="checkbox" name="attr_popup-craftsetupmat_amber">
+            <span><span class="wuxCraftSetupRow"><span class="wuxCraftSetupName">Amber</span><span class="wuxStyleDots"><span class="wuxStyleDot wuxStyleDot-Earth" title="Earth"></span></span>
+                            <span class="wuxCraftSetupHave" name="attr_popup-craftsetupmathave_amber"></span>
+                            <span class="wuxCraftSetupTraits">Sturdy, Transparent</span></span></span>
+            </div></div><input type="hidden" class="wuxCraftSetupMaterial-flag" name="attr_popup-craftsetupmatstate_peat" value="0"><div class="wuxCraftSetupMaterial">
+                        <input type="hidden" class="wuxCraftSetupLit-flag" name="attr_popup-craftsetupmatlit_peat" value="0"><div class="wuxButton wuxCraftSetupChoice">
+            <input type="checkbox" name="attr_popup-craftsetupmat_peat">
+            <span><span class="wuxCraftSetupRow"><span class="wuxCraftSetupName">Peat</span><span class="wuxStyleDots"><span class="wuxStyleDot wuxStyleDot-Wood" title="Wood"></span></span>
+                            <span class="wuxCraftSetupHave" name="attr_popup-craftsetupmathave_peat"></span>
+                            <span class="wuxCraftSetupTraits">Flammable</span></span></span>
+            </div></div><input type="hidden" class="wuxCraftSetupMaterial-flag" name="attr_popup-craftsetupmatstate_reed" value="0"><div class="wuxCraftSetupMaterial">
+                        <input type="hidden" class="wuxCraftSetupLit-flag" name="attr_popup-craftsetupmatlit_reed" value="0"><div class="wuxButton wuxCraftSetupChoice">
+            <input type="checkbox" name="attr_popup-craftsetupmat_reed">
+            <span><span class="wuxCraftSetupRow"><span class="wuxCraftSetupName">Reed</span><span class="wuxStyleDots"><span class="wuxStyleDot wuxStyleDot-Wood" title="Wood"></span></span>
+                            <span class="wuxCraftSetupHave" name="attr_popup-craftsetupmathave_reed"></span>
+                            <span class="wuxCraftSetupTraits">Flexible</span></span></span>
+            </div></div><input type="hidden" class="wuxCraftSetupMaterial-flag" name="attr_popup-craftsetupmatstate_jungle_vine_fiber" value="0"><div class="wuxCraftSetupMaterial">
+                        <input type="hidden" class="wuxCraftSetupLit-flag" name="attr_popup-craftsetupmatlit_jungle_vine_fiber" value="0"><div class="wuxButton wuxCraftSetupChoice">
+            <input type="checkbox" name="attr_popup-craftsetupmat_jungle_vine_fiber">
+            <span><span class="wuxCraftSetupRow"><span class="wuxCraftSetupName">Jungle Vine Fiber</span><span class="wuxStyleDots"><span class="wuxStyleDot wuxStyleDot-Wood" title="Wood"></span></span>
+                            <span class="wuxCraftSetupHave" name="attr_popup-craftsetupmathave_jungle_vine_fiber"></span>
+                            <span class="wuxCraftSetupTraits">Flexible, Sturdy</span></span></span>
+            </div></div>
+                                <input type="hidden" class="wuxCraftSetupNote-flag" name="attr_popup-craftsetupmatnote" value="0">
+                                <div class="wuxCraftSetupNote"><span name="attr_popup-craftsetupmatnote"></span></div>
+                                <input type="hidden" class="wuxCraftFind-flag" name="attr_popup-craftsetupmatmissing" value="0">
+                                <div class="wuxCraftFindLine"><div class="wuxButton wuxCraftFind">
+            <input type="checkbox" name="attr_popup-craftsetupfindmat">
+            <span>See materials in the catalog</span>
+            </div></div>
+                            </div>
+                            <input type="hidden" class="wuxCraftSetupKind-flag" name="attr_popup-craftsetupkind" value="0">
+                            <div class="wuxCraftSetupRecipe">
+                                <div class="wuxCraftSetupLabel">How many</div>
+                                <div class="wuxCraftSetupCount">
+                                    <div class="wuxCraftSetupStepper">
+                                        <div class="wuxButton wuxCraftSetupStep">
+            <input type="checkbox" name="attr_popup-craftsetupdown">
+            <span>&minus;</span>
+            </div>
+                                        <input type="number" class="wuxCraftSetupInput" name="attr_popup-craftsetupcount" value="1" min="1">
+                                        <div class="wuxButton wuxCraftSetupStep">
+            <input type="checkbox" name="attr_popup-craftsetupup">
+            <span>&plus;</span>
+            </div>
+                                    </div>
+                                    <span class="wuxCraftSetupMax" name="attr_popup-craftsetupmax"></span>
+                                </div>
+                            </div>
+                            <input type="hidden" class="wuxCraftSetupParts-flag" name="attr_popup-craftsetuppartstate1" value="0">
+                            <div class="wuxCraftSetupLabel wuxCraftSetupPartsLabel">Parts</div>
+                            <input type="hidden" class="wuxCraftSetupPart-flag" name="attr_popup-craftsetuppartstate1" value="0"><div class="wuxCraftSetupPart">
+                            <div class="wuxButton wuxCraftFind">
+            <input type="checkbox" name="attr_popup-craftsetupfindpart1">
+            <span><span name="attr_popup-craftsetuppart1"></span></span>
+            </div>
+                            <span class="wuxCraftSetupPartHave" name="attr_popup-craftsetupparthave1"></span></div><input type="hidden" class="wuxCraftSetupPart-flag" name="attr_popup-craftsetuppartstate2" value="0"><div class="wuxCraftSetupPart">
+                            <div class="wuxButton wuxCraftFind">
+            <input type="checkbox" name="attr_popup-craftsetupfindpart2">
+            <span><span name="attr_popup-craftsetuppart2"></span></span>
+            </div>
+                            <span class="wuxCraftSetupPartHave" name="attr_popup-craftsetupparthave2"></span></div><input type="hidden" class="wuxCraftSetupPart-flag" name="attr_popup-craftsetuppartstate3" value="0"><div class="wuxCraftSetupPart">
+                            <div class="wuxButton wuxCraftFind">
+            <input type="checkbox" name="attr_popup-craftsetupfindpart3">
+            <span><span name="attr_popup-craftsetuppart3"></span></span>
+            </div>
+                            <span class="wuxCraftSetupPartHave" name="attr_popup-craftsetupparthave3"></span></div><input type="hidden" class="wuxCraftSetupPart-flag" name="attr_popup-craftsetuppartstate4" value="0"><div class="wuxCraftSetupPart">
+                            <div class="wuxButton wuxCraftFind">
+            <input type="checkbox" name="attr_popup-craftsetupfindpart4">
+            <span><span name="attr_popup-craftsetuppart4"></span></span>
+            </div>
+                            <span class="wuxCraftSetupPartHave" name="attr_popup-craftsetupparthave4"></span></div><input type="hidden" class="wuxCraftSetupPart-flag" name="attr_popup-craftsetuppartstate5" value="0"><div class="wuxCraftSetupPart">
+                            <div class="wuxButton wuxCraftFind">
+            <input type="checkbox" name="attr_popup-craftsetupfindpart5">
+            <span><span name="attr_popup-craftsetuppart5"></span></span>
+            </div>
+                            <span class="wuxCraftSetupPartHave" name="attr_popup-craftsetupparthave5"></span></div>
+                            <div class="wuxCraftSetupLabel">Check</div>
+                        <div class="wuxCraftSetupText"><span name="attr_popup-craftsetupcheck"></span></div>
+                            <div class="wuxCraftSetupLabel">Work</div>
+                        <div class="wuxCraftSetupText"><span name="attr_popup-craftsetupwork"></span></div>
+                        </div>
+                        <input type="hidden" class="wuxCraftSetup-flag" name="attr_popup-craftsetupstate" value="0">
+                        <div class="wuxCartCheckout wuxCraftSetupFoot">
+                            <input type="hidden" class="wuxCraftSetupState-flag" name="attr_popup-craftsetupstate" value="0">
+                            <div class="wuxCraftSetupStatus"><span name="attr_popup-craftsetupstatus"></span></div>
+                            <input type="hidden" class="wuxCraftFind-flag" name="attr_popup-craftsetupkitmissing" value="0">
+                            <div class="wuxCraftFindLine"><div class="wuxButton wuxCraftFind">
+            <input type="checkbox" name="attr_popup-craftsetupfindkit">
+            <span>See <span name="attr_popup-craftsetupkitmissing"></span> in the catalog</span>
+            </div></div>
+                            <input type="hidden" class="wuxCraftSetupState-flag" name="attr_popup-craftsetupstate" value="0">
+                            <div class="wuxCraftSetupStart"><div class="wuxButton wuxPopupActionButton">
+            <input type="checkbox" name="attr_popup-craftsetupstart">
+            <span>Start Project</span>
+            </div></div>
+                        </div>
                     </div></div>
             </div>
 </div>
@@ -33908,6 +34929,60 @@ WuxWorkerGear.UnequipSetGear(eventinfo, 9, "gear-equipmentslot9")
 on("change:gear-equipmentslot9_info", function (eventinfo) {
 WuxWorkerGear.InspectSetGear(eventinfo, 9, "gear-equipmentslot9")
 });
+on("change:gear-newproject", function (eventinfo) {
+WuxWorkerInspectPopup.OpenCrafting()
+});
+on("change:popup-craftviewitem_weapon change:popup-craftviewitem_weapon_light_blades change:popup-craftviewitem_weapon_versatile_blades change:popup-craftviewitem_weapon_heavy_blades change:popup-craftviewitem_weapon_thrown_blades change:popup-craftviewitem_weapon_hammers change:popup-craftviewitem_weapon_polearms change:popup-craftviewitem_weapon_whips change:popup-craftviewitem_weapon_bows change:popup-craftviewitem_weapon_handguns change:popup-craftviewitem_weapon_longshots change:popup-craftviewitem_weapon_scattershots change:popup-craftviewitem_apparel change:popup-craftviewitem_apparel_head change:popup-craftviewitem_apparel_eyes change:popup-craftviewitem_apparel_chest change:popup-craftviewitem_apparel_arms change:popup-craftviewitem_apparel_back change:popup-craftviewitem_apparel_legs change:popup-craftviewitem_apparel_feet change:popup-craftviewitem_tool change:popup-craftviewitem_tool_field_tools change:popup-craftviewitem_tool_exploration change:popup-craftviewitem_tool_comms change:popup-craftviewitem_tool_bindings change:popup-craftviewitem_recovery change:popup-craftviewitem_tonics change:popup-craftviewitem_bombs change:popup-craftviewitem_powders change:popup-craftviewitem_talismans change:popup-craftviewitem_supplies change:popup-craftviewitem_supplies_rest_and_shelter change:popup-craftviewitem_supplies_clothing change:popup-craftviewitem_supplies_containers change:popup-craftviewitem_supplies_travel change:popup-craftviewitem_implements change:popup-craftviewitem_implements_kits change:popup-craftviewitem_implements_lights_and_fire change:popup-craftviewitem_implements_sundries change:popup-craftviewitem_implements_hardware change:popup-craftviewitem_implements_instruments change:popup-craftviewitem_records change:popup-craftviewitem_records_writing change:popup-craftviewitem_records_information change:popup-craftviewitem_beverages change:popup-craftviewitem_beverages_caffeine change:popup-craftviewitem_beverages_alcohol change:popup-craftviewitem_drugs", function (eventinfo) {
+WuxWorkerInspectPopup.OpenCraftingCategory(eventinfo)
+});
+on("change:popup-craftviewequipment", function (eventinfo) {
+WuxWorkerInspectPopup.SetCraftingFilter("equipment")
+});
+on("change:popup-craftviewconsumables", function (eventinfo) {
+WuxWorkerInspectPopup.SetCraftingFilter("consumables")
+});
+on("change:popup-craftviewgear", function (eventinfo) {
+WuxWorkerInspectPopup.SetCraftingFilter("gear")
+});
+on("change:popup-craftviewrecipes", function (eventinfo) {
+WuxWorkerInspectPopup.SetCraftingFilter("recipes")
+});
+on("change:popup-craftviewready", function (eventinfo) {
+WuxWorkerInspectPopup.SetCraftingFilter("ready")
+});
+on("change:repeating_itempopupvalues:popup-craftcardpick", function (eventinfo) {
+WuxWorkerInspectPopup.PickCraftingItem(eventinfo)
+});
+on("change:repeating_itempopupvalues:popup-craftcardfind1 change:repeating_itempopupvalues:popup-craftcardfind2 change:repeating_itempopupvalues:popup-craftcardfind3 change:repeating_itempopupvalues:popup-craftcardfind4 change:repeating_itempopupvalues:popup-craftcardfind5 change:repeating_itempopupvalues:popup-craftcardfind6 change:repeating_itempopupvalues:popup-craftcardfind7 change:popup-craftsetupfindpart1 change:popup-craftsetupfindpart2 change:popup-craftsetupfindpart3 change:popup-craftsetupfindpart4 change:popup-craftsetupfindpart5 change:popup-craftsetupfindmat change:popup-craftsetupfindkit", function (eventinfo) {
+WuxWorkerInspectPopup.FindCraftingPart(eventinfo)
+});
+on("change:popup-craftsetuphand", function (eventinfo) {
+WuxWorkerInspectPopup.SetCraftingWay("hand")
+});
+on("change:popup-craftsetupmagic", function (eventinfo) {
+WuxWorkerInspectPopup.SetCraftingWay("magic")
+});
+on("change:popup-craftsetupmat_pine change:popup-craftsetupmat_cotton change:popup-craftsetupmat_hemp change:popup-craftsetupmat_glass change:popup-craftsetupmat_clay change:popup-craftsetupmat_granite change:popup-craftsetupmat_iron change:popup-craftsetupmat_snow change:popup-craftsetupmat_ice change:popup-craftsetupmat_pumice change:popup-craftsetupmat_basalt change:popup-craftsetupmat_ironwood change:popup-craftsetupmat_fireglass change:popup-craftsetupmat_crystal change:popup-craftsetupmat_steel change:popup-craftsetupmat_glaceum change:popup-craftsetupmat_viridium change:popup-craftsetupmat_rubrumium change:popup-craftsetupmat_platinum change:popup-craftsetupmat_adamantine change:popup-craftsetupmat_obsidian change:popup-craftsetupmat_mithral change:popup-craftsetupmat_white_obsidian change:popup-craftsetupmat_albryst change:popup-craftsetupmat_nickel change:popup-craftsetupmat_altillite change:popup-craftsetupmat_mana_gem change:popup-craftsetupmat_morillite change:popup-craftsetupmat_sigilite change:popup-craftsetupmat_silver change:popup-craftsetupmat_gold change:popup-craftsetupmat_ventu_stone change:popup-craftsetupmat_pnevmarite change:popup-craftsetupmat_amber change:popup-craftsetupmat_peat change:popup-craftsetupmat_reed change:popup-craftsetupmat_jungle_vine_fiber", function (eventinfo) {
+WuxWorkerInspectPopup.SetCraftingMaterial(eventinfo)
+});
+on("change:popup-craftsetupup", function (eventinfo) {
+WuxWorkerInspectPopup.StepCraftingCount(1)
+});
+on("change:popup-craftsetupdown", function (eventinfo) {
+WuxWorkerInspectPopup.StepCraftingCount(-1)
+});
+on("change:popup-craftsetupcount", function (eventinfo) {
+WuxWorkerInspectPopup.StepCraftingCount(0)
+});
+on("change:popup-craftsetupstart", function (eventinfo) {
+WuxWorkerInspectPopup.StartCraftingProject()
+});
+on("change:repeating_crafting:gear-delete", function (eventinfo) {
+WuxWorkerInspectPopup.DeleteCraftingProject(eventinfo)
+});
+on("change:repeating_crafting:gear-projectcollect", function (eventinfo) {
+WuxWorkerInspectPopup.CollectCraftingProject(eventinfo)
+});
 on("change:pag", function (eventinfo) {
 WuxWorkerActions.OnEnterActionsPage(eventinfo);
 
@@ -34046,7 +35121,7 @@ WuxWorkerInspectPopup.SelectViewedPerk(eventinfo)
 on("change:popup-perkviewtakeskill", function (eventinfo) {
 WuxWorkerInspectPopup.TakeViewedPerkSkill()
 });
-on("change:equiptype-weapon_sub_light_blades change:equiptype-weapon_sub_versatile_blades change:equiptype-weapon_sub_heavy_blades change:equiptype-weapon_sub_thrown_blades change:equiptype-weapon_sub_hammers change:equiptype-weapon_sub_polearms change:equiptype-weapon_sub_whips change:equiptype-weapon_sub_bows change:equiptype-weapon_sub_handguns change:equiptype-weapon_sub_longshots change:equiptype-weapon_sub_scattershots change:equiptype-apparel_sub_head change:equiptype-apparel_sub_eyes change:equiptype-apparel_sub_chest change:equiptype-apparel_sub_arms change:equiptype-apparel_sub_back change:equiptype-apparel_sub_legs change:equiptype-apparel_sub_feet change:equiptype-tool_sub_field_tools change:equiptype-tool_sub_comms change:equiptype-tool_sub_lights change:equiptype-tool_sub_bindings change:consutype-recovery_sub_recovery change:consutype-tonic_sub_tonics change:consutype-bomb_sub_bombs change:consutype-powder_sub_powders change:consutype-talisman_sub_talismans change:geartype-supplies_sub_rest_and_shelter change:geartype-supplies_sub_containers change:geartype-implements_sub_sundries change:geartype-implements_sub_locks change:geartype-records_sub_writing change:geartype-records_sub_information change:goodstype-material_sub_wood_and_fiber change:goodstype-material_sub_metals change:goodstype-material_sub_stone_and_clay change:goodstype-material_sub_glass_and_ice change:goodstype-material_sub_crystals_and_gems change:goodstype-goods_sub_parts_and_sundries change:goodstype-goods_sub_chemicals change:goodstype-animal_good_sub_bones change:goodstype-animal_good_sub_pelts_and_hides change:goodstype-animal_good_sub_wax_and_insects change:foodtype-beverage_sub_caffeine change:foodtype-beverage_sub_alcohol change:foodtype-drug_sub_drugs change:ingtype-compound_sub_cooking_bases change:ingtype-compound_sub_volatiles change:ingtype-supplement_sub_salts change:ingtype-supplement_sub_spices change:ingtype-supplement_sub_remedies change:ingtype-supplement_sub_stimulants change:ingtype-supplement_sub_toxins change:ingtype-protein_sub_meat change:ingtype-protein_sub_fish_and_shellfish change:ingtype-protein_sub_eggs change:ingtype-protein_sub_beans change:ingtype-protein_sub_nuts_and_seeds change:ingtype-starch_sub_grains change:ingtype-starch_sub_roots_and_nuts change:ingtype-sugar_sub_all_sugars change:ingtype-fruit_sub_orchard_fruit change:ingtype-fruit_sub_berries_and_grapes change:ingtype-fruit_sub_citrus_and_tropical change:ingtype-vegetable_sub_leafy_greens change:ingtype-vegetable_sub_root_vegetables change:ingtype-vegetable_sub_onions change:ingtype-vegetable_sub_mushrooms change:ingtype-vegetable_sub_garden_vegetables", function (eventinfo) {
+on("change:equiptype-weapon_sub_light_blades change:equiptype-weapon_sub_versatile_blades change:equiptype-weapon_sub_heavy_blades change:equiptype-weapon_sub_thrown_blades change:equiptype-weapon_sub_hammers change:equiptype-weapon_sub_polearms change:equiptype-weapon_sub_whips change:equiptype-weapon_sub_bows change:equiptype-weapon_sub_handguns change:equiptype-weapon_sub_longshots change:equiptype-weapon_sub_scattershots change:equiptype-apparel_sub_head change:equiptype-apparel_sub_eyes change:equiptype-apparel_sub_chest change:equiptype-apparel_sub_arms change:equiptype-apparel_sub_back change:equiptype-apparel_sub_legs change:equiptype-apparel_sub_feet change:equiptype-tool_sub_field_tools change:equiptype-tool_sub_exploration change:equiptype-tool_sub_comms change:equiptype-tool_sub_bindings change:consutype-recovery_sub_recovery change:consutype-tonic_sub_tonics change:consutype-bomb_sub_bombs change:consutype-powder_sub_powders change:consutype-talisman_sub_talismans change:geartype-supplies_sub_rest_and_shelter change:geartype-supplies_sub_clothing change:geartype-supplies_sub_containers change:geartype-supplies_sub_travel change:geartype-implements_sub_kits change:geartype-implements_sub_lights_and_fire change:geartype-implements_sub_sundries change:geartype-implements_sub_hardware change:geartype-implements_sub_instruments change:geartype-records_sub_writing change:geartype-records_sub_information change:goodstype-material_sub_wood_and_fiber change:goodstype-material_sub_metals change:goodstype-material_sub_stone_and_clay change:goodstype-material_sub_glass_and_ice change:goodstype-material_sub_crystals_and_gems change:goodstype-goods_sub_parts_and_sundries change:goodstype-goods_sub_chemicals change:goodstype-animal_good_sub_bones change:goodstype-animal_good_sub_pelts_and_hides change:goodstype-animal_good_sub_wax_and_insects change:foodtype-beverage_sub_caffeine change:foodtype-beverage_sub_alcohol change:foodtype-drug_sub_drugs change:ingtype-compound_sub_cooking_bases change:ingtype-compound_sub_volatiles change:ingtype-supplement_sub_salts change:ingtype-supplement_sub_spices change:ingtype-supplement_sub_remedies change:ingtype-supplement_sub_stimulants change:ingtype-supplement_sub_toxins change:ingtype-protein_sub_meat change:ingtype-protein_sub_fish_and_shellfish change:ingtype-protein_sub_eggs change:ingtype-protein_sub_beans change:ingtype-protein_sub_nuts_and_seeds change:ingtype-starch_sub_grains change:ingtype-starch_sub_roots_and_nuts change:ingtype-sugar_sub_all_sugars change:ingtype-fruit_sub_orchard_fruit change:ingtype-fruit_sub_berries_and_grapes change:ingtype-fruit_sub_citrus_and_tropical change:ingtype-vegetable_sub_leafy_greens change:ingtype-vegetable_sub_root_vegetables change:ingtype-vegetable_sub_onions change:ingtype-vegetable_sub_mushrooms change:ingtype-vegetable_sub_garden_vegetables", function (eventinfo) {
 WuxWorkerInspectPopup.OpenItemSubCategory(eventinfo)
 });
 on("change:repeating_equipment:gear-itemopen", function (eventinfo) {
@@ -34081,6 +35156,9 @@ WuxWorkerInspectPopup.StepCartEntry(1, 1)
 on("change:popup-cartstepDown1", function (eventinfo) {
 WuxWorkerInspectPopup.StepCartEntry(1, -1)
 });
+on("change:popup-cartstepSet1", function (eventinfo) {
+WuxWorkerInspectPopup.TypeCartEntry(1, eventinfo)
+});
 on("change:popup-cartremove2", function (eventinfo) {
 WuxWorkerInspectPopup.RemoveCartEntry(2)
 });
@@ -34089,6 +35167,9 @@ WuxWorkerInspectPopup.StepCartEntry(2, 1)
 });
 on("change:popup-cartstepDown2", function (eventinfo) {
 WuxWorkerInspectPopup.StepCartEntry(2, -1)
+});
+on("change:popup-cartstepSet2", function (eventinfo) {
+WuxWorkerInspectPopup.TypeCartEntry(2, eventinfo)
 });
 on("change:popup-cartremove3", function (eventinfo) {
 WuxWorkerInspectPopup.RemoveCartEntry(3)
@@ -34099,6 +35180,9 @@ WuxWorkerInspectPopup.StepCartEntry(3, 1)
 on("change:popup-cartstepDown3", function (eventinfo) {
 WuxWorkerInspectPopup.StepCartEntry(3, -1)
 });
+on("change:popup-cartstepSet3", function (eventinfo) {
+WuxWorkerInspectPopup.TypeCartEntry(3, eventinfo)
+});
 on("change:popup-cartremove4", function (eventinfo) {
 WuxWorkerInspectPopup.RemoveCartEntry(4)
 });
@@ -34107,6 +35191,9 @@ WuxWorkerInspectPopup.StepCartEntry(4, 1)
 });
 on("change:popup-cartstepDown4", function (eventinfo) {
 WuxWorkerInspectPopup.StepCartEntry(4, -1)
+});
+on("change:popup-cartstepSet4", function (eventinfo) {
+WuxWorkerInspectPopup.TypeCartEntry(4, eventinfo)
 });
 on("change:popup-cartremove5", function (eventinfo) {
 WuxWorkerInspectPopup.RemoveCartEntry(5)
@@ -34117,6 +35204,9 @@ WuxWorkerInspectPopup.StepCartEntry(5, 1)
 on("change:popup-cartstepDown5", function (eventinfo) {
 WuxWorkerInspectPopup.StepCartEntry(5, -1)
 });
+on("change:popup-cartstepSet5", function (eventinfo) {
+WuxWorkerInspectPopup.TypeCartEntry(5, eventinfo)
+});
 on("change:popup-cartremove6", function (eventinfo) {
 WuxWorkerInspectPopup.RemoveCartEntry(6)
 });
@@ -34125,6 +35215,9 @@ WuxWorkerInspectPopup.StepCartEntry(6, 1)
 });
 on("change:popup-cartstepDown6", function (eventinfo) {
 WuxWorkerInspectPopup.StepCartEntry(6, -1)
+});
+on("change:popup-cartstepSet6", function (eventinfo) {
+WuxWorkerInspectPopup.TypeCartEntry(6, eventinfo)
 });
 on("change:popup-cartremove7", function (eventinfo) {
 WuxWorkerInspectPopup.RemoveCartEntry(7)
@@ -34135,6 +35228,9 @@ WuxWorkerInspectPopup.StepCartEntry(7, 1)
 on("change:popup-cartstepDown7", function (eventinfo) {
 WuxWorkerInspectPopup.StepCartEntry(7, -1)
 });
+on("change:popup-cartstepSet7", function (eventinfo) {
+WuxWorkerInspectPopup.TypeCartEntry(7, eventinfo)
+});
 on("change:popup-cartremove8", function (eventinfo) {
 WuxWorkerInspectPopup.RemoveCartEntry(8)
 });
@@ -34143,6 +35239,9 @@ WuxWorkerInspectPopup.StepCartEntry(8, 1)
 });
 on("change:popup-cartstepDown8", function (eventinfo) {
 WuxWorkerInspectPopup.StepCartEntry(8, -1)
+});
+on("change:popup-cartstepSet8", function (eventinfo) {
+WuxWorkerInspectPopup.TypeCartEntry(8, eventinfo)
 });
 on("change:popup-cartremove9", function (eventinfo) {
 WuxWorkerInspectPopup.RemoveCartEntry(9)
@@ -34153,6 +35252,9 @@ WuxWorkerInspectPopup.StepCartEntry(9, 1)
 on("change:popup-cartstepDown9", function (eventinfo) {
 WuxWorkerInspectPopup.StepCartEntry(9, -1)
 });
+on("change:popup-cartstepSet9", function (eventinfo) {
+WuxWorkerInspectPopup.TypeCartEntry(9, eventinfo)
+});
 on("change:popup-cartremove10", function (eventinfo) {
 WuxWorkerInspectPopup.RemoveCartEntry(10)
 });
@@ -34161,6 +35263,9 @@ WuxWorkerInspectPopup.StepCartEntry(10, 1)
 });
 on("change:popup-cartstepDown10", function (eventinfo) {
 WuxWorkerInspectPopup.StepCartEntry(10, -1)
+});
+on("change:popup-cartstepSet10", function (eventinfo) {
+WuxWorkerInspectPopup.TypeCartEntry(10, eventinfo)
 });
 on("change:popup-cartremove11", function (eventinfo) {
 WuxWorkerInspectPopup.RemoveCartEntry(11)
@@ -34171,6 +35276,9 @@ WuxWorkerInspectPopup.StepCartEntry(11, 1)
 on("change:popup-cartstepDown11", function (eventinfo) {
 WuxWorkerInspectPopup.StepCartEntry(11, -1)
 });
+on("change:popup-cartstepSet11", function (eventinfo) {
+WuxWorkerInspectPopup.TypeCartEntry(11, eventinfo)
+});
 on("change:popup-cartremove12", function (eventinfo) {
 WuxWorkerInspectPopup.RemoveCartEntry(12)
 });
@@ -34179,6 +35287,9 @@ WuxWorkerInspectPopup.StepCartEntry(12, 1)
 });
 on("change:popup-cartstepDown12", function (eventinfo) {
 WuxWorkerInspectPopup.StepCartEntry(12, -1)
+});
+on("change:popup-cartstepSet12", function (eventinfo) {
+WuxWorkerInspectPopup.TypeCartEntry(12, eventinfo)
 });
 on("change:popup-cartremove13", function (eventinfo) {
 WuxWorkerInspectPopup.RemoveCartEntry(13)
@@ -34189,6 +35300,9 @@ WuxWorkerInspectPopup.StepCartEntry(13, 1)
 on("change:popup-cartstepDown13", function (eventinfo) {
 WuxWorkerInspectPopup.StepCartEntry(13, -1)
 });
+on("change:popup-cartstepSet13", function (eventinfo) {
+WuxWorkerInspectPopup.TypeCartEntry(13, eventinfo)
+});
 on("change:popup-cartremove14", function (eventinfo) {
 WuxWorkerInspectPopup.RemoveCartEntry(14)
 });
@@ -34197,6 +35311,9 @@ WuxWorkerInspectPopup.StepCartEntry(14, 1)
 });
 on("change:popup-cartstepDown14", function (eventinfo) {
 WuxWorkerInspectPopup.StepCartEntry(14, -1)
+});
+on("change:popup-cartstepSet14", function (eventinfo) {
+WuxWorkerInspectPopup.TypeCartEntry(14, eventinfo)
 });
 on("change:popup-cartremove15", function (eventinfo) {
 WuxWorkerInspectPopup.RemoveCartEntry(15)
@@ -34207,6 +35324,9 @@ WuxWorkerInspectPopup.StepCartEntry(15, 1)
 on("change:popup-cartstepDown15", function (eventinfo) {
 WuxWorkerInspectPopup.StepCartEntry(15, -1)
 });
+on("change:popup-cartstepSet15", function (eventinfo) {
+WuxWorkerInspectPopup.TypeCartEntry(15, eventinfo)
+});
 on("change:popup-cartremove16", function (eventinfo) {
 WuxWorkerInspectPopup.RemoveCartEntry(16)
 });
@@ -34215,6 +35335,9 @@ WuxWorkerInspectPopup.StepCartEntry(16, 1)
 });
 on("change:popup-cartstepDown16", function (eventinfo) {
 WuxWorkerInspectPopup.StepCartEntry(16, -1)
+});
+on("change:popup-cartstepSet16", function (eventinfo) {
+WuxWorkerInspectPopup.TypeCartEntry(16, eventinfo)
 });
 on("change:popup-cartremove17", function (eventinfo) {
 WuxWorkerInspectPopup.RemoveCartEntry(17)
@@ -34225,6 +35348,9 @@ WuxWorkerInspectPopup.StepCartEntry(17, 1)
 on("change:popup-cartstepDown17", function (eventinfo) {
 WuxWorkerInspectPopup.StepCartEntry(17, -1)
 });
+on("change:popup-cartstepSet17", function (eventinfo) {
+WuxWorkerInspectPopup.TypeCartEntry(17, eventinfo)
+});
 on("change:popup-cartremove18", function (eventinfo) {
 WuxWorkerInspectPopup.RemoveCartEntry(18)
 });
@@ -34233,6 +35359,9 @@ WuxWorkerInspectPopup.StepCartEntry(18, 1)
 });
 on("change:popup-cartstepDown18", function (eventinfo) {
 WuxWorkerInspectPopup.StepCartEntry(18, -1)
+});
+on("change:popup-cartstepSet18", function (eventinfo) {
+WuxWorkerInspectPopup.TypeCartEntry(18, eventinfo)
 });
 on("change:popup-cartremove19", function (eventinfo) {
 WuxWorkerInspectPopup.RemoveCartEntry(19)
@@ -34243,6 +35372,9 @@ WuxWorkerInspectPopup.StepCartEntry(19, 1)
 on("change:popup-cartstepDown19", function (eventinfo) {
 WuxWorkerInspectPopup.StepCartEntry(19, -1)
 });
+on("change:popup-cartstepSet19", function (eventinfo) {
+WuxWorkerInspectPopup.TypeCartEntry(19, eventinfo)
+});
 on("change:popup-cartremove20", function (eventinfo) {
 WuxWorkerInspectPopup.RemoveCartEntry(20)
 });
@@ -34251,6 +35383,9 @@ WuxWorkerInspectPopup.StepCartEntry(20, 1)
 });
 on("change:popup-cartstepDown20", function (eventinfo) {
 WuxWorkerInspectPopup.StepCartEntry(20, -1)
+});
+on("change:popup-cartstepSet20", function (eventinfo) {
+WuxWorkerInspectPopup.TypeCartEntry(20, eventinfo)
 });
 on("change:popup-manualopen", function (eventinfo) {
 WuxWorkerManual.OpenManual(eventinfo)

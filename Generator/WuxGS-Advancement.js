@@ -217,6 +217,17 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
             // (WuxTrainingPool), so their own count never shows below 0.
             let poolPoints = (name, values) => points(name, Object.assign({
                 left: WuxDef.GetAttribute(name, "_shown"), note: WuxDef.GetAttribute(name, "_tpnote")}, values));
+            // Extra Training, set by hand, for heroic characters. It sits outside the Training
+            // Points tile because that hides once they are spent, which is when more are added.
+            // Character Creation has the same field on Origin (buildCreationCard).
+            let extraTraining = function () {
+                let definition = WuxDef.Get("BonusTraining");
+                return `<input type="hidden" class="wuxAdvExtra-flag" name="${WuxDef.GetAttribute("Title_IsPlayer")}" value="0">
+                <div class="wuxAdvExtra">
+                    <div class="wuxAdvExtraField">${WuxDefinition.BuildNumberInput(definition, definition.getAttribute(), "0", true)}</div>
+                    <div class="wuxAdvExtraText">Adds to your Training Points, on top of the one you gain each level. PP adds to it for you.</div>
+                </div>`;
+            };
             let knowledgeDef = WuxDef.Get("Knowledge");
             let stylesTitle = WuxDef.GetTitle("Page_Styles");
 
@@ -238,7 +249,8 @@ var DisplayAdvancementSheet = DisplayAdvancementSheet || (function () {
                 ${points("Perk", {title: "Perk Points", text: "Take perks, awakenings and ascensions.", page: "Perks"})}
                 ${points("Training", {title: `<span class="wuxTrainingIcon">&#9670;</span> Training Points`, className: "wuxAdvTileTraining", links: [["Jobs"], ["Styles", stylesTitle], ["Knowledge"]],
                     text: "Extra points for jobs, styles and knowledge. They are used for you once that kind of point runs out. A job costs two."})}
-                </div>`;
+                </div>
+                ${extraTraining()}`;
             return WuxSheetMain.PageCard(WuxDef.Get("Page_AdvancementSummary"), contents);
         },
 

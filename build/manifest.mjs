@@ -21,6 +21,7 @@ export const outputs = {
         S("Worker-Jobs.js"),
         S("WJS-StyleSets.js"),
         S("WJS-GearSets.js"),
+        S("WJS-Crafting.js"),
         S("Worker-Styles.js"),
         S("Worker-Gear.js"),
         S("Worker-Actions.js"),
@@ -42,6 +43,7 @@ export const outputs = {
         S("WAPI-Target.js"),
         S("WAPI-Adventure.js"),
         S("WAPI-Database.js"),
+        S("WJS-Crafting.js"),
         S("WAPI-Definitions.js"),
         S("WJS-TechDef.js"),
     ],
@@ -74,4 +76,5 @@ export const GENERATOR_FILES = [
     G("WuxGS-JobDisplayBuilder.js"),
     S("WJS-StyleSets.js"),
     S("WJS-GearSets.js"),
+    S("WJS-Crafting.js"),
 ];

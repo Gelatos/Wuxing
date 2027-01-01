@@ -325,20 +325,20 @@
     {
       "Name": "PP",
       "Group": "Training",
-      "Description": "Every 100 PP can be converted into one bonus Training Point."
+      "Description": "Every 100 PP can be converted into one point of Extra Training."
     },
     {
       "Name": "BonusTraining",
-      "Title": "Bonus Training Points",
+      "Title": "Extra Training",
       "Group": "Training",
-      "Description": "Bonus Training Points are gained by converting PP - experience gained when practicing tasks. They add to the Training Points a heroic character gains from their level.",
+      "Description": "Extra Training is added to the Training Points a heroic character gains from their level. You gain it by converting PP - experience gained when practicing tasks - and you can also change it by hand.",
       "Variable": "bonustraining",
       "Is Resourse": true
     },
     {
       "Name": "BonusTraining",
       "Group": "Training",
-      "Description": "Whenever you gain 100 PP, you gain one bonus Training Point."
+      "Description": "Every 100 PP becomes one point of Extra Training."
     },
     {
       "Title": "Defenses"

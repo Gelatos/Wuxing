@@ -2225,6 +2225,7 @@ class UsableItemData extends ItemData {
         this.skill = json.skill;
         this.dc = json.dc;
         this.time = json.time;
+        this.wait = json.wait || 0;
         this.components = json.components;
         this.commonTechniques = json.commonTechniques;
         this.technique = new TechniqueData(json.technique);
@@ -2240,6 +2241,9 @@ class UsableItemData extends ItemData {
         this.dc = isNaN(parseInt(dataArray[i])) ? 0 : parseInt(dataArray[i]);
         i++;
         this.time = isNaN(parseInt(dataArray[i])) ? 1 : parseInt(dataArray[i]);
+        i++;
+        // Long rests to wait after the last success, with no more checks (alcohol fermenting).
+        this.wait = isNaN(parseInt(dataArray[i])) ? 0 : parseInt(dataArray[i]);
         i++;
         this.components = "" + dataArray[i];
         i++;
@@ -2261,6 +2265,7 @@ class UsableItemData extends ItemData {
         this.skill = "";
         this.dc = 0;
         this.time = 0;
+        this.wait = 0;
         this.components = "";
         this.commonTechniques = "";
         this.technique = new TechniqueData();
@@ -4517,10 +4522,12 @@ class ItemDisplayData {
         else {
             this.craftData.push(`DC ${this.item.dc} ${this.item.skill} Check`);
             this.addDefinitionToCraftDesc(WuxDef.Get(isBlueprint ? "System_CraftSkillCheckBlueprint" : "System_CraftSkillCheck"));
-            this.addDefinitionToCraftDesc(WuxDef.Get("System_CraftSkillCheck"));
         }
         
         this.craftData.push(`Time: ${this.item.time}`);
+        if (this.item.wait > 0) {
+            this.craftData.push(`Wait: ${this.item.wait} long rests`);
+        }
         this.addDefinitionToCraftDesc(WuxDef.Get(isBlueprint ? "System_CraftTimeBlueprint" : "System_CraftTime"));
         
         let craftComponentData = "";

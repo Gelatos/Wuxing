@@ -191,14 +191,28 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
         }
     };
 
+    // What an owned item's card shows besides its name and count, as the sheet's own catalogs
+    // write it (ItemDataAttributeHandler.setSharedItemInfo, WJS-Service.js).
+    const createItemDetails = function (charId, rowPrefix, item) {
+        const displayData = new ItemDisplayData(item);
+        const create = function (attributeKey, current, max) {
+            const data = { _characterid: charId, name: `${rowPrefix}${getGearField(attributeKey)}`, current: current };
+            if (max !== undefined) data.max = max;
+            createObj("attribute", data);
+        };
+        create("ItemGroup", displayData.groupName || "", displayData.category || 0);
+        create("ItemBulk", displayData.bulk ?? "");
+        create("ItemBaseValue", displayData.baseValue || "");
+        if (displayData.description) create("ItemDescription", displayData.description);
+        if (displayData.traits) create("ItemTrait", displayData.traits, displayData.getTraitsDescriptions("\n"));
+    };
+
     const addItemsToSection = function (charId, itemCounts, sectionName, mainGroup) {
         const repeater      = new SandboxRepeatingSectionHandler(sectionName, charId);
         const nameField     = getGearField("ItemName");
         const countField    = getGearField("ItemCount");
         const visibleField  = getGearField("ItemIsVisible");
         const groupField    = getGearField("ItemMainGroup");
-        const itemGroupField= getGearField("ItemGroup");
-        const bulkField     = getGearField("ItemBulk");
         const subGroupField = getGearField("ItemSubGroup");
         const prefix        = `${repeater.repeatingSection}_`;
         const nameSuffix    = `_${nameField}`;
@@ -228,16 +242,13 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                 }
             } else {
                 const rowId       = repeater.generateRowId();
-                const itemGroup   = item != undefined ? (item.group    || "") : "";
-                const itemBulk    = item != undefined ? (item.bulk     || "") : "";
                 const itemCategory= item != undefined ? (item.category || "") : "";
                 createObj("attribute", { _characterid: charId, name: `${prefix}${rowId}_${nameField}`,        current: itemName });
                 createObj("attribute", { _characterid: charId, name: `${prefix}${rowId}_${countField}`,       current: count });
                 createObj("attribute", { _characterid: charId, name: `${prefix}${rowId}_${visibleField}`,     current: "on" });
                 createObj("attribute", { _characterid: charId, name: `${prefix}${rowId}_${groupField}`,       current: mainGroup });
-                createObj("attribute", { _characterid: charId, name: `${prefix}${rowId}_${itemGroupField}`,   current: itemGroup });
-                createObj("attribute", { _characterid: charId, name: `${prefix}${rowId}_${bulkField}`,        current: itemBulk });
                 createObj("attribute", { _characterid: charId, name: `${prefix}${rowId}_${subGroupField}`,    current: itemCategory });
+                if (item != undefined) createItemDetails(charId, `${prefix}${rowId}_`, item);
             }
         });
 
@@ -250,6 +261,64 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
         } else {
             createObj("attribute", { _characterid: charId, name: noneCheckVar, current: "on" });
         }
+    };
+
+    // The Inventory list of each of the sheet's catalogs (WuxCrafting.GetGearList): its section, the
+    // flag that shows it, and the build that remembers every item it ever held, if it has one.
+    const getInventoryList = function (catalog) {
+        return {
+            Item: { section: "RepeatingEquipment", visible: "Gear_EquipmentIsVisible", build: "Equipment" },
+            Consumables: { section: "RepeatingConsumables", visible: "Gear_ConsumableIsVisible", build: "Gear_ConsumableSlot" },
+            Gear: { section: "RepeatingGear", visible: "Gear_GearIsVisible" },
+            Foods: { section: "RepeatingFoods", visible: "Gear_FoodIsVisible" }
+        }[catalog];
+    };
+
+    // Adds count of a crafted item to the list the sheet keeps it in, as the sheet's Add Items
+    // does with Auto Equip off: to the row it already has, or to a new one.
+    const addCraftedItem = function (charId, item, count) {
+        const list       = getInventoryList(WuxCrafting.GetGearList(item.name).catalog);
+        const repeater   = new SandboxRepeatingSectionHandler(list.section, charId);
+        const prefix     = `${repeater.repeatingSection}_`;
+        const nameSuffix = `_${getGearField("ItemName")}`;
+        const ownedName  = findObjs({ _characterid: charId, _type: "attribute" }).find(attribute =>
+            attribute.get("name").startsWith(prefix) && attribute.get("name").endsWith(nameSuffix) && attribute.get("current") === item.name);
+
+        if (ownedName != undefined) {
+            const rowPrefix = ownedName.get("name").slice(0, -nameSuffix.length + 1);
+            const countName = `${rowPrefix}${getGearField("ItemCount")}`;
+            const countAttr = findObjs({ _characterid: charId, _type: "attribute", name: countName })[0];
+            // Never written means the one it came with.
+            const owned     = countAttr == undefined || countAttr.get("current") === "" ? 1 : parseInt(countAttr.get("current")) || 0;
+            setCharacterAttribute(charId, countName, owned + count);
+            setCharacterAttribute(charId, `${rowPrefix}${getGearField("ItemIsVisible")}`, "on");
+        } else {
+            const rowPrefix = `${prefix}${repeater.generateRowId()}_`;
+            const create = function (attributeKey, current, max) {
+                const data = { _characterid: charId, name: `${rowPrefix}${getGearField(attributeKey)}`, current: current };
+                if (max !== undefined) data.max = max;
+                createObj("attribute", data);
+            };
+            // The name's max shows the card's Show Effects button.
+            const hasTechnique = item.itemType === "UsableItem"
+                && (item.hasTechnique || (item.getCommonTechniques && item.getCommonTechniques().length > 0));
+            create("ItemName", item.name, hasTechnique ? "on" : "0");
+            create("ItemCount", count);
+            create("ItemIsVisible", "on");
+            create("ItemSubGroup", item.group === "Apparel" ? (item.category || "") : "");
+            // Food rows hold ingredients too ("Goods", addItemsToSection).
+            if (list.section === "RepeatingFoods") create("ItemMainGroup", "Item");
+            if (list.section === "RepeatingEquipment") {
+                createObj("attribute", { _characterid: charId, name: `${rowPrefix}${WuxDef.GetVariable("Gear_ItemIsEquipped")}`, current: "0" });
+            }
+            createItemDetails(charId, rowPrefix, item);
+            if (list.build != undefined) {
+                const buildVar = WuxDef.GetVariable(list.build, WuxDef._build + WuxDef._max);
+                const build = new SandboxAttributeHandler(charId).parseJSON(buildVar, undefined, false);
+                setCharacterAttribute(charId, buildVar, JSON.stringify((Array.isArray(build) ? build : []).concat(item.name)));
+            }
+        }
+        setCharacterAttribute(charId, WuxDef.GetVariable(list.visible), "on");
     };
 
     const addGoodsToCharacter = function (charId, itemCounts) {
@@ -277,7 +346,7 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
     };
 
     const addAnimalGoodToCharacter = function (charId, itemCounts) {
-        addItemsToSection(charId, itemCounts, "RepeatingGear", "Animal Good");
+        addItemsToSection(charId, itemCounts, "RepeatingGear", "Goods");
     };
 
     // Adds gathered items to a character, routing by group the same way Hunt does:
@@ -1292,6 +1361,173 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
             });
         },
 
+        // ─── Crafting ───────────────────────────────────────────────────────────────
+
+        // A project on a character's Crafting card: name(suffix) is the full name of one of its
+        // row's attributes (Gear_Project, WuxCrafting.MakeProject), read(suffix) its value.
+        getCraftProject = function (charId, rowId) {
+            const section = new SandboxRepeatingSectionHandler("RepeatingCrafting", charId);
+            const attrHandler = new SandboxAttributeHandler(charId);
+            const name = suffix => section.getFieldName(rowId, WuxDef.GetVariable("Gear_Project", suffix));
+            return { charId: charId, rowId: rowId, name: name, read: suffix => attrHandler.parseString(name(suffix), "", false) };
+        },
+
+        // The character's projects that still need work or are fermenting. The sheet keeps their row ids in one
+        // attribute, so this reads a few attributes by name and never scans them all.
+        getOpenCraftProjects = function (charId) {
+            const ids = new SandboxAttributeHandler(charId).parseString(WuxDef.GetVariable("Gear_Project", "ids"), "", false);
+            return `${ids}`.split(",").filter(id => id !== "" && id !== "0")
+                .map(id => getCraftProject(charId, id)).filter(project => ["work", "wait"].includes(project.read("state")));
+        },
+
+        // Puts a finished project's item in its Inventory list and takes the project off the
+        // Crafting card. Done here, not by the sheet's own code: a sheet worker the API starts
+        // runs inside the API sandbox, which can't do all the sheet's Add Items does (it also
+        // rebuilds the technique lists). So the item is never equipped on its own.
+        deliverCraftProject = function (project) {
+            const item = WuxItems.Get(project.read("item"));
+            addCraftedItem(project.charId, item, parseInt(project.read("count")) || 1);
+
+            const prefix = project.name("").slice(0, -WuxDef.GetVariable("Gear_Project", "").length).toLowerCase();
+            findObjs({ _characterid: project.charId, _type: "attribute" }).forEach(function (attribute) {
+                if (attribute.get("name").toLowerCase().startsWith(prefix)) attribute.remove();
+            });
+            const idsVar = WuxDef.GetVariable("Gear_Project", "ids");
+            const ids = new SandboxAttributeHandler(project.charId).parseString(idsVar, "", false);
+            setCharacterAttribute(project.charId, idsVar, `${ids}`.split(",")
+                .filter(id => id !== "" && id !== "0" && id.toLowerCase() !== project.rowId.toLowerCase()).join(",") || "0");
+        },
+
+        // Whether a character knows a passive technique of one of their jobs: the job is
+        // learned and they have reached the technique's tier.
+        hasJobTechnique = function (charId, techniqueName) {
+            const technique = WuxTechs.Get(techniqueName);
+            if (technique == undefined) return false;
+            const job = WuxDef.Filter([new DatabaseFilterData("group", "Job")]).find(def => def.getTitle() === technique.techSet);
+            const attrHandler = new SandboxAttributeHandler(charId);
+            return job != undefined && attrHandler.parseString(job.getVariable(), "", false) === "on"
+                && attrHandler.parseInt(WuxDef.GetVariable("CR"), 0, false) >= technique.tier;
+        },
+
+        // Content: "charId|||rowId". Craft Check on the sheet's Crafting card or the GM's Rest
+        // card: one check on a project. A success fills in its progress; a failure only
+        // takes the time. How often is up to the table.
+        commandCraftCheck = function (msg, content) {
+            const pressed = findPressedProject(msg, content, "work");
+            if (pressed == undefined) return;
+            const {charId, project, recipe, title, name} = pressed;
+
+            const check = WuxCrafting.GetCheck(recipe, project.read("way"),
+                perkName => hasPerk(charId, perkName), techniqueName => hasJobTechnique(charId, techniqueName));
+            const outputLines = [`${name} works on ${title}`];
+            let isSuccess = true;
+            let isDelivered = false;
+            if (check.dc > 0) {
+                const roll = new DieRoll();
+                roll.rollSkillCheck(check.advantage, new SandboxAttributeHandler(charId).parseInt(WuxDef.GetVariable(`Skill_${check.skill}`), 0, false));
+                if (check.advantage > 0) roll.addNote(`${check.source}: +${check.advantage} Advantage`);
+                isSuccess = roll.total >= check.dc;
+                outputLines.push(`${WuxCrafting.GetSkillTitle(check.skill)} Check: ${Format.ShowTooltip(roll.total, roll.getTooltip())} against DC ${check.dc}`);
+            }
+
+            if (isSuccess) {
+                const progress = WuxCrafting.MakeProgress(recipe, parseInt(project.read("done")) || 0, check.steps);
+                const isFinished = progress.state === "done";
+                const isWaiting = isFinished && recipe.wait > 0;
+                writeCraftProject(project, isWaiting ? Object.assign({}, progress, WuxCrafting.MakeWait(recipe, 0)) : progress);
+                const quickNote = check.steps > 1 && recipe.time > 1 ? ` (${check.quick} counts a success as ${check.steps})` : "";
+                outputLines.push(`${check.dc > 0 ? "Success. " : ""}${progress.progress}${quickNote}`);
+                if (isFinished) {
+                    outputLines.push("The work is finished");
+                    outputLines.push(isWaiting ? `Fermenting, ${WuxCrafting.GetWaitProgressText(recipe, 0)}` : getDeliveryText(recipe, title));
+                    isDelivered = !isWaiting;
+                }
+            } else {
+                outputLines.push(`No progress this ${check.stretch}, nothing is lost`);
+            }
+
+            sendCraftMessage(name, outputLines);
+            if (isDelivered) deliverCraftProject(project);
+        },
+
+        // Content: "charId|||rowId|||waited". Mark Long Rest on the Crafting card or the GM's
+        // Rest card: one long rest of a drink's wait has passed. What counts as one is up to
+        // the table. waited is how many were marked off when the button was made, so pressing
+        // the same one twice marks it once.
+        commandCraftWait = function (msg, content) {
+            const pressed = findPressedProject(msg, content, "wait");
+            if (pressed == undefined) return;
+            const {project, recipe, title, name} = pressed;
+            const waited = parseInt(project.read("waited")) || 0;
+            if (parseInt(content.split("|||")[2]) !== waited) {
+                sendChat("System", `/w "${msg.who}" That long rest is already marked off. ${title}: ${WuxCrafting.GetWaitProgressText(recipe, waited)}.`, null, { noarchive: true });
+                return;
+            }
+
+            const progress = WuxCrafting.MakeWait(recipe, waited + 1);
+            writeCraftProject(project, progress);
+            if (progress.state !== "done") {
+                sendCraftMessage(name, [`${name}'s ${title} is fermenting`, WuxCrafting.GetWaitProgressText(recipe, waited + 1)]);
+                return;
+            }
+            sendCraftMessage(name, [`${name}'s ${title} is ready`, WuxCrafting.GetWaitProgressText(recipe, waited + 1), getDeliveryText(recipe, title)]);
+            deliverCraftProject(project);
+        },
+
+        // The project a crafting button was pressed for: {charId, project, recipe, title, name
+        // of the character}. undefined, with a whisper saying why, unless it is in that state.
+        findPressedProject = function (msg, content, state) {
+            const [charId, rowId] = content.split("|||").map(part => part.trim());
+            const character = charId ? getObj("character", charId) : undefined;
+            const project = character != undefined && rowId ? getCraftProject(charId, rowId) : undefined;
+            const recipe = project != undefined ? WuxCrafting.GetRecipe(project.read("item")) : undefined;
+            const title = recipe != undefined ? project.read("") : "";
+            const currentState = recipe != undefined ? project.read("state") : "";
+            if (currentState !== state) {
+                const problem = recipe == undefined ? "That project is no longer on the Crafting card."
+                    : currentState === "wait" ? `${title} is already finished and fermenting.` : `${title} is ${currentState === "work" ? "not" : "already"} finished.`;
+                sendChat("System", `/w "${msg.who}" ${problem}`, null, { noarchive: true });
+                return undefined;
+            }
+            const target = new TargetData();
+            target.charId = charId;
+            target.setCharacterData();
+            return {charId: charId, project: project, recipe: recipe, title: title, name: target.displayName || character.get("name")};
+        },
+
+        writeCraftProject = function (project, fields) {
+            Object.keys(fields).forEach(suffix => setCharacterAttribute(project.charId, project.name(suffix), fields[suffix]));
+        },
+
+        getDeliveryText = function (recipe, title) {
+            return `${title} added to ${WuxCrafting.GetGearList(recipe.name).title}`;
+        },
+
+        sendCraftMessage = function (name, lines) {
+            const messageObject = new SystemInfoMessage(lines);
+            messageObject.setSender(name);
+            WuxMessage.Send(messageObject);
+        },
+
+        // The Rest card's buttons for the projects of the characters who rested, a Craft Check
+        // for each open one and a long rest for each that ferments, as one chat line: the card
+        // only has room for a few. "" for none.
+        getCraftCheckButtons = function (targets) {
+            const card = TargetReference.OptionCard;
+            const names = new Map(targets.filter(target => target.charId).map(target => [target.charId, target.displayName]));
+            const projects = [...names.keys()].flatMap(getOpenCraftProjects);
+            const makeSection = (title, state, command, getProgress, getExtra) => {
+                const buttons = projects.filter(project => project.read("state") === state).map(project =>
+                    card.Button(`${names.size > 1 ? `${names.get(project.charId)}: ` : ""}${project.read("")} (${getProgress(project)})`,
+                        `${command} ${project.charId}|||${project.rowId}${getExtra(project)}`));
+                return buttons.length > 0 ? card.Section(title) + card.Grid(1, buttons) : "";
+            };
+            return makeSection("Craft Checks", "work", "craftcheck", project => project.read("progress"), () => "")
+                + makeSection("Mark a Long Rest", "wait", "craftwait",
+                    project => WuxCrafting.GetWaitProgressText(WuxCrafting.GetRecipe(project.read("item")), project.read("waited")),
+                    project => `|||${project.read("waited")}`);
+        },
+
         commandRest = function (msg) {
             if (!playerIsGM(msg.playerid)) {
                 sendChat("System", `/w "${msg.who}" Only GMs can call a rest.`, null, { noarchive: true });
@@ -1339,6 +1575,8 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                         });
                         outputLines.push("Exhaustion removed");
                         results.forEach(function (r) { outputLines.push(r.harmonyLine); });
+                        const craftCheckButtons = getCraftCheckButtons(targets);
+                        if (craftCheckButtons !== "") outputLines.push(craftCheckButtons);
 
                         const messageObject = new SystemInfoMessage(outputLines);
                         messageObject.setSender("Wuxing");
@@ -1890,6 +2128,12 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                     break;
                 case "!viewrecipes":
                     commandViewRecipes(msg);
+                    break;
+                case "!craftcheck":
+                    commandCraftCheck(msg, content);
+                    break;
+                case "!craftwait":
+                    commandCraftWait(msg, content);
                     break;
                 case "!rest":
                     commandRest(msg);

@@ -40,8 +40,8 @@ var WuxGearSets = WuxGearSets || (function () {
         ],
         EquipType_Tool: [
             {title: "Field Tools", rest: true},
+            {title: "Exploration", categories: ["Exploration", "Light"]},
             {title: "Comms", categories: ["Comms"]},
-            {title: "Lights", categories: ["Light"]},
             {title: "Bindings", categories: ["Bindings"]}
         ],
         ConsuType_Recovery: [{title: "Recovery", rest: true}],
@@ -51,11 +51,16 @@ var WuxGearSets = WuxGearSets || (function () {
         ConsuType_Talisman: [{title: "Talismans", rest: true}],
         GearType_Supplies: [
             {title: "Rest and Shelter", categories: ["Rest"]},
-            {title: "Containers", categories: ["Container"]}
+            {title: "Clothing", categories: ["Clothing"]},
+            {title: "Containers", categories: ["Container"]},
+            {title: "Travel", categories: ["Travel"]}
         ],
         GearType_Implements: [
+            {title: "Kits", categories: ["Kit"]},
+            {title: "Lights and Fire", categories: ["Light"]},
             {title: "Sundries", categories: ["Sundries"]},
-            {title: "Locks", categories: ["Lock"]}
+            {title: "Hardware", categories: ["Hardware", "Lock"]},
+            {title: "Instruments", categories: ["Instrument"]}
         ],
         GearType_Records: [
             {title: "Writing", categories: ["Writing"]},

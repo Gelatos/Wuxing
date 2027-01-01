@@ -1525,7 +1525,7 @@ var WuxSheetSidebar = WuxSheetSidebar || (function () {
                 ${sidebarSwitch(prefixDef.getAttribute(), prefixDef.getTitle(), prefixDef.descriptions.join(" "))}
                 ${sidebarSwitch(WuxDef.GetAttribute("Chat_PostTarget"), notebookTitle,
                     "Emote buttons add a page to the open notebook instead of posting to chat.", "1")}
-                ${sidebarSubLabel("Gear")}
+                ${sidebarSubLabel(WuxDef.GetTitle("Page_Gear"))}
                 ${sidebarSwitch(autoEquipDef.getAttribute(), autoEquipDef.getTitle(), autoEquipDef.descriptions.join(" "))}
                 ${sidebarSubLabel("Actions")}
                 ${sidebarSwitch(hideUnusableDef.getAttribute(), hideUnusableDef.getTitle(), hideUnusableDef.descriptions.join(" "))}
@@ -1734,6 +1734,7 @@ var WuxSheetNavigation = WuxSheetNavigation || (function () {
     // Tabs whose shown name isn't their Page value.
     const tabTitles = {
         Advancement: "Summary",
+        Gear: WuxDef.GetTitle("Page_Gear"),
         Styles: WuxDef.GetTitle("Page_Styles")
     };
     const titles = {
