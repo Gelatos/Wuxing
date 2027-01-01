@@ -701,7 +701,12 @@ var DisplayGearSheet = DisplayGearSheet || (function () {
                         </div>`);
                     let crafting = card(`${craftingHeader()}
                         ${craftingProjects()}`);
-                    return WuxSheetMain.Build(`<div class="wuxGearPage">${equipment}${gear}${foods}${crafting}</div>`);
+                    // Delete Mode: each item's header shows Delete in place of its other controls
+                    // (WCSS-Footer.css). Its button is in the page header, beside Your Wealth
+                    // (buildDeleteModeButton, WuxGS-MainSheet.js); the footer bar leaves
+                    // it (buildDeleteFooter, WuxGS-MainSheet.js), and so does another page.
+                    let deleteMode = `<input type="hidden" class="wuxDeleteMode-flag" name="${WuxDef.GetAttribute("Gear_DeleteMode")}" value="0">`;
+                    return WuxSheetMain.Build(`${deleteMode}<div class="wuxGearPage">${equipment}${gear}${foods}${crafting}</div>`);
                 },
 
                 // A card's title, with the button that opens its catalog at the right. The
@@ -792,17 +797,19 @@ var DisplayGearSheet = DisplayGearSheet || (function () {
                         ${WuxSheetMain.Button(WuxDef.GetAttribute("Gear_Equip"), addToBeltDef.getTitle(), "wuxRepeatingTechActionButton wuxGearHeadButton wuxGearHeadBelt")}`;
 
                     return WuxSheetMain.HiddenField(getGearAttribute("ItemIsVisible"),
-                        itemRow(headActions, deleteButton(), "belt"));
+                        itemRow(headActions, giveButton("Consumables") + deleteButton(), "belt"));
                 },
 
                 // The belt: one tile per consumable slot, each holding one equipped unit
                 // (WuxWorkerGear's writeBeltState fills Gear_BeltSlot<i>): its name, Use
                 // (posts the item's technique - the roll text is in Gear_BeltUse<i>) and
                 // a x that puts it back in storage. Free slots show Empty; slots the
-                // character doesn't have are hidden. Slot count and Unequip All above.
+                // character doesn't have are hidden. Slot count and Unequip All above. In Delete
+                // Mode a tile has Delete instead, which doesn't put the unit back.
                 consumableBelt = function () {
                     let unequipAllDef = WuxDef.Get("Gear_UnequipAll");
                     let removeDef = WuxDef.Get("Gear_BeltRemove");
+                    let deleteDef = WuxDef.Get("Gear_Delete");
                     let useDef = WuxDef.Get("Gear_BeltUse");
                     let slotDisplay = WuxSheetMain.SlotDisplay("Slots", "attr_gear-consumableslotstate", WuxDef.GetAttribute("Gear_ConsumableSlot"), WuxDef.GetAttribute("ConsumableSlots"));
                     let unequipAll = WuxSheetMain.HiddenField(WuxDef.GetAttribute("Gear_ConsumableSlot"),
@@ -816,6 +823,7 @@ var DisplayGearSheet = DisplayGearSheet || (function () {
                                 <div class="wuxBeltRemove" title="${removeDef.getTitle()}"><input type="checkbox" class="wuxBeltRemoveBox" name="${removeDef.getAttribute(`${i}`)}"><span>&times;</span></div>
                                 <span class="wuxBeltName" name="${WuxDef.GetAttribute("Gear_BeltSlot", `${i}`)}"></span>
                                 <button class="wuxBeltUse" type="roll" value="@{${WuxDef.GetVariable("Gear_BeltUse", `${i}`)}}"><span>${useDef.getTitle()}</span></button>
+                                <div class="wuxBeltDelete"><input type="checkbox" class="wuxBeltRemoveBox" name="${deleteDef.getAttribute(`belt${i}`)}"><span>${deleteDef.getTitle("")}</span></div>
                             </div>
                             <div class="wuxBeltEmpty">Empty</div>
                         </div>`;
@@ -830,7 +838,7 @@ var DisplayGearSheet = DisplayGearSheet || (function () {
 
                 storedGear = function () {
                     let repeatingDef = WuxDef.Get("RepeatingGear");
-                    let rowContents = itemRow(buyPopupButton("wuxGearHeadButton wuxGearHeadBuy"), deleteButton());
+                    let rowContents = itemRow(buyPopupButton("wuxGearHeadButton wuxGearHeadBuy"), giveButton("Gear") + deleteButton());
 
                     let repeaterContent = gearList("repeating_gear",
                         `<input type="hidden" name="${getGearAttribute("ItemMainGroup")}" value="0">` +
@@ -851,7 +859,7 @@ var DisplayGearSheet = DisplayGearSheet || (function () {
                     // Buy opens the buy popup (printBuyItemOverlay). Cook takes its place in the
                     // header during a cooking event, so the card has a Buy for then.
                     let rowContents = itemRow(cookButton + buyPopupButton("wuxGearHeadButton wuxGearHeadBuy"),
-                        buyPopupButton("wuxActBuy wuxGearCardBuy") + deleteButton());
+                        buyPopupButton("wuxActBuy wuxGearCardBuy") + giveButton("Foods") + deleteButton());
 
                     let repeaterContent = gearList(repeatingDef.getVariable(),
                         `<input type="hidden" name="${getGearAttribute("ItemMainGroup")}" value="0">` +
@@ -979,7 +987,7 @@ var DisplayGearSheet = DisplayGearSheet || (function () {
                 // sidebar's Settings (buildSettingsSection, WuxGS-MainSheet.js).
                 addRepeaterContentsEquipment = function () {
                     return WuxSheetMain.HiddenField(getGearAttribute("ItemIsVisible"),
-                        itemRow(equipPill(), deleteButton(), "equip"));
+                        itemRow(equipPill(), giveButton("Equipment") + deleteButton(), "equip"));
                 },
 
                 getGearAttribute = function (attribute, suffix) {
@@ -1027,6 +1035,7 @@ var DisplayGearSheet = DisplayGearSheet || (function () {
                                     <span class="wuxFeatChip"><span name="${getGearAttribute("ItemGroup")}"></span></span>
                                     ${quantityStepper()}
                                     ${headActions}
+                                    ${deleteButton("wuxGearHeadButton wuxGearHeadDelete")}
                                 </div>
                             </div>
                             <div class="wuxGearItemBody">
@@ -1065,9 +1074,18 @@ var DisplayGearSheet = DisplayGearSheet || (function () {
                     return WuxSheetMain.Button(buyDef.getAttribute(), buyDef.getTitle("").trim(), `wuxRepeatingTechActionButton ${className}`);
                 },
 
-                deleteButton = function () {
+                // Whispers the item's card to the player, whose button gives it to a token's
+                // character (!giveitem, WAPI-Adventure.js). listName: one of the API's lists
+                // there (giveLists).
+                giveButton = function (listName) {
+                    let itemNameVar = WuxDef.Get("Gear").getVariable(`-${WuxDef.GetVariable("ItemName")}`);
+                    return `<button class="wuxRepeatingTechActionButton wuxActUse wuxGearGiveButton" type="roll" value="!giveitem @{character_id}|||${listName}|||@{${itemNameVar}}"><span>${WuxDef.GetTitle("Gear_Give")}</span></button>`;
+                },
+
+                // className: for the one in a row's header, which only Delete Mode shows.
+                deleteButton = function (className) {
                     let deleteDef = WuxDef.Get("Gear_Delete");
-                    return WuxSheetMain.Button(deleteDef.getAttribute(), deleteDef.getTitle(""), "wuxRepeatingTechActionButton wuxActDelete wuxGearDeleteButton");
+                    return WuxSheetMain.Button(deleteDef.getAttribute(), deleteDef.getTitle(""), `wuxRepeatingTechActionButton ${className || "wuxActDelete wuxGearDeleteButton"}`);
                 },
 
                 // A Gear page list with Roll20's own controls, relabelled (WCSS-Footer.css,

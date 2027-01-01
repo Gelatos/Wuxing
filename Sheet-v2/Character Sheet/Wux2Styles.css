@@ -15843,6 +15843,108 @@ div.wuxButton.wuxManualButton:hover span {
     background: linear-gradient(to bottom, #7fd87f, #7fd87f);
 }
 
+/* Delete Mode (Gear_DeleteMode): a row's header keeps its name and type, and has Delete in
+   place of its quantity and buttons. Opened cards lose theirs too. */
+.wuxGearItemHead .wuxRepeatingTechActionButton.wuxGearHeadButton.wuxGearHeadDelete,
+.wuxBelt .wuxBeltDelete,
+.wuxDeleteMode-flag[value="on"] + .wuxGearPage .wuxGearItemHead .wuxGearQtyStepper,
+.wuxDeleteMode-flag[value="on"] + .wuxGearPage .wuxGearItemHead .wuxGearEquipPill,
+.wuxDeleteMode-flag[value="on"] + .wuxGearPage .wuxGearItemHead .wuxRepeatingTechActionButton.wuxGearHeadButton,
+.wuxDeleteMode-flag[value="on"] + .wuxGearPage .wuxGearItemHead .wuxGearOnBeltText,
+.wuxDeleteMode-flag[value="on"] + .wuxGearPage .wuxGearItemBody .wuxEquipableButtonRow,
+.wuxDeleteMode-flag[value="on"] + .wuxGearPage .wuxBelt .wuxBeltUse,
+.wuxDeleteMode-flag[value="on"] + .wuxGearPage .wuxBelt .wuxBeltRemove,
+.wuxGearHeaderTools .wuxDeleteMode-flag[value="on"] + .wuxDeleteModeButton,
+.wuxGearHeaderTools .wuxLeaveDeleteModeButton
+{
+    display: none;
+}
+
+.wuxDeleteMode-flag[value="on"] + .wuxGearPage .wuxGearItemHead .wuxRepeatingTechActionButton.wuxGearHeadButton.wuxGearHeadDelete
+{
+    display: inline-block;
+}
+
+.wuxDeleteMode-flag[value="on"] + .wuxGearPage .wuxBelt .wuxBeltDelete
+{
+    position: relative;
+    display: block;
+    margin: auto 0 0;
+    padding: 1px 0;
+    border: 1px solid #b8584d;
+    background: linear-gradient(to bottom, #8a2f28, #6b211c);
+    color: #f7f3ee;
+    font-family: Helvetica, Arial, sans-serif;
+    font-weight: bold;
+    text-align: center;
+}
+
+.wuxBelt .wuxBeltDelete .wuxBeltRemoveBox
+{
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 1;
+}
+
+.wuxDeleteMode-flag[value="on"] + .wuxGearPage .wuxBelt .wuxBeltDelete:hover
+{
+    border-color: #f0cd7f;
+}
+
+/* Its button in the page header, beside Your Wealth: a tab button like the Character page's
+   sub-page ones, so its look is theirs (WCSS-Base.css). */
+.wuxGearHeaderTools
+{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px 10px;
+}
+
+/* While the mode is on: the button that leaves it, lit like the current sub-page. */
+.wuxGearHeaderTools .wuxDeleteMode-flag[value="on"] ~ .wuxLeaveDeleteModeButton
+{
+    display: block;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxFloatHeader .wuxLeaveDeleteModeButton .wuxTabButton span,
+.wuxCharacterSheet .wuxSheetBody .wuxFloatHeader .wuxLeaveDeleteModeButton .wuxTabButton input:hover + span,
+.wuxCharacterSheet .wuxSheetBody .wuxFloatHeader .wuxLeaveDeleteModeButton .wuxTabButton input:checked + span
+{
+    color: #241a05;
+    background: linear-gradient(to bottom, #f2d68a 0%, #d4ac4f 100%);
+    border-color: #8a6a22;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxFloatHeader .wuxLeaveDeleteModeButton .wuxTabButton input:hover + span
+{
+    background: linear-gradient(to bottom, #fbe6a8 0%, #e2bd62 100%);
+}
+
+/* Its footer bar, in place of the page's other one. */
+.wuxCharacterSheet .wuxSheetBody .wuxMainFooter.wuxDeleteFooter
+{
+    display: none;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxDeletePage-flag[value="Gear"] + .wuxDeleteMode-flag[value="on"] + .wuxMainFooter.wuxDeleteFooter
+{
+    display: flex;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxDeletePage-flag[value="Gear"] + .wuxDeleteMode-flag[value="on"] ~ .wuxPageSet-Builder .wuxMainFooter.wuxBuildFooter,
+.wuxCharacterSheet .wuxSheetBody .wuxDeletePage-flag[value="Gear"] + .wuxDeleteMode-flag[value="on"] ~ .wuxPageSet-Core .wuxMainFooter.wuxPhaseFooter
+{
+    display: none;
+}
+
 /* Consumables: the belt (one tile per slot) and the stored rows' Buy and + Belt. */
 
 .wuxBelt
@@ -25715,6 +25817,17 @@ input[type=hidden].wuxPageSet-Flag[value="Advancement"] ~ .wuxSheetBody .wuxAdvE
 .wuxGearItemHead .wuxRepeatingTechActionButton.wuxGearHeadButton.wuxGearHeadBuy:hover,
 .wuxGearItemHead .wuxRepeatingTechActionButton.wuxGearHeadButton.wuxGearHeadBelt:hover,
 .wuxBelt .wuxBeltUse:hover {
+    border-color: #f0cd7f;
+}
+
+/* Delete Mode's Delete: the cards' Delete red. */
+.wuxGearItemHead .wuxRepeatingTechActionButton.wuxGearHeadButton.wuxGearHeadDelete,
+.wuxGearItemHead .wuxRepeatingTechActionButton.wuxGearHeadButton.wuxGearHeadDelete:hover {
+    border: 1px solid #b8584d;
+    background: linear-gradient(to bottom, #8a2f28, #6b211c);
+}
+
+.wuxGearItemHead .wuxRepeatingTechActionButton.wuxGearHeadButton.wuxGearHeadDelete:hover {
     border-color: #f0cd7f;
 }
 

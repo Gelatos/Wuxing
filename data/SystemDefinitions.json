@@ -2530,6 +2530,12 @@
       "Group": "Gear"
     },
     {
+      "Name": "DeleteMode",
+      "Title": "Delete Mode",
+      "Group": "Gear",
+      "Description": "While this is on, every item on the Inventory page shows a Delete button in place of its quantity and other buttons."
+    },
+    {
       "Name": "Inspect",
       "Title": "Inspect",
       "Group": "Gear"
@@ -2537,6 +2543,11 @@
     {
       "Name": "Buy",
       "Title": "Buy {0}",
+      "Group": "Gear"
+    },
+    {
+      "Name": "Give",
+      "Title": "Give",
       "Group": "Gear"
     },
     {

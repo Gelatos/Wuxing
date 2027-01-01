@@ -274,26 +274,110 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
         }[catalog];
     };
 
+    // An inventory row: what it holds beyond the one equipped, and get and set for its
+    // attributes. undefined when the character has no row of that name in the section.
+    // Names are compared without case: Roll20 gives the sheet the row id of a clicked button in
+    // lowercase, so an attribute first written by a click (Equip) has it that way.
+    const findInventoryRow = function (charId, section, itemName) {
+        const prefix     = `${new SandboxRepeatingSectionHandler(section, charId).repeatingSection}_`.toLowerCase();
+        const nameSuffix = `_${getGearField("ItemName")}`.toLowerCase();
+        const nameOf     = attribute => attribute.get("name").toLowerCase();
+        const attributes = findObjs({ _characterid: charId, _type: "attribute" });
+        const ownedName  = attributes.find(attribute =>
+            nameOf(attribute).startsWith(prefix) && nameOf(attribute).endsWith(nameSuffix) && attribute.get("current") === itemName);
+        if (ownedName == undefined) return undefined;
+
+        const rowPrefix     = ownedName.get("name").slice(0, -nameSuffix.length + 1);
+        const rowAttributes = attributes.filter(attribute => nameOf(attribute).startsWith(rowPrefix.toLowerCase()));
+        const find = field => rowAttributes.find(attribute => nameOf(attribute) === `${rowPrefix}${field}`.toLowerCase());
+        const get  = (field, slot) => find(field) != undefined ? `${find(field).get(slot || "current") ?? ""}` : "";
+        // Never written means the one it came with.
+        const countText  = get(getGearField("ItemCount"));
+        const count      = countText === "" ? 1 : parseInt(countText) || 0;
+        const isEquipped = get(WuxDef.GetVariable("Gear_ItemIsEquipped")) === "on";
+        return {
+            attributes: rowAttributes,
+            find: find,
+            get: get,
+            set: function (field, value) {
+                if (find(field) != undefined) find(field).set("current", value);
+                else setCharacterAttribute(charId, `${rowPrefix}${field}`, value);
+            },
+            count: count,
+            isEquipped: isEquipped,
+            spare: Math.max(0, count - (isEquipped ? 1 : 0)),
+            onBelt: parseInt(get(WuxDef.GetVariable("Gear_ItemOnBelt"))) || 0
+        };
+    };
+
+    const addToInventoryRow = function (row, count) {
+        row.set(getGearField("ItemCount"), row.count + count);
+        row.set(getGearField("ItemIsVisible"), "on");
+    };
+
+    // A list's build remembers every item it ever held. change: gets its array and returns the new one.
+    const changeInventoryBuild = function (charId, list, change) {
+        if (list.build == undefined) return;
+        const buildVar = WuxDef.GetVariable(list.build, WuxDef._build + WuxDef._max);
+        const build = new SandboxAttributeHandler(charId).parseJSON(buildVar, undefined, false);
+        setCharacterAttribute(charId, buildVar, JSON.stringify(change(Array.isArray(build) ? build : [])));
+    };
+
+    // Moves count of one of the giver's rows to the other character's same list: to the row they
+    // have, or to a new one with the same card. The giver's row goes with its last one, unless
+    // some are on the belt.
+    const moveInventoryItem = function (fromId, toId, list, itemName, count) {
+        const row    = findInventoryRow(fromId, list.section, itemName);
+        const toRow  = findInventoryRow(toId, list.section, itemName);
+        const isGone = row.count - count <= 0 && row.onBelt === 0;
+
+        if (toRow != undefined) {
+            addToInventoryRow(toRow, count);
+        } else {
+            const repeater  = new SandboxRepeatingSectionHandler(list.section, toId);
+            const rowPrefix = `${repeater.repeatingSection}_${repeater.generateRowId()}_`;
+            ["ItemName", "ItemMainGroup", "ItemSubGroup", "ItemGroup", "ItemBulk", "ItemBaseValue", "ItemDescription", "ItemTrait"].forEach(function (key) {
+                const field    = getGearField(key);
+                const original = row.find(field);
+                if (original == undefined) return;
+                createObj("attribute", { _characterid: toId, name: `${rowPrefix}${field}`, current: original.get("current"), max: original.get("max") ?? "" });
+            });
+            createObj("attribute", { _characterid: toId, name: `${rowPrefix}${getGearField("ItemCount")}`, current: count });
+            createObj("attribute", { _characterid: toId, name: `${rowPrefix}${getGearField("ItemIsVisible")}`, current: "on" });
+            if (list.section === "RepeatingEquipment") {
+                createObj("attribute", { _characterid: toId, name: `${rowPrefix}${WuxDef.GetVariable("Gear_ItemIsEquipped")}`, current: "0" });
+            }
+            changeInventoryBuild(toId, list, build => build.concat(itemName));
+        }
+        setCharacterAttribute(toId, WuxDef.GetVariable(list.visible), "on");
+
+        if (!isGone) {
+            row.set(getGearField("ItemCount"), row.count - count);
+            return;
+        }
+        row.attributes.forEach(attribute => attribute.remove());
+        changeInventoryBuild(fromId, list, function (build) {
+            const index = build.indexOf(itemName);
+            return index === -1 ? build : build.filter((name, i) => i !== index);
+        });
+        const sectionPrefix = `${new SandboxRepeatingSectionHandler(list.section, fromId).repeatingSection}_`.toLowerCase();
+        const visibleSuffix = `_${getGearField("ItemIsVisible")}`.toLowerCase();
+        const isAnyLeft = findObjs({ _characterid: fromId, _type: "attribute" }).some(attribute =>
+            attribute.get("name").toLowerCase().startsWith(sectionPrefix) && attribute.get("name").toLowerCase().endsWith(visibleSuffix) && attribute.get("current") === "on");
+        setCharacterAttribute(fromId, WuxDef.GetVariable(list.visible), isAnyLeft ? "on" : "0");
+    };
+
     // Adds count of a crafted item to the list the sheet keeps it in, as the sheet's Add Items
     // does with Auto Equip off: to the row it already has, or to a new one.
     const addCraftedItem = function (charId, item, count) {
         const list       = getInventoryList(WuxCrafting.GetGearList(item.name).catalog);
-        const repeater   = new SandboxRepeatingSectionHandler(list.section, charId);
-        const prefix     = `${repeater.repeatingSection}_`;
-        const nameSuffix = `_${getGearField("ItemName")}`;
-        const ownedName  = findObjs({ _characterid: charId, _type: "attribute" }).find(attribute =>
-            attribute.get("name").startsWith(prefix) && attribute.get("name").endsWith(nameSuffix) && attribute.get("current") === item.name);
+        const row        = findInventoryRow(charId, list.section, item.name);
 
-        if (ownedName != undefined) {
-            const rowPrefix = ownedName.get("name").slice(0, -nameSuffix.length + 1);
-            const countName = `${rowPrefix}${getGearField("ItemCount")}`;
-            const countAttr = findObjs({ _characterid: charId, _type: "attribute", name: countName })[0];
-            // Never written means the one it came with.
-            const owned     = countAttr == undefined || countAttr.get("current") === "" ? 1 : parseInt(countAttr.get("current")) || 0;
-            setCharacterAttribute(charId, countName, owned + count);
-            setCharacterAttribute(charId, `${rowPrefix}${getGearField("ItemIsVisible")}`, "on");
+        if (row != undefined) {
+            addToInventoryRow(row, count);
         } else {
-            const rowPrefix = `${prefix}${repeater.generateRowId()}_`;
+            const repeater  = new SandboxRepeatingSectionHandler(list.section, charId);
+            const rowPrefix = `${repeater.repeatingSection}_${repeater.generateRowId()}_`;
             const create = function (attributeKey, current, max) {
                 const data = { _characterid: charId, name: `${rowPrefix}${getGearField(attributeKey)}`, current: current };
                 if (max !== undefined) data.max = max;
@@ -312,11 +396,7 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                 createObj("attribute", { _characterid: charId, name: `${rowPrefix}${WuxDef.GetVariable("Gear_ItemIsEquipped")}`, current: "0" });
             }
             createItemDetails(charId, rowPrefix, item);
-            if (list.build != undefined) {
-                const buildVar = WuxDef.GetVariable(list.build, WuxDef._build + WuxDef._max);
-                const build = new SandboxAttributeHandler(charId).parseJSON(buildVar, undefined, false);
-                setCharacterAttribute(charId, buildVar, JSON.stringify((Array.isArray(build) ? build : []).concat(item.name)));
-            }
+            changeInventoryBuild(charId, list, build => build.concat(item.name));
         }
         setCharacterAttribute(charId, WuxDef.GetVariable(list.visible), "on");
     };
@@ -1528,6 +1608,147 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                     project => `|||${project.read("waited")}`);
         },
 
+        // ─── Giving Items ───────────────────────────────────────────────────────────
+
+        // The sheet's Inventory lists, by the name its Give buttons send (giveButton, WuxGS-Base.js).
+        giveLists = { Equipment: "Item", Consumables: "Consumables", Gear: "Gear", Foods: "Foods" },
+
+        whisperToPlayer = function (msg, text) {
+            sendChat("System", `/w "${getPlayerName(msg)}" ${text}`, null, { noarchive: true });
+        },
+
+        // msg.who is whoever the player speaks as, which a whisper may not reach.
+        getPlayerName = function (msg) {
+            const player = getObj("player", msg.playerid);
+            return (player != undefined ? player.get("_displayname") : "") || msg.who.replace(" (GM)", "");
+        },
+
+        canGiveFrom = function (msg, character) {
+            const controllers = `${character.get("controlledby") || ""}`.split(",");
+            return playerIsGM(msg.playerid) || controllers.includes("all") || controllers.includes(msg.playerid);
+        },
+
+        getCharacterDisplayName = function (character) {
+            const target = new TargetData();
+            target.charId = character.get("_id");
+            target.setCharacterData();
+            return target.displayName || character.get("name");
+        },
+
+        // What stands in the way of giving any of an item, "" for nothing.
+        getGiveProblem = function (row, itemName, name) {
+            if (row == undefined || row.count + row.onBelt <= 0) return `${name} has no ${itemName} to give.`;
+            if (row.spare > 0) return "";
+            return row.onBelt > 0 ? `${name}'s ${itemName} is on the belt. Take it off to give it away.`
+                : `${name} has ${itemName} equipped. Unequip it to give it away.`;
+        },
+
+        // Why an item can't be given, as a card like the one Give sends.
+        whisperGiveProblem = function (msg, name, itemName, problem) {
+            const messageObject = new SystemInfoMessage(`${TargetReference.OptionCard.Header(itemName, "Not given")}<div class="sheet-wuxCardDesc">${problem}</div>`);
+            messageObject.setSender(name);
+            WuxMessage.Send(messageObject, [`"${getPlayerName(msg)}"`]);
+        },
+
+        // Content: "charId|||list|||item name". Give on an item's card: whispers the item to
+        // the player, with the button that gives it. Each card gives once (state.WuxGiveOffers),
+        // and a new one for the same item replaces the one before.
+        commandGiveItem = function (msg, content) {
+            const [charId, listName, itemName] = content.split("|||").map(part => part.trim());
+            const character = charId ? getObj("character", charId) : undefined;
+            const catalog = giveLists[listName];
+            if (character == undefined || catalog == undefined || !itemName) return;
+            if (!canGiveFrom(msg, character)) {
+                whisperToPlayer(msg, `Only someone who controls ${character.get("name")} can give their items.`);
+                return;
+            }
+            const name = getCharacterDisplayName(character);
+            const row = findInventoryRow(charId, getInventoryList(catalog).section, itemName);
+            const problem = getGiveProblem(row, itemName, name);
+            if (problem !== "") {
+                whisperGiveProblem(msg, name, itemName, problem);
+                return;
+            }
+
+            const offers = state.WuxGiveOffers = state.WuxGiveOffers || {};
+            Object.keys(offers).forEach(function (id) {
+                const offer = offers[id];
+                if (offer.charId === charId && offer.catalog === catalog && offer.itemName === itemName) delete offers[id];
+            });
+            const offerId = `${Date.now().toString(36)}${randomInteger(1000000).toString(36)}`;
+            offers[offerId] = { charId: charId, catalog: catalog, itemName: itemName };
+
+            const messageObject = new SystemInfoMessage(getGiveCard(row, itemName, offerId));
+            messageObject.setSender(name);
+            WuxMessage.Send(messageObject, [`"${getPlayerName(msg)}"`]);
+        },
+
+        getGiveCard = function (row, itemName, offerId) {
+            const card = TargetReference.OptionCard;
+            const read = function (key, slot) {
+                const text = row.get(getGearField(key), slot).trim();
+                return text === "0" ? "" : text;
+            };
+            const stat = (title, text) => text !== "" ? `<span class="sheet-wuxCardStat">${title} <b>${text}</b></span> ` : "";
+            const group = [read("ItemGroup"), read("ItemGroup", "max")].filter(text => text !== "").join(", ");
+
+            let output = card.Header(itemName, group);
+            output += `<div class="sheet-wuxOptNote">${stat("To give", `${row.spare}`)}${stat("Bulk", row.get(getGearField("ItemBulk")))}${stat("Value", read("ItemBaseValue") !== "" ? `${read("ItemBaseValue")} J` : "")}</div>`;
+            if (read("ItemTrait") !== "") output += `<div class="sheet-wuxOptNote">${read("ItemTrait")}</div>`;
+            if (read("ItemDescription") !== "") output += `<div class="sheet-wuxCardDesc">${read("ItemDescription").replace(/\n/g, "<br />")}</div>`;
+            // Roll20 asks these when the button is pressed; written out, it would try to now.
+            const amount = row.spare > 1 ? `&#63;{How many of ${row.spare}?|1}` : "1";
+            output += card.Section("Give");
+            if (row.isEquipped) output += `<div class="sheet-wuxOptNote">The equipped one stays. Unequip it to give it too.</div>`;
+            return output + card.Grid(1, [
+                card.Button("Choose Who Gets It", `giveitemto ${offerId}|||${amount}|||&#64;{target|Who gets it?|token_id}`, "primary")
+            ]);
+        },
+
+        // Content: "offerId|||amount|||tokenId", the button on a Give card. Anything refused
+        // leaves the card usable; once given, it is not.
+        commandGiveItemTo = function (msg, content) {
+            const [offerId, amount, tokenId] = content.split("|||").map(part => part.trim());
+            const offers = state.WuxGiveOffers || {};
+            const offer = Object.prototype.hasOwnProperty.call(offers, offerId) ? offers[offerId] : undefined;
+            const character = offer != undefined ? getObj("character", offer.charId) : undefined;
+            if (character == undefined) {
+                whisperToPlayer(msg, "That Give card was already used, or a newer one took its place. Press Give on the sheet for another.");
+                return;
+            }
+            if (!canGiveFrom(msg, character)) {
+                whisperToPlayer(msg, `Only someone who controls ${character.get("name")} can give their items.`);
+                return;
+            }
+            const token = tokenId ? getObj("graphic", tokenId) : undefined;
+            const receiver = token != undefined && token.get("represents") ? getObj("character", token.get("represents")) : undefined;
+            if (receiver == undefined) {
+                whisperToPlayer(msg, "That token has no character sheet to put the item on. Choose another.");
+                return;
+            }
+            const name = getCharacterDisplayName(character);
+            if (receiver.get("_id") === offer.charId) {
+                whisperToPlayer(msg, `${name} already has it. Choose another token.`);
+                return;
+            }
+            const list = getInventoryList(offer.catalog);
+            const row = findInventoryRow(offer.charId, list.section, offer.itemName);
+            const problem = getGiveProblem(row, offer.itemName, name);
+            if (problem !== "") {
+                whisperGiveProblem(msg, name, offer.itemName, problem);
+                return;
+            }
+            const count = /^\d+$/.test(amount) ? parseInt(amount) : 0;
+            if (count < 1 || count > row.spare) {
+                whisperToPlayer(msg, `${name} can give 1 to ${row.spare} ${offer.itemName}. Press the button again.`);
+                return;
+            }
+
+            delete offers[offerId];
+            moveInventoryItem(offer.charId, receiver.get("_id"), list, offer.itemName, count);
+            sendCraftMessage(name, [`${name} gives ${token.get("name") || getCharacterDisplayName(receiver)} ${count} ${offer.itemName}`]);
+        },
+
         commandRest = function (msg) {
             if (!playerIsGM(msg.playerid)) {
                 sendChat("System", `/w "${msg.who}" Only GMs can call a rest.`, null, { noarchive: true });
@@ -2134,6 +2355,12 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                     break;
                 case "!craftwait":
                     commandCraftWait(msg, content);
+                    break;
+                case "!giveitem":
+                    commandGiveItem(msg, content);
+                    break;
+                case "!giveitemto":
+                    commandGiveItemTo(msg, content);
                     break;
                 case "!rest":
                     commandRest(msg);

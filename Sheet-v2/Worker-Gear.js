@@ -419,6 +419,10 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
         return beltUseRolls[itemName];
     };
 
+    // Deletes take turns (WorkerAttributeHandler.turnName): several clicked quickly, as in
+    // Delete Mode, would each read the same equipped list and undo the others' changes to it.
+    const INVENTORY_TURN = "InventoryItems";
+
     const writeBeltState = function (attrHandler, consuBuild, consuRepeater) {
         // Any change to the belt clears the warning a refused + Belt left (equipConsumable).
         attrHandler.addUpdate(WuxDef.GetVariable("Gear_BeltWarning"), "0");
@@ -692,6 +696,7 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
 
         deleteGear = function (eventinfo, repeatingSectionName) {
             let attributeHandler = new WorkerAttributeHandler();
+            attributeHandler.turnName = INVENTORY_TURN;
             attributeHandler.addRepeatingSection(repeatingSectionName);
 
             let equipRepeater = attributeHandler.getRepeatingSection(repeatingSectionName);
@@ -1022,12 +1027,27 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
         },
 
         // A belt tile's × (Gear_BeltRemove<index>): puts that slot's unit back in storage.
-        removeFromBelt = function (eventinfo, index) {
+        removeFromBelt = function (eventinfo, index, isDeleted) {
             let slotVar = WuxDef.GetVariable("Gear_BeltSlot", `${index}`);
             getAttrs([slotVar], function (values) {
                 let itemName = values[slotVar];
                 if (itemName != undefined && itemName !== "" && itemName !== "0") {
-                    unequipConsumable(eventinfo, itemName);
+                    unequipConsumable(eventinfo, itemName, isDeleted);
+                }
+            });
+        },
+
+        // Delete Mode's Delete on a belt tile: the unit is gone instead of back in storage.
+        deleteFromBelt = function (eventinfo, index) {
+            removeFromBelt(eventinfo, index, true);
+        },
+
+        // The player went to another page.
+        leaveDeleteMode = function () {
+            let modeVar = WuxDef.GetVariable("Gear_DeleteMode");
+            getAttrs([modeVar], function (values) {
+                if (values[modeVar] === "on") {
+                    setAttrs({[modeVar]: "0"}, {silent: true});
                 }
             });
         },
@@ -1072,8 +1092,10 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
             attributeHandler.run();
         },
 
-        unequipConsumable = function (eventinfo, itemName) {
+        // isDeleted: the unit does not go back to storage (deleteFromBelt).
+        unequipConsumable = function (eventinfo, itemName, isDeleted) {
             let attributeHandler = new WorkerAttributeHandler();
+            attributeHandler.turnName = INVENTORY_TURN;
             attributeHandler.addRepeatingSection("RepeatingConsumables");
 
             let consuRepeater = attributeHandler.getRepeatingSection("RepeatingConsumables");
@@ -1114,6 +1136,23 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
                     attrHandler.addUpdate(countAttr, Math.max(0, currentItemCount - 1));
                 }
 
+                if (isDeleted) {
+                    // Its stored row stays while it has any left in storage or on the belt.
+                    let anyVisible = false;
+                    consuRepeater.iterate(function (id) {
+                        let isVisible = attrHandler.parseString(consuRepeater.getFieldName(id, itemIsVisibleVar)) === "on";
+                        if (isVisible && wasLastUnit && attrHandler.parseString(consuRepeater.getFieldName(id, itemNameVar)) === itemName
+                            && (attrHandler.parseInt(consuRepeater.getFieldName(id, itemCountVar)) || 0) <= 0) {
+                            attrHandler.addUpdate(consuRepeater.getFieldName(id, itemIsVisibleVar), "0");
+                            isVisible = false;
+                        }
+                        anyVisible = anyVisible || isVisible;
+                    });
+                    attrHandler.addUpdate(WuxDef.GetVariable("Gear_ConsumableIsVisible"), anyVisible ? "on" : "0");
+                    writeBeltState(attrHandler, consuBuild, consuRepeater);
+                    return;
+                }
+
                 let foundInBase = false;
                 consuRepeater.iterate(function (id) {
                     if (attrHandler.parseString(consuRepeater.getFieldName(id, itemNameVar)) === itemName) {
@@ -1147,6 +1186,7 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
 
         deleteConsumable = function (eventinfo) {
             let attributeHandler = new WorkerAttributeHandler();
+            attributeHandler.turnName = INVENTORY_TURN;
             attributeHandler.addRepeatingSection("RepeatingConsumables");
 
             let consuRepeater = attributeHandler.getRepeatingSection("RepeatingConsumables");
@@ -1494,6 +1534,7 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
 
         deleteGearItem = function (eventinfo) {
             let attributeHandler = new WorkerAttributeHandler();
+            attributeHandler.turnName = INVENTORY_TURN;
             attributeHandler.addRepeatingSection("RepeatingGear");
             let repeater = attributeHandler.getRepeatingSection("RepeatingGear");
             let selectedId = repeater.getIdFromFieldName(eventinfo.sourceAttribute);
@@ -1640,6 +1681,7 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
 
         deleteFoodsItem = function (eventinfo) {
             let attributeHandler = new WorkerAttributeHandler();
+            attributeHandler.turnName = INVENTORY_TURN;
             attributeHandler.addRepeatingSection("RepeatingFoods");
             let repeater = attributeHandler.getRepeatingSection("RepeatingFoods");
             let selectedId = repeater.getIdFromFieldName(eventinfo.sourceAttribute);
@@ -2141,6 +2183,8 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
         AddSlotStateMods: addSlotStateMods,
         RefreshSlotStates: refreshSlotStates,
         RemoveFromBelt: removeFromBelt,
+        DeleteFromBelt: deleteFromBelt,
+        LeaveDeleteMode: leaveDeleteMode,
         RefreshBelt: refreshBelt,
         RefreshBeltAfterUse: refreshBeltAfterUse,
         MergeEquippedIntoList: mergeEquippedIntoList,

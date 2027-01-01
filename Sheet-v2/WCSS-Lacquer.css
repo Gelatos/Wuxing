@@ -696,6 +696,17 @@
     border-color: #f0cd7f;
 }
 
+/* Delete Mode's Delete: the cards' Delete red. */
+.wuxGearItemHead .wuxRepeatingTechActionButton.wuxGearHeadButton.wuxGearHeadDelete,
+.wuxGearItemHead .wuxRepeatingTechActionButton.wuxGearHeadButton.wuxGearHeadDelete:hover {
+    border: 1px solid #b8584d;
+    background: linear-gradient(to bottom, #8a2f28, #6b211c);
+}
+
+.wuxGearItemHead .wuxRepeatingTechActionButton.wuxGearHeadButton.wuxGearHeadDelete:hover {
+    border-color: #f0cd7f;
+}
+
 /* Card title bars: the page's main action (Gear's Open Catalog, Learn Perks), in solid
    gold. */
 .wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxGearCardTitle .wuxButton.wuxPageButton.wuxGearCatalogButton {
