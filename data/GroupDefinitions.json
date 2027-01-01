@@ -4289,6 +4289,18 @@
       "Description": "group:Bomb"
     },
     {
+      "Name": "Powder",
+      "Title": "Powders",
+      "Group": "ConsuType",
+      "Description": "group:Powder"
+    },
+    {
+      "Name": "Talisman",
+      "Title": "Talismans",
+      "Group": "ConsuType",
+      "Description": "group:Talisman"
+    },
+    {
       "Name": "Supplies",
       "Title": "Supplies",
       "Group": "GearType",
@@ -4329,6 +4341,12 @@
       "Title": "Beverages",
       "Group": "FoodType",
       "Description": "group:Beverage"
+    },
+    {
+      "Name": "Drug",
+      "Title": "Drugs",
+      "Group": "FoodType",
+      "Description": "group:Drug"
     },
     {
       "Name": "Compound",

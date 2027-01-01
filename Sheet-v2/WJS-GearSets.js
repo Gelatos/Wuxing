@@ -47,6 +47,8 @@ var WuxGearSets = WuxGearSets || (function () {
         ConsuType_Recovery: [{title: "Recovery", rest: true}],
         ConsuType_Tonic: [{title: "Tonics", rest: true}],
         ConsuType_Bomb: [{title: "Bombs", rest: true}],
+        ConsuType_Powder: [{title: "Powders", rest: true}],
+        ConsuType_Talisman: [{title: "Talismans", rest: true}],
         GearType_Supplies: [
             {title: "Rest and Shelter", categories: ["Rest"]},
             {title: "Containers", categories: ["Container"]}
@@ -79,6 +81,7 @@ var WuxGearSets = WuxGearSets || (function () {
             {title: "Caffeine", categories: ["Caffeine"]},
             {title: "Alcohol", categories: ["Alcohol"]}
         ],
+        FoodType_Drug: [{title: "Drugs", rest: true}],
         IngType_Compound: [
             {title: "Cooking Bases", categories: ["Gelatin", "Oil"], rest: true},
             {title: "Volatiles", categories: ["Explosive"], names: ["Ignarock"]}

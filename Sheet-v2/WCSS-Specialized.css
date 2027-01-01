@@ -1638,6 +1638,18 @@ input.wuxFeatureHeader-flag[value^="Bomb"] + .wuxFeatureHeaderDisplayInfoActionT
     #ffbb61 80%,
     #6f02a600);
 }
+input.wuxFeatureHeader-flag[value^="Powder"] + .wuxFeatureHeaderDisplayInfoActionType
+{
+    background: linear-gradient(to right,
+    #d9d2c3 80%,
+    #6f02a600);
+}
+input.wuxFeatureHeader-flag[value^="Talisman"] + .wuxFeatureHeaderDisplayInfoActionType
+{
+    background: linear-gradient(to right,
+    #ff9a86 80%,
+    #6f02a600);
+}
 /* Goods groups (GoodsData.group, WuxGoods catalog) */
 input.wuxFeatureHeader-flag[value^="Compound"] + .wuxFeatureHeaderDisplayInfoActionType,
 input.wuxFeatureHeader-flag[value^="Supplement"] + .wuxFeatureHeaderDisplayInfoActionType

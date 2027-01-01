@@ -6423,6 +6423,18 @@ input.wuxFeatureHeader-flag[value^="Bomb"] + .wuxFeatureHeaderDisplayInfoActionT
     #ffbb61 80%,
     #6f02a600);
 }
+input.wuxFeatureHeader-flag[value^="Powder"] + .wuxFeatureHeaderDisplayInfoActionType
+{
+    background: linear-gradient(to right,
+    #d9d2c3 80%,
+    #6f02a600);
+}
+input.wuxFeatureHeader-flag[value^="Talisman"] + .wuxFeatureHeaderDisplayInfoActionType
+{
+    background: linear-gradient(to right,
+    #ff9a86 80%,
+    #6f02a600);
+}
 /* Goods groups (GoodsData.group, WuxGoods catalog) */
 input.wuxFeatureHeader-flag[value^="Compound"] + .wuxFeatureHeaderDisplayInfoActionType,
 input.wuxFeatureHeader-flag[value^="Supplement"] + .wuxFeatureHeaderDisplayInfoActionType
@@ -14709,6 +14721,8 @@ div.wuxButton.wuxManualButton:hover span {
 .wuxFeatAccent-flag[value^="Recovery"] + .wuxFeatCard,
 .wuxFeatAccent-flag[value^="Tonic"] + .wuxFeatCard,
 .wuxFeatAccent-flag[value^="Bomb"] + .wuxFeatCard,
+.wuxFeatAccent-flag[value^="Powder"] + .wuxFeatCard,
+.wuxFeatAccent-flag[value^="Talisman"] + .wuxFeatCard,
 .sheet-rolltemplate-technique .sheet-wuxFeatConsumable .sheet-wuxFeatAccent
 {
     padding-left: 13px;
@@ -14728,6 +14742,8 @@ div.wuxButton.wuxManualButton:hover span {
 .wuxFeatItemAction-flag[value^="Full"] + .wuxFeatAccent-flag[value^="Recovery"] + .wuxFeatCard,
 .wuxFeatItemAction-flag[value^="Full"] + .wuxFeatAccent-flag[value^="Tonic"] + .wuxFeatCard,
 .wuxFeatItemAction-flag[value^="Full"] + .wuxFeatAccent-flag[value^="Bomb"] + .wuxFeatCard,
+.wuxFeatItemAction-flag[value^="Full"] + .wuxFeatAccent-flag[value^="Powder"] + .wuxFeatCard,
+.wuxFeatItemAction-flag[value^="Full"] + .wuxFeatAccent-flag[value^="Talisman"] + .wuxFeatCard,
 .sheet-rolltemplate-technique .sheet-wuxFeatConsumable .sheet-wuxFeatAccent-Full
 {
     background-color: #3fd23a;
@@ -14737,6 +14753,8 @@ div.wuxButton.wuxManualButton:hover span {
 .wuxFeatItemAction-flag[value^="Swift"] + .wuxFeatAccent-flag[value^="Recovery"] + .wuxFeatCard,
 .wuxFeatItemAction-flag[value^="Swift"] + .wuxFeatAccent-flag[value^="Tonic"] + .wuxFeatCard,
 .wuxFeatItemAction-flag[value^="Swift"] + .wuxFeatAccent-flag[value^="Bomb"] + .wuxFeatCard,
+.wuxFeatItemAction-flag[value^="Swift"] + .wuxFeatAccent-flag[value^="Powder"] + .wuxFeatCard,
+.wuxFeatItemAction-flag[value^="Swift"] + .wuxFeatAccent-flag[value^="Talisman"] + .wuxFeatCard,
 .sheet-rolltemplate-technique .sheet-wuxFeatConsumable .sheet-wuxFeatAccent-Swift
 {
     background-color: #ffdf29;
@@ -14746,6 +14764,8 @@ div.wuxButton.wuxManualButton:hover span {
 .wuxFeatItemAction-flag[value^="Tempo"] + .wuxFeatAccent-flag[value^="Recovery"] + .wuxFeatCard,
 .wuxFeatItemAction-flag[value^="Tempo"] + .wuxFeatAccent-flag[value^="Tonic"] + .wuxFeatCard,
 .wuxFeatItemAction-flag[value^="Tempo"] + .wuxFeatAccent-flag[value^="Bomb"] + .wuxFeatCard,
+.wuxFeatItemAction-flag[value^="Tempo"] + .wuxFeatAccent-flag[value^="Powder"] + .wuxFeatCard,
+.wuxFeatItemAction-flag[value^="Tempo"] + .wuxFeatAccent-flag[value^="Talisman"] + .wuxFeatCard,
 .sheet-rolltemplate-technique .sheet-wuxFeatConsumable .sheet-wuxFeatAccent-Tempo
 {
     background-color: #fb93e7;
@@ -14755,6 +14775,8 @@ div.wuxButton.wuxManualButton:hover span {
 .wuxFeatItemAction-flag[value^="Aside"] + .wuxFeatAccent-flag[value^="Recovery"] + .wuxFeatCard,
 .wuxFeatItemAction-flag[value^="Aside"] + .wuxFeatAccent-flag[value^="Tonic"] + .wuxFeatCard,
 .wuxFeatItemAction-flag[value^="Aside"] + .wuxFeatAccent-flag[value^="Bomb"] + .wuxFeatCard,
+.wuxFeatItemAction-flag[value^="Aside"] + .wuxFeatAccent-flag[value^="Powder"] + .wuxFeatCard,
+.wuxFeatItemAction-flag[value^="Aside"] + .wuxFeatAccent-flag[value^="Talisman"] + .wuxFeatCard,
 .sheet-rolltemplate-technique .sheet-wuxFeatConsumable .sheet-wuxFeatAccent-Aside
 {
     background-color: #d4b8ff;
@@ -14764,6 +14786,8 @@ div.wuxButton.wuxManualButton:hover span {
 .wuxFeatItemAction-flag[value^="Reaction"] + .wuxFeatAccent-flag[value^="Recovery"] + .wuxFeatCard,
 .wuxFeatItemAction-flag[value^="Reaction"] + .wuxFeatAccent-flag[value^="Tonic"] + .wuxFeatCard,
 .wuxFeatItemAction-flag[value^="Reaction"] + .wuxFeatAccent-flag[value^="Bomb"] + .wuxFeatCard,
+.wuxFeatItemAction-flag[value^="Reaction"] + .wuxFeatAccent-flag[value^="Powder"] + .wuxFeatCard,
+.wuxFeatItemAction-flag[value^="Reaction"] + .wuxFeatAccent-flag[value^="Talisman"] + .wuxFeatCard,
 .sheet-rolltemplate-technique .sheet-wuxFeatConsumable .sheet-wuxFeatAccent-Reaction
 {
     background-color: #ff8f8f;
@@ -14782,6 +14806,16 @@ div.wuxButton.wuxManualButton:hover span {
 .wuxFeatChip-flag[value^="Bomb"] + .wuxFeatChip
 {
     background-color: #ffbb61;
+}
+
+.wuxFeatChip-flag[value^="Powder"] + .wuxFeatChip
+{
+    background-color: #d9d2c3;
+}
+
+.wuxFeatChip-flag[value^="Talisman"] + .wuxFeatChip
+{
+    background-color: #ff9a86;
 }
 
 .wuxFeatAccent-flag[value^="Compound"] + .wuxFeatCard,
