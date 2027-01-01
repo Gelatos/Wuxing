@@ -1620,14 +1620,17 @@ var WuxSheetSidebar = WuxSheetSidebar || (function () {
         },
 
         // Currency: the character's Jin, editable here on every main sheet tab (it used
-        // to be a card on the Gear page). Open by default, like Resources.
-        buildCurrencySection = function () {
+        // to be a card on the Gear page). Open by default, like Resources. giveButton: Give
+        // whispers a card whose button gives Jin to a token's character (!givejin,
+        // WAPI-Adventure.js), as an item's Give does.
+        buildCurrencySection = function (giveButton) {
             let jinDef = WuxDef.Get("Jin");
             let titleDefinition = WuxDef.Get("Title_Currency");
             let contents = `<div class="wuxSidebarCurrency">
                 <span class="wuxSidebarCurrencyLabel">${jinDef.getTitle()}</span>
                 <input type="number" class="wuxSidebarCurrencyInput" name="${jinDef.getAttribute()}" value="0">
                 <span class="wuxSidebarCurrencyUnit">J</span>
+                ${giveButton || ""}
             </div>`;
             return sidebarSection(titleDefinition.getTitle(), titleDefinition.getAttribute(), contents, "wuxSidebarCurrencySection");
         },
@@ -1654,7 +1657,8 @@ var WuxSheetSidebar = WuxSheetSidebar || (function () {
             contents += WuxSheet.PageSetDisplay("Core", buildRollSkillTop() + buildResourcesSection());
 
             // Currency: normal play only, right under Resources.
-            contents += WuxSheet.PageSetDisplay("Core", buildCurrencySection());
+            contents += WuxSheet.PageSetDisplay("Core", buildCurrencySection(
+                `<button class="wuxSidebarGiveButton" type="roll" value="!givejin @{character_id}"><span>${WuxDef.GetTitle("Gear_Give")}</span></button>`));
 
             // Points widgets for the current build page (keyed on Page, not PageSet).
             // Each page's points, in a collapsible Points section like the Stat Summary

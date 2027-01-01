@@ -10368,7 +10368,7 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                     project => `|||${project.read("waited")}`);
         },
 
-        // ─── Giving Items ───────────────────────────────────────────────────────────
+        // ─── Giving Items and Jin ───────────────────────────────────────────────────
 
         // The sheet's Inventory lists, by the name its Give buttons send (giveButton, WuxGS-Base.js).
         giveLists = { Equipment: "Item", Consumables: "Consumables", Gear: "Gear", Foods: "Foods" },
@@ -10383,9 +10383,12 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
             return (player != undefined ? player.get("_displayname") : "") || msg.who.replace(" (GM)", "");
         },
 
-        canGiveFrom = function (msg, character) {
+        // Whether the player may give from this character, with a whisper when not.
+        checkCanGive = function (msg, character) {
             const controllers = `${character.get("controlledby") || ""}`.split(",");
-            return playerIsGM(msg.playerid) || controllers.includes("all") || controllers.includes(msg.playerid);
+            const canGive = playerIsGM(msg.playerid) || controllers.includes("all") || controllers.includes(msg.playerid);
+            if (!canGive) whisperToPlayer(msg, `Only someone who controls ${character.get("name")} can give what they have.`);
+            return canGive;
         },
 
         getCharacterDisplayName = function (character) {
@@ -10395,12 +10398,63 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
             return target.displayName || character.get("name");
         },
 
-        // What stands in the way of giving any of an item, "" for nothing.
-        getGiveProblem = function (row, itemName, name) {
-            if (row == undefined || row.count + row.onBelt <= 0) return `${name} has no ${itemName} to give.`;
-            if (row.spare > 0) return "";
-            return row.onBelt > 0 ? `${name}'s ${itemName} is on the belt. Take it off to give it away.`
-                : `${name} has ${itemName} equipped. Unequip it to give it away.`;
+        // What an offer gives, an item or Jin: {title, spare, problem (why none can be given, ""
+        // for nothing), getCard(offerId), move(toId, count), getAmountText(count)}.
+        getGift = function (offer, name) {
+            return offer.catalog === "Jin" ? getJinGift(offer, name) : getItemGift(offer, name);
+        },
+
+        getItemGift = function (offer, name) {
+            const list = getInventoryList(offer.catalog);
+            const row = findInventoryRow(offer.charId, list.section, offer.itemName);
+            const spare = row != undefined ? row.spare : 0;
+            let problem = "";
+            if (row == undefined || row.count + row.onBelt <= 0) problem = `${name} has no ${offer.itemName} to give.`;
+            else if (spare <= 0) problem = row.onBelt > 0 ? `${name}'s ${offer.itemName} is on the belt. Take it off to give it away.`
+                : `${name} has ${offer.itemName} equipped. Unequip it to give it away.`;
+            return {
+                title: offer.itemName,
+                spare: spare,
+                problem: problem,
+                getCard: offerId => getGiveCard(row, offer.itemName, offerId),
+                move: (toId, count) => moveInventoryItem(offer.charId, toId, list, offer.itemName, count),
+                getAmountText: count => `${count} ${offer.itemName}`
+            };
+        },
+
+        getJinGift = function (offer, name) {
+            const jinVar = WuxDef.GetVariable("Jin");
+            const read = charId => parseFloat(new SandboxAttributeHandler(charId).parseString(jinVar, "", false)) || 0;
+            const write = (charId, jin) => setCharacterAttribute(charId, jinVar, `${Math.round(jin * 100) / 100}`);
+            const title = WuxDef.GetTitle("Jin");
+            const owned = read(offer.charId);
+            const spare = Math.max(0, Math.floor(owned));
+            return {
+                title: title,
+                spare: spare,
+                problem: spare > 0 ? "" : `${name} has no ${title} to give.`,
+                getCard: offerId => TargetReference.OptionCard.Header(title, WuxDef.GetTitle("Title_Currency"))
+                    + `<div class="sheet-wuxOptNote">${getGiveStat("To give", `${spare} J`)}</div>`
+                    + getGiveButton(offerId, spare, `How much of ${spare} J?`),
+                move: function (toId, count) {
+                    write(toId, read(toId) + count);
+                    write(offer.charId, owned - count);
+                },
+                getAmountText: count => `${count} J`
+            };
+        },
+
+        getGiveStat = function (title, text) {
+            return text !== "" ? `<span class="sheet-wuxCardStat">${title} <b>${text}</b></span> ` : "";
+        },
+
+        // The button that gives it. Roll20 asks the amount and the token when it is pressed;
+        // written out instead of as codes, it would try to now.
+        getGiveButton = function (offerId, spare, question) {
+            const amount = spare > 1 ? `&#63;{${question}|1}` : "1";
+            return TargetReference.OptionCard.Grid(1, [
+                TargetReference.OptionCard.Button("Choose Who Gets It", `giveitemto ${offerId}|||${amount}|||&#64;{target|Who gets it?|token_id}`, "primary")
+            ]);
         },
 
         // Why an item can't be given, as a card like the one Give sends.
@@ -10410,35 +10464,38 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
             WuxMessage.Send(messageObject, [`"${getPlayerName(msg)}"`]);
         },
 
-        // Content: "charId|||list|||item name". Give on an item's card: whispers the item to
-        // the player, with the button that gives it. Each card gives once (state.WuxGiveOffers),
-        // and a new one for the same item replaces the one before.
+        // Content: "charId|||list|||item name". Give on an item's card.
         commandGiveItem = function (msg, content) {
             const [charId, listName, itemName] = content.split("|||").map(part => part.trim());
-            const character = charId ? getObj("character", charId) : undefined;
-            const catalog = giveLists[listName];
-            if (character == undefined || catalog == undefined || !itemName) return;
-            if (!canGiveFrom(msg, character)) {
-                whisperToPlayer(msg, `Only someone who controls ${character.get("name")} can give their items.`);
-                return;
-            }
+            if (giveLists[listName] == undefined || !itemName) return;
+            sendGiveCard(msg, { charId: charId, catalog: giveLists[listName], itemName: itemName });
+        },
+
+        // Content: "charId". Give in the sidebar's Currency section.
+        commandGiveJin = function (msg, content) {
+            sendGiveCard(msg, { charId: content.trim(), catalog: "Jin", itemName: "" });
+        },
+
+        // Whispers what the offer gives to the player, with the button that gives it. Each card
+        // gives once (state.WuxGiveOffers), and a new one for the same thing replaces the one before.
+        sendGiveCard = function (msg, newOffer) {
+            const character = newOffer.charId ? getObj("character", newOffer.charId) : undefined;
+            if (character == undefined || !checkCanGive(msg, character)) return;
             const name = getCharacterDisplayName(character);
-            const row = findInventoryRow(charId, getInventoryList(catalog).section, itemName);
-            const problem = getGiveProblem(row, itemName, name);
-            if (problem !== "") {
-                whisperGiveProblem(msg, name, itemName, problem);
+            const gift = getGift(newOffer, name);
+            if (gift.problem !== "") {
+                whisperGiveProblem(msg, name, gift.title, gift.problem);
                 return;
             }
 
             const offers = state.WuxGiveOffers = state.WuxGiveOffers || {};
             Object.keys(offers).forEach(function (id) {
-                const offer = offers[id];
-                if (offer.charId === charId && offer.catalog === catalog && offer.itemName === itemName) delete offers[id];
+                if (["charId", "catalog", "itemName"].every(key => offers[id][key] === newOffer[key])) delete offers[id];
             });
             const offerId = `${Date.now().toString(36)}${randomInteger(1000000).toString(36)}`;
-            offers[offerId] = { charId: charId, catalog: catalog, itemName: itemName };
+            offers[offerId] = newOffer;
 
-            const messageObject = new SystemInfoMessage(getGiveCard(row, itemName, offerId));
+            const messageObject = new SystemInfoMessage(gift.getCard(offerId));
             messageObject.setSender(name);
             WuxMessage.Send(messageObject, [`"${getPlayerName(msg)}"`]);
         },
@@ -10449,20 +10506,15 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                 const text = row.get(getGearField(key), slot).trim();
                 return text === "0" ? "" : text;
             };
-            const stat = (title, text) => text !== "" ? `<span class="sheet-wuxCardStat">${title} <b>${text}</b></span> ` : "";
             const group = [read("ItemGroup"), read("ItemGroup", "max")].filter(text => text !== "").join(", ");
 
             let output = card.Header(itemName, group);
-            output += `<div class="sheet-wuxOptNote">${stat("To give", `${row.spare}`)}${stat("Bulk", row.get(getGearField("ItemBulk")))}${stat("Value", read("ItemBaseValue") !== "" ? `${read("ItemBaseValue")} J` : "")}</div>`;
+            output += `<div class="sheet-wuxOptNote">${getGiveStat("To give", `${row.spare}`)}${getGiveStat("Bulk", row.get(getGearField("ItemBulk")))}${getGiveStat("Value", read("ItemBaseValue") !== "" ? `${read("ItemBaseValue")} J` : "")}</div>`;
             if (read("ItemTrait") !== "") output += `<div class="sheet-wuxOptNote">${read("ItemTrait")}</div>`;
             if (read("ItemDescription") !== "") output += `<div class="sheet-wuxCardDesc">${read("ItemDescription").replace(/\n/g, "<br />")}</div>`;
-            // Roll20 asks these when the button is pressed; written out, it would try to now.
-            const amount = row.spare > 1 ? `&#63;{How many of ${row.spare}?|1}` : "1";
             output += card.Section("Give");
             if (row.isEquipped) output += `<div class="sheet-wuxOptNote">The equipped one stays. Unequip it to give it too.</div>`;
-            return output + card.Grid(1, [
-                card.Button("Choose Who Gets It", `giveitemto ${offerId}|||${amount}|||&#64;{target|Who gets it?|token_id}`, "primary")
-            ]);
+            return output + getGiveButton(offerId, row.spare, `How many of ${row.spare}?`);
         },
 
         // Content: "offerId|||amount|||tokenId", the button on a Give card. Anything refused
@@ -10476,14 +10528,11 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                 whisperToPlayer(msg, "That Give card was already used, or a newer one took its place. Press Give on the sheet for another.");
                 return;
             }
-            if (!canGiveFrom(msg, character)) {
-                whisperToPlayer(msg, `Only someone who controls ${character.get("name")} can give their items.`);
-                return;
-            }
+            if (!checkCanGive(msg, character)) return;
             const token = tokenId ? getObj("graphic", tokenId) : undefined;
             const receiver = token != undefined && token.get("represents") ? getObj("character", token.get("represents")) : undefined;
             if (receiver == undefined) {
-                whisperToPlayer(msg, "That token has no character sheet to put the item on. Choose another.");
+                whisperToPlayer(msg, "That token has no character sheet, so it can't be given anything. Choose another.");
                 return;
             }
             const name = getCharacterDisplayName(character);
@@ -10491,22 +10540,20 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                 whisperToPlayer(msg, `${name} already has it. Choose another token.`);
                 return;
             }
-            const list = getInventoryList(offer.catalog);
-            const row = findInventoryRow(offer.charId, list.section, offer.itemName);
-            const problem = getGiveProblem(row, offer.itemName, name);
-            if (problem !== "") {
-                whisperGiveProblem(msg, name, offer.itemName, problem);
+            const gift = getGift(offer, name);
+            if (gift.problem !== "") {
+                whisperGiveProblem(msg, name, gift.title, gift.problem);
                 return;
             }
             const count = /^\d+$/.test(amount) ? parseInt(amount) : 0;
-            if (count < 1 || count > row.spare) {
-                whisperToPlayer(msg, `${name} can give 1 to ${row.spare} ${offer.itemName}. Press the button again.`);
+            if (count < 1 || count > gift.spare) {
+                whisperToPlayer(msg, `${name} can give 1 to ${gift.getAmountText(gift.spare)}. Press the button again.`);
                 return;
             }
 
             delete offers[offerId];
-            moveInventoryItem(offer.charId, receiver.get("_id"), list, offer.itemName, count);
-            sendCraftMessage(name, [`${name} gives ${token.get("name") || getCharacterDisplayName(receiver)} ${count} ${offer.itemName}`]);
+            gift.move(receiver.get("_id"), count);
+            sendCraftMessage(name, [`${name} gives ${token.get("name") || getCharacterDisplayName(receiver)} ${gift.getAmountText(count)}`]);
         },
 
         commandRest = function (msg) {
@@ -11118,6 +11165,9 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                     break;
                 case "!giveitem":
                     commandGiveItem(msg, content);
+                    break;
+                case "!givejin":
+                    commandGiveJin(msg, content);
                     break;
                 case "!giveitemto":
                     commandGiveItemTo(msg, content);

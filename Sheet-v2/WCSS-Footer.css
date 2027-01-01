@@ -5616,6 +5616,32 @@ div.wuxButton.wuxManualButton:hover span {
     font-weight: bold;
 }
 
+/* Gives Jin to a token's character (buildCurrencySection, WuxGS-MainSheet.js): the item
+   cards' Give green. */
+.wuxCharacterSheet .wuxFloatSidebar .wuxSidebarCurrency .wuxSidebarGiveButton
+{
+    flex: 0 0 auto;
+    height: 26px;
+    margin: 0;
+    padding: 0 10px;
+    box-sizing: border-box;
+    border: 1px solid #6fa982;
+    border-radius: 0;
+    background: linear-gradient(to bottom, #35674a, #244a35);
+    box-shadow: none;
+    text-shadow: none;
+    color: #f7f3ee;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 12px;
+    font-weight: bold;
+    line-height: 24px;
+}
+
+.wuxCharacterSheet .wuxFloatSidebar .wuxSidebarCurrency .wuxSidebarGiveButton:hover
+{
+    border-color: #f0cd7f;
+}
+
 /* Cooking Event card */
 .wuxCookCard
 {
@@ -6285,6 +6311,7 @@ div.wuxButton.wuxManualButton:hover span {
 .wuxFocusEnd::before,
 .wuxFocusFree::before,
 .wuxTechTurnEndButton::before,
+.wuxSidebarGiveButton::before,
 .wuxPhaseButton::before
 {
     display: none !important;
