@@ -1037,6 +1037,26 @@ var WuxWorkerGeneral = WuxWorkerGeneral || (function () {
                     tier > 0 ? getLoreCalculation(attrHandler, tier) : undefined]);
             });
             attributeHandler.run();
+        },
+
+        // The header's wealth chip: opens the sidebar on Currency, with its other sections
+        // closed. updates: the sidebar's fields (GetOpenCurrencyUpdates, WuxGS-MainSheet.js).
+        // The chip's box is unticked again, so the next click works too. A closed sidebar slides
+        // out by itself; for an open one, the slide field goes between "1" and "2", each of
+        // which plays the slide again.
+        openCurrency = function (eventinfo, updates) {
+            if (eventinfo.newValue !== "on") {
+                return;
+            }
+            let sidebarVar = WuxDef.GetVariable("Page_Sidebar");
+            let slideVar = WuxDef.GetVariable("Page_Sidebar", "_slide");
+            getAttrs([sidebarVar, slideVar], function (values) {
+                let slide = values[sidebarVar] !== "on" ? "0" : values[slideVar] === "1" ? "2" : "1";
+                setAttrs(Object.assign({
+                    [WuxDef.GetVariable("Page_Sidebar", "_currency")]: "0",
+                    [slideVar]: slide
+                }, updates), {silent: true});
+            });
         }
 
     return {
@@ -1067,7 +1087,8 @@ var WuxWorkerGeneral = WuxWorkerGeneral || (function () {
         ClosePopup: closePopup,
         OpenStatMoreInfo: openStatMoreInfo,
         OpenGeneralLoreMoreInfo: openGeneralLoreMoreInfo,
-        OpenLoreMoreInfo: openLoreMoreInfo
+        OpenLoreMoreInfo: openLoreMoreInfo,
+        OpenCurrency: openCurrency
     };
 }());
 

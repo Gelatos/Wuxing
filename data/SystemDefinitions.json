@@ -2556,6 +2556,11 @@
       "Group": "Gear"
     },
     {
+      "Name": "Sell",
+      "Title": "Sell",
+      "Group": "Gear"
+    },
+    {
       "Name": "Remove",
       "Title": "Remove",
       "Group": "Gear"

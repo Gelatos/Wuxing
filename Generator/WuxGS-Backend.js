@@ -1074,6 +1074,7 @@ var PopupBuilder = PopupBuilder || (function () {
             output += listenerToggleItemSelected();
             output += listenerInspectPopupButtons();
             output += listenerOpenManual();
+            output += listenerOpenCurrency();
             output += listenerCloseManual();
             output += listenerOpenManualForStatus();
             output += listenerOpenManualForSkillExpertise();
@@ -1249,6 +1250,11 @@ var PopupBuilder = PopupBuilder || (function () {
         listenerPopulateItemTechniqueOnOpen = function (repeaterId) {
             return WuxSheetBackend.OnChange([`${WuxDef.GetVariable(repeaterId)}:${WuxDef.GetVariable("Gear_ItemOpen")}`],
                 `WuxWorkerInspectPopup.PopulateItemAssociatedTechnique(eventinfo, "${repeaterId}")`, true);
+        },
+        // The Inventory header's wealth chip (buildSideTab, WuxGS-MainSheet.js).
+        listenerOpenCurrency = function () {
+            return WuxSheetBackend.OnChange([WuxDef.GetVariable("Page_Sidebar", "_currency")],
+                `WuxWorkerGeneral.OpenCurrency(eventinfo, ${JSON.stringify(WuxSheetSidebar.GetOpenCurrencyUpdates())})`, true);
         },
         // The nav-row "?" button (WuxGS-Base.js's buildManualOpenButton) - same
         // single-attribute popup-open trigger as listenerSeeAllPerkTechniques

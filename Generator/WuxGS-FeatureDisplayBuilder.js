@@ -30,11 +30,12 @@ class BaseFeatureDisplayBuilder {
 
     // The card itself: header (title row, controls, info strip) then body, with
     // extraContents (an item's technique section, a popup's quantity bar) at the
-    // bottom. The hidden flag in front of it carries the action type or item group,
+    // bottom and topContents (an owned item's buttons) above it all. The hidden flag in front of it carries the action type or item group,
     // which colours the card's left edge (WCSS-Footer.css, "Feature cards").
-    printCard (extraContents) {
+    printCard (extraContents, topContents) {
         return `${this.printAccentFlag()}
             <div class="wuxFeatCard">
+                ${topContents || ""}
                 ${this.printHeaderBlock()}
                 ${this.printInfoBlock()}
                 ${extraContents}
@@ -839,7 +840,7 @@ class BaseItemDisplayBuilder extends BaseFeatureDisplayBuilder {
     }
     printBaseValue() {}
     printBaseValueField (contents) {
-        return this.printCellField("", "Value", `${contents}<span class="wuxFeatUnit"> J</span>`, this.printPerFive());
+        return this.printCellField("", "Value", `${contents}<span class="wuxFeatUnit">${WuxSheetMain.JinCoin()}</span>`, this.printPerFive());
     }
     printItemType() {
         return "";

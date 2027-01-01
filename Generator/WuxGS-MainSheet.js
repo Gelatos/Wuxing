@@ -662,6 +662,12 @@ var WuxSheetMain = WuxSheetMain || (function () {
             };
         }()),
 
+        // The Jin icon, after an amount: a round coin with a square hole, drawn in the text's
+        // colour (WCSS-Footer.css). Amounts inside a sentence stay "12 J".
+        jinCoin = function () {
+            return `<span class="wuxJinCoin" title="${WuxDef.GetTitle("Jin")}"></span>`;
+        },
+
         slotDisplay = function (label, stateAttrName, currentAttrName, maxAttrName) {
             return `<div class="wuxSlotSection"><span class="wuxSlotLabel">${label}</span><input type="hidden" class="wuxSlotStateFlag" name="${stateAttrName}" value="0"><span class="wuxSlotData"><span name="${currentAttrName}" value="0">0</span> / <span name="${maxAttrName}">0</span></span></div>`;
         },
@@ -922,6 +928,7 @@ var WuxSheetMain = WuxSheetMain || (function () {
         InteractionElement: interactionElement,
         Chat: chat,
         Language: language,
+        JinCoin: jinCoin,
         SlotDisplay: slotDisplay,
         PoolSlotDisplay: poolSlotDisplay,
         PoolPointsDisplay: poolPointsDisplay,
@@ -1396,6 +1403,9 @@ var WuxSheetSidebar = WuxSheetSidebar || (function () {
     };
     'use strict';
 
+    // Every sidebarSection's open/closed field, and its value while closed.
+    const sectionClosedStates = {};
+
     const build = function (contents) {
             // Full-screen click-to-close backdrop, shown only in the narrow-window overlay
             // mode (see the media query in WCSS-Base.css) while the sidebar is expanded -
@@ -1405,7 +1415,11 @@ var WuxSheetSidebar = WuxSheetSidebar || (function () {
             let overlayBackdrop = `<div class="wuxSidebarOverlayBackdrop">
         <input type="checkbox" name="${WuxDef.GetAttribute("Page_Sidebar")}" value="0">
         </div>`;
+            // Changes when the wealth chip is clicked with the sidebar already open, so the
+            // slide plays again (WuxWorkerGeneral.OpenCurrency; "Sidebar slide", WCSS-Base.css).
+            let slideFlag = `<input type="hidden" class="wuxSidebarSlide-flag" name="${WuxDef.GetAttribute("Page_Sidebar", "_slide")}" value="0">`;
             return `${overlayBackdrop}
+        ${slideFlag}
         <div class="wuxFloatSidebar">
         ${expandableTab(contents)}
         </div>`;
@@ -1459,6 +1473,7 @@ var WuxSheetSidebar = WuxSheetSidebar || (function () {
         // swap to the "Inverse" classes, which WCSS-Base.css shows on the opposite flag value.
         sidebarSection = function (title, fieldName, contents, className, defaultClosed) {
             let inv = defaultClosed ? "Inverse" : "";
+            sectionClosedStates[fieldName.replace("attr_", "")] = defaultClosed ? "0" : "on";
             return `<div class="wuxSidebarSection${className ? ` ${className}` : ""}">
             <div class="wuxSidebarSectionHeader">
                 <input type="checkbox" class="wuxSidebarSectionToggle" name="${fieldName}">
@@ -1469,7 +1484,7 @@ var WuxSheetSidebar = WuxSheetSidebar || (function () {
                 <span class="wuxSidebarSectionTitle">${title}</span>
             </div>
             <input type="hidden" class="wuxSidebarSectionBody-flag" name="${fieldName}">
-            <div class="wuxSidebarSectionBody${inv}">${contents}</div>
+            <div class="wuxSidebarSectionSlide${inv}"><div class="wuxSidebarSectionClip"><div class="wuxSidebarSectionBody${inv}">${contents}</div></div></div>
             </div>`;
         },
 
@@ -1629,7 +1644,7 @@ var WuxSheetSidebar = WuxSheetSidebar || (function () {
             let contents = `<div class="wuxSidebarCurrency">
                 <span class="wuxSidebarCurrencyLabel">${jinDef.getTitle()}</span>
                 <input type="number" class="wuxSidebarCurrencyInput" name="${jinDef.getAttribute()}" value="0">
-                <span class="wuxSidebarCurrencyUnit">J</span>
+                <span class="wuxSidebarCurrencyUnit">${WuxSheetMain.JinCoin()}</span>
                 ${giveButton || ""}
             </div>`;
             return sidebarSection(titleDefinition.getTitle(), titleDefinition.getAttribute(), contents, "wuxSidebarCurrencySection");
@@ -1730,8 +1745,19 @@ var WuxSheetSidebar = WuxSheetSidebar || (function () {
             contents += `<div class="${techDebugClasses}">${buildTechDebugSection()}</div>`;
 
             return build(contents);
+        },
+
+        // For the header's wealth chip (WuxWorkerGeneral.OpenCurrency): what to write to open
+        // the sidebar with every section closed but Currency.
+        getOpenCurrencyUpdates = function () {
+            buildAll();
+            return Object.assign({}, sectionClosedStates, {
+                [WuxDef.GetVariable("Title_Currency")]: "0",
+                [WuxDef.GetVariable("Page_Sidebar")]: "on"
+            });
         };
     return {
+        GetOpenCurrencyUpdates: getOpenCurrencyUpdates,
         Build: build,
         AttributeSection: attributeSection,
         CollapsibleHeader: collapsibleHeader,
@@ -1862,7 +1888,9 @@ var WuxSheetNavigation = WuxSheetNavigation || (function () {
         },
 
         buildSideTab = function () {
-            let jinDisplay = `<div class="wuxSlotSection"><span class="wuxSlotLabel">${WuxDef.GetTitle("Title_YourJin")}</span><span class="wuxSlotData"><span name="${WuxDef.GetAttribute("Jin")}"></span><span> J</span></span></div>`;
+            // The character's Jin. A click opens the sidebar on its Currency section
+            // (WuxWorkerGeneral.OpenCurrency, which also unticks the box).
+            let jinDisplay = `<div class="wuxSlotSection wuxWealthChip" title="${WuxDef.GetTitle("Title_YourJin")}"><input type="checkbox" name="${WuxDef.GetAttribute("Page_Sidebar", "_currency")}"><span class="wuxSlotData"><span name="${WuxDef.GetAttribute("Jin")}"></span>${WuxSheetMain.JinCoin()}</span></div>`;
             let contents = WuxSheet.PageDisplay("Gear", `<div class="wuxGearHeaderTools">${buildDeleteModeButton()}${jinDisplay}</div>`);
 
             for (let pageSet of Object.keys(finishFields)) {

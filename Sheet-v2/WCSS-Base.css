@@ -1622,16 +1622,61 @@ input[type=hidden].wuxSidebarSectionCaret-flag[value="on"] + .wuxSidebarSectionC
     border-left: 2px solid #dcb86a;
 }
 
-input[type=hidden].wuxSidebarSectionBody-flag[value="on"] + .wuxSidebarSectionBody {
-    display: none;
+/* Opening and closing slides the body's height: the wrapper's one grid row goes between its
+   contents' height and nothing. While closed the body is also hidden, once the slide is done,
+   so nothing in it can be reached. Open is "inherit", as the closed sidebar hides everything
+   in it. */
+.wuxFloatSidebar .wuxSidebarSectionSlide,
+input[type=hidden].wuxSidebarSectionBody-flag[value="on"] + .wuxSidebarSectionSlideInverse {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 1fr;
+    visibility: inherit;
+    opacity: 1;
+    transition: grid-template-rows 0.22s ease, opacity 0.22s ease, visibility 0s linear 0s;
 }
 
-.wuxFloatSidebar .wuxSidebarSectionBodyInverse {
-    display: none;
+.wuxFloatSidebar .wuxSidebarSectionSlideInverse,
+input[type=hidden].wuxSidebarSectionBody-flag[value="on"] + .wuxSidebarSectionSlide {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    opacity: 0;
+    transition: grid-template-rows 0.22s ease, opacity 0.22s ease, visibility 0s linear 0.22s;
 }
 
-input[type=hidden].wuxSidebarSectionBody-flag[value="on"] + .wuxSidebarSectionBodyInverse {
-    display: block;
+/* Cut off at the slide's edge while closed or moving, but not once open: the Speak menu, the
+   Spirit list and the emote preview reach past their section. */
+@keyframes wuxSidebarSectionCut {
+    from, to {
+        overflow: hidden;
+    }
+}
+
+.wuxFloatSidebar .wuxSidebarSectionClip {
+    position: relative;
+    min-height: 0;
+    overflow: visible;
+    animation: wuxSidebarSectionCut 0.22s linear;
+}
+
+.wuxFloatSidebar .wuxSidebarSectionSlideInverse .wuxSidebarSectionClip,
+input[type=hidden].wuxSidebarSectionBody-flag[value="on"] + .wuxSidebarSectionSlide .wuxSidebarSectionClip {
+    overflow: hidden;
+    animation: none;
+}
+
+input[type=hidden].wuxSidebarSectionBody-flag[value="on"] + .wuxSidebarSectionSlideInverse .wuxSidebarSectionClip {
+    overflow: visible;
+    animation: wuxSidebarSectionCut 0.22s linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .wuxCharacterSheet .wuxFloatSidebar .wuxSidebarSection .wuxSidebarSectionBody-flag + .wuxSidebarSectionSlide,
+    .wuxCharacterSheet .wuxFloatSidebar .wuxSidebarSection .wuxSidebarSectionBody-flag + .wuxSidebarSectionSlideInverse {
+        transition: none;
+    }
 }
 
 /* Settings: blue, like its switches. */
@@ -4033,7 +4078,45 @@ input[type=hidden].wuxSidebar-Flag[value="on"] ~ .wuxSheetBody .wuxFloatSidebar 
     transition-delay: 0s;
 }
 
+/* The same slide for a sidebar that is already open, when the header's wealth chip is clicked
+   (wuxSidebarSlide-flag, WuxGS-MainSheet.js). The margin makes up the missing width, so the
+   page beside it stays still. Two copies, as only a change of name starts an animation again. */
+@keyframes wuxSidebarSlideOne {
+    from {
+        width: 10px;
+        margin-right: 233px;
+    }
+    to {
+        width: 240px;
+        margin-right: 3px;
+    }
+}
+
+@keyframes wuxSidebarSlideTwo {
+    from {
+        width: 10px;
+        margin-right: 233px;
+    }
+    to {
+        width: 240px;
+        margin-right: 3px;
+    }
+}
+
+.wuxCharacterSheet .wuxSidebarSlide-flag[value="1"] + .wuxFloatSidebar {
+    animation: wuxSidebarSlideOne 0.25s ease;
+}
+
+.wuxCharacterSheet .wuxSidebarSlide-flag[value="2"] + .wuxFloatSidebar {
+    animation: wuxSidebarSlideTwo 0.25s ease;
+}
+
 @media (prefers-reduced-motion: reduce) {
+    .wuxCharacterSheet .wuxSidebarSlide-flag[value="1"] + .wuxFloatSidebar,
+    .wuxCharacterSheet .wuxSidebarSlide-flag[value="2"] + .wuxFloatSidebar {
+        animation: none;
+    }
+
     .wuxCharacterSheet .wuxFloatSidebar,
     .wuxCharacterSheet .wuxSheetBody .wuxMainContent,
     .wuxCharacterSheet .wuxFloatSidebar .wuxTab {
@@ -4138,16 +4221,31 @@ input[type=hidden].wuxSidebar-Flag[value="on"] ~ .wuxSheetBody .wuxFloatSidebar 
     font-size: 13px;
 }
 
-/* Your Wealth in the nav bar (Gear page): the slot chip in the nav's ink and gold, the
-   height of a sub-page tab. */
+/* The character's Jin in the nav bar (Gear page): the slot chip in the nav's ink and gold,
+   the height of a sub-page tab. A click opens the sidebar's Currency section. */
 .wuxFloatHeader .wuxStickySideTab .wuxSlotSection {
     margin: 0 4px 0 0;
     background: #17100e;
     border-color: #251a17;
 }
 
-.wuxFloatHeader .wuxStickySideTab .wuxSlotSection .wuxSlotLabel {
-    color: #b0a283;
-    background: #110c0a;
-    border-right-color: #251a17;
+.wuxFloatHeader .wuxStickySideTab .wuxWealthChip {
+    position: relative;
+}
+
+.wuxFloatHeader .wuxStickySideTab .wuxWealthChip input {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 1;
+}
+
+.wuxCharacterSheet .wuxFloatHeader .wuxStickySideTab .wuxWealthChip:hover {
+    background: #1d1411;
+    border-color: #d4ac4f;
 }

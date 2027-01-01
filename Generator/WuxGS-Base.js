@@ -797,7 +797,7 @@ var DisplayGearSheet = DisplayGearSheet || (function () {
                         ${WuxSheetMain.Button(WuxDef.GetAttribute("Gear_Equip"), addToBeltDef.getTitle(), "wuxRepeatingTechActionButton wuxGearHeadButton wuxGearHeadBelt")}`;
 
                     return WuxSheetMain.HiddenField(getGearAttribute("ItemIsVisible"),
-                        itemRow(headActions, giveButton("Consumables") + deleteButton(), "belt"));
+                        itemRow(headActions, giveButton("Consumables") + sellButton("Consumables") + deleteButton(), "belt"));
                 },
 
                 // The belt: one tile per consumable slot, each holding one equipped unit
@@ -838,7 +838,7 @@ var DisplayGearSheet = DisplayGearSheet || (function () {
 
                 // What is used in one list, what things are made from in another (kindList).
                 storedGear = function () {
-                    let rowContents = itemRow(buyPopupButton("wuxGearHeadButton wuxGearHeadBuy"), giveButton("Gear") + deleteButton());
+                    let rowContents = itemRow(buyPopupButton("wuxGearHeadButton wuxGearHeadBuy"), giveButton("Gear") + sellButton("Gear") + deleteButton());
                     return `<div class="wuxGearSection">${WuxSheetMain.Header("Tools and Supplies")}
                             ${kindList("RepeatingGear", "wuxKindItems", rowContents)}</div>
                         <div class="wuxGearSection">${WuxSheetMain.Header("Crafting Materials")}
@@ -855,7 +855,7 @@ var DisplayGearSheet = DisplayGearSheet || (function () {
                     let cookButtonValue = `!addingredient @{${itemNameVar}}|||@{${itemCountVar}}|||@{character_name}`;
                     let cookButton = `<button class="wuxRepeatingTechActionButton wuxActUse wuxGearHeadButton wuxGearHeadCook" type="roll" value="${cookButtonValue}"><span>${cookDef.getTitle("")}</span></button>`;
                     let buyButton = buyPopupButton("wuxGearHeadButton wuxGearHeadBuy");
-                    let moreButtons = giveButton("Foods") + deleteButton();
+                    let moreButtons = giveButton("Foods") + sellButton("Foods") + deleteButton();
 
                     // An ingredient's header shows Cook during a cooking event and Buy otherwise
                     // (WCSS-Footer.css, wuxCookActive-flag), so its card has a Buy for then. The
@@ -993,7 +993,7 @@ var DisplayGearSheet = DisplayGearSheet || (function () {
                 // sidebar's Settings (buildSettingsSection, WuxGS-MainSheet.js).
                 addRepeaterContentsEquipment = function () {
                     return WuxSheetMain.HiddenField(getGearAttribute("ItemIsVisible"),
-                        itemRow(equipPill(), giveButton("Equipment") + deleteButton(), "equip"));
+                        itemRow(equipPill(), giveButton("Equipment") + sellButton("Equipment") + deleteButton(), "equip"));
                 },
 
                 getGearAttribute = function (attribute, suffix) {
@@ -1088,6 +1088,15 @@ var DisplayGearSheet = DisplayGearSheet || (function () {
                     return `<button class="wuxRepeatingTechActionButton wuxActUse wuxGearGiveButton" type="roll" value="!giveitem @{character_id}|||${listName}|||@{${itemNameVar}}"><span>${WuxDef.GetTitle("Gear_Give")}</span></button>`;
                 },
 
+                // Asks how many, then sells them for half their value (!sellitem, WAPI-Adventure.js).
+                // listName: as for giveButton.
+                sellButton = function (listName) {
+                    let gearDef = WuxDef.Get("Gear");
+                    let itemNameVar = gearDef.getVariable(`-${WuxDef.GetVariable("ItemName")}`);
+                    let itemCountVar = gearDef.getVariable(`-${WuxDef.GetVariable("ItemCount")}`);
+                    return `<button class="wuxRepeatingTechActionButton wuxActUse wuxGearSellButton" type="roll" value="!sellitem @{character_id}|||${listName}|||@{${itemNameVar}}|||?{Sell how many of @{${itemCountVar}} for half their value?|1}"><span>${WuxDef.GetTitle("Gear_Sell")}</span></button>`;
+                },
+
                 // Use on a drink or drug (!useitem, WAPI-Adventure.js), or None left at 0. The
                 // styles show it only for the items that do something (WuxActiveEffects), by the
                 // row's name, so rows stored before this have it too.
@@ -1131,6 +1140,7 @@ var DisplayGearSheet = DisplayGearSheet || (function () {
                 // editableCount: puts the editable Quantity row (with Remove One / Add
                 // One) under the card's title (stored consumables; the Equipment, Gear
                 // and Food lists show theirs in the row header instead - itemRow).
+                // buttons: what the player can do with the item, first in the card.
                 buildOwnedItemCard = function (countAttribute, editableCount, buttons) {
                     let itemDisplayBuilder = new ItemRepeaterDisplayBuilder(WuxDef.Get("Gear"));
                     if (countAttribute) {
@@ -1142,7 +1152,7 @@ var DisplayGearSheet = DisplayGearSheet || (function () {
                     }
                     let buttonRow = buttons != undefined ? `<div class="wuxEquipableButtonRow">${buttons}</div>` : "";
                     return `<div class="wuxFeature">
-                        ${itemDisplayBuilder.printCard(`${DisplayActionSheet.PrintCatalogItemTechniqueSection("Gear")}${buttonRow}`)}
+                        ${itemDisplayBuilder.printCard(`${DisplayActionSheet.PrintCatalogItemTechniqueSection("Gear")}`, buttonRow)}
                     </div>`;
                 },
 
@@ -2503,12 +2513,12 @@ var DisplayPopups = DisplayPopups || (function () {
                         </div>
                         <div class="wuxBuyLine">
                             <span class="wuxBuyLabel">Your Wealth</span>
-                            <span class="wuxBuyFigure"><span name="${WuxDef.GetAttribute("Jin")}"></span> J</span>
+                            <span class="wuxBuyFigure"><span name="${WuxDef.GetAttribute("Jin")}"></span>${WuxSheetMain.JinCoin()}</span>
                         </div>
                         <input type="hidden" class="wuxBuyAfford-flag" name="${affordAttr}" value="on">
                         <div class="wuxBuyLine wuxBuyCost">
                             <span class="wuxBuyLabel">Cost</span>
-                            <span class="wuxBuyFigure"><span name="${buyDef.getAttribute("cost")}"></span> J</span>
+                            <span class="wuxBuyFigure"><span name="${buyDef.getAttribute("cost")}"></span>${WuxSheetMain.JinCoin()}</span>
                         </div>
                         <div class="wuxBuyButtons">
                             ${WuxSheetMain.Button(activeAttr, "Cancel", "wuxBuyCancel")}
@@ -3408,8 +3418,8 @@ var DisplayPopups = DisplayPopups || (function () {
 
                     let costDef = WuxDef.Get("Title_InspectionItemCost");
                     let jinAndCost = WuxSheetMain.HiddenField(WuxDef.GetAttribute("Popup_InspectShowAdd", "2"),
-                        `<div class="wuxSlotSection"><span class="wuxSlotLabel">${WuxDef.GetTitle("Title_YourJin")}</span><span class="wuxSlotData"><span name="${WuxDef.GetAttribute("Jin")}"></span><span> J</span></span></div>` +
-                        `<div class="wuxSlotSection"><span class="wuxSlotLabel">${costDef.getTitle()}</span><span class="wuxSlotData"><span name="${costDef.getAttribute()}"></span></span></div>`);
+                        `<div class="wuxSlotSection"><span class="wuxSlotLabel">${WuxDef.GetTitle("Title_YourJin")}</span><span class="wuxSlotData"><span name="${WuxDef.GetAttribute("Jin")}"></span>${WuxSheetMain.JinCoin()}</span></div>` +
+                        `<div class="wuxSlotSection"><span class="wuxSlotLabel">${costDef.getTitle()}</span><span class="wuxSlotData"><span name="${costDef.getAttribute()}"></span>${WuxSheetMain.JinCoin()}</span></div>`);
 
                     // Style Points - same wealth-display section as Jin/Cost above, but
                     // for the style adding system (performStyleFilterInspection,

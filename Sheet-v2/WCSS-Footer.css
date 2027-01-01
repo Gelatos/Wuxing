@@ -5090,7 +5090,29 @@ div.wuxButton.wuxManualButton:hover span {
     display: none;
 }
 
-.wuxGearItemBody .wuxFeatCard .wuxEquipableButtonRow .wuxGearDeleteButton
+/* No line under the details: an item without effects or a technique has nothing below it. */
+.wuxCharacterSheet .wuxSheetBody .wuxGearItemBody .wuxFeature .wuxFeatCard > .wuxFeatHead
+{
+    border-bottom: none;
+}
+
+/* What can be done with the item: a strip at the top of the card, before its details. */
+.wuxGearItemBody .wuxFeatCard .wuxEquipableButtonRow
+{
+    align-items: center;
+    gap: 6px;
+    border-bottom: 1px solid #7a5628;
+}
+
+/* Roll20's own roll button margin and text shadow would set Give and Sell apart from the
+   others. */
+.wuxCharacterSheet .wuxSheetBody .wuxGearItemBody .wuxFeatCard .wuxEquipableButtonRow .wuxRepeatingTechActionButton
+{
+    margin: 0;
+    text-shadow: none;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxGearItemBody .wuxFeatCard .wuxEquipableButtonRow .wuxRepeatingTechActionButton.wuxGearDeleteButton
 {
     margin-left: auto;
 }
@@ -5644,10 +5666,67 @@ div.wuxButton.wuxManualButton:hover span {
     display: none;
 }
 
+/* The Jin icon (WuxSheetMain.JinCoin): a coin with a square hole, in the size and colour of
+   the text it follows. The four bars around the hole are its background, so the hole shows
+   whatever is behind the coin. */
+.wuxJinCoin
+{
+    display: inline-block;
+    position: relative;
+    box-sizing: border-box;
+    width: 15px;
+    height: 15px;
+    margin: -2px 0 0 5px;
+    border-radius: 50%;
+    vertical-align: middle;
+    background:
+        linear-gradient(currentColor, currentColor) left top / 100% 5px no-repeat,
+        linear-gradient(currentColor, currentColor) left bottom / 100% 5px no-repeat,
+        linear-gradient(currentColor, currentColor) left top / 5px 100% no-repeat,
+        linear-gradient(currentColor, currentColor) right top / 5px 100% no-repeat;
+}
+
+/* The coin's rim. */
+.wuxJinCoin::after
+{
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 11px;
+    height: 11px;
+    box-sizing: border-box;
+    border: 1px solid rgba(23, 16, 14, 0.5);
+    border-radius: 50%;
+}
+
+.wuxSidebarCurrencyUnit .wuxJinCoin
+{
+    margin-left: 0;
+}
+
+/* Gold where the text beside it isn't: item cards, and the Buy popup's parchment (red there
+   when the cost is too high, as the amount is). */
+.wuxFeatCard .wuxFeatUnit .wuxJinCoin
+{
+    color: #f2d68a;
+}
+
+.wuxBuyFigure .wuxJinCoin
+{
+    color: #a87420;
+}
+
+.wuxBuyAfford-flag[value="0"] + .wuxBuyCost .wuxBuyFigure .wuxJinCoin
+{
+    color: #a3241d;
+}
+
 /* Sidebar Currency: Jin as one editable figure. */
 .wuxSidebarCurrency
 {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 8px;
     padding: 2px 4px 2px 0;
@@ -5665,7 +5744,8 @@ div.wuxButton.wuxManualButton:hover span {
 
 .wuxCharacterSheet .wuxFloatSidebar .wuxSidebarCurrency .wuxSidebarCurrencyInput
 {
-    flex: 1 1 auto;
+    /* Leaves room for its label and coin, but not for Give, which goes on the next line. */
+    flex: 1 1 calc(100% - 75px);
     width: 0;
     min-width: 0;
     height: 26px;
@@ -5691,12 +5771,12 @@ div.wuxButton.wuxManualButton:hover span {
 }
 
 /* Gives Jin to a token's character (buildCurrencySection, WuxGS-MainSheet.js): the item
-   cards' Give green. */
+   cards' Give green, small, on its own line under the amount. */
 .wuxCharacterSheet .wuxFloatSidebar .wuxSidebarCurrency .wuxSidebarGiveButton
 {
     flex: 0 0 auto;
-    height: 26px;
-    margin: 0;
+    height: 20px;
+    margin: 0 0 0 auto;
     padding: 0 10px;
     box-sizing: border-box;
     border: 1px solid #6fa982;
@@ -5706,9 +5786,9 @@ div.wuxButton.wuxManualButton:hover span {
     text-shadow: none;
     color: #f7f3ee;
     font-family: Helvetica, Arial, sans-serif;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: bold;
-    line-height: 24px;
+    line-height: 18px;
 }
 
 .wuxCharacterSheet .wuxFloatSidebar .wuxSidebarCurrency .wuxSidebarGiveButton:hover

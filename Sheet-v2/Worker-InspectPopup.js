@@ -464,7 +464,7 @@ class InspectCart {
     // The header total, Purchase's affordability and the Add button's enabled flag.
     static writeItemTotals(attrHandler, cart) {
         let total = InspectCart.itemTotal(cart);
-        attrHandler.addUpdate(WuxDef.GetVariable("Title_InspectionItemCost"), `${total} J`);
+        attrHandler.addUpdate(WuxDef.GetVariable("Title_InspectionItemCost"), `${total}`);
         let jin = attrHandler.parseInt(WuxDef.GetVariable("Jin"));
         attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectPurchaseAffordable"), (total > 0 && jin >= total) ? "on" : "0");
         attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectedList"), cart.e.length > 0 ? "on" : "0");
@@ -1536,11 +1536,10 @@ class ItemInspectPopupAttributeHandler extends InspectPopupAttributeHandler {
     initializePopup() {
         super.initializePopup();
         this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectPurchaseAffordable"), "0");
-        // "0 J" (not blank) - matches the format recomputeItemSelection/every
-        // other write to this field uses once a real cost exists (`${cost} J`),
-        // so the header shows a cost from the moment the popup opens instead of
+        // "0" (not blank), as the coin after it is always there (printAddButton,
+        // WuxGS-Base.js), so the header shows a cost from the moment the popup opens instead of
         // sitting empty until the first quantity change.
-        this.attrHandler.addUpdate(WuxDef.GetVariable("Title_InspectionItemCost"), "0 J");
+        this.attrHandler.addUpdate(WuxDef.GetVariable("Title_InspectionItemCost"), "0");
         // Every row's quantity resets to 0 on fresh population (setInventoryItemData
         // below) - reset this too (the Add button's own enabled-state flag,
         // InspectCart.writeItemTotals) so a stale "on" from a previous session
@@ -1564,7 +1563,7 @@ class ItemInspectPopupAttributeHandler extends InspectPopupAttributeHandler {
         let jin = this.attrHandler.parseInt(WuxDef.GetVariable("Jin"));
         this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectPurchaseAffordable"),
             (!isNaN(cost) && jin >= cost) ? "on" : "0");
-        this.attrHandler.addUpdate(WuxDef.GetVariable("Title_InspectionItemCost"), !isNaN(cost) ? `${cost} J` : "");
+        this.attrHandler.addUpdate(WuxDef.GetVariable("Title_InspectionItemCost"), !isNaN(cost) ? `${cost}` : "");
 
         // Show item stats (name/group/traits).
         this.itemDataAttributeHandler.setItemInfo(item);
@@ -2824,7 +2823,7 @@ class GearInspectPopupAttributeHandler extends ItemInspectPopupAttributeHandler 
             let jin = this.attrHandler.parseInt(WuxDef.GetVariable("Jin"));
             this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectPurchaseAffordable"),
                 (!isNaN(cost) && jin >= cost) ? "on" : "0");
-            this.attrHandler.addUpdate(WuxDef.GetVariable("Title_InspectionItemCost"), !isNaN(cost) ? `${cost} J` : "");
+            this.attrHandler.addUpdate(WuxDef.GetVariable("Title_InspectionItemCost"), !isNaN(cost) ? `${cost}` : "");
             this.itemDataAttributeHandler.setGoodsInfo(item);
             for (let i = 0; i <= 3; i++) { this.hideTechnique(i); }
             return;
@@ -2864,7 +2863,7 @@ class GoodsInspectPopupAttributeHandler extends ItemInspectPopupAttributeHandler
         let jin = this.attrHandler.parseInt(WuxDef.GetVariable("Jin"));
         this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectPurchaseAffordable"),
             (!isNaN(cost) && jin >= cost) ? "on" : "0");
-        this.attrHandler.addUpdate(WuxDef.GetVariable("Title_InspectionItemCost"), !isNaN(cost) ? `${cost} J` : "");
+        this.attrHandler.addUpdate(WuxDef.GetVariable("Title_InspectionItemCost"), !isNaN(cost) ? `${cost}` : "");
 
         this.itemDataAttributeHandler.setGoodsInfo(item);
 

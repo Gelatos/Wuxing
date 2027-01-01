@@ -329,7 +329,6 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
     const moveInventoryItem = function (fromId, toId, list, itemName, count) {
         const row    = findInventoryRow(fromId, list.section, itemName);
         const toRow  = findInventoryRow(toId, list.section, itemName);
-        const isGone = row.count - count <= 0 && row.onBelt === 0;
 
         if (toRow != undefined) {
             addToInventoryRow(toRow, count);
@@ -350,8 +349,13 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
             changeInventoryBuild(toId, list, build => build.concat(itemName));
         }
         setCharacterAttribute(toId, WuxDef.GetVariable(list.visible), "on");
+        takeInventoryItem(fromId, list, row, itemName, count);
+    };
 
-        if (!isGone) {
+    // Takes count from a row (findInventoryRow), which goes away with its last one unless more are
+    // on the belt.
+    const takeInventoryItem = function (fromId, list, row, itemName, count) {
+        if (row.count - count > 0 || row.onBelt > 0) {
             row.set(getGearField("ItemCount"), row.count - count);
             return;
         }
@@ -798,15 +802,16 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                                 : `${name} has no Wounds to heal`);
                         }
                     } else if (effect.type === "Status" && effect.subType === "Add") {
-                        const defName = Format.GetDefinitionName("Status", effect.effect);
-                        const statusDef = WuxDef.Get(defName);
+                        // Kept on the sheet until a battle's setup moves it to the token. Written with
+                        // setCharacterAttribute, as addUpdate skips one the sheet has never stored.
+                        const statusDef = WuxDef.Get(effect.effect);
                         if (statusDef && statusDef.presetStatus) {
                             if (statusDef.hasRanks) {
                                 const rank = parseInt(effect.dVal) || 1;
-                                attrHandler.addUpdate(statusDef.getVariable(), rank);
+                                setCharacterAttribute(tokenTargetData.charId, statusDef.getVariable(), rank);
                                 outputLines.push(`${tokenTargetData.displayName} gains ${statusDef.getTitle()} ${rank}`);
                             } else {
-                                attrHandler.addUpdate(statusDef.getVariable(), "on");
+                                setCharacterAttribute(tokenTargetData.charId, statusDef.getVariable(), "on");
                                 outputLines.push(`${tokenTargetData.displayName} gains ${statusDef.getTitle()}`);
                             }
                         }
@@ -1664,27 +1669,35 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
         getItemGift = function (offer, name) {
             const list = getInventoryList(offer.catalog);
             const row = findInventoryRow(offer.charId, list.section, offer.itemName);
-            const spare = row != undefined ? row.spare : 0;
-            let problem = "";
-            if (row == undefined || row.count + row.onBelt <= 0) problem = `${name} has no ${offer.itemName} to give.`;
-            else if (spare <= 0) problem = row.onBelt > 0 ? `${name}'s ${offer.itemName} is on the belt. Take it off to give it away.`
-                : `${name} has ${offer.itemName} equipped. Unequip it to give it away.`;
             return {
                 title: offer.itemName,
-                spare: spare,
-                problem: problem,
+                spare: row != undefined ? row.spare : 0,
+                problem: getSpareProblem(row, name, offer.itemName, "give", "give it away"),
                 getCard: offerId => getGiveCard(row, offer.itemName, offerId),
                 move: (toId, count) => moveInventoryItem(offer.charId, toId, list, offer.itemName, count),
                 getAmountText: count => `${count} ${offer.itemName}`
             };
         },
 
+        // Why none of a row's items can leave it, or "". One that is equipped or on the belt stays.
+        getSpareProblem = function (row, name, itemName, verb, verbIt) {
+            if (row == undefined || row.count + row.onBelt <= 0) return `${name} has no ${itemName} to ${verb}.`;
+            if (row.spare > 0) return "";
+            return row.onBelt > 0 ? `${name}'s ${itemName} is on the belt. Take it off to ${verbIt}.`
+                : `${name} has ${itemName} equipped. Unequip it to ${verbIt}.`;
+        },
+
+        getJin = function (charId) {
+            return parseFloat(new SandboxAttributeHandler(charId).parseString(WuxDef.GetVariable("Jin"), "", false)) || 0;
+        },
+
+        addJin = function (charId, amount) {
+            setCharacterAttribute(charId, WuxDef.GetVariable("Jin"), `${Math.round((getJin(charId) + amount) * 100) / 100}`);
+        },
+
         getJinGift = function (offer, name) {
-            const jinVar = WuxDef.GetVariable("Jin");
-            const read = charId => parseFloat(new SandboxAttributeHandler(charId).parseString(jinVar, "", false)) || 0;
-            const write = (charId, jin) => setCharacterAttribute(charId, jinVar, `${Math.round(jin * 100) / 100}`);
             const title = WuxDef.GetTitle("Jin");
-            const owned = read(offer.charId);
+            const owned = getJin(offer.charId);
             const spare = Math.max(0, Math.floor(owned));
             return {
                 title: title,
@@ -1694,8 +1707,8 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                     + `<div class="sheet-wuxOptNote">${getGiveStat("To give", `${spare} J`)}</div>`
                     + getGiveButton(offerId, spare, `How much of ${spare} J?`),
                 move: function (toId, count) {
-                    write(toId, read(toId) + count);
-                    write(offer.charId, owned - count);
+                    addJin(toId, count);
+                    addJin(offer.charId, -1 * count);
                 },
                 getAmountText: count => `${count} J`
             };
@@ -1714,9 +1727,9 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
             ]);
         },
 
-        // Why an item can't be given, as a card like the one Give sends.
-        whisperGiveProblem = function (msg, name, itemName, problem) {
-            const messageObject = new SystemInfoMessage(`${TargetReference.OptionCard.Header(itemName, "Not given")}<div class="sheet-wuxCardDesc">${problem}</div>`);
+        // Why an item can't be given (or sold, with that outcome), as a card like the one Give sends.
+        whisperGiveProblem = function (msg, name, itemName, problem, outcome) {
+            const messageObject = new SystemInfoMessage(`${TargetReference.OptionCard.Header(itemName, outcome || "Not given")}<div class="sheet-wuxCardDesc">${problem}</div>`);
             messageObject.setSender(name);
             WuxMessage.Send(messageObject, [`"${getPlayerName(msg)}"`]);
         },
@@ -1811,6 +1824,50 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
             delete offers[offerId];
             gift.move(receiver.get("_id"), count);
             sendMessageFrom(name, [`${name} gives ${token.get("name") || getCharacterDisplayName(receiver)} ${gift.getAmountText(count)}`]);
+        },
+
+        // ─── Selling Items ──────────────────────────────────────────────────────────
+
+        // What count of a row's items sell for: half of what the shop takes for them, in whole
+        // Jin, rounded down. As when buying, a material's value is for five pieces. An item no
+        // longer in the catalogs goes by the value on its card.
+        getSellPrice = function (row, itemName, count) {
+            const isGoods = row.get(getGearField("ItemMainGroup")) === "Goods";
+            const item = isGoods ? WuxGoods.Get(itemName) : WuxItems.Get(itemName);
+            // An unknown name gives an empty item, worth nothing.
+            const value = (item != undefined && parseInt(item.value)) || parseInt(row.get(getGearField("ItemBaseValue"))) || 0;
+            return Math.floor(value * count / (isGoods ? 5 : 1) / 2);
+        },
+
+        // Content: "charId|||list|||item name|||amount". Sell on an item's card.
+        commandSellItem = function (msg, content) {
+            const [charId, listName, itemName, amount] = content.split("|||").map(part => part.trim());
+            const character = charId ? getObj("character", charId) : undefined;
+            if (character == undefined || giveLists[listName] == undefined || !itemName || !checkCanGive(msg, character, "sell what they have")) return;
+            const name = getCharacterDisplayName(character);
+            const list = getInventoryList(giveLists[listName]);
+            const row = findInventoryRow(charId, list.section, itemName);
+            const refuse = problem => whisperGiveProblem(msg, name, itemName, problem, "Not sold");
+
+            const problem = getSpareProblem(row, name, itemName, "sell", "sell it");
+            if (problem !== "") {
+                refuse(problem);
+                return;
+            }
+            const count = /^\d+$/.test(amount) ? parseInt(amount) : 0;
+            if (count < 1 || count > row.spare) {
+                refuse(`${name} can sell 1 to ${row.spare}.${row.isEquipped ? " The equipped one stays." : ""}`);
+                return;
+            }
+            const price = getSellPrice(row, itemName, count);
+            if (price < 1) {
+                refuse(`${count} ${itemName} ${count === 1 ? "is" : "are"} worth less than 1 J when sold.`);
+                return;
+            }
+
+            takeInventoryItem(charId, list, row, itemName, count);
+            addJin(charId, price);
+            sendMessageFrom(name, [`${name} sells ${count} ${itemName} for ${price} J`]);
         },
 
         // ─── Active Effects ─────────────────────────────────────────────────────────
@@ -2486,6 +2543,9 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                     break;
                 case "!craftwait":
                     commandCraftWait(msg, content);
+                    break;
+                case "!sellitem":
+                    commandSellItem(msg, content);
                     break;
                 case "!useitem":
                     commandUseItem(msg, content);
