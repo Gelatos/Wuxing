@@ -4479,6 +4479,11 @@ class ItemDisplayData {
                     item = WuxGoods.Get(name);
                     type = "Goods Category";
                     break;
+                case "GoodsGroup":
+                    // Any goods of the group will do, so there is no single item to look up.
+                    item = { name: `${name} (any)`, description: `Any goods from the ${name} group.` };
+                    type = "Goods Group";
+                    break;
                 case "Item":
                 default:
                     item = WuxItems.Get(name);
@@ -4501,7 +4506,7 @@ class ItemDisplayData {
         this.craftData = [];
         this.craftDesc = [];
         if (!this.item.skill) return;
-        let isBlueprint = this.item.skill == "Build";
+        let isBlueprint = this.item.skill == "Engineer";
         
         this.addDefinitionToCraftDesc(WuxDef.Get(isBlueprint ? "System_CraftingBlueprint" : "System_CraftingRecipe"));
         

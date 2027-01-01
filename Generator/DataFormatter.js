@@ -825,14 +825,16 @@ class GearValueAssessment {
                 component = WuxGoods.Get(componentName);
             } else if (componentType == "GoodsCat") {
                 let filteredGoods = WuxGoods.Filter([new DatabaseFilterData("category", componentName)]);
-                component = WuxGoods.Get(filteredGoods[0]);
+                component = filteredGoods[0];
+            } else if (componentType == "GoodsGroup") {
+                component = WuxGoods.Filter([new DatabaseFilterData("group", componentName)])[0];
             } else if (componentType == "Item") {
                 component = WuxItems.Get(componentName);
             }
 
             if (component != undefined && component.group != "") {
                 let val = count * component.value;
-                if (componentType == "Goods" || componentType == "GoodsCat") {
+                if (componentType != "Item") {
                     val = Math.ceil(val / 5);
                 }
                 this.componentCostCalc += `\n${count}[${component.name}] * ${component.value}[${component.name}] = ${val}`;
