@@ -829,26 +829,24 @@ var DisplayGearSheet = DisplayGearSheet || (function () {
                         </div>`;
                     }
 
-                    return `${WuxSheetMain.Header("Belt")}
+                    return `${WuxSheetMain.Header("Consumables Belt")}
                         <div class="wuxGearSlotRow">${slotDisplay}<div class="wuxGearListTools">${unequipAll}</div></div>
                         <div class="wuxBelt">${tiles}</div>
                         <input type="hidden" class="wuxBeltWarning-flag" name="${WuxDef.GetAttribute("Gear_BeltWarning")}" value="0">
                         <div class="wuxBeltWarning"><span class="wuxBeltWarningIcon">!</span><span name="${WuxDef.GetAttribute("Gear_BeltWarning")}"></span></div>`;
                 },
 
+                // What is used in one list, what things are made from in another (kindList).
                 storedGear = function () {
-                    let repeatingDef = WuxDef.Get("RepeatingGear");
                     let rowContents = itemRow(buyPopupButton("wuxGearHeadButton wuxGearHeadBuy"), giveButton("Gear") + deleteButton());
-
-                    let repeaterContent = gearList("repeating_gear",
-                        `<input type="hidden" name="${getGearAttribute("ItemMainGroup")}" value="0">` +
-                        WuxSheetMain.HiddenField(getGearAttribute("ItemIsVisible"), rowContents));
-
-                    return `<div class="wuxGearListWrap">${WuxSheetMain.HiddenFieldToggle(WuxDef.GetAttribute("Gear_GearIsVisible"), repeaterContent, noneRow())}</div>`;
+                    return `<div class="wuxGearSection">${WuxSheetMain.Header("Tools and Supplies")}
+                            ${kindList("RepeatingGear", "wuxKindItems", rowContents)}</div>
+                        <div class="wuxGearSection">${WuxSheetMain.Header("Crafting Materials")}
+                            ${kindList("RepeatingGear", "wuxKindGoods", rowContents)}</div>`;
                 },
 
+                // Beverages and drugs in one list, ingredients in another (kindList).
                 storedFoods = function () {
-                    let repeatingDef = WuxDef.Get("RepeatingFoods");
                     let cookDef = WuxDef.Get("Gear_Cook");
 
                     let gearDef = WuxDef.Get("Gear");
@@ -856,20 +854,28 @@ var DisplayGearSheet = DisplayGearSheet || (function () {
                     let itemCountVar = gearDef.getVariable(`-${WuxDef.GetVariable("ItemCount")}`);
                     let cookButtonValue = `!addingredient @{${itemNameVar}}|||@{${itemCountVar}}|||@{character_name}`;
                     let cookButton = `<button class="wuxRepeatingTechActionButton wuxActUse wuxGearHeadButton wuxGearHeadCook" type="roll" value="${cookButtonValue}"><span>${cookDef.getTitle("")}</span></button>`;
-                    // Buy opens the buy popup (printBuyItemOverlay). Cook takes its place in the
-                    // header during a cooking event, so the card has a Buy for then.
-                    let rowContents = itemRow(cookButton + buyPopupButton("wuxGearHeadButton wuxGearHeadBuy"),
-                        buyPopupButton("wuxActBuy wuxGearCardBuy") + giveButton("Foods") + deleteButton());
+                    let buyButton = buyPopupButton("wuxGearHeadButton wuxGearHeadBuy");
+                    let moreButtons = giveButton("Foods") + deleteButton();
 
-                    let repeaterContent = gearList(repeatingDef.getVariable(),
-                        `<input type="hidden" name="${getGearAttribute("ItemMainGroup")}" value="0">` +
-                        WuxSheetMain.HiddenField(getGearAttribute("ItemIsVisible"), rowContents));
-
-                    // Each row's header shows Cook during a cooking event and Buy otherwise
-                    // (WCSS-Footer.css, wuxCookActive-flag). The flag sits outside the
-                    // list: inside it, Roll20 would read the row's own copy of the field.
+                    // An ingredient's header shows Cook during a cooking event and Buy otherwise
+                    // (WCSS-Footer.css, wuxCookActive-flag), so its card has a Buy for then. The
+                    // flag sits outside the list: inside it, Roll20 would read the row's own
+                    // copy of the field.
                     let cookingFlag = `<input type="hidden" class="wuxCookActive-flag" name="${WuxDef.GetAttribute("Gear_ActiveRecipe")}" value="0">`;
-                    return `${cookingFlag}<div class="wuxGearListWrap">${WuxSheetMain.HiddenFieldToggle(WuxDef.GetAttribute("Gear_FoodIsVisible"), repeaterContent, noneRow())}</div>`;
+                    return `<div class="wuxGearSection">${WuxSheetMain.Header("Beverages and Drugs")}
+                            ${kindList("RepeatingFoods", "wuxKindItems", itemRow(useButton() + buyButton, moreButtons))}</div>
+                        <div class="wuxGearSection">${WuxSheetMain.Header("Ingredients")}
+                            ${cookingFlag}${kindList("RepeatingFoods", "wuxKindGoods", itemRow(cookButton + buyButton, buyPopupButton("wuxActBuy wuxGearCardBuy") + moreButtons))}</div>`;
+                },
+
+                // A stored list's rows of one kind, or None: wuxKindItems or wuxKindGoods. Both show
+                // the same stored rows, and each hides the other's by the row's ItemMainGroup,
+                // "Goods" on materials and ingredients (WCSS-Footer.css, wuxKind-flag).
+                kindList = function (repeaterName, listClass, rowContents) {
+                    let repeaterContent = gearList(WuxDef.GetVariable(repeaterName),
+                        `<input type="hidden" class="wuxKind-flag" name="${getGearAttribute("ItemMainGroup")}" value="0">
+                        <div class="wuxKindRow">${WuxSheetMain.HiddenField(getGearAttribute("ItemIsVisible"), rowContents)}</div>`);
+                    return `<div class="wuxGearListWrap ${listClass}">${repeaterContent}</div>${noneRow()}`;
                 },
 
                 // The Cooking Event, beside the Food and Reagents list, shown only
@@ -1080,6 +1086,19 @@ var DisplayGearSheet = DisplayGearSheet || (function () {
                 giveButton = function (listName) {
                     let itemNameVar = WuxDef.Get("Gear").getVariable(`-${WuxDef.GetVariable("ItemName")}`);
                     return `<button class="wuxRepeatingTechActionButton wuxActUse wuxGearGiveButton" type="roll" value="!giveitem @{character_id}|||${listName}|||@{${itemNameVar}}"><span>${WuxDef.GetTitle("Gear_Give")}</span></button>`;
+                },
+
+                // Use on a drink or drug (!useitem, WAPI-Adventure.js), or None left at 0. The
+                // styles show it only for the items that do something (WuxActiveEffects), by the
+                // row's name, so rows stored before this have it too.
+                useButton = function () {
+                    let itemNameVar = WuxDef.Get("Gear").getVariable(`-${WuxDef.GetVariable("ItemName")}`);
+                    return `<input type="hidden" class="wuxGearUse-flag" name="${getGearAttribute("ItemName")}">
+                        <div class="wuxGearUse">
+                            <input type="hidden" class="wuxGearUseCount-flag" name="${getGearAttribute("ItemCount")}" value="1">
+                            <button class="wuxRepeatingTechActionButton wuxGearHeadButton wuxGearHeadUse" type="roll" value="!useitem @{character_id}|||@{${itemNameVar}}"><span>${WuxDef.GetTitle("Gear_BeltUse")}</span></button>
+                            <span class="wuxGearNoneLeft">None left</span>
+                        </div>`;
                 },
 
                 // className: for the one in a row's header, which only Delete Mode shows.

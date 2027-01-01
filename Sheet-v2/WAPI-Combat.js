@@ -2170,10 +2170,21 @@ class TechniqueUseResolver extends TechniqueResolverData {
         EdgeState.applyToRoll(attributeHandler, tokenTargetData.hasStatus(undefined, "Stat_Injured"));
 
         // Group checks use the best skill in the group (never below 0); others read one variable.
+        // checkSkill is the one used, for what the user's drinks and drugs do to it.
         this.skillCheckValue = 0;
+        this.checkSkill = this.technique.skillType == "" ? this.technique.skill : "";
         if (this.technique.skillType == "group") {
-            for (let i = 0; i < skillVariables.length; i++) {
-                this.skillCheckValue = Math.max(this.skillCheckValue, attributeHandler.parseInt(skillVariables[i]));
+            let skillNames = WuxDef.Filter([new DatabaseFilterData("subGroup", this.technique.skill)]);
+            let bestAdvantage = -Infinity;
+            for (let i = 0; i < skillNames.length; i++) {
+                let value = Math.max(0, attributeHandler.parseInt(skillNames[i].getVariable()));
+                let skill = skillNames[i].name.replace("Skill_", "");
+                let advantage = CheckRoll.GetForSkill(tokenTargetData, skill).advantage;
+                if (value > this.skillCheckValue || (value == this.skillCheckValue && advantage > bestAdvantage)) {
+                    this.skillCheckValue = value;
+                    this.checkSkill = skill;
+                    bestAdvantage = advantage;
+                }
             }
         }
         else if (skillVariables.length > 0) {
@@ -2339,7 +2350,16 @@ class TechniqueUseResolver extends TechniqueResolverData {
             advantage += resolver.applyStatusAdvantage(rule, senderAttributeHandler, targetAttributeHandler, removeStatus);
         });
 
+        advantage += this.applyActiveEffectAdvantage(this.senderTokenEffect.tokenTargetData, "skills");
+        advantage += this.applyActiveEffectAdvantage(this.targetTokenEffect.tokenTargetData, "against");
         return advantage;
+    }
+
+    // What someone's active drinks and drugs do to this check, with a chat line for each.
+    applyActiveEffectAdvantage(tokenTargetData, side) {
+        let entries = ActiveEffects.GetCheckAdvantages(tokenTargetData.charId, side, this.checkSkill);
+        entries.forEach(entry => this.checkDetails.push(`${tokenTargetData.displayName} is on ${entry.name}: ${this.formatAdvantage(entry.advantage)}`));
+        return entries.reduce((sum, entry) => sum + entry.advantage, 0);
     }
 
     // One rule from advantageRules: the advantage it gives (0 if the status is absent), plus its
@@ -2349,8 +2369,13 @@ class TechniqueUseResolver extends TechniqueResolverData {
         let tokenTargetData = (isSender ? this.senderTokenEffect : this.targetTokenEffect).tokenTargetData;
         let attributeHandler = isSender ? senderAttributeHandler : targetAttributeHandler;
 
-        let found = tokenTargetData.hasStatus(attributeHandler, rule.status);
+        let found = rule.status == "Stat_Exhausted" ? Exhaustion.IsExhausted(tokenTargetData)
+            : tokenTargetData.hasStatus(attributeHandler, rule.status);
         if (found === false || found == undefined || found === 0) {
+            let holding = rule.status == "Stat_Exhausted" ? Exhaustion.FindHolding(tokenTargetData) : undefined;
+            if (holding != undefined) {
+                this.checkDetails.push(`${tokenTargetData.displayName}'s ${WuxDef.GetTitle(rule.status)} is held off by ${holding.name}`);
+            }
             return 0;
         }
         // hasStatus gives the rank, or true for a status held without ranks.
@@ -2566,6 +2591,11 @@ class TechniqueUseResolver extends TechniqueResolverData {
                 this.addRequestCheck(techniqueEffect, attrGetters);
                 break;
             case "Status":
+                let blockedText = this.getBlockedStatusText(techniqueEffect);
+                if (blockedText != "") {
+                    this.addMessage(blockedText);
+                    break;
+                }
                 let statusRoll = this.addStatusEffect(techniqueEffect, attrGetters, attrSetters);
                 if (!this.addStatusGainLine(techniqueEffect, statusRoll, techDisplayData)) {
                     this.addMessage(techDisplayData.formatEffect(techniqueEffect));
@@ -2826,6 +2856,8 @@ class TechniqueUseResolver extends TechniqueResolverData {
         if (this.targetTokenEffect.tokenTargetData.hasStatus(attrGetters.target, "Stat_Flustered")) {
             roll.addModToRoll(5, "Flustered");
         }
+        ActiveEffects.GetActive(this.targetTokenEffect.tokenTargetData.charId).filter(effect => effect.requests)
+            .forEach(effect => roll.addModToRoll(effect.requests, effect.name));
         
         this.requestCheck = {roll: roll, messageIndex: this.messages.length};
         this.addMessage(this.formatRequestCheck());
@@ -2836,6 +2868,16 @@ class TechniqueUseResolver extends TechniqueResolverData {
         return `Request Check: ${Format.ShowTooltip(roll.total, roll.message)}`;
     }
     
+    // Why the target can't gain this effect's status (an active drug keeps it off), or "".
+    getBlockedStatusText(techniqueEffect) {
+        if (!["Set", "Add", "Self", "Choose"].includes(techniqueEffect.subType)) {
+            return "";
+        }
+        let tokenTargetData = this.getTargetTokenEffect(techniqueEffect).tokenTargetData;
+        let blocking = ActiveEffects.FindBlocking(tokenTargetData.charId, techniqueEffect.effect);
+        return blocking != undefined ? ActiveEffects.GetBlockedText(tokenTargetData.displayName, techniqueEffect.effect, blocking) : "";
+    }
+
     addStatusEffect(techniqueEffect, attrGetters, attrSetters) {
         let tokenEffect = this.getTargetTokenEffect(techniqueEffect);
         let roll = this.calculateFormula(techniqueEffect, attrGetters.sender);

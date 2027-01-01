@@ -5285,9 +5285,11 @@ div.wuxButton.wuxManualButton:hover span {
     color: #c8b18a;
 }
 
+/* Fills the tile, so Use (or Delete) sits at the bottom whatever margin Roll20 gives it. */
 .wuxBeltName
 {
     display: block;
+    flex: 1 1 auto;
     padding-right: 14px;
     color: #f2e6c4;
     font-weight: bold;
@@ -5348,6 +5350,14 @@ div.wuxButton.wuxManualButton:hover span {
     box-shadow: none;
 }
 
+/* Roll20's own roll button margin would push it off centre. */
+.wuxCharacterSheet .wuxSheetBody .wuxStyledPage .wuxBelt .wuxBeltUse
+{
+    left: 0;
+    flex: 0 0 auto;
+    margin: 0;
+}
+
 .wuxBelt .wuxBeltUse::before
 {
     display: none;
@@ -5394,7 +5404,71 @@ div.wuxButton.wuxManualButton:hover span {
     background: linear-gradient(to bottom, #9cc8f0, #9cc8f0);
 }
 
-/* Food and Reagents rows: Cook while a cooking event is on (Gear_ActiveRecipe holds
+/* Gear, and Food and Reagents, show their stored rows as two lists (kindList, WuxGS-Base.js): each
+   hides the other's rows, and a list with none of its own shows None. */
+.wuxKindItems .wuxKind-flag[value="Goods"] + .wuxKindRow,
+.wuxKindGoods .wuxKind-flag:not([value="Goods"]) + .wuxKindRow
+{
+    display: none;
+}
+
+.wuxKindItems:not(:has(.repitem .wuxKind-flag:not([value="Goods"]) + .wuxKindRow > .wuxHiddenField-flag:not([value="0"]))),
+.wuxKindGoods:not(:has(.repitem .wuxKind-flag[value="Goods"] + .wuxKindRow > .wuxHiddenField-flag:not([value="0"])))
+{
+    display: none;
+}
+
+.wuxKindItems:has(.repitem .wuxKind-flag:not([value="Goods"]) + .wuxKindRow > .wuxHiddenField-flag:not([value="0"])) + .wuxGearNone,
+.wuxKindGoods:has(.repitem .wuxKind-flag[value="Goods"] + .wuxKindRow > .wuxHiddenField-flag:not([value="0"])) + .wuxGearNone
+{
+    display: none;
+}
+
+/* Use on the drinks and drugs that do something (useButton, WuxGS-Base.js): the items of
+   WuxActiveEffects (WJS-ActiveEffects.js), by name. */
+.wuxGearUse
+{
+    display: none;
+}
+
+.wuxGearUse-flag[value="Jazz"] + .wuxGearUse,
+.wuxGearUse-flag[value="Swing"] + .wuxGearUse,
+.wuxGearUse-flag[value="Rhythm"] + .wuxGearUse,
+.wuxGearUse-flag[value="Dixie"] + .wuxGearUse,
+.wuxGearUse-flag[value="Cacao Drink"] + .wuxGearUse,
+.wuxGearUse-flag[value="Coffee"] + .wuxGearUse,
+.wuxGearUse-flag[value="Jade Tea"] + .wuxGearUse,
+.wuxGearUse-flag[value="Victoria Tea"] + .wuxGearUse
+{
+    display: block;
+}
+
+.wuxGearUseCount-flag[value="0"] + .wuxGearHeadUse,
+.wuxGearItemHead .wuxGearUseCount-flag[value="0"] + .wuxRepeatingTechActionButton.wuxGearHeadButton.wuxGearHeadUse
+{
+    display: none;
+}
+
+.wuxGearNoneLeft
+{
+    display: none;
+    color: #b0a283;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.wuxGearUseCount-flag[value="0"] + .wuxGearHeadUse + .wuxGearNoneLeft
+{
+    display: inline;
+}
+
+.wuxDeleteMode-flag[value="on"] + .wuxGearPage .wuxGearUse .wuxGearNoneLeft,
+.wuxGearList .editmode .wuxGearUse .wuxGearNoneLeft
+{
+    display: none;
+}
+
+/* Ingredient rows: Cook while a cooking event is on (Gear_ActiveRecipe holds
    the recipe), Buy otherwise (storedFoods, WuxGS-Base.js). */
 
 .wuxCookActive-flag[value="0"] + .wuxGearListWrap .wuxGearHeadCook,
@@ -5640,6 +5714,77 @@ div.wuxButton.wuxManualButton:hover span {
 .wuxCharacterSheet .wuxFloatSidebar .wuxSidebarCurrency .wuxSidebarGiveButton:hover
 {
     border-color: #f0cd7f;
+}
+
+/* Sidebar Active Effects (buildActiveEffectsSection, WuxGS-MainSheet.js). */
+.wuxSidebarEffect
+{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 4px 5px 0;
+    border-bottom: 1px solid #3d2917;
+    font-family: Helvetica, Arial, sans-serif;
+}
+
+.wuxSidebarEffectInfo
+{
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.wuxSidebarEffectName
+{
+    color: #f2d68a;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.wuxSidebarEffectText
+{
+    color: #c9ab78;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+.wuxCharacterSheet .wuxFloatSidebar .wuxSidebarEffect .wuxSidebarEndButton
+{
+    flex: 0 0 auto;
+    height: 24px;
+    margin: 0;
+    padding: 0 10px;
+    box-sizing: border-box;
+    border: 1px solid #b8584d;
+    border-radius: 0;
+    background: linear-gradient(to bottom, #8a2f28, #6b211c);
+    box-shadow: none;
+    text-shadow: none;
+    color: #f7f3ee;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 12px;
+    font-weight: bold;
+    line-height: 22px;
+}
+
+.wuxCharacterSheet .wuxFloatSidebar .wuxSidebarEffect .wuxSidebarEndButton:hover
+{
+    border-color: #f0cd7f;
+}
+
+.wuxSidebarExhausted
+{
+    display: none;
+    padding-top: 5px;
+    color: #f2a196;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.wuxSidebarExhausted-flag[value="on"] + .wuxSidebarExhausted
+{
+    display: block;
 }
 
 /* Cooking Event card */
@@ -6312,6 +6457,7 @@ div.wuxButton.wuxManualButton:hover span {
 .wuxFocusFree::before,
 .wuxTechTurnEndButton::before,
 .wuxSidebarGiveButton::before,
+.wuxSidebarEndButton::before,
 .wuxPhaseButton::before
 {
     display: none !important;

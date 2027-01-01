@@ -1024,6 +1024,12 @@
     color: #9dbcea !important;
 }
 
+/* Roll Skill: what changes this skill alone, under its name. */
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxRollTableNote {
+    font-size: 10.5px;
+    color: #8f7a58;
+}
+
 /* Conflict Options: hints and team rosters. */
 .sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxOptNote {
     font-size: 10.5px;

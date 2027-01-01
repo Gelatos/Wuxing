@@ -1635,6 +1635,27 @@ var WuxSheetSidebar = WuxSheetSidebar || (function () {
             return sidebarSection(titleDefinition.getTitle(), titleDefinition.getAttribute(), contents, "wuxSidebarCurrencySection");
         },
 
+        // Active Effects: the drinks and drugs the character is on (WuxActiveEffects), each with
+        // End, which tells the API (!endeffect, WAPI-Adventure.js). The API switches each on when
+        // its item is used. Under them, whether Exhausted is checked.
+        buildActiveEffectsSection = function () {
+            let effectDef = WuxDef.Get("Gear_ActiveEffect");
+            let exhaustedDef = WuxDef.Get("Stat_Exhausted");
+            let rows = WuxActiveEffects.GetLasting().map(effect => WuxSheetMain.HiddenField(effectDef.getAttribute(WuxActiveEffects.GetSuffix(effect)),
+                `<div class="wuxSidebarEffect">
+                    <div class="wuxSidebarEffectInfo">
+                        <span class="wuxSidebarEffectName">${effect.name}</span> <span class="wuxSidebarEffectText">${effect.lasts}</span>
+                        <div class="wuxSidebarEffectText">${effect.text}</div>
+                    </div>
+                    <button class="wuxSidebarEndButton" type="roll" value="!endeffect @{character_id}|||${effect.name}"><span>End</span></button>
+                </div>`)).join("");
+            let none = WuxSheetMain.HiddenAuxField(effectDef.getAttribute(""), `<div class="wuxSidebarEffectText">None</div>`);
+            let exhausted = `<input type="hidden" class="wuxSidebarExhausted-flag" name="${exhaustedDef.getAttribute()}" value="0">
+                <div class="wuxSidebarExhausted">Status: ${exhaustedDef.getTitle()}</div>`;
+            let titleDefinition = WuxDef.Get("Title_ActiveEffects");
+            return sidebarSection(titleDefinition.getTitle(), titleDefinition.getAttribute(), rows + none + exhausted, "wuxSidebarEffectsSection");
+        },
+
         buildGearDebugSection = function () {
             let contents = ["Gear_UpdateEquipment", "Gear_RemoveEquipment", "Gear_UpdateConsumables", "Gear_RemoveConsumables"]
                 .map(name => sidebarButton(WuxDef.Get(name))).join("");
@@ -1656,9 +1677,9 @@ var WuxSheetSidebar = WuxSheetSidebar || (function () {
             // first things in the sidebar.
             contents += WuxSheet.PageSetDisplay("Core", buildRollSkillTop() + buildResourcesSection());
 
-            // Currency: normal play only, right under Resources.
+            // Currency, then Active Effects: normal play only, right under Resources.
             contents += WuxSheet.PageSetDisplay("Core", buildCurrencySection(
-                `<button class="wuxSidebarGiveButton" type="roll" value="!givejin @{character_id}"><span>${WuxDef.GetTitle("Gear_Give")}</span></button>`));
+                `<button class="wuxSidebarGiveButton" type="roll" value="!givejin @{character_id}"><span>${WuxDef.GetTitle("Gear_Give")}</span></button>`) + buildActiveEffectsSection());
 
             // Points widgets for the current build page (keyed on Page, not PageSet).
             // Each page's points, in a collapsible Points section like the Stat Summary

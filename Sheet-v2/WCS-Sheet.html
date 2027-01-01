@@ -205,6 +205,92 @@
                 <span class="wuxSidebarCurrencyUnit">J</span>
                 <button class="wuxSidebarGiveButton" type="roll" value="!givejin @{character_id}"><span>Give</span></button>
             </div></div>
+            </div><div class="wuxSidebarSection wuxSidebarEffectsSection">
+            <div class="wuxSidebarSectionHeader">
+                <input type="checkbox" class="wuxSidebarSectionToggle" name="attr_ttl-activeeffects">
+                <input type="hidden" class="wuxSidebarSectionCaret-flag" name="attr_ttl-activeeffects">
+                <span class="wuxSidebarSectionCaret wuxSidebarSectionCaretOpen">&#9662;</span>
+                <input type="hidden" class="wuxSidebarSectionCaret-flag" name="attr_ttl-activeeffects">
+                <span class="wuxSidebarSectionCaret wuxSidebarSectionCaretClosed">&#9656;</span>
+                <span class="wuxSidebarSectionTitle">Active Effects</span>
+            </div>
+            <input type="hidden" class="wuxSidebarSectionBody-flag" name="attr_ttl-activeeffects">
+            <div class="wuxSidebarSectionBody"><input type="hidden" class="wuxHiddenField-flag" name="attr_gear-activeeffectjazz" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxSidebarEffect">
+                    <div class="wuxSidebarEffectInfo">
+                        <span class="wuxSidebarEffectName">Jazz</span> <span class="wuxSidebarEffectText">Until morning</span>
+                        <div class="wuxSidebarEffectText">+1 Advantage on Rationalize and Analyze checks. You can skip one night's sleep.</div>
+                    </div>
+                    <button class="wuxSidebarEndButton" type="roll" value="!endeffect @{character_id}|||Jazz"><span>End</span></button>
+                </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_gear-activeeffectswing" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxSidebarEffect">
+                    <div class="wuxSidebarEffectInfo">
+                        <span class="wuxSidebarEffectName">Swing</span> <span class="wuxSidebarEffectText">2 hours</span>
+                        <div class="wuxSidebarEffectText">You can't become Angered or Frightened. Requests made of you gain +5. +1 Disadvantage on Notice checks.</div>
+                    </div>
+                    <button class="wuxSidebarEndButton" type="roll" value="!endeffect @{character_id}|||Swing"><span>End</span></button>
+                </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_gear-activeeffectrhythm" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxSidebarEffect">
+                    <div class="wuxSidebarEffectInfo">
+                        <span class="wuxSidebarEffectName">Rhythm</span> <span class="wuxSidebarEffectText">2 hours</span>
+                        <div class="wuxSidebarEffectText">+1 Advantage on Musicianship and Inspire checks. Reminder: you can't hide or go unnoticed.</div>
+                    </div>
+                    <button class="wuxSidebarEndButton" type="roll" value="!endeffect @{character_id}|||Rhythm"><span>End</span></button>
+                </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_gear-activeeffectdixie" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxSidebarEffect">
+                    <div class="wuxSidebarEffectInfo">
+                        <span class="wuxSidebarEffectName">Dixie</span> <span class="wuxSidebarEffectText">2 hours</span>
+                        <div class="wuxSidebarEffectText">+1 Disadvantage on Empathy and Charm checks. Demoralize checks against you have +2 Disadvantage. Reminder: so do checks to read your emotions or catch you in a lie.</div>
+                    </div>
+                    <button class="wuxSidebarEndButton" type="roll" value="!endeffect @{character_id}|||Dixie"><span>End</span></button>
+                </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_gear-activeeffectcacaodrink" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxSidebarEffect">
+                    <div class="wuxSidebarEffectInfo">
+                        <span class="wuxSidebarEffectName">Cacao Drink</span> <span class="wuxSidebarEffectText">1 hour</span>
+                        <div class="wuxSidebarEffectText">Exhausted has no effect on you while this lasts.</div>
+                    </div>
+                    <button class="wuxSidebarEndButton" type="roll" value="!endeffect @{character_id}|||Cacao Drink"><span>End</span></button>
+                </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_gear-activeeffectcoffee" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxSidebarEffect">
+                    <div class="wuxSidebarEffectInfo">
+                        <span class="wuxSidebarEffectName">Coffee</span> <span class="wuxSidebarEffectText">1 hour</span>
+                        <div class="wuxSidebarEffectText">Exhausted has no effect on you while this lasts.</div>
+                    </div>
+                    <button class="wuxSidebarEndButton" type="roll" value="!endeffect @{character_id}|||Coffee"><span>End</span></button>
+                </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_gear-activeeffectjadetea" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxSidebarEffect">
+                    <div class="wuxSidebarEffectInfo">
+                        <span class="wuxSidebarEffectName">Jade Tea</span> <span class="wuxSidebarEffectText">1 hour</span>
+                        <div class="wuxSidebarEffectText">Exhausted has no effect on you while this lasts.</div>
+                    </div>
+                    <button class="wuxSidebarEndButton" type="roll" value="!endeffect @{character_id}|||Jade Tea"><span>End</span></button>
+                </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_gear-activeeffect" value="0">
+            <div class="wuxHiddenAuxField">
+<div class="wuxSidebarEffectText">None</div>
+</div>
+<input type="hidden" class="wuxSidebarExhausted-flag" name="attr_sts-exhausted" value="0">
+                <div class="wuxSidebarExhausted">Status: Exhausted</div></div>
             </div>
 </div><div class="wuxPage-Origin">
 <div class="wuxSidebarSection wuxSidebarPointsSection">
@@ -7295,7 +7381,7 @@ Will Break Effects
 </div>
                         <div class="wuxGearLegacyList"><fieldset class="repeating_syncequipment"><input type="hidden" name="attr_gear-itemname"></fieldset></div></div>
                             <div class="wuxGearCardHalf">
-                                <div class="wuxGearSection"><div class="wuxHeader">Belt</div>
+                                <div class="wuxGearSection"><div class="wuxHeader">Consumables Belt</div>
                         <div class="wuxGearSlotRow"><div class="wuxSlotSection"><span class="wuxSlotLabel">Slots</span><input type="hidden" class="wuxSlotStateFlag" name="attr_gear-consumableslotstate" value="0"><span class="wuxSlotData"><span name="attr_gear-consumableslot" value="0">0</span> / <span name="attr_consumableslotcount">0</span></span></div><div class="wuxGearListTools"><input type="hidden" class="wuxHiddenField-flag" name="attr_gear-consumableslot" value="0">
             <div class="wuxHiddenField">
 <div class="wuxButton wuxPageButton wuxGearListTool">
@@ -7762,11 +7848,11 @@ Will Break Effects
             <input type="checkbox" name="attr_geartype-supplies">
             <span>Open Catalog</span>
             </div></span></div>
-                        <div class="wuxGearListWrap"><input type="hidden" class="wuxHiddenField-flag" name="attr_gear-gearisvisible" value="0">
-            <div class="wuxHiddenField">
-<div class="wuxGearList">
+                        <div class="wuxGearSection"><div class="wuxHeader">Tools and Supplies</div>
+                            <div class="wuxGearListWrap wuxKindItems"><div class="wuxGearList">
                         <fieldset class="repeating_gear">
-                            <input type="hidden" name="attr_gear-itemmaingroup" value="0"><input type="hidden" class="wuxHiddenField-flag" name="attr_gear-itemisvisible" value="0">
+                            <input type="hidden" class="wuxKind-flag" name="attr_gear-itemmaingroup" value="0">
+                        <div class="wuxKindRow"><input type="hidden" class="wuxHiddenField-flag" name="attr_gear-itemisvisible" value="0">
             <div class="wuxHiddenField">
 <div class="wuxGearItem">
                         <input type="hidden" name="attr_gear-itemname">
@@ -8102,26 +8188,712 @@ Will Break Effects
                         </div>
                     </div>
 </div>
-
+</div>
                         </fieldset>
                         
+                    </div></div><div class="wuxGearNone">None</div></div>
+                        <div class="wuxGearSection"><div class="wuxHeader">Crafting Materials</div>
+                            <div class="wuxGearListWrap wuxKindGoods"><div class="wuxGearList">
+                        <fieldset class="repeating_gear">
+                            <input type="hidden" class="wuxKind-flag" name="attr_gear-itemmaingroup" value="0">
+                        <div class="wuxKindRow"><input type="hidden" class="wuxHiddenField-flag" name="attr_gear-itemisvisible" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxGearItem">
+                        <input type="hidden" name="attr_gear-itemname">
+                        
+                        <input type="hidden" class="wuxGearOpen-flag" name="attr_gear-itemopen" value="0">
+                        <div class="wuxGearItemFrame">
+                            <div class="wuxGearItemHead">
+                                <div class="wuxGearItemToggle">
+                                    <input type="checkbox" class="wuxGearToggleBox" name="attr_gear-itemopen" title="Show Details">
+                                    <span class="wuxGearItemChevron">&#9656;</span>
+                                    <span class="wuxGearItemName" name="attr_gear-itemname"></span>
+                                    
+                                </div>
+                                <div class="wuxGearItemActions">
+                                    <input type="hidden" class="wuxFeatChip-flag" name="attr_gear-itemgroup">
+                                    <span class="wuxFeatChip"><span name="attr_gear-itemgroup"></span></span>
+                                    <div class="wuxGearQtyStepper">
+                        <div class="wuxButton wuxFeatQtyStep">
+            <input type="checkbox" name="attr_gear-countdown">
+            <span>&minus;</span>
+            </div>
+                        <input type="number" class="wuxGearQtyInput" name="attr_gear-itemcount" value="1" min="0">
+                        <div class="wuxButton wuxFeatQtyStep">
+            <input type="checkbox" name="attr_gear-countup">
+            <span>&plus;</span>
+            </div>
                     </div>
+                                    <div class="wuxButton wuxRepeatingTechActionButton wuxGearHeadButton wuxGearHeadBuy">
+            <input type="checkbox" name="attr_gear-buy">
+            <span>Buy</span>
+            </div>
+                                    <div class="wuxButton wuxRepeatingTechActionButton wuxGearHeadButton wuxGearHeadDelete">
+            <input type="checkbox" name="attr_gear-delete">
+            <span>Delete</span>
+            </div>
+                                </div>
+                            </div>
+                            <div class="wuxGearItemBody">
+                                <div class="wuxFeature">
+                        <input type="hidden" class="wuxFeatItemAction-flag" name="attr_act-techdisplaytype" value="0">
+        <input type="hidden" class="wuxFeatAccent-flag" name="attr_gear-itemgroup" value="0">
+            <div class="wuxFeatCard">
+                <div class="wuxFeatHead">
+            <div class="wuxFeatTitleRow">
+                <div class="wuxFeatName"><span name="attr_gear-itemname"></span></div>
+                <div class="wuxFeatPills">
+                    <input type="hidden" class="wuxFeatChip-flag" name="attr_gear-itemgroup">
+        <div class="wuxFeatChip"><span name="attr_gear-itemgroup"></span></div>
+                    
+                </div>
+            </div>
+            
+            
+            <input type="hidden" class="wuxHiddenField-flag" name="attr_gear-itemdescription" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxFeatFlavor"><span name="attr_gear-itemdescription"></span></div>
 </div>
 
-                <input type="hidden" class="wuxHiddenField-flag" name="attr_gear-gearisvisible" value="0">
-            <div class="wuxHiddenAuxField">
-<div class="wuxGearNone">None</div>
+            
+            <div class="wuxFeatStrip">
+            <input type="hidden" class="wuxHiddenField-flag" name="attr_gear-itembulk" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxFeatCell">
+            <div class="wuxFeatCellLabel">Bulk</div>
+            <div class="wuxFeatCellMain"><span name="attr_gear-itembulk"></span></div>
+            
+        </div>
 </div>
-</div></div><div class="wuxCharCard"><div class="wuxHeader wuxCharCardTitle"><span class="wuxGearCardTitle"><span class="wuxGearCardName">Food and Reageants</span><div class="wuxButton wuxPageButton wuxGearCatalogButton">
+
+            <input type="hidden" class="wuxHiddenField-flag" name="attr_gear-itembasevalue" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxFeatCell">
+            <div class="wuxFeatCellLabel">Value</div>
+            <div class="wuxFeatCellMain"><span name="attr_gear-itembasevalue"></span><span class="wuxFeatUnit"> J</span></div>
+            <input type="hidden" class="wuxHiddenField-flag" name="attr_gear-itemperfive" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxFeatNote">per 5</div>
+</div>
+
+        </div>
+</div>
+
+            <input type="hidden" class="wuxHiddenField-flag" name="attr_gear-itemgroup_max" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxFeatCell">
+            <div class="wuxFeatCellLabel">Type</div>
+            <div class="wuxFeatCellMain"><span name="attr_gear-itemgroup_max"></span></div>
+            
+        </div>
+</div>
+
+        </div>
+        </div>
+                <div class="wuxFeatureInfoDisplayBlock">
+            <input type="hidden" class="wuxHiddenField-flag" name="attr_gear-itemtrait" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxFeatSection-flag" value="Traits">
+        <div class="wuxFeatSection">
+            <div class="wuxFeatSectionTitle"><input type="hidden" class="wuxHiddenField-flag" name="attr_gear-itemtrait" value="0">
+            <span class="wuxHiddenInlineField">
+<div class="wuxButton wuxManualButton">
+            <input type="checkbox" name="attr_gear-itemtrait_moreinfo">
+            <span>Traits</span>
+            </div>
+</span>
+
+                <input type="hidden" class="wuxHiddenField-flag" name="attr_gear-itemtrait" value="0">
+            <span class="wuxHiddenInlineAuxField">
+Traits
+</span>
+</div>
+            <div class="wuxFeatSectionText"><span name="attr_gear-itemtrait"></span></div>
+        </div>
+</div>
+
+            
+        </div>
+                <input type="hidden" class="wuxHiddenField-flag" name="attr_gear-itemname_max" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxItemTechPassive-flag" name="attr_act-techdisplaytype" value="0"><div class="wuxFeatInner">
+                        <div class="wuxItemTechniqueDivider">Technique</div>
+                        <div class="wuxFeatHead">
+            <div class="wuxFeatTitleRow">
+                <input type="hidden" name="attr_act-techtruename">
+        <div class="wuxFeatName"><input type="hidden" class="wuxFeatElement-flag" name="attr_act-techaffinity" value="0"><span class="wuxFeatNameHost"><span name="attr_act-techname"></span><span class="wuxFeatElement">&nbsp;<span class="wuxFeatElementIcon">&nbsp;</span></span></span></div>
+                <div class="wuxFeatPills">
+                    <input type="hidden" class="wuxFeatChip-flag" name="attr_act-techdisplaytype">
+        <div class="wuxFeatChip"><input type="hidden" class="wuxHiddenField-flag" name="attr_act-techactionname_max" value="0">
+            <span class="wuxHiddenInlineField">
+<div class="wuxButton wuxManualButton">
+            <input type="checkbox" name="attr_act-techactionname_moreinfo">
+            <span><span name="attr_act-techdisplaytype"></span></span>
+            </div>
+</span>
+
+                <input type="hidden" class="wuxHiddenField-flag" name="attr_act-techactionname_max" value="0">
+            <span class="wuxHiddenInlineAuxField">
+<span name="attr_act-techdisplaytype"></span>
+</span>
+<span class="wuxActionPoints"><span class="wuxActionPoint wuxActionPointFirst"></span><span class="wuxActionPoint wuxActionPointSecond"></span></span></div>
+                    <input type="hidden" class="wuxHiddenField-flag" name="attr_act-techlimit" value="0">
+            <span class="wuxHiddenInlineField">
+<span class="wuxFeatLimit"><span name="attr_act-techlimit"></span></span>
+</span>
+
+                </div>
+            </div>
+            
+            
+            <input type="hidden" class="wuxHiddenField-flag" name="attr_act-techflavortext" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxFeatFlavor"><span name="attr_act-techflavortext"></span></div>
+</div>
+
+            <div class="wuxFeatStrip">
+            <input type="hidden" class="wuxHiddenField-flag" name="attr_act-techrange" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxFeatCell wuxFeatCellRange">
+            <div class="wuxFeatCellLabel"><input type="hidden" class="wuxHiddenField-flag" name="attr_act-techtargettype_max" value="0">
+            <span class="wuxHiddenInlineField">
+<div class="wuxButton wuxManualButton">
+            <input type="checkbox" name="attr_act-techtargettype_moreinfo">
+            <span>Range</span>
+            </div>
+</span>
+
+                <input type="hidden" class="wuxHiddenField-flag" name="attr_act-techtargettype_max" value="0">
+            <span class="wuxHiddenInlineAuxField">
+Range
+</span>
+</div>
+            <div class="wuxFeatCellMain"><span name="attr_act-techrange"></span><input type="hidden" class="wuxFeatUnit-flag" name="attr_act-techrange" value="0"><span class="wuxFeatUnitMany"> spaces</span><span class="wuxFeatUnitOne"> space</span></div>
+            <input type="hidden" class="wuxFeatNote-flag" name="attr_act-techlimit_max" value="0"><div class="wuxFeatNote"><span name="attr_act-techlimit_max"></span></div>
+        </div>
+</div>
+
+            <input type="hidden" class="wuxHiddenField-flag" name="attr_act-techtargettype" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxFeatCell wuxFeatCellTarget">
+            <div class="wuxFeatCellLabel"><input type="hidden" class="wuxHiddenField-flag" name="attr_act-techtargettype_max" value="0">
+            <span class="wuxHiddenInlineField">
+<div class="wuxButton wuxManualButton">
+            <input type="checkbox" name="attr_act-techtargettype_moreinfo">
+            <span>Target</span>
+            </div>
+</span>
+
+                <input type="hidden" class="wuxHiddenField-flag" name="attr_act-techtargettype_max" value="0">
+            <span class="wuxHiddenInlineAuxField">
+Target
+</span>
+</div>
+            <div class="wuxFeatCellMain"><span name="attr_act-techtargettype"></span></div>
+            
+        </div>
+</div>
+
+            <div class="wuxFeatCell wuxFeatCellCost">
+            <div class="wuxFeatCellLabel">Cost</div>
+            <div class="wuxFeatCellMain"><input type="hidden" class="wuxHiddenField-flag" name="attr_act-techencost" value="0">
+            <span class="wuxHiddenInlineField">
+<span class="wuxFeatQi"><span name="attr_act-techencost"></span> Qi</span>
+</span>
+
+            <input type="hidden" class="wuxHiddenField-flag" name="attr_act-techencost_max" value="0">
+            <span class="wuxHiddenInlineField">
+<span class="wuxFeatWill"><span name="attr_act-techencost_max"></span> Will</span>
+</span>
+
+            <input type="hidden" class="wuxHiddenField-flag" name="attr_act-techharmonycost" value="0">
+            <span class="wuxHiddenInlineField">
+<span class="wuxFeatHarmony"><span name="attr_act-techharmonycost"></span> Harmony</span>
+</span>
+
+            <input type="hidden" class="wuxFeatFreeA-flag" name="attr_act-techencost" value="0"><input type="hidden" class="wuxFeatFreeB-flag" name="attr_act-techencost_max" value="0"><input type="hidden" class="wuxFeatFreeC-flag" name="attr_act-techharmonycost" value="0"><span class="wuxFeatFreeText">Free</span></div>
+            
+        </div>
+        </div>
+        </div>
+                        <div class="wuxFeatureInfoDisplayBlock">
+            <input type="hidden" class="wuxHiddenField-flag" name="attr_act-techrange_max" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxFeatTrigger"><span class="wuxFeatTriggerLabel">Trigger</span> <span name="attr_act-techrange_max"></span></div>
+</div>
+
+            <input type="hidden" class="wuxHiddenField-flag" name="attr_act-techtraits" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxFeatSection-flag" value="Traits">
+        <div class="wuxFeatSection">
+            <div class="wuxFeatSectionTitle"><input type="hidden" class="wuxHiddenField-flag" name="attr_act-techtraits_max" value="0">
+            <span class="wuxHiddenInlineField">
+<div class="wuxButton wuxManualButton">
+            <input type="checkbox" name="attr_act-techtraits_moreinfo">
+            <span>Traits</span>
+            </div>
+</span>
+
+                <input type="hidden" class="wuxHiddenField-flag" name="attr_act-techtraits_max" value="0">
+            <span class="wuxHiddenInlineAuxField">
+Traits
+</span>
+</div>
+            <div class="wuxFeatSectionText"><span name="attr_act-techtraits"></span></div>
+        </div>
+</div>
+
+            <input type="hidden" class="wuxHiddenField-flag" name="attr_act-techcoreeffect" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxFeatSection-flag" value="Core">
+        <div class="wuxFeatSection">
+            <div class="wuxFeatSectionTitle"><input type="hidden" class="wuxHiddenField-flag" name="attr_act-techcoreeffect_max" value="0">
+            <span class="wuxHiddenInlineField">
+<div class="wuxButton wuxManualButton">
+            <input type="checkbox" name="attr_act-techcoreeffect_moreinfo">
+            <span>Effects</span>
+            </div>
+</span>
+
+                <input type="hidden" class="wuxHiddenField-flag" name="attr_act-techcoreeffect_max" value="0">
+            <span class="wuxHiddenInlineAuxField">
+Effects
+</span>
+</div>
+            <div class="wuxFeatSectionText"><span name="attr_act-techcoreeffect"></span></div>
+        </div>
+</div>
+
+            <input type="hidden" class="wuxHiddenField-flag" name="attr_act-techonenter" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxFeatOnEnter"><div class="wuxButton wuxManualButton">
+            <input type="checkbox" name="attr_trt-onenter_moreinfo">
+            <span>On Enter Effects</span>
+            </div></div>
+</div>
+
+            <input type="hidden" class="wuxHiddenField-flag" name="attr_act-techcheckeffect" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxFeatSection-flag" name="attr_act-techcoredef_max">
+        <div class="wuxFeatSection">
+            <div class="wuxFeatSectionTitle"><input type="hidden" class="wuxHiddenField-flag" name="attr_act-techcheckeffect_max" value="0">
+            <span class="wuxHiddenInlineField">
+<div class="wuxButton wuxManualButton">
+            <input type="checkbox" name="attr_act-techcheckeffect_moreinfo">
+            <span><span name="attr_act-techcoredef_max"></span></span>
+            </div>
+</span>
+
+                <input type="hidden" class="wuxHiddenField-flag" name="attr_act-techcheckeffect_max" value="0">
+            <span class="wuxHiddenInlineAuxField">
+<span name="attr_act-techcoredef_max"></span>
+</span>
+</div>
+            <div class="wuxFeatSectionText"><input type="hidden" class="wuxFeatTone-flag" name="attr_act-techcoredef" value="0"><div class="wuxFeatTone wuxFeatTone-Wood"><strong>Earnest tone:</strong> advantage against <span class="wuxFeatToneIcon wuxFeatToneIcon-Fire">&nbsp;</span>Fire personalities</div><div class="wuxFeatTone wuxFeatTone-Fire"><strong>Bold tone:</strong> advantage against <span class="wuxFeatToneIcon wuxFeatToneIcon-Earth">&nbsp;</span>Earth personalities</div><div class="wuxFeatTone wuxFeatTone-Earth"><strong>Empathetic tone:</strong> advantage against <span class="wuxFeatToneIcon wuxFeatToneIcon-Metal">&nbsp;</span>Metal personalities</div><div class="wuxFeatTone wuxFeatTone-Metal"><strong>Methodical tone:</strong> advantage against <span class="wuxFeatToneIcon wuxFeatToneIcon-Water">&nbsp;</span>Water personalities</div><div class="wuxFeatTone wuxFeatTone-Water"><strong>Subtle tone:</strong> advantage against <span class="wuxFeatToneIcon wuxFeatToneIcon-Wood">&nbsp;</span>Wood personalities</div><span name="attr_act-techcheckeffect"></span></div>
+        </div>
+</div>
+
+            <input type="hidden" class="wuxHiddenField-flag" name="attr_act-techflavortext_max" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxFeatEnd"><span name="attr_act-techflavortext_max"></span></div>
+</div>
+
+            <input type="hidden" class="wuxHiddenField-flag" name="attr_act-techwillbreakeffect" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxFeatSection-flag" value="WillBreak">
+        <div class="wuxFeatSection">
+            <div class="wuxFeatSectionTitle"><input type="hidden" class="wuxHiddenField-flag" name="attr_act-techwillbreakeffect_max" value="0">
+            <span class="wuxHiddenInlineField">
+<div class="wuxButton wuxManualButton">
+            <input type="checkbox" name="attr_act-techwillbreakeffect_moreinfo">
+            <span>Will Break Effects</span>
+            </div>
+</span>
+
+                <input type="hidden" class="wuxHiddenField-flag" name="attr_act-techwillbreakeffect_max" value="0">
+            <span class="wuxHiddenInlineAuxField">
+Will Break Effects
+</span>
+</div>
+            <div class="wuxFeatSectionText"><span name="attr_act-techwillbreakeffect"></span></div>
+        </div>
+</div>
+
+        </div>
+                    </div>
+</div>
+<div class="wuxEquipableButtonRow"><button class="wuxRepeatingTechActionButton wuxActUse wuxGearGiveButton" type="roll" value="!giveitem @{character_id}|||Gear|||@{gear-itemname}"><span>Give</span></button><div class="wuxButton wuxRepeatingTechActionButton wuxActDelete wuxGearDeleteButton">
+            <input type="checkbox" name="attr_gear-delete">
+            <span>Delete</span>
+            </div></div>
+            </div>
+                    </div>
+                            </div>
+                        </div>
+                    </div>
+</div>
+</div>
+                        </fieldset>
+                        
+                    </div></div><div class="wuxGearNone">None</div></div></div><div class="wuxCharCard"><div class="wuxHeader wuxCharCardTitle"><span class="wuxGearCardTitle"><span class="wuxGearCardName">Food and Reageants</span><div class="wuxButton wuxPageButton wuxGearCatalogButton">
             <input type="checkbox" name="attr_foodtype-beverage">
             <span>Open Catalog</span>
             </div></span></div>
                         <div class="wuxGearCardLayout">
-                            <div class="wuxGearCardMain"><input type="hidden" class="wuxCookActive-flag" name="attr_gear-activerecipe" value="0"><div class="wuxGearListWrap"><input type="hidden" class="wuxHiddenField-flag" name="attr_gear-foodisvisible" value="0">
-            <div class="wuxHiddenField">
-<div class="wuxGearList">
+                            <div class="wuxGearCardMain"><div class="wuxGearSection"><div class="wuxHeader">Beverages and Drugs</div>
+                            <div class="wuxGearListWrap wuxKindItems"><div class="wuxGearList">
                         <fieldset class="repeating_foods">
-                            <input type="hidden" name="attr_gear-itemmaingroup" value="0"><input type="hidden" class="wuxHiddenField-flag" name="attr_gear-itemisvisible" value="0">
+                            <input type="hidden" class="wuxKind-flag" name="attr_gear-itemmaingroup" value="0">
+                        <div class="wuxKindRow"><input type="hidden" class="wuxHiddenField-flag" name="attr_gear-itemisvisible" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxGearItem">
+                        <input type="hidden" name="attr_gear-itemname">
+                        
+                        <input type="hidden" class="wuxGearOpen-flag" name="attr_gear-itemopen" value="0">
+                        <div class="wuxGearItemFrame">
+                            <div class="wuxGearItemHead">
+                                <div class="wuxGearItemToggle">
+                                    <input type="checkbox" class="wuxGearToggleBox" name="attr_gear-itemopen" title="Show Details">
+                                    <span class="wuxGearItemChevron">&#9656;</span>
+                                    <span class="wuxGearItemName" name="attr_gear-itemname"></span>
+                                    
+                                </div>
+                                <div class="wuxGearItemActions">
+                                    <input type="hidden" class="wuxFeatChip-flag" name="attr_gear-itemgroup">
+                                    <span class="wuxFeatChip"><span name="attr_gear-itemgroup"></span></span>
+                                    <div class="wuxGearQtyStepper">
+                        <div class="wuxButton wuxFeatQtyStep">
+            <input type="checkbox" name="attr_gear-countdown">
+            <span>&minus;</span>
+            </div>
+                        <input type="number" class="wuxGearQtyInput" name="attr_gear-itemcount" value="1" min="0">
+                        <div class="wuxButton wuxFeatQtyStep">
+            <input type="checkbox" name="attr_gear-countup">
+            <span>&plus;</span>
+            </div>
+                    </div>
+                                    <input type="hidden" class="wuxGearUse-flag" name="attr_gear-itemname">
+                        <div class="wuxGearUse">
+                            <input type="hidden" class="wuxGearUseCount-flag" name="attr_gear-itemcount" value="1">
+                            <button class="wuxRepeatingTechActionButton wuxGearHeadButton wuxGearHeadUse" type="roll" value="!useitem @{character_id}|||@{gear-itemname}"><span>Use</span></button>
+                            <span class="wuxGearNoneLeft">None left</span>
+                        </div><div class="wuxButton wuxRepeatingTechActionButton wuxGearHeadButton wuxGearHeadBuy">
+            <input type="checkbox" name="attr_gear-buy">
+            <span>Buy</span>
+            </div>
+                                    <div class="wuxButton wuxRepeatingTechActionButton wuxGearHeadButton wuxGearHeadDelete">
+            <input type="checkbox" name="attr_gear-delete">
+            <span>Delete</span>
+            </div>
+                                </div>
+                            </div>
+                            <div class="wuxGearItemBody">
+                                <div class="wuxFeature">
+                        <input type="hidden" class="wuxFeatItemAction-flag" name="attr_act-techdisplaytype" value="0">
+        <input type="hidden" class="wuxFeatAccent-flag" name="attr_gear-itemgroup" value="0">
+            <div class="wuxFeatCard">
+                <div class="wuxFeatHead">
+            <div class="wuxFeatTitleRow">
+                <div class="wuxFeatName"><span name="attr_gear-itemname"></span></div>
+                <div class="wuxFeatPills">
+                    <input type="hidden" class="wuxFeatChip-flag" name="attr_gear-itemgroup">
+        <div class="wuxFeatChip"><span name="attr_gear-itemgroup"></span></div>
+                    
+                </div>
+            </div>
+            
+            
+            <input type="hidden" class="wuxHiddenField-flag" name="attr_gear-itemdescription" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxFeatFlavor"><span name="attr_gear-itemdescription"></span></div>
+</div>
+
+            
+            <div class="wuxFeatStrip">
+            <input type="hidden" class="wuxHiddenField-flag" name="attr_gear-itembulk" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxFeatCell">
+            <div class="wuxFeatCellLabel">Bulk</div>
+            <div class="wuxFeatCellMain"><span name="attr_gear-itembulk"></span></div>
+            
+        </div>
+</div>
+
+            <input type="hidden" class="wuxHiddenField-flag" name="attr_gear-itembasevalue" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxFeatCell">
+            <div class="wuxFeatCellLabel">Value</div>
+            <div class="wuxFeatCellMain"><span name="attr_gear-itembasevalue"></span><span class="wuxFeatUnit"> J</span></div>
+            <input type="hidden" class="wuxHiddenField-flag" name="attr_gear-itemperfive" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxFeatNote">per 5</div>
+</div>
+
+        </div>
+</div>
+
+            <input type="hidden" class="wuxHiddenField-flag" name="attr_gear-itemgroup_max" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxFeatCell">
+            <div class="wuxFeatCellLabel">Type</div>
+            <div class="wuxFeatCellMain"><span name="attr_gear-itemgroup_max"></span></div>
+            
+        </div>
+</div>
+
+        </div>
+        </div>
+                <div class="wuxFeatureInfoDisplayBlock">
+            <input type="hidden" class="wuxHiddenField-flag" name="attr_gear-itemtrait" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxFeatSection-flag" value="Traits">
+        <div class="wuxFeatSection">
+            <div class="wuxFeatSectionTitle"><input type="hidden" class="wuxHiddenField-flag" name="attr_gear-itemtrait" value="0">
+            <span class="wuxHiddenInlineField">
+<div class="wuxButton wuxManualButton">
+            <input type="checkbox" name="attr_gear-itemtrait_moreinfo">
+            <span>Traits</span>
+            </div>
+</span>
+
+                <input type="hidden" class="wuxHiddenField-flag" name="attr_gear-itemtrait" value="0">
+            <span class="wuxHiddenInlineAuxField">
+Traits
+</span>
+</div>
+            <div class="wuxFeatSectionText"><span name="attr_gear-itemtrait"></span></div>
+        </div>
+</div>
+
+            
+        </div>
+                <input type="hidden" class="wuxHiddenField-flag" name="attr_gear-itemname_max" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxItemTechPassive-flag" name="attr_act-techdisplaytype" value="0"><div class="wuxFeatInner">
+                        <div class="wuxItemTechniqueDivider">Technique</div>
+                        <div class="wuxFeatHead">
+            <div class="wuxFeatTitleRow">
+                <input type="hidden" name="attr_act-techtruename">
+        <div class="wuxFeatName"><input type="hidden" class="wuxFeatElement-flag" name="attr_act-techaffinity" value="0"><span class="wuxFeatNameHost"><span name="attr_act-techname"></span><span class="wuxFeatElement">&nbsp;<span class="wuxFeatElementIcon">&nbsp;</span></span></span></div>
+                <div class="wuxFeatPills">
+                    <input type="hidden" class="wuxFeatChip-flag" name="attr_act-techdisplaytype">
+        <div class="wuxFeatChip"><input type="hidden" class="wuxHiddenField-flag" name="attr_act-techactionname_max" value="0">
+            <span class="wuxHiddenInlineField">
+<div class="wuxButton wuxManualButton">
+            <input type="checkbox" name="attr_act-techactionname_moreinfo">
+            <span><span name="attr_act-techdisplaytype"></span></span>
+            </div>
+</span>
+
+                <input type="hidden" class="wuxHiddenField-flag" name="attr_act-techactionname_max" value="0">
+            <span class="wuxHiddenInlineAuxField">
+<span name="attr_act-techdisplaytype"></span>
+</span>
+<span class="wuxActionPoints"><span class="wuxActionPoint wuxActionPointFirst"></span><span class="wuxActionPoint wuxActionPointSecond"></span></span></div>
+                    <input type="hidden" class="wuxHiddenField-flag" name="attr_act-techlimit" value="0">
+            <span class="wuxHiddenInlineField">
+<span class="wuxFeatLimit"><span name="attr_act-techlimit"></span></span>
+</span>
+
+                </div>
+            </div>
+            
+            
+            <input type="hidden" class="wuxHiddenField-flag" name="attr_act-techflavortext" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxFeatFlavor"><span name="attr_act-techflavortext"></span></div>
+</div>
+
+            <div class="wuxFeatStrip">
+            <input type="hidden" class="wuxHiddenField-flag" name="attr_act-techrange" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxFeatCell wuxFeatCellRange">
+            <div class="wuxFeatCellLabel"><input type="hidden" class="wuxHiddenField-flag" name="attr_act-techtargettype_max" value="0">
+            <span class="wuxHiddenInlineField">
+<div class="wuxButton wuxManualButton">
+            <input type="checkbox" name="attr_act-techtargettype_moreinfo">
+            <span>Range</span>
+            </div>
+</span>
+
+                <input type="hidden" class="wuxHiddenField-flag" name="attr_act-techtargettype_max" value="0">
+            <span class="wuxHiddenInlineAuxField">
+Range
+</span>
+</div>
+            <div class="wuxFeatCellMain"><span name="attr_act-techrange"></span><input type="hidden" class="wuxFeatUnit-flag" name="attr_act-techrange" value="0"><span class="wuxFeatUnitMany"> spaces</span><span class="wuxFeatUnitOne"> space</span></div>
+            <input type="hidden" class="wuxFeatNote-flag" name="attr_act-techlimit_max" value="0"><div class="wuxFeatNote"><span name="attr_act-techlimit_max"></span></div>
+        </div>
+</div>
+
+            <input type="hidden" class="wuxHiddenField-flag" name="attr_act-techtargettype" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxFeatCell wuxFeatCellTarget">
+            <div class="wuxFeatCellLabel"><input type="hidden" class="wuxHiddenField-flag" name="attr_act-techtargettype_max" value="0">
+            <span class="wuxHiddenInlineField">
+<div class="wuxButton wuxManualButton">
+            <input type="checkbox" name="attr_act-techtargettype_moreinfo">
+            <span>Target</span>
+            </div>
+</span>
+
+                <input type="hidden" class="wuxHiddenField-flag" name="attr_act-techtargettype_max" value="0">
+            <span class="wuxHiddenInlineAuxField">
+Target
+</span>
+</div>
+            <div class="wuxFeatCellMain"><span name="attr_act-techtargettype"></span></div>
+            
+        </div>
+</div>
+
+            <div class="wuxFeatCell wuxFeatCellCost">
+            <div class="wuxFeatCellLabel">Cost</div>
+            <div class="wuxFeatCellMain"><input type="hidden" class="wuxHiddenField-flag" name="attr_act-techencost" value="0">
+            <span class="wuxHiddenInlineField">
+<span class="wuxFeatQi"><span name="attr_act-techencost"></span> Qi</span>
+</span>
+
+            <input type="hidden" class="wuxHiddenField-flag" name="attr_act-techencost_max" value="0">
+            <span class="wuxHiddenInlineField">
+<span class="wuxFeatWill"><span name="attr_act-techencost_max"></span> Will</span>
+</span>
+
+            <input type="hidden" class="wuxHiddenField-flag" name="attr_act-techharmonycost" value="0">
+            <span class="wuxHiddenInlineField">
+<span class="wuxFeatHarmony"><span name="attr_act-techharmonycost"></span> Harmony</span>
+</span>
+
+            <input type="hidden" class="wuxFeatFreeA-flag" name="attr_act-techencost" value="0"><input type="hidden" class="wuxFeatFreeB-flag" name="attr_act-techencost_max" value="0"><input type="hidden" class="wuxFeatFreeC-flag" name="attr_act-techharmonycost" value="0"><span class="wuxFeatFreeText">Free</span></div>
+            
+        </div>
+        </div>
+        </div>
+                        <div class="wuxFeatureInfoDisplayBlock">
+            <input type="hidden" class="wuxHiddenField-flag" name="attr_act-techrange_max" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxFeatTrigger"><span class="wuxFeatTriggerLabel">Trigger</span> <span name="attr_act-techrange_max"></span></div>
+</div>
+
+            <input type="hidden" class="wuxHiddenField-flag" name="attr_act-techtraits" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxFeatSection-flag" value="Traits">
+        <div class="wuxFeatSection">
+            <div class="wuxFeatSectionTitle"><input type="hidden" class="wuxHiddenField-flag" name="attr_act-techtraits_max" value="0">
+            <span class="wuxHiddenInlineField">
+<div class="wuxButton wuxManualButton">
+            <input type="checkbox" name="attr_act-techtraits_moreinfo">
+            <span>Traits</span>
+            </div>
+</span>
+
+                <input type="hidden" class="wuxHiddenField-flag" name="attr_act-techtraits_max" value="0">
+            <span class="wuxHiddenInlineAuxField">
+Traits
+</span>
+</div>
+            <div class="wuxFeatSectionText"><span name="attr_act-techtraits"></span></div>
+        </div>
+</div>
+
+            <input type="hidden" class="wuxHiddenField-flag" name="attr_act-techcoreeffect" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxFeatSection-flag" value="Core">
+        <div class="wuxFeatSection">
+            <div class="wuxFeatSectionTitle"><input type="hidden" class="wuxHiddenField-flag" name="attr_act-techcoreeffect_max" value="0">
+            <span class="wuxHiddenInlineField">
+<div class="wuxButton wuxManualButton">
+            <input type="checkbox" name="attr_act-techcoreeffect_moreinfo">
+            <span>Effects</span>
+            </div>
+</span>
+
+                <input type="hidden" class="wuxHiddenField-flag" name="attr_act-techcoreeffect_max" value="0">
+            <span class="wuxHiddenInlineAuxField">
+Effects
+</span>
+</div>
+            <div class="wuxFeatSectionText"><span name="attr_act-techcoreeffect"></span></div>
+        </div>
+</div>
+
+            <input type="hidden" class="wuxHiddenField-flag" name="attr_act-techonenter" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxFeatOnEnter"><div class="wuxButton wuxManualButton">
+            <input type="checkbox" name="attr_trt-onenter_moreinfo">
+            <span>On Enter Effects</span>
+            </div></div>
+</div>
+
+            <input type="hidden" class="wuxHiddenField-flag" name="attr_act-techcheckeffect" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxFeatSection-flag" name="attr_act-techcoredef_max">
+        <div class="wuxFeatSection">
+            <div class="wuxFeatSectionTitle"><input type="hidden" class="wuxHiddenField-flag" name="attr_act-techcheckeffect_max" value="0">
+            <span class="wuxHiddenInlineField">
+<div class="wuxButton wuxManualButton">
+            <input type="checkbox" name="attr_act-techcheckeffect_moreinfo">
+            <span><span name="attr_act-techcoredef_max"></span></span>
+            </div>
+</span>
+
+                <input type="hidden" class="wuxHiddenField-flag" name="attr_act-techcheckeffect_max" value="0">
+            <span class="wuxHiddenInlineAuxField">
+<span name="attr_act-techcoredef_max"></span>
+</span>
+</div>
+            <div class="wuxFeatSectionText"><input type="hidden" class="wuxFeatTone-flag" name="attr_act-techcoredef" value="0"><div class="wuxFeatTone wuxFeatTone-Wood"><strong>Earnest tone:</strong> advantage against <span class="wuxFeatToneIcon wuxFeatToneIcon-Fire">&nbsp;</span>Fire personalities</div><div class="wuxFeatTone wuxFeatTone-Fire"><strong>Bold tone:</strong> advantage against <span class="wuxFeatToneIcon wuxFeatToneIcon-Earth">&nbsp;</span>Earth personalities</div><div class="wuxFeatTone wuxFeatTone-Earth"><strong>Empathetic tone:</strong> advantage against <span class="wuxFeatToneIcon wuxFeatToneIcon-Metal">&nbsp;</span>Metal personalities</div><div class="wuxFeatTone wuxFeatTone-Metal"><strong>Methodical tone:</strong> advantage against <span class="wuxFeatToneIcon wuxFeatToneIcon-Water">&nbsp;</span>Water personalities</div><div class="wuxFeatTone wuxFeatTone-Water"><strong>Subtle tone:</strong> advantage against <span class="wuxFeatToneIcon wuxFeatToneIcon-Wood">&nbsp;</span>Wood personalities</div><span name="attr_act-techcheckeffect"></span></div>
+        </div>
+</div>
+
+            <input type="hidden" class="wuxHiddenField-flag" name="attr_act-techflavortext_max" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxFeatEnd"><span name="attr_act-techflavortext_max"></span></div>
+</div>
+
+            <input type="hidden" class="wuxHiddenField-flag" name="attr_act-techwillbreakeffect" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxFeatSection-flag" value="WillBreak">
+        <div class="wuxFeatSection">
+            <div class="wuxFeatSectionTitle"><input type="hidden" class="wuxHiddenField-flag" name="attr_act-techwillbreakeffect_max" value="0">
+            <span class="wuxHiddenInlineField">
+<div class="wuxButton wuxManualButton">
+            <input type="checkbox" name="attr_act-techwillbreakeffect_moreinfo">
+            <span>Will Break Effects</span>
+            </div>
+</span>
+
+                <input type="hidden" class="wuxHiddenField-flag" name="attr_act-techwillbreakeffect_max" value="0">
+            <span class="wuxHiddenInlineAuxField">
+Will Break Effects
+</span>
+</div>
+            <div class="wuxFeatSectionText"><span name="attr_act-techwillbreakeffect"></span></div>
+        </div>
+</div>
+
+        </div>
+                    </div>
+</div>
+<div class="wuxEquipableButtonRow"><button class="wuxRepeatingTechActionButton wuxActUse wuxGearGiveButton" type="roll" value="!giveitem @{character_id}|||Foods|||@{gear-itemname}"><span>Give</span></button><div class="wuxButton wuxRepeatingTechActionButton wuxActDelete wuxGearDeleteButton">
+            <input type="checkbox" name="attr_gear-delete">
+            <span>Delete</span>
+            </div></div>
+            </div>
+                    </div>
+                            </div>
+                        </div>
+                    </div>
+</div>
+</div>
+                        </fieldset>
+                        
+                    </div></div><div class="wuxGearNone">None</div></div>
+                        <div class="wuxGearSection"><div class="wuxHeader">Ingredients</div>
+                            <input type="hidden" class="wuxCookActive-flag" name="attr_gear-activerecipe" value="0"><div class="wuxGearListWrap wuxKindGoods"><div class="wuxGearList">
+                        <fieldset class="repeating_foods">
+                            <input type="hidden" class="wuxKind-flag" name="attr_gear-itemmaingroup" value="0">
+                        <div class="wuxKindRow"><input type="hidden" class="wuxHiddenField-flag" name="attr_gear-itemisvisible" value="0">
             <div class="wuxHiddenField">
 <div class="wuxGearItem">
                         <input type="hidden" name="attr_gear-itemname">
@@ -8460,17 +9232,10 @@ Will Break Effects
                         </div>
                     </div>
 </div>
-
+</div>
                         </fieldset>
                         
-                    </div>
-</div>
-
-                <input type="hidden" class="wuxHiddenField-flag" name="attr_gear-foodisvisible" value="0">
-            <div class="wuxHiddenAuxField">
-<div class="wuxGearNone">None</div>
-</div>
-</div></div>
+                    </div></div><div class="wuxGearNone">None</div></div></div>
                             <input type="hidden" class="wuxCookColumn-flag" name="attr_gear-activerecipe" value="0">
                             <div class="wuxGearCardCooking"><div class="wuxCookWrap"><input type="hidden" class="wuxHiddenField-flag" name="attr_gear-activerecipe" value="0">
             <div class="wuxHiddenField">
@@ -27561,7 +28326,7 @@ Target gains Distracted Status [Rank 1]</span></div>
             <input type="checkbox" name="attr_equiptype-weapon_sub_light_blades">
             <span>Light Blades</span>
             </div>
-                                    <span class="wuxItemViewCount">3</span>
+                                    <span class="wuxItemViewCount">4</span>
                                 </div><input type="hidden" class="wuxStyleViewItem-flag" name="attr_equiptype-weapon_sublit_versatile_blades" value="0">
                                 <div class="wuxStyleViewItem">
                                     <div class="wuxButton wuxStyleViewItemButton">
@@ -27603,14 +28368,14 @@ Target gains Distracted Status [Rank 1]</span></div>
             <input type="checkbox" name="attr_equiptype-weapon_sub_whips">
             <span>Whips</span>
             </div>
-                                    <span class="wuxItemViewCount">1</span>
+                                    <span class="wuxItemViewCount">2</span>
                                 </div><div class="wuxStyleViewGroup">Ranged</div><input type="hidden" class="wuxStyleViewItem-flag" name="attr_equiptype-weapon_sublit_bows" value="0">
                                 <div class="wuxStyleViewItem">
                                     <div class="wuxButton wuxStyleViewItemButton">
             <input type="checkbox" name="attr_equiptype-weapon_sub_bows">
             <span>Bows</span>
             </div>
-                                    <span class="wuxItemViewCount">2</span>
+                                    <span class="wuxItemViewCount">3</span>
                                 </div><input type="hidden" class="wuxStyleViewItem-flag" name="attr_equiptype-weapon_sublit_handguns" value="0">
                                 <div class="wuxStyleViewItem">
                                     <div class="wuxButton wuxStyleViewItemButton">
@@ -27656,7 +28421,7 @@ Target gains Distracted Status [Rank 1]</span></div>
             <input type="checkbox" name="attr_equiptype-apparel_sub_chest">
             <span>Chest</span>
             </div>
-                                    <span class="wuxItemViewCount">2</span>
+                                    <span class="wuxItemViewCount">3</span>
                                 </div><input type="hidden" class="wuxStyleViewItem-flag" name="attr_equiptype-apparel_sublit_arms" value="0">
                                 <div class="wuxStyleViewItem">
                                     <div class="wuxButton wuxStyleViewItemButton">
@@ -27702,7 +28467,7 @@ Target gains Distracted Status [Rank 1]</span></div>
             <input type="checkbox" name="attr_equiptype-tool_sub_exploration">
             <span>Exploration</span>
             </div>
-                                    <span class="wuxItemViewCount">6</span>
+                                    <span class="wuxItemViewCount">8</span>
                                 </div><input type="hidden" class="wuxStyleViewItem-flag" name="attr_equiptype-tool_sublit_comms" value="0">
                                 <div class="wuxStyleViewItem">
                                     <div class="wuxButton wuxStyleViewItemButton">

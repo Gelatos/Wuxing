@@ -4124,15 +4124,16 @@ input[type=hidden].wuxSidebar-Flag[value="on"] ~ .wuxSheetBody .wuxFloatSidebar 
     margin: 0;
 }
 
-/* Equipment and Consumables card, right half: the Belt, then Stored Consumables set off
-   by a faint rule. */
+/* Two lists in one card, the second set off by a faint rule: the Belt and Stored
+   Consumables, Tools and Supplies and Crafting Materials, Beverages and Drugs and Ingredients. */
 .wuxGearSection + .wuxGearSection {
     margin-top: 6px;
     padding-top: 6px;
     border-top: 1px dashed #412d28;
 }
 
-.wuxCharCard .wuxGearCardHalf .wuxHeader {
+.wuxCharCard .wuxGearCardHalf .wuxHeader,
+.wuxCharCard .wuxGearSection .wuxHeader {
     color: #e6c88a;
     font-size: 13px;
 }

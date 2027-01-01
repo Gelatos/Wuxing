@@ -44,6 +44,7 @@ export const outputs = {
         S("WAPI-Adventure.js"),
         S("WAPI-Database.js"),
         S("WJS-Crafting.js"),
+        S("WJS-ActiveEffects.js"),
         S("WAPI-Definitions.js"),
         S("WJS-TechDef.js"),
     ],
@@ -77,4 +78,5 @@ export const GENERATOR_FILES = [
     S("WJS-StyleSets.js"),
     S("WJS-GearSets.js"),
     S("WJS-Crafting.js"),
+    S("WJS-ActiveEffects.js"),
 ];

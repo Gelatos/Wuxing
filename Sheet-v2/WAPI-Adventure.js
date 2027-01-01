@@ -528,11 +528,11 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
     };
 
     // Rolls a gathering, hunting or fishing check, with Forager's +1 Advantage (its
-    // Natural Gatherer technique) for a character who has the perk.
-    const rollGatheringCheck = function (tokenTargetData) {
+    // Natural Gatherer technique) for a character who has the perk. skill: only for one that a
+    // drink or drug changes.
+    const rollGatheringCheck = function (tokenTargetData, skill) {
         const isForager = hasPerk(tokenTargetData.charId, "Forager");
-        const dieRoll = new DieRoll();
-        dieRoll.rollCheck(tokenTargetData.getAdvantage() + (isForager ? 1 : 0));
+        const dieRoll = CheckRoll.Roll(tokenTargetData, tokenTargetData.getAdvantage() + (isForager ? 1 : 0), skill);
         if (isForager) dieRoll.addNote("Forager: +1 Advantage");
         return dieRoll;
     };
@@ -543,7 +543,7 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
     const runGatherCheck = function (targets, tables, onResult) {
         const noticeVar = WuxDef.GetVariable("Skill_Notice");
         _.each(targets, function (tokenTargetData) {
-            const noticeRoll = rollGatheringCheck(tokenTargetData);
+            const noticeRoll = rollGatheringCheck(tokenTargetData, "Notice");
 
             const attributeHandler = new SandboxAttributeHandler(tokenTargetData.charId);
             attributeHandler.addMod(noticeVar);
@@ -767,6 +767,11 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
             const attributeHandler = new SandboxAttributeHandler(tokenTargetData.charId);
             const mealLabel = isSavory ? `Savoury ${meal.name}` : meal.name;
             const outputLines = [`${tokenTargetData.displayName} enjoys a ${mealLabel}`];
+            technique.effects.iterate(function (effect) {
+                if (effect.type === "Status" && effect.subType === "Remove" && effect.effect === "Stat_Exhausted") {
+                    Exhaustion.RemoveFromToken(tokenTargetData, attributeHandler);
+                }
+            });
 
             attributeHandler.addFinishCallback(function (attrHandler) {
                 technique.effects.iterate(function (effect) {
@@ -806,8 +811,7 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                             }
                         }
                     } else if (effect.type === "Status" && effect.subType === "Remove") {
-                        const defName = Format.GetDefinitionName("Status", effect.effect);
-                        const statusDef = WuxDef.Get(defName);
+                        const statusDef = WuxDef.Get(effect.effect);
                         if (statusDef && statusDef.presetStatus) {
                             attrHandler.addUpdate(statusDef.getVariable(), statusDef.hasRanks ? 0 : "");
                             outputLines.push(`${tokenTargetData.displayName} loses ${statusDef.getTitle()}`);
@@ -1041,26 +1045,29 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
             });
         },
 
-        // A character's Cook check: its Cook skill, the Advantage Master Chef gives, and a
-        // rating to compare cooks by. Keeping the best 2 of 3 dice instead of rolling 2
-        // averages about 1.5 more, so Master Chef outweighs 1 point of Cook skill, not 2.
-        masterChefRating = 1.5,
+        // A character's Cook check: its Cook skill, the Advantage Master Chef gives and Exhausted
+        // takes away, a hover line for each (notes), and a rating to compare cooks by. Keeping 2
+        // of 3 dice instead of rolling 2 averages about 1.5 more or less, and 2 of 4 about 2.3.
+        cookAdvantageRating = [0, 1.5, 2.3],
 
         getCookCheck = function (charId) {
             const cookSkillVar = WuxDef.GetVariable("Skill_Cook");
             const attributeHandler = new SandboxAttributeHandler(charId);
             attributeHandler.addMod(cookSkillVar);
-            const check = { mod: 0, advantage: hasPerk(charId, "Master Chef") ? 1 : 0, rating: 0 };
+            const isMasterChef = hasPerk(charId, "Master Chef");
+            const condition = CheckRoll.GetState({ charId: charId }, "Cook");
+            const check = { mod: 0, advantage: (isMasterChef ? 1 : 0) + condition.advantage, rating: 0, notes: condition.notes };
+            if (isMasterChef) check.notes.push("Master Chef: +1 Advantage");
             attributeHandler.addFinishCallback(function (attrHandler) {
                 check.mod = attrHandler.parseInt(cookSkillVar, 0, false);
             });
             attributeHandler.run();
-            check.rating = check.mod + check.advantage * masterChefRating;
+            check.rating = check.mod + Math.sign(check.advantage) * cookAdvantageRating[Math.abs(check.advantage)];
             return check;
         },
 
-        // Writes each participant's Cook skill value to Gear_CookingScore, with Master
-        // Chef's Advantage, marking the best cook (ties included, see getCookCheck).
+        // Writes each participant's Cook skill value to Gear_CookingScore, with its
+        // Advantage or Disadvantage, marking the best cook (ties included, see getCookCheck).
         updateCookingScores = function () {
             const participants = Object.values(state.WuxCookingEvent.tokens);
             if (participants.length === 0) return;
@@ -1072,7 +1079,8 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
 
             const cookingScoreVar = WuxDef.GetVariable("Gear_CookingScore");
             scores.forEach(function (s) {
-                const score = s.check.advantage > 0 ? `${s.check.mod}, +${s.check.advantage} Advantage` : `${s.check.mod}`;
+                const score = s.check.advantage !== 0
+                    ? `${s.check.mod}, +${Math.abs(s.check.advantage)} ${s.check.advantage > 0 ? "Advantage" : "Disadvantage"}` : `${s.check.mod}`;
                 const label = s.check.rating === bestRating ? `${score} (You are the best cook)` : score;
                 setCharacterAttribute(s.participant.charId, cookingScoreVar, label);
             });
@@ -1205,7 +1213,7 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
             const athleticDefs = WuxDef.Filter([new DatabaseFilterData("subGroup", "Athletics")]);
 
             _.each(targets, function (tokenTargetData) {
-                const noticeDie   = rollGatheringCheck(tokenTargetData);
+                const noticeDie   = rollGatheringCheck(tokenTargetData, "Notice");
                 const athleticDie = rollGatheringCheck(tokenTargetData);
 
                 const attrHandler = new SandboxAttributeHandler(tokenTargetData.charId);
@@ -1503,8 +1511,8 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
             let isSuccess = true;
             let isDelivered = false;
             if (check.dc > 0) {
-                const roll = new DieRoll();
-                roll.rollSkillCheck(check.advantage, new SandboxAttributeHandler(charId).parseInt(WuxDef.GetVariable(`Skill_${check.skill}`), 0, false));
+                const roll = CheckRoll.Roll({ charId: charId }, check.advantage, check.skill);
+                roll.addModToRoll(new SandboxAttributeHandler(charId).parseInt(WuxDef.GetVariable(`Skill_${check.skill}`), 0, false));
                 if (check.advantage > 0) roll.addNote(`${check.source}: +${check.advantage} Advantage`);
                 isSuccess = roll.total >= check.dc;
                 outputLines.push(`${WuxCrafting.GetSkillTitle(check.skill)} Check: ${Format.ShowTooltip(roll.total, roll.getTooltip())} against DC ${check.dc}`);
@@ -1526,7 +1534,7 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                 outputLines.push(`No progress this ${check.stretch}, nothing is lost`);
             }
 
-            sendCraftMessage(name, outputLines);
+            sendCraftMessage(name, title, outputLines);
             if (isDelivered) deliverCraftProject(project);
         },
 
@@ -1547,10 +1555,10 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
             const progress = WuxCrafting.MakeWait(recipe, waited + 1);
             writeCraftProject(project, progress);
             if (progress.state !== "done") {
-                sendCraftMessage(name, [`${name}'s ${title} is fermenting`, WuxCrafting.GetWaitProgressText(recipe, waited + 1)]);
+                sendCraftMessage(name, title, [`${name}'s ${title} is fermenting`, WuxCrafting.GetWaitProgressText(recipe, waited + 1)]);
                 return;
             }
-            sendCraftMessage(name, [`${name}'s ${title} is ready`, WuxCrafting.GetWaitProgressText(recipe, waited + 1), getDeliveryText(recipe, title)]);
+            sendCraftMessage(name, title, [`${name}'s ${title} is ready`, WuxCrafting.GetWaitProgressText(recipe, waited + 1), getDeliveryText(recipe, title)]);
             deliverCraftProject(project);
         },
 
@@ -1583,7 +1591,16 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
             return `${title} added to ${WuxCrafting.GetGearList(recipe.name).title}`;
         },
 
-        sendCraftMessage = function (name, lines) {
+        // itemTitle: shown at the right of the card's "Crafting" title.
+        sendCraftMessage = function (name, itemTitle, lines) {
+            sendTitledMessage(name, "Crafting", itemTitle, lines);
+        },
+
+        sendTitledMessage = function (name, title, itemTitle, lines) {
+            sendMessageFrom(name, [`${TargetReference.OptionCard.Header(title, itemTitle)}${lines[0]}`].concat(lines.slice(1)));
+        },
+
+        sendMessageFrom = function (name, lines) {
             const messageObject = new SystemInfoMessage(lines);
             messageObject.setSender(name);
             WuxMessage.Send(messageObject);
@@ -1624,10 +1641,10 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
         },
 
         // Whether the player may give from this character, with a whisper when not.
-        checkCanGive = function (msg, character) {
+        checkCanGive = function (msg, character, problem) {
             const controllers = `${character.get("controlledby") || ""}`.split(",");
             const canGive = playerIsGM(msg.playerid) || controllers.includes("all") || controllers.includes(msg.playerid);
-            if (!canGive) whisperToPlayer(msg, `Only someone who controls ${character.get("name")} can give what they have.`);
+            if (!canGive) whisperToPlayer(msg, `Only someone who controls ${character.get("name")} can ${problem || "give what they have"}.`);
             return canGive;
         },
 
@@ -1793,7 +1810,59 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
 
             delete offers[offerId];
             gift.move(receiver.get("_id"), count);
-            sendCraftMessage(name, [`${name} gives ${token.get("name") || getCharacterDisplayName(receiver)} ${gift.getAmountText(count)}`]);
+            sendMessageFrom(name, [`${name} gives ${token.get("name") || getCharacterDisplayName(receiver)} ${gift.getAmountText(count)}`]);
+        },
+
+        // ─── Active Effects ─────────────────────────────────────────────────────────
+
+        // Content: "charId|||item name". Use on a drink or drug: takes one, and starts what it does
+        // (WuxActiveEffects). One that is already active starts over, and never counts twice.
+        commandUseItem = function (msg, content) {
+            const [charId, itemName] = content.split("|||").map(part => part.trim());
+            const character = charId ? getObj("character", charId) : undefined;
+            const effect = WuxActiveEffects.Get(itemName);
+            if (character == undefined || effect == undefined || !checkCanGive(msg, character, "use what they have")) return;
+            const name = getCharacterDisplayName(character);
+            const row = findInventoryRow(charId, getInventoryList("Foods").section, itemName);
+            if (row == undefined || row.count < 1) {
+                whisperToPlayer(msg, `${name} has no ${itemName} left.`);
+                return;
+            }
+
+            row.set(getGearField("ItemCount"), row.count - 1);
+            const wasActive = ActiveEffects.GetActive(charId).includes(effect);
+            const lines = [`${name} uses ${itemName}${wasActive ? ", and it starts over" : ""}`, effect.text];
+            if (effect.lasts != undefined) {
+                ActiveEffects.Start(charId, effect);
+                lines.push(`Lasts: ${effect.lasts.toLowerCase()}`);
+            }
+            if (effect.removes != undefined) {
+                const token = Exhaustion.FindToken({ charId: charId });
+                if (token != undefined) {
+                    token.setCharacterData();
+                    lines.push(token.getNoteReference().statusHandler.getStatusDetailsMessage(token, effect.removes));
+                }
+            }
+            sendTitledMessage(name, "Item Used", itemName, lines);
+        },
+
+        // Content: "charId|||item name". End in the sidebar's Active Effects.
+        commandEndEffect = function (msg, content) {
+            const [charId, itemName] = content.split("|||").map(part => part.trim());
+            const character = charId ? getObj("character", charId) : undefined;
+            if (character == undefined || !checkCanGive(msg, character, "end their effects")) return;
+            const effect = ActiveEffects.GetActive(charId).find(active => active.name === itemName);
+            if (effect == undefined) {
+                whisperToPlayer(msg, `${itemName} has already ended.`);
+                return;
+            }
+            const name = getCharacterDisplayName(character);
+            const wasHolding = Exhaustion.FindHolding({ charId: charId }) != undefined;
+            ActiveEffects.End(charId, [effect]);
+            const lines = [`${itemName} wears off`];
+            if (effect.leaves != undefined) lines.push(`${name} is ${effect.leavesText}`);
+            else if (wasHolding && Exhaustion.IsExhausted({ charId: charId })) lines.push(`${name} is Exhausted again`);
+            sendTitledMessage(name, "Effect Ended", itemName, lines);
         },
 
         commandRest = function (msg) {
@@ -1810,23 +1879,33 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
             const surgeVar     = WuxDef.GetVariable("Surge");
             const exhaustedDef = WuxDef.Get("Stat_Exhausted");
 
+            // A rest ends every active drink and drug, and one of them may leave its user
+            // Exhausted. Done once for a sheet that several tokens share.
+            const endedEffects = new Map();
+            targets.forEach(function (tokenTargetData) {
+                if (!endedEffects.has(tokenTargetData.charId)) endedEffects.set(tokenTargetData.charId, ActiveEffects.GetActive(tokenTargetData.charId));
+            });
+
             const results = new Array(targets.length);
             let pending   = targets.length;
 
             targets.forEach(function (tokenTargetData, index) {
                 const attrHandler = new SandboxAttributeHandler(tokenTargetData.charId);
+                Exhaustion.RemoveFromToken(tokenTargetData, attrHandler);
                 attrHandler.addFinishCallback(function (handler) {
                     const surgeMax = handler.parseInt(surgeVar, 0, true);
                     handler.addUpdate(surgeVar, surgeMax);
-                    if (exhaustedDef && exhaustedDef.presetStatus) {
-                        handler.addUpdate(exhaustedDef.getVariable(), exhaustedDef.hasRanks ? 0 : "");
-                    }
+                    const ended = endedEffects.get(tokenTargetData.charId);
+                    const leaving = ended.find(effect => effect.leaves === exhaustedDef.name);
+                    if (ended.length > 0) ActiveEffects.End(tokenTargetData.charId, ended);
+                    if (leaving == undefined) handler.addUpdate(exhaustedDef.getVariable(), "");
                     const harmonyLine = Harmony.Open(tokenTargetData, 0);
 
                     const healedWounds = Wounds.Rest(tokenTargetData);
 
                     results[index] = { name: tokenTargetData.displayName, surgeMax: surgeMax,
-                        healedWounds: healedWounds, wounds: Wounds.GetCount(tokenTargetData), harmonyLine: harmonyLine };
+                        healedWounds: healedWounds, wounds: Wounds.GetCount(tokenTargetData), harmonyLine: harmonyLine,
+                        ended: ended, leaving: leaving };
                     pending--;
 
                     if (pending === 0) {
@@ -1841,7 +1920,12 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                                 outputLines.push(`${isSingle ? "" : `${r.name}: `}1 Wound healed (${r.wounds} left)`);
                             }
                         });
-                        outputLines.push("Exhaustion removed");
+                        if (results.some(r => r.leaving == undefined)) outputLines.push("Exhaustion removed");
+                        results.forEach(function (r) {
+                            if (r.ended.length === 0) return;
+                            const wearsOff = `${formatNameList(r.ended.map(effect => effect.name))} wear${r.ended.length === 1 ? "s" : ""} off`;
+                            outputLines.push(`${isSingle ? "" : `${r.name}: `}${wearsOff}${r.leaving != undefined ? `. ${r.name} is ${r.leaving.leavesText}` : ""}`);
+                        });
                         results.forEach(function (r) { outputLines.push(r.harmonyLine); });
                         const craftCheckButtons = getCraftCheckButtons(targets);
                         if (craftCheckButtons !== "") outputLines.push(craftCheckButtons);
@@ -2297,7 +2381,7 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
             const performCook = function (cookCheck, cookName) {
                 const roll = new DieRoll();
                 roll.rollSkillCheck(cookCheck.advantage, cookCheck.mod);
-                if (cookCheck.advantage > 0) roll.addNote(`Master Chef: +${cookCheck.advantage} Advantage`);
+                cookCheck.notes.forEach(note => roll.addNote(note));
 
                 const isBland  = roll.total < 9;
                 const hasSavor = roll.total >= 12;
@@ -2345,7 +2429,7 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
             if (cookCharId) {
                 performCook(getCookCheck(cookCharId), cookTarget.displayName);
             } else {
-                performCook({ mod: 0, advantage: 0 }, state.WuxCookingEvent.initiatorName);
+                performCook({ mod: 0, advantage: 0, notes: [] }, state.WuxCookingEvent.initiatorName);
             }
         },
 
@@ -2402,6 +2486,12 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                     break;
                 case "!craftwait":
                     commandCraftWait(msg, content);
+                    break;
+                case "!useitem":
+                    commandUseItem(msg, content);
+                    break;
+                case "!endeffect":
+                    commandEndEffect(msg, content);
                     break;
                 case "!giveitem":
                     commandGiveItem(msg, content);

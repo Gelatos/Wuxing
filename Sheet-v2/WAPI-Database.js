@@ -5238,13 +5238,17 @@ class DieRoll {
         return this.notes.concat([`Roll: ${this.message}`]).join("\n");
     }
 
-    rollDice(dieValue, dieType) {
+    // pool (optional): dice rolled earlier, used in order before any new one, which joins them.
+    rollDice(dieValue, dieType, pool) {
         this.rolls = [];
         this.message = "Rolls(";
         let dieRoll = 0;
         while (dieValue > 0) {
             dieValue--;
-            dieRoll = randomInteger(dieType);
+            dieRoll = pool != undefined && pool.length > this.rolls.length ? pool[this.rolls.length] : randomInteger(dieType);
+            if (pool != undefined && pool.length == this.rolls.length) {
+                pool.push(dieRoll);
+            }
             this.rolls.push(dieRoll);
             this.message += `${dieRoll}`;
             if (dieValue > 0) {
@@ -5271,8 +5275,8 @@ class DieRoll {
         this.rolls = Format.SortArrayDecrementing(this.rolls);
     }
 
-    dropRollDice(dieCount, dieType, keepCount, keepHigh) {
-        this.rollDice(dieCount, dieType);
+    dropRollDice(dieCount, dieType, keepCount, keepHigh, pool) {
+        this.rollDice(dieCount, dieType, pool);
         
         this.keeps = this.rolls.slice();
         if (keepHigh) {
@@ -5296,10 +5300,11 @@ class DieRoll {
         this.total = this.totalValues(this.keeps);
     }
 
-    rollCheck(advantages) {
+    // pool: shared by the checks of one roll, so that each uses the same dice and only adds to them.
+    rollCheck(advantages, pool) {
         let dieCount = 2 + Math.abs(advantages);
         let dieType = 6;
-        this.dropRollDice(dieCount, dieType, 2, advantages >= 0);
+        this.dropRollDice(dieCount, dieType, 2, advantages >= 0, pool);
     }
 
     addModToRoll(mod, modName) {

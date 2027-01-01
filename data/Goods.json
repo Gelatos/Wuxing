@@ -469,7 +469,7 @@
       "Bulk": 2,
       "Value": 35,
       "Traits": "Edible",
-      "Description": "Red meat from a beast. Savory and rich.",
+      "Description": "Red meat from a beast, rich and savory.",
       "Affinity": "Earth",
       "Location": "Beast"
     },
@@ -480,7 +480,7 @@
       "Bulk": 1,
       "Value": 30,
       "Traits": "Edible",
-      "Description": "White meat from a bird. Slightly sweet with a dry texture.",
+      "Description": "White meat from a bird, slightly sweet and a little dry.",
       "Affinity": "Earth",
       "Location": "Bird"
     },
@@ -491,7 +491,7 @@
       "Bulk": 2,
       "Value": 15,
       "Traits": "Edible",
-      "Description": "Red meat from a lizard. It is tough and difficult to chew.",
+      "Description": "Red meat from a lizard, tough and chewy.",
       "Affinity": "Earth",
       "Location": "Lizard"
     },
@@ -577,7 +577,7 @@
       "Bulk": 2,
       "Value": 10,
       "Traits": "Edible",
-      "Description": "A blackened eel commonly found in the ocean. It has a chewy texture when cooked.",
+      "Description": "A black eel found in the ocean. It turns chewy when cooked.",
       "Location": "Saltwater",
       "Rarity": 1
     },
@@ -599,7 +599,7 @@
       "Bulk": 2,
       "Value": 8,
       "Traits": "Edible",
-      "Description": "This saltwater fish is a favorite for anyone that wants to add a bit of salt to their meal.",
+      "Description": "A small, salty ocean fish, often used to add salt to a meal.",
       "Location": "Saltwater",
       "Rarity": 1
     },
@@ -610,7 +610,7 @@
       "Bulk": 2,
       "Value": 12,
       "Traits": "Edible",
-      "Description": "A small saltwater fish that has gained popularity for its neutral flavor.",
+      "Description": "A small ocean fish with a neutral flavor.",
       "Location": "Saltwater",
       "Rarity": 1
     },
@@ -621,7 +621,7 @@
       "Bulk": 1,
       "Value": 6,
       "Traits": "Edible",
-      "Description": "A tiny, sweet, and savory crestacean common in seafood disshes.",
+      "Description": "A tiny freshwater shrimp, sweet and savory.",
       "Location": "Freshwater",
       "Rarity": 1
     },
@@ -632,7 +632,7 @@
       "Bulk": 3,
       "Value": 12,
       "Traits": "Edible",
-      "Description": "A common freshwater fish used as a centerpiece of a meal in coastal cuisine.",
+      "Description": "A common freshwater fish, often served as the main dish in coastal cooking.",
       "Location": "Freshwater",
       "Rarity": 1
     },
@@ -643,7 +643,7 @@
       "Bulk": 1,
       "Value": 6,
       "Traits": "Edible",
-      "Description": "A creature that fits within two shells. It has a salty flavor.",
+      "Description": "A shellfish with a salty flavor.",
       "Location": "Saltwater",
       "Rarity": 1
     },
@@ -654,7 +654,7 @@
       "Bulk": 3,
       "Value": 16,
       "Traits": "Edible",
-      "Description": "A large crustacean saught for its savory flavor.",
+      "Description": "A large freshwater crab with savory meat.",
       "Location": "Freshwater",
       "Rarity": 1
     },
@@ -665,7 +665,7 @@
       "Bulk": 3,
       "Value": 12,
       "Traits": "Edible",
-      "Description": "A common fish that can be found in all sorts of water. Popular for its neutral flavor.",
+      "Description": "A common fish with a neutral flavor, found in both rivers and the ocean.",
       "Location": "Saltwater; Freshwater",
       "Rarity": 1
     },
@@ -679,7 +679,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A tart and sour fruit found near coastal regions.",
+      "Description": "A tart, sour apple that grows near the coast.",
       "Affinity": "Wood",
       "Location": "Coastal",
       "Rarity": 1
@@ -691,7 +691,7 @@
       "Bulk": 1,
       "Value": 8,
       "Traits": "Edible",
-      "Description": "A powerful coastal herb used to boost immuno-response and reduce fatigue.",
+      "Description": "A coastal herb that strengthens the immune system and reduces fatigue.",
       "Affinity": "Wood",
       "Location": "Coastal",
       "Rarity": 1
@@ -703,7 +703,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "Green beans that have grown in areas of high water intake.",
+      "Description": "Green beans that grow in wet coastal soil.",
       "Affinity": "Wood",
       "Location": "Coastal",
       "Rarity": 1
@@ -715,7 +715,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "These beans hold a briny richness and keep well through long sea voyages, making them a staple of fishing villages and port markets.",
+      "Description": "A salty bean that keeps well on long sea voyages.",
       "Affinity": "Wood",
       "Location": "Coastal",
       "Rarity": 1
@@ -727,7 +727,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A leafy green vegetable used often in seaside cuisine.",
+      "Description": "A leafy green cabbage used in seaside cooking.",
       "Affinity": "Wood",
       "Location": "Coastal",
       "Rarity": 1
@@ -739,7 +739,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A short orange root vegetable sweet to the taste.",
+      "Description": "A short, sweet orange carrot.",
       "Affinity": "Wood",
       "Location": "Coastal",
       "Rarity": 1
@@ -751,7 +751,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A thin, green gourd filled with water.",
+      "Description": "A thin, watery green cucumber.",
       "Affinity": "Wood",
       "Location": "Coastal",
       "Rarity": 1
@@ -762,7 +762,7 @@
       "Bulk": 1,
       "Value": 20,
       "Traits": "Edible",
-      "Description": "The leaf of a green shrub on islands. It excretes a substance that has numbing qualities.",
+      "Description": "A leaf from a green island shrub. Its sap numbs the skin.",
       "Affinity": "Wood",
       "Location": "Coastal",
       "Rarity": 2
@@ -774,7 +774,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A leafy green vegetable known for its crunch.",
+      "Description": "A crunchy green lettuce.",
       "Affinity": "Wood",
       "Location": "Coastal",
       "Rarity": 1
@@ -785,7 +785,7 @@
       "Bulk": 1,
       "Value": 8,
       "Traits": "Edible",
-      "Description": "A plant leaf taken from the maiden tree commonly seen on the coastline. It is used to treat cognitive disorders, vertigo, and dizziness.",
+      "Description": "A leaf from the maiden tree, which grows along the coast. It is used to treat confusion, vertigo, and dizziness.",
       "Affinity": "Wood",
       "Location": "Coastal",
       "Rarity": 1
@@ -797,7 +797,7 @@
       "Bulk": 1,
       "Value": 5,
       "Traits": "Edible",
-      "Description": "A mushroom that grows in the shade of the maiden tree. It's known for its unique savory flavor.",
+      "Description": "A strongly savory mushroom that grows in the shade of maiden trees.",
       "Affinity": "Wood",
       "Location": "Coastal; Forest",
       "Rarity": 1
@@ -809,7 +809,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A black and salty fruit used often for its oil.",
+      "Description": "A salty black fruit, often pressed for its oil.",
       "Affinity": "Wood",
       "Location": "Coastal",
       "Rarity": 1
@@ -821,7 +821,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A tart layered vegetable often used in Minervan cooking.",
+      "Description": "A tart, crunchy onion used in Minervan cooking.",
       "Affinity": "Wood",
       "Location": "Coastal",
       "Rarity": 1
@@ -833,7 +833,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A sour orange fruit found in groves.",
+      "Description": "A sour orange that grows in coastal groves.",
       "Affinity": "Wood",
       "Location": "Coastal",
       "Rarity": 1
@@ -845,7 +845,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A starchy root plant that fluorishes in high water environments.",
+      "Description": "A starchy root that grows well in wet soil.",
       "Affinity": "Wood",
       "Location": "Coastal",
       "Rarity": 1
@@ -857,7 +857,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A long, green leaf containing several small, sweet, green pods.",
+      "Description": "Long green pods filled with small, sweet peas.",
       "Affinity": "Wood",
       "Location": "Coastal",
       "Rarity": 1
@@ -869,7 +869,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A purple root vegetable with a slight sweetness.",
+      "Description": "A purple radish, tart and slightly sweet.",
       "Affinity": "Wood",
       "Location": "Coastal",
       "Rarity": 1
@@ -881,7 +881,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "Salt produced by sifting it from the ocean.",
+      "Description": "Salt taken from seawater.",
       "Affinity": "Wood",
       "Location": "Coastal",
       "Rarity": 1
@@ -893,7 +893,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A bright red berry beloved for its light flavor of sour and sweet.",
+      "Description": "A bright red strawberry, both sweet and sour.",
       "Affinity": "Wood",
       "Location": "Coastal",
       "Rarity": 1
@@ -905,7 +905,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A juicy red vegetable grown on a vine.",
+      "Description": "A juicy red tomato.",
       "Affinity": "Wood",
       "Location": "Coastal",
       "Rarity": 1
@@ -917,7 +917,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A low-water grain common around the world.",
+      "Description": "A common wheat that needs little water, grown near the coast.",
       "Affinity": "Wood",
       "Location": "Coastal",
       "Rarity": 1
@@ -931,7 +931,7 @@
       "Bulk": 1,
       "Value": 8,
       "Traits": "Edible",
-      "Description": "A cold-growing plant with properties to reduce infection and enhance memory.",
+      "Description": "A cold-weather herb that fights infection and improves memory.",
       "Affinity": "Wood",
       "Location": "Cold",
       "Rarity": 1
@@ -943,7 +943,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A green plant that has survived in the harshest of cold weather.",
+      "Description": "A green broccoli that survives very cold weather.",
       "Affinity": "Wood",
       "Location": "Cold",
       "Rarity": 1
@@ -955,7 +955,7 @@
       "Bulk": 1,
       "Value": 15,
       "Traits": "Edible",
-      "Description": "This cold bean found in colder climates is often grinded to a powder and ingested for its energizing and mood boosting properties.",
+      "Description": "A cold-weather bean, usually ground into powder. It gives energy and improves mood.",
       "Affinity": "Wood",
       "Location": "Cold",
       "Rarity": 1
@@ -967,7 +967,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A hardy blue-flowered legume that pushes up through thawing ground. Its pale seeds are dense and filling.",
+      "Description": "A hardy plant with blue flowers and pale, filling seeds.",
       "Affinity": "Wood",
       "Location": "Cold",
       "Rarity": 1
@@ -979,7 +979,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A long, light orange root vegetable somewhat sweet and bitter.",
+      "Description": "A long, light orange carrot, sweet and slightly bitter.",
       "Affinity": "Wood",
       "Location": "Cold",
       "Rarity": 1
@@ -991,7 +991,7 @@
       "Bulk": 1,
       "Value": 35,
       "Traits": "Edible",
-      "Description": "A slow growing fruit that fluorishes in cold temperatures. Is abnormally cold to the touch. The effect is neutralized when the plant is grown magically. This is priced as if the effect is not neutralized.",
+      "Description": "A slow-growing grape that is always cold to the touch. Plants grown by magic lose this effect, and the price is for natural ones.",
       "Affinity": "Wood",
       "Location": "Cold",
       "Rarity": 2
@@ -1001,7 +1001,7 @@
       "Group": "Supplement",
       "Bulk": 1,
       "Value": 25,
-      "Description": "A plant that is known to have powerful healing properties. The effect is neutralized when the plant is grown magically. This is priced as if the effect is not neutralized.",
+      "Description": "A herb with powerful healing properties. Plants grown by magic lose this effect, and the price is for natural ones.",
       "Affinity": "Wood",
       "Location": "Cold",
       "Rarity": 2
@@ -1012,7 +1012,7 @@
       "Bulk": 1,
       "Value": 12,
       "Traits": "Edible",
-      "Description": "A cold growing plant with vibrant red berries. This plant helps speed up recovery of wounds and improves poison recovery.",
+      "Description": "A cold-weather plant with red berries. It helps wounds heal and helps the body recover from poison.",
       "Affinity": "Wood",
       "Location": "Cold",
       "Rarity": 1
@@ -1024,7 +1024,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A leafy blue-green vegetable common in Libran cuisine.",
+      "Description": "A blue-green spinach common in Libran cooking.",
       "Affinity": "Wood",
       "Location": "Cold",
       "Rarity": 1
@@ -1036,7 +1036,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A starchy root plant that fluorishes in cold environments.",
+      "Description": "A starchy root that grows well in the cold.",
       "Affinity": "Wood",
       "Location": "Cold",
       "Rarity": 1
@@ -1048,7 +1048,7 @@
       "Bulk": 2,
       "Value": 5,
       "Traits": "Edible",
-      "Description": "A large, light orange gourd popular amongst children for its sweetness.",
+      "Description": "A large, light orange pumpkin. It is very sweet, and children like it.",
       "Affinity": "Wood",
       "Location": "Cold",
       "Rarity": 1
@@ -1060,7 +1060,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A small, round, root vegetable common in cold locales.",
+      "Description": "A small, round turnip common in cold places.",
       "Affinity": "Wood",
       "Location": "Cold",
       "Rarity": 1
@@ -1072,7 +1072,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A low-water grain common around the world.",
+      "Description": "A common wheat that needs little water, grown in cold places.",
       "Affinity": "Wood",
       "Location": "Cold",
       "Rarity": 1
@@ -1085,7 +1085,7 @@
       "Group": "Supplement",
       "Bulk": 1,
       "Value": 5,
-      "Description": "An oil from a desert plant used to sooth all sorts of pains.",
+      "Description": "Oil from a desert plant, used to soothe pain.",
       "Affinity": "Wood",
       "Location": "Desert",
       "Rarity": 1
@@ -1097,19 +1097,19 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "Red beans that have grown in arid landscapes.",
+      "Description": "Sweet red beans that grow in dry soil.",
       "Affinity": "Wood",
       "Location": "Desert",
       "Rarity": 1
     },
     {
-      "Ingredient": "White Cabbage",
+      "Ingredient": "Pale Cabbage",
       "Group": "Vegetable",
       "Category": "Cabbage",
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A leafy light green vegetable used often in desert cuisine.",
+      "Description": "A light green cabbage used in desert cooking.",
       "Affinity": "Wood",
       "Location": "Desert",
       "Rarity": 1
@@ -1121,7 +1121,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A long, deep orange root vegetable that is oddly spicy.",
+      "Description": "A long, deep orange carrot with a spicy taste.",
       "Affinity": "Wood",
       "Location": "Desert",
       "Rarity": 1
@@ -1133,7 +1133,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A legume that grows best in arid locales.",
+      "Description": "A filling legume that grows best in dry places.",
       "Affinity": "Wood",
       "Location": "Desert",
       "Rarity": 1
@@ -1145,7 +1145,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A huge, green gourd filled with water.",
+      "Description": "A huge, watery green cucumber.",
       "Affinity": "Wood",
       "Location": "Desert",
       "Rarity": 1
@@ -1157,7 +1157,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A tart cloved vegetable used like a spice in cooking.",
+      "Description": "A strong-tasting garlic used to season food.",
       "Affinity": "Wood",
       "Location": "Desert",
       "Rarity": 1
@@ -1169,7 +1169,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A root plant used as a natural pain killer and treatment for nausea.",
+      "Description": "A desert root used to ease pain and nausea.",
       "Affinity": "Wood",
       "Location": "Desert",
       "Rarity": 1
@@ -1180,7 +1180,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A common desert spice used to enhance cognition and alertness.",
+      "Description": "A common desert root that improves focus and alertness.",
       "Affinity": "Wood",
       "Location": "Desert",
       "Rarity": 1
@@ -1191,7 +1191,7 @@
       "Bulk": 1,
       "Value": 5,
       "Traits": "Edible",
-      "Description": "This common desert herb is used to help treat vision problems and headaches.",
+      "Description": "A common desert herb used to treat vision problems and headaches.",
       "Affinity": "Wood",
       "Location": "Desert",
       "Rarity": 1
@@ -1203,7 +1203,7 @@
       "Bulk": 2,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A large green spotted melon filled with water.",
+      "Description": "A large, spotted green melon full of water.",
       "Affinity": "Wood",
       "Location": "Desert",
       "Rarity": 1
@@ -1215,7 +1215,7 @@
       "Bulk": 2,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "The twisted desert tree drops long amber pods that ripen in the worst of the heat. It is often ground into flour four nourishment.",
+      "Description": "A long, amber-colored pod from a desert tree, often ground into flour.",
       "Affinity": "Wood",
       "Location": "Desert",
       "Rarity": 1
@@ -1227,7 +1227,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A bitter layered vegetable grown in arid climates.",
+      "Description": "A bitter onion that grows in dry places.",
       "Affinity": "Wood",
       "Location": "Desert",
       "Rarity": 1
@@ -1239,7 +1239,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A succulent sweet fruit from the desert.",
+      "Description": "A sweet, juicy peach from the desert.",
       "Affinity": "Wood",
       "Location": "Desert",
       "Rarity": 1
@@ -1251,7 +1251,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A white pear common to desert regions.",
+      "Description": "A white pear common in the desert.",
       "Affinity": "Wood",
       "Location": "Desert",
       "Rarity": 1
@@ -1263,7 +1263,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A spicy red and black pepper known for its sting.",
+      "Description": "A very spicy red and black pepper.",
       "Affinity": "Wood",
       "Location": "Desert",
       "Rarity": 1
@@ -1273,7 +1273,7 @@
       "Group": "Supplement",
       "Bulk": 1,
       "Value": 40,
-      "Description": "A seed whose extracts can cause psychoactive effects to induce erratic movement.",
+      "Description": "A seed whose extract affects the mind and causes erratic movement.",
       "Affinity": "Wood",
       "Location": "Desert",
       "Rarity": 2
@@ -1285,7 +1285,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "Flakey salt produced gathered from crystallized salt in the desert.",
+      "Description": "Flaky salt gathered from salt crystals in the desert.",
       "Affinity": "Wood",
       "Location": "Desert",
       "Rarity": 1
@@ -1296,7 +1296,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A fragrant grass found in desert regions that is often used to sweeten beverages and meals.",
+      "Description": "A desert sugarcane used to sweeten food and drinks.",
       "Affinity": "Wood",
       "Location": "Desert",
       "Rarity": 1
@@ -1307,7 +1307,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A yellow spice with a bitter flavor.",
+      "Description": "A bitter yellow spice.",
       "Affinity": "Wood",
       "Location": "Desert",
       "Rarity": 1
@@ -1319,7 +1319,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A low-water grain common around the world.",
+      "Description": "A common wheat that needs little water, grown in the desert.",
       "Affinity": "Wood",
       "Location": "Desert",
       "Rarity": 1
@@ -1329,7 +1329,7 @@
       "Group": "Supplement",
       "Bulk": 1,
       "Value": 25,
-      "Description": "A plant that is known to incite sudden, involuntary muscle spasms. The effect is neutralized when the plant is grown magically. This is priced as if the effect is not neutralized.",
+      "Description": "A plant that causes sudden muscle spasms. Plants grown by magic lose this effect, and the price is for natural ones.",
       "Affinity": "Wood",
       "Location": "Desert",
       "Rarity": 2
@@ -1344,7 +1344,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A fragrant plant grown in warmer and fertile climates. It is known to have energy boosting properties.",
+      "Description": "Fragrant leaves from a warm-weather plant, used to give energy.",
       "Affinity": "Wood",
       "Location": "Grassland",
       "Rarity": 1
@@ -1355,7 +1355,7 @@
       "Category": "Caswinnis",
       "Bulk": 1,
       "Value": 20,
-      "Description": "A plant with powerful calming traits.",
+      "Description": "A plant with a strong calming effect.",
       "Affinity": "Wood",
       "Location": "Grassland; Swamp",
       "Rarity": 2
@@ -1367,7 +1367,7 @@
       "Bulk": 2,
       "Value": 35,
       "Traits": "Edible",
-      "Description": "This plant is a poweerful anesthetic. The effect is neutralized when the plant is grown magically. This is priced as if the effect is not neutralized.",
+      "Description": "A plant that works as a powerful anesthetic. Plants grown by magic lose this effect, and the price is for natural ones.",
       "Affinity": "Wood",
       "Location": "Grassland",
       "Rarity": 2
@@ -1379,7 +1379,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A root plant used as a natural pain killer and treatment for nausea.",
+      "Description": "A grassland root used to ease pain and nausea.",
       "Affinity": "Wood",
       "Location": "Grassland",
       "Rarity": 1
@@ -1391,7 +1391,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A red vine growing fruit common in warm climates near Ceres.",
+      "Description": "A red grape common in the warm lands near Ceres.",
       "Affinity": "Wood",
       "Location": "Grassland",
       "Rarity": 1
@@ -1403,7 +1403,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A green vine growing fruit common in warm climates near Ceres.",
+      "Description": "A green grape common in the warm lands near Ceres.",
       "Affinity": "Wood",
       "Location": "Grassland",
       "Rarity": 1
@@ -1414,7 +1414,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A sticky sweet substance created by bees.",
+      "Description": "A sticky, sweet syrup made by bees.",
       "Affinity": "Wood",
       "Location": "Grassland",
       "Rarity": 1
@@ -1425,7 +1425,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A thin, brittle bark that cracks sharply when exposed to air, releasing a strong medicinal vapor.",
+      "Description": "A thin, brittle bark that gives off a strong medicinal vapor when it cracks.",
       "Affinity": "Wood",
       "Location": "Grassland",
       "Rarity": 1
@@ -1437,7 +1437,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A grain that is known for its filling nature.",
+      "Description": "A small, very filling legume.",
       "Affinity": "Wood",
       "Location": "Grassland",
       "Rarity": 1
@@ -1449,7 +1449,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A white capped fungus with a distinct savory flavor.",
+      "Description": "A savory mushroom with a white cap.",
       "Affinity": "Wood",
       "Location": "Grassland",
       "Rarity": 1
@@ -1461,7 +1461,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A sweet layered vegetable grown in fields.",
+      "Description": "A sweet onion grown in fields.",
       "Affinity": "Wood",
       "Location": "Grassland",
       "Rarity": 1
@@ -1473,7 +1473,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A grain grown in abundance that is common to temperate flat lands.",
+      "Description": "A common rice grown on temperate flatlands.",
       "Affinity": "Wood",
       "Location": "Grassland",
       "Rarity": 1
@@ -1485,7 +1485,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A red berry beloved for its tartness.",
+      "Description": "A tart red strawberry.",
       "Affinity": "Wood",
       "Location": "Grassland",
       "Rarity": 1
@@ -1497,7 +1497,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A grain common to hilled regions and grassland. A staple to Minervan cuisine.",
+      "Description": "A corn grown in hills and grassland. It is a staple of Minervan cooking.",
       "Affinity": "Wood",
       "Location": "Grassland",
       "Rarity": 1
@@ -1509,7 +1509,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A low-water grain common around the world.",
+      "Description": "A common wheat that needs little water, grown in grassland.",
       "Affinity": "Wood",
       "Location": "Grassland",
       "Rarity": 1
@@ -1521,7 +1521,7 @@
       "Bulk": 1,
       "Value": 5,
       "Traits": "Edible",
-      "Description": "A bacteria common to grasslands important in the creation of breads and beers.",
+      "Description": "A living culture used to make bread rise and to brew beer.",
       "Affinity": "Wood",
       "Location": "Grassland",
       "Rarity": 1
@@ -1536,7 +1536,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A sweet and tart orange fruit common in the mountains.",
+      "Description": "A sweet and tart orange apricot common in the mountains.",
       "Affinity": "Wood",
       "Location": "Mountain",
       "Rarity": 1
@@ -1548,7 +1548,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A type of grain common to mountainous regions and often used to make doughs.",
+      "Description": "A mountain grain often used to make dough.",
       "Affinity": "Wood",
       "Location": "Mountain",
       "Rarity": 1
@@ -1560,7 +1560,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A white plant that has survived in the mountains.",
+      "Description": "A white broccoli that grows in the mountains.",
       "Affinity": "Wood",
       "Location": "Mountain",
       "Rarity": 1
@@ -1572,7 +1572,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A leafy white vegetable often shredded in cuisine.",
+      "Description": "A white cabbage, usually shredded before cooking.",
       "Affinity": "Wood",
       "Location": "Mountain",
       "Rarity": 1
@@ -1584,7 +1584,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A flavorful bean grown in mountainous regions. It is infused with energy promotional effects.",
+      "Description": "A flavorful mountain bean that gives energy.",
       "Affinity": "Wood",
       "Location": "Mountain",
       "Rarity": 1
@@ -1596,7 +1596,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A root plant used as a natural pain killer and treatment for nausea.",
+      "Description": "A mountain root used to ease pain and nausea.",
       "Affinity": "Wood",
       "Location": "Mountain",
       "Rarity": 1
@@ -1608,7 +1608,7 @@
       "Bulk": 1,
       "Value": 25,
       "Traits": "Edible",
-      "Description": "A stimulating plant that increases focus in those that consume it.",
+      "Description": "A stimulating leaf that improves focus when eaten.",
       "Affinity": "Wood",
       "Location": "Mountain",
       "Rarity": 2
@@ -1620,7 +1620,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A leafy redish-green vegetable known for its crunch.",
+      "Description": "A crunchy, reddish-green lettuce.",
       "Affinity": "Wood",
       "Location": "Mountain",
       "Rarity": 1
@@ -1632,7 +1632,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A black capped fungus with a distinct savory flavor.",
+      "Description": "A savory mushroom with a black cap.",
       "Affinity": "Wood",
       "Location": "Mountain",
       "Rarity": 1
@@ -1644,7 +1644,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A sour orange fruit found in groves of the mountains.",
+      "Description": "A sour orange that grows in mountain groves.",
       "Affinity": "Wood",
       "Location": "Mountain",
       "Rarity": 1
@@ -1656,7 +1656,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A sweet and vibrant pink peach common to the mountains near Apollo.",
+      "Description": "A sweet, bright pink peach from the mountains near Apollo.",
       "Affinity": "Wood",
       "Location": "Mountain",
       "Rarity": 1
@@ -1668,7 +1668,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A long, green leaf containing several small, tart, green pods.",
+      "Description": "Long green pods filled with small, tart peas.",
       "Affinity": "Wood",
       "Location": "Mountain",
       "Rarity": 1
@@ -1680,7 +1680,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A spicy white pepper with a medium spice.",
+      "Description": "A white pepper with medium heat.",
       "Affinity": "Wood",
       "Location": "Mountain",
       "Rarity": 1
@@ -1692,7 +1692,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A white root vegetable with a slight sweetness.",
+      "Description": "A white radish with a slight sweetness.",
       "Affinity": "Wood",
       "Location": "Mountain",
       "Rarity": 1
@@ -1703,7 +1703,7 @@
       "Bulk": 2,
       "Value": 35,
       "Traits": "Edible",
-      "Description": "A fruit that causes those who eat it to become enraged. The effect is neutralized when the plant is grown magically. This is priced as if the effect is not neutralized.",
+      "Description": "A fruit that makes whoever eats it furious. Plants grown by magic lose this effect, and the price is for natural ones.",
       "Affinity": "Wood",
       "Location": "Mountain; Tropical; Jungle",
       "Rarity": 2
@@ -1715,7 +1715,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A grain grown in abundance that is common to mountainous regions.",
+      "Description": "A common rice grown in the mountains.",
       "Affinity": "Wood",
       "Location": "Mountain",
       "Rarity": 1
@@ -1727,7 +1727,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "Salt ground into tiny pieces produced from rocks made of salt.",
+      "Description": "Salt mined from the mountains and ground into small pieces.",
       "Affinity": "Wood",
       "Location": "Mountain",
       "Rarity": 1
@@ -1738,7 +1738,7 @@
       "Bulk": 1,
       "Value": 8,
       "Traits": "Edible",
-      "Description": "Taken from mountainous plants, this herb is used to treat wounds and increase blood circulation.",
+      "Description": "A mountain herb used to treat wounds and improve blood flow.",
       "Affinity": "Wood",
       "Location": "Mountain",
       "Rarity": 1
@@ -1750,7 +1750,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A legume that excretes a white milk enjoyed around the world.",
+      "Description": "A legume used to make soy milk, which is popular around the world.",
       "Affinity": "Wood",
       "Location": "Mountain",
       "Rarity": 1
@@ -1762,7 +1762,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A leafy green vegetable common in the mountains.",
+      "Description": "A leafy green spinach common in the mountains.",
       "Affinity": "Wood",
       "Location": "Mountain",
       "Rarity": 1
@@ -1773,7 +1773,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A fragrant grass found in mountainous regions that is often used to sweeten beverages and meals.",
+      "Description": "A mountain sugarcane used to sweeten food and drinks.",
       "Affinity": "Wood",
       "Location": "Mountain",
       "Rarity": 1
@@ -1796,7 +1796,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A legume with bright seeds that must be soaked before eating to wash away their bitterness.",
+      "Description": "A legume with bright seeds. The seeds are bitter unless soaked before eating.",
       "Affinity": "Wood",
       "Location": "Mountain",
       "Rarity": 1
@@ -1808,7 +1808,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A strong red vegetable grown on a vine.",
+      "Description": "A firm red tomato that grows in the mountains.",
       "Affinity": "Wood",
       "Location": "Mountain",
       "Rarity": 1
@@ -1820,7 +1820,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A small, purple root vegetable common in the mountains.",
+      "Description": "A small purple turnip common in the mountains.",
       "Affinity": "Wood",
       "Location": "Mountain",
       "Rarity": 1
@@ -1845,7 +1845,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A climbing vine bearing ridged, four-cornered pods that seem almost too strange to be food.",
+      "Description": "A climbing bean with ridged, four-sided pods.",
       "Affinity": "Wood",
       "Location": "Tropical; Jungle",
       "Rarity": 1
@@ -1856,7 +1856,7 @@
       "Bulk": 2,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A large yellow fruit known for its citrus sour flavor and an island favorite",
+      "Description": "A large yellow fruit with a sour citrus taste, popular on the islands.",
       "Affinity": "Wood",
       "Location": "Tropical; Jungle",
       "Rarity": 1
@@ -1868,7 +1868,7 @@
       "Bulk": 1,
       "Value": 5,
       "Traits": "Edible",
-      "Description": "This water growing plant is common in tropical climates and Juno. It has soothing effects for individuals in emotional distress.",
+      "Description": "A water lily common in the tropics and in Juno. It is used to calm people in emotional distress.",
       "Affinity": "Wood",
       "Location": "Tropical; Swamp",
       "Rarity": 1
@@ -1879,7 +1879,7 @@
       "Bulk": 2,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A large, round, hard fruit known for its sweet flavor",
+      "Description": "A large fruit with a hard shell and sweet flesh.",
       "Affinity": "Wood",
       "Location": "Tropical; Jungle",
       "Rarity": 1
@@ -1894,7 +1894,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A crisp, slightly tart apple that grows wild in temperate forest groves.",
+      "Description": "A crisp, slightly tart apple that grows wild in forests.",
       "Affinity": "Wood",
       "Location": "Forest",
       "Rarity": 1
@@ -1906,7 +1906,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "Thorny bramble bushes in the forest understory produce these dark, tangy berries.",
+      "Description": "Dark, tangy berries from thorny forest bushes.",
       "Affinity": "Wood",
       "Location": "Forest",
       "Rarity": 1
@@ -1918,7 +1918,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A firm, grainy pear that ripens in shaded woodland orchards.",
+      "Description": "A firm, grainy pear that grows in shaded forests.",
       "Affinity": "Wood",
       "Location": "Forest",
       "Rarity": 1
@@ -1930,7 +1930,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "The nuts of forest oaks. They must be soaked to wash away their bitter tannins before eating.",
+      "Description": "Nuts from oak trees. They are bitter unless soaked before eating.",
       "Affinity": "Wood",
       "Location": "Forest",
       "Rarity": 1
@@ -1942,7 +1942,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A wild forest onion with a sharp, garlicky bite, foraged in early spring.",
+      "Description": "A wild forest onion with a sharp garlic taste, picked in early spring.",
       "Affinity": "Wood",
       "Location": "Forest",
       "Rarity": 1
@@ -1954,7 +1954,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "The tightly coiled fronds of a young fern, harvested from the forest floor before they unfurl.",
+      "Description": "The curled shoots of young ferns, picked before they open.",
       "Affinity": "Wood",
       "Location": "Forest",
       "Rarity": 1
@@ -1966,7 +1966,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A thin, pale root vegetable found growing along shaded forest trails.",
+      "Description": "A thin, pale carrot that grows along forest trails.",
       "Affinity": "Wood",
       "Location": "Forest",
       "Rarity": 1
@@ -1978,7 +1978,7 @@
       "Bulk": 1,
       "Value": 5,
       "Traits": "Edible",
-      "Description": "A fan-shaped fungus that grows in shelves along fallen forest logs.",
+      "Description": "A fan-shaped mushroom that grows on fallen logs.",
       "Affinity": "Wood",
       "Location": "Forest",
       "Rarity": 1
@@ -1990,7 +1990,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A woody-skinned radish that thrives in the dappled shade of the forest.",
+      "Description": "A radish with a woody skin that grows in forest shade.",
       "Affinity": "Wood",
       "Location": "Forest",
       "Rarity": 1
@@ -2002,7 +2002,7 @@
       "Bulk": 1,
       "Value": 8,
       "Traits": "Edible",
-      "Description": "A sweetly scented forest herb known to lift the spirits and settle the nerves.",
+      "Description": "A sweet-smelling forest herb that lifts the mood and calms the nerves.",
       "Affinity": "Wood",
       "Location": "Forest",
       "Rarity": 1
@@ -2013,7 +2013,7 @@
       "Bulk": 1,
       "Value": 8,
       "Traits": "Edible",
-      "Description": "Stripped from forest willows, this bark is chewed or brewed to dull pain and reduce fever.",
+      "Description": "Bark from willow trees, chewed or brewed to ease pain and lower fever.",
       "Affinity": "Wood",
       "Location": "Forest",
       "Rarity": 1
@@ -2025,7 +2025,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A starchy nut that falls from forest trees in autumn, often roasted or ground into flour.",
+      "Description": "A starchy nut that falls in autumn, roasted or ground into flour.",
       "Affinity": "Wood",
       "Location": "Forest",
       "Rarity": 1
@@ -2036,7 +2036,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A sweet syrup boiled down from the sap of forest maples.",
+      "Description": "A sweet syrup boiled from maple sap.",
       "Affinity": "Wood",
       "Location": "Forest",
       "Rarity": 1
@@ -2048,7 +2048,7 @@
       "Bulk": 2,
       "Value": 25,
       "Traits": "Edible",
-      "Description": "Lean, dark meat from deer that roam the forest underbrush.",
+      "Description": "Lean, dark meat from forest deer.",
       "Affinity": "Earth",
       "Location": "Forest",
       "Rarity": 1
@@ -2081,7 +2081,7 @@
       "Group": "Supplement",
       "Bulk": 1,
       "Value": 30,
-      "Description": "A shade-loving forest berry that is highly toxic if ingested unprepared.",
+      "Description": "A forest berry that is very poisonous unless it is prepared properly.",
       "Affinity": "Wood",
       "Location": "Forest",
       "Rarity": 2
@@ -2095,7 +2095,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A tart, plum-like fruit that grows on tangled mangrove roots in brackish water.",
+      "Description": "A tart, plum-like fruit that grows among mangrove roots.",
       "Affinity": "Wood",
       "Location": "Swamp; Coastal",
       "Rarity": 1
@@ -2107,7 +2107,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "Small, sour berries that grow low in the acidic soil of the bog.",
+      "Description": "Small, sour berries that grow low in bogs.",
       "Affinity": "Wood",
       "Location": "Swamp",
       "Rarity": 1
@@ -2119,7 +2119,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A waterlogged-tolerant bean that thrives in muddy swampland.",
+      "Description": "A bean that grows well in muddy swampland.",
       "Affinity": "Wood",
       "Location": "Swamp",
       "Rarity": 1
@@ -2131,7 +2131,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "The starchy root of the cattail reed, a staple food for those living near the marsh.",
+      "Description": "The starchy root of the cattail, a staple food near swamps.",
       "Affinity": "Wood",
       "Location": "Swamp",
       "Rarity": 1
@@ -2143,7 +2143,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A leafy green that grows floating on shallow swamp water.",
+      "Description": "A leafy green that floats on shallow swamp water.",
       "Affinity": "Wood",
       "Location": "Swamp",
       "Rarity": 1
@@ -2155,7 +2155,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A broad-leafed cabbage that grows in wet, marshy soil.",
+      "Description": "A broad-leafed cabbage that grows in wet soil.",
       "Affinity": "Wood",
       "Location": "Swamp",
       "Rarity": 1
@@ -2167,7 +2167,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A mild onion that grows in clusters along the banks of the swamp.",
+      "Description": "A mild onion that grows in clusters on swamp banks.",
       "Affinity": "Wood",
       "Location": "Swamp",
       "Rarity": 1
@@ -2179,7 +2179,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A tiny floating plant that blankets still swamp water, surprisingly nutrient-dense when gathered in bulk.",
+      "Description": "A tiny plant that floats on still swamp water. It is very nutritious when gathered in bulk.",
       "Affinity": "Wood",
       "Location": "Swamp",
       "Rarity": 1
@@ -2191,7 +2191,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A grain grown submerged in shallow swamp water.",
+      "Description": "A rice grown in shallow swamp water.",
       "Affinity": "Wood",
       "Location": "Swamp",
       "Rarity": 1
@@ -2211,7 +2211,7 @@
       "Group": "Supplement",
       "Bulk": 1,
       "Value": 12,
-      "Description": "A swamp plant whose root causes intense irritation if eaten raw, though careful preparation renders it safe.",
+      "Description": "The root of a swamp plant. It causes intense irritation if eaten raw but is safe when prepared carefully.",
       "Affinity": "Wood",
       "Location": "Swamp",
       "Rarity": 2
@@ -2222,7 +2222,7 @@
       "Category": "Mushrooms",
       "Bulk": 1,
       "Value": 15,
-      "Description": "A pale, spotted mushroom that grows in the rot of the swamp. Highly toxic.",
+      "Description": "A pale, spotted swamp mushroom that is very poisonous.",
       "Affinity": "Wood",
       "Location": "Swamp",
       "Rarity": 2
@@ -2234,7 +2234,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "Salt gathered from the brackish pools of a coastal marsh.",
+      "Description": "Salt gathered from the salty pools of coastal marshes.",
       "Affinity": "Wood",
       "Location": "Swamp; Coastal",
       "Rarity": 1
@@ -2245,7 +2245,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A fragrant cane that grows in the wet soil of the swamp, used to sweeten beverages and meals.",
+      "Description": "A swamp sugarcane used to sweeten food and drinks.",
       "Affinity": "Wood",
       "Location": "Swamp",
       "Rarity": 1
@@ -2300,7 +2300,7 @@
       "Bulk": 1,
       "Value": 12,
       "Traits": "Edible",
-      "Description": "Tender, mild meat harvested from swamp-dwelling frogs.",
+      "Description": "Tender, mild meat from swamp frogs.",
       "Affinity": "Earth",
       "Location": "Swamp",
       "Rarity": 1
@@ -2315,7 +2315,7 @@
       "Bulk": 1,
       "Value": 5,
       "Traits": "Edible",
-      "Description": "A hardy, dark berry that grows on ash-blackened shrubs near volcanic vents.",
+      "Description": "A dark berry from hardy shrubs that grow near volcanic vents.",
       "Affinity": "Fire",
       "Location": "Volcanic; Mountain",
       "Rarity": 1
@@ -2327,7 +2327,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A starchy tuber that thrives in the mineral-rich ash soil near volcanoes.",
+      "Description": "A starchy root that grows in volcanic ash.",
       "Affinity": "Earth",
       "Location": "Volcanic",
       "Rarity": 1
@@ -2339,7 +2339,7 @@
       "Bulk": 1,
       "Value": 5,
       "Traits": "Edible",
-      "Description": "An intensely spicy pepper grown in the warm soil surrounding volcanic vents.",
+      "Description": "A very spicy pepper that grows in the warm soil around volcanic vents.",
       "Affinity": "Fire",
       "Location": "Volcanic",
       "Rarity": 1
@@ -2349,7 +2349,7 @@
       "Group": "Supplement",
       "Bulk": 1,
       "Value": 8,
-      "Description": "A yellow-tinged moss that grows near sulfurous vents, used to treat skin ailments.",
+      "Description": "A yellowish moss that grows near volcanic vents, used to treat skin problems.",
       "Affinity": "Earth",
       "Location": "Volcanic",
       "Rarity": 1
@@ -2361,7 +2361,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "Salt crystallized from mineral-rich steam venting from the earth.",
+      "Description": "Salt left behind by steam from volcanic vents.",
       "Affinity": "Earth",
       "Location": "Volcanic",
       "Rarity": 1
@@ -2372,7 +2372,7 @@
       "Bulk": 1,
       "Value": 5,
       "Traits": "Edible",
-      "Description": "A heat-tolerant algae that grows in mineral pools warmed by volcanic activity.",
+      "Description": "An edible algae that grows in hot volcanic pools.",
       "Affinity": "Fire",
       "Location": "Volcanic",
       "Rarity": 1
@@ -2384,7 +2384,7 @@
       "Bulk": 1,
       "Value": 20,
       "Traits": "Edible",
-      "Description": "A resilient fungus found growing at the cooled edges of lava flows.",
+      "Description": "A tough fungus that grows at the cooled edges of lava flows.",
       "Affinity": "Fire",
       "Location": "Volcanic",
       "Rarity": 2
@@ -2396,7 +2396,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A hardy grain adapted to grow in the ash-fertilized soil around volcanoes.",
+      "Description": "A hardy grain that grows in volcanic ash.",
       "Affinity": "Fire",
       "Location": "Volcanic",
       "Rarity": 1
@@ -2429,7 +2429,7 @@
       "Bulk": 2,
       "Value": 15,
       "Traits": "Edible",
-      "Description": "A crab adapted to survive in geothermal pools, its shell faintly warm to the touch.",
+      "Description": "A crab that lives in hot volcanic pools. Its shell is warm to the touch.",
       "Affinity": "Fire",
       "Location": "Volcanic",
       "Rarity": 1
@@ -2443,7 +2443,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A knobby tuber from a tall, sun-loving flower common across the open plains.",
+      "Description": "The knobby root of a tall flower that grows on the plains.",
       "Affinity": "Wood",
       "Location": "Plains",
       "Rarity": 1
@@ -2455,7 +2455,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A drought-resistant grain grown across the wide open plains.",
+      "Description": "A plains grain that grows well in dry weather.",
       "Affinity": "Wood",
       "Location": "Plains",
       "Rarity": 1
@@ -2467,7 +2467,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A small, pungent onion that grows wild across the plains.",
+      "Description": "A small, strong-tasting onion that grows wild on the plains.",
       "Affinity": "Wood",
       "Location": "Plains; Grassland",
       "Rarity": 1
@@ -2479,7 +2479,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "Seeds harvested from towering sunflowers that dot the open plains.",
+      "Description": "Seeds from tall sunflowers that grow on the plains.",
       "Affinity": "Wood",
       "Location": "Plains",
       "Rarity": 1
@@ -2491,7 +2491,7 @@
       "Bulk": 2,
       "Value": 30,
       "Traits": "Edible",
-      "Description": "Rich, hearty meat from bison that roam the open plains in great herds.",
+      "Description": "Rich, filling meat from plains bison.",
       "Affinity": "Earth",
       "Location": "Plains",
       "Rarity": 1
@@ -2514,7 +2514,7 @@
       "Bulk": 1,
       "Value": 5,
       "Traits": "Edible",
-      "Description": "A hardy flowering plant favored by grazing herds; brewed into a mild stimulant tea.",
+      "Description": "A hardy flowering plant brewed into a mild stimulant tea.",
       "Affinity": "Wood",
       "Location": "Plains",
       "Rarity": 1
@@ -2526,7 +2526,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A low-water grain common around the world.",
+      "Description": "A common wheat that needs little water, grown on the plains.",
       "Affinity": "Wood",
       "Location": "Plains",
       "Rarity": 1
@@ -2538,7 +2538,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A dense, starchy root vegetable that grows just beneath the plains topsoil.",
+      "Description": "A dense, starchy turnip that grows just under the soil of the plains.",
       "Affinity": "Wood",
       "Location": "Plains",
       "Rarity": 1
@@ -2549,7 +2549,7 @@
       "Bulk": 1,
       "Value": 5,
       "Traits": "Edible",
-      "Description": "A silvery-leafed shrub common to dry plains, used to season meat and calm the stomach.",
+      "Description": "A shrub with silvery leaves, used to season meat and settle the stomach.",
       "Affinity": "Wood",
       "Location": "Plains",
       "Rarity": 1
@@ -2560,7 +2560,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "The pods of a plains milkweed plant, edible only when harvested young and boiled thoroughly.",
+      "Description": "Pods from a plains plant. They are only edible when picked young and boiled well.",
       "Affinity": "Wood",
       "Location": "Plains",
       "Rarity": 1
@@ -2572,7 +2572,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A tart red berry that grows on thorny shrubs across the open plains.",
+      "Description": "A tart red berry from thorny plains shrubs.",
       "Affinity": "Wood",
       "Location": "Plains",
       "Rarity": 1
@@ -2584,7 +2584,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "Salt gathered from dry, mineral-rich flats scattered across the plains.",
+      "Description": "Salt gathered from dry salt flats on the plains.",
       "Affinity": "Wood",
       "Location": "Plains",
       "Rarity": 1
@@ -2594,7 +2594,7 @@
       "Group": "Supplement",
       "Bulk": 1,
       "Value": 20,
-      "Description": "A tall flowering plant common on the plains; toxic to grazing animals in large doses.",
+      "Description": "A tall flowering plant from the plains. Large doses are poisonous to grazing animals.",
       "Affinity": "Wood",
       "Location": "Plains",
       "Rarity": 2
@@ -2606,7 +2606,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A drought-tolerant maize variety cultivated across plains settlements.",
+      "Description": "A plains corn that grows well in dry weather.",
       "Affinity": "Wood",
       "Location": "Plains; Grassland",
       "Rarity": 1
@@ -2620,7 +2620,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A sweet, sticky fig that grows in dense clusters within the jungle canopy.",
+      "Description": "A sweet, sticky fig that grows in clusters on jungle trees.",
       "Affinity": "Wood",
       "Location": "Jungle; Tropical",
       "Rarity": 1
@@ -2631,7 +2631,7 @@
       "Bulk": 1,
       "Value": 5,
       "Traits": "Edible",
-      "Description": "A vividly colored fruit with a mild, sweet flesh, native to jungle vines.",
+      "Description": "A brightly colored fruit with mild, sweet flesh that grows on jungle vines.",
       "Affinity": "Wood",
       "Location": "Jungle; Tropical",
       "Rarity": 1
@@ -2642,7 +2642,7 @@
       "Bulk": 1,
       "Value": 5,
       "Traits": "Edible",
-      "Description": "The pod of a jungle tree containing bitter seeds prized for their rich flavor once processed.",
+      "Description": "A pod from a jungle tree. Its bitter seeds are processed to make chocolate.",
       "Affinity": "Wood",
       "Location": "Jungle; Tropical",
       "Rarity": 1
@@ -2654,7 +2654,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A starchy root vegetable cultivated throughout humid jungle regions.",
+      "Description": "A starchy root grown in humid jungles.",
       "Affinity": "Wood",
       "Location": "Jungle; Tropical",
       "Rarity": 1
@@ -2665,7 +2665,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A large tuber that grows wild beneath the jungle canopy.",
+      "Description": "A large, starchy root that grows wild in the jungle.",
       "Affinity": "Wood",
       "Location": "Jungle",
       "Rarity": 1
@@ -2677,7 +2677,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A pungent root that thrives in the shaded, humid floor of the jungle.",
+      "Description": "A strong-tasting root that grows on the jungle floor.",
       "Affinity": "Wood",
       "Location": "Jungle",
       "Rarity": 1
@@ -2689,7 +2689,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A small, sharp peppercorn harvested from climbing jungle vines.",
+      "Description": "A small, sharp peppercorn from climbing jungle vines.",
       "Affinity": "Wood",
       "Location": "Jungle",
       "Rarity": 1
@@ -2701,7 +2701,7 @@
       "Bulk": 1,
       "Value": 20,
       "Traits": "Edible",
-      "Description": "A sweet nectar drawn from rare jungle orchids, said to sharpen the senses.",
+      "Description": "A sweet nectar from rare jungle orchids, said to sharpen the senses.",
       "Affinity": "Wood",
       "Location": "Jungle",
       "Rarity": 2
@@ -2711,7 +2711,7 @@
       "Group": "Supplement",
       "Bulk": 1,
       "Value": 45,
-      "Description": "A potent toxin secreted by a small, brightly colored jungle frog.",
+      "Description": "A strong poison from the skin of a small, brightly colored jungle frog.",
       "Affinity": "Water",
       "Location": "Jungle",
       "Rarity": 2
@@ -2734,7 +2734,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A rich, oily nut gathered from jungle floor foliage.",
+      "Description": "A rich, oily nut gathered from the jungle floor.",
       "Affinity": "Wood",
       "Location": "Jungle",
       "Rarity": 1
@@ -2757,7 +2757,7 @@
       "Bulk": 1,
       "Value": 8,
       "Traits": "Edible",
-      "Description": "A speckled egg laid by wild fowl nesting in the jungle underbrush.",
+      "Description": "A speckled egg from a wild jungle bird.",
       "Affinity": "Fire",
       "Location": "Jungle",
       "Rarity": 1
@@ -2768,7 +2768,7 @@
       "Bulk": 1,
       "Value": 3,
       "Traits": "Edible",
-      "Description": "A massive, broad leaf from a jungle plant; young leaves are edible when cooked thoroughly.",
+      "Description": "A huge leaf from a jungle plant. Young leaves are edible when cooked well.",
       "Affinity": "Wood",
       "Location": "Jungle",
       "Rarity": 1
@@ -2780,7 +2780,7 @@
       "Bulk": 1,
       "Value": 15,
       "Traits": "Edible",
-      "Description": "A fast-spreading fungus common in the jungle's humid decay, edible only in small amounts.",
+      "Description": "A fast-spreading jungle fungus that is only safe to eat in small amounts.",
       "Affinity": "Wood",
       "Location": "Jungle",
       "Rarity": 2

@@ -1057,6 +1057,9 @@ class TokenTargetData extends TargetData {
 
     modifyStatus(attributeHandler, statusDefinitionName, task, rank) {
         let tokenTargetData = this;
+        if (task != "remove" && ActiveEffects.FindBlocking(this.charId, statusDefinitionName) != undefined) {
+            return;
+        }
         tokenTargetData.refreshCombatDetails(attributeHandler);
 
         attributeHandler.addGetAttrCallback(function (attrHandler) {
@@ -1547,6 +1550,9 @@ class TokenTargetEffectsData {
                 let statusDefinitionName = statusName;
                 let task = statusInfo.type;
                 let rank = statusInfo.rank;
+                if (task != "remove" && ActiveEffects.FindBlocking(tokenTargetEffect.tokenTargetData.charId, statusDefinitionName) != undefined) {
+                    continue;
+                }
                 switch (task) {
                     case "set":
                         tokenNoteReference.statusHandler.setStatus(statusDefinitionName, rank);
@@ -1806,6 +1812,212 @@ class TokenTargetEffectsData {
         return roll;
     }
 }
+
+// The drinks and drugs a character has active (WuxActiveEffects), kept on their sheet.
+var ActiveEffects = ActiveEffects || (function () {
+    'use strict';
+
+    var
+        getVariable = function (effect) {
+            return WuxDef.GetVariable("Gear_ActiveEffect", effect != undefined ? WuxActiveEffects.GetSuffix(effect) : "");
+        },
+
+        getActive = function (charId) {
+            if (!charId) {
+                return [];
+            }
+            return WuxActiveEffects.GetLasting().filter(effect => getAttrByName(charId, getVariable(effect)) === "on");
+        },
+
+        // Creates the attribute if the sheet has never stored it.
+        setSheet = function (charId, variable, value) {
+            let attribute = findObjs({_characterid: charId, _type: "attribute", name: variable}, {caseInsensitive: true})[0];
+            if (attribute == undefined) {
+                createObj("attribute", {_characterid: charId, name: variable, current: value});
+            }
+            else {
+                attribute.set("current", value);
+            }
+        },
+
+        start = function (charId, effect) {
+            setSheet(charId, getVariable(effect), "on");
+            setSheet(charId, getVariable(), "on");
+        },
+
+        // Ends these, with what each leaves behind.
+        end = function (charId, effects) {
+            effects.forEach(effect => setSheet(charId, getVariable(effect), "0"));
+            setSheet(charId, getVariable(), getActive(charId).length > 0 ? "on" : "0");
+            if (effects.some(effect => effect.leaves === "Stat_Exhausted")) {
+                Exhaustion.Add(charId);
+            }
+        },
+
+        // The active one that keeps them from gaining this status, or undefined.
+        findBlocking = function (charId, statusDefinitionName) {
+            return WuxActiveEffects.GetAll().some(effect => (effect.blocks || []).includes(statusDefinitionName))
+                ? getActive(charId).find(effect => (effect.blocks || []).includes(statusDefinitionName)) : undefined;
+        },
+
+        // The active one that holds off this status, or undefined.
+        findHolding = function (charId, statusDefinitionName) {
+            return getActive(charId).find(effect => effect.holdsOff === statusDefinitionName);
+        },
+
+        // What is active that counts on a check with this skill: [{name, advantage}]. side: "skills"
+        // for their own check, "against" for a technique used against them.
+        getCheckAdvantages = function (charId, side, skill) {
+            return getActive(charId).map(effect => ({name: effect.name, advantage: (effect[side] || {})[skill] || 0}))
+                .filter(entry => entry.advantage != 0);
+        },
+
+        // The line for a status an active effect kept off.
+        getBlockedText = function (displayName, statusDefinitionName, effect) {
+            return `${displayName} can't become ${WuxDef.GetTitle(statusDefinitionName)} (${effect.name})`;
+        }
+    ;
+    return {
+        GetActive: getActive,
+        Start: start,
+        End: end,
+        SetSheet: setSheet,
+        FindBlocking: findBlocking,
+        FindHolding: findHolding,
+        GetCheckAdvantages: getCheckAdvantages,
+        GetBlockedText: getBlockedText
+    };
+}());
+
+var Exhaustion = Exhaustion || (function () {
+    'use strict';
+
+    var
+        STATUS = "Stat_Exhausted",
+
+        // Exhausted is a box on the sheet, which a battle's setup copies to the token. In that
+        // battle the token's status is the one that counts. Otherwise either does, as a token can
+        // also gain it from a technique.
+        hasStatus = function (targetData) {
+            let tokenTargetData = findToken(targetData);
+            if (tokenTargetData != undefined) {
+                if (tokenTargetData.hasStatus(undefined, STATUS)) {
+                    return true;
+                }
+                if (TargetReference.IsSetUpForBattle(tokenTargetData.tokenId)) {
+                    return false;
+                }
+            }
+            return !!targetData.charId && getAttrByName(targetData.charId, WuxDef.GetVariable(STATUS)) === "on";
+        },
+
+        // The drink holding it off, when they are Exhausted but it has no effect; or undefined.
+        findHolding = function (targetData) {
+            return hasStatus(targetData) ? ActiveEffects.FindHolding(targetData.charId, STATUS) : undefined;
+        },
+
+        // Whether it counts now.
+        isExhausted = function (targetData) {
+            return hasStatus(targetData) && ActiveEffects.FindHolding(targetData.charId, STATUS) == undefined;
+        },
+
+        // The target's token. One known only by its character is looked up, except a generic
+        // NPC sheet, which many tokens share.
+        findToken = function (targetData) {
+            if (targetData.token != undefined) {
+                return targetData;
+            }
+            let tokenTargetData = new TokenTargetData();
+            tokenTargetData.charId = targetData.charId;
+            if (!tokenTargetData.isCharacter()) {
+                return undefined;
+            }
+            tokenTargetData.importTokenDataOnPlayerPage();
+            return tokenTargetData.token != undefined ? tokenTargetData : undefined;
+        },
+
+        // Checks the box on the sheet, and in a battle, where the token is what counts, adds it there.
+        add = function (charId) {
+            ActiveEffects.SetSheet(charId, WuxDef.GetVariable(STATUS), "on");
+            let tokenTargetData = findToken({charId: charId});
+            if (tokenTargetData != undefined && TargetReference.IsSetUpForBattle(tokenTargetData.tokenId)) {
+                let attributeHandler = new SandboxAttributeHandler(charId);
+                tokenTargetData.setStatus(attributeHandler, STATUS, 1);
+                attributeHandler.run();
+            }
+        },
+
+        // Takes it off the token; the box on the sheet is the caller's.
+        removeFromToken = function (tokenTargetData, attributeHandler) {
+            if (tokenTargetData.hasStatus(attributeHandler, STATUS)) {
+                tokenTargetData.removeStatus(attributeHandler, STATUS);
+            }
+        }
+    ;
+    return {
+        IsExhausted: isExhausted,
+        FindHolding: findHolding,
+        FindToken: findToken,
+        Add: add,
+        RemoveFromToken: removeFromToken
+    };
+}());
+
+// What a character's own state does to a skill check: Exhausted's +2 Disadvantage, and their active
+// drinks and drugs. Techniques count the same things with their other statuses (getAdvantageBonus,
+// WAPI-Combat.js); every other check is rolled here.
+var CheckRoll = CheckRoll || (function () {
+    'use strict';
+
+    var
+        EXHAUSTED_ADVANTAGE = -2,
+
+        formatAdvantage = function (value) {
+            return `+${Math.abs(value)} ${value >= 0 ? "Advantage" : "Disadvantage"}`;
+        },
+
+        // For every check: {advantage, notes}, notes being the hover lines that explain it.
+        getCommon = function (targetData) {
+            let title = WuxDef.GetTitle("Stat_Exhausted");
+            if (Exhaustion.IsExhausted(targetData)) {
+                return {advantage: EXHAUSTED_ADVANTAGE, notes: [`${title}: ${formatAdvantage(EXHAUSTED_ADVANTAGE)}`]};
+            }
+            let holding = Exhaustion.FindHolding(targetData);
+            return {advantage: 0, notes: holding != undefined ? [`${title} held off by ${holding.name}`] : []};
+        },
+
+        // For a check with this skill ("Analyze"), if any: {advantage, notes}.
+        getForSkill = function (targetData, skill) {
+            let entries = skill ? ActiveEffects.GetCheckAdvantages(targetData.charId, "skills", skill) : [];
+            return {
+                advantage: entries.reduce((sum, entry) => sum + entry.advantage, 0),
+                notes: entries.map(entry => `${entry.name}: ${formatAdvantage(entry.advantage)}`)
+            };
+        },
+
+        getState = function (targetData, skill) {
+            let common = getCommon(targetData);
+            let forSkill = getForSkill(targetData, skill);
+            return {advantage: common.advantage + forSkill.advantage, notes: common.notes.concat(forSkill.notes)};
+        },
+
+        // A check's dice, with this advantage and what the character's state adds. skill and pool
+        // (DieRoll.rollCheck) are optional.
+        roll = function (targetData, advantage, skill, pool) {
+            let state = getState(targetData, skill);
+            let dieRoll = new DieRoll();
+            dieRoll.rollCheck((parseInt(advantage) || 0) + state.advantage, pool);
+            state.notes.forEach(note => dieRoll.addNote(note));
+            return dieRoll;
+        }
+    ;
+    return {
+        GetCommon: getCommon,
+        GetForSkill: getForSkill,
+        GetState: getState,
+        Roll: roll
+    };
+}());
 
 class TokenNoteReference {
     constructor(data) {
@@ -2521,6 +2733,10 @@ var TargetReference = TargetReference || (function () {
             return activeCharacters.prepared;
         },
 
+        isSetUpForBattle = function (tokenId) {
+            return getPreparedTokens()[tokenId] === "Battle";
+        },
+
         // Sets a token up for the conflict type. canHeal: the GM's full heal for battle applies.
         prepareToken = function (tokenTargetData, conflictType, canHeal) {
             let prepared = getPreparedTokens();
@@ -2912,12 +3128,28 @@ var TargetReference = TargetReference || (function () {
                 statusValue = parseInt(content.split(";")[1]);
                 statusName += ` [${statusValue}]`;
             }
-            _.each(targets, function (tokenTargetData) {
+            let blockedLines = [];
+            let changedTargets = targets.filter(function (tokenTargetData) {
+                let blocking = ActiveEffects.FindBlocking(tokenTargetData.charId, statusType);
+                if (blocking != undefined) {
+                    blockedLines.push(ActiveEffects.GetBlockedText(tokenTargetData.displayName, statusType, blocking));
+                }
+                return blocking == undefined;
+            });
+            _.each(changedTargets, function (tokenTargetData) {
                 let attributeHandler = new SandboxAttributeHandler(tokenTargetData.charId);
                 tokenTargetData.addStatus(attributeHandler, statusType, statusValue);
                 attributeHandler.run();
             });
-            sendTokenUpdateMessage(msg, targets, `: ${statusName} status added`);
+            if (blockedLines.length > 0) {
+                let messageObject = new SystemInfoMessage(blockedLines);
+                messageObject.setSender("System");
+                WuxMessage.SendToSenderAndGM(messageObject, msg);
+                if (changedTargets.length == 0) {
+                    return;
+                }
+            }
+            sendTokenUpdateMessage(msg, changedTargets, `: ${statusName} status added`);
         },
         
         commandRemoveStatus = function (msg, targets, content) {
@@ -3118,7 +3350,7 @@ var TargetReference = TargetReference || (function () {
             }
 
             let tableData = new TableMessage(["Name", skillDef.getTitle()]);
-            tableData.addTargetModifierTable(targets, skillDef.getVariable());
+            tableData.addTargetModifierTable(targets, skillDef.getVariable(), skillDef.name.replace("Skill_", ""));
             let systemMessage = new SystemInfoMessage(tableData.print());
             systemMessage.setSender("System");
             WuxMessage.Send(systemMessage, "GM");
@@ -3130,11 +3362,15 @@ var TargetReference = TargetReference || (function () {
             return value ? `${name} (Adv ${value > 0 ? "+" : ""}${value})` : name;
         },
 
+        // The advantage asked for, with what being Exhausted takes off it.
+        getCheckAdvantage = function (tokenTargetData, advantage) {
+            return (parseInt(advantage) || 0) + CheckRoll.GetCommon(tokenTargetData).advantage;
+        },
+
         commandRollSkillGroupCheck = function (sender, targets, content) {
             content = content.split(";");
             let subGroup = content[0];
             let advantage = content.length > 1 ? content[1] : 0;
-            let tableName = getCheckTitle(subGroup, advantage);
 
             if (subGroup == "Lore") {
                 _.each(targets, function (tokenTargetData) {
@@ -3143,7 +3379,7 @@ var TargetReference = TargetReference || (function () {
             } else {
                 let groupArray = WuxDef.Filter(new DatabaseFilterData("subGroup", subGroup));
                 _.each(targets, function (tokenTargetData) {
-                    checkModifiers(sender, tableName, tokenTargetData, groupArray, true, advantage);
+                    checkModifiers(sender, getCheckTitle(subGroup, getCheckAdvantage(tokenTargetData, advantage)), tokenTargetData, groupArray, true, advantage);
                 });
             }
         },
@@ -3291,33 +3527,32 @@ var TargetReference = TargetReference || (function () {
         // Data Checkers
 
         checkLore = function (sender, tokenTargetData, advantage) {
-            let tableData = new TableMessage([tokenTargetData.displayName, getCheckTitle("Lore", advantage)]);
+            let tableData = new TableMessage([tokenTargetData.displayName, getCheckTitle("Lore", getCheckAdvantage(tokenTargetData, advantage))]);
             let attributeHandler = new SandboxAttributeHandler(tokenTargetData.charId);
 
             let recallVar = WuxDef.GetVariable("Recall");
             let loreBuildVar = WuxDef.GetVariable("Lore", WuxDef._build);
             attributeHandler.addMod([recallVar, loreBuildVar]);
 
-            let dieRoll = new DieRoll();
-            dieRoll.rollCheck(advantage);
+            let dieRoll = CheckRoll.Roll(tokenTargetData, advantage);
             let recallResults = new DieRoll(dieRoll);
 
             attributeHandler.addFinishCallback(function (attrHandler) {
-                let recallValue = attrHandler.parseString(recallVar, 0, false);
+                let recallValue = attrHandler.parseInt(recallVar, 0, false);
                 recallResults.addModToRoll(recallValue);
-                tableData.addRow(["Recall", `${Format.ShowTooltip(`${recallResults.total}`, recallResults.message)}`]);
+                tableData.addRow(["Recall", `${Format.ShowTooltip(`${recallResults.total}`, recallResults.getTooltip())}`]);
 
                 let lores = new WorkerBuildStats();
                 lores.import(attrHandler.parseJSON(loreBuildVar));
 
                 lores.iterate(function (buildStat) {
                     if (buildStat.value === "on") {
-                        tableData.addRow([buildStat.name, `${Format.ShowTooltip(`${recallResults.total}`, recallResults.message)}`]);
+                        tableData.addRow([buildStat.name, `${Format.ShowTooltip(`${recallResults.total}`, recallResults.getTooltip())}`]);
                     } else if (parseInt(buildStat.value) > 0) {
                         let results = new DieRoll(dieRoll);
                         let value = parseInt(buildStat.value) + recallValue;
                         results.addModToRoll(value);
-                        tableData.addRow([buildStat.name, `${Format.ShowTooltip(`${results.total}`, results.message)}`]);
+                        tableData.addRow([buildStat.name, `${Format.ShowTooltip(`${results.total}`, results.getTooltip())}`]);
                     }
                 });
             });
@@ -3336,8 +3571,9 @@ var TargetReference = TargetReference || (function () {
         checkModifiers = function (sender, tableName, tokenTargetData, definitions, addSkillCheck, advantage) {
             let tableData = new TableMessage([tokenTargetData.displayName, tableName]);
             let attributeHandler = new SandboxAttributeHandler(tokenTargetData.charId);
-            let dieRoll = new DieRoll();
-            dieRoll.rollCheck(advantage);
+            // One set of dice for the whole group. A skill that a drink or drug changes uses the
+            // same dice and more of them, and says so under its name.
+            let pool = [];
 
             _.each(definitions, function (modDefinition) {
                 let variable = modDefinition.getVariable();
@@ -3345,9 +3581,12 @@ var TargetReference = TargetReference || (function () {
                 attributeHandler.addFinishCallback(function (attrHandler) {
                     let value = attrHandler.parseString(variable, 0, false);
                     if (addSkillCheck) {
-                        let results = new DieRoll(dieRoll);
-                        results.addModToRoll(value);
-                        tableData.addRow([modDefinition.title, `${Format.ShowTooltip(`${results.total}`, results.message)}`]);
+                        let skill = modDefinition.name.replace("Skill_", "");
+                        let results = CheckRoll.Roll(tokenTargetData, advantage, skill, pool);
+                        results.addModToRoll(parseInt(value) || 0);
+                        let notes = CheckRoll.GetForSkill(tokenTargetData, skill).notes
+                            .map(note => `<div class="sheet-wuxRollTableNote">${note}</div>`).join("");
+                        tableData.addRow([`${modDefinition.title}${notes}`, `${Format.ShowTooltip(`${results.total}`, results.getTooltip())}`]);
                     } else {
                         tableData.addRow([modDefinition.title, value]);
                     }
@@ -3492,6 +3731,7 @@ var TargetReference = TargetReference || (function () {
         ShowConflictOptionsToGM: showConflictOptionsToGM,
         ResetPreparedTokens: resetPreparedTokens,
         PrepareActiveTokens: prepareActiveTokens,
+        IsSetUpForBattle: isSetUpForBattle,
         HealPreparedTokens: healPreparedTokens,
         HasActiveTargets: hasActiveTargets,
         GetActiveTargetsOnTeam: getActiveTargetsOnTeam,

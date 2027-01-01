@@ -860,6 +860,11 @@
       "Group": "Title"
     },
     {
+      "Name": "ActiveEffects",
+      "Title": "Active Effects",
+      "Group": "Title"
+    },
+    {
       "Name": "InspectionItemCost",
       "Title": "Cost",
       "Group": "Title"
@@ -2579,6 +2584,12 @@
       "Name": "BeltUse",
       "Title": "Use",
       "Group": "Gear"
+    },
+    {
+      "Name": "ActiveEffect",
+      "Title": "Active Effect",
+      "Group": "Gear",
+      "Description": "Whether a drink or drug is active in the sidebar's Active Effects, on or 0: one for each by its name, and one without a name for whether any is."
     },
     {
       "Name": "BeltRemove",

@@ -318,7 +318,9 @@ class TableMessage {
         return `<table class="sheet-wuxRollTable"><tr>${tableHeader}</tr>${tableRows}</table>`;
     }
 
-    addTargetModifierTable(tokenTargetDataArray, variableName) {
+    // skill ("Notice"): rolls it as a skill check, with what each target's state does to one.
+    // Without it, as for Initiative, the dice are plain.
+    addTargetModifierTable(tokenTargetDataArray, variableName, skill) {
 
         let data = [];
         tokenTargetDataArray.forEach(tokenTargetData => {
@@ -329,7 +331,13 @@ class TableMessage {
             attributeHandler.addFinishCallback(function (attrHandler) {
                 let value = attrHandler.parseInt(variableName, 0, false);
                 results = new DieRoll();
-                results.rollSkillCheck(0, value);
+                if (skill != undefined) {
+                    results = CheckRoll.Roll(tokenTargetData, 0, skill);
+                }
+                else {
+                    results.rollCheck(0);
+                }
+                results.addModToRoll(value);
             });
             attributeHandler.run();
             results.tokenTargetData = tokenTargetData;
@@ -340,7 +348,7 @@ class TableMessage {
             // The sheet's Display Name can be blank; then the token's name, or the character's.
             let target = results.tokenTargetData;
             let name = target.displayName || (target.token && target.token.get("name")) || target.charName;
-            this.addRow([name, `${Format.ShowTooltip(`${results.total}`, results.message)}`]);
+            this.addRow([name, `${Format.ShowTooltip(`${results.total}`, skill != undefined ? results.getTooltip() : results.message)}`]);
         });
         return data;
     }

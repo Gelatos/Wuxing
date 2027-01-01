@@ -46,6 +46,19 @@
       "Assessment": ""
     },
     {
+      "Name": "War Fan",
+      "Group": "Weapon",
+      "Category": "Light Blade",
+      "Bulk": 3,
+      "Traits": "LightBlade; MeleeWeapon",
+      "Description": "A folding fan with sharpened steel ribs. It cuts when closed and blocks when open.",
+      "ValMod": 3,
+      "Skill": "Engineer",
+      "DC": 12,
+      "Time": 1,
+      "Techniques": "Fan Guard"
+    },
+    {
       "Name": "Longsword",
       "Group": "Weapon",
       "Category": "Versatile Blade",
@@ -241,6 +254,18 @@
       "Assessment": ""
     },
     {
+      "Name": "Rope Dart",
+      "Group": "Weapon",
+      "Category": "Whip",
+      "Bulk": 3,
+      "Traits": "Whip",
+      "Description": "A metal spike on a long rope, thrown at distant targets and pulled back.",
+      "ValMod": 3,
+      "Skill": "Engineer",
+      "Time": 1,
+      "Techniques": "Reeling Dart"
+    },
+    {
       "Name": "Shortbow",
       "Group": "Weapon",
       "Category": "Bow",
@@ -265,6 +290,20 @@
       "Time": 1,
       "Techniques": "Fulldraw Arrow",
       "Assessment": ""
+    },
+    {
+      "Name": "Crossbow",
+      "Group": "Weapon",
+      "Category": "Bow",
+      "Bulk": 8,
+      "Traits": "Bow; RangedWeapon",
+      "Description": "A bow set on a wooden stock and fired with a trigger. It is slow to load but hits very hard.",
+      "ValMod": 3,
+      "Skill": "Engineer",
+      "DC": 12,
+      "Time": 2,
+      "Components": "1 Goods_Component",
+      "Techniques": "Heavy Bolt"
     },
     {
       "Name": "Pistol",
@@ -524,6 +563,38 @@
       "Time": 1,
       "Action": "Passive",
       "D_Effect": "Allows you to climb surfaces that have no handholds.",
+      "Assessment": "???",
+      "Pts": "0 < 15 < 30\n0; 0"
+    },
+    {
+      "Name": "Alarm Line",
+      "Group": "Tool",
+      "Category": "Exploration",
+      "Bulk": 2,
+      "Description": "A long cord hung with small bells, strung around a camp to warn you of visitors.",
+      "ValMod": 2,
+      "Skill": "Engineer",
+      "Time": 1,
+      "Version": "3.0",
+      "Action": "Passive",
+      "D_Effect": "While this line is set up around your camp, no one resting inside it can be Surprised.",
+      "Assessment": "???",
+      "Pts": "0 < 15 < 30\n0; 0"
+    },
+    {
+      "Name": "Diving Mask",
+      "Group": "Tool",
+      "Category": "Exploration",
+      "Bulk": 3,
+      "Description": "A glass-fronted mask with a small air tank, sealed with wax.",
+      "ValMod": 4,
+      "Skill": "Engineer",
+      "DC": 12,
+      "Time": 2,
+      "Components": "1 Goods_Component; 1 Goods_Glass; 1 Goods_Bee's wax",
+      "Version": "3.0",
+      "Action": "Passive",
+      "D_Effect": "You can breathe underwater for 10 minutes. The tank refills after 10 minutes in open air.",
       "Assessment": "???",
       "Pts": "0 < 15 < 30\n0; 0"
     },
@@ -825,6 +896,25 @@
       "Formula": -1,
       "D_Effect": "Cmb_MvDash",
       "Pts": "4; (Dash Speed) + 6(Custom)"
+    },
+    {
+      "Name": "Fireproof Coat",
+      "Group": "Apparel",
+      "Category": "Chest",
+      "Bulk": 10,
+      "Description": "A long coat lined with firemoth wings, which don't burn.",
+      "ValMod": 3,
+      "Skill": "Engineer",
+      "DC": 12,
+      "Time": 2,
+      "Components": "2 Goods_Firemoth Wing",
+      "Version": "3.0",
+      "Action": "Boost",
+      "E_Type": "Boost",
+      "Formula": "CR*3",
+      "D_Effect": "Cmb_BurnResist",
+      "Assessment": "Weak",
+      "Pts": "0 < 15 < 30\n8; 8"
     },
     {
       "Name": "Light Helmet",
