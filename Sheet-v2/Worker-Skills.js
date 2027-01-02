@@ -237,7 +237,6 @@ var WuxWorkerSkills = WuxWorkerSkills || (function () {
         AddUntakeMods: addUntakeMods,
         UntakeSkill: untakeSkill,
         RefreshStats: refreshStats,
-        RateSkill: rateSkill,
         UpdateStats: updateStats,
         UpdateKeySkills: updateKeySkills,
         GetKeySkillTitles: getKeySkillTitles

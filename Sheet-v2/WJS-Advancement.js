@@ -1196,7 +1196,6 @@ var WuxWorkerAttributes = WuxWorkerAttributes || (function () {
 	return {
 		UpdateBuildPoints: updateBuildPoints,
 		RefreshStats: refreshStats,
-		RateAttribute: rateAttribute,
 		UpdateStats: updateStats
 	};
 }());

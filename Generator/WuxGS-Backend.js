@@ -1070,6 +1070,7 @@ var PopupBuilder = PopupBuilder || (function () {
             output += listenerCatalogTechniqueSelectButton();
             output += listenerViewPerk();
             output += listenerOpenItemSubCategory();
+            output += listenerCatalogSearch();
             output += listenerItemTechniqueSections();
             output += listenerToggleItemSelected();
             output += listenerInspectPopupButtons();
@@ -1214,6 +1215,18 @@ var PopupBuilder = PopupBuilder || (function () {
             let variables = WuxGearSets.GetTypes().flatMap(type =>
                 WuxGearSets.GetSubCategories(type).map(sub => type.getVariable(WuxGearSets.GetButtonSlot(sub))));
             return WuxSheetBackend.OnChange(variables, `WuxWorkerInspectPopup.OpenItemSubCategory(eventinfo)`, true);
+        },
+        // The item and style catalogs' search box, its x, its sidebar's lines and the See all
+        // button (printCatalogSearch, printSearchList and printSearchHead, WuxGS-Base.js).
+        listenerCatalogSearch = function () {
+            let searchDef = WuxDef.Get("Popup_CatalogSearch");
+            let output = WuxSheetBackend.OnChange([searchDef.getVariable()], `WuxWorkerInspectPopup.SearchCatalog(eventinfo.newValue || "")`, true)
+                + WuxSheetBackend.OnChange([searchDef.getVariable("clear")], `WuxWorkerInspectPopup.SearchCatalog("")`, true)
+                + WuxSheetBackend.OnChange([searchDef.getVariable("all")], `WuxWorkerInspectPopup.OpenWholeSearchPage()`, true);
+            for (let i = 1; i <= 100; i++) {
+                output += WuxSheetBackend.OnChange([searchDef.getVariable(`go${i}`)], `WuxWorkerInspectPopup.OpenSearchLine(${i})`, true);
+            }
+            return output;
         },
         // The perk view's list (printPerkViewList, WuxGS-Base.js): a button per perk,
         // and the header's Select and Take skill (printPerkViewHead).

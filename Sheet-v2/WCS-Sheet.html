@@ -7128,11 +7128,7 @@ Will Break Effects
                         </div>
 </div><div class="wuxFlexTableItemGroup">
 <div class="wuxTechFilterPresetButton">
-                            <input type="radio" class="" name="attr_gear-filter" value="Gear" /><span>Gear</span>
-                        </div>
-</div><div class="wuxFlexTableItemGroup">
-<div class="wuxTechFilterPresetButton">
-                            <input type="radio" class="" name="attr_gear-filter" value="Foods" /><span>Food and Reageants</span>
+                            <input type="radio" class="" name="attr_gear-filter" value="Gear" /><span>Gear and Food</span>
                         </div>
 </div><div class="wuxFlexTableItemGroup">
 <div class="wuxTechFilterPresetButton">
@@ -7975,11 +7971,12 @@ Will Break Effects
 </div>
 </div></div>
                             </div>
-                        </div></div></div><div class="wuxGearGroup wuxGearGroupGear"><div class="wuxCharCard"><div class="wuxHeader wuxCharCardTitle"><span class="wuxGearCardTitle"><span class="wuxGearCardName">Gear</span><div class="wuxButton wuxPageButton wuxGearCatalogButton">
+                        </div></div></div><div class="wuxGearGroup wuxGearGroupGear"><div class="wuxCharCard"><div class="wuxHeader wuxCharCardTitle"><span class="wuxGearCardTitle"><span class="wuxGearCardName">Gear and Food</span><div class="wuxButton wuxPageButton wuxGearCatalogButton">
             <input type="checkbox" name="attr_geartype-supplies">
             <span>Open Catalog</span>
             </div></span></div>
-                        <div class="wuxGearSection"><div class="wuxHeader">Tools and Supplies</div>
+                        <div class="wuxGearCardLayout">
+                            <div class="wuxGearCardMain"><div class="wuxGearSection"><div class="wuxHeader">Tools and Supplies</div>
                             <div class="wuxGearListWrap wuxKindItems"><div class="wuxGearList">
                         <fieldset class="repeating_gear">
                             <input type="hidden" class="wuxKind-flag" name="attr_gear-itemmaingroup" value="0">
@@ -8324,8 +8321,7 @@ Will Break Effects
 </div>
                         </fieldset>
                         
-                    </div></div><div class="wuxGearNone">None</div></div>
-                        <div class="wuxGearSection"><div class="wuxHeader">Crafting Materials</div>
+                    </div></div><div class="wuxGearNone">None</div></div><div class="wuxGearSection"><div class="wuxHeader">Crafting Materials</div>
                             <div class="wuxGearListWrap wuxKindGoods"><div class="wuxGearList">
                         <fieldset class="repeating_gear">
                             <input type="hidden" class="wuxKind-flag" name="attr_gear-itemmaingroup" value="0">
@@ -8670,12 +8666,7 @@ Will Break Effects
 </div>
                         </fieldset>
                         
-                    </div></div><div class="wuxGearNone">None</div></div></div></div><div class="wuxGearGroup wuxGearGroupFoods"><div class="wuxCharCard"><div class="wuxHeader wuxCharCardTitle"><span class="wuxGearCardTitle"><span class="wuxGearCardName">Food and Reageants</span><div class="wuxButton wuxPageButton wuxGearCatalogButton">
-            <input type="checkbox" name="attr_foodtype-beverage">
-            <span>Open Catalog</span>
-            </div></span></div>
-                        <div class="wuxGearCardLayout">
-                            <div class="wuxGearCardMain"><div class="wuxGearSection"><div class="wuxHeader">Beverages and Drugs</div>
+                    </div></div><div class="wuxGearNone">None</div></div><div class="wuxGearSection"><div class="wuxHeader">Beverages and Drugs</div>
                             <div class="wuxGearListWrap wuxKindItems"><div class="wuxGearList">
                         <fieldset class="repeating_foods">
                             <input type="hidden" class="wuxKind-flag" name="attr_gear-itemmaingroup" value="0">
@@ -9025,8 +9016,7 @@ Will Break Effects
 </div>
                         </fieldset>
                         
-                    </div></div><div class="wuxGearNone">None</div></div>
-                        <div class="wuxGearSection"><div class="wuxHeader">Ingredients</div>
+                    </div></div><div class="wuxGearNone">None</div></div><div class="wuxGearSection"><div class="wuxHeader">Ingredients</div>
                             <input type="hidden" class="wuxCookActive-flag" name="attr_gear-activerecipe" value="0"><div class="wuxGearListWrap wuxKindGoods"><div class="wuxGearList">
                         <fieldset class="repeating_foods">
                             <input type="hidden" class="wuxKind-flag" name="attr_gear-itemmaingroup" value="0">
@@ -23756,9 +23746,18 @@ Target gains Distracted Status [Rank 1]</span></div>
 <div class="wuxPopup wuxInspectPopup">
                 <div class="wuxPopupHeader">
                     <span class="wuxPopupInnerHeader" name="attr_popup-popupname">Name</span>
-                    <div class="wuxCatalogTabsWrap"><input type="hidden" class="wuxHiddenField-flag" name="attr_popup-inspectselecttypeTabEquipment" value="0">
+                    <input type="hidden" class="wuxCatalogSearch-flag" name="attr_popup-catalogsearchshow" value="0">
+                        <div class="wuxCatalogSearch">
+                            <input type="text" class="wuxCatalogSearchText" name="attr_popup-catalogsearch" placeholder="Search all by name" title="Search by name. Put ; between searches to look for several at once.">
+                            <input type="hidden" class="wuxCatalogSearchOn-flag" name="attr_popup-catalogsearch_max" value="0">
+                            <div class="wuxButton wuxCatalogSearchClear">
+            <input type="checkbox" name="attr_popup-catalogsearchclear">
+            <span>&times;</span>
+            </div>
+                        </div><div class="wuxCatalogTabsWrap"><input type="hidden" class="wuxHiddenField-flag" name="attr_popup-inspectselecttypeTabEquipment" value="0">
             <div class="wuxHiddenField">
-<div class="wuxCatalogDrop"><input type="checkbox" class="wuxDropToggle" name="attr_popup-inspectselecttypedroptabs" value="on"><div class="wuxCatalogTabs"><input type="hidden" class="wuxCatalogTab-flag" name="attr_equiptype-weapon_max" value="0"><div class="wuxButton wuxCatalogTab">
+<div class="wuxCatalogDrop"><input type="checkbox" class="wuxDropToggle" name="attr_popup-inspectselecttypedroptabs" value="on"><div class="wuxCatalogTabs"><input type="hidden" class="wuxCatalogTab-flag" name="attr_popup-catalogsearch_max" value="0">
+                        <div class="wuxButton wuxCatalogTab wuxCatalogTabSearch" title="Search by name"><span><span class="wuxSearchIcon"></span></span></div><input type="hidden" class="wuxCatalogTab-flag" name="attr_equiptype-weapon_max" value="0"><div class="wuxButton wuxCatalogTab">
             <input type="checkbox" name="attr_equiptype-weapon">
             <span>Weapon</span>
             </div><input type="hidden" class="wuxCatalogTab-flag" name="attr_equiptype-apparel_max" value="0"><div class="wuxButton wuxCatalogTab">
@@ -23774,55 +23773,19 @@ Target gains Distracted Status [Rank 1]</span></div>
 </div>
 <input type="hidden" class="wuxHiddenField-flag" name="attr_popup-inspectselecttypeTabGear" value="0">
             <div class="wuxHiddenField">
-<div class="wuxCatalogDrop"><input type="checkbox" class="wuxDropToggle" name="attr_popup-inspectselecttypedroptabs" value="on"><div class="wuxCatalogTabs"><input type="hidden" class="wuxCatalogTab-flag" name="attr_geartype-supplies_max" value="0"><div class="wuxButton wuxCatalogTab">
+<div class="wuxCatalogDrop"><input type="checkbox" class="wuxDropToggle" name="attr_popup-inspectselecttypedroptabs" value="on"><div class="wuxCatalogTabs"><input type="hidden" class="wuxCatalogTab-flag" name="attr_popup-catalogsearch_max" value="0">
+                        <div class="wuxButton wuxCatalogTab wuxCatalogTabSearch" title="Search by name"><span><span class="wuxSearchIcon"></span></span></div><input type="hidden" class="wuxCatalogTab-flag" name="attr_popup-inspectselecttypeTabGearItems" value="0"><div class="wuxButton wuxCatalogTab">
             <input type="checkbox" name="attr_geartype-supplies">
-            <span>Supplies</span>
-            </div><input type="hidden" class="wuxCatalogTab-flag" name="attr_geartype-implements_max" value="0"><div class="wuxButton wuxCatalogTab">
-            <input type="checkbox" name="attr_geartype-implements">
-            <span>Implements</span>
-            </div><input type="hidden" class="wuxCatalogTab-flag" name="attr_geartype-records_max" value="0"><div class="wuxButton wuxCatalogTab">
-            <input type="checkbox" name="attr_geartype-records">
-            <span>Records</span>
-            </div><input type="hidden" class="wuxCatalogTab-flag" name="attr_goodstype-material_max" value="0"><div class="wuxButton wuxCatalogTab">
+            <span>Gear</span>
+            </div><input type="hidden" class="wuxCatalogTab-flag" name="attr_popup-inspectselecttypeTabMaterials" value="0"><div class="wuxButton wuxCatalogTab">
             <input type="checkbox" name="attr_goodstype-material">
             <span>Materials</span>
-            </div><input type="hidden" class="wuxCatalogTab-flag" name="attr_goodstype-goods_max" value="0"><div class="wuxButton wuxCatalogTab">
-            <input type="checkbox" name="attr_goodstype-goods">
-            <span>Goods</span>
-            </div><input type="hidden" class="wuxCatalogTab-flag" name="attr_goodstype-animal_good_max" value="0"><div class="wuxButton wuxCatalogTab">
-            <input type="checkbox" name="attr_goodstype-animal_good">
-            <span>Animal Goods</span>
-            </div></div></div>
-</div>
-<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-inspectselecttypeTabFood" value="0">
-            <div class="wuxHiddenField">
-<div class="wuxCatalogDrop"><input type="checkbox" class="wuxDropToggle" name="attr_popup-inspectselecttypedroptabs" value="on"><div class="wuxCatalogTabs"><input type="hidden" class="wuxCatalogTab-flag" name="attr_foodtype-beverage_max" value="0"><div class="wuxButton wuxCatalogTab">
+            </div><input type="hidden" class="wuxCatalogTab-flag" name="attr_popup-inspectselecttypeTabDrinks" value="0"><div class="wuxButton wuxCatalogTab">
             <input type="checkbox" name="attr_foodtype-beverage">
-            <span>Beverages</span>
-            </div><input type="hidden" class="wuxCatalogTab-flag" name="attr_foodtype-drug_max" value="0"><div class="wuxButton wuxCatalogTab">
-            <input type="checkbox" name="attr_foodtype-drug">
-            <span>Drugs</span>
-            </div><input type="hidden" class="wuxCatalogTab-flag" name="attr_ingtype-compound_max" value="0"><div class="wuxButton wuxCatalogTab">
+            <span>Drinks and Drugs</span>
+            </div><input type="hidden" class="wuxCatalogTab-flag" name="attr_popup-inspectselecttypeTabIngredients" value="0"><div class="wuxButton wuxCatalogTab">
             <input type="checkbox" name="attr_ingtype-compound">
-            <span>Compounds</span>
-            </div><input type="hidden" class="wuxCatalogTab-flag" name="attr_ingtype-supplement_max" value="0"><div class="wuxButton wuxCatalogTab">
-            <input type="checkbox" name="attr_ingtype-supplement">
-            <span>Supplements</span>
-            </div><input type="hidden" class="wuxCatalogTab-flag" name="attr_ingtype-protein_max" value="0"><div class="wuxButton wuxCatalogTab">
-            <input type="checkbox" name="attr_ingtype-protein">
-            <span>Protein</span>
-            </div><input type="hidden" class="wuxCatalogTab-flag" name="attr_ingtype-starch_max" value="0"><div class="wuxButton wuxCatalogTab">
-            <input type="checkbox" name="attr_ingtype-starch">
-            <span>Starches</span>
-            </div><input type="hidden" class="wuxCatalogTab-flag" name="attr_ingtype-sugar_max" value="0"><div class="wuxButton wuxCatalogTab">
-            <input type="checkbox" name="attr_ingtype-sugar">
-            <span>Sugars</span>
-            </div><input type="hidden" class="wuxCatalogTab-flag" name="attr_ingtype-fruit_max" value="0"><div class="wuxButton wuxCatalogTab">
-            <input type="checkbox" name="attr_ingtype-fruit">
-            <span>Fruits</span>
-            </div><input type="hidden" class="wuxCatalogTab-flag" name="attr_ingtype-vegetable_max" value="0"><div class="wuxButton wuxCatalogTab">
-            <input type="checkbox" name="attr_ingtype-vegetable">
-            <span>Vegetables</span>
+            <span>Ingredients</span>
             </div></div></div>
 </div>
 <input type="hidden" class="wuxHiddenField-flag" name="attr_popup-inspectselecttypeTabStyle" value="0">
@@ -24626,7 +24589,8 @@ Target gains Distracted Status [Rank 1]</span></div>
 </div>
 <input type="hidden" class="wuxHiddenField-flag" name="attr_popup-inspectselecttypeStyleView" value="0">
             <div class="wuxHiddenField">
-<div class="wuxCatalogDrop"><input type="checkbox" class="wuxDropToggle" name="attr_popup-inspectselecttypedropskills" value="on"><div class="wuxCatalogTabs"><input type="hidden" class="wuxHiddenField-flag" name="attr_popup-styleviewlearned" value="0">
+<div class="wuxCatalogDrop"><input type="checkbox" class="wuxDropToggle" name="attr_popup-inspectselecttypedropskills" value="on"><div class="wuxCatalogTabs"><input type="hidden" class="wuxCatalogTab-flag" name="attr_popup-catalogsearch_max" value="0">
+                        <div class="wuxButton wuxCatalogTab wuxCatalogTabSearch" title="Search by name"><span><span class="wuxSearchIcon"></span></span></div><input type="hidden" class="wuxHiddenField-flag" name="attr_popup-styleviewlearned" value="0">
             <div class="wuxHiddenField">
 <input type="hidden" class="wuxCatalogTab-flag" name="attr_popup-styleviewlearnedtab" value="0"><div class="wuxButton wuxCatalogTab wuxCatalogTabLearned">
             <input type="checkbox" name="attr_popup-styleviewlearnedbrowse">
@@ -24723,7 +24687,1514 @@ Target gains Distracted Status [Rank 1]</span></div>
                 </div>
                 <div class="wuxInspectionPopupContents"><input type="hidden" class="wuxInput" name="attr_popup-inspectselecttype" value="" />
 <input type="hidden" class="wuxInput" name="attr_popup-inspectselectid" value="" />
-<input type="hidden" class="wuxStyleViewList-flag" name="attr_popup-inspectselecttypeStyleView" value="0"><div class="wuxStyleViewList"><input type="checkbox" class="wuxDropToggle" name="attr_popup-inspectselecttypedroplist" value="on"><div class="wuxStyleViewListInner"><input type="hidden" class="wuxHiddenField-flag" name="attr_popup-styleviewlearnedtab" value="0">
+<input type="hidden" class="wuxSearchList-flag" name="attr_popup-catalogsearch_max" value="0">
+                        <div class="wuxStyleViewList wuxSearchList"><input type="checkbox" class="wuxDropToggle" name="attr_popup-inspectselecttypedroplist" value="on"><div class="wuxStyleViewListInner"><input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead1" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead1"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname1" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit1" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo1">
+            <span><span name="attr_popup-catalogsearchname1"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount1"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead2" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead2"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname2" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit2" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo2">
+            <span><span name="attr_popup-catalogsearchname2"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount2"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead3" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead3"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname3" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit3" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo3">
+            <span><span name="attr_popup-catalogsearchname3"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount3"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead4" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead4"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname4" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit4" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo4">
+            <span><span name="attr_popup-catalogsearchname4"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount4"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead5" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead5"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname5" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit5" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo5">
+            <span><span name="attr_popup-catalogsearchname5"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount5"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead6" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead6"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname6" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit6" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo6">
+            <span><span name="attr_popup-catalogsearchname6"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount6"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead7" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead7"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname7" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit7" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo7">
+            <span><span name="attr_popup-catalogsearchname7"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount7"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead8" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead8"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname8" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit8" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo8">
+            <span><span name="attr_popup-catalogsearchname8"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount8"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead9" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead9"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname9" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit9" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo9">
+            <span><span name="attr_popup-catalogsearchname9"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount9"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead10" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead10"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname10" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit10" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo10">
+            <span><span name="attr_popup-catalogsearchname10"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount10"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead11" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead11"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname11" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit11" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo11">
+            <span><span name="attr_popup-catalogsearchname11"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount11"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead12" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead12"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname12" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit12" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo12">
+            <span><span name="attr_popup-catalogsearchname12"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount12"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead13" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead13"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname13" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit13" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo13">
+            <span><span name="attr_popup-catalogsearchname13"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount13"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead14" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead14"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname14" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit14" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo14">
+            <span><span name="attr_popup-catalogsearchname14"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount14"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead15" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead15"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname15" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit15" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo15">
+            <span><span name="attr_popup-catalogsearchname15"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount15"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead16" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead16"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname16" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit16" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo16">
+            <span><span name="attr_popup-catalogsearchname16"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount16"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead17" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead17"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname17" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit17" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo17">
+            <span><span name="attr_popup-catalogsearchname17"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount17"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead18" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead18"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname18" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit18" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo18">
+            <span><span name="attr_popup-catalogsearchname18"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount18"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead19" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead19"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname19" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit19" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo19">
+            <span><span name="attr_popup-catalogsearchname19"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount19"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead20" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead20"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname20" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit20" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo20">
+            <span><span name="attr_popup-catalogsearchname20"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount20"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead21" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead21"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname21" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit21" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo21">
+            <span><span name="attr_popup-catalogsearchname21"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount21"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead22" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead22"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname22" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit22" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo22">
+            <span><span name="attr_popup-catalogsearchname22"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount22"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead23" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead23"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname23" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit23" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo23">
+            <span><span name="attr_popup-catalogsearchname23"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount23"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead24" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead24"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname24" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit24" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo24">
+            <span><span name="attr_popup-catalogsearchname24"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount24"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead25" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead25"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname25" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit25" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo25">
+            <span><span name="attr_popup-catalogsearchname25"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount25"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead26" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead26"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname26" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit26" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo26">
+            <span><span name="attr_popup-catalogsearchname26"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount26"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead27" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead27"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname27" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit27" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo27">
+            <span><span name="attr_popup-catalogsearchname27"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount27"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead28" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead28"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname28" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit28" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo28">
+            <span><span name="attr_popup-catalogsearchname28"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount28"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead29" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead29"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname29" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit29" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo29">
+            <span><span name="attr_popup-catalogsearchname29"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount29"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead30" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead30"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname30" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit30" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo30">
+            <span><span name="attr_popup-catalogsearchname30"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount30"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead31" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead31"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname31" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit31" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo31">
+            <span><span name="attr_popup-catalogsearchname31"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount31"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead32" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead32"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname32" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit32" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo32">
+            <span><span name="attr_popup-catalogsearchname32"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount32"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead33" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead33"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname33" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit33" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo33">
+            <span><span name="attr_popup-catalogsearchname33"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount33"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead34" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead34"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname34" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit34" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo34">
+            <span><span name="attr_popup-catalogsearchname34"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount34"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead35" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead35"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname35" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit35" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo35">
+            <span><span name="attr_popup-catalogsearchname35"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount35"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead36" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead36"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname36" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit36" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo36">
+            <span><span name="attr_popup-catalogsearchname36"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount36"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead37" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead37"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname37" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit37" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo37">
+            <span><span name="attr_popup-catalogsearchname37"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount37"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead38" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead38"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname38" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit38" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo38">
+            <span><span name="attr_popup-catalogsearchname38"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount38"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead39" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead39"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname39" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit39" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo39">
+            <span><span name="attr_popup-catalogsearchname39"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount39"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead40" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead40"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname40" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit40" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo40">
+            <span><span name="attr_popup-catalogsearchname40"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount40"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead41" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead41"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname41" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit41" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo41">
+            <span><span name="attr_popup-catalogsearchname41"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount41"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead42" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead42"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname42" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit42" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo42">
+            <span><span name="attr_popup-catalogsearchname42"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount42"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead43" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead43"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname43" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit43" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo43">
+            <span><span name="attr_popup-catalogsearchname43"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount43"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead44" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead44"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname44" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit44" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo44">
+            <span><span name="attr_popup-catalogsearchname44"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount44"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead45" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead45"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname45" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit45" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo45">
+            <span><span name="attr_popup-catalogsearchname45"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount45"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead46" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead46"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname46" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit46" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo46">
+            <span><span name="attr_popup-catalogsearchname46"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount46"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead47" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead47"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname47" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit47" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo47">
+            <span><span name="attr_popup-catalogsearchname47"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount47"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead48" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead48"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname48" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit48" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo48">
+            <span><span name="attr_popup-catalogsearchname48"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount48"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead49" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead49"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname49" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit49" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo49">
+            <span><span name="attr_popup-catalogsearchname49"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount49"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead50" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead50"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname50" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit50" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo50">
+            <span><span name="attr_popup-catalogsearchname50"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount50"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead51" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead51"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname51" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit51" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo51">
+            <span><span name="attr_popup-catalogsearchname51"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount51"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead52" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead52"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname52" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit52" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo52">
+            <span><span name="attr_popup-catalogsearchname52"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount52"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead53" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead53"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname53" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit53" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo53">
+            <span><span name="attr_popup-catalogsearchname53"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount53"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead54" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead54"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname54" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit54" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo54">
+            <span><span name="attr_popup-catalogsearchname54"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount54"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead55" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead55"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname55" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit55" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo55">
+            <span><span name="attr_popup-catalogsearchname55"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount55"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead56" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead56"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname56" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit56" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo56">
+            <span><span name="attr_popup-catalogsearchname56"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount56"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead57" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead57"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname57" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit57" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo57">
+            <span><span name="attr_popup-catalogsearchname57"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount57"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead58" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead58"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname58" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit58" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo58">
+            <span><span name="attr_popup-catalogsearchname58"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount58"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead59" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead59"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname59" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit59" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo59">
+            <span><span name="attr_popup-catalogsearchname59"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount59"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead60" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead60"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname60" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit60" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo60">
+            <span><span name="attr_popup-catalogsearchname60"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount60"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead61" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead61"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname61" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit61" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo61">
+            <span><span name="attr_popup-catalogsearchname61"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount61"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead62" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead62"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname62" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit62" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo62">
+            <span><span name="attr_popup-catalogsearchname62"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount62"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead63" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead63"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname63" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit63" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo63">
+            <span><span name="attr_popup-catalogsearchname63"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount63"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead64" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead64"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname64" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit64" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo64">
+            <span><span name="attr_popup-catalogsearchname64"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount64"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead65" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead65"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname65" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit65" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo65">
+            <span><span name="attr_popup-catalogsearchname65"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount65"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead66" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead66"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname66" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit66" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo66">
+            <span><span name="attr_popup-catalogsearchname66"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount66"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead67" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead67"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname67" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit67" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo67">
+            <span><span name="attr_popup-catalogsearchname67"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount67"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead68" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead68"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname68" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit68" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo68">
+            <span><span name="attr_popup-catalogsearchname68"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount68"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead69" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead69"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname69" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit69" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo69">
+            <span><span name="attr_popup-catalogsearchname69"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount69"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead70" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead70"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname70" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit70" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo70">
+            <span><span name="attr_popup-catalogsearchname70"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount70"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead71" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead71"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname71" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit71" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo71">
+            <span><span name="attr_popup-catalogsearchname71"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount71"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead72" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead72"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname72" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit72" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo72">
+            <span><span name="attr_popup-catalogsearchname72"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount72"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead73" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead73"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname73" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit73" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo73">
+            <span><span name="attr_popup-catalogsearchname73"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount73"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead74" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead74"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname74" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit74" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo74">
+            <span><span name="attr_popup-catalogsearchname74"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount74"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead75" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead75"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname75" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit75" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo75">
+            <span><span name="attr_popup-catalogsearchname75"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount75"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead76" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead76"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname76" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit76" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo76">
+            <span><span name="attr_popup-catalogsearchname76"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount76"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead77" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead77"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname77" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit77" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo77">
+            <span><span name="attr_popup-catalogsearchname77"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount77"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead78" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead78"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname78" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit78" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo78">
+            <span><span name="attr_popup-catalogsearchname78"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount78"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead79" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead79"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname79" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit79" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo79">
+            <span><span name="attr_popup-catalogsearchname79"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount79"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead80" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead80"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname80" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit80" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo80">
+            <span><span name="attr_popup-catalogsearchname80"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount80"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead81" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead81"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname81" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit81" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo81">
+            <span><span name="attr_popup-catalogsearchname81"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount81"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead82" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead82"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname82" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit82" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo82">
+            <span><span name="attr_popup-catalogsearchname82"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount82"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead83" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead83"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname83" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit83" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo83">
+            <span><span name="attr_popup-catalogsearchname83"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount83"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead84" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead84"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname84" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit84" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo84">
+            <span><span name="attr_popup-catalogsearchname84"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount84"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead85" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead85"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname85" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit85" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo85">
+            <span><span name="attr_popup-catalogsearchname85"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount85"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead86" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead86"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname86" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit86" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo86">
+            <span><span name="attr_popup-catalogsearchname86"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount86"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead87" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead87"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname87" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit87" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo87">
+            <span><span name="attr_popup-catalogsearchname87"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount87"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead88" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead88"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname88" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit88" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo88">
+            <span><span name="attr_popup-catalogsearchname88"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount88"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead89" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead89"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname89" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit89" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo89">
+            <span><span name="attr_popup-catalogsearchname89"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount89"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead90" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead90"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname90" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit90" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo90">
+            <span><span name="attr_popup-catalogsearchname90"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount90"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead91" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead91"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname91" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit91" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo91">
+            <span><span name="attr_popup-catalogsearchname91"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount91"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead92" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead92"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname92" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit92" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo92">
+            <span><span name="attr_popup-catalogsearchname92"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount92"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead93" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead93"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname93" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit93" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo93">
+            <span><span name="attr_popup-catalogsearchname93"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount93"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead94" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead94"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname94" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit94" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo94">
+            <span><span name="attr_popup-catalogsearchname94"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount94"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead95" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead95"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname95" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit95" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo95">
+            <span><span name="attr_popup-catalogsearchname95"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount95"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead96" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead96"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname96" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit96" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo96">
+            <span><span name="attr_popup-catalogsearchname96"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount96"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead97" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead97"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname97" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit97" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo97">
+            <span><span name="attr_popup-catalogsearchname97"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount97"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead98" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead98"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname98" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit98" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo98">
+            <span><span name="attr_popup-catalogsearchname98"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount98"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead99" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead99"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname99" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit99" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo99">
+            <span><span name="attr_popup-catalogsearchname99"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount99"></span>
+                            </div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchhead100" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewSkill"><span name="attr_popup-catalogsearchhead100"></span></div>
+</div>
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchname100" value="0">
+            <div class="wuxHiddenField">
+<input type="hidden" class="wuxStyleViewItem-flag" name="attr_popup-catalogsearchlit100" value="0">
+                            <div class="wuxStyleViewItem">
+                                <div class="wuxButton wuxStyleViewItemButton">
+            <input type="checkbox" name="attr_popup-catalogsearchgo100">
+            <span><span name="attr_popup-catalogsearchname100"></span></span>
+            </div>
+                                <span class="wuxItemViewCount" name="attr_popup-catalogsearchcount100"></span>
+                            </div>
+</div>
+
+                            <input type="hidden" class="wuxHiddenField-flag" name="attr_popup-catalogsearchmore" value="0">
+            <div class="wuxHiddenField">
+<div class="wuxStyleViewGroup"><span name="attr_popup-catalogsearchmore"></span></div>
+</div>
+
+                        </div></div><input type="hidden" class="wuxStyleViewList-flag" name="attr_popup-inspectselecttypeStyleView" value="0"><div class="wuxStyleViewList"><input type="checkbox" class="wuxDropToggle" name="attr_popup-inspectselecttypedroplist" value="on"><div class="wuxStyleViewListInner"><input type="hidden" class="wuxHiddenField-flag" name="attr_popup-styleviewlearnedtab" value="0">
             <div class="wuxHiddenField">
 <div class="wuxStyleViewSkill">Learned</div><input type="hidden" class="wuxHiddenField-flag" name="attr_autofilter-cranewing_learn" value="0">
             <div class="wuxHiddenField">
@@ -30028,7 +31499,8 @@ Target gains Distracted Status [Rank 1]</span></div>
 </div>
 </div></div><input type="hidden" class="wuxItemViewList-flag" name="attr_popup-inspectselecttypeItemView" value="0"><div class="wuxStyleViewList wuxItemViewList"><input type="checkbox" class="wuxDropToggle" name="attr_popup-inspectselecttypedroplist" value="on"><div class="wuxStyleViewListInner"><input type="hidden" class="wuxHiddenField-flag" name="attr_equiptype-weapon_max" value="0">
             <div class="wuxHiddenField">
-<div class="wuxStyleViewSkill">Weapon</div><div class="wuxStyleViewGroup">Blades</div><input type="hidden" class="wuxStyleViewItem-flag" name="attr_equiptype-weapon_sublit_light_blades" value="0">
+<div class="wuxStyleViewSkill">Weapon</div>
+                            <div class="wuxStyleViewGroup">Blades</div><input type="hidden" class="wuxStyleViewItem-flag" name="attr_equiptype-weapon_sublit_light_blades" value="0">
                                 <div class="wuxStyleViewItem">
                                     <div class="wuxButton wuxStyleViewItemButton">
             <input type="checkbox" name="attr_equiptype-weapon_sub_light_blades">
@@ -30109,7 +31581,8 @@ Target gains Distracted Status [Rank 1]</span></div>
 </div>
 <input type="hidden" class="wuxHiddenField-flag" name="attr_equiptype-apparel_max" value="0">
             <div class="wuxHiddenField">
-<div class="wuxStyleViewSkill">Apparel</div><div class="wuxStyleViewGroup">Upper Body</div><input type="hidden" class="wuxStyleViewItem-flag" name="attr_equiptype-apparel_sublit_head" value="0">
+<div class="wuxStyleViewSkill">Apparel</div>
+                            <div class="wuxStyleViewGroup">Upper Body</div><input type="hidden" class="wuxStyleViewItem-flag" name="attr_equiptype-apparel_sublit_head" value="0">
                                 <div class="wuxStyleViewItem">
                                     <div class="wuxButton wuxStyleViewItemButton">
             <input type="checkbox" name="attr_equiptype-apparel_sub_head">
@@ -30162,7 +31635,8 @@ Target gains Distracted Status [Rank 1]</span></div>
 </div>
 <input type="hidden" class="wuxHiddenField-flag" name="attr_equiptype-tool_max" value="0">
             <div class="wuxHiddenField">
-<div class="wuxStyleViewSkill">Tool</div><input type="hidden" class="wuxStyleViewItem-flag" name="attr_equiptype-tool_sublit_field_tools" value="0">
+<div class="wuxStyleViewSkill">Tool</div>
+                            <input type="hidden" class="wuxStyleViewItem-flag" name="attr_equiptype-tool_sublit_field_tools" value="0">
                                 <div class="wuxStyleViewItem">
                                     <div class="wuxButton wuxStyleViewItemButton">
             <input type="checkbox" name="attr_equiptype-tool_sub_field_tools">
@@ -30194,7 +31668,8 @@ Target gains Distracted Status [Rank 1]</span></div>
 </div>
 <input type="hidden" class="wuxHiddenField-flag" name="attr_popup-inspectselecttypeTabConsumables" value="0">
             <div class="wuxHiddenField">
-<div class="wuxStyleViewSkill">Consumables</div><input type="hidden" class="wuxStyleViewItem-flag" name="attr_consutype-recovery_sublit_recovery" value="0">
+<div class="wuxStyleViewSkill">Consumables</div>
+                            <input type="hidden" class="wuxStyleViewItem-flag" name="attr_consutype-recovery_sublit_recovery" value="0">
                                 <div class="wuxStyleViewItem">
                                     <div class="wuxButton wuxStyleViewItemButton">
             <input type="checkbox" name="attr_consutype-recovery_sub_recovery">
@@ -30231,9 +31706,10 @@ Target gains Distracted Status [Rank 1]</span></div>
                                     <span class="wuxItemViewCount">3</span>
                                 </div>
 </div>
-<input type="hidden" class="wuxHiddenField-flag" name="attr_geartype-supplies_max" value="0">
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-inspectselecttypeTabGearItems" value="0">
             <div class="wuxHiddenField">
-<div class="wuxStyleViewSkill">Supplies</div><input type="hidden" class="wuxStyleViewItem-flag" name="attr_geartype-supplies_sublit_rest_and_shelter" value="0">
+<div class="wuxStyleViewSkill">Gear</div>
+                            <div class="wuxStyleViewGroup">Supplies</div><input type="hidden" class="wuxStyleViewItem-flag" name="attr_geartype-supplies_sublit_rest_and_shelter" value="0">
                                 <div class="wuxStyleViewItem">
                                     <div class="wuxButton wuxStyleViewItemButton">
             <input type="checkbox" name="attr_geartype-supplies_sub_rest_and_shelter">
@@ -30261,11 +31737,7 @@ Target gains Distracted Status [Rank 1]</span></div>
             <span>Travel</span>
             </div>
                                     <span class="wuxItemViewCount">4</span>
-                                </div>
-</div>
-<input type="hidden" class="wuxHiddenField-flag" name="attr_geartype-implements_max" value="0">
-            <div class="wuxHiddenField">
-<div class="wuxStyleViewSkill">Implements</div><input type="hidden" class="wuxStyleViewItem-flag" name="attr_geartype-implements_sublit_kits" value="0">
+                                </div><div class="wuxStyleViewGroup">Implements</div><input type="hidden" class="wuxStyleViewItem-flag" name="attr_geartype-implements_sublit_kits" value="0">
                                 <div class="wuxStyleViewItem">
                                     <div class="wuxButton wuxStyleViewItemButton">
             <input type="checkbox" name="attr_geartype-implements_sub_kits">
@@ -30300,11 +31772,7 @@ Target gains Distracted Status [Rank 1]</span></div>
             <span>Instruments</span>
             </div>
                                     <span class="wuxItemViewCount">5</span>
-                                </div>
-</div>
-<input type="hidden" class="wuxHiddenField-flag" name="attr_geartype-records_max" value="0">
-            <div class="wuxHiddenField">
-<div class="wuxStyleViewSkill">Records</div><input type="hidden" class="wuxStyleViewItem-flag" name="attr_geartype-records_sublit_writing" value="0">
+                                </div><div class="wuxStyleViewGroup">Records</div><input type="hidden" class="wuxStyleViewItem-flag" name="attr_geartype-records_sublit_writing" value="0">
                                 <div class="wuxStyleViewItem">
                                     <div class="wuxButton wuxStyleViewItemButton">
             <input type="checkbox" name="attr_geartype-records_sub_writing">
@@ -30320,9 +31788,10 @@ Target gains Distracted Status [Rank 1]</span></div>
                                     <span class="wuxItemViewCount">4</span>
                                 </div>
 </div>
-<input type="hidden" class="wuxHiddenField-flag" name="attr_goodstype-material_max" value="0">
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-inspectselecttypeTabMaterials" value="0">
             <div class="wuxHiddenField">
-<div class="wuxStyleViewSkill">Materials</div><input type="hidden" class="wuxStyleViewItem-flag" name="attr_goodstype-material_sublit_wood_and_fiber" value="0">
+<div class="wuxStyleViewSkill">Materials</div>
+                            <div class="wuxStyleViewGroup">Materials</div><input type="hidden" class="wuxStyleViewItem-flag" name="attr_goodstype-material_sublit_wood_and_fiber" value="0">
                                 <div class="wuxStyleViewItem">
                                     <div class="wuxButton wuxStyleViewItemButton">
             <input type="checkbox" name="attr_goodstype-material_sub_wood_and_fiber">
@@ -30357,11 +31826,7 @@ Target gains Distracted Status [Rank 1]</span></div>
             <span>Crystals and Gems</span>
             </div>
                                     <span class="wuxItemViewCount">9</span>
-                                </div>
-</div>
-<input type="hidden" class="wuxHiddenField-flag" name="attr_goodstype-goods_max" value="0">
-            <div class="wuxHiddenField">
-<div class="wuxStyleViewSkill">Goods</div><input type="hidden" class="wuxStyleViewItem-flag" name="attr_goodstype-goods_sublit_parts_and_sundries" value="0">
+                                </div><div class="wuxStyleViewGroup">Goods</div><input type="hidden" class="wuxStyleViewItem-flag" name="attr_goodstype-goods_sublit_parts_and_sundries" value="0">
                                 <div class="wuxStyleViewItem">
                                     <div class="wuxButton wuxStyleViewItemButton">
             <input type="checkbox" name="attr_goodstype-goods_sub_parts_and_sundries">
@@ -30375,11 +31840,7 @@ Target gains Distracted Status [Rank 1]</span></div>
             <span>Chemicals</span>
             </div>
                                     <span class="wuxItemViewCount">4</span>
-                                </div>
-</div>
-<input type="hidden" class="wuxHiddenField-flag" name="attr_goodstype-animal_good_max" value="0">
-            <div class="wuxHiddenField">
-<div class="wuxStyleViewSkill">Animal Goods</div><input type="hidden" class="wuxStyleViewItem-flag" name="attr_goodstype-animal_good_sublit_bones" value="0">
+                                </div><div class="wuxStyleViewGroup">Animal Goods</div><input type="hidden" class="wuxStyleViewItem-flag" name="attr_goodstype-animal_good_sublit_bones" value="0">
                                 <div class="wuxStyleViewItem">
                                     <div class="wuxButton wuxStyleViewItemButton">
             <input type="checkbox" name="attr_goodstype-animal_good_sub_bones">
@@ -30402,9 +31863,10 @@ Target gains Distracted Status [Rank 1]</span></div>
                                     <span class="wuxItemViewCount">3</span>
                                 </div>
 </div>
-<input type="hidden" class="wuxHiddenField-flag" name="attr_foodtype-beverage_max" value="0">
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-inspectselecttypeTabDrinks" value="0">
             <div class="wuxHiddenField">
-<div class="wuxStyleViewSkill">Beverages</div><input type="hidden" class="wuxStyleViewItem-flag" name="attr_foodtype-beverage_sublit_caffeine" value="0">
+<div class="wuxStyleViewSkill">Drinks and Drugs</div>
+                            <div class="wuxStyleViewGroup">Beverages</div><input type="hidden" class="wuxStyleViewItem-flag" name="attr_foodtype-beverage_sublit_caffeine" value="0">
                                 <div class="wuxStyleViewItem">
                                     <div class="wuxButton wuxStyleViewItemButton">
             <input type="checkbox" name="attr_foodtype-beverage_sub_caffeine">
@@ -30418,11 +31880,7 @@ Target gains Distracted Status [Rank 1]</span></div>
             <span>Alcohol</span>
             </div>
                                     <span class="wuxItemViewCount">12</span>
-                                </div>
-</div>
-<input type="hidden" class="wuxHiddenField-flag" name="attr_foodtype-drug_max" value="0">
-            <div class="wuxHiddenField">
-<div class="wuxStyleViewSkill">Drugs</div><input type="hidden" class="wuxStyleViewItem-flag" name="attr_foodtype-drug_sublit_drugs" value="0">
+                                </div><div class="wuxStyleViewGroup">Drugs</div><input type="hidden" class="wuxStyleViewItem-flag" name="attr_foodtype-drug_sublit_drugs" value="0">
                                 <div class="wuxStyleViewItem">
                                     <div class="wuxButton wuxStyleViewItemButton">
             <input type="checkbox" name="attr_foodtype-drug_sub_drugs">
@@ -30431,9 +31889,10 @@ Target gains Distracted Status [Rank 1]</span></div>
                                     <span class="wuxItemViewCount">4</span>
                                 </div>
 </div>
-<input type="hidden" class="wuxHiddenField-flag" name="attr_ingtype-compound_max" value="0">
+<input type="hidden" class="wuxHiddenField-flag" name="attr_popup-inspectselecttypeTabIngredients" value="0">
             <div class="wuxHiddenField">
-<div class="wuxStyleViewSkill">Compounds</div><input type="hidden" class="wuxStyleViewItem-flag" name="attr_ingtype-compound_sublit_cooking_bases" value="0">
+<div class="wuxStyleViewSkill">Ingredients</div>
+                            <div class="wuxStyleViewGroup">Compounds</div><input type="hidden" class="wuxStyleViewItem-flag" name="attr_ingtype-compound_sublit_cooking_bases" value="0">
                                 <div class="wuxStyleViewItem">
                                     <div class="wuxButton wuxStyleViewItemButton">
             <input type="checkbox" name="attr_ingtype-compound_sub_cooking_bases">
@@ -30447,11 +31906,7 @@ Target gains Distracted Status [Rank 1]</span></div>
             <span>Volatiles</span>
             </div>
                                     <span class="wuxItemViewCount">4</span>
-                                </div>
-</div>
-<input type="hidden" class="wuxHiddenField-flag" name="attr_ingtype-supplement_max" value="0">
-            <div class="wuxHiddenField">
-<div class="wuxStyleViewSkill">Supplements</div><div class="wuxStyleViewGroup">Seasoning</div><input type="hidden" class="wuxStyleViewItem-flag" name="attr_ingtype-supplement_sublit_salts" value="0">
+                                </div><div class="wuxStyleViewGroup">Seasoning</div><input type="hidden" class="wuxStyleViewItem-flag" name="attr_ingtype-supplement_sublit_salts" value="0">
                                 <div class="wuxStyleViewItem">
                                     <div class="wuxButton wuxStyleViewItemButton">
             <input type="checkbox" name="attr_ingtype-supplement_sub_salts">
@@ -30486,11 +31941,7 @@ Target gains Distracted Status [Rank 1]</span></div>
             <span>Toxins</span>
             </div>
                                     <span class="wuxItemViewCount">7</span>
-                                </div>
-</div>
-<input type="hidden" class="wuxHiddenField-flag" name="attr_ingtype-protein_max" value="0">
-            <div class="wuxHiddenField">
-<div class="wuxStyleViewSkill">Protein</div><div class="wuxStyleViewGroup">Animal</div><input type="hidden" class="wuxStyleViewItem-flag" name="attr_ingtype-protein_sublit_meat" value="0">
+                                </div><div class="wuxStyleViewGroup">Animal</div><input type="hidden" class="wuxStyleViewItem-flag" name="attr_ingtype-protein_sublit_meat" value="0">
                                 <div class="wuxStyleViewItem">
                                     <div class="wuxButton wuxStyleViewItemButton">
             <input type="checkbox" name="attr_ingtype-protein_sub_meat">
@@ -30525,11 +31976,7 @@ Target gains Distracted Status [Rank 1]</span></div>
             <span>Nuts and Seeds</span>
             </div>
                                     <span class="wuxItemViewCount">7</span>
-                                </div>
-</div>
-<input type="hidden" class="wuxHiddenField-flag" name="attr_ingtype-starch_max" value="0">
-            <div class="wuxHiddenField">
-<div class="wuxStyleViewSkill">Starches</div><input type="hidden" class="wuxStyleViewItem-flag" name="attr_ingtype-starch_sublit_grains" value="0">
+                                </div><div class="wuxStyleViewGroup">Starches</div><input type="hidden" class="wuxStyleViewItem-flag" name="attr_ingtype-starch_sublit_grains" value="0">
                                 <div class="wuxStyleViewItem">
                                     <div class="wuxButton wuxStyleViewItemButton">
             <input type="checkbox" name="attr_ingtype-starch_sub_grains">
@@ -30543,22 +31990,14 @@ Target gains Distracted Status [Rank 1]</span></div>
             <span>Roots and Nuts</span>
             </div>
                                     <span class="wuxItemViewCount">7</span>
-                                </div>
-</div>
-<input type="hidden" class="wuxHiddenField-flag" name="attr_ingtype-sugar_max" value="0">
-            <div class="wuxHiddenField">
-<div class="wuxStyleViewSkill">Sugars</div><input type="hidden" class="wuxStyleViewItem-flag" name="attr_ingtype-sugar_sublit_all_sugars" value="0">
+                                </div><div class="wuxStyleViewGroup">Sugars</div><input type="hidden" class="wuxStyleViewItem-flag" name="attr_ingtype-sugar_sublit_all_sugars" value="0">
                                 <div class="wuxStyleViewItem">
                                     <div class="wuxButton wuxStyleViewItemButton">
             <input type="checkbox" name="attr_ingtype-sugar_sub_all_sugars">
             <span>All Sugars</span>
             </div>
                                     <span class="wuxItemViewCount">6</span>
-                                </div>
-</div>
-<input type="hidden" class="wuxHiddenField-flag" name="attr_ingtype-fruit_max" value="0">
-            <div class="wuxHiddenField">
-<div class="wuxStyleViewSkill">Fruits</div><input type="hidden" class="wuxStyleViewItem-flag" name="attr_ingtype-fruit_sublit_orchard_fruit" value="0">
+                                </div><div class="wuxStyleViewGroup">Fruits</div><input type="hidden" class="wuxStyleViewItem-flag" name="attr_ingtype-fruit_sublit_orchard_fruit" value="0">
                                 <div class="wuxStyleViewItem">
                                     <div class="wuxButton wuxStyleViewItemButton">
             <input type="checkbox" name="attr_ingtype-fruit_sub_orchard_fruit">
@@ -30579,11 +32018,7 @@ Target gains Distracted Status [Rank 1]</span></div>
             <span>Citrus and Tropical</span>
             </div>
                                     <span class="wuxItemViewCount">7</span>
-                                </div>
-</div>
-<input type="hidden" class="wuxHiddenField-flag" name="attr_ingtype-vegetable_max" value="0">
-            <div class="wuxHiddenField">
-<div class="wuxStyleViewSkill">Vegetables</div><input type="hidden" class="wuxStyleViewItem-flag" name="attr_ingtype-vegetable_sublit_leafy_greens" value="0">
+                                </div><div class="wuxStyleViewGroup">Vegetables</div><input type="hidden" class="wuxStyleViewItem-flag" name="attr_ingtype-vegetable_sublit_leafy_greens" value="0">
                                 <div class="wuxStyleViewItem">
                                     <div class="wuxButton wuxStyleViewItemButton">
             <input type="checkbox" name="attr_ingtype-vegetable_sub_leafy_greens">
@@ -31198,6 +32633,16 @@ Target gains Distracted Status [Rank 1]</span></div>
 
 </div>
 </div></div><div class="wuxInspectionPopupContentData">
+                        <input type="hidden" class="wuxSearchHead-flag" name="attr_popup-catalogsearch_max" value="0">
+                        <input type="hidden" class="wuxSearchOpen-flag" name="attr_popup-catalogsearchopen" value="0">
+                        <div class="wuxSearchHead">
+                            <span class="wuxSearchIcon"></span>
+                            <span class="wuxSearchFound" name="attr_popup-catalogsearchfound"></span>
+                            <div class="wuxButton wuxSearchAll">
+            <input type="checkbox" name="attr_popup-catalogsearchall">
+            <span>See all</span>
+            </div>
+                        </div>
                         <input type="hidden" class="wuxHiddenField-flag" name="attr_popup-inspectselecttypeStyleView" value="0">
             <div class="wuxHiddenField">
 <div class="wuxStyleViewHead">
@@ -37748,6 +39193,315 @@ WuxWorkerInspectPopup.TakeViewedPerkSkill()
 });
 on("change:equiptype-weapon_sub_light_blades change:equiptype-weapon_sub_versatile_blades change:equiptype-weapon_sub_heavy_blades change:equiptype-weapon_sub_thrown_blades change:equiptype-weapon_sub_hammers change:equiptype-weapon_sub_polearms change:equiptype-weapon_sub_whips change:equiptype-weapon_sub_bows change:equiptype-weapon_sub_handguns change:equiptype-weapon_sub_longshots change:equiptype-weapon_sub_scattershots change:equiptype-apparel_sub_head change:equiptype-apparel_sub_eyes change:equiptype-apparel_sub_chest change:equiptype-apparel_sub_arms change:equiptype-apparel_sub_back change:equiptype-apparel_sub_legs change:equiptype-apparel_sub_feet change:equiptype-tool_sub_field_tools change:equiptype-tool_sub_exploration change:equiptype-tool_sub_comms change:equiptype-tool_sub_bindings change:consutype-recovery_sub_recovery change:consutype-tonic_sub_tonics change:consutype-bomb_sub_bombs change:consutype-powder_sub_powders change:consutype-talisman_sub_talismans change:geartype-supplies_sub_rest_and_shelter change:geartype-supplies_sub_clothing change:geartype-supplies_sub_containers change:geartype-supplies_sub_travel change:geartype-implements_sub_kits change:geartype-implements_sub_lights_and_fire change:geartype-implements_sub_sundries change:geartype-implements_sub_hardware change:geartype-implements_sub_instruments change:geartype-records_sub_writing change:geartype-records_sub_information change:goodstype-material_sub_wood_and_fiber change:goodstype-material_sub_metals change:goodstype-material_sub_stone_and_clay change:goodstype-material_sub_glass_and_ice change:goodstype-material_sub_crystals_and_gems change:goodstype-goods_sub_parts_and_sundries change:goodstype-goods_sub_chemicals change:goodstype-animal_good_sub_bones change:goodstype-animal_good_sub_pelts_and_hides change:goodstype-animal_good_sub_wax_and_insects change:foodtype-beverage_sub_caffeine change:foodtype-beverage_sub_alcohol change:foodtype-drug_sub_drugs change:ingtype-compound_sub_cooking_bases change:ingtype-compound_sub_volatiles change:ingtype-supplement_sub_salts change:ingtype-supplement_sub_spices change:ingtype-supplement_sub_remedies change:ingtype-supplement_sub_stimulants change:ingtype-supplement_sub_toxins change:ingtype-protein_sub_meat change:ingtype-protein_sub_fish_and_shellfish change:ingtype-protein_sub_eggs change:ingtype-protein_sub_beans change:ingtype-protein_sub_nuts_and_seeds change:ingtype-starch_sub_grains change:ingtype-starch_sub_roots_and_nuts change:ingtype-sugar_sub_all_sugars change:ingtype-fruit_sub_orchard_fruit change:ingtype-fruit_sub_berries_and_grapes change:ingtype-fruit_sub_citrus_and_tropical change:ingtype-vegetable_sub_leafy_greens change:ingtype-vegetable_sub_root_vegetables change:ingtype-vegetable_sub_onions change:ingtype-vegetable_sub_mushrooms change:ingtype-vegetable_sub_garden_vegetables", function (eventinfo) {
 WuxWorkerInspectPopup.OpenItemSubCategory(eventinfo)
+});
+on("change:popup-catalogsearch", function (eventinfo) {
+WuxWorkerInspectPopup.SearchCatalog(eventinfo.newValue || "")
+});
+on("change:popup-catalogsearchclear", function (eventinfo) {
+WuxWorkerInspectPopup.SearchCatalog("")
+});
+on("change:popup-catalogsearchall", function (eventinfo) {
+WuxWorkerInspectPopup.OpenWholeSearchPage()
+});
+on("change:popup-catalogsearchgo1", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(1)
+});
+on("change:popup-catalogsearchgo2", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(2)
+});
+on("change:popup-catalogsearchgo3", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(3)
+});
+on("change:popup-catalogsearchgo4", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(4)
+});
+on("change:popup-catalogsearchgo5", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(5)
+});
+on("change:popup-catalogsearchgo6", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(6)
+});
+on("change:popup-catalogsearchgo7", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(7)
+});
+on("change:popup-catalogsearchgo8", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(8)
+});
+on("change:popup-catalogsearchgo9", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(9)
+});
+on("change:popup-catalogsearchgo10", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(10)
+});
+on("change:popup-catalogsearchgo11", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(11)
+});
+on("change:popup-catalogsearchgo12", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(12)
+});
+on("change:popup-catalogsearchgo13", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(13)
+});
+on("change:popup-catalogsearchgo14", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(14)
+});
+on("change:popup-catalogsearchgo15", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(15)
+});
+on("change:popup-catalogsearchgo16", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(16)
+});
+on("change:popup-catalogsearchgo17", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(17)
+});
+on("change:popup-catalogsearchgo18", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(18)
+});
+on("change:popup-catalogsearchgo19", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(19)
+});
+on("change:popup-catalogsearchgo20", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(20)
+});
+on("change:popup-catalogsearchgo21", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(21)
+});
+on("change:popup-catalogsearchgo22", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(22)
+});
+on("change:popup-catalogsearchgo23", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(23)
+});
+on("change:popup-catalogsearchgo24", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(24)
+});
+on("change:popup-catalogsearchgo25", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(25)
+});
+on("change:popup-catalogsearchgo26", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(26)
+});
+on("change:popup-catalogsearchgo27", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(27)
+});
+on("change:popup-catalogsearchgo28", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(28)
+});
+on("change:popup-catalogsearchgo29", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(29)
+});
+on("change:popup-catalogsearchgo30", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(30)
+});
+on("change:popup-catalogsearchgo31", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(31)
+});
+on("change:popup-catalogsearchgo32", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(32)
+});
+on("change:popup-catalogsearchgo33", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(33)
+});
+on("change:popup-catalogsearchgo34", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(34)
+});
+on("change:popup-catalogsearchgo35", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(35)
+});
+on("change:popup-catalogsearchgo36", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(36)
+});
+on("change:popup-catalogsearchgo37", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(37)
+});
+on("change:popup-catalogsearchgo38", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(38)
+});
+on("change:popup-catalogsearchgo39", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(39)
+});
+on("change:popup-catalogsearchgo40", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(40)
+});
+on("change:popup-catalogsearchgo41", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(41)
+});
+on("change:popup-catalogsearchgo42", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(42)
+});
+on("change:popup-catalogsearchgo43", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(43)
+});
+on("change:popup-catalogsearchgo44", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(44)
+});
+on("change:popup-catalogsearchgo45", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(45)
+});
+on("change:popup-catalogsearchgo46", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(46)
+});
+on("change:popup-catalogsearchgo47", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(47)
+});
+on("change:popup-catalogsearchgo48", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(48)
+});
+on("change:popup-catalogsearchgo49", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(49)
+});
+on("change:popup-catalogsearchgo50", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(50)
+});
+on("change:popup-catalogsearchgo51", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(51)
+});
+on("change:popup-catalogsearchgo52", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(52)
+});
+on("change:popup-catalogsearchgo53", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(53)
+});
+on("change:popup-catalogsearchgo54", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(54)
+});
+on("change:popup-catalogsearchgo55", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(55)
+});
+on("change:popup-catalogsearchgo56", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(56)
+});
+on("change:popup-catalogsearchgo57", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(57)
+});
+on("change:popup-catalogsearchgo58", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(58)
+});
+on("change:popup-catalogsearchgo59", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(59)
+});
+on("change:popup-catalogsearchgo60", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(60)
+});
+on("change:popup-catalogsearchgo61", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(61)
+});
+on("change:popup-catalogsearchgo62", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(62)
+});
+on("change:popup-catalogsearchgo63", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(63)
+});
+on("change:popup-catalogsearchgo64", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(64)
+});
+on("change:popup-catalogsearchgo65", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(65)
+});
+on("change:popup-catalogsearchgo66", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(66)
+});
+on("change:popup-catalogsearchgo67", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(67)
+});
+on("change:popup-catalogsearchgo68", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(68)
+});
+on("change:popup-catalogsearchgo69", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(69)
+});
+on("change:popup-catalogsearchgo70", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(70)
+});
+on("change:popup-catalogsearchgo71", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(71)
+});
+on("change:popup-catalogsearchgo72", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(72)
+});
+on("change:popup-catalogsearchgo73", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(73)
+});
+on("change:popup-catalogsearchgo74", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(74)
+});
+on("change:popup-catalogsearchgo75", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(75)
+});
+on("change:popup-catalogsearchgo76", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(76)
+});
+on("change:popup-catalogsearchgo77", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(77)
+});
+on("change:popup-catalogsearchgo78", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(78)
+});
+on("change:popup-catalogsearchgo79", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(79)
+});
+on("change:popup-catalogsearchgo80", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(80)
+});
+on("change:popup-catalogsearchgo81", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(81)
+});
+on("change:popup-catalogsearchgo82", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(82)
+});
+on("change:popup-catalogsearchgo83", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(83)
+});
+on("change:popup-catalogsearchgo84", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(84)
+});
+on("change:popup-catalogsearchgo85", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(85)
+});
+on("change:popup-catalogsearchgo86", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(86)
+});
+on("change:popup-catalogsearchgo87", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(87)
+});
+on("change:popup-catalogsearchgo88", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(88)
+});
+on("change:popup-catalogsearchgo89", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(89)
+});
+on("change:popup-catalogsearchgo90", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(90)
+});
+on("change:popup-catalogsearchgo91", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(91)
+});
+on("change:popup-catalogsearchgo92", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(92)
+});
+on("change:popup-catalogsearchgo93", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(93)
+});
+on("change:popup-catalogsearchgo94", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(94)
+});
+on("change:popup-catalogsearchgo95", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(95)
+});
+on("change:popup-catalogsearchgo96", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(96)
+});
+on("change:popup-catalogsearchgo97", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(97)
+});
+on("change:popup-catalogsearchgo98", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(98)
+});
+on("change:popup-catalogsearchgo99", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(99)
+});
+on("change:popup-catalogsearchgo100", function (eventinfo) {
+WuxWorkerInspectPopup.OpenSearchLine(100)
 });
 on("change:repeating_equipment:gear-itemopen", function (eventinfo) {
 WuxWorkerInspectPopup.PopulateItemAssociatedTechnique(eventinfo, "RepeatingEquipment")

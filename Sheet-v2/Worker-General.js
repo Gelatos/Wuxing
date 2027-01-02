@@ -40,22 +40,6 @@ var WuxWorkerGeneral = WuxWorkerGeneral || (function () {
             rate(hpDef, hpDef.getVariable(WuxDef._max), 72, 8, 14);
             rate(willDef, willDef.getVariable(WuxDef._max), 34, 5, 8);
         },
-        // Works out maximum Will again without refilling it. Current Will only drops if it would
-        // be over the new maximum.
-        refreshMaxWill = function (attributeHandler) {
-            let willDef = WuxDef.Get("WILL");
-            rateHealthMods(attributeHandler);
-            attributeHandler.addFormulaMods(willDef);
-            attributeHandler.addMod(willDef.getVariable());
-            attributeHandler.addGetAttrCallback(function (attrHandler) {
-                let max = willDef.formula.getValue(attrHandler);
-                attrHandler.addUpdate(willDef.getVariable(WuxDef._max), max);
-                if (attrHandler.parseInt(willDef.getVariable()) > max) {
-                    attrHandler.addUpdate(willDef.getVariable(), max);
-                }
-                rateHealth(attrHandler);
-            });
-        },
         // keepHp: a job change leaves current HP as it is and only works out its maximum
         // again. Every other caller refills HP along with the other resources.
         updateStats = function (attributeHandler, combatDetailsHandler, keepHp) {
@@ -1063,9 +1047,6 @@ var WuxWorkerGeneral = WuxWorkerGeneral || (function () {
         SettleHarmony: settleHarmony,
         UpdatePerkMaxRanks: updatePerkMaxRanks,
         UpdateStats: updateStats,
-        RefreshMaxWill: refreshMaxWill,
-        RateHealthMods: rateHealthMods,
-        RateHealth: rateHealth,
         UpdateDisplayName: updateDisplayName,
         UpdateCharacterSheetName: updateCharacterSheetName,
         UpdateSheetName: updateSheetName,

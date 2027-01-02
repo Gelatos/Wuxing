@@ -15,6 +15,17 @@ var WuxGearSets = WuxGearSets || (function () {
     const GOODS_GROUPS = ["GoodsType", "IngType"];
     const OTHER = "Other";
 
+    // Groups whose categories share one tab in the catalog, listed together down its left
+    // under their own names. key: the tab's flag, Popup_InspectSelectType "Tab<key>" (never
+    // a section's name, WuxGearCatalogs, WuxGS-Base.js). The others have a tab per category.
+    const GROUP_TABS = {
+        ConsuType: {key: "Consumables", title: "Consumables"},
+        GearType: {key: "GearItems", title: "Gear"},
+        GoodsType: {key: "Materials", title: "Materials"},
+        FoodType: {key: "Drinks", title: "Drinks and Drugs"},
+        IngType: {key: "Ingredients", title: "Ingredients"}
+    };
+
     const SUB_CATEGORIES = {
         EquipType_Weapon: [
             {heading: "Blades", title: "Light Blades", categories: ["Light Blade"]},
@@ -131,6 +142,15 @@ var WuxGearSets = WuxGearSets || (function () {
             return TYPE_GROUPS.flatMap(group => WuxDef.Filter([new DatabaseFilterData("group", group)]));
         },
 
+        // A type group's shared tab ({key, title}), else undefined.
+        getGroupTab = function (group) {
+            return GROUP_TABS[group];
+        },
+        // The name of the tab a category is under.
+        getTabTitle = function (type) {
+            return GROUP_TABS[type.group] != undefined ? GROUP_TABS[type.group].title : type.getTitle();
+        },
+
         // The category a catalog titled with its name shows, else undefined (a custom
         // filter's results).
         getTypeByTitle = function (title) {
@@ -192,6 +212,8 @@ var WuxGearSets = WuxGearSets || (function () {
 
     return {
         GetTypes: getTypes,
+        GetGroupTab: getGroupTab,
+        GetTabTitle: getTabTitle,
         GetTypeByTitle: getTypeByTitle,
         GetSubCategories: getSubCategories,
         GetButtonSlot: getButtonSlot,

@@ -630,7 +630,7 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
         // count returns to its stored row (or a new row, for items that were
         // auto-equipped straight from the shop and never had one), that row is
         // flagged equipped, and the old equipped rows are removed. Run once, from
-        // upgrade_to_2_0_9 (WJS-Loader.js), on the attributeHandler it passes in.
+        // upgrade_to_2_2_0 (WJS-Loader.js), on the attributeHandler it passes in.
         mergeEquippedIntoList = function (attributeHandler) {
             attributeHandler.addRepeatingSection("RepeatingEquipment");
             attributeHandler.addRepeatingSection("RepeatingSyncedEquipment");
@@ -658,6 +658,9 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
                     let count = attrHandler.parseInt(syncedRepeater.getFieldName(id, itemCountVar)) || 0;
                     if (name !== "" && count > 0) {
                         returnCounts[name] = (returnCounts[name] || 0) + count;
+                        // Saved with the returned counts, so an update cut short before the
+                        // rows are removed below doesn't return them twice.
+                        attrHandler.addUpdate(syncedRepeater.getFieldName(id, itemCountVar), 0);
                     }
                 });
 
@@ -685,13 +688,14 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
                     attrHandler.addUpdate(newRepeater.getFieldName(newRowId, isEquippedVar), equippedSet.has(itemName) ? "on" : "0");
                 }
 
-                syncedRepeater.removeAllIds();
                 writeEquipBuildState(attrHandler, equipBuild);
                 attrHandler.addUpdate(WuxDef.GetVariable("Gear_EquipmentIsVisible"),
                     equipRepeater.ids.length > 0 || Object.keys(returnCounts).length > 0 ? "on" : "0");
             });
-
-            WuxWorkerActions.UpdateAllActionsFromMenu(attributeHandler);
+            // Only once the items are safely in the list.
+            attributeHandler.addFinishCallback(function () {
+                syncedRepeater.removeAllIds();
+            });
         },
 
         deleteGear = function (eventinfo, repeatingSectionName) {
@@ -1055,7 +1059,7 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
         },
 
         // Fills the belt tiles from the current build - for characters made before the
-        // belt (upgrade_to_2_0_10, WJS-Loader.js), on the attributeHandler passed in.
+        // belt (upgrade_to_2_2_0, WJS-Loader.js), on the attributeHandler passed in.
         refreshBelt = function (attributeHandler) {
             attributeHandler.addRepeatingSection("RepeatingConsumables");
             let consuRepeater = attributeHandler.getRepeatingSection("RepeatingConsumables");

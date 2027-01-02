@@ -812,6 +812,11 @@
       "Group": "Title"
     },
     {
+      "Name": "GearAndFood",
+      "Title": "Gear and Food",
+      "Group": "Title"
+    },
+    {
       "Name": "EquippedInstantConsumables",
       "Title": "Equipped Consumables",
       "Group": "Title"
@@ -1114,6 +1119,12 @@
       "Title": "Crafting",
       "Group": "Popup",
       "Description": "A crafting catalog card: whether the character can make the item (state: ready, parts or untrained) with the line saying so (status), its check, work and needs, how many things are missing (missing) with a line for each (missing1 and on) and its button (find1 and on), which opens the shop page that sells it, and the Select button (pick)."
+    },
+    {
+      "Name": "CatalogSearch",
+      "Title": "Search by name",
+      "Group": "Popup",
+      "Description": "The item and style catalogs' search: what was typed, whether its pages are open (_max), which catalog it is in (show: Items, Styles or 0), the page to go back to (page), the page showing (open) with the line over its cards (found) and the button that shows all of it (all), the button that clears the search (clear), and a line in the sidebar for each category or style with a match: its name, heading, number of matches, lit flag and button (name1, head1, count1, lit1, go1 and on), with a note for any past the last line (more)."
     },
     {
       "Name": "CraftSetup",

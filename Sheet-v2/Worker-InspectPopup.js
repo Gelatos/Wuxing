@@ -372,11 +372,8 @@ const INSPECT_CART_TURN = "InspectCart";
 // step). A catalog opened on one category is titled with that category's name.
 const CATALOG_TAB_SECTIONS = {
     Equipment: ["EquipmentType", "ConsuType"],
-    Gear: ["GearType", "GoodsType"],
-    Food: ["FoodType", "IngType"]
+    Gear: ["GearType", "GoodsType", "FoodType", "IngType"]
 };
-// Groups whose categories share one tab (oneTab, WuxGearCatalogs): its title.
-const CATALOG_ONE_TAB_GROUPS = { ConsuType: "Consumables" };
 const getCatalogSectionForTitle = function (inventoryTitle) {
     for (let sectionName in CATALOG_TAB_SECTIONS) {
         for (let group of CATALOG_TAB_SECTIONS[sectionName]) {
@@ -402,6 +399,70 @@ var pendingJobCatalogTab = undefined;
 // The sub category pressed in the item view's list (openItemSubCategory), read and
 // cleared by the catalog it opens (performCatalogFilterInspection).
 var pendingItemSubCategory = undefined;
+
+// The item and style catalogs' search (printCatalogSearch, WuxGS-Base.js): what is typed
+// opens pages of its own, one per category or style with a name that matches, listed in the
+// sidebar in place of the open tab's list. Each shows only its matches. Popup_CatalogSearch
+// holds what was typed; its slots: _max ("on" while searching, which also lights the
+// magnifying glass tab), show (which box: "Items", "Styles" or "0"), page (what to go back
+// to: getItemPageKey, or a style's key and skill tab), open (the page showing, "0" when
+// nothing matches), found (the line over its cards), and a line in the sidebar per page:
+// name<i> ("0" hides it), head<i> (the heading over it or "0"), count<i>, lit<i> and its
+// button go<i>, with more for the ones past CATALOG_SEARCH_LINES.
+const CATALOG_SEARCH_LINES = 100; // printSearchList, WuxGS-Base.js, prints as many.
+const getCatalogSearchVariable = function (suffix) {
+    return WuxDef.GetVariable("Popup_CatalogSearch", suffix);
+};
+// Lowercase, without accents or punctuation, so "D Blade" finds "Frostbloom D. Blade".
+const normalizeSearchText = function (text) {
+    return `${text == undefined ? "" : text}`.normalize("NFD").replace(/[\u0300-\u036f'’.,()]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+};
+// The searches typed, split at each ";": a list of words for each one that isn't blank.
+const getSearchEntries = function (text) {
+    return `${text == undefined ? "" : text}`.split(";").map(normalizeSearchText).filter(entry => entry !== "")
+        .map(entry => entry.split(" "));
+};
+// Whether a name has every word of at least one of the searches, in any order.
+const makeSearchMatcher = function (text) {
+    let entries = getSearchEntries(text);
+    return name => {
+        let normalized = normalizeSearchText(name);
+        return entries.some(words => words.every(word => normalized.includes(word)));
+    };
+};
+const getItemPageKey = function (sub) {
+    return `${sub.type.name}|${sub.key}`;
+};
+const getItemPage = function (pageKey) {
+    return WuxGearSets.GetTypes().flatMap(type => WuxGearSets.GetSubCategories(type)).find(sub => getItemPageKey(sub) === pageKey);
+};
+// A search on one of its pages. pages: [{key, heading, title, matches (names), total}];
+// index: the one to show; noun: what its matches are called.
+const makeCatalogSearch = function (text, pages, index, noun, openNumber) {
+    let page = pages[index];
+    return { text: text, pages: pages, page: page, openNumber: openNumber,
+        found: page == undefined ? `No names match "${text}"`
+            : `${page.matches.length} of ${page.total} ${page.total === 1 ? noun[0] : noun[1]} match "${text}"` };
+};
+const getCatalogSearchFields = function () {
+    let fields = ["open", "found", "more"];
+    for (let i = 1; i <= CATALOG_SEARCH_LINES; i++) {
+        fields.push(`name${i}`, `head${i}`, `count${i}`, `lit${i}`);
+    }
+    return fields.map(getCatalogSearchVariable);
+};
+// A search that took a while must not replace a page opened after it: every open takes a
+// number (by character, as they can share these workers), and a search only shows while
+// its own is the latest.
+const catalogOpenCounts = {};
+const takeCatalogOpenNumber = function () {
+    let characterId = getActiveCharacterId();
+    catalogOpenCounts[characterId] = (catalogOpenCounts[characterId] || 0) + 1;
+    return { characterId: characterId, number: catalogOpenCounts[characterId] };
+};
+const isLatestCatalogOpen = function (open) {
+    return catalogOpenCounts[open.characterId] === open.number;
+};
 
 class InspectCart {
     static read(attrHandler) {
@@ -643,6 +704,9 @@ class InspectPopupAttributeHandler extends BasePopupAttributeHandler {
         this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectType", "JobView"), "0");
         // Only the crafting catalog turns it on (CraftingInspectPopupAttributeHandler).
         this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectType", "CraftView"), "0");
+        this.attrHandler.addUpdate(getCatalogSearchVariable("show"), "0");
+        this.attrHandler.addUpdate(getCatalogSearchVariable(), "");
+        this.attrHandler.addUpdate(getCatalogSearchVariable(WuxDef._max), "0");
         this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectId"), "");
         this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectAddType"), "");
         this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectShowAdd"), "0");
@@ -705,15 +769,18 @@ class InspectPopupAttributeHandler extends BasePopupAttributeHandler {
                 WuxDef.Filter([new DatabaseFilterData("group", group)]).forEach(type => {
                     let isOpen = type.getTitle() === inventoryTitle;
                     if (isOpen) groupOpen = true;
-                    this.attrHandler.addUpdate(type.getVariable(WuxDef._max), isOpen ? "on" : "0");
+                    // A search keeps the section's tabs, but only its own is lit.
+                    this.attrHandler.addUpdate(type.getVariable(WuxDef._max), isOpen && this.search == undefined ? "on" : "0");
                 });
-                if (CATALOG_ONE_TAB_GROUPS[group] != undefined) {
-                    this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectType", `Tab${CATALOG_ONE_TAB_GROUPS[group]}`), groupOpen ? "on" : "0");
+                let groupTab = WuxGearSets.GetGroupTab(group);
+                if (groupTab != undefined) {
+                    this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectType", `Tab${groupTab.key}`),
+                        groupOpen && this.search == undefined ? "on" : "0");
                 }
                 sectionOpen = sectionOpen || groupOpen;
             });
-            // Equipment and Consumables are two catalogs in one popup: one name for both.
-            if (sectionOpen && sectionName === "Equipment") {
+            // A section's popup holds several catalogs: one name for all of them.
+            if (sectionOpen) {
                 this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_PopupName"), WuxDef.GetTitle("Popup_ItemInspectionName"));
             }
             this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectType", `Tab${sectionName}`), sectionOpen ? "on" : "0");
@@ -726,12 +793,13 @@ class InspectPopupAttributeHandler extends BasePopupAttributeHandler {
         if (itemView != undefined) {
             this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectType", "ItemViewTitle"), itemView.title);
             this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectType", "ItemViewGroup"),
-                CATALOG_ONE_TAB_GROUPS[itemView.type.group] || itemView.type.getTitle());
+                WuxGearSets.GetTabTitle(itemView.type));
             this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectType", "ItemViewCount"), `${itemView.itemNames.length}`);
-            // Every category of the same type group: Consumables lists all of its together.
+            // Every category of the same type group: one shared tab lists them all together.
             WuxDef.Filter([new DatabaseFilterData("group", itemView.type.group)]).forEach(type =>
                 WuxGearSets.GetSubCategories(type).forEach(sub => this.attrHandler.addUpdate(type.getVariable(WuxGearSets.GetLitSlot(sub)),
                     type.name === itemView.type.name && sub.key === itemView.key ? "on" : "0")));
+            this.writeCatalogSearch("Items", getItemPageKey(itemView));
         }
 
         // The Perk catalog's tabs: the open one is the one titled as the catalog.
@@ -804,6 +872,7 @@ class InspectPopupAttributeHandler extends BasePopupAttributeHandler {
         this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectType", "StyleView"), styleView != undefined ? "on" : "0");
         if (styleView != undefined) {
             this.writeStyleViewHeader(styleView);
+            this.writeCatalogSearch("Styles", `${styleView.key}|${styleView.skillTitle}`);
         }
         this.attrHandler.addUpdate(WuxDef.GetVariable("Forme_RecommendedStyles", WuxDef._max), pressed === "Recommended" ? "on" : "0");
         let baseGroups = WuxDef.Filter([new DatabaseFilterData("group", "TechAutoFilter"), new DatabaseFilterData("subGroup", "BaseGroup")]);
@@ -817,14 +886,40 @@ class InspectPopupAttributeHandler extends BasePopupAttributeHandler {
             this.attrHandler.addUpdate(baseDef.getVariable(WuxDef._max), groupOpen ? "on" : "0");
         });
     }
+    // Shows the search box with, while searching, the sidebar's lines and the one over the
+    // cards (search, makeCatalogSearch). pageKey: the page open now, which a search goes back to.
+    writeCatalogSearch(boxName, pageKey) {
+        let search = this.search;
+        let write = (suffix, value) => this.attrHandler.addUpdate(getCatalogSearchVariable(suffix), value);
+        write("show", boxName);
+        if (search == undefined) {
+            write("page", pageKey);
+            return;
+        }
+        write(undefined, search.text);
+        write(WuxDef._max, "on");
+        write("open", search.page != undefined ? search.page.key : "0");
+        write("found", search.found);
+        for (let i = 1; i <= CATALOG_SEARCH_LINES; i++) {
+            let page = search.pages[i - 1];
+            let before = search.pages[i - 2];
+            write(`name${i}`, page != undefined ? page.title : "0");
+            write(`head${i}`, page != undefined && (before == undefined || before.heading !== page.heading) ? page.heading : "0");
+            write(`count${i}`, page != undefined ? `${page.matches.length}` : "0");
+            write(`lit${i}`, page != undefined && page === search.page ? "on" : "0");
+        }
+        let extra = search.pages.length - CATALOG_SEARCH_LINES;
+        write("more", extra > 0 ? `+${extra} more` : "0");
+    }
     // The style view's skill tabs (the open one lit) and its header: the style's
     // key, title, skills and technique count, and what to take to learn it.
     writeStyleViewHeader(styleView) {
         let style = WuxStyleSets.Get(styleView.key);
         let cards = WuxStyleSets.GetStyleSkillDefinitions().map(definition => ({definition: definition, title: definition.getTitle()}))
             .concat([{definition: WuxDef.Get("Forme_GeneralStyles"), title: WuxStyleSets.General}]);
-        cards.forEach(card => this.attrHandler.addUpdate(card.definition.getVariable("_styletab"), card.title === styleView.skillTitle ? "on" : "0"));
-        this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_StyleView", "learnedtab"), styleView.skillTitle === WuxStyleSets.Learned ? "on" : "0");
+        cards.forEach(card => this.attrHandler.addUpdate(card.definition.getVariable("_styletab"),
+            card.title === styleView.skillTitle && this.search == undefined ? "on" : "0"));
+        this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_StyleView", "learnedtab"), styleView.skillTitle === WuxStyleSets.Learned && this.search == undefined ? "on" : "0");
         let count = WuxStyleSets.GetAllTechniques(styleView.key).length;
         let skillsText = styleView.skills.length > 0 ? styleView.skills.join(", ") : WuxDef.GetTitle("Forme_GeneralStyles");
         this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_StyleView"), styleView.key);
@@ -1635,6 +1730,11 @@ class InspectionPopup {
             inspectPopup.inspectPopupAttrHandler.show(inventoryTitle, inventoryItems, addType);
         });
     }
+    // Whether this open is a search whose popup was closed, or moved to another page, since.
+    isOldSearch(attrHandler, openNumber) {
+        return this.search != undefined && (!isLatestCatalogOpen(openNumber)
+            || attrHandler.parseString(WuxDef.GetVariable("Popup_PopupActive")) != "on");
+    }
     // The one open for all 7 item catalogs (ItemPopupValues: Item, Consumables,
     // Gear, Goods, GoodsForGear, Foods, Ings) - each popup class's open() calls this.
     // - The rows' current values are read (getCatalogRowFieldNames) and
@@ -1645,7 +1745,9 @@ class InspectionPopup {
     // filtering, so rows don't rebuild the same items (see setInventoryItemData).
     openItemCatalog(inventoryTitle, inventoryItems, addType, itemCache) {
         let inspectPopup = this;
+        let openNumber = this.search != undefined ? this.search.openNumber : takeCatalogOpenNumber();
         this.attributeHandler.diffMainUpdate = true;
+        if (this.search != undefined) this.attributeHandler.addMod(getCatalogSearchFields());
         this.attributeHandler.addMod([
             WuxDef.GetVariable("Jin"),
             WuxDef.GetVariable("Popup_InspectSelectId"),
@@ -1656,7 +1758,9 @@ class InspectionPopup {
             .addFieldNames(ItemInspectPopupAttributeHandler.getCatalogRowFieldNames());
 
         this.attributeHandler.addGetAttrCallback(function (attrHandler) {
+            if (inspectPopup.isOldSearch(attrHandler, openNumber)) return;
             inspectPopup.setup(attrHandler);
+            inspectPopup.inspectPopupAttrHandler.search = inspectPopup.search;
             inspectPopup.inspectPopupAttrHandler.itemCache = itemCache;
             inspectPopup.inspectPopupAttrHandler.itemView = inspectPopup.itemView;
             // A tab switch keeps the section's cart; any other open starts empty.
@@ -1672,7 +1776,9 @@ class InspectionPopup {
     // perk worker's attrBuildDraft.
     openTechniqueCatalog(inventoryTitle, inventoryItems, addType, buildDraftAttribute) {
         let inspectPopup = this;
+        let openNumber = this.search != undefined ? this.search.openNumber : takeCatalogOpenNumber();
         this.attributeHandler.diffMainUpdate = true;
+        if (this.search != undefined) this.attributeHandler.addMod(getCatalogSearchFields());
         this.attributeHandler.addMod([
             WuxDef.GetVariable("Affinity"), WuxDef.GetVariable("AdvancedAffinity"), WuxDef.GetVariable("Ancestry"),
             WuxDef.GetVariable("Forme_ShowFromNonElement"),
@@ -1689,7 +1795,9 @@ class InspectionPopup {
             .addFieldNames(TechniqueInspectPopupAttributeHandler.getCatalogRowFieldNames());
 
         this.attributeHandler.addGetAttrCallback(function (attrHandler) {
+            if (inspectPopup.isOldSearch(attrHandler, openNumber)) return;
             inspectPopup.setup(attrHandler);
+            inspectPopup.inspectPopupAttrHandler.search = inspectPopup.search;
             inspectPopup.inspectPopupAttrHandler.styleView = inspectPopup.styleView;
             inspectPopup.inspectPopupAttrHandler.jobView = inspectPopup.jobView;
             inspectPopup.inspectPopupAttrHandler.perkView = inspectPopup.perkView;
@@ -2302,6 +2410,8 @@ class TechniqueInspectionPopup extends InspectionPopup {
             inspectPopup.setup(attrHandler);
             attrHandler.addUpdate(WuxDef.GetVariable("Popup_StyleView", "tookskill"), "on");
             let handler = inspectPopup.inspectPopupAttrHandler;
+            // Still searching: no skill tab lights up (writeStyleViewHeader).
+            if (attrHandler.parseString(getCatalogSearchVariable(WuxDef._max)) == "on") handler.search = {};
             handler.styleView = makeStyleView(attrHandler,
                 attrHandler.parseString(WuxDef.GetVariable("Popup_StyleView")), attrHandler.parseString(WuxDef.GetVariable("Popup_StyleView", "skill")));
             handler.writeStyleViewHeader(handler.styleView);
@@ -2317,7 +2427,8 @@ class TechniqueInspectionPopup extends InspectionPopup {
         this.attributeHandler.addMod([WuxDef.GetVariable("Popup_InspectSelectedList"), worker.attrMax,
             WuxDef.GetVariable("Popup_InspectDraftSnapshot"), WuxDef.GetVariable("Popup_Cart"),
             WuxDef.GetVariable("Popup_InspectSelectType", "StyleView"),
-            WuxDef.GetVariable("Popup_StyleView"), WuxDef.GetVariable("Popup_StyleView", "skill")]);
+            WuxDef.GetVariable("Popup_StyleView"), WuxDef.GetVariable("Popup_StyleView", "skill"),
+            getCatalogSearchVariable(WuxDef._max)]);
     }
 
     toggleStyle(attrHandler, rowId, itemName) {
@@ -4151,6 +4262,11 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
         }
         return itemCatalogs;
     };
+    // Which of the item catalogs (getItemCatalogs) each group of categories opens in.
+    const CATALOG_KINDS = {
+        EquipmentType: "Item", ConsuType: "Consumables", GearType: "Gear",
+        GoodsType: "GoodsForGear", FoodType: "Foods", IngType: "Ings"
+    };
     // Builds a catalog's row list from database results. Also returns the items by
     // name (itemCache), so rows don't rebuild them (Get never caches).
     const buildCatalogItemList = function (items) {
@@ -4181,9 +4297,11 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
         // opens through here, in 4 round trips like the item catalogs: Loading=1 ->
         // getSectionIDs -> getAttrs -> one setAttrs carrying the rows, the reveal and
         // Loading=0 together (InspectionPopup.openTechniqueCatalog).
-        openTechniqueInspectionWithLoadingScreen = function (inventoryTitle, inventoryItems, addType, styleView, jobView) {
+        // search (optional): these rows are one of a search's pages (makeCatalogSearch).
+        openTechniqueInspectionWithLoadingScreen = function (inventoryTitle, inventoryItems, addType, styleView, jobView, search) {
             let attributeHandler = new WorkerAttributeHandler();
             let inspectPopup = new TechniqueInspectionPopup(attributeHandler);
+            inspectPopup.search = search;
             inspectPopup.open(inventoryTitle, inventoryItems, addType, styleView, jobView);
             let loader = new LoadingScreenHandler(attributeHandler, {hideWithLastWrite: true});
             loader.run();
@@ -4201,11 +4319,13 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
         // trips: Loading=1 -> getSectionIDs -> getAttrs -> one setAttrs carrying the rows,
         // the reveal and Loading=0 together (InspectionPopup.openItemCatalog).
         // itemView (optional): the open sub category (WuxGearSets), with its category's list.
-        openItemCatalogWithLoadingScreen = function (kind, inventoryTitle, inventoryItems, addType, itemCache, itemView) {
+        // search (optional): these rows are one of a search's pages (makeCatalogSearch).
+        openItemCatalogWithLoadingScreen = function (kind, inventoryTitle, inventoryItems, addType, itemCache, itemView, search) {
             let catalog = getItemCatalogs()[kind];
             let attributeHandler = new WorkerAttributeHandler();
             let inspectPopup = new catalog.popupClass(attributeHandler);
             inspectPopup.itemView = itemView;
+            inspectPopup.search = search;
             inspectPopup.open(inventoryTitle, inventoryItems, addType, itemCache);
             let loader = new LoadingScreenHandler(attributeHandler, {hideWithLastWrite: true});
             loader.run();
@@ -4496,6 +4616,78 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
             case "IngType": WuxWorkerGear.OpenFindIngsItem(tabEvent); break;
         }
         pendingItemSubCategory = undefined;
+    };
+
+    // Something was typed in the search box (Popup_CatalogSearch): opens the first page with a
+    // match. Or it was cleared (its x), which goes back to the page open before.
+    const searchCatalog = function (text) {
+        return openCatalogSearch(0, text);
+    };
+    // A line in the search's sidebar (printSearchList, WuxGS-Base.js): the same search on that page.
+    const openSearchLine = function (index) {
+        return openCatalogSearch(index - 1);
+    };
+    // text: left out, the search that is open.
+    const openCatalogSearch = function (index, typedText) {
+        let openNumber = takeCatalogOpenNumber();
+        let textVar = getCatalogSearchVariable();
+        let showVar = getCatalogSearchVariable("show");
+        let pageVar = getCatalogSearchVariable("page");
+        let attributeHandler = new WorkerAttributeHandler();
+        attributeHandler.addMod([textVar, showVar, pageVar]);
+        attributeHandler.addGetAttrCallback(function (attrHandler) {
+            if (!isLatestCatalogOpen(openNumber)) return;
+            let text = (typedText != undefined ? typedText : attrHandler.parseString(textVar)).trim();
+            let isBlank = getSearchEntries(text).length === 0;
+            let pageKey = attrHandler.parseString(pageVar);
+            let box = attrHandler.parseString(showVar);
+            if (box === "Items") {
+                let page = getItemPage(pageKey);
+                if (page == undefined) return;
+                if (isBlank) openItemPage(page);
+                else openItemSearch(text, index, page, openNumber);
+            } else if (box === "Styles") {
+                let [styleKey, skillTitle] = pageKey.split("|");
+                if (isBlank) openStyleView(styleKey, skillTitle);
+                else openStyleSearch(text, index, styleKey, openNumber);
+            }
+        });
+        return attributeHandler.run();
+    };
+    // Every catalog's categories, the ones of the catalog searched from first. openPage: the
+    // page open before, whose tabs and cart stay.
+    const openItemSearch = function (text, index, openPage, openNumber) {
+        let matches = makeSearchMatcher(text);
+        let sectionGroups = Object.values(CATALOG_TAB_SECTIONS).find(groups => groups.includes(openPage.type.group)) || [];
+        let types = WuxGearSets.GetTypes();
+        types = types.filter(type => sectionGroups.includes(type.group)).concat(types.filter(type => !sectionGroups.includes(type.group)));
+        let pages = types.flatMap(type => WuxGearSets.GetSubCategories(type).map(sub => ({
+            key: getItemPageKey(sub), heading: WuxGearSets.GetTabTitle(type), title: sub.title,
+            matches: sub.itemNames.filter(matches), total: sub.itemNames.length, type: type
+        }))).filter(page => page.matches.length > 0);
+        let search = makeCatalogSearch(text, pages, index, ["item", "items"], openNumber);
+        let page = search.page || {type: openPage.type, title: openPage.title, matches: []};
+        let kind = CATALOG_KINDS[page.type.group];
+        let database = getItemCatalogs()[kind].database;
+        let { inventoryItems, itemCache } = buildCatalogItemList(page.matches.map(name => database.Get(name)));
+        openItemCatalogWithLoadingScreen(kind, openPage.type.getTitle(), inventoryItems, ["Add Items", "Purchase Items"], itemCache,
+            { type: page.type, key: "", title: page.title, itemNames: page.matches }, search);
+    };
+    // The button over a search's cards: the open page with everything in it.
+    const openWholeSearchPage = function () {
+        let openVar = getCatalogSearchVariable("open");
+        let attributeHandler = new WorkerAttributeHandler();
+        attributeHandler.addMod(openVar);
+        attributeHandler.addGetAttrCallback(function (attrHandler) {
+            let pageKey = attrHandler.parseString(openVar);
+            if (WuxStyleSets.IsStyleKey(pageKey)) {
+                openStyleView(pageKey);
+                return;
+            }
+            let page = getItemPage(pageKey);
+            if (page != undefined) openItemPage(page);
+        });
+        return attributeHandler.run();
     };
 
     // The crafting catalog (CraftingInspectionPopup), one sub category at a time like the
@@ -5062,8 +5254,8 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
     // with nothing to pick one by one - the header's Select Style takes the whole
     // style. skillTitle: the skill tab to light (a Styles page card's skill, or
     // General); left out, the open tab stays if the style is under it, else the
-    // style's first skill.
-    const openStyleView = function (styleKey, skillTitle) {
+    // style's first skill. search: show only this page of a search (openStyleSearch).
+    const openStyleView = function (styleKey, skillTitle, search) {
         let style = WuxStyleSets.Get(styleKey);
         if (style == undefined) {
             Debug.Log(`No style ${styleKey}`);
@@ -5089,7 +5281,9 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
             let tabSkill = openSkill === WuxStyleSets.Learned ? WuxStyleSets.Learned
                 : skills.length === 0 ? WuxStyleSets.General : skills.includes(openSkill) ? openSkill : skills[0];
 
-            let techniques = WuxStyleSets.GetAllTechniques(styleKey).map((technique, index) => ({technique: technique, index: index}));
+            let shownTechniques = WuxStyleSets.GetAllTechniques(styleKey).filter(technique => search == undefined
+                || (search.page != undefined && search.page.matches.includes(technique.name)));
+            let techniques = shownTechniques.map((technique, index) => ({technique: technique, index: index}));
             techniques.sort((a, b) => (parseInt(a.technique.tier) || 0) - (parseInt(b.technique.tier) || 0)
                 || (a.technique.affinity || "").localeCompare(b.technique.affinity || "") || a.index - b.index);
 
@@ -5114,9 +5308,24 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
 
             pendingStyleCatalogTab = WuxDef.GetVariable(styleKey);
             openTechniqueInspectionWithLoadingScreen(style.title, inventoryItemHandler.items, ["Add Style"],
-                makeStyleView(attrHandler, styleKey, tabSkill));
+                makeStyleView(attrHandler, styleKey, tabSkill), undefined, search);
         });
         attributeHandler.run();
+    };
+
+    // Every style with a technique that matches, by skill in the tabs' order. openKey: the
+    // style open before, shown (without its header) when nothing matches.
+    const openStyleSearch = function (text, index, openKey, openNumber) {
+        let matches = makeSearchMatcher(text);
+        let seen = new Set();
+        let pages = WuxStyleSets.GetStyleSkillDefinitions().map(definition => definition.getTitle()).concat([WuxStyleSets.General])
+            .flatMap(skillTitle => WuxStyleSets.GetStylesForSkill(skillTitle).filter(key => !seen.has(key) && seen.add(key)).map(key => {
+                let style = WuxStyleSets.Get(key);
+                return { key: key, heading: skillTitle, title: style.title,
+                    matches: style.techniqueNames.filter(matches), total: style.techniqueNames.length };
+            })).filter(page => page.matches.length > 0);
+        let search = makeCatalogSearch(text, pages, index, ["technique", "techniques"], openNumber);
+        openStyleView(search.page != undefined ? search.page.key : openKey, search.page != undefined ? search.page.heading : undefined, search);
     };
 
     // A Styles page card's Browse (or Preview) button, and the style view's skill
@@ -5680,6 +5889,9 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
         OpenPerkTab: openPerkTab,
         ViewPerk: viewPerk,
         OpenItemSubCategory: openItemSubCategory,
+        SearchCatalog: searchCatalog,
+        OpenSearchLine: openSearchLine,
+        OpenWholeSearchPage: openWholeSearchPage,
         OpenCrafting: openCrafting,
         OpenCraftingCategory: openCraftingCategory,
         SetCraftingFilter: setCraftingFilter,

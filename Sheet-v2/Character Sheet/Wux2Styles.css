@@ -11643,6 +11643,204 @@ input[type=hidden].wuxManualCategory-Flag[value="MoreInfo"] + .wuxPopup.wuxManua
     color: #2a120c;
 }
 
+/* The item and style catalogs' search box, between the title and Exit, and its results'
+   header in place of the open page's (printCatalogSearch, WuxGS-Base.js). */
+.wuxInspectPopup .wuxPopupHeader .wuxCatalogSearch
+{
+    position: relative;
+    order: 1;
+    flex: 0 1 260px;
+    min-width: 0;
+    margin: 0 12px 0 auto;
+}
+
+.wuxInspectPopup .wuxCatalogSearch-flag[value="0"] + .wuxCatalogSearch
+{
+    display: none;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxInspectPopup .wuxCatalogSearch .wuxCatalogSearchText
+{
+    box-sizing: border-box;
+    width: 100%;
+    height: 26px;
+    margin: 0;
+    padding: 2px 28px 2px 10px;
+    border: 1px solid #c9a24a;
+    border-radius: 0;
+    background: #2a0b09;
+    box-shadow: none;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 13px;
+    line-height: 20px;
+    text-align: left;
+    color: #f3ecdd;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxInspectPopup .wuxCatalogSearch .wuxCatalogSearchText::placeholder
+{
+    color: #cdb88f;
+    opacity: 1;
+}
+
+.wuxCharacterSheet .wuxSheetBody .wuxInspectPopup .wuxCatalogSearch .wuxCatalogSearchText:focus
+{
+    border-color: #f6d88f;
+    outline: 1px solid #f6d88f;
+}
+
+.wuxInspectPopup .wuxCatalogSearch .wuxButton.wuxCatalogSearchClear
+{
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 26px;
+    min-width: 0;
+    height: 26px;
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: none;
+    box-shadow: none;
+}
+
+.wuxInspectPopup .wuxCatalogSearchOn-flag[value="0"] + .wuxButton.wuxCatalogSearchClear
+{
+    display: none;
+}
+
+.wuxInspectPopup .wuxCatalogSearch .wuxButton.wuxCatalogSearchClear span
+{
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 18px;
+    line-height: 26px;
+    color: #e8c77a;
+}
+
+.wuxInspectPopup .wuxCatalogSearch .wuxButton.wuxCatalogSearchClear:hover span
+{
+    color: #ffffff;
+}
+
+/* The magnifying glass, drawn in its text's colour. */
+.wuxInspectPopup .wuxSearchIcon
+{
+    position: relative;
+    display: inline-block;
+    flex: 0 0 auto;
+    width: 14px;
+    height: 14px;
+    vertical-align: middle;
+}
+
+.wuxInspectPopup .wuxSearchIcon::before
+{
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    box-sizing: border-box;
+    width: 10px;
+    height: 10px;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+}
+
+.wuxInspectPopup .wuxSearchIcon::after
+{
+    content: "";
+    position: absolute;
+    top: 10px;
+    left: 7px;
+    width: 7px;
+    height: 2px;
+    background: currentColor;
+    transform: rotate(45deg);
+}
+
+/* Its tab, only there while searching. */
+.wuxInspectPopup .wuxPopupHeader .wuxCatalogTabs .wuxCatalogTab-flag[value="0"] + .wuxButton.wuxCatalogTab.wuxCatalogTabSearch
+{
+    display: none;
+}
+
+/* The search's sidebar takes the place of the open tab's. */
+.wuxInspectPopup .wuxSearchList-flag[value="on"] ~ .wuxStyleViewList
+{
+    display: none;
+}
+
+.wuxInspectPopup .wuxSearchList-flag[value="on"] + .wuxStyleViewList.wuxSearchList
+{
+    display: block;
+}
+
+/* The line over a search's cards. */
+.wuxInspectPopup .wuxSearchHead
+{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 12px;
+    padding: 6px 10px;
+    border: 1px solid #cdb88f;
+    background: #e7dcc3;
+    color: #5a4415;
+}
+
+.wuxInspectPopup .wuxSearchFound
+{
+    flex: 1 1 auto;
+    min-width: 0;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 13px;
+    font-weight: bold;
+    line-height: 18px;
+    color: #3b2f22;
+    overflow-wrap: anywhere;
+}
+
+.wuxInspectPopup .wuxSearchHead .wuxButton.wuxSearchAll
+{
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 0;
+    height: auto;
+    margin: 0;
+    padding: 2px 10px;
+    border: 1px solid #a8822f;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+}
+
+.wuxInspectPopup .wuxSearchHead .wuxButton.wuxSearchAll span
+{
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 11px;
+    font-weight: bold;
+    line-height: 16px;
+    color: #5a4415;
+}
+
+.wuxInspectPopup .wuxSearchHead .wuxButton.wuxSearchAll:hover
+{
+    background: #6b1511;
+}
+
+.wuxInspectPopup .wuxSearchHead .wuxButton.wuxSearchAll:hover span
+{
+    color: #f3ecdd;
+}
+
+.wuxInspectPopup .wuxSearchHead-flag[value="0"] ~ .wuxSearchHead,
+.wuxInspectPopup .wuxSearchOpen-flag[value="0"] + .wuxSearchHead .wuxButton.wuxSearchAll,
+.wuxInspectPopup .wuxSearchHead-flag[value="on"] + .wuxSearchOpen-flag[value="0"] ~ .wuxHiddenField,
+.wuxInspectPopup .wuxSearchHead-flag[value="on"] ~ .wuxHiddenField .wuxStyleViewNote
+{
+    display: none;
+}
+
 /* The tabs take the header's second line, full width. */
 .wuxInspectPopup .wuxPopupHeader .wuxCatalogTabsWrap
 {
@@ -15975,17 +16173,11 @@ div.wuxButton.wuxManualButton:hover span {
 /* The Inventory page's filter (Gear_Filter): the cards the chosen one leaves out. Any other
    value shows them all, like "All". */
 .wuxGearFilter-flag[value="Equipment"] ~ .wuxGearPage .wuxGearGroupGear,
-.wuxGearFilter-flag[value="Equipment"] ~ .wuxGearPage .wuxGearGroupFoods,
 .wuxGearFilter-flag[value="Equipment"] ~ .wuxGearPage .wuxGearGroupCrafting,
 .wuxGearFilter-flag[value="Gear"] ~ .wuxGearPage .wuxGearGroupEquipment,
-.wuxGearFilter-flag[value="Gear"] ~ .wuxGearPage .wuxGearGroupFoods,
 .wuxGearFilter-flag[value="Gear"] ~ .wuxGearPage .wuxGearGroupCrafting,
-.wuxGearFilter-flag[value="Foods"] ~ .wuxGearPage .wuxGearGroupEquipment,
-.wuxGearFilter-flag[value="Foods"] ~ .wuxGearPage .wuxGearGroupGear,
-.wuxGearFilter-flag[value="Foods"] ~ .wuxGearPage .wuxGearGroupCrafting,
 .wuxGearFilter-flag[value="Crafting"] ~ .wuxGearPage .wuxGearGroupEquipment,
-.wuxGearFilter-flag[value="Crafting"] ~ .wuxGearPage .wuxGearGroupGear,
-.wuxGearFilter-flag[value="Crafting"] ~ .wuxGearPage .wuxGearGroupFoods
+.wuxGearFilter-flag[value="Crafting"] ~ .wuxGearPage .wuxGearGroupGear
 {
     display: none;
 }
@@ -16369,8 +16561,8 @@ div.wuxButton.wuxManualButton:hover span {
     background: linear-gradient(to bottom, #9cc8f0, #9cc8f0);
 }
 
-/* Gear, and Food and Reagents, show their stored rows as two lists (kindList, WuxGS-Base.js): each
-   hides the other's rows, and a list with none of its own shows None. */
+/* Gear and Food shows each of its two stored sections as two lists (kindList, WuxGS-Base.js):
+   each hides the other's rows, and a list with none of its own shows None. */
 .wuxKindItems .wuxKind-flag[value="Goods"] + .wuxKindRow,
 .wuxKindGoods .wuxKind-flag:not([value="Goods"]) + .wuxKindRow
 {
@@ -16436,7 +16628,7 @@ div.wuxButton.wuxManualButton:hover span {
 }
 
 /* Ingredient rows: Cook while a cooking event is on (Gear_ActiveRecipe holds
-   the recipe), Buy otherwise (storedFoods, WuxGS-Base.js). */
+   the recipe), Buy otherwise (storedGear, WuxGS-Base.js). */
 
 .wuxCookActive-flag[value="0"] + .wuxGearListWrap .wuxGearHeadCook,
 .wuxCookActive-flag[value=""] + .wuxGearListWrap .wuxGearHeadCook
@@ -16589,7 +16781,7 @@ div.wuxButton.wuxManualButton:hover span {
     min-width: 0;
 }
 
-/* The Cooking Event: beside the food list only when it can be this wide, otherwise under
+/* The Cooking Event: beside the lists only when it can be this wide, otherwise under
    it. No column while nothing is cooking. */
 .wuxGearCardCooking
 {
@@ -23775,6 +23967,20 @@ div.wuxButton.wuxManualButton:hover span {
         pointer-events: none;
     }
 
+    /* The search box takes a line of its own, under the title and Exit. */
+    .wuxInspectPopup .wuxPopupHeader .wuxButton.wuxPopupClose
+    {
+        order: 1;
+        margin-left: auto;
+    }
+
+    .wuxInspectPopup .wuxPopupHeader .wuxCatalogSearch
+    {
+        order: 2;
+        flex: 1 0 100%;
+        margin: 0;
+    }
+
     /* The header's dropdowns open over the list bar below it. */
     .wuxInspectPopup .wuxPopupHeader
     {
@@ -23869,7 +24075,8 @@ div.wuxButton.wuxManualButton:hover span {
     .wuxStyleViewList-flag[value="on"] + .wuxStyleViewList,
     .wuxJobViewList-flag[value="on"] + .wuxStyleViewList,
     .wuxPerkViewList-flag[value="on"] + .wuxStyleViewList,
-    .wuxItemViewList-flag[value="on"] + .wuxStyleViewList
+    .wuxItemViewList-flag[value="on"] + .wuxStyleViewList,
+    .wuxSearchList-flag[value="on"] + .wuxStyleViewList
     {
         position: relative;
         z-index: 20;
@@ -23961,6 +24168,11 @@ div.wuxButton.wuxManualButton:hover span {
     .wuxJobViewList:not(:has(.wuxStyleViewItem-flag[value="on"])) .wuxStyleViewListInner::before
     {
         content: "Choose a job";
+    }
+
+    .wuxSearchList:not(:has(.wuxStyleViewItem-flag[value="on"])) .wuxStyleViewListInner::before
+    {
+        content: "No matches";
     }
 
     /* The Selected sidebar and checkout: the list above gives up the room. */
@@ -27413,7 +27625,7 @@ input[type=hidden].wuxPageSet-Flag[value="Advancement"] ~ .wuxSheetBody .wuxAdvE
 .sheet-rolltemplate-ctyell .sheet-message {
     background: #fbf5e6;
     color: #7d1410;
-    border: solid #8d1f19;
+    border: solid #1f1512;
     border-width: 3px 7px 5px 3px;
     border-radius: 26px 14px 30px 12px/14px 28px 12px 26px;
     box-shadow: none;
@@ -27448,7 +27660,7 @@ input[type=hidden].wuxPageSet-Flag[value="Advancement"] ~ .wuxSheetBody .wuxAdvE
 .sheet-rolltemplate-responseYellBox .sheet-formattedTextbox {
     background: #fbf5e6;
     color: #7d1410;
-    border: solid #8d1f19;
+    border: solid #1f1512;
     border-width: 3px 7px 5px 3px;
     border-radius: 26px 14px 30px 12px/14px 28px 12px 26px;
     box-shadow: none;

@@ -633,12 +633,9 @@ var WuxGearCatalogs = WuxGearCatalogs || (function () {
     'use strict';
 
     const sections = [
-        // oneTab: a group whose categories share one tab (its flag is
-        // Popup_InspectSelectType "Tab<title>"): few enough items that the item view's
-        // list holds all of its categories together.
-        { name: "Equipment", groups: ["EquipmentType", "ConsuType"], oneTab: { group: "ConsuType", title: "Consumables" } },
-        { name: "Gear", groups: ["GearType", "GoodsType"] },
-        { name: "Food", groups: ["FoodType", "IngType"] }
+        // Most groups have one tab for all of their categories (WuxGearSets.GetGroupTab).
+        { name: "Equipment", groups: ["EquipmentType", "ConsuType"] },
+        { name: "Gear", groups: ["GearType", "GoodsType", "FoodType", "IngType"] }
     ];
 
     const getSection = function (name) {
@@ -652,10 +649,22 @@ var WuxGearCatalogs = WuxGearCatalogs || (function () {
         return types;
     };
 
+    // A section's tabs in order: {title, flag (its lit attribute), types}.
+    const getTabs = function (section) {
+        return section.groups.flatMap(group => {
+            let types = getTypes({groups: [group]});
+            let groupTab = WuxGearSets.GetGroupTab(group);
+            return groupTab != undefined
+                ? [{title: groupTab.title, flag: WuxDef.GetAttribute("Popup_InspectSelectType", `Tab${groupTab.key}`), types: types}]
+                : types.map(type => ({title: type.getTitle(), flag: type.getAttribute(WuxDef._max), types: [type]}));
+        });
+    };
+
     return {
         Sections: sections,
         GetSection: getSection,
-        GetTypes: getTypes
+        GetTypes: getTypes,
+        GetTabs: getTabs
     };
 }());
 
@@ -676,7 +685,7 @@ var DisplayGearSheet = DisplayGearSheet || (function () {
                 // One column of cards, each with its Open Catalog button in its header
                 // (cardHeader): Equipment and Consumables (the equipment list on the left,
                 // the belt and the stored consumables on the right, stacked when the sheet
-                // is too narrow for both), Gear, and Food and Reagents, with the Cooking
+                // is too narrow for both), then Gear and Food, with the Cooking
                 // Event beside its list while a recipe is being cooked (cookingEvents), or
                 // under it on a narrow sheet, then Crafting. Jin is in the sidebar's Currency
                 // section (WuxSheetSidebar).
@@ -691,11 +700,9 @@ var DisplayGearSheet = DisplayGearSheet || (function () {
                                 <div class="wuxGearSection">${ownedConsumables()}</div>
                             </div>
                         </div>`);
-                    let gear = card(`${cardHeader("RepeatingGear", "Gear")}
-                        ${storedGear()}`);
-                    let foods = card(`${cardHeader("RepeatingFoods", "Food")}
+                    let gear = card(`${cardHeader("Title_GearAndFood", "Gear")}
                         <div class="wuxGearCardLayout">
-                            <div class="wuxGearCardMain">${storedFoods()}</div>
+                            <div class="wuxGearCardMain">${storedGear()}</div>
                             <input type="hidden" class="wuxCookColumn-flag" name="${WuxDef.GetAttribute("Gear_ActiveRecipe")}" value="0">
                             <div class="wuxGearCardCooking">${cookingEvents()}</div>
                         </div>`);
@@ -711,7 +718,7 @@ var DisplayGearSheet = DisplayGearSheet || (function () {
                     let group = (name, contents) => `<div class="wuxGearGroup wuxGearGroup${name}">${contents}</div>`;
                     return WuxSheetMain.Build(`${card(filterButtons())}
                         ${WuxSheetMain.CustomInput("hidden", WuxDef.GetAttribute("Gear_Filter"), "wuxGearFilter-flag", ` value="All"`)}
-                        ${modeFlags}<div class="wuxGearPage">${group("Equipment", equipment)}${group("Gear", gear)}${group("Foods", foods)}${group("Crafting", crafting)}</div>`);
+                        ${modeFlags}<div class="wuxGearPage">${group("Equipment", equipment)}${group("Gear", gear)}${group("Crafting", crafting)}</div>`);
                 },
 
                 // Which cards show: a radio group that only the stylesheet reads, like the Actions
@@ -721,8 +728,7 @@ var DisplayGearSheet = DisplayGearSheet || (function () {
                     let filters = [
                         {value: "All", title: "All"},
                         {value: "Equipment", title: WuxDef.GetTitle("Equipment")},
-                        {value: "Gear", title: WuxDef.GetTitle("RepeatingGear")},
-                        {value: "Foods", title: WuxDef.GetTitle("RepeatingFoods")},
+                        {value: "Gear", title: WuxDef.GetTitle("Title_GearAndFood")},
                         {value: "Crafting", title: WuxDef.GetTitle("Gear_Crafting")}
                     ];
                     let buttons = filters.map(filter => WuxSheetMain.Table.FlexTableGroup(
@@ -875,17 +881,9 @@ var DisplayGearSheet = DisplayGearSheet || (function () {
                         <div class="wuxBeltWarning"><span class="wuxBeltWarningIcon">!</span><span name="${WuxDef.GetAttribute("Gear_BeltWarning")}"></span></div>`;
                 },
 
-                // What is used in one list, what things are made from in another (kindList).
+                // Gear and food in one card, each with what is used in one list and what things
+                // are made from in another (kindList).
                 storedGear = function () {
-                    let rowContents = itemRow(buyPopupButton("wuxGearHeadButton wuxGearHeadBuy") + giveButton("Gear", true) + sellButton("Gear", true), giveButton("Gear") + sellButton("Gear") + deleteButton());
-                    return `<div class="wuxGearSection">${WuxSheetMain.Header("Tools and Supplies")}
-                            ${kindList("RepeatingGear", "wuxKindItems", rowContents)}</div>
-                        <div class="wuxGearSection">${WuxSheetMain.Header("Crafting Materials")}
-                            ${kindList("RepeatingGear", "wuxKindGoods", rowContents)}</div>`;
-                },
-
-                // Beverages and drugs in one list, ingredients in another (kindList).
-                storedFoods = function () {
                     let cookDef = WuxDef.Get("Gear_Cook");
 
                     let gearDef = WuxDef.Get("Gear");
@@ -894,17 +892,23 @@ var DisplayGearSheet = DisplayGearSheet || (function () {
                     let cookButtonValue = `!addingredient @{${itemNameVar}}|||@{${itemCountVar}}|||@{character_name}`;
                     let cookButton = `<button class="wuxRepeatingTechActionButton wuxActUse wuxGearHeadButton wuxGearHeadCook" type="roll" value="${cookButtonValue}"><span>${cookDef.getTitle("")}</span></button>`;
                     let buyButton = buyPopupButton("wuxGearHeadButton wuxGearHeadBuy");
-                    let moreButtons = giveButton("Foods") + sellButton("Foods") + deleteButton();
+                    let headButtons = list => buyButton + giveButton(list, true) + sellButton(list, true);
+                    let moreButtons = list => giveButton(list) + sellButton(list) + deleteButton();
+                    let gearRow = itemRow(headButtons("Gear"), moreButtons("Gear"));
 
                     // An ingredient's header shows Cook during a cooking event and Buy otherwise
                     // (WCSS-Footer.css, wuxCookActive-flag), so its card has a Buy for then. The
                     // flag sits outside the list: inside it, Roll20 would read the row's own
                     // copy of the field.
                     let cookingFlag = `<input type="hidden" class="wuxCookActive-flag" name="${WuxDef.GetAttribute("Gear_ActiveRecipe")}" value="0">`;
-                    return `<div class="wuxGearSection">${WuxSheetMain.Header("Beverages and Drugs")}
-                            ${kindList("RepeatingFoods", "wuxKindItems", itemRow(useButton() + buyButton + giveButton("Foods", true) + sellButton("Foods", true), moreButtons))}</div>
-                        <div class="wuxGearSection">${WuxSheetMain.Header("Ingredients")}
-                            ${cookingFlag}${kindList("RepeatingFoods", "wuxKindGoods", itemRow(cookButton + buyButton + giveButton("Foods", true) + sellButton("Foods", true), buyPopupButton("wuxActBuy wuxGearCardBuy") + moreButtons))}</div>`;
+                    let section = (title, list) => `<div class="wuxGearSection">${WuxSheetMain.Header(title)}
+                            ${list}</div>`;
+                    return section("Tools and Supplies", kindList("RepeatingGear", "wuxKindItems", gearRow))
+                        + section("Crafting Materials", kindList("RepeatingGear", "wuxKindGoods", gearRow))
+                        + section("Beverages and Drugs", kindList("RepeatingFoods", "wuxKindItems",
+                            itemRow(useButton() + headButtons("Foods"), moreButtons("Foods"))))
+                        + section("Ingredients", cookingFlag + kindList("RepeatingFoods", "wuxKindGoods",
+                            itemRow(cookButton + headButtons("Foods"), buyPopupButton("wuxActBuy wuxGearCardBuy") + moreButtons("Foods"))));
                 },
 
                 // A stored list's rows of one kind, or None: wuxKindItems or wuxKindGoods. Both show
@@ -917,7 +921,7 @@ var DisplayGearSheet = DisplayGearSheet || (function () {
                     return `<div class="wuxGearListWrap ${listClass}">${repeaterContent}</div>${noneRow()}`;
                 },
 
-                // The Cooking Event, beside the Food and Reagents list, shown only
+                // The Cooking Event, beside the Gear and Food lists, shown only
                 // while a recipe is being cooked (the API,
                 // WAPI-Adventure.js, writes every field here as text). The meal being made
                 // in a gold banner, then Cooking Score and Meal Count as two tiles, the
@@ -1011,7 +1015,7 @@ var DisplayGearSheet = DisplayGearSheet || (function () {
                 // equipped item keeps its place and is marked by its row's style and its
                 // Equip pill (Gear_ItemIsEquipped, WuxWorkerGear.ToggleEquipRow). The
                 // slot meter sits above the list, Unequip All beside Rearrange. The empty repeating_syncequipment
-                // fieldset is the old equipped list, kept only so the 2.0.9 upgrade can
+                // fieldset is the old equipped list, kept only so the 2.2.0 upgrade can
                 // still read it (WuxWorkerGear.MergeEquippedIntoList).
                 ownedEquipment = function () {
                     let repeatingDef = WuxDef.Get("RepeatingEquipment");
@@ -2748,6 +2752,7 @@ var DisplayPopups = DisplayPopups || (function () {
                     // (Jin/Cost, Style Points, the Add buttons below).
                     // The style view (a style catalog opened on one style): its skill's
                     // styles down the left, the style's header above its technique cards.
+                    contents += printSearchList();
                     contents += `<input type="hidden" class="wuxStyleViewList-flag" name="${WuxDef.GetAttribute("Popup_InspectSelectType", "StyleView")}" value="0">`;
                     contents += printStyleViewList();
                     // The job view (a job's techniques): every job down the left, the
@@ -2770,6 +2775,7 @@ var DisplayPopups = DisplayPopups || (function () {
                     contents += `<input type="hidden" class="wuxItemViewList-flag wuxCraftView-flag" name="${WuxDef.GetAttribute("Popup_InspectSelectType", "CraftView")}" value="0">`;
                     contents += printCraftViewList();
                     contents += `<div class="wuxInspectionPopupContentData">
+                        ${printSearchHead()}
                         ${WuxSheetMain.HiddenField(WuxDef.GetAttribute("Popup_InspectSelectType", "StyleView"), printStyleViewHead())}
                         ${WuxSheetMain.HiddenField(WuxDef.GetAttribute("Popup_InspectSelectType", "JobView"), printJobViewHead(jobsDictionary))}
                         ${WuxSheetMain.HiddenField(WuxDef.GetAttribute("Popup_InspectSelectType", "PerkView"), printPerkViewHead())}
@@ -3090,17 +3096,19 @@ var DisplayPopups = DisplayPopups || (function () {
 
                 // The item view's left column: the open tab's sub categories (WuxGearSets,
                 // WJS-GearSets.js), under its title and their headings. A group
-                // with one tab (Consumables) lists every category's together. A button is
+                // with one tab lists every category's together, under the categories' names
+                // unless each is a single line (Consumables). A button is
                 // its category's sub category slot
                 // (WuxWorkerInspectPopup.OpenItemSubCategory); the open one is lit.
                 printItemViewList = function () {
-                    let printSubs = function (type) {
+                    let printSubs = function (type, typeHeading) {
                         let lastHeading = "";
                         return WuxGearSets.GetSubCategories(type).map(sub => {
                             let heading = "";
-                            if (sub.heading !== lastHeading) {
-                                lastHeading = sub.heading;
-                                heading = sub.heading !== "" ? `<div class="wuxStyleViewGroup">${sub.heading}</div>` : "";
+                            let subHeading = sub.heading || typeHeading;
+                            if (subHeading !== lastHeading) {
+                                lastHeading = subHeading;
+                                heading = subHeading !== "" ? `<div class="wuxStyleViewGroup">${subHeading}</div>` : "";
                             }
                             return `${heading}<input type="hidden" class="wuxStyleViewItem-flag" name="${type.getAttribute(WuxGearSets.GetLitSlot(sub))}" value="0">
                                 <div class="wuxStyleViewItem">
@@ -3109,17 +3117,10 @@ var DisplayPopups = DisplayPopups || (function () {
                                 </div>`;
                         }).join("");
                     };
-                    let blocks = WuxGearCatalogs.Sections.map(section => {
-                        let types = WuxGearCatalogs.GetTypes(section);
-                        let oneTab = section.oneTab;
-                        let oneTabTypes = types.filter(type => oneTab != undefined && type.group === oneTab.group);
-                        let list = types.filter(type => !oneTabTypes.includes(type)).map(type => WuxSheetMain.HiddenField(type.getAttribute(WuxDef._max),
-                            `<div class="wuxStyleViewSkill">${type.getTitle()}</div>${printSubs(type)}`)).join("");
-                        if (oneTabTypes.length > 0) {
-                            list += WuxSheetMain.HiddenField(WuxDef.GetAttribute("Popup_InspectSelectType", `Tab${oneTab.title}`),
-                                `<div class="wuxStyleViewSkill">${oneTab.title}</div>${oneTabTypes.map(printSubs).join("")}`);
-                        }
-                        return list;
+                    let blocks = WuxGearCatalogs.Sections.flatMap(section => WuxGearCatalogs.GetTabs(section)).map(tab => {
+                        let isGrouped = tab.types.length > 1 && tab.types.some(type => WuxGearSets.GetSubCategories(type).length > 1);
+                        return WuxSheetMain.HiddenField(tab.flag, `<div class="wuxStyleViewSkill">${tab.title}</div>
+                            ${tab.types.map(type => printSubs(type, isGrouped ? type.getTitle() : "")).join("")}`);
                     }).join("");
                     return `<div class="wuxStyleViewList wuxItemViewList">${printDropToggle("droplist")}<div class="wuxStyleViewListInner">${blocks}</div></div>`;
                 },
@@ -3264,7 +3265,58 @@ var DisplayPopups = DisplayPopups || (function () {
                 // The header holds the catalog's tabs, so they stay in view while the
                 // list scrolls. Jin, cost and Add/Purchase are in the Selected sidebar.
                 printHeader = function () {
-                    return printCatalogTabs();
+                    return printCatalogSearch() + printCatalogTabs();
+                },
+
+                // The item and style catalogs' search box, beside the popup's title: finds
+                // names in every category or style (WuxWorkerInspectPopup.SearchCatalog). The
+                // x, there while searching, goes back to the page that was open.
+                printCatalogSearch = function () {
+                    let searchDef = WuxDef.Get("Popup_CatalogSearch");
+                    return `<input type="hidden" class="wuxCatalogSearch-flag" name="${searchDef.getAttribute("show")}" value="0">
+                        <div class="wuxCatalogSearch">
+                            <input type="text" class="wuxCatalogSearchText" name="${searchDef.getAttribute()}" placeholder="Search all by name" title="${searchDef.getTitle()}. Put ; between searches to look for several at once.">
+                            <input type="hidden" class="wuxCatalogSearchOn-flag" name="${searchDef.getAttribute(WuxDef._max)}" value="0">
+                            ${WuxSheetMain.Button(searchDef.getAttribute("clear"), "&times;", "wuxCatalogSearchClear")}
+                        </div>`;
+                },
+                // The search's own tab, lit and first in the row while searching. It is the open
+                // page, so there is nothing to press.
+                printSearchTab = function () {
+                    let searchDef = WuxDef.Get("Popup_CatalogSearch");
+                    return `<input type="hidden" class="wuxCatalogTab-flag" name="${searchDef.getAttribute(WuxDef._max)}" value="0">
+                        <div class="wuxButton wuxCatalogTab wuxCatalogTabSearch" title="${searchDef.getTitle()}"><span><span class="wuxSearchIcon"></span></span></div>`;
+                },
+                // The search's sidebar, in place of the open tab's list: a line for each category
+                // or style with a match, with how many (writeCatalogSearch, Worker-InspectPopup.js,
+                // whose CATALOG_SEARCH_LINES is the number of lines).
+                printSearchList = function () {
+                    let searchDef = WuxDef.Get("Popup_CatalogSearch");
+                    let lines = Array.from({length: 100}, (empty, index) => index + 1).map(i =>
+                        WuxSheetMain.HiddenField(searchDef.getAttribute(`head${i}`),
+                            `<div class="wuxStyleViewSkill"><span name="${searchDef.getAttribute(`head${i}`)}"></span></div>`)
+                        + WuxSheetMain.HiddenField(searchDef.getAttribute(`name${i}`),
+                            `<input type="hidden" class="wuxStyleViewItem-flag" name="${searchDef.getAttribute(`lit${i}`)}" value="0">
+                            <div class="wuxStyleViewItem">
+                                ${WuxSheetMain.Button(searchDef.getAttribute(`go${i}`), `<span name="${searchDef.getAttribute(`name${i}`)}"></span>`, "wuxStyleViewItemButton")}
+                                <span class="wuxItemViewCount" name="${searchDef.getAttribute(`count${i}`)}"></span>
+                            </div>`)).join("");
+                    return `<input type="hidden" class="wuxSearchList-flag" name="${searchDef.getAttribute(WuxDef._max)}" value="0">
+                        <div class="wuxStyleViewList wuxSearchList">${printDropToggle("droplist")}<div class="wuxStyleViewListInner">${lines}
+                            ${WuxSheetMain.HiddenField(searchDef.getAttribute("more"), `<div class="wuxStyleViewGroup"><span name="${searchDef.getAttribute("more")}"></span></div>`)}
+                        </div></div>`;
+                },
+                // The line over a search's cards: how much of the page matches, and a button for all
+                // of it. With no match (the open slot "0") the page's own header is hidden.
+                printSearchHead = function () {
+                    let searchDef = WuxDef.Get("Popup_CatalogSearch");
+                    return `<input type="hidden" class="wuxSearchHead-flag" name="${searchDef.getAttribute(WuxDef._max)}" value="0">
+                        <input type="hidden" class="wuxSearchOpen-flag" name="${searchDef.getAttribute("open")}" value="0">
+                        <div class="wuxSearchHead">
+                            <span class="wuxSearchIcon"></span>
+                            <span class="wuxSearchFound" name="${searchDef.getAttribute("found")}"></span>
+                            ${WuxSheetMain.Button(searchDef.getAttribute("all"), "See all", "wuxSearchAll")}
+                        </div>`;
                 },
 
                 // The Selected sidebar: what the player has picked, kept while they
@@ -3352,23 +3404,16 @@ var DisplayPopups = DisplayPopups || (function () {
                 // row shows while one of its categories is open (Popup_InspectSelectType
                 // "Tab<section>"), and the open category's tab is lit (its type's _max
                 // flag) - both written by setCatalogTabs (Worker-InspectPopup.js). A
-                // oneTab group's single tab opens its first category.
+                // group's shared tab opens its first category.
                 printCatalogTabs = function () {
                     let output = "";
                     let printTab = (flagAttribute, type, title) =>
                         `<input type="hidden" class="wuxCatalogTab-flag" name="${flagAttribute}" value="0">` +
                         WuxSheetMain.Button(type.getAttribute(), title, "wuxCatalogTab");
                     WuxGearCatalogs.Sections.forEach(section => {
-                        let oneTab = section.oneTab;
-                        let types = WuxGearCatalogs.GetTypes(section);
-                        let oneTabType = oneTab != undefined ? types.find(type => type.group === oneTab.group) : undefined;
-                        let tabs = types.filter(type => oneTab == undefined || type.group !== oneTab.group)
-                            .map(type => printTab(type.getAttribute(WuxDef._max), type, type.getTitle())).join("");
-                        if (oneTabType != undefined) {
-                            tabs += printTab(WuxDef.GetAttribute("Popup_InspectSelectType", `Tab${oneTab.title}`), oneTabType, oneTab.title);
-                        }
+                        let tabs = WuxGearCatalogs.GetTabs(section).map(tab => printTab(tab.flag, tab.types[0], tab.title)).join("");
                         output += WuxSheetMain.HiddenField(WuxDef.GetAttribute("Popup_InspectSelectType", `Tab${section.name}`),
-                            printCatalogDrop(`<div class="wuxCatalogTabs">${tabs}</div>`, "droptabs"));
+                            printCatalogDrop(`<div class="wuxCatalogTabs">${printSearchTab()}${tabs}</div>`, "droptabs"));
                     });
                     output += printStyleCatalogTabs();
                     output += printStyleSkillTabs();
@@ -3419,7 +3464,7 @@ var DisplayPopups = DisplayPopups || (function () {
                         `<input type="hidden" class="wuxCatalogTab-flag" name="${definition.getAttribute("_styletab")}" value="0">` +
                         WuxSheetMain.Button(definition.getAttribute("_stylebrowse"), definition.getTitle(), "wuxCatalogTab")).join("");
                     return WuxSheetMain.HiddenField(WuxDef.GetAttribute("Popup_InspectSelectType", "StyleView"),
-                        printCatalogDrop(`<div class="wuxCatalogTabs">${tabs}</div>`, "dropskills"));
+                        printCatalogDrop(`<div class="wuxCatalogTabs">${printSearchTab()}${tabs}</div>`, "dropskills"));
                 },
 
                 // The Perk catalog's primary tabs: Awakenings, Ascensions, then the rest of

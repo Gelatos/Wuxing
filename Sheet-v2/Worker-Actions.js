@@ -832,6 +832,7 @@ var WuxWorkerActions = WuxWorkerActions || (function () {
 
     return {
         UpdateAllActionsFromMenu: updateAllActionsFromMenu,
+        UpdateAllActions: updateAllActions,
         UpdateAllFormeActions: updateAllFormeActions,
         UpdateJobActionsFromMenu: updateJobActionsFromMenu,
         RefreshAllFormeActions: refreshAllFormeActions,
