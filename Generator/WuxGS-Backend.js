@@ -684,12 +684,8 @@ var GearBuilder = GearBuilder || (function () {
             let setupVar = suffix => WuxDef.GetVariable("Popup_CraftSetup", suffix);
             return WuxSheetBackend.OnChange([`${WuxDef.GetVariable("ItemPopupValues")}:${WuxDef.GetVariable("Popup_CraftCard", "pick")}`],
                 `WuxWorkerInspectPopup.PickCraftingItem(eventinfo)`, true)
-                // Something missing, on a card or in the set-up, opens the shop page that sells it.
-                + WuxSheetBackend.OnChange(Array.from({length: WuxCrafting.GetMaxMissing()}, (empty, index) =>
-                    `${WuxDef.GetVariable("ItemPopupValues")}:${WuxDef.GetVariable("Popup_CraftCard", `find${index + 1}`)}`)
-                    .concat(Array.from({length: WuxCrafting.GetMaxParts()}, (empty, index) => setupVar(`findpart${index + 1}`)))
-                    .concat([setupVar("findmat"), setupVar("findkit")]),
-                `WuxWorkerInspectPopup.FindCraftingPart(eventinfo)`, true)
+                + WuxSheetBackend.OnChange([setupVar("shop")], `WuxWorkerInspectPopup.OpenCraftShop()`, true)
+                + listenerCraftShop()
                 + ["hand", "magic"].map(way => WuxSheetBackend.OnChange([setupVar(way)],
                 `WuxWorkerInspectPopup.SetCraftingWay("${way}")`, true)).join("")
                 + WuxSheetBackend.OnChange(WuxCrafting.GetMaterials().map(material => setupVar(`mat_${material.key}`)),
@@ -697,11 +693,33 @@ var GearBuilder = GearBuilder || (function () {
                 + WuxSheetBackend.OnChange([setupVar("up")], `WuxWorkerInspectPopup.StepCraftingCount(1)`, true)
                 + WuxSheetBackend.OnChange([setupVar("down")], `WuxWorkerInspectPopup.StepCraftingCount(-1)`, true)
                 + WuxSheetBackend.OnChange([setupVar("count")], `WuxWorkerInspectPopup.StepCraftingCount(0)`, true)
+                + WuxSheetBackend.OnChange(Array.from({length: WuxCrafting.PickLines}, (empty, index) =>
+                    ["up", "down", "num"].map(part => setupVar(`pick${part}${index + 1}`))).flat(),
+                `WuxWorkerInspectPopup.PickCraftingGoods(eventinfo)`, true)
+                + ["clear", "fill"].map(change => WuxSheetBackend.OnChange([setupVar(`pick${change}`)],
+                `WuxWorkerInspectPopup.ChangeCraftingPicks("${change}")`, true)).join("")
+                + WuxSheetBackend.OnChange([setupVar("pickturn")], `WuxWorkerInspectPopup.TurnCraftingPickPage()`, true)
                 + WuxSheetBackend.OnChange([setupVar("start")], `WuxWorkerInspectPopup.StartCraftingProject()`, true)
                 + WuxSheetBackend.OnChange([`${WuxDef.GetVariable("RepeatingCrafting")}:${WuxDef.GetVariable("Gear_Delete")}`],
                 `WuxWorkerInspectPopup.DeleteCraftingProject(eventinfo)`, true)
                 + WuxSheetBackend.OnChange([`${WuxDef.GetVariable("RepeatingCrafting")}:${WuxDef.GetVariable("Gear_Project", "collect")}`],
                 `WuxWorkerInspectPopup.CollectCraftingProject(eventinfo)`, true);
+        },
+        // The shop page for a project's missing parts: its tab (printShopTab), its sidebar's
+        // lines (printShopList), Select all missing, a part's sub category buttons
+        // (printShopChoices) and Back to project.
+        listenerCraftShop = function () {
+            let shopVar = suffix => WuxDef.GetVariable("Popup_CraftShop", suffix);
+            let output = WuxSheetBackend.OnChange([shopVar("return")], `WuxWorkerInspectPopup.OpenShopPage()`, true)
+                + WuxSheetBackend.OnChange([shopVar("all")], `WuxWorkerInspectPopup.SelectAllShopParts()`, true)
+                + WuxSheetBackend.OnChange([shopVar("back")], `WuxWorkerInspectPopup.LeaveCraftShop()`, true)
+                + WuxSheetBackend.OnChange(Array.from({length: WuxCrafting.ShopChoices}, (empty, index) =>
+                    `${WuxDef.GetVariable("ItemPopupValues")}:${shopVar(`pickgo${index + 1}`)}`),
+                `WuxWorkerInspectPopup.OpenShopChoice(eventinfo)`, true);
+            for (let i = 1; i <= WuxCrafting.ShopLines; i++) {
+                output += WuxSheetBackend.OnChange([shopVar(`go${i}`)], `WuxWorkerInspectPopup.OpenShopPage(${i})`, true);
+            }
+            return output;
         },
         listenerFindItemsButtons = function () {
             let equipmentTypes = WuxDef.Filter([new DatabaseFilterData("group", "EquipmentType")]);

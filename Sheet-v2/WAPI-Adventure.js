@@ -1474,13 +1474,16 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
         },
 
         // Puts a finished project's item in its Inventory list and takes the project off the
-        // Crafting card. Done here, not by the sheet's own code: a sheet worker the API starts
+        // Crafting card (removeCraftProject). Done here, not by the sheet's own code: a sheet worker the API starts
         // runs inside the API sandbox, which can't do all the sheet's Add Items does (it also
         // rebuilds the technique lists). So the item is never equipped on its own.
         deliverCraftProject = function (project) {
             const item = WuxItems.Get(project.read("item"));
             addCraftedItem(project.charId, item, parseInt(project.read("count")) || 1);
+            removeCraftProject(project);
+        },
 
+        removeCraftProject = function (project) {
             const prefix = project.name("").slice(0, -WuxDef.GetVariable("Gear_Project", "").length).toLowerCase();
             findObjs({ _characterid: project.charId, _type: "attribute" }).forEach(function (attribute) {
                 if (attribute.get("name").toLowerCase().startsWith(prefix)) attribute.remove();
@@ -1509,6 +1512,10 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
             const pressed = findPressedProject(msg, content, "work");
             if (pressed == undefined) return;
             const {charId, project, recipe, title, name} = pressed;
+            if (recipe.isMeal) {
+                cookMealProject(charId, project, recipe, title, name);
+                return;
+            }
 
             const check = WuxCrafting.GetCheck(recipe, project.read("way"),
                 perkName => hasPerk(charId, perkName), techniqueName => hasJobTechnique(charId, techniqueName));
@@ -1541,6 +1548,30 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
 
             sendCraftMessage(name, title, outputLines);
             if (isDelivered) deliverCraftProject(project);
+        },
+
+        // A meal made on the Crafting card. Its one check always makes something to eat, handed
+        // out in the chat like the cooking event's, and the project is over.
+        cookMealProject = function (charId, project, recipe, title, name) {
+            const count = parseInt(project.read("count")) || 1;
+            removeCraftProject(project);
+            sendCraftMessage(name, title, [`${name} cooks a meal`].concat(rollMeal(getCookCheck(charId), recipe, count)));
+        },
+
+        // Rolls the Cook check for a meal: under its DC it is a Bland Meal, and from SavouryDC a
+        // Savoury one. Returns the chat's lines, with the button that gives it to who eats it.
+        rollMeal = function (cookCheck, recipe, feeds) {
+            const roll = new DieRoll();
+            roll.rollSkillCheck(cookCheck.advantage, cookCheck.mod);
+            cookCheck.notes.forEach(note => roll.addNote(note));
+
+            const mealName = roll.total < recipe.dc ? "Bland Meal" : recipe.name;
+            const isSavoury = roll.total >= WuxCrafting.SavouryDC;
+            return [
+                `Cook Check: ${Format.ShowTooltip(roll.total, roll.getTooltip())}`,
+                `Created a ${isSavoury ? `Savoury ${mealName}` : mealName} for ${feeds}`,
+                `[Give Meal](!givemeal ${mealName}${isSavoury ? "|||savoury" : ""})`
+            ];
         },
 
         // Content: "charId|||rowId|||waited". Mark Long Rest on the Crafting card or the GM's
@@ -2436,18 +2467,10 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
             const cookCharId   = cookTarget ? cookTarget.charId : null;
 
             const performCook = function (cookCheck, cookName) {
-                const roll = new DieRoll();
-                roll.rollSkillCheck(cookCheck.advantage, cookCheck.mod);
-                cookCheck.notes.forEach(note => roll.addNote(note));
-
-                const isBland  = roll.total < 9;
-                const hasSavor = roll.total >= 12;
-
                 const totalQuantity = Object.values(ingredients).reduce(function (sum, ing) { return sum + ing.quantity; }, 0);
                 const feeds = Math.floor(totalQuantity / 5);
 
-                const cookedMealName = isBland ? "Bland Meal" : predictMeal(ingredients);
-                const mealLabel      = hasSavor ? `Savoury ${cookedMealName}` : cookedMealName;
+                const mealLines = rollMeal(cookCheck, WuxCrafting.GetRecipe(predictMeal(ingredients)), feeds);
 
                 // Ingredients are no longer deducted here — each participant locks in their
                 // own ingredients from their sheet (!lockingredients, commandLockIngredients),
@@ -2467,18 +2490,7 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                 state.WuxCookingEvent.ingredients = {};
                 state.WuxCookingEvent.tokens = {};
 
-                const rollDisplay = Format.ShowTooltip(roll.total, roll.getTooltip());
-                const giveMealCmd = hasSavor
-                    ? `[Give Meal](!givemeal ${cookedMealName}|||savoury)`
-                    : `[Give Meal](!givemeal ${cookedMealName})`;
-                const outputLines = [
-                    `${cookName} cooks a meal`,
-                    `Cook Check: ${rollDisplay}`,
-                    `Created a ${mealLabel} for ${feeds}`,
-                    giveMealCmd
-                ];
-
-                const messageObject = new SystemInfoMessage(outputLines);
+                const messageObject = new SystemInfoMessage([`${cookName} cooks a meal`].concat(mealLines));
                 messageObject.setSender(cookName || "Wuxing");
                 WuxMessage.Send(messageObject);
             };

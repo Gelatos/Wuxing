@@ -4589,7 +4589,8 @@ class ItemDisplayData {
         this.groupName = item.group;
         this.category = item.category;
         this.bulk = item.bulk;
-        this.baseValue = item.value;
+        // A meal has no price: 0 hides it.
+        this.baseValue = item.value || 0;
         this.stats = `Base Value: ${item.value}; Bulk: ${item.bulk}`;
         this.description = item.description;
         this.setTraitsData();
@@ -4662,8 +4663,13 @@ class ItemDisplayData {
                     type = "Goods Group";
                     break;
                 case "Item":
-                default:
                     item = WuxItems.Get(name);
+                    break;
+                default:
+                    // A meal's "3 Starch", "3 Supplement_Energy" or "2 Any".
+                    item = { name: type == "Any" ? "Ingredient (any)" : `${name ? `${name} ` : ""}${type} (any)`,
+                        description: type == "Any" ? "Any edible ingredient." : `Any edible goods from the ${type} group.` };
+                    type = "Goods Group";
                     break;
             }
             

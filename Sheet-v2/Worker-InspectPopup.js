@@ -464,6 +464,77 @@ const isLatestCatalogOpen = function (open) {
     return catalogOpenCounts[open.characterId] === open.number;
 };
 
+
+// The shop page for a crafting project's missing parts, in the Gear and Food catalog. Its
+// project (WuxCrafting.MakeShopProject) is kept in Popup_CraftShop's data slot until the
+// popup closes or goes back to the project, so the tab stays while other tabs are open. Its
+// other slots: "" the project's name, tab ("on" while a shop page shows, "off" while another
+// one does, "0" without a project), _max ("on" while a shop page shows), page (the line open
+// last), bar ("on" on the first page) with its text (found), still (what the cart leaves
+// missing), and by sidebar line name<i> ("0" hides it), head<i>, part<i> and have<i> (the
+// headings over it), count<i>, sub<i>, lit<i> and its button go<i>. In each row: part (which
+// of the project's parts it is for), amount (on a card's Select button), chosen (what is in
+// the cart for a part with several options) and pick<k> with pickto<k>, the buttons for its
+// sub categories and the lines they open.
+const getCraftShopVariable = function (suffix) {
+    return WuxDef.GetVariable("Popup_CraftShop", suffix);
+};
+const CRAFT_SHOP_PAGE = "craftshop"; // Popup_CatalogSearch's page while a shop page is open.
+const readShopProject = function (attrHandler) {
+    try {
+        let project = JSON.parse(attrHandler.parseString(getCraftShopVariable("data")));
+        if (project != undefined && WuxCrafting.GetRecipe(project.i) != undefined) return project;
+    } catch (e) { /* "0" or blank: no project */ }
+    return undefined;
+};
+const getShopRowSuffixes = function () {
+    return ["part", "amount", "chosen"].concat(Array.from({length: WuxCrafting.ShopChoices}, (empty, index) =>
+        [`pick${index + 1}`, `pickto${index + 1}`]).flat());
+};
+const getShopFields = function () {
+    return [undefined, "data", "tab", "page", "bar", "found", "still"]
+        .concat(Array.from({length: WuxCrafting.ShopLines}, (empty, index) =>
+            ["name", "head", "part", "have", "count", "sub", "lit"].map(slot => `${slot}${index + 1}`)).flat())
+        .map(getCraftShopVariable);
+};
+const getShopShortText = function (part) {
+    return part.short > 0 ? `Missing ${part.short}${part.unit}` : "You have enough";
+};
+// What a row shows of the cart: a card its amount, the line over several options what was chosen.
+const getShopRowFields = function (shop, partIndex, name) {
+    if (name === "") {
+        let chosen = shop.parts[partIndex].names.length > 1 ? WuxCrafting.GetShopChosen(shop, partIndex) : [];
+        return {chosen: chosen.length > 0 ? `Chosen: ${chosen.map(entry => `${entry.name} \u00d7 ${entry.count}`).join(", ")}` : "0"};
+    }
+    let pick = WuxCrafting.GetShopPick(shop, partIndex, name);
+    return {amount: `${pick.count > 0 ? pick.count : Math.max(1, pick.missing)}`, count: pick.count};
+};
+// The cart changed: redraws the open shop page's rows and what is still missing.
+const addShopCartMods = function (attributeHandler) {
+    attributeHandler.addMod([getCraftShopVariable("data"), getCraftShopVariable(WuxDef._max)]);
+    attributeHandler.getRepeatingSection("ItemPopupValues").addFieldNames(["Popup_ItemSelectName", "Popup_ItemSelectCount"]
+        .map(name => WuxDef.GetVariable(name)).concat(getCraftShopVariable("part")));
+};
+const writeShopCart = function (attrHandler, cart) {
+    let project = readShopProject(attrHandler);
+    if (project == undefined) return;
+    let shop = WuxCrafting.GetShop(project, InspectCart.counts(cart));
+    attrHandler.addUpdate(getCraftShopVariable("still"), WuxCrafting.GetShopMissingText(shop));
+    if (attrHandler.parseString(getCraftShopVariable(WuxDef._max)) !== "on") return;
+    let repeater = attrHandler.getRepeatingSection("ItemPopupValues");
+    repeater.ids.forEach(id => {
+        let partIndex = parseInt(attrHandler.parseString(repeater.getFieldName(id, getCraftShopVariable("part")))) - 1;
+        if (isNaN(partIndex) || shop.parts[partIndex] == undefined) return;
+        let fields = getShopRowFields(shop, partIndex, attrHandler.parseString(repeater.getFieldName(id, WuxDef.GetVariable("Popup_ItemSelectName"))));
+        ["amount", "chosen"].filter(suffix => fields[suffix] != undefined).forEach(suffix =>
+            attrHandler.addUpdate(repeater.getFieldName(id, getCraftShopVariable(suffix)), fields[suffix]));
+        if (fields.count != undefined) {
+            attrHandler.addUpdate(repeater.getFieldName(id, WuxDef.GetVariable("Popup_ItemSelectCount")), `${fields.count}`);
+            attrHandler.addUpdate(repeater.getFieldName(id, WuxDef.GetVariable("Popup_ItemSelectIsOn")), fields.count > 0 ? "on" : "0");
+        }
+    });
+};
+
 class InspectCart {
     static read(attrHandler) {
         try {
@@ -693,6 +764,11 @@ class InspectPopupAttributeHandler extends BasePopupAttributeHandler {
         this.resetInspectionVariables();
         this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectPopupActive"), "0");
         InspectCart.clear(this.attrHandler);
+        this.closeShop();
+    }
+    closeShop() {
+        this.attrHandler.addUpdate(getCraftShopVariable("data"), "0");
+        this.attrHandler.addUpdate(getCraftShopVariable("tab"), "0");
     }
     resetInspectionVariables() {
         clearSelectionTrainingCost(this.attrHandler);
@@ -707,6 +783,8 @@ class InspectPopupAttributeHandler extends BasePopupAttributeHandler {
         this.attrHandler.addUpdate(getCatalogSearchVariable("show"), "0");
         this.attrHandler.addUpdate(getCatalogSearchVariable(), "");
         this.attrHandler.addUpdate(getCatalogSearchVariable(WuxDef._max), "0");
+        this.attrHandler.addUpdate(getCraftShopVariable(WuxDef._max), "0");
+        this.attrHandler.addUpdate(getCraftShopVariable("bar"), "0");
         this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectId"), "");
         this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectAddType"), "");
         this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectShowAdd"), "0");
@@ -762,6 +840,8 @@ class InspectPopupAttributeHandler extends BasePopupAttributeHandler {
     // row always shows, and the pressed filter (pendingStyleCatalogTab) lights its
     // group and tab and shows that group's row. Any other popup shows no tabs.
     setCatalogTabs(inventoryTitle) {
+        // A search or a project's shop keeps the section's tabs, but only its own is lit.
+        let hasOwnTab = this.search != undefined || this.shop != undefined;
         for (let sectionName in CATALOG_TAB_SECTIONS) {
             let sectionOpen = false;
             CATALOG_TAB_SECTIONS[sectionName].forEach(group => {
@@ -769,13 +849,12 @@ class InspectPopupAttributeHandler extends BasePopupAttributeHandler {
                 WuxDef.Filter([new DatabaseFilterData("group", group)]).forEach(type => {
                     let isOpen = type.getTitle() === inventoryTitle;
                     if (isOpen) groupOpen = true;
-                    // A search keeps the section's tabs, but only its own is lit.
-                    this.attrHandler.addUpdate(type.getVariable(WuxDef._max), isOpen && this.search == undefined ? "on" : "0");
+                    this.attrHandler.addUpdate(type.getVariable(WuxDef._max), isOpen && !hasOwnTab ? "on" : "0");
                 });
                 let groupTab = WuxGearSets.GetGroupTab(group);
                 if (groupTab != undefined) {
                     this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectType", `Tab${groupTab.key}`),
-                        groupOpen && this.search == undefined ? "on" : "0");
+                        groupOpen && !hasOwnTab ? "on" : "0");
                 }
                 sectionOpen = sectionOpen || groupOpen;
             });
@@ -800,6 +879,11 @@ class InspectPopupAttributeHandler extends BasePopupAttributeHandler {
                 WuxGearSets.GetSubCategories(type).forEach(sub => this.attrHandler.addUpdate(type.getVariable(WuxGearSets.GetLitSlot(sub)),
                     type.name === itemView.type.name && sub.key === itemView.key ? "on" : "0")));
             this.writeCatalogSearch("Items", getItemPageKey(itemView));
+        }
+        if (this.shop != undefined) {
+            this.writeShop(this.shop);
+        } else {
+            this.attrHandler.addUpdate(getCraftShopVariable("tab"), this.hasShop ? "off" : "0");
         }
 
         // The Perk catalog's tabs: the open one is the one titled as the catalog.
@@ -910,6 +994,31 @@ class InspectPopupAttributeHandler extends BasePopupAttributeHandler {
         }
         let extra = search.pages.length - CATALOG_SEARCH_LINES;
         write("more", extra > 0 ? `+${extra} more` : "0");
+    }
+    // The open shop page (shop, makeCraftShop): its tab, its sidebar and the line over its cards.
+    writeShop(shop) {
+        let write = (suffix, value) => this.attrHandler.addUpdate(getCraftShopVariable(suffix), value);
+        this.writeCatalogSearch("Items", CRAFT_SHOP_PAGE);
+        write("data", JSON.stringify(shop.project));
+        write(undefined, shop.title);
+        write("tab", "on");
+        write(WuxDef._max, "on");
+        write("page", `${shop.index + 1}`);
+        write("bar", shop.index === 0 && shop.missingCount > 0 ? "on" : "0");
+        write("found", shop.found);
+        write("still", shop.still);
+        for (let i = 1; i <= WuxCrafting.ShopLines; i++) {
+            let line = shop.lines[i - 1];
+            let part = line != undefined ? shop.parts[line.part] : undefined;
+            let have = part == undefined ? "" : `${part.short > 0 ? "" : "\u2713 "}${part.have} / ${part.need}${part.unit}`;
+            write(`name${i}`, line != undefined ? line.title : "0");
+            write(`head${i}`, line != undefined && line.heading != undefined ? line.heading : "0");
+            write(`part${i}`, line != undefined && line.partHead ? part.label : "0");
+            write(`have${i}`, line != undefined && line.partHead ? have : " ");
+            write(`count${i}`, line == undefined ? " " : part == undefined ? `${shop.missingCount}` : line.sub != undefined ? `${line.names.length}` : have);
+            write(`sub${i}`, line != undefined && line.sub != undefined ? "on" : "0");
+            write(`lit${i}`, i === shop.index + 1 ? "on" : "0");
+        }
     }
     // The style view's skill tabs (the open one lit) and its header: the style's
     // key, title, skills and technique count, and what to take to learn it.
@@ -1518,6 +1627,14 @@ class ItemInspectPopupAttributeHandler extends InspectPopupAttributeHandler {
         this.attrHandler.addUpdate(this.repeater.getFieldName(id, WuxDef.GetVariable("Popup_ItemSelectIsOn")), cartCount > 0 ? "on" : "0");
         this.attrHandler.addUpdate(this.repeater.getFieldName(id, WuxDef.GetVariable("Popup_ItemSelectCount")), `${cartCount}`);
 
+        // On a project's shop page, an item can be in the cart for another part than its card's.
+        if (itemData.shop != undefined) {
+            getShopRowSuffixes().forEach(suffix => this.attrHandler.addUpdate(this.repeater.getFieldName(id, getCraftShopVariable(suffix)),
+                itemData.shop[suffix] != undefined ? `${itemData.shop[suffix]}` : "0"));
+            this.attrHandler.addUpdate(this.repeater.getFieldName(id, WuxDef.GetVariable("Popup_ItemSelectIsOn")), itemData.shop.count > 0 ? "on" : "0");
+            this.attrHandler.addUpdate(this.repeater.getFieldName(id, WuxDef.GetVariable("Popup_ItemSelectCount")), `${itemData.shop.count || 0}`);
+        }
+
         let itemSelectTypeField = this.repeater.getFieldName(id, WuxDef.GetVariable("Popup_ItemSelectType"));
         let itemSelectDisplayField = this.repeater.getFieldName(id, WuxDef.GetVariable("Popup_ItemSelectDisplay"));
         let selectNameField = this.repeater.getFieldName(id, WuxDef.GetVariable("Popup_ItemSelectName"));
@@ -1730,9 +1847,10 @@ class InspectionPopup {
             inspectPopup.inspectPopupAttrHandler.show(inventoryTitle, inventoryItems, addType);
         });
     }
-    // Whether this open is a search whose popup was closed, or moved to another page, since.
+    // Whether this open is a search or a shop page whose popup was closed, or moved to another
+    // page, since.
     isOldSearch(attrHandler, openNumber) {
-        return this.search != undefined && (!isLatestCatalogOpen(openNumber)
+        return (this.search != undefined || this.shop != undefined) && (!isLatestCatalogOpen(openNumber)
             || attrHandler.parseString(WuxDef.GetVariable("Popup_PopupActive")) != "on");
     }
     // The one open for all 7 item catalogs (ItemPopupValues: Item, Consumables,
@@ -1745,9 +1863,11 @@ class InspectionPopup {
     // filtering, so rows don't rebuild the same items (see setInventoryItemData).
     openItemCatalog(inventoryTitle, inventoryItems, addType, itemCache) {
         let inspectPopup = this;
-        let openNumber = this.search != undefined ? this.search.openNumber : takeCatalogOpenNumber();
+        let ownPage = this.search || this.shop;
+        let openNumber = ownPage != undefined ? ownPage.openNumber : takeCatalogOpenNumber();
         this.attributeHandler.diffMainUpdate = true;
         if (this.search != undefined) this.attributeHandler.addMod(getCatalogSearchFields());
+        this.attributeHandler.addMod(this.shop != undefined ? getShopFields() : getCraftShopVariable("data"));
         this.attributeHandler.addMod([
             WuxDef.GetVariable("Jin"),
             WuxDef.GetVariable("Popup_InspectSelectId"),
@@ -1755,16 +1875,21 @@ class InspectionPopup {
         ]);
         this.attributeHandler.addRepeatingSection(this.inspectPopupInventoryId);
         this.attributeHandler.getRepeatingSection(this.inspectPopupInventoryId)
-            .addFieldNames(ItemInspectPopupAttributeHandler.getCatalogRowFieldNames());
+            .addFieldNames(ItemInspectPopupAttributeHandler.getCatalogRowFieldNames()
+                .concat(this.shop != undefined ? getShopRowSuffixes().map(getCraftShopVariable) : []));
 
         this.attributeHandler.addGetAttrCallback(function (attrHandler) {
             if (inspectPopup.isOldSearch(attrHandler, openNumber)) return;
             inspectPopup.setup(attrHandler);
             inspectPopup.inspectPopupAttrHandler.search = inspectPopup.search;
+            inspectPopup.inspectPopupAttrHandler.shop = inspectPopup.shop;
+            inspectPopup.inspectPopupAttrHandler.hasShop = readShopProject(attrHandler) != undefined;
             inspectPopup.inspectPopupAttrHandler.itemCache = itemCache;
             inspectPopup.inspectPopupAttrHandler.itemView = inspectPopup.itemView;
             // A tab switch keeps the section's cart; any other open starts empty.
-            inspectPopup.inspectPopupAttrHandler.cart = InspectCart.resume(attrHandler, getCatalogSectionForTitle(inventoryTitle));
+            // A shop page brings its own.
+            inspectPopup.inspectPopupAttrHandler.cart = inspectPopup.shop != undefined ? inspectPopup.shop.cart
+                : InspectCart.resume(attrHandler, getCatalogSectionForTitle(inventoryTitle));
             inspectPopup.inspectPopupAttrHandler.show(inventoryTitle, inventoryItems, addType);
         });
     }
@@ -1906,6 +2031,20 @@ class InspectionPopup {
                 }
                 callback(attrHandler, entry.n, entry.c);
             });
+        });
+    }
+
+    // Purchase, for every item catalog: adds each cart entry's units (performAddItem2) and
+    // takes the cost the cart shows for it, whatever is already owned.
+    purchaseSelectedItems() {
+        this.forEachSelectedItem((attrHandler, itemName, count) => {
+            for (let i = 0; i < count; i++) {
+                this.performAddItem2(attrHandler, itemName);
+            }
+            if (attrHandler.parseString(WuxDef.GetVariable("Popup_InspectAddType", "2")) !== "Purchase Items") return;
+            let { item, isGoods } = resolveCatalogItemForCost(itemName);
+            let jinVar = WuxDef.GetVariable("Jin");
+            attrHandler.addUpdate(jinVar, `${attrHandler.parseInt(jinVar) - computeCatalogItemCost(item, isGoods, count)}`);
         });
     }
 
@@ -2578,11 +2717,7 @@ class ItemInspectionPopup extends InspectionPopup {
         this.attributeHandler.addMod(WuxDef.GetVariable("Popup_InspectAddType", "2"));
         this.attributeHandler.addMod(WuxDef.GetVariable("Jin"));
         this.addListMods();
-        this.forEachSelectedItem((attrHandler, itemName, count) => {
-            for (let i = 0; i < count; i++) {
-                this.performAddItem2(attrHandler, itemName);
-            }
-        });
+        this.purchaseSelectedItems();
     }
 
     performAddItem(attrHandler, itemName) {
@@ -2604,10 +2739,6 @@ class ItemInspectionPopup extends InspectionPopup {
                 let item = WuxItems.Get(itemName);
                 if (item == undefined) break;
                 this.performAddSelectedInspectElementEquipment(attrHandler, item);
-                let cost = parseInt(item.value);
-                if (isNaN(cost)) cost = 0;
-                let jinVar = WuxDef.GetVariable("Jin");
-                attrHandler.addUpdate(jinVar, (attrHandler.parseInt(jinVar) - cost).toString());
                 break;
             }
         }
@@ -2880,11 +3011,7 @@ class ConsumablesInspectionPopup extends ItemInspectionPopup {
         this.addListMods();
         // forEachSelectedItem - see addItem above for why the old single-select
         // InspectionPopup.prototype.addItem2 is unsafe here.
-        this.forEachSelectedItem((attrHandler, itemName, count) => {
-            for (let i = 0; i < count; i++) {
-                this.performAddItem2(attrHandler, itemName);
-            }
-        });
+        this.purchaseSelectedItems();
     }
 
     performAddItem2(attrHandler, itemName) {
@@ -2892,10 +3019,6 @@ class ConsumablesInspectionPopup extends ItemInspectionPopup {
         let item = WuxItems.Get(itemName);
         if (item == undefined) return;
         this.performAddSelectedInspectElementConsumable(attrHandler, item);
-        let cost = parseInt(item.value);
-        if (isNaN(cost)) cost = 0;
-        let jinVar = WuxDef.GetVariable("Jin");
-        attrHandler.addUpdate(jinVar, (attrHandler.parseInt(jinVar) - cost).toString());
     }
 }
 
@@ -3050,11 +3173,7 @@ class GearInspectionPopup extends InspectionPopup {
         this.addListMods();
         // forEachSelectedItem - see addItem above for why the old single-select
         // InspectionPopup.prototype.addItem2 is unsafe here.
-        this.forEachSelectedItem((attrHandler, itemName, count) => {
-            for (let i = 0; i < count; i++) {
-                this.performAddItem2(attrHandler, itemName);
-            }
-        });
+        this.purchaseSelectedItems();
     }
 
     performAddItem(attrHandler, itemName) {
@@ -3062,34 +3181,12 @@ class GearInspectionPopup extends InspectionPopup {
         this._addGearItem(attrHandler, itemName);
     }
 
-    // Goods (a "Goods:"-prefixed name mixed into this otherwise item-only
-    // catalog) are priced per-5, rounded up (see computeCatalogItemCost) -
-    // forEachSelectedItem's per-unit loop calls this once per unit requested,
-    // so charging the full per-5 price on every call (as the old always-
-    // add-5-per-click flow did) would overcharge by up to 5x. Add exactly one
-    // unit and only deduct Jin when this unit pushes the item's running total
-    // into a new bucket of 5 - regular (non-goods) items still charge every
-    // single unit, since ceil(n/1) always exceeds ceil((n-1)/1).
     performAddItem2(attrHandler, itemName) {
         if (attrHandler.parseString(WuxDef.GetVariable("Popup_InspectAddType", "2")) !== "Purchase Items") return;
-        let isGoods = itemName.startsWith("Goods:");
-        let actualName = isGoods ? itemName.slice(6) : itemName;
-        let item = isGoods ? WuxGoods.Get(actualName) : WuxItems.Get(actualName);
-        if (item == undefined) return;
-        let newCount = this._addGearItem(attrHandler, itemName, 1);
-        let previousCount = newCount - 1;
-        let bucketSize = isGoods ? 5 : 1;
-        if (Math.ceil(newCount / bucketSize) <= Math.ceil(previousCount / bucketSize)) {
-            return;
-        }
-        let cost = parseInt(item.value) || 0;
-        let jinVar = WuxDef.GetVariable("Jin");
-        attrHandler.addUpdate(jinVar, (attrHandler.parseInt(jinVar) - cost).toString());
+        this._addGearItem(attrHandler, itemName, 1);
     }
 
-    // Returns the item's new total owned count after adding effectiveCount
-    // units, so callers (performAddItem2 above) can tell which per-5 bucket(s)
-    // this call crossed into.
+    // Returns the item's new total owned count after adding effectiveCount units.
     _addGearItem(attrHandler, itemName, count) {
         let isGoods = itemName.startsWith("Goods:");
         let actualName = isGoods ? itemName.slice(6) : itemName;
@@ -3191,11 +3288,7 @@ class GoodsInspectionPopup extends InspectionPopup {
         this.attributeHandler.getRepeatingSection("RepeatingGoods").addFieldNames([this.getGearVariable("ItemName"), this.getGearVariable("ItemIsVisible"), this.getGearVariable("ItemCount")]);
         // forEachSelectedItem - see addItem above for why the old single-select
         // InspectionPopup.prototype.addItem2 is unsafe here.
-        this.forEachSelectedItem((attrHandler, itemName, count) => {
-            for (let i = 0; i < count; i++) {
-                this.performAddItem2(attrHandler, itemName);
-            }
-        });
+        this.purchaseSelectedItems();
     }
 
     performAddItem(attrHandler, itemName) {
@@ -3203,31 +3296,12 @@ class GoodsInspectionPopup extends InspectionPopup {
         this._addGoodsItem(attrHandler, itemName);
     }
 
-    // Goods are priced per-5, rounded up (see computeCatalogItemCost) -
-    // forEachSelectedItem's per-unit loop calls this once per unit requested,
-    // so charging the full per-5 price on every single call (as the old
-    // always-add-5-per-click flow did) would overcharge by up to 5x. Instead
-    // add exactly one unit and only deduct Jin when this unit pushes the
-    // item's running total into a new bucket of 5 (the 1st, 6th, 11th, ...
-    // unit of THIS item within the current purchase) - units 2-5, 7-10, etc.
-    // are already covered by the bucket they just joined.
     performAddItem2(attrHandler, itemName) {
         if (attrHandler.parseString(WuxDef.GetVariable("Popup_InspectAddType", "2")) !== "Purchase Items") return;
-        let item = WuxGoods.Get(itemName);
-        if (item == undefined) return;
-        let newCount = this._addGoodsItem(attrHandler, itemName, 1);
-        let previousCount = newCount - 1;
-        if (Math.ceil(newCount / 5) <= Math.ceil(previousCount / 5)) {
-            return;
-        }
-        let cost = parseInt(item.value) || 0;
-        let jinVar = WuxDef.GetVariable("Jin");
-        attrHandler.addUpdate(jinVar, (attrHandler.parseInt(jinVar) - cost).toString());
+        this._addGoodsItem(attrHandler, itemName, 1);
     }
 
-    // Returns the item's new total owned count after adding effectiveCount
-    // units, so callers (performAddItem2 above) can tell which per-5 bucket(s)
-    // this call crossed into.
+    // Returns the item's new total owned count after adding effectiveCount units.
     _addGoodsItem(attrHandler, itemName, count) {
         let item = WuxGoods.Get(itemName);
         if (item == undefined) return 0;
@@ -3323,11 +3397,7 @@ class GoodsForGearInspectionPopup extends InspectionPopup {
         this.attributeHandler.getRepeatingSection("RepeatingGear").addFieldNames([this.getGearVariable("ItemName"), this.getGearVariable("ItemIsVisible"), this.getGearVariable("ItemCount")]);
         // forEachSelectedItem - see addItem above for why the old single-select
         // InspectionPopup.prototype.addItem2 is unsafe here.
-        this.forEachSelectedItem((attrHandler, itemName, count) => {
-            for (let i = 0; i < count; i++) {
-                this.performAddItem2(attrHandler, itemName);
-            }
-        });
+        this.purchaseSelectedItems();
     }
 
     performAddItem(attrHandler, itemName) {
@@ -3335,29 +3405,12 @@ class GoodsForGearInspectionPopup extends InspectionPopup {
         this._addGoodsForGearItem(attrHandler, itemName);
     }
 
-    // Goods are priced per-5, rounded up (see computeCatalogItemCost) -
-    // forEachSelectedItem's per-unit loop calls this once per unit requested,
-    // so charging the full per-5 price on every call (as the old always-
-    // add-5-per-click flow did) would overcharge by up to 5x. Add exactly one
-    // unit and only deduct Jin when this unit pushes the item's running total
-    // into a new bucket of 5.
     performAddItem2(attrHandler, itemName) {
         if (attrHandler.parseString(WuxDef.GetVariable("Popup_InspectAddType", "2")) !== "Purchase Items") return;
-        let item = WuxGoods.Get(itemName);
-        if (item == undefined) return;
-        let newCount = this._addGoodsForGearItem(attrHandler, itemName, 1);
-        let previousCount = newCount - 1;
-        if (Math.ceil(newCount / 5) <= Math.ceil(previousCount / 5)) {
-            return;
-        }
-        let cost = parseInt(item.value) || 0;
-        let jinVar = WuxDef.GetVariable("Jin");
-        attrHandler.addUpdate(jinVar, (attrHandler.parseInt(jinVar) - cost).toString());
+        this._addGoodsForGearItem(attrHandler, itemName, 1);
     }
 
-    // Returns the item's new total owned count after adding effectiveCount
-    // units, so callers (performAddItem2 above) can tell which per-5 bucket(s)
-    // this call crossed into.
+    // Returns the item's new total owned count after adding effectiveCount units.
     _addGoodsForGearItem(attrHandler, itemName, count) {
         let item = WuxGoods.Get(itemName);
         if (item == undefined) return 0;
@@ -3462,11 +3515,7 @@ class FoodsInspectionPopup extends InspectionPopup {
         this.addListMods();
         // forEachSelectedItem - see addItem above for why the old single-select
         // InspectionPopup.prototype.addItem2 is unsafe here.
-        this.forEachSelectedItem((attrHandler, itemName, count) => {
-            for (let i = 0; i < count; i++) {
-                this.performAddItem2(attrHandler, itemName);
-            }
-        });
+        this.purchaseSelectedItems();
     }
 
     performAddItem(attrHandler, itemName) {
@@ -3474,34 +3523,12 @@ class FoodsInspectionPopup extends InspectionPopup {
         this._addFoodsItem(attrHandler, itemName);
     }
 
-    // Goods (a "Goods:"-prefixed name mixed into this otherwise item-only
-    // catalog) are priced per-5, rounded up (see computeCatalogItemCost) -
-    // forEachSelectedItem's per-unit loop calls this once per unit requested,
-    // so charging the full per-5 price on every call (as the old always-
-    // add-5-per-click flow did) would overcharge by up to 5x. Add exactly one
-    // unit and only deduct Jin when this unit pushes the item's running total
-    // into a new bucket of 5 - regular (non-goods) items still charge every
-    // single unit, since ceil(n/1) always exceeds ceil((n-1)/1).
     performAddItem2(attrHandler, itemName) {
         if (attrHandler.parseString(WuxDef.GetVariable("Popup_InspectAddType", "2")) !== "Purchase Items") return;
-        let isGoods = itemName.startsWith("Goods:");
-        let actualName = isGoods ? itemName.slice(6) : itemName;
-        let item = isGoods ? WuxGoods.Get(actualName) : WuxItems.Get(actualName);
-        if (item == undefined) return;
-        let newCount = this._addFoodsItem(attrHandler, itemName, 1);
-        let previousCount = newCount - 1;
-        let bucketSize = isGoods ? 5 : 1;
-        if (Math.ceil(newCount / bucketSize) <= Math.ceil(previousCount / bucketSize)) {
-            return;
-        }
-        let cost = parseInt(item.value) || 0;
-        let jinVar = WuxDef.GetVariable("Jin");
-        attrHandler.addUpdate(jinVar, (attrHandler.parseInt(jinVar) - cost).toString());
+        this._addFoodsItem(attrHandler, itemName, 1);
     }
 
-    // Returns the item's new total owned count after adding effectiveCount
-    // units, so callers (performAddItem2 above) can tell which per-5 bucket(s)
-    // this call crossed into.
+    // Returns the item's new total owned count after adding effectiveCount units.
     _addFoodsItem(attrHandler, itemName, count) {
         let isGoods = itemName.startsWith("Goods:");
         let actualName = isGoods ? itemName.slice(6) : itemName;
@@ -3601,11 +3628,7 @@ class IngsInspectionPopup extends InspectionPopup {
         this.attributeHandler.getRepeatingSection("RepeatingFoods").addFieldNames([this.getGearVariable("ItemName"), this.getGearVariable("ItemIsVisible"), this.getGearVariable("ItemCount")]);
         // forEachSelectedItem - see addItem above for why the old single-select
         // InspectionPopup.prototype.addItem2 is unsafe here.
-        this.forEachSelectedItem((attrHandler, itemName, count) => {
-            for (let i = 0; i < count; i++) {
-                this.performAddItem2(attrHandler, itemName);
-            }
-        });
+        this.purchaseSelectedItems();
     }
 
     performAddItem(attrHandler, itemName) {
@@ -3613,29 +3636,12 @@ class IngsInspectionPopup extends InspectionPopup {
         this._addIngsItem(attrHandler, itemName);
     }
 
-    // Goods are priced per-5, rounded up (see computeCatalogItemCost) -
-    // forEachSelectedItem's per-unit loop calls this once per unit requested,
-    // so charging the full per-5 price on every call (as the old always-
-    // add-5-per-click flow did) would overcharge by up to 5x. Add exactly one
-    // unit and only deduct Jin when this unit pushes the item's running total
-    // into a new bucket of 5.
     performAddItem2(attrHandler, itemName) {
         if (attrHandler.parseString(WuxDef.GetVariable("Popup_InspectAddType", "2")) !== "Purchase Items") return;
-        let item = WuxGoods.Get(itemName);
-        if (item == undefined) return;
-        let newCount = this._addIngsItem(attrHandler, itemName, 1);
-        let previousCount = newCount - 1;
-        if (Math.ceil(newCount / 5) <= Math.ceil(previousCount / 5)) {
-            return;
-        }
-        let cost = parseInt(item.value) || 0;
-        let jinVar = WuxDef.GetVariable("Jin");
-        attrHandler.addUpdate(jinVar, (attrHandler.parseInt(jinVar) - cost).toString());
+        this._addIngsItem(attrHandler, itemName, 1);
     }
 
-    // Returns the item's new total owned count after adding effectiveCount
-    // units, so callers (performAddItem2 above) can tell which per-5 bucket(s)
-    // this call crossed into.
+    // Returns the item's new total owned count after adding effectiveCount units.
     _addIngsItem(attrHandler, itemName, count) {
         let item = WuxGoods.Get(itemName);
         if (item == undefined) return 0;
@@ -3722,6 +3728,8 @@ class CraftingInspectPopupAttributeHandler extends ItemInspectPopupAttributeHand
 
     setCatalogTabs(inventoryTitle) {
         super.setCatalogTabs(inventoryTitle);
+        this.closeShop();
+        if (this.isFromShop) InspectCart.clear(this.attrHandler);
         this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectType", "CraftView"), "on");
         this.attrHandler.addUpdate(WuxDef.GetVariable("Popup_InspectSelectType", "NoCart"), "on");
         this.writeCraftView();
@@ -3829,14 +3837,15 @@ class CraftingInspectionPopup extends InspectionPopup {
 
     // What the set-up sidebar shows (printCraftSetup, WuxGS-Base.js), by Popup_CraftSetup
     // suffix. setup: WuxCrafting.GetSetup's, or undefined for the fields' names alone.
-    static getSetupFields(setup) {
+    // pickPage: the page of its goods for "any" parts.
+    static getSetupFields(setup, pickPage) {
         let recipe = setup != undefined ? setup.recipe : {name: "0", bulk: 0};
         let ways = setup != undefined ? setup.ways : [];
         // Untrained: By hand still shows, unlit, as the way it would be made.
         let isShown = way => ways.includes(way) || (way === "hand" && ways.length === 0);
         let fields = {
             "": recipe.name, kind: recipe.isBlueprint ? "blueprint" : "recipe",
-            way: "hand", material: "0", count: "1", max: " ", matneed: `${recipe.bulk} bulk`, mattext: " ", matnote: "0", matmissing: "0", kitmissing: "0",
+            way: "hand", material: "0", count: "1", max: " ", matneed: `${recipe.bulk} bulk`, mattext: " ", matnote: "0", canshop: "0",
             check: " ", work: " ", state: "0", status: " "
         };
         ["hand", "magic"].forEach(way => {
@@ -3853,12 +3862,13 @@ class CraftingInspectionPopup extends InspectionPopup {
             let part = setup != undefined ? setup.parts[i - 1] : undefined;
             fields[`partstate${i}`] = part == undefined ? "0" : part.have < part.need ? "few" : "ok";
             fields[`part${i}`] = part == undefined ? " " : part.label;
-            fields[`parthave${i}`] = part == undefined ? " " : `need ${part.need}, have ${part.have}`;
+            fields[`parthave${i}`] = part == undefined ? " " : `need ${part.need}, ${part.isPicked ? "picked" : "have"} ${part.have}`;
         }
+        Object.assign(fields, CraftingInspectionPopup.getPickFields(setup != undefined ? setup.picks : undefined, pickPage));
         if (setup != undefined) {
             Object.assign(fields, {
                 way: setup.way, material: setup.material || "0", count: `${setup.count}`, mattext: setup.materialText, matnote: setup.materialNote || "0",
-                matmissing: setup.missingMaterial || "0", kitmissing: setup.missingKit || "0",
+                canshop: setup.missingMaterial || setup.missingKit || setup.parts.some(part => !part.isPicked && part.have < part.need) ? "on" : "0",
                 max: setup.maxCount > 0 ? `You have parts for ${setup.maxCount}` : "You don't have parts for one",
                 check: setup.check, work: setup.work, state: setup.state, status: setup.text
             });
@@ -3866,10 +3876,39 @@ class CraftingInspectionPopup extends InspectionPopup {
         return fields;
     }
 
-    // The choices made so far: {item, way, material, count}.
+    // The goods to pick from for a recipe's "any" parts (WuxCrafting.GetPicks): a line each
+    // with how many of it are picked, PickLines at a time. picks holds what the player
+    // changed, "0" while it is still picked for them.
+    static getPickFields(picks, page) {
+        let goods = picks != undefined ? picks.goods : [];
+        let pages = Math.max(1, Math.ceil(goods.length / WuxCrafting.PickLines));
+        let open = (page || 0) % pages;
+        let getRange = index => `${index * WuxCrafting.PickLines + 1} to ${Math.min(goods.length, (index + 1) * WuxCrafting.PickLines)}`;
+        let fields = {
+            picks: picks != undefined && picks.isSaved ? JSON.stringify([...picks.picks]) : "0", pickpage: `${open}`,
+            pickshow: goods.length > 0 ? "on" : "0", pickcount: picks != undefined ? `${picks.picked} of ${picks.need}` : " ",
+            pickrest: picks != undefined && picks.isShort ? "on" : "0",
+            pickmore: pages > 1 ? `Show ${getRange((open + 1) % pages)} of ${goods.length}` : "0"
+        };
+        for (let i = 1; i <= WuxCrafting.PickLines; i++) {
+            let entry = goods[open * WuxCrafting.PickLines + i - 1];
+            fields[`pickstate${i}`] = entry == undefined ? "0" : entry.count > 0 ? "on" : "off";
+            fields[`pickname${i}`] = entry == undefined ? " " : entry.name;
+            fields[`pickinfo${i}`] = entry == undefined ? " " : `${entry.group}, have ${entry.have}`;
+            fields[`picknum${i}`] = entry == undefined ? "0" : `${entry.count}`;
+        }
+        return fields;
+    }
+
+    // The choices made so far: {item, way, material, count, picks, pickPage}.
     readSetupChoice(attrHandler) {
         let read = suffix => attrHandler.parseString(CraftingInspectionPopup.getSetupVariable(suffix));
-        return {item: read(""), way: read("way"), material: read("material"), count: read("count")};
+        let picks;
+        try {
+            let saved = JSON.parse(read("picks"));
+            if (Array.isArray(saved)) picks = new Map(saved);
+        } catch (e) { /* "0" or blank: nothing picked by hand */ }
+        return {item: read(""), way: read("way"), material: read("material"), count: read("count"), picks: picks, pickPage: parseInt(read("pickpage")) || 0};
     }
 
     // Writes the set-up for the choices, or none ("0") without an item to make.
@@ -3880,19 +3919,21 @@ class CraftingInspectionPopup extends InspectionPopup {
             attrHandler.addUpdate(CraftingInspectionPopup.getSetupVariable("state"), "0");
             return;
         }
-        let fields = CraftingInspectionPopup.getSetupFields(WuxCrafting.GetSetup(recipe, character, choice));
+        let fields = CraftingInspectionPopup.getSetupFields(WuxCrafting.GetSetup(recipe, character, choice), choice.pickPage);
         for (let suffix in fields) {
             attrHandler.addUpdate(CraftingInspectionPopup.getSetupVariable(suffix), fields[suffix]);
         }
     }
 
-    // Changes one thing in the set-up: change(choice) edits or replaces the choices.
+    // Changes one thing in the set-up: change(choice, read) edits or replaces the choices.
+    // read(suffix) is what one of the set-up's fields shows.
     changeSetup(change) {
         let inspectPopup = this;
         this.addCharacterMods();
         this.attributeHandler.addGetAttrCallback(function (attrHandler) {
             let choice = inspectPopup.readSetupChoice(attrHandler);
-            inspectPopup.writeSetup(attrHandler, inspectPopup.readCharacter(attrHandler), change(choice) || choice);
+            inspectPopup.writeSetup(attrHandler, inspectPopup.readCharacter(attrHandler),
+                change(choice, suffix => attrHandler.parseString(CraftingInspectionPopup.getSetupVariable(suffix))) || choice);
         });
     }
 
@@ -3915,33 +3956,17 @@ class CraftingInspectionPopup extends InspectionPopup {
         });
     }
 
-    // A missing thing's link, on a card (Popup_CraftCard find1 and on) or in the set-up
-    // (Popup_CraftSetup findpart1 and on, findmat and findkit): open(sub) is given the shop
-    // page that sells it. Nothing in the crafting catalog changes.
-    findMissing(eventinfo, open) {
+    // The set-up's Shop for missing parts button: open(project) is given what is set up, for
+    // the shop page (WuxCrafting.GetShop).
+    shopForParts(open) {
         let inspectPopup = this;
-        let attributeHandler = this.attributeHandler;
-        let suffix = (eventinfo.sourceAttribute || "").toLowerCase().match(/find(part\d+|mat|kit|\d+)$/);
-        if (suffix == null) return;
-        let isCard = /^\d+$/.test(suffix[1]);
-        let textVar = isCard ? WuxDef.GetVariable("Popup_CraftCard", `missing${suffix[1]}`)
-            : CraftingInspectionPopup.getSetupVariable({mat: "matmissing", kit: "kitmissing"}[suffix[1]] || suffix[1]);
-        attributeHandler.addMod([WuxDef.GetVariable("Affinity"), WuxDef.GetVariable("AdvancedAffinity")]);
-        if (isCard) {
-            attributeHandler.addRepeatingSection(this.inspectPopupInventoryId);
-            attributeHandler.getRepeatingSection(this.inspectPopupInventoryId).addFieldNames([textVar]);
-        } else {
-            attributeHandler.addMod(textVar);
-        }
-        attributeHandler.addGetAttrCallback(function (attrHandler) {
-            let fieldName = textVar;
-            if (isCard) {
-                let repeater = attrHandler.getRepeatingSection(inspectPopup.inspectPopupInventoryId);
-                fieldName = repeater.getFieldName(repeater.getIdFromFieldName(eventinfo.sourceAttribute), textVar);
-            }
-            let text = attrHandler.parseString(fieldName);
-            let sub = ["", "0"].includes(text) ? undefined : WuxCrafting.GetCatalogPage(text, inspectPopup.readElements(attrHandler));
-            if (sub != undefined) open(sub);
+        this.addCharacterMods();
+        this.attributeHandler.addGetAttrCallback(function (attrHandler) {
+            let choice = inspectPopup.readSetupChoice(attrHandler);
+            let recipe = WuxCrafting.GetRecipe(choice.item);
+            if (recipe == undefined) return;
+            let character = inspectPopup.readCharacter(attrHandler);
+            open(WuxCrafting.MakeShopProject(WuxCrafting.GetSetup(recipe, character, choice), character));
         });
     }
 
@@ -4024,6 +4049,7 @@ class CraftingInspectionPopup extends InspectionPopup {
                 filter || attrHandler.parseString(viewVar("filter")), page != undefined);
             inspectPopup.setup(attrHandler);
             inspectPopup.inspectPopupAttrHandler.craftView = view;
+            inspectPopup.inspectPopupAttrHandler.isFromShop = inspectPopup.isFromShop;
             let choice = isNew ? {item: "0"} : inspectPopup.readSetupChoice(attrHandler);
             inspectPopup.inspectPopupAttrHandler.craftItem = choice.item;
             inspectPopup.writeSetup(attrHandler, character, choice);
@@ -4173,17 +4199,18 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
     let itemCatalogs;
     // The open popup (getOpenInspectionPopup), plus, for an item catalog, one popup
     // per other catalog its cart holds entries from, all sharing one handler. The
-    // open one is first: it closes the popup. callback(popups, addPopups): addPopups
+    // open one is first: it closes the popup. callback(popups, addPopups, project): addPopups
     // are the ones with something to add (the open item catalog may have nothing in
     // the cart, e.g. consumables bought from the Weapon tab). purchasing: nothing happens
-    // when the cart costs more than the player has.
+    // when the cart costs more than the player has. project: the crafting project the
+    // popup is shopping for (readShopProject), undefined for none.
     const getOpenInspectionPopups = function (callback, purchasing) {
         let attributeHandler = new WorkerAttributeHandler();
         attributeHandler.turnName = INSPECT_CART_TURN;
         if (purchasing) attributeHandler.addMod(WuxDef.GetVariable("Jin"));
         let selectTypeVariable = WuxDef.GetVariable("Popup_InspectSelectType");
         let jobViewVariable = WuxDef.GetVariable("Popup_InspectSelectType", "JobView");
-        attributeHandler.addMod([selectTypeVariable, WuxDef.GetVariable("Popup_Cart"), jobViewVariable]);
+        attributeHandler.addMod([selectTypeVariable, WuxDef.GetVariable("Popup_Cart"), jobViewVariable, getCraftShopVariable("data")]);
 
         attributeHandler.addGetAttrCallback(function (attrHandler) {
             let attributeHandler2 = new WorkerAttributeHandler();
@@ -4209,7 +4236,7 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
                     addPopups = popups.slice(1);
                 }
             }
-            callback(popups, addPopups);
+            callback(popups, addPopups, isItemCatalogSelectType(selectType) ? readShopProject(attrHandler) : undefined);
         });
         attributeHandler.run();
     };
@@ -4319,13 +4346,15 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
         // trips: Loading=1 -> getSectionIDs -> getAttrs -> one setAttrs carrying the rows,
         // the reveal and Loading=0 together (InspectionPopup.openItemCatalog).
         // itemView (optional): the open sub category (WuxGearSets), with its category's list.
-        // search (optional): these rows are one of a search's pages (makeCatalogSearch).
-        openItemCatalogWithLoadingScreen = function (kind, inventoryTitle, inventoryItems, addType, itemCache, itemView, search) {
+        // search (optional): these rows are one of a search's pages (makeCatalogSearch); shop
+        // (optional): one of the pages for a crafting project's parts (makeCraftShop).
+        openItemCatalogWithLoadingScreen = function (kind, inventoryTitle, inventoryItems, addType, itemCache, itemView, search, shop) {
             let catalog = getItemCatalogs()[kind];
             let attributeHandler = new WorkerAttributeHandler();
             let inspectPopup = new catalog.popupClass(attributeHandler);
             inspectPopup.itemView = itemView;
             inspectPopup.search = search;
+            inspectPopup.shop = shop;
             inspectPopup.open(inventoryTitle, inventoryItems, addType, itemCache);
             let loader = new LoadingScreenHandler(attributeHandler, {hideWithLastWrite: true});
             loader.run();
@@ -4520,6 +4549,7 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
                 [attrHandler.parseString(WuxDef.GetVariable("Popup_InspectAddType")),
                     attrHandler.parseString(WuxDef.GetVariable("Popup_InspectAddType", "2"))]);
             InspectCart.writeItemCart(attrHandler, cart);
+            writeShopCart(attrHandler, cart);
         },
         // What a quantity change needs beyond the row: the cart, the popup type and
         // Add/Purchase types it records, and Jin for the affordability check.
@@ -4542,10 +4572,18 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
             let itemCountVar = WuxDef.GetVariable("Popup_ItemSelectCount");
             attributeHandler.getRepeatingSection("ItemPopupValues").addFieldNames([WuxDef.GetVariable("Popup_ItemSelectName"), itemCountVar]);
             addItemSelectionMods(attributeHandler);
+            addShopCartMods(attributeHandler);
 
             attributeHandler.addGetAttrCallback(function (attrHandler) {
                 let repeater = attrHandler.getRepeatingSection("ItemPopupValues");
                 let selectedId = repeater.getIdFromFieldName(eventinfo.sourceAttribute);
+                if (attrHandler.parseString(getCraftShopVariable(WuxDef._max)) === "on") {
+                    let partIndex = parseInt(attrHandler.parseString(repeater.getFieldName(selectedId, getCraftShopVariable("part")))) - 1;
+                    let itemName = attrHandler.parseString(repeater.getFieldName(selectedId, WuxDef.GetVariable("Popup_ItemSelectName")));
+                    if (isNaN(partIndex) || itemName === "") return;
+                    setShopCart(attrHandler, (project, counts) => WuxCrafting.PickShopItem(project, counts, partIndex, itemName));
+                    return;
+                }
 
                 let countField = repeater.getFieldName(selectedId, itemCountVar);
                 let newCount = (attrHandler.parseInt(countField) || 0) > 0 ? 0 : 1;
@@ -4563,20 +4601,42 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
         // entries, all in one write; the technique catalogs have just the one.
         addSelectedInspectElement = function () {
             Debug.Log("Add SelectedInspection");
-            getOpenInspectionPopups((inspectPopups, addPopups) => {
+            getOpenInspectionPopups((inspectPopups, addPopups, project) => {
                 addPopups.forEach(inspectPopup => inspectPopup.addItem());
-                inspectPopups[0].close();
-                inspectPopups[0].attributeHandler.run();
+                finishAdding(inspectPopups[0], project);
             });
         },
 
         addSelectedInspectElement2 = function () {
             Debug.Log("Add SelectedInspection 2");
-            getOpenInspectionPopups((inspectPopups, addPopups) => {
+            getOpenInspectionPopups((inspectPopups, addPopups, project) => {
                 addPopups.forEach(inspectPopup => inspectPopup.addItem2());
-                inspectPopups[0].close();
-                inspectPopups[0].attributeHandler.run();
+                finishAdding(inspectPopups[0], project);
             }, true);
+        },
+
+        // What was picked is in the lists: the popup closes, or goes back to the crafting
+        // project it was shopping for, set to use the material that was bought.
+        finishAdding = async function (inspectPopup, project) {
+            if (project == undefined) {
+                inspectPopup.close();
+                inspectPopup.attributeHandler.run();
+                return;
+            }
+            let attributeHandler = inspectPopup.attributeHandler;
+            attributeHandler.addMod(WuxDef.GetVariable("Popup_Cart"));
+            attributeHandler.addGetAttrCallback(function (attrHandler) {
+                let shop = WuxCrafting.GetShop(project, InspectCart.counts(InspectCart.read(attrHandler)));
+                let materialPart = shop.parts.findIndex(part => part.isMaterial);
+                let material = materialPart >= 0 ? WuxCrafting.GetShopChosen(shop, materialPart)[0] : undefined;
+                if (material != undefined) attrHandler.addUpdate(CraftingInspectionPopup.getSetupVariable("material"), material.name);
+                // In the same write, so a second press finds nothing to add.
+                InspectCart.clear(attrHandler);
+            });
+            let characterId = getActiveCharacterId();
+            await attributeHandler.run();
+            if (characterId) setActiveCharacterId(characterId);
+            return openCraftingCatalog(undefined, undefined, false, true);
         };
 
     // Every Gear page catalog's category (Equipment, Gear, Goods, Goods for Gear, Foods,
@@ -4642,9 +4702,12 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
             let pageKey = attrHandler.parseString(pageVar);
             let box = attrHandler.parseString(showVar);
             if (box === "Items") {
-                let page = getItemPage(pageKey);
+                // From a shop page, as from its tabs' first materials.
+                let isShop = pageKey === CRAFT_SHOP_PAGE;
+                let page = isShop ? getFirstMaterialPage() : getItemPage(pageKey);
                 if (page == undefined) return;
-                if (isBlank) openItemPage(page);
+                if (isBlank && isShop) openShopPage();
+                else if (isBlank) openItemPage(page);
                 else openItemSearch(text, index, page, openNumber);
             } else if (box === "Styles") {
                 let [styleKey, skillTitle] = pageKey.split("|");
@@ -4693,9 +4756,13 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
     // The crafting catalog (CraftingInspectionPopup), one sub category at a time like the
     // shops'. New Project starts it on the first; its list and tabs reopen it with one of
     // the two changed.
-    const openCraftingCatalog = function (page, filter, isNew) {
+    // isFromShop: coming back from a project's shop page, whose cart is emptied.
+    const openCraftingCatalog = function (page, filter, isNew, isFromShop) {
+        takeCatalogOpenNumber();
         let attributeHandler = new WorkerAttributeHandler();
-        new CraftingInspectionPopup(attributeHandler).open(page, filter, isNew);
+        let inspectPopup = new CraftingInspectionPopup(attributeHandler);
+        inspectPopup.isFromShop = isFromShop;
+        inspectPopup.open(page, filter, isNew);
         let loader = new LoadingScreenHandler(attributeHandler, {hideWithLastWrite: true});
         return loader.run();
     };
@@ -4722,11 +4789,121 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
         new CraftingInspectionPopup(attributeHandler).pickItem(eventinfo);
         return attributeHandler.run();
     };
-    // Something missing was pressed: the crafting catalog becomes the shop, on its page.
-    const findCraftingPart = function (eventinfo) {
+    // The set-up's Shop for missing parts button.
+    const openCraftShop = function () {
+        let openNumber = takeCatalogOpenNumber();
         let attributeHandler = new WorkerAttributeHandler();
-        new CraftingInspectionPopup(attributeHandler).findMissing(eventinfo, openItemPage);
+        new CraftingInspectionPopup(attributeHandler).shopForParts(project =>
+            showShopPage(project, { s: getCatalogSectionForTitle(getFirstMaterialPage().type.getTitle()), e: [] }, 0, openNumber));
         return attributeHandler.run();
+    };
+    const getFirstMaterialPage = function () {
+        return WuxGearSets.GetTypes().filter(type => type.group === "GoodsType").flatMap(type => WuxGearSets.GetSubCategories(type))[0];
+    };
+    // A page of the open project's shop: a line in its sidebar, or the one open last (its tab).
+    const openShopPage = function (line) {
+        let openNumber = takeCatalogOpenNumber();
+        let pageVar = getCraftShopVariable("page");
+        let attributeHandler = new WorkerAttributeHandler();
+        attributeHandler.addMod([pageVar, getCraftShopVariable("data"), WuxDef.GetVariable("Popup_Cart")]);
+        attributeHandler.addGetAttrCallback(function (attrHandler) {
+            let project = readShopProject(attrHandler);
+            if (project == undefined || !isLatestCatalogOpen(openNumber)) return;
+            showShopPage(project, InspectCart.read(attrHandler), (line || attrHandler.parseInt(pageVar) || 1) - 1, openNumber);
+        });
+        return attributeHandler.run();
+    };
+    const showShopPage = function (project, cart, index, openNumber) {
+        let shop = makeCraftShop(project, cart, index, openNumber);
+        openItemCatalogWithLoadingScreen("Item", getFirstMaterialPage().type.getTitle(), shop.rows, ["Add Items", "Purchase Items"],
+            shop.itemCache, undefined, undefined, shop);
+    };
+    // The page on line index (0: everything missing): its rows, and what its tab and sidebar
+    // show (writeShop). The parts are counted without the cart, so lines never move while
+    // shopping. Only a part that one item would do for shows its card on the first page; any
+    // other has a button for each of its sub categories there.
+    const makeCraftShop = function (project, cart, index, openNumber) {
+        let counted = WuxCrafting.GetShop(project, InspectCart.counts(cart));
+        let { title, parts } = WuxCrafting.GetShop(project, new Map());
+        let lines = WuxCrafting.GetShopLines(parts);
+        let open = lines[index] || lines[0];
+        let itemCache = new Map();
+        let rows = [];
+        let addHead = (partIndex, text, fields) => {
+            let head = makeCatalogDivider(text, "", getShopShortText(parts[partIndex]), "none");
+            head.shop = Object.assign({part: partIndex + 1}, fields);
+            rows.push(head);
+        };
+        let addCards = (partIndex, names) => names.forEach(name => {
+            let database = getItemCatalogs()[getCatalogKindForItem(name)].database;
+            itemCache.set(name, database.Get(name));
+            let row = new InspectionInventoryItem(name, name, false, "", 0, []);
+            row.shop = Object.assign({part: partIndex + 1}, getShopRowFields(counted, partIndex, name));
+            rows.push(row);
+        });
+        if (open.part >= 0) {
+            addHead(open.part, open.sub != undefined ? `${parts[open.part].label} \u00b7 ${open.title}` : open.title,
+                getShopRowFields(counted, open.part, ""));
+            addCards(open.part, open.names);
+        } else {
+            parts.forEach((part, partIndex) => {
+                if (part.short === 0) return;
+                let fields = getShopRowFields(counted, partIndex, "");
+                lines.filter(line => line.part === partIndex && line.sub != undefined).forEach((line, choice) => {
+                    fields[`pick${choice + 1}`] = `${line.title} \u00b7 ${line.names.length}`;
+                    fields[`pickto${choice + 1}`] = lines.indexOf(line) + 1;
+                });
+                addHead(partIndex, part.label, fields);
+                if (part.names.length === 1) addCards(partIndex, part.names);
+            });
+        }
+        let missingCount = parts.filter(part => part.short > 0).length;
+        if (rows.length === 0) rows.push(makeCatalogDivider("You have everything you need", "", " ", "none"));
+        return {project: project, cart: cart, title: title, parts: parts, lines: lines, index: lines.indexOf(open), openNumber: openNumber,
+            rows: rows, itemCache: itemCache, missingCount: missingCount,
+            found: `${missingCount} of ${parts.length} parts missing for ${title}`, still: WuxCrafting.GetShopMissingText(counted)};
+    };
+    const getCatalogKindForItem = function (name) {
+        return CATALOG_KINDS[WuxGearSets.GetTypes().find(type => WuxGearSets.GetSubCategories(type).some(sub => sub.itemNames.includes(name))).group];
+    };
+    // A sub category's button on the first page.
+    const openShopChoice = function (eventinfo) {
+        let choice = (eventinfo.sourceAttribute || "").toLowerCase().match(/pickgo(\d+)$/);
+        if (choice == null) return;
+        let lineVar = getCraftShopVariable(`pickto${choice[1]}`);
+        let attributeHandler = new WorkerAttributeHandler();
+        attributeHandler.addRepeatingSection("ItemPopupValues");
+        attributeHandler.getRepeatingSection("ItemPopupValues").addFieldNames([lineVar]);
+        attributeHandler.addGetAttrCallback(function (attrHandler) {
+            let repeater = attrHandler.getRepeatingSection("ItemPopupValues");
+            let line = attrHandler.parseInt(repeater.getFieldName(repeater.getIdFromFieldName(eventinfo.sourceAttribute), lineVar));
+            if (line > 0) openShopPage(line);
+        });
+        return attributeHandler.run();
+    };
+    // Changes the cart while shopping for a project: change(project, counts) gives the new
+    // counts, and each new item is added by the catalog that sells it.
+    const setShopCart = function (attrHandler, change) {
+        let project = readShopProject(attrHandler);
+        if (project == undefined) return;
+        let cart = InspectCart.read(attrHandler);
+        change(project, InspectCart.counts(cart)).forEach((count, name) => InspectCart.setItemCount(cart, name, count,
+            getItemCatalogs()[getCatalogKindForItem(name)].selectType, ["Add Items", "Purchase Items"]));
+        InspectCart.writeItemCart(attrHandler, cart);
+        writeShopCart(attrHandler, cart);
+    };
+    // The button over the first page: every missing part that needs no choice.
+    const selectAllShopParts = function () {
+        let attributeHandler = new WorkerAttributeHandler();
+        attributeHandler.turnName = INSPECT_CART_TURN;
+        attributeHandler.addMod([WuxDef.GetVariable("Popup_Cart"), WuxDef.GetVariable("Jin")]);
+        attributeHandler.addRepeatingSection("ItemPopupValues");
+        addShopCartMods(attributeHandler);
+        attributeHandler.addGetAttrCallback(attrHandler => setShopCart(attrHandler, WuxCrafting.PickShopParts));
+        return attributeHandler.run();
+    };
+    const leaveCraftShop = function () {
+        return openCraftingCatalog(undefined, undefined, false, true);
     };
     const changeCraftingSetup = function (change) {
         let attributeHandler = new WorkerAttributeHandler();
@@ -4742,6 +4919,20 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
             CraftingInspectionPopup.getSetupVariable(`mat_${entry.key}`).toLowerCase() === source);
         if (material == undefined) return;
         return changeCraftingSetup(choice => Object.assign(choice, {material: material.name}));
+    };
+    // A line of the goods to pick from: one more, one fewer, or an amount typed in.
+    const pickCraftingGoods = function (eventinfo) {
+        let source = (eventinfo.sourceAttribute || "").toLowerCase().match(/pick(up|down|num)(\d+)$/);
+        if (source == null) return;
+        return changeCraftingSetup((choice, read) => Object.assign(choice, {pickChange: Object.assign({name: read(`pickname${source[2]}`)},
+            source[1] === "num" ? {count: read(`picknum${source[2]}`)} : {step: source[1] === "up" ? 1 : -1})}));
+    };
+    // Clear ("clear") and Pick the rest ("fill").
+    const changeCraftingPicks = function (change) {
+        return changeCraftingSetup(choice => Object.assign(choice, {pickChange: {[change]: true}}));
+    };
+    const turnCraftingPickPage = function () {
+        return changeCraftingSetup(choice => Object.assign(choice, {pickPage: choice.pickPage + 1}));
     };
     // step 0: the amount was typed in.
     const stepCraftingCount = function (step) {
@@ -5803,7 +5994,7 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
         let countVar = WuxDef.GetVariable("Popup_ItemSelectCount");
         attributeHandler.addMod([selectTypeVariable, selectedListVariable, WuxDef.GetVariable("Popup_Cart"), WuxDef.GetVariable("Jin")]);
         attributeHandler.addRepeatingSection("ItemPopupValues");
-        attributeHandler.getRepeatingSection("ItemPopupValues").addFieldNames([nameVar, countVar]);
+        addShopCartMods(attributeHandler);
         attributeHandler.addRepeatingSection("TechPopupValues");
         attributeHandler.getRepeatingSection("TechPopupValues").addFieldNames([nameVar]);
 
@@ -5857,6 +6048,7 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
                 attrHandler.addUpdate(repeater.getFieldName(id, WuxDef.GetVariable("Popup_ItemSelectIsOn")), newCount > 0 ? "on" : "0");
             });
             InspectCart.writeItemCart(attrHandler, cart);
+            writeShopCart(attrHandler, cart);
         });
         attributeHandler.run();
     };
@@ -5896,10 +6088,17 @@ var WuxWorkerInspectPopup = WuxWorkerInspectPopup || (function () {
         OpenCraftingCategory: openCraftingCategory,
         SetCraftingFilter: setCraftingFilter,
         PickCraftingItem: pickCraftingItem,
-        FindCraftingPart: findCraftingPart,
+        OpenCraftShop: openCraftShop,
+        OpenShopPage: openShopPage,
+        OpenShopChoice: openShopChoice,
+        SelectAllShopParts: selectAllShopParts,
+        LeaveCraftShop: leaveCraftShop,
         SetCraftingWay: setCraftingWay,
         SetCraftingMaterial: setCraftingMaterial,
         StepCraftingCount: stepCraftingCount,
+        PickCraftingGoods: pickCraftingGoods,
+        ChangeCraftingPicks: changeCraftingPicks,
+        TurnCraftingPickPage: turnCraftingPickPage,
         StartCraftingProject: startCraftingProject,
         DeleteCraftingProject: deleteCraftingProject,
         CollectCraftingProject: collectCraftingProject,

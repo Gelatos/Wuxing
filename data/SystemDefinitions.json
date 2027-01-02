@@ -1118,7 +1118,7 @@
       "Name": "CraftCard",
       "Title": "Crafting",
       "Group": "Popup",
-      "Description": "A crafting catalog card: whether the character can make the item (state: ready, parts or untrained) with the line saying so (status), its check, work and needs, how many things are missing (missing) with a line for each (missing1 and on) and its button (find1 and on), which opens the shop page that sells it, and the Select button (pick)."
+      "Description": "A crafting catalog card: whether the character can make the item (state: ready, parts or untrained) with the line saying so (status), its check, work and needs, how many things are missing (missing) with a line for each (missing1 and on), and the Select button (pick)."
     },
     {
       "Name": "CatalogSearch",
@@ -1130,7 +1130,13 @@
       "Name": "CraftSetup",
       "Title": "Set-up",
       "Group": "Popup",
-      "Description": "The crafting catalog's set-up: the selected item (0 for none) and its kind (blueprint or recipe), the choices made (way: hand or magic, material, count) with their buttons (hand, magic, mat_<material>, up, down, start), and what comes of them: which ways and materials show and are lit, what the material is (mattext) and anything wrong with it (matnote), a missing material or kit (matmissing, kitmissing, 0 for none) with the buttons that open the shop page selling it (findmat, findkit, and findpart1 and on for components), how many there are parts for (max), each component with what is needed and owned (part1 and on), the check, the work, and whether everything is there (state, status)."
+      "Description": "The crafting catalog's set-up: the selected item (0 for none) and its kind (blueprint or recipe), the choices made (way: hand or magic, material, count) with their buttons (hand, magic, mat_<material>, up, down, start), and what comes of them: which ways and materials show and are lit, what the material is (mattext) and anything wrong with it (matnote), the button that opens a shop page for what is missing (shop, there while canshop is on), how many there are parts for (max), each component with what is needed and owned (part1 and on), the check, the work, and whether everything is there (state, status)."
+    },
+    {
+      "Name": "CraftShop",
+      "Title": "Shop for missing parts",
+      "Group": "Popup",
+      "Description": "The shop page for a crafting project's missing parts: the project it is for (data) and its name, its tab (tab: on, off or 0) and the button going back to it (return), whether a shop page is open (_max), the line open last (page), the bar over the first page (bar, found) with its button that picks every part needing no choice (all), what the cart leaves missing (still), the way back to the set-up (back), and a line in the sidebar for each part or sub category: its name, headings, count, lit flag and button (name1, head1, part1, have1, count1, sub1, lit1, go1 and on). In each card row: the part it is for (part), the amount its Select button picks (amount), what was chosen for a part with several options (chosen), and the buttons for its sub categories with the line each opens (pick1, pickgo1, pickto1 and on)."
     },
     {
       "Name": "PerkTab",
@@ -2911,7 +2917,7 @@
     {
       "Name": "CraftingRecipe",
       "Group": "System",
-      "Description": "When crafting you will make a series of skill checks to determine your success in crafting. In addition, you will need the listed materials and components to successfully make this item. Alchemy recipes also need an Alchemy Kit, and Glyphwork recipes need Glyph Brushes."
+      "Description": "When crafting you will make a series of skill checks to determine your success in crafting. In addition, you will need the listed materials and components to successfully make this item. Alchemy recipes also need an Alchemy Kit, Glyphwork recipes need Glyph Brushes, and meals need Kitchen's Tools."
     },
     {
       "Name": "CraftSkillCheck",
