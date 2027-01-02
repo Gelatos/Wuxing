@@ -2176,6 +2176,9 @@ class ItemDataAttributeHandler extends DatabaseItemAttributeHandler {
 			// Tooltip text is piggybacked onto ItemTrait's max slot instead of a separate attribute.
 			this.attrHandler.addUpdate(this.getVariable("ItemTrait", WuxDef._max), displayData.getTraitsDescriptions("\n"));
 		}
+		if (displayData.location != "") {
+			this.attrHandler.addUpdate(this.getVariable("ItemLocation"), displayData.location);
+		}
 		if (displayData.craftData.length > 0) {
 			this.attrHandler.addUpdate(this.getVariable("ItemCraft"), displayData.getCraftingDescriptions("\n"));
 			// Tooltip text is piggybacked onto ItemCraft's max slot instead of a separate attribute.
@@ -2194,6 +2197,7 @@ class ItemDataAttributeHandler extends DatabaseItemAttributeHandler {
 		this.attrHandler.addUpdate(this.getVariable("ItemCraft"), 0);
 		this.attrHandler.addUpdate(this.getVariable("ItemCraft", WuxDef._max), 0);
 		this.attrHandler.addUpdate(this.getVariable("ItemPerFive"), "0");
+		this.attrHandler.addUpdate(this.getVariable("ItemLocation"), 0);
 		// Explicitly reset both More Info buttons' own triggers (Worker-Gear.js's
 		// openItemMoreInfo reads these same two) on every row rebuild - same
 		// defensive fix as clearTechniqueInfo's equivalent reset, learned the

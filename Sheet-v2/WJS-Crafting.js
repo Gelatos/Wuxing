@@ -33,7 +33,7 @@ var WuxCrafting = WuxCrafting || (function () {
     const SAVOURY_DC = 12;
     // What doesn't count as food for a meal: these sub categories (WuxGearSets) of the
     // ingredients. Cooking Bases has Water, which alone would make a meal.
-    const INEDIBLE = ["Toxins", "Volatiles", "Cooking Bases"];
+    const INEDIBLE = ["Toxic Plants", "Venoms and Minerals", "Volatiles", "Cooking Bases"];
     // The sub categories the shop offers for a meal's "any ingredient": one of each kind of
     // food, as all of them are too many buttons.
     const ANY_FOOD_SUBS = ["Grains", "Meat", "Orchard Fruit", "Garden Vegetables", "Spices", "All Sugars"];

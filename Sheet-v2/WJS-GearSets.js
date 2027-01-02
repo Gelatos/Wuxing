@@ -4,9 +4,10 @@
 // Picking one lists only its items (WuxWorkerInspectPopup.OpenItemSubCategory).
 //
 // A category is an EquipmentType, ConsuType, GearType, GoodsType, FoodType or IngType
-// definition. Each of its sub categories holds the items of some Categories (the
-// Category column in Gear, Consumables and Goods), and/or items by name, for items
-// without a Category of their own. An item no sub category holds goes in the one
+// definition, whose description names its items' Groups ("group:Drug;Poison"). Each of its
+// sub categories holds the items of some Categories (the Category column in Gear,
+// Consumables and Goods) or Groups, and/or items by name, for items without either of
+// their own. An item no sub category holds goes in the one
 // marked rest, else in an "Other" added at the end, so a new item always shows.
 var WuxGearSets = WuxGearSets || (function () {
     'use strict';
@@ -97,7 +98,10 @@ var WuxGearSets = WuxGearSets || (function () {
             {title: "Caffeine", categories: ["Caffeine"]},
             {title: "Alcohol", categories: ["Alcohol"]}
         ],
-        FoodType_Drug: [{title: "Drugs", rest: true}],
+        FoodType_Drug: [
+            {title: "Drugs", rest: true},
+            {title: "Poisons", groups: ["Poison"]}
+        ],
         IngType_Compound: [
             {title: "Cooking Bases", categories: ["Gelatin", "Oil"], rest: true},
             {title: "Volatiles", categories: ["Explosive"], names: ["Ignarock"]}
@@ -107,7 +111,9 @@ var WuxGearSets = WuxGearSets || (function () {
             {heading: "Seasoning", title: "Spices", categories: ["Pepper", "Ginger", "Garlic", "Yeast"], names: ["Turmeric", "Wild Sage", "Bog Myrtle"]},
             {heading: "Herbs", title: "Remedies", categories: ["Caswinnis", "Endura"], rest: true},
             {heading: "Herbs", title: "Stimulants", categories: ["Energy", "Joza Leaf"], names: ["Ginseng"]},
-            {heading: "Herbs", title: "Toxins", names: ["Nightshade", "Larkspur", "Bog Onion", "Rage Fruit", "Rhynoseed", "Yidash", "Poison Dart Frog Toxin"]}
+            {heading: "Poisonous", title: "Toxic Plants", names: ["Nightshade", "Larkspur", "Bog Onion", "Rage Fruit", "Rhynoseed", "Yidash",
+                "Henbane", "Ergot", "Arum Root", "Webcap", "Datura", "Wormwood", "Oleander", "Moonseed", "Hemlock"]},
+            {heading: "Poisonous", title: "Venoms and Minerals", names: ["Poison Dart Frog Toxin", "Pufferfish Liver", "Viper Venom", "Cinnabar", "Arsenic", "Lead"]}
         ],
         IngType_Protein: [
             {heading: "Animal", title: "Meat", categories: ["Meat"]},
@@ -160,7 +166,7 @@ var WuxGearSets = WuxGearSets || (function () {
         getTypeItems = function (type) {
             let filters = type.descriptions.map(description => description.split(":"))
                 .filter(parts => parts.length === 2)
-                .map(parts => new DatabaseFilterData(parts[0], parts[1]));
+                .map(parts => new DatabaseFilterData(parts[0], parts[1].split(";")));
             let database = GOODS_GROUPS.includes(type.group) ? WuxGoods : WuxItems;
             return database.Filter(filters).filter(item => item != undefined);
         },
@@ -171,15 +177,16 @@ var WuxGearSets = WuxGearSets || (function () {
             if (subCategoryCache[type.name] == undefined) {
                 let subs = (SUB_CATEGORIES[type.name] || []).map(sub => ({
                     type: type, key: Format.ToFieldName(sub.title), title: sub.title, heading: sub.heading || "",
-                    categories: sub.categories || [], names: sub.names || [], rest: sub.rest === true, itemNames: []
+                    categories: sub.categories || [], groups: sub.groups || [], names: sub.names || [], rest: sub.rest === true, itemNames: []
                 }));
                 getTypeItems(type).forEach(item => {
                     let sub = subs.find(entry => entry.names.includes(item.name))
                         || (item.category ? subs.find(entry => entry.categories.includes(item.category)) : undefined)
+                        || subs.find(entry => entry.groups.includes(item.group))
                         || subs.find(entry => entry.rest);
                     if (sub == undefined) {
                         sub = {type: type, key: Format.ToFieldName(OTHER), title: OTHER, heading: "",
-                            categories: [], names: [], rest: true, itemNames: []};
+                            categories: [], groups: [], names: [], rest: true, itemNames: []};
                         subs.push(sub);
                     }
                     sub.itemNames.push(item.name);

@@ -6563,6 +6563,7 @@ input.wuxFeatureHeader-flag[value^="Beverage"] + .wuxFeatureHeaderDisplayInfoAct
 input.wuxFeatureHeader-flag[value^="Basic Meal"] + .wuxFeatureHeaderDisplayInfoActionType,
 input.wuxFeatureHeader-flag[value^="Meal"] + .wuxFeatureHeaderDisplayInfoActionType,
 input.wuxFeatureHeader-flag[value^="Drug"] + .wuxFeatureHeaderDisplayInfoActionType,
+input.wuxFeatureHeader-flag[value^="Poison"] + .wuxFeatureHeaderDisplayInfoActionType,
 .wuxFeatureHeader-Item,
 .sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Item
 {
@@ -10314,18 +10315,6 @@ Roll template modified roll button
 .sheet-rolltemplate-attackBox a[href="#"]:focus
 {
     color: #ff9ed8 !important;
-}
-
-/* Technique results: the check line's "passed" / "failed" (TechniqueUseResolver.getCheckOutcome). */
-.sheet-rolltemplate-systemInfoBox .sheet-wuxPassed,
-.sheet-rolltemplate-attackBox .sheet-wuxPassed
-{
-    color: #7ee07a;
-}
-.sheet-rolltemplate-systemInfoBox .sheet-wuxFailed,
-.sheet-rolltemplate-attackBox .sheet-wuxFailed
-{
-    color: #ff7b72;
 }
 
 /* Technique results (System Info box only, not the Aux box): hover-text values are bold, with a
@@ -15384,7 +15373,8 @@ div.wuxButton.wuxManualButton:hover span {
 .wuxFeatAccent-flag[value^="Beverage"] + .wuxFeatCard,
 .wuxFeatAccent-flag[value^="Basic Meal"] + .wuxFeatCard,
 .wuxFeatAccent-flag[value^="Meal"] + .wuxFeatCard,
-.wuxFeatAccent-flag[value^="Drug"] + .wuxFeatCard
+.wuxFeatAccent-flag[value^="Drug"] + .wuxFeatCard,
+.wuxFeatAccent-flag[value^="Poison"] + .wuxFeatCard
 {
     border-left-color: #83ffcf;
 }
@@ -15398,7 +15388,8 @@ div.wuxButton.wuxManualButton:hover span {
 .wuxFeatChip-flag[value^="Beverage"] + .wuxFeatChip,
 .wuxFeatChip-flag[value^="Basic Meal"] + .wuxFeatChip,
 .wuxFeatChip-flag[value^="Meal"] + .wuxFeatChip,
-.wuxFeatChip-flag[value^="Drug"] + .wuxFeatChip
+.wuxFeatChip-flag[value^="Drug"] + .wuxFeatChip,
+.wuxFeatChip-flag[value^="Poison"] + .wuxFeatChip
 {
     background-color: #83ffcf;
 }
@@ -16789,7 +16780,7 @@ div.wuxButton.wuxManualButton:hover span {
 }
 
 /* Use on the drinks and drugs that do something (useButton, WuxGS-Base.js): the items of
-   WuxActiveEffects (WJS-ActiveEffects.js), by name. */
+   WuxActiveEffects (WJS-ActiveEffects.js), by name, and every poison. */
 .wuxGearUse
 {
     display: none;
@@ -16802,7 +16793,9 @@ div.wuxButton.wuxManualButton:hover span {
 .wuxGearUse-flag[value="Cacao Drink"] + .wuxGearUse,
 .wuxGearUse-flag[value="Coffee"] + .wuxGearUse,
 .wuxGearUse-flag[value="Jade Tea"] + .wuxGearUse,
-.wuxGearUse-flag[value="Victoria Tea"] + .wuxGearUse
+.wuxGearUse-flag[value="Victoria Tea"] + .wuxGearUse,
+.wuxGearUse-flag[value="Antidote"] + .wuxGearUse,
+.wuxGearUseGroup-flag[value^="Poison"] + .wuxGearUse-flag + .wuxGearUse
 {
     display: block;
 }
@@ -17194,6 +17187,20 @@ div.wuxButton.wuxManualButton:hover span {
 .wuxCharacterSheet .wuxFloatSidebar .wuxSidebarEffect .wuxSidebarEndButton:hover
 {
     border-color: #f0cd7f;
+}
+
+.wuxSidebarPoisonKind
+{
+    color: #f2a196;
+    font-size: 11px;
+    font-weight: bold;
+    line-height: 1.4;
+}
+
+.wuxCharacterSheet .wuxFloatSidebar .wuxSidebarPoison .wuxSidebarTreatButton
+{
+    border-color: #8a6a3a;
+    background: linear-gradient(to bottom, #4a3520, #33230f);
 }
 
 .wuxSidebarExhausted
@@ -27996,7 +28003,7 @@ input[type=hidden].wuxPageSet-Flag[value="Advancement"] ~ .wuxSheetBody .wuxAdvE
     border-bottom-color: #f0a08e;
 }
 
-/* Technique card buttons: Use, Target Effects, Consume Resources, Set Token Stats. */
+/* Technique card buttons: Use, Target Effects, Pay Cost, Set Token Stats. */
 .sheet-rolltemplate-technique .sheet-wuxFeatCard .sheet-wuxFeatureUseBlock a[href^="!"] {
     display: inline-block;
     margin: 4px 4px 2px 0;
@@ -28436,4 +28443,191 @@ input[type=hidden].wuxPageSet-Flag[value="Advancement"] ~ .wuxSheetBody .wuxAdvE
 .sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxOptEntryText {
     font-size: 11px;
     line-height: 1.4;
+}
+
+/* A clickable name in a list, such as a material to search for. */
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxOptItem {
+    display: inline-block;
+    margin: 0 3px 3px 0;
+}
+
+.sheet-rolltemplate-systemInfoBox .sheet-wuxTitle .sheet-wuxOptItem a[href^="!"] {
+    background-color: #1d1610 !important;
+    border: 1px solid #6b5530 !important;
+    border-radius: 3px !important;
+    color: #f0cd7f !important;
+    font-size: 10.5px !important;
+    padding: 0px 4px !important;
+    text-decoration: none !important;
+}
+
+/* The technique window (techBox): a seal with the check, the technique and who it was used by and
+   on, then each thing it did with a bar in the color of its kind. */
+.sheet-rolltemplate-techBox .sheet-wuxTech {
+    position: relative;
+    margin: 0px 10px 0px -40px;
+    padding: 10px;
+    background: #0e0908;
+    border: 1px solid #a67a37;
+    color: #f3e6cc;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 12px;
+    line-height: 17px;
+    text-align: left;
+}
+
+.sheet-rolltemplate-techBox .sheet-wuxTechTop {
+    display: flex;
+    align-items: center;
+}
+
+.sheet-rolltemplate-techBox .sheet-wuxTechSeal {
+    flex: none;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: 2px solid #c9a35a;
+    box-shadow: 0 0 0 3px #0e0908, 0 0 0 4px #5a4526;
+    background: #4a1712;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 3px 12px 3px 3px;
+}
+
+.sheet-rolltemplate-techBox .sheet-wuxTechRoll {
+    font-family: "Noto Serif TC", "Source Serif Pro", Georgia, serif;
+    font-size: 23px;
+    font-weight: bold;
+    line-height: 23px;
+}
+
+.sheet-rolltemplate-techBox .sheet-wuxTechSkill {
+    font-family: "Noto Serif TC", "Source Serif Pro", Georgia, serif;
+    color: #e8c9a8;
+    font-size: 8.5px;
+    line-height: 11px;
+}
+
+.sheet-rolltemplate-techBox .sheet-wuxTechName {
+    font-family: "Noto Serif TC", "Source Serif Pro", Georgia, serif;
+    color: #f0cd7f;
+    font-size: 16px;
+    font-weight: bold;
+    line-height: 20px;
+}
+
+.sheet-rolltemplate-techBox .sheet-wuxTechWho {
+    color: #c9ab78;
+    font-size: 11px;
+    margin-bottom: 3px;
+}
+
+.sheet-rolltemplate-techBox .sheet-wuxTechChip {
+    display: inline-block;
+    border-radius: 3px;
+    padding: 0px 6px;
+    font-size: 11px;
+    border: 1px solid;
+    margin: 0px 3px 3px 0px;
+    white-space: nowrap;
+}
+
+.sheet-rolltemplate-techBox .sheet-wuxTechPass {
+    color: #a9e59a;
+    border-color: #3f6b39;
+    background: #14210f;
+}
+
+.sheet-rolltemplate-techBox .sheet-wuxTechFail {
+    color: #f5a097;
+    border-color: #7c3a2e;
+    background: #26100c;
+}
+
+.sheet-rolltemplate-techBox .sheet-wuxTechLine {
+    border-left: 3px solid #a67a37;
+    background: #17110c;
+    padding: 3px 8px;
+    margin-top: 4px;
+}
+
+.sheet-rolltemplate-techBox .sheet-wuxTechTop + .sheet-wuxTechLine {
+    margin-top: 9px;
+}
+
+.sheet-rolltemplate-techBox .sheet-wuxTechDamage {
+    border-left-color: #d9685a;
+}
+
+.sheet-rolltemplate-techBox .sheet-wuxTechStatus {
+    border-left-color: #b67fd0;
+}
+
+.sheet-rolltemplate-techBox .sheet-wuxTechGain {
+    border-left-color: #5cbf98;
+}
+
+/* Hover-text values, as in the system info box (WCSS-RollTemplates.css). */
+.sheet-rolltemplate-techBox a.showtip,
+.sheet-rolltemplate-techBox a.showtip:visited,
+.sheet-rolltemplate-techBox a.showtip:hover,
+.sheet-rolltemplate-techBox a.showtip:focus,
+.sheet-rolltemplate-techBox a[title],
+.sheet-rolltemplate-techBox a[title]:visited,
+.sheet-rolltemplate-techBox a[title]:hover,
+.sheet-rolltemplate-techBox a[title]:focus,
+.sheet-rolltemplate-techBox a[original-title],
+.sheet-rolltemplate-techBox a[original-title]:visited,
+.sheet-rolltemplate-techBox a[original-title]:hover,
+.sheet-rolltemplate-techBox a[original-title]:focus,
+.sheet-rolltemplate-techBox a[data-original-title],
+.sheet-rolltemplate-techBox a[data-original-title]:visited,
+.sheet-rolltemplate-techBox a[data-original-title]:hover,
+.sheet-rolltemplate-techBox a[data-original-title]:focus,
+.sheet-rolltemplate-techBox a[href="#"],
+.sheet-rolltemplate-techBox a[href="#"]:visited,
+.sheet-rolltemplate-techBox a[href="#"]:hover,
+.sheet-rolltemplate-techBox a[href="#"]:focus
+{
+    color: #ff9ed8 !important;
+    font-weight: bold;
+    text-decoration: none;
+    border-bottom: 1px dotted #ff9ed8;
+}
+
+/* The check total in the seal is a hover value too, but reads as part of the seal. */
+.sheet-rolltemplate-techBox .sheet-wuxTechRoll a.showtip,
+.sheet-rolltemplate-techBox .sheet-wuxTechRoll a.showtip:visited,
+.sheet-rolltemplate-techBox .sheet-wuxTechRoll a.showtip:hover,
+.sheet-rolltemplate-techBox .sheet-wuxTechRoll a.showtip:focus,
+.sheet-rolltemplate-techBox .sheet-wuxTechRoll a[title],
+.sheet-rolltemplate-techBox .sheet-wuxTechRoll a[title]:visited,
+.sheet-rolltemplate-techBox .sheet-wuxTechRoll a[title]:hover,
+.sheet-rolltemplate-techBox .sheet-wuxTechRoll a[title]:focus,
+.sheet-rolltemplate-techBox .sheet-wuxTechRoll a[original-title],
+.sheet-rolltemplate-techBox .sheet-wuxTechRoll a[original-title]:visited,
+.sheet-rolltemplate-techBox .sheet-wuxTechRoll a[original-title]:hover,
+.sheet-rolltemplate-techBox .sheet-wuxTechRoll a[original-title]:focus,
+.sheet-rolltemplate-techBox .sheet-wuxTechRoll a[data-original-title],
+.sheet-rolltemplate-techBox .sheet-wuxTechRoll a[data-original-title]:visited,
+.sheet-rolltemplate-techBox .sheet-wuxTechRoll a[data-original-title]:hover,
+.sheet-rolltemplate-techBox .sheet-wuxTechRoll a[data-original-title]:focus,
+.sheet-rolltemplate-techBox .sheet-wuxTechRoll a[href="#"],
+.sheet-rolltemplate-techBox .sheet-wuxTechRoll a[href="#"]:visited,
+.sheet-rolltemplate-techBox .sheet-wuxTechRoll a[href="#"]:hover,
+.sheet-rolltemplate-techBox .sheet-wuxTechRoll a[href="#"]:focus
+{
+    color: #ffe8b8 !important;
+    border-bottom: 0px;
+}
+
+.sheet-rolltemplate-techBox a[href^="!"] {
+    background-color: #d9b25e;
+    color: #2a120c;
+    border: 1px solid #8a6a22;
+    border-radius: 0;
+    padding: 3px 9px;
+    font-size: 12px;
 }

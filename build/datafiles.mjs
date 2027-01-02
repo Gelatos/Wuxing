@@ -22,7 +22,7 @@ export const DATA_DIR = "data";
 // Every tab the generator reads (see Generator/DataFormatter.js readDatabase calls).
 export const DATA_SHEETS = [
     "Techniques", "Skills", "Languages", "Lores", "Jobs", "Gear", "Goods", "Consumables",
-    "Status", "Perks", "DefinitionTypes", "GroupDefinitions", "Definitions", "SystemDefinitions",
+    "Symptoms", "Illnesses", "Status", "Perks", "DefinitionTypes", "GroupDefinitions", "Definitions", "SystemDefinitions",
     "Names", "RacesByRegion",
 ];
 

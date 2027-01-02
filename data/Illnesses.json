@@ -1,0 +1,122 @@
+{
+  "tab": "Illnesses",
+  "columns": ["Name","DC","Lasts","Rests","Looks Like","Symptoms","Cycle"],
+  "rows": [
+    {
+      "Name": "Henbane Poison",
+      "DC": 12,
+      "Lasts": "2 hours",
+      "Rests": 1,
+      "Looks Like": "Poisoned",
+      "Symptoms": "Loose tongue"
+    },
+    {
+      "Name": "Ergot Poison",
+      "DC": 12,
+      "Lasts": "2 hours",
+      "Rests": 1,
+      "Looks Like": "Poisoned",
+      "Symptoms": "Foul temper"
+    },
+    {
+      "Name": "Cinnabar Poison",
+      "DC": 14,
+      "Lasts": "5 rests",
+      "Rests": 5,
+      "Looks Like": "Poisoned",
+      "Symptoms": "Unsteady hands"
+    },
+    {
+      "Name": "Arum Poison",
+      "DC": 12,
+      "Lasts": "3 rests",
+      "Rests": 3,
+      "Looks Like": "Poisoned",
+      "Symptoms": "Burning throat"
+    },
+    {
+      "Name": "Webcap Poison",
+      "DC": 16,
+      "Lasts": "7 rests",
+      "Rests": 7,
+      "Looks Like": "Ill",
+      "Symptoms": "Fever"
+    },
+    {
+      "Name": "Pufferfish Poison",
+      "DC": 16,
+      "Lasts": "1 rest",
+      "Rests": 1,
+      "Looks Like": "Poisoned",
+      "Symptoms": "Deathlike sleep"
+    },
+    {
+      "Name": "Arsenic Poison",
+      "DC": 18,
+      "Lasts": "Until cured",
+      "Looks Like": "Poisoned",
+      "Symptoms": "Numb fingertips",
+      "Cycle": "3: Weak limbs; 7: Weak limbs, Wasting away"
+    },
+    {
+      "Name": "Datura Poison",
+      "DC": 14,
+      "Lasts": "2 hours",
+      "Rests": 1,
+      "Looks Like": "Poisoned",
+      "Symptoms": "Easy trust; Dizziness"
+    },
+    {
+      "Name": "Wormwood Poison",
+      "DC": 14,
+      "Lasts": "3 rests",
+      "Rests": 3,
+      "Looks Like": "Poisoned",
+      "Symptoms": "Creeping dread; Ringing ears"
+    },
+    {
+      "Name": "Oleander Poison",
+      "DC": 16,
+      "Lasts": "5 rests",
+      "Rests": 5,
+      "Looks Like": "Poisoned",
+      "Symptoms": "Blurred sight",
+      "Cycle": "1: Blindness; 3: Blurred sight"
+    },
+    {
+      "Name": "Viper Poison",
+      "DC": 16,
+      "Lasts": "5 rests",
+      "Rests": 5,
+      "Looks Like": "Poisoned",
+      "Symptoms": "Slow bleeding",
+      "Cycle": "2: Slow bleeding, Dizziness"
+    },
+    {
+      "Name": "Moonseed Poison",
+      "DC": 16,
+      "Lasts": "7 rests",
+      "Rests": 7,
+      "Looks Like": "Poisoned",
+      "Symptoms": "Scattered Qi",
+      "Cycle": "3: Scattered Qi, Hollow mood"
+    },
+    {
+      "Name": "Hemlock Poison",
+      "DC": 18,
+      "Lasts": "7 rests",
+      "Rests": 7,
+      "Looks Like": "Poisoned",
+      "Symptoms": "Weak limbs",
+      "Cycle": "2: Weak limbs, Dizziness; 4: Locked limbs; 5: Weak limbs, Dizziness"
+    },
+    {
+      "Name": "Lead Poison",
+      "DC": 18,
+      "Lasts": "Until cured",
+      "Looks Like": "Poisoned",
+      "Symptoms": "Lost taste",
+      "Cycle": "3: Lost taste, Hollow mood; 6: Lost taste, Hollow mood, Clouded mind"
+    }
+  ]
+}

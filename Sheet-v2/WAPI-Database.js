@@ -2196,6 +2196,7 @@ class GoodsData extends ItemData {
         this.affinity = json.affinity;
         this.location = json.location;
         this.rarity = json.rarity;
+        if (json.isNotForaged) this.isNotForaged = true;
     }
 
     importSheets(dataArray) {
@@ -2205,6 +2206,9 @@ class GoodsData extends ItemData {
         this.location = "" + dataArray[i];
         i++;
         this.rarity = parseInt(dataArray[i]);
+        i++;
+        // Its card says where it is found, but foraging there doesn't turn it up.
+        if (`${dataArray[i]}`.toLowerCase() === "true") this.isNotForaged = true;
         i++;
         return i;
     }
@@ -4574,6 +4578,7 @@ class ItemDisplayData {
         this.traits = "";
         this.traitsDesc = [];
         this.description = "";
+        this.location = "";
         this.craftComponents = [];
         this.craftData = [];
         this.craftDesc = [];
@@ -4593,6 +4598,7 @@ class ItemDisplayData {
         this.baseValue = item.value || 0;
         this.stats = `Base Value: ${item.value}; Bulk: ${item.bulk}`;
         this.description = item.description;
+        this.location = ItemDisplayData.FormatLocation(item.location);
         this.setTraitsData();
         
         if (item.itemType == "UsableItem") {
@@ -4601,6 +4607,15 @@ class ItemDisplayData {
             }
         }
         this.setCrafting();
+    }
+
+    // Goods only: "Coastal; Forest" as the card shows it, "" for goods found nowhere in
+    // particular (most materials, and whatever is made).
+    static FormatLocation(location) {
+        const shown = {Any: "Anywhere", Beast: "Beasts", Bird: "Birds", Lizard: "Lizards"};
+        return (Array.isArray(location) ? location : `${location || ""}`.split(";"))
+            .map(name => name.trim()).filter(name => name !== "")
+            .map(name => shown[name] || name).join(", ");
     }
 
     setTraitsData() {

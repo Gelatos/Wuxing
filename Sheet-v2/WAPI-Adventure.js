@@ -171,7 +171,7 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
         }
         if (filterValues.length === 0) return null;
 
-        const items = WuxGoods.Filter([new DatabaseFilterData("location", filterValues)]);
+        const items = WuxGoods.Filter([new DatabaseFilterData("location", filterValues)]).filter(item => !item.isNotForaged);
         return { locationDef: locationDef, items: items };
     };
 
@@ -205,6 +205,7 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
         create("ItemBaseValue", displayData.baseValue || "");
         if (displayData.description) create("ItemDescription", displayData.description);
         if (displayData.traits) create("ItemTrait", displayData.traits, displayData.getTraitsDescriptions("\n"));
+        if (displayData.location) create("ItemLocation", displayData.location);
     };
 
     const addItemsToSection = function (charId, itemCounts, sectionName, mainGroup) {
@@ -335,7 +336,7 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
         } else {
             const repeater  = new SandboxRepeatingSectionHandler(list.section, toId);
             const rowPrefix = `${repeater.repeatingSection}_${repeater.generateRowId()}_`;
-            ["ItemName", "ItemMainGroup", "ItemSubGroup", "ItemGroup", "ItemBulk", "ItemBaseValue", "ItemDescription", "ItemTrait"].forEach(function (key) {
+            ["ItemName", "ItemMainGroup", "ItemSubGroup", "ItemGroup", "ItemBulk", "ItemBaseValue", "ItemDescription", "ItemTrait", "ItemLocation"].forEach(function (key) {
                 const field    = getGearField(key);
                 const original = row.find(field);
                 if (original == undefined) return;
@@ -569,63 +570,149 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
     // ─── Commands ───────────────────────────────────────────────────────────────
 
     var
-        // !explorationoptions [location|||waterSource] — shows the Exploration Options window.
-        // If location is provided, saves both values to state. If omitted, reads from state.
-        commandExplorationOptions = function (msg, content) {
-            const parts       = content ? content.split("|||") : [];
-            const locationArg = parts[0] ? parts[0].trim() : "";
-            const waterArg    = parts[1] ? parts[1].trim() : null;
-            const densityArg  = parts[2] ? parts[2].trim() : null;
-            const isExplicit  = !!locationArg;
+        // The area is one or more location types, saved as "Jungle, Coastal".
+        getAreaNames = function () {
+            return ((state.WuxAdventureState || {}).currentLocation || "").split(",")
+                .map(function (name) { return name.trim(); })
+                .filter(function (name) { return name !== ""; });
+        },
 
-            const resolved     = isExplicit ? locationArg : (state.WuxAdventureState || {}).currentLocation || "";
-            const waterSource  = waterArg !== null ? waterArg : (state.WuxAdventureState || {}).waterSource || "";
-            const itemDensity  = itemDensityStages.includes(densityArg)
-                ? densityArg
-                : (state.WuxAdventureState || {}).itemDensity || "Normal";
+        // What can be foraged: in the one location named, or "Everywhere" in the area (also
+        // when none is named). { title, items, parts: each location's own data }, or null.
+        getForageData = function (where) {
+            const names = !where || where === "Everywhere" ? getAreaNames() : [where];
+            const parts = names.map(getLocationData).filter(function (part) { return part != null; });
+            if (parts.length === 0) return null;
+
+            const items = {};
+            parts.forEach(function (part) {
+                part.items.forEach(function (item) { items[item.name] = item; });
+            });
+            return {
+                title: formatNameList(parts.map(function (part) { return part.locationDef.title; })),
+                items: Object.values(items),
+                parts: parts
+            };
+        },
+
+        // The GM's card for !setarea: press a location to add or drop it.
+        sendSetAreaCard = function (msg) {
+            const card = TargetReference.OptionCard;
+            const area = state.WuxAdventureState;
+            const picked = getAreaNames();
+            const choices = function (command, values, isPicked) {
+                return card.Grid(3, values.map(function (value) {
+                    return card.Button(value, `${command} ${value}`, isPicked(value) ? "on" : "");
+                }));
+            };
+
+            let output = card.Header("Set Area", "");
+            output += card.Section("Locations");
+            output += `<div class="sheet-wuxOptNote">Pick as many as are within reach</div>`;
+            output += choices("areatoggle",
+                WuxDef.Filter(new DatabaseFilterData("group", "LocationType")).map(function (type) { return type.title; }),
+                function (value) { return picked.includes(value); });
+            output += card.Section("Water") + choices("areawater", ["No Water", "Freshwater", "Saltwater"],
+                function (value) { return value === (area.waterSource || "No Water"); });
+            output += card.Section("Items") + choices("areaitems", itemDensityStages,
+                function (value) { return value === (area.itemDensity || "Normal"); });
+            output += card.Grid(1, [card.Button("Explore", "explore", "primary")]);
+
+            const messageObject = new SystemInfoMessage(output);
+            messageObject.setSender("Wuxing");
+            WuxMessage.SendToSender(messageObject, msg);
+        },
+
+        // !setarea, !areatoggle Location, !areawater Source, !areaitems Density — GM only: where
+        // the party is. Nothing is posted to the table until !explore.
+        // "!setarea Jungle, Coastal|||Freshwater|||Plentiful" sets it all at once, for a macro.
+        commandSetArea = function (msg, tag, content) {
+            if (!playerIsGM(msg.playerid)) {
+                sendChat("System", `/w "${msg.who}" Only GMs can set the area.`, null, { noarchive: true });
+                return;
+            }
+            const area  = state.WuxAdventureState;
+            const parts = (content || "").split("|||").map(function (part) { return part.trim(); });
+            const value = parts[0];
+
+            if (tag === "!areatoggle" && value) {
+                const picked = getAreaNames();
+                const names = WuxDef.Filter(new DatabaseFilterData("group", "LocationType"))
+                    .map(function (type) { return type.title; })
+                    .filter(function (name) { return picked.includes(name) !== (name === value); });
+                area.currentLocation = names.join(", ");
+            } else if (tag === "!areawater") {
+                area.waterSource = value;
+            } else if (tag === "!areaitems" && itemDensityStages.includes(value)) {
+                area.itemDensity = value;
+            } else if (tag === "!setarea" && value) {
+                area.currentLocation = value;
+                area.waterSource     = parts[1] || "";
+                area.itemDensity     = itemDensityStages.includes(parts[2]) ? parts[2] : "Normal";
+            }
+            sendSetAreaCard(msg);
+        },
+
+        // !explorationoptions — whispers the sender the Exploration Options for the set area.
+        // !explore — GM only: posts them for everyone.
+        commandExplorationOptions = function (msg, isForEveryone) {
+            if (isForEveryone && !playerIsGM(msg.playerid)) {
+                sendChat("System", `/w "${msg.who}" Only GMs can post the Exploration Options.`, null, { noarchive: true });
+                return;
+            }
+            const resolved    = (state.WuxAdventureState || {}).currentLocation || "";
+            const waterSource = (state.WuxAdventureState || {}).waterSource || "";
+            const itemDensity = (state.WuxAdventureState || {}).itemDensity || "Normal";
 
             if (!resolved) {
-                sendChat("System", `/w "${msg.who}" No location is set. Use the location picker to set one first.`, null, { noarchive: true });
+                sendChat("System", `/w "${msg.who}" No area is set. The GM sets one with Set Area on Adventure Options.`, null, { noarchive: true });
                 return;
             }
 
-            if (isExplicit) {
-                state.WuxAdventureState.currentLocation = resolved;
-                state.WuxAdventureState.waterSource     = waterSource;
-                state.WuxAdventureState.itemDensity     = itemDensity;
-            }
-
-            const locationData = getLocationData(resolved);
+            const areas = getAreaNames();
+            const forage = getForageData();
             // Laid out like the other option cards (!tokenoptions).
             const card = TargetReference.OptionCard;
             const hasWater = !!waterSource && waterSource !== "No Water";
             const conditions = [hasWater ? `Water: ${waterSource}` : "No water", `Items: ${itemDensity}`];
-            let output = card.Header("Exploration Options", resolved);
+            let output = card.Header("Exploration Options", areas.length > 1 ? `${areas.length} areas` : resolved);
+            if (areas.length > 1) {
+                output += `<div class="sheet-wuxOptNote">${formatNameList(areas)}</div>`;
+            }
             output += `<div class="sheet-wuxOptNote">${conditions.join(" · ")}</div>`;
 
-            const items = locationData != null ? locationData.items : [];
-            const forageButtons = [card.Button("Gather", `gather ${resolved}`)];
-            if (items.length > 0) {
-                const itemOptions = items.map(function (i) { return i.title || i.name; }).join("|");
-                forageButtons.push(card.Button("Search for Item",
-                    `gathermaterial ${resolved}@@@?{Choose Item|${itemOptions}}`));
-            }
-            forageButtons.push(card.Button("Hunt", "hunt"));
+            // With more than one area, whoever forages picks one, or all of them.
+            const where = areas.length > 1 ? `?{Forage Where|Everywhere|${areas.join("|")}}` : resolved;
+            const items = forage != null ? forage.items : [];
+            const forageButtons = [card.Button("Gather", `gather ${where}`), card.Button("Hunt", "hunt")];
             if (hasWater) {
                 forageButtons.push(card.Button("Fish", "fish"));
             }
-            output += card.Section("Forage") + card.Grid(2, forageButtons);
+            output += card.Section("Forage") + card.Grid(forageButtons.length, forageButtons);
 
-            // Everything that can be found here, a line for each kind.
+            // Everything that can be found, a line for each kind, area by area. Each name
+            // opens that material's card, which searches for it in that area.
             if (items.length > 0) {
+                output += card.Section("Search for a Material");
+                output += `<div class="sheet-wuxOptNote">Click a material to read about it, then press Search for It on its card</div>`;
+            }
+            (forage != null ? forage.parts : []).forEach(function (part) {
+                if (part.items.length === 0) return;
+                const area = part.locationDef.title;
                 const groups = {};
-                items.forEach(function (item) {
+                part.items.forEach(function (item) {
                     (groups[item.group] = groups[item.group] || []).push(item.name);
                 });
-                output += card.Section("Materials") + Object.keys(groups).sort().map(function (group) {
-                    return `<div class="sheet-wuxOptList"><span class="sheet-wuxOptListLabel">${group}</span><span>${groups[group].sort().join(", ")}</span></div>`;
+                if (areas.length > 1) {
+                    output += `<div class="sheet-wuxOptEntryName">${area}</div>`;
+                }
+                output += Object.keys(groups).sort().map(function (group) {
+                    const links = groups[group].sort().map(function (name) {
+                        return `<span class="sheet-wuxOptItem">[${name}](!materialinfo ${area}@@@${name})</span>`;
+                    });
+                    return `<div class="sheet-wuxOptList"><span class="sheet-wuxOptListLabel">${group}</span><span>${links.join("")}</span></div>`;
                 }).join("");
-            }
+            });
 
             const isCooking = state.WuxCookingEvent.active;
             const cookLinks = [card.Link("Recipes", "viewrecipes")];
@@ -638,36 +725,35 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
 
             const messageObject = new SystemInfoMessage(output);
             messageObject.setSender("Wuxing");
-            if (isExplicit) {
+            if (isForEveryone) {
                 WuxMessage.Send(messageObject);
             } else {
                 WuxMessage.SendToSender(messageObject, msg);
             }
         },
 
-        // !gather [LocationTitle] — rolls Notice for each selected token and grants random loot.
-        // With no location given, gathers where the party is (the last one explored).
-        commandGather = function (msg, targets, locationTitle) {
-            locationTitle = locationTitle || (state.WuxAdventureState || {}).currentLocation || "";
-            if (!locationTitle) {
-                sendChat("System", `/w "${msg.who}" No location is set. Use Explore to set one first.`, null, { noarchive: true });
+        // !gather [Location|Everywhere] — rolls Notice for each selected token and grants random
+        // loot. With no location given, gathers everywhere in the set area.
+        commandGather = function (msg, targets, where) {
+            if ((!where || where === "Everywhere") && getAreaNames().length === 0) {
+                sendChat("System", `/w "${msg.who}" No area is set. The GM sets one with Set Area on Adventure Options.`, null, { noarchive: true });
                 return;
             }
             if (targets.length === 0) {
-                sendChat("System", `/w GM No tokens selected for gathering.`, null, { noarchive: true });
+                sendChat("System", `/w "${msg.who}" Select your token first, then try again.`, null, { noarchive: true });
                 return;
             }
-            const locationData = getLocationData(locationTitle);
-            if (locationData == null) {
-                sendChat("System", `/w GM Unknown location or no filter defined: "${locationTitle}".`, null, { noarchive: true });
+            const forage = getForageData(where);
+            if (forage == null) {
+                sendChat("System", `/w GM Unknown location or no filter defined: "${where}".`, null, { noarchive: true });
                 return;
             }
-            if (locationData.items.length === 0) {
-                sendChat("System", `/w GM No items found for location: ${locationData.locationDef.title}.`, null, { noarchive: true });
+            if (forage.items.length === 0) {
+                sendChat("System", `/w GM No items found for location: ${forage.title}.`, null, { noarchive: true });
                 return;
             }
 
-            const tables       = buildLootTables(locationData.items);
+            const tables       = buildLootTables(forage.items);
             const densityDomain = getItemDensityConfig().gather;
             const minThreshold  = applyDensityThreshold(7, densityDomain);
             runGatherCheck(targets, tables, function (result, noticeRoll, tokenTargetData) {
@@ -684,7 +770,7 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
 
                 const rollDisplay = Format.ShowTooltip(result.toString(), noticeRoll.getTooltip());
                 const outputLines = [
-                    `${tokenTargetData.displayName} — Gathering: ${locationData.locationDef.title}`,
+                    `Area: ${forage.title}`,
                     `Notice Check: ${rollDisplay}`
                 ];
                 if (Object.keys(itemCounts).length === 0) {
@@ -698,33 +784,64 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                     });
                 }
 
-                const messageObject = new SystemInfoMessage(outputLines);
-                messageObject.setSender(tokenTargetData.displayName || "Wuxing");
-                WuxMessage.SendToSenderAndGM(messageObject, msg);
+                sendForageMessage(msg, tokenTargetData, "Gathering", outputLines);
             });
         },
 
-        // !gathermaterial <location>@@@<itemName> — rolls Notice for a specific item.
-        // Roll 1 uses a rarity-based threshold and gives the chosen item; rolls 2-6 give random loot.
-        commandGatherSpecific = function (msg, targets, locationTitle, itemName) {
-            if (targets.length === 0) {
-                sendChat("System", `/w GM No tokens selected for gathering.`, null, { noarchive: true });
+        // !materialinfo <location>@@@<itemName> — whispers a material's item card, with a button
+        // to search for it there.
+        sendMaterialCard = function (msg, where, itemName) {
+            const item = WuxGoods.Get(itemName);
+            if (item == undefined) {
+                sendChat("System", `/w "${msg.who}" Unknown item: "${itemName}".`, null, { noarchive: true });
                 return;
             }
+            const card = TargetReference.OptionCard;
+            const data = new ItemDisplayData(item);
+            let output = card.Header(item.title || item.name, data.group);
+            output += `<div class="sheet-wuxOptNote">${getGiveStat("Bulk", `${data.bulk ?? ""}`)}${getGiveStat("Value", data.baseValue ? `${data.baseValue} J` : "")}</div>`;
+            if (data.traits) output += `<div class="sheet-wuxOptNote">${data.traits}</div>`;
+            if (data.description) output += `<div class="sheet-wuxCardDesc">${data.description.replace(/\n/g, "<br />")}</div>`;
+            if (data.location) output += `<div class="sheet-wuxOptNote">${getGiveStat(WuxDef.GetTitle("ItemLocation"), data.location)}</div>`;
+            output += `<div class="sheet-wuxOptNote">To search for it, select your token and press the button</div>`;
+            output += card.Grid(1, [card.Button("Search for It", `gathermaterial ${where}@@@${item.name}`, "primary")]);
+
+            const messageObject = new SystemInfoMessage(output);
+            messageObject.setSender("Wuxing");
+            WuxMessage.SendToSender(messageObject, msg);
+        },
+
+        // !gathermaterial <location|Everywhere>@@@<itemName> — rolls Notice for a specific item.
+        // Roll 1 uses a rarity-based threshold and gives the chosen item; rolls 2-6 give random loot.
+        commandGatherSpecific = function (msg, targets, where, itemName) {
             const item = WuxGoods.Get(itemName);
             if (item == undefined) {
                 sendChat("System", `/w GM Unknown item: "${itemName}".`, null, { noarchive: true });
                 return;
             }
-            const locationData = getLocationData(locationTitle);
-            if (locationData == null) {
-                sendChat("System", `/w GM Unknown location or no filter defined: "${locationTitle}".`, null, { noarchive: true });
+            if (targets.length === 0) {
+                sendChat("System", `/w "${msg.who}" Select your token first, then press Search for It again.`, null, { noarchive: true });
+                return;
+            }
+            const forage = getForageData(where);
+            if (forage == null) {
+                sendChat("System", `/w GM Unknown location or no filter defined: "${where}".`, null, { noarchive: true });
+                return;
+            }
+            const isHere = function (found) { return found.name === item.name; };
+            if (!forage.items.some(isHere)) {
+                const elsewhere = getAreaNames().filter(function (name) {
+                    const data = getLocationData(name);
+                    return data != null && data.items.some(isHere);
+                });
+                const hint = elsewhere.length > 0 ? ` Look in ${formatNameList(elsewhere)}.` : "";
+                sendChat("System", `/w "${msg.who}" ${item.title || item.name} isn't found in ${forage.title}.${hint}`, null, { noarchive: true });
                 return;
             }
 
             const densityDomain = getItemDensityConfig().gather;
             const threshold   = applyDensityThreshold(7 + Math.floor((item.rarity || 1) * 1.5), densityDomain);
-            const tables      = buildLootTables(locationData.items);
+            const tables      = buildLootTables(forage.items);
             const itemDisplay = item.title || item.name;
 
             runGatherCheck(targets, tables, function (result, noticeRoll, tokenTargetData) {
@@ -746,7 +863,7 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
 
                 const rollDisplay = Format.ShowTooltip(result.toString(), noticeRoll.getTooltip());
                 const outputLines = [
-                    `${tokenTargetData.displayName} — Gathering: ${itemDisplay}`,
+                    `Looking for: ${itemDisplay}`,
                     `Notice Check: ${rollDisplay} (need ${threshold}+)`
                 ];
                 if (Object.keys(itemCounts).length === 0) {
@@ -759,9 +876,7 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                     });
                 }
 
-                const messageObject = new SystemInfoMessage(outputLines);
-                messageObject.setSender(tokenTargetData.displayName || "Wuxing");
-                WuxMessage.SendToSenderAndGM(messageObject, msg);
+                sendForageMessage(msg, tokenTargetData, "Gathering", outputLines);
             });
         },
 
@@ -1159,9 +1274,8 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
 
         commandSeeMaterials = function (msg) {
             const foodGroups    = ["Compound", "Fruit", "Protein", "Starch", "Sugar", "Supplement", "Vegetable"];
-            const currentLocation = (state.WuxAdventureState || {}).currentLocation || "";
-            const locationData    = currentLocation ? getLocationData(currentLocation) : null;
-            const items           = locationData ? locationData.items.filter(function (item) {
+            const forage          = getForageData();
+            const items           = forage ? forage.items.filter(function (item) {
                 return foodGroups.indexOf(item.group) !== -1;
             }) : WuxGoods.Filter([new DatabaseFilterData("group", foodGroups)]);
 
@@ -1234,13 +1348,10 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                     const noticeDisp  = Format.ShowTooltip(noticeTotal.toString(), noticeDie.getTooltip());
 
                     if (noticeTotal < 7) {
-                        const out = new SystemInfoMessage([
-                            `${tokenTargetData.displayName} — Hunting`,
+                        sendForageMessage(msg, tokenTargetData, "Hunting", [
                             `Notice Check: ${noticeDisp}`,
                             `No creatures found.`
                         ]);
-                        out.setSender(tokenTargetData.displayName || "Wuxing");
-                        WuxMessage.SendToSenderAndGM(out, msg);
                         return;
                     }
 
@@ -1258,14 +1369,11 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                     const athleticDisp  = Format.ShowTooltip(athleticTotal.toString(), athleticDie.getTooltip());
 
                     if (athleticTotal < 10) {
-                        const out = new SystemInfoMessage([
-                            `${tokenTargetData.displayName} — Hunting`,
+                        sendForageMessage(msg, tokenTargetData, "Hunting", [
                             `Notice Check: ${noticeDisp}`,
                             `${skillName} Check: ${athleticDisp}`,
                             `Failed Hunt.`
                         ]);
-                        out.setSender(tokenTargetData.displayName || "Wuxing");
-                        WuxMessage.SendToSenderAndGM(out, msg);
                         return;
                     }
 
@@ -1281,14 +1389,11 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                         : [];
 
                     if (animalGoods.length === 0) {
-                        const out = new SystemInfoMessage([
-                            `${tokenTargetData.displayName} — Hunting`,
+                        sendForageMessage(msg, tokenTargetData, "Hunting", [
                             `Notice Check: ${noticeDisp}`,
                             `${skillName} Check: ${athleticDisp}`,
                             `No loot items defined for ${animalDef.title}.`
                         ]);
-                        out.setSender(tokenTargetData.displayName || "Wuxing");
-                        WuxMessage.SendToSenderAndGM(out, msg);
                         return;
                     }
 
@@ -1325,7 +1430,7 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                     if (Object.keys(gearItems).length > 0) addAnimalGoodToCharacter(tokenTargetData.charId, gearItems);
 
                     const outputLines = [
-                        `${tokenTargetData.displayName} — Hunting: ${animalDef.title}`,
+                        `Quarry: ${animalDef.title}`,
                         `Notice Check: ${noticeDisp}`,
                         `${skillName} Check: ${athleticDisp}`,
                         `Items obtained:`
@@ -1336,9 +1441,7 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                         outputLines.push(`  ${display} x${itemCounts[itemName]}`);
                     });
 
-                    const out = new SystemInfoMessage(outputLines);
-                    out.setSender(tokenTargetData.displayName || "Wuxing");
-                    WuxMessage.SendToSenderAndGM(out, msg);
+                    sendForageMessage(msg, tokenTargetData, "Hunting", outputLines);
                 });
 
                 attrHandler.run();
@@ -1398,13 +1501,11 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                     const athleticDisp  = Format.ShowTooltip(athleticTotal.toString(), athleticDie.getTooltip());
 
                     if (athleticTotal < minThreshold) {
-                        const out = new SystemInfoMessage([
-                            `${tokenTargetData.displayName} — Fishing: ${waterSource}`,
+                        sendForageMessage(msg, tokenTargetData, "Fishing", [
+                            `Water: ${waterSource}`,
                             `${skillName} Check: ${athleticDisp}`,
                             `No catch.`
                         ]);
-                        out.setSender(tokenTargetData.displayName || "Wuxing");
-                        WuxMessage.SendToSenderAndGM(out, msg);
                         return;
                     }
 
@@ -1435,7 +1536,7 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                     if (Object.keys(gearItems).length > 0) addAnimalGoodToCharacter(tokenTargetData.charId, gearItems);
 
                     const outputLines = [
-                        `${tokenTargetData.displayName} — Fishing: ${waterSource}`,
+                        `Water: ${waterSource}`,
                         `${skillName} Check: ${athleticDisp}`,
                         `Items caught:`
                     ];
@@ -1445,9 +1546,7 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                         outputLines.push(`  ${display} x${itemCounts[itemName]}`);
                     });
 
-                    const out = new SystemInfoMessage(outputLines);
-                    out.setSender(tokenTargetData.displayName || "Wuxing");
-                    WuxMessage.SendToSenderAndGM(out, msg);
+                    sendForageMessage(msg, tokenTargetData, "Fishing", outputLines);
                 });
 
                 attrHandler.run();
@@ -1632,6 +1731,15 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
             sendTitledMessage(name, "Crafting", itemTitle, lines);
         },
 
+        // A foraging result: what was done and who did it in a title bar, for them and the GM.
+        sendForageMessage = function (msg, tokenTargetData, activity, lines) {
+            const name = tokenTargetData.displayName || "Wuxing";
+            const header = TargetReference.OptionCard.Header(activity, name);
+            const messageObject = new SystemInfoMessage([`${header}${lines[0]}`].concat(lines.slice(1)));
+            messageObject.setSender(name);
+            WuxMessage.SendToSenderAndGM(messageObject, msg);
+        },
+
         sendTitledMessage = function (name, title, itemTitle, lines) {
             sendMessageFrom(name, [`${TargetReference.OptionCard.Header(title, itemTitle)}${lines[0]}`].concat(lines.slice(1)));
         },
@@ -1813,6 +1921,7 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
             output += `<div class="sheet-wuxOptNote">${getGiveStat("To give", `${row.spare}`)}${getGiveStat("Bulk", row.get(getGearField("ItemBulk")))}${getGiveStat("Value", read("ItemBaseValue") !== "" ? `${read("ItemBaseValue")} J` : "")}</div>`;
             if (read("ItemTrait") !== "") output += `<div class="sheet-wuxOptNote">${read("ItemTrait")}</div>`;
             if (read("ItemDescription") !== "") output += `<div class="sheet-wuxCardDesc">${read("ItemDescription").replace(/\n/g, "<br />")}</div>`;
+            if (read("ItemLocation") !== "") output += `<div class="sheet-wuxOptNote">${getGiveStat(WuxDef.GetTitle("ItemLocation"), read("ItemLocation"))}</div>`;
             output += card.Section("Give");
             if (row.isEquipped) output += `<div class="sheet-wuxOptNote">The equipped one stays. Unequip it to give it too.</div>`;
             return output + getGiveButton(offerId, row.spare, `How many of ${row.spare}?`);
@@ -1916,6 +2025,10 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                 whisperToPlayer(msg, `${name} has no ${itemName} left.`);
                 return;
             }
+            if (effect.poison != undefined || effect.antidote != undefined) {
+                sendDoseCard(msg, charId, name, effect);
+                return;
+            }
 
             row.set(getGearField("ItemCount"), row.count - 1);
             const wasActive = ActiveEffects.GetActive(charId).includes(effect);
@@ -1939,7 +2052,8 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
             const [charId, itemName] = content.split("|||").map(part => part.trim());
             const character = charId ? getObj("character", charId) : undefined;
             if (character == undefined || !checkCanGive(msg, character, "end their effects")) return;
-            const effect = ActiveEffects.GetActive(charId).find(active => active.name === itemName);
+            // A poison isn't ended here: it has to be cured.
+            const effect = ActiveEffects.GetActive(charId).find(active => active.name === itemName && active.poison == undefined);
             if (effect == undefined) {
                 whisperToPlayer(msg, `${itemName} has already ended.`);
                 return;
@@ -1951,6 +2065,264 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
             if (effect.leaves != undefined) lines.push(`${name} is ${effect.leavesText}`);
             else if (wasHolding && Exhaustion.IsExhausted({ charId: charId })) lines.push(`${name} is Exhausted again`);
             sendTitledMessage(name, "Effect Ended", itemName, lines);
+        },
+
+        // ─── Poisons ────────────────────────────────────────────────────────────────
+
+        // Whispers a card to these chat names ("GM", or a player's or character's).
+        whisperCard = function (sender, targets, lines) {
+            const messageObject = new SystemInfoMessage(lines);
+            messageObject.setSender(sender);
+            WuxMessage.Send(messageObject, targets.map(target => target === "GM" ? "GM" : `"${target}"`));
+        },
+
+        // To the player who pressed a button, and the GM.
+        whisperToPlayerAndGM = function (msg, sender, lines) {
+            whisperCard(sender, playerIsGM(msg.playerid) ? ["GM"] : ["GM", getPlayerName(msg)], lines);
+        },
+
+        // To whoever plays the character: what a poison makes them feel.
+        sendToVictim = function (charId, lines) {
+            const character = lines.length > 0 ? getObj("character", charId) : undefined;
+            if (character != undefined) whisperCard("Wuxing", [character.get("name")], [`${TargetReference.OptionCard.Header("You Feel", "")}${lines[0]}`].concat(lines.slice(1)));
+        },
+
+        makeOfferId = function () {
+            return `${Date.now().toString(36)}${randomInteger(1000000).toString(36)}`;
+        },
+
+        // The character behind a token chosen from a button, or undefined with a whisper.
+        getChosenCharacter = function (msg, tokenId, problem) {
+            const token = tokenId ? getObj("graphic", tokenId) : undefined;
+            const character = token != undefined && token.get("represents") ? getObj("character", token.get("represents")) : undefined;
+            if (character == undefined) {
+                whisperToPlayer(msg, `That token has no character sheet, so it can't ${problem}. Choose another.`);
+                return undefined;
+            }
+            return {token: token, charId: character.get("_id"), name: token.get("name") || getCharacterDisplayName(character)};
+        },
+
+        // A skill check with what the character's state adds, and its skill.
+        rollSkill = function (chosen, skill, advantage, source) {
+            const roll = CheckRoll.Roll(new TokenTargetData(chosen.token), advantage, skill);
+            roll.addModToRoll(new SandboxAttributeHandler(chosen.charId).parseInt(WuxDef.GetVariable(`Skill_${skill}`), 0, false));
+            if (advantage > 0) roll.addNote(`${source}: +${advantage} Advantage`);
+            return roll;
+        },
+
+        formatCheck = function (skill, roll, dc) {
+            return `${WuxDef.GetTitle(`Skill_${skill}`)} Check: ${Format.ShowTooltip(roll.total, roll.getTooltip())}${dc != undefined ? ` against DC ${dc}` : ""}`;
+        },
+
+        // Use on a poison or an Antidote: whispers a card whose button gives it to a token. Each
+        // card works once (state.WuxDoseOffers), and a new one for the same item replaces it.
+        sendDoseCard = function (msg, charId, name, effect) {
+            const offers = state.WuxDoseOffers = state.WuxDoseOffers || {};
+            Object.keys(offers).forEach(function (id) {
+                if (offers[id].charId === charId && offers[id].itemName === effect.name) delete offers[id];
+            });
+            const offerId = makeOfferId();
+            offers[offerId] = { charId: charId, itemName: effect.name };
+
+            const card = TargetReference.OptionCard;
+            const notes = effect.poison != undefined
+                ? `<div class="sheet-wuxOptNote">${getGiveStat("DC", `${effect.poison.dc}`)}${getGiveStat("Lasts", effect.lasts.toLowerCase())}</div>
+                    <div class="sheet-wuxCardDesc">They resist it with a Physique check, and only the GM sees the result. It takes 10 minutes to start. Someone who takes it on purpose doesn't resist.</div>`
+                : `<div class="sheet-wuxCardDesc">${effect.text}</div>`;
+            whisperCard(name, [getPlayerName(msg)], [card.Header(effect.name, effect.poison != undefined ? "Poison" : "Medicine") + notes
+                + card.Grid(1, [card.Button("Choose Who Takes It", `useitemon ${offerId}|||&#64;{target|Who takes it?|token_id}`, "primary")])]);
+        },
+
+        // Content: "offerId|||tokenId", the button on that card. Anything refused leaves it usable.
+        commandUseItemOn = function (msg, content) {
+            const [offerId, tokenId] = content.split("|||").map(part => part.trim());
+            const offers = state.WuxDoseOffers || {};
+            const offer = Object.prototype.hasOwnProperty.call(offers, offerId) ? offers[offerId] : undefined;
+            const character = offer != undefined ? getObj("character", offer.charId) : undefined;
+            if (character == undefined) {
+                whisperToPlayer(msg, "That card was already used, or a newer one took its place. Press Use on the sheet for another.");
+                return;
+            }
+            if (!checkCanGive(msg, character, "use what they have")) return;
+            const target = getChosenCharacter(msg, tokenId, "take anything");
+            if (target == undefined) return;
+            const name = getCharacterDisplayName(character);
+            const row = findInventoryRow(offer.charId, getInventoryList("Foods").section, offer.itemName);
+            if (row == undefined || row.count < 1) {
+                whisperToPlayer(msg, `${name} has no ${offer.itemName} left.`);
+                return;
+            }
+
+            delete offers[offerId];
+            row.set(getGearField("ItemCount"), row.count - 1);
+            const effect = WuxActiveEffects.Get(offer.itemName);
+            if (effect.antidote != undefined) takeAntidote(msg, name, target, effect);
+            else takePoison(msg, name, target, effect, target.charId === offer.charId);
+        },
+
+        // Only the GM learns whether it was resisted, and starts the symptoms when the time comes.
+        takePoison = function (msg, name, target, effect, isWilling) {
+            const header = TargetReference.OptionCard.Header(effect.name, "Poison");
+            const lines = [`${header}${isWilling ? `${name} takes it` : `${name} gives it to ${target.name}`}`];
+            let isResisted = false;
+            if (!isWilling) {
+                const roll = rollSkill(target, "Physique", 0);
+                isResisted = roll.total >= effect.poison.dc;
+                lines.push(formatCheck("Physique", roll, effect.poison.dc));
+            }
+            if (isResisted) {
+                lines.push(`${target.name} resists it. Nothing happens.`);
+            }
+            else {
+                const doses = state.WuxPoisonDoses = state.WuxPoisonDoses || {};
+                const doseId = makeOfferId();
+                doses[doseId] = { charId: target.charId, name: target.name, itemName: effect.name };
+                lines.push("It takes hold in 10 minutes", `[Start Symptoms](!startpoison ${doseId})`);
+            }
+            whisperCard("Wuxing", ["GM"], lines);
+            if (!playerIsGM(msg.playerid)) {
+                whisperToPlayer(msg, isWilling ? `${name} takes the ${effect.name}. The GM starts it in 10 minutes.`
+                    : `${target.name} takes the ${effect.name}. Only the GM knows whether it takes hold.`);
+            }
+        },
+
+        // Content: "doseId". Start Symptoms on the GM's card, which works once.
+        commandStartPoison = function (msg, content) {
+            if (!playerIsGM(msg.playerid)) return;
+            const doses = state.WuxPoisonDoses || {};
+            const doseId = content.trim();
+            const dose = Object.prototype.hasOwnProperty.call(doses, doseId) ? doses[doseId] : undefined;
+            const effect = dose != undefined ? WuxActiveEffects.Get(dose.itemName) : undefined;
+            if (effect == undefined || getObj("character", dose.charId) == undefined) {
+                whisperToPlayer(msg, "That poison has already started.");
+                return;
+            }
+            delete doses[doseId];
+            const changes = Poisons.Start(dose.charId, effect);
+            const active = Poisons.Find(dose.charId, WuxActiveEffects.GetSuffix(effect));
+            sendToVictim(dose.charId, changes.started.map(Poisons.FormatSymptom));
+            whisperCard("Wuxing", ["GM"], [`${TargetReference.OptionCard.Header(effect.name, "Poison")}${dose.name}'s symptoms start`,
+                ...active.symptoms.map(Poisons.FormatSymptom),
+                `Lasts: ${effect.lasts.toLowerCase()}`, getEndPoisonButton(dose.charId, effect)]);
+        },
+
+        takeAntidote = function (msg, name, target, antidote) {
+            const poisons = Poisons.GetActive(target.charId);
+            const weak = poisons.filter(effect => effect.poison.dc <= antidote.antidote);
+            const strong = poisons.filter(effect => effect.poison.dc > antidote.antidote);
+            weak.forEach(effect => Poisons.End(target.charId, effect));
+            strong.forEach(effect => Poisons.SetAntidote(target.charId, effect, true));
+            const lines = [`${TargetReference.OptionCard.Header(antidote.name, "Medicine")}${target.name} takes an ${antidote.name}`];
+            weak.forEach(effect => lines.push(`${effect.isKnown ? effect.name : effect.feels}: it ends`));
+            strong.forEach(effect => lines.push(`${effect.isKnown ? effect.name : effect.feels}: too strong to end this way. The next check to cure it has +1 Advantage`));
+            if (poisons.length === 0) lines.push("It finds no poison to end");
+            whisperToPlayerAndGM(msg, name, lines);
+        },
+
+        // Content: "charId|||poison key|||tokenId". Examine and Cure in the victim's Active Effects:
+        // the chosen token's Medicine check, one Examine for each character and one Cure in all
+        // between rests.
+        findTreatment = function (msg, content) {
+            const [charId, key, tokenId] = content.split("|||").map(part => part.trim());
+            const character = charId ? getObj("character", charId) : undefined;
+            const effect = character != undefined ? Poisons.Find(charId, key) : undefined;
+            if (effect == undefined) {
+                whisperToPlayer(msg, "That has already passed.");
+                return undefined;
+            }
+            if (!checkCanGive(msg, character, "have them treated")) return undefined;
+            const healer = getChosenCharacter(msg, tokenId, "treat anyone");
+            return healer != undefined ? {charId: charId, name: getCharacterDisplayName(character), effect: effect, healer: healer} : undefined;
+        },
+
+        commandExaminePoison = function (msg, content) {
+            const treatment = findTreatment(msg, content);
+            if (treatment == undefined) return;
+            const {charId, name, effect, healer} = treatment;
+            if (effect.isKnown) {
+                whisperToPlayer(msg, `It is already known to be ${effect.name}.`);
+                return;
+            }
+            const entry = `examine ${healer.charId}`;
+            if (Poisons.GetTried(charId, effect).includes(entry)) {
+                whisperToPlayer(msg, `${healer.name} already looked into it. They can try again after a rest.`);
+                return;
+            }
+            Poisons.AddTried(charId, effect, entry);
+            const roll = rollSkill(healer, "Medicine", 0);
+            const isFound = roll.total >= effect.poison.dc;
+            const lines = [`${TargetReference.OptionCard.Header("Examine", effect.feels)}${healer.charId === charId ? `${name} examines themselves` : `${healer.name} examines ${name}`}`,
+                formatCheck("Medicine", roll, isFound ? effect.poison.dc : undefined)];
+            if (isFound) {
+                Poisons.SetKnown(charId, effect);
+                lines.push(`It is ${effect.name}. It can now be cured`);
+            }
+            else {
+                lines.push(`${healer.name} can't tell what it is. They can try again after a rest`);
+            }
+            whisperToPlayerAndGM(msg, healer.name, lines);
+        },
+
+        commandCurePoison = function (msg, content) {
+            const treatment = findTreatment(msg, content);
+            if (treatment == undefined) return;
+            const {charId, name, effect, healer} = treatment;
+            if (!effect.isKnown) {
+                whisperToPlayer(msg, "Someone has to examine it first.");
+                return;
+            }
+            if (Poisons.GetTried(charId, effect).includes("cure")) {
+                whisperToPlayer(msg, `Someone already tried to cure it. ${name} has to rest before another try.`);
+                return;
+            }
+            const roll = rollSkill(healer, "Medicine", Poisons.HasAntidote(charId, effect) ? 1 : 0, "Antidote");
+            const isCured = roll.total >= effect.poison.dc;
+            Poisons.SetAntidote(charId, effect, false);
+            if (isCured) Poisons.End(charId, effect);
+            else Poisons.AddTried(charId, effect, "cure");
+            whisperToPlayerAndGM(msg, healer.name, [`${TargetReference.OptionCard.Header("Cure", effect.name)}${healer.charId === charId ? `${name} treats themselves` : `${healer.name} treats ${name}`}`,
+                formatCheck("Medicine", roll, effect.poison.dc),
+                isCured ? `${name} is cured${effect.symptoms.some(symptom => symptom.exhausts) ? `. ${WuxDef.GetTitle("Stat_Exhausted")} stays until they rest` : ""}` : "It doesn't work. They can try again after a rest"]);
+        },
+
+        getEndPoisonButton = function (charId, effect) {
+            return `[End ${effect.name}](!endpoison ${charId}|||${WuxActiveEffects.GetSuffix(effect)})`;
+        },
+
+        // Poisons in the Adventure Options (GM only): what each selected token has, with End.
+        commandPoisons = function (msg) {
+            if (!playerIsGM(msg.playerid)) return;
+            const targets = TokenReference.GetTokenTargetDataArray(msg);
+            if (targets.length === 0) {
+                sendChat("System", `/w GM No tokens selected.`, null, { noarchive: true });
+                return;
+            }
+            const lines = [];
+            new Map(targets.map(target => [target.charId, target])).forEach(function (target, charId) {
+                const poisons = Poisons.GetActive(charId);
+                if (poisons.length === 0) lines.push(`${target.displayName}: no poison`);
+                poisons.forEach(function (effect) {
+                    const rests = parseInt(ActiveEffects.ReadPoison(charId, effect, "rests")) || 0;
+                    lines.push(`${target.displayName}: ${effect.name}, DC ${effect.poison.dc}, ${effect.lasts.toLowerCase()} (${rests} ${rests === 1 ? "rest" : "rests"} so far, ${effect.isKnown ? "known" : "not known"})`,
+                        getEndPoisonButton(charId, effect));
+                });
+            });
+            whisperCard("Wuxing", ["GM"], [`${TargetReference.OptionCard.Header("Poisons", "")}${lines[0]}`].concat(lines.slice(1)));
+        },
+
+        // Content: "charId|||poison key". End on the GM's cards.
+        commandEndPoison = function (msg, content) {
+            if (!playerIsGM(msg.playerid)) return;
+            const [charId, key] = content.split("|||").map(part => part.trim());
+            const character = charId ? getObj("character", charId) : undefined;
+            const effect = character != undefined ? Poisons.Find(charId, key) : undefined;
+            if (effect == undefined) {
+                whisperToPlayer(msg, "That poison has already ended.");
+                return;
+            }
+            Poisons.End(charId, effect);
+            sendToVictim(charId, [`${effect.isKnown ? effect.name : effect.feels}: it has passed`]);
+            whisperToPlayer(msg, `${getCharacterDisplayName(character)}'s ${effect.name} ends.`);
         },
 
         commandRest = function (msg) {
@@ -1969,9 +2341,15 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
 
             // A rest ends every active drink and drug, and one of them may leave its user
             // Exhausted. Done once for a sheet that several tokens share.
+            // Poisons last their own number of rests.
             const endedEffects = new Map();
+            const poisonRests = new Map();
             targets.forEach(function (tokenTargetData) {
-                if (!endedEffects.has(tokenTargetData.charId)) endedEffects.set(tokenTargetData.charId, ActiveEffects.GetActive(tokenTargetData.charId));
+                const charId = tokenTargetData.charId;
+                if (endedEffects.has(charId)) return;
+                endedEffects.set(charId, ActiveEffects.GetActive(charId).filter(effect => effect.poison == undefined));
+                poisonRests.set(charId, Poisons.Rest(charId));
+                sendToVictim(charId, poisonRests.get(charId).felt);
             });
 
             const results = new Array(targets.length);
@@ -1986,14 +2364,16 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                     const ended = endedEffects.get(tokenTargetData.charId);
                     const leaving = ended.find(effect => effect.leaves === exhaustedDef.name);
                     if (ended.length > 0) ActiveEffects.End(tokenTargetData.charId, ended);
-                    if (leaving == undefined) handler.addUpdate(exhaustedDef.getVariable(), "");
+                    const poison = poisonRests.get(tokenTargetData.charId);
+                    if (poison.exhausts) Exhaustion.Add(tokenTargetData.charId);
+                    else if (leaving == undefined) handler.addUpdate(exhaustedDef.getVariable(), "");
                     const harmonyLine = Harmony.Open(tokenTargetData, 0);
 
-                    const healedWounds = Wounds.Rest(tokenTargetData);
+                    const healedWounds = Wounds.Rest(tokenTargetData, poison.keepsWounds);
 
                     results[index] = { name: tokenTargetData.displayName, surgeMax: surgeMax,
                         healedWounds: healedWounds, wounds: Wounds.GetCount(tokenTargetData), harmonyLine: harmonyLine,
-                        ended: ended, leaving: leaving };
+                        ended: ended, leaving: leaving, poison: poison };
                     pending--;
 
                     if (pending === 0) {
@@ -2008,11 +2388,14 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                                 outputLines.push(`${isSingle ? "" : `${r.name}: `}1 Wound healed (${r.wounds} left)`);
                             }
                         });
-                        if (results.some(r => r.leaving == undefined)) outputLines.push("Exhaustion removed");
+                        if (results.some(r => r.leaving == undefined && !r.poison.exhausts)) outputLines.push("Exhaustion removed");
                         results.forEach(function (r) {
                             if (r.ended.length === 0) return;
                             const wearsOff = `${formatNameList(r.ended.map(effect => effect.name))} wear${r.ended.length === 1 ? "s" : ""} off`;
                             outputLines.push(`${isSingle ? "" : `${r.name}: `}${wearsOff}${r.leaving != undefined ? `. ${r.name} is ${r.leaving.leavesText}` : ""}`);
+                        });
+                        results.forEach(function (r) {
+                            r.poison.lines.forEach(line => outputLines.push(`${isSingle ? "" : `${r.name}: `}${line}`));
                         });
                         results.forEach(function (r) { outputLines.push(r.harmonyLine); });
                         const craftCheckButtons = getCraftCheckButtons(targets);
@@ -2504,12 +2887,26 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
 
         handleInput = function (msg, tag, content) {
             switch (tag) {
+                case "!setarea":
+                case "!areatoggle":
+                case "!areawater":
+                case "!areaitems":
+                    commandSetArea(msg, tag, content);
+                    break;
+                case "!explore":
+                    commandExplorationOptions(msg, true);
+                    break;
                 case "!explorationoptions":
-                    commandExplorationOptions(msg, content);
+                    commandExplorationOptions(msg, false);
                     break;
                 case "!gather":
                     commandGather(msg, TokenReference.GetTokenTargetDataArray(msg), content);
                     break;
+                case "!materialinfo": {
+                    const parts = content.split("@@@");
+                    sendMaterialCard(msg, (parts[0] || "").trim(), (parts[1] || "").trim());
+                    break;
+                }
                 case "!gathermaterial": {
                     const parts    = content.split("@@@");
                     const location = parts[0] ? parts[0].trim() : "";
@@ -2564,6 +2961,24 @@ var WuxAdventureManager = WuxAdventureManager || (function () {
                     break;
                 case "!endeffect":
                     commandEndEffect(msg, content);
+                    break;
+                case "!useitemon":
+                    commandUseItemOn(msg, content);
+                    break;
+                case "!startpoison":
+                    commandStartPoison(msg, content);
+                    break;
+                case "!examinepoison":
+                    commandExaminePoison(msg, content);
+                    break;
+                case "!curepoison":
+                    commandCurePoison(msg, content);
+                    break;
+                case "!poisons":
+                    commandPoisons(msg);
+                    break;
+                case "!endpoison":
+                    commandEndPoison(msg, content);
                     break;
                 case "!giveitem":
                     commandGiveItem(msg, content);

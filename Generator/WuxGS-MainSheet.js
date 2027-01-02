@@ -1654,11 +1654,13 @@ var WuxSheetSidebar = WuxSheetSidebar || (function () {
 
         // Active Effects: the drinks and drugs the character is on (WuxActiveEffects), each with
         // End, which tells the API (!endeffect, WAPI-Adventure.js). The API switches each on when
-        // its item is used. Under them, whether Exhausted is checked.
+        // its item is used. Under them, whether Exhausted is checked. A poison has no End: its row
+        // shows what the API writes (Poisons, WAPI-Target.js), with Examine until someone finds out
+        // what it is, then Cure.
         buildActiveEffectsSection = function () {
             let effectDef = WuxDef.Get("Gear_ActiveEffect");
             let exhaustedDef = WuxDef.Get("Stat_Exhausted");
-            let rows = WuxActiveEffects.GetLasting().map(effect => WuxSheetMain.HiddenField(effectDef.getAttribute(WuxActiveEffects.GetSuffix(effect)),
+            let rows = WuxActiveEffects.GetLasting().filter(effect => effect.poison == undefined).map(effect => WuxSheetMain.HiddenField(effectDef.getAttribute(WuxActiveEffects.GetSuffix(effect)),
                 `<div class="wuxSidebarEffect">
                     <div class="wuxSidebarEffectInfo">
                         <span class="wuxSidebarEffectName">${effect.name}</span> <span class="wuxSidebarEffectText">${effect.lasts}</span>
@@ -1666,11 +1668,26 @@ var WuxSheetSidebar = WuxSheetSidebar || (function () {
                     </div>
                     <button class="wuxSidebarEndButton" type="roll" value="!endeffect @{character_id}|||${effect.name}"><span>End</span></button>
                 </div>`)).join("");
+            let poisons = WuxActiveEffects.GetPoisons().map(effect => {
+                let key = WuxActiveEffects.GetSuffix(effect);
+                let text = field => `<span name="${effectDef.getAttribute(`${key}_${field}`)}"></span>`;
+                let button = (command, title, question) => `<button class="wuxSidebarEndButton wuxSidebarTreatButton" type="roll" value="!${command} @{character_id}|||${key}|||@{target|${question}|token_id}"><span>${title}</span></button>`;
+                let known = effectDef.getAttribute(`${key}_known`);
+                return WuxSheetMain.HiddenField(effectDef.getAttribute(key), `<div class="wuxSidebarEffect wuxSidebarPoison">
+                    <div class="wuxSidebarEffectInfo">
+                        <div class="wuxSidebarEffectName">${text("title")}</div>
+                        <div class="wuxSidebarPoisonKind">${text("kind")}</div>
+                        <div class="wuxSidebarEffectText">${text("text")}</div>
+                    </div>
+                    ${WuxSheetMain.HiddenAuxField(known, button("examinepoison", "Examine", "Who examines them?"))}
+                    ${WuxSheetMain.HiddenField(known, button("curepoison", "Cure", "Who treats them?"))}
+                </div>`);
+            }).join("");
             let none = WuxSheetMain.HiddenAuxField(effectDef.getAttribute(""), `<div class="wuxSidebarEffectText">None</div>`);
             let exhausted = `<input type="hidden" class="wuxSidebarExhausted-flag" name="${exhaustedDef.getAttribute()}" value="0">
                 <div class="wuxSidebarExhausted">Status: ${exhaustedDef.getTitle()}</div>`;
             let titleDefinition = WuxDef.Get("Title_ActiveEffects");
-            return sidebarSection(titleDefinition.getTitle(), titleDefinition.getAttribute(), rows + none + exhausted, "wuxSidebarEffectsSection");
+            return sidebarSection(titleDefinition.getTitle(), titleDefinition.getAttribute(), rows + poisons + none + exhausted, "wuxSidebarEffectsSection");
         },
 
         buildGearDebugSection = function () {

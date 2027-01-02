@@ -500,13 +500,14 @@ var Wounds = Wounds || (function () {
             setNumber(tokenTargetData.charId, treatedVar, 1);
             return `${name} heals ${healed} ${healed == 1 ? "Wound" : WuxDef.GetTitle("Cmb_Wounds")} (${getCount(tokenTargetData)} left)`;
         },
-        // A full rest: heals one, and techniques can heal another. Returns how many were healed.
-        rest = function (tokenTargetData) {
+        // A full rest: heals one unless a poison keeps it (keepsWounds), and techniques can heal
+        // another. Returns how many were healed.
+        rest = function (tokenTargetData, keepsWounds) {
             if (!tokenTargetData.isCharacter()) {
                 return 0;
             }
             setNumber(tokenTargetData.charId, WuxDef.GetVariable("Cmb_Wounds", "_treated"), 0);
-            return -1 * add(tokenTargetData, -1);
+            return keepsWounds ? 0 : -1 * add(tokenTargetData, -1);
         },
 
         // How many can still be pushed through in this conflict.
@@ -1707,10 +1708,58 @@ class TechniqueResolverData {
         }
     }
 
+    // The technique window (the techBox roll template): a head with the technique, who used it
+    // and on whom, and any check rolled, then one line for each thing it did.
+
+    // { title, userName, targetName }; targetName only when it is someone else.
+    getCardTitle() {
+        return {title: "", userName: ""};
+    }
+
+    // The check rolled, { roll: its total as hover text, skill }, or undefined without one.
+    getCardSeal() {
+        return undefined;
+    }
+
+    // The defenses the check was made against, [{ label, passed }].
+    getCardDefenses() {
+        return [];
+    }
+
+    // Which color bar a result line gets, from what it says.
+    getLineKind(line) {
+        // Only what shows: not a link's hover text or command, nor any markup.
+        let text = line.replace(/\]\((#"|!)[^)]*\)/g, "]").replace(/<[^>]+>/g, " ");
+        if (/\bdamage\b|is Injured|now Dying|They die|reduced to 0|gains a Wound|mantle absorbs|mantle is broken/i.test(text)) {
+            return " sheet-wuxTechDamage";
+        }
+        if (/\bheals?\b|\bQi\b|Surge|Vitality|Favor|Impatience|Will fully/i.test(text)) {
+            return " sheet-wuxTechGain";
+        }
+        if (/\bgains\b|\bloses\b|\bremove|Aflame|Chilled|Vined|Soaked|Magnetized|Static/i.test(text)) {
+            return " sheet-wuxTechStatus";
+        }
+        return "";
+    }
+
     getMessageObject() {
-        let systemMessage = new SystemInfoMessage(this.messages);
-        systemMessage.setSender("System");
-        return systemMessage;
+        let cardTitle = this.getCardTitle();
+        let seal = this.getCardSeal();
+        let sealHtml = seal == undefined ? "" : `<div class="sheet-wuxTechSeal">` +
+            `<div class="sheet-wuxTechRoll">${seal.roll}</div><div class="sheet-wuxTechSkill">${seal.skill}</div></div>`;
+        let chips = this.getCardDefenses().map(defense => defense.passed
+            ? `<span class="sheet-wuxTechChip sheet-wuxTechPass">&#10003; ${defense.label}</span>`
+            : `<span class="sheet-wuxTechChip sheet-wuxTechFail">&#10007; ${defense.label}</span>`).join("");
+        let users = cardTitle.userName + (cardTitle.targetName ? ` &#8594; ${cardTitle.targetName}` : "");
+        let head = `<div class="sheet-wuxTechTop">${sealHtml}<div class="sheet-wuxTechHead">` +
+            `<div class="sheet-wuxTechName">${cardTitle.title}</div>` +
+            `<div class="sheet-wuxTechWho">${users}</div>${chips}</div></div>`;
+        let lines = this.messages.filter(line => line != "")
+            .map(line => `<div class="sheet-wuxTechLine${this.getLineKind(line)}">${line}</div>`).join("");
+
+        let techniqueMessage = new TechniqueMessage(head + lines);
+        techniqueMessage.setSender("System");
+        return techniqueMessage;
     }
 }
 
@@ -1727,6 +1776,7 @@ class TechniqueConsumptionResolver extends TechniqueResolverData {
         this.newResourceValues = {};
         this.focus = false;
         this.item = "";
+        this.cannotPay = false;
     }
     
     initializeData(contentData) {
@@ -1756,11 +1806,10 @@ class TechniqueConsumptionResolver extends TechniqueResolverData {
         this.item = techniqueData.item || "";
     }
     
-    // Only called from consumeResources - i.e. only once resource consumption
-    // has actually succeeded, not up front when the command is first parsed -
-    // so a failed attempt (not enough Qi/Will) never shows this line at all.
-    addInitialMessage() {
-        this.addMessage(`${this.senderTokenTargetData.displayName} uses ${this.techniqueName}`);
+    // "Ninon pays cost" under the technique's name; only the name when they couldn't.
+    getCardTitle() {
+        let name = this.senderTokenTargetData.displayName;
+        return {title: this.techniqueName, userName: this.cannotPay ? name : `${name} pays cost`};
     }
     
     run() {
@@ -1865,6 +1914,7 @@ class TechniqueConsumptionResolver extends TechniqueResolverData {
                 !techniqueConsumptionResolver.newResourceValues[resourceName].isConsumable) 
             {
                 success = false;
+                techniqueConsumptionResolver.cannotPay = true;
                 techniqueConsumptionResolver.addMessage(`Not enough ${WuxDef.GetTitle(resourceName)} to use this technique`);
             }
         });
@@ -1872,7 +1922,6 @@ class TechniqueConsumptionResolver extends TechniqueResolverData {
     }
     
     consumeResources(techniqueConsumptionResolver) {
-        techniqueConsumptionResolver.addInitialMessage();
         SpentBurst.Clear(this.tokenEffect.tokenTargetData.tokenId);
 
         let attributeHandler = new SandboxAttributeHandler(this.tokenEffect.tokenTargetData.charId);
@@ -2049,6 +2098,7 @@ class TechniqueUseResolver extends TechniqueResolverData {
 
     createEmpty() {
         super.createEmpty();
+        this.checkSeal = undefined;
         this.technique;
         this.skillCheck = 0;
         this.skillCheckValue = 0;
@@ -2088,7 +2138,6 @@ class TechniqueUseResolver extends TechniqueResolverData {
         if (contentData.length >= 4) {
             this.advantage = parseInt(contentData[3]);
         }
-        this.addInitialMessage();
     }
 
     initializeTechniqueData(data) {
@@ -2127,15 +2176,22 @@ class TechniqueUseResolver extends TechniqueResolverData {
         }
     }
 
-    // "Kai uses Hindering Thrust". The check line names the target ("... passed vs. Bandit."); a
-    // technique with no check has no such line, so it names the target here instead.
-    addInitialMessage() {
-        let message = `${this.senderTokenEffect.tokenTargetData.displayName} uses ${this.technique.name}`;
-        // "on <target>" only when the target is someone else ("Kai uses Hide", not "on Kai").
-        if (this.technique.skill == "" && this.targetTokenEffect.tokenTargetData.tokenId != this.senderTokenTargetData.tokenId) {
-            message += ` on ${this.targetTokenEffect.tokenTargetData.displayName}`;
-        }
-        this.addMessage(message);
+    getCardTitle() {
+        let user = this.senderTokenEffect.tokenTargetData;
+        let target = this.targetTokenEffect.tokenTargetData;
+        return {
+            title: this.technique.name,
+            userName: user.displayName,
+            targetName: target.tokenId != user.tokenId ? target.displayName : ""
+        };
+    }
+
+    getCardSeal() {
+        return this.checkSeal;
+    }
+
+    getCardDefenses() {
+        return this.checkSeal == undefined ? [] : this.defenseResults;
     }
 
     run() {
@@ -2355,10 +2411,10 @@ class TechniqueUseResolver extends TechniqueResolverData {
         return advantage;
     }
 
-    // What someone's active drinks and drugs do to this check, with a chat line for each.
+    // What someone's active drinks, drugs and symptoms do to this check, with a chat line for each.
     applyActiveEffectAdvantage(tokenTargetData, side) {
         let entries = ActiveEffects.GetCheckAdvantages(tokenTargetData.charId, side, this.checkSkill);
-        entries.forEach(entry => this.checkDetails.push(`${tokenTargetData.displayName} is on ${entry.name}: ${this.formatAdvantage(entry.advantage)}`));
+        entries.forEach(entry => this.checkDetails.push(`${tokenTargetData.displayName}${entry.isSymptom ? "," : " is on"} ${entry.name}: ${this.formatAdvantage(entry.advantage)}`));
         return entries.reduce((sum, entry) => sum + entry.advantage, 0);
     }
 
@@ -2472,9 +2528,8 @@ class TechniqueUseResolver extends TechniqueResolverData {
         }
     }
 
-    // One chat line for the whole check: "[Martial 15 check] passed vs. Bandit." The bracketed part
-    // is the hover target, showing the advantage sources and status changes, then the roll, then
-    // each defense with the value the check had to beat.
+    // The check goes in the window's seal: its total, hovering to the advantage sources and status
+    // changes, then the roll, then each defense with the value the check had to beat.
     addCheckSummary() {
         if (!(this.skillCheck instanceof DieRoll)) {
             // No check rolled (the technique has no skill) - report any advantage lines plainly.
@@ -2484,23 +2539,10 @@ class TechniqueUseResolver extends TechniqueResolverData {
         let details = this.checkDetails.concat([`Roll: ${this.skillCheck.message}`]);
         this.defenseResults.forEach(result => details.push(this.formatDefenseResult(result)));
 
-        let message = Format.ShowTooltip(`${this.technique.skill} ${this.skillCheck.total} check`, details.join("\n"));
-        if (this.defenseResults.length > 0) {
-            message += ` ${this.getCheckOutcome()} vs. ${this.targetTokenEffect.tokenTargetData.displayName}`;
-        }
-        this.addMessage(`${message}.`);
-    }
-
-    // "passed" or "failed"; when a dodge defense and the core defense disagree, both are named
-    // ("passed Evasion, failed Brace") since that changes what the target takes.
-    // Each word is wrapped for colouring (green/red, WCSS-RollTemplates.css).
-    getCheckOutcome() {
-        let outcomes = this.defenseResults.map(result => result.passed ?
-            `<span class="sheet-wuxPassed">passed</span>` : `<span class="sheet-wuxFailed">failed</span>`);
-        if (outcomes.every(outcome => outcome == outcomes[0])) {
-            return outcomes[0];
-        }
-        return this.defenseResults.map((result, i) => `${outcomes[i]} ${result.label}`).join(", ");
+        this.checkSeal = {
+            roll: Format.ShowTooltip(`${this.skillCheck.total}`, details.join("\n")),
+            skill: this.technique.skill
+        };
     }
 
     // "Vs. Bandit's Evasion 14 (9 + 5 Dodge): Passed" or "Vs. DC 10: Failed"
@@ -2856,7 +2898,7 @@ class TechniqueUseResolver extends TechniqueResolverData {
         if (this.targetTokenEffect.tokenTargetData.hasStatus(attrGetters.target, "Stat_Flustered")) {
             roll.addModToRoll(5, "Flustered");
         }
-        ActiveEffects.GetActive(this.targetTokenEffect.tokenTargetData.charId).filter(effect => effect.requests)
+        ActiveEffects.GetSources(this.targetTokenEffect.tokenTargetData.charId).filter(effect => effect.requests)
             .forEach(effect => roll.addModToRoll(effect.requests, effect.name));
         
         this.requestCheck = {roll: roll, messageIndex: this.messages.length};
@@ -3054,6 +3096,10 @@ class TechniqueCreateStructureResolver extends TechniqueResolverData {
         this.targetTokenTargetData = undefined;
     }
 
+    getCardTitle() {
+        return {title: this.structureName, userName: this.senderTokenTargetData.displayName};
+    }
+
     initializeTechniqueData(data) {
         let structureData = new TechniqueStructureData();
         structureData.importSandboxJson(data);
@@ -3126,8 +3172,7 @@ class TechniqueCreateStructureResolver extends TechniqueResolverData {
         this.targetTokenTargetData.setCombatDetails(attributeHandler, tokenNoteReference);
         attributeHandler.run();
 
-        this.addMessage(`${this.senderTokenTargetData.displayName} creates ${this.structureName}` +
-            ` (HP ${this.hp}${this.armor > 0 ? `, Armor ${this.armor}` : ""}).`);
+        this.addMessage(`Created with HP ${this.hp}${this.armor > 0 ? `, Armor ${this.armor}` : ""}.`);
         WuxMessage.Send(this.getMessageObject());
     }
 }

@@ -205,7 +205,7 @@
             <div class="wuxFeatureUseBlock">
             <div>{{Displayname}}</div>
             <div>
-                {{#consumeData}}[Consume Resources]({{consumeData}}){{/consumeData}}
+                {{#consumeData}}[Pay Cost]({{consumeData}}){{/consumeData}}
                 {{#targetData}}{{#selfUse}}[Use]({{targetData}}$$self$${{^hascheck}}0{{/hascheck}}{{#hascheck}}?{Advantage|{{hascheck}}}{{/hascheck}}){{/selfUse}}{{^selfUse}}[Target Effects]({{targetData}}$$@{target||token_id}$${{^hascheck}}0{{/hascheck}}{{#hascheck}}?{Advantage|{{hascheck}}}{{/hascheck}}){{/selfUse}}{{/targetData}}
                 {{#targetData2}}[2nd Target Effects]({{targetData2}}$$@{target||token_id}$${{^hascheck}}0{{/hascheck}}{{#hascheck}}?{Advantage|{{hascheck}}}{{/hascheck}}){{/targetData2}}
                 {{#structureData}}[Set Token Stats]({{structureData}}$$@{target||token_id}){{/structureData}}
@@ -1022,6 +1022,11 @@
             </tr>
         </table>
         {{#sub}}<div class="chatsub">{{sub}}</div>{{/sub}}
+    </rolltemplate>
+
+    <rolltemplate class="sheet-rolltemplate-techBox">
+        <div>&nbsp;</div>
+        <div class="wuxTech">{{message}}</div>
     </rolltemplate>
 
     <rolltemplate class="sheet-rolltemplate-attackBox">

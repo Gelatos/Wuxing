@@ -1813,7 +1813,7 @@ class TokenTargetEffectsData {
     }
 }
 
-// The drinks and drugs a character has active (WuxActiveEffects), kept on their sheet.
+// The drinks, drugs and poisons a character has active (WuxActiveEffects), kept on their sheet.
 var ActiveEffects = ActiveEffects || (function () {
     'use strict';
 
@@ -1822,11 +1822,43 @@ var ActiveEffects = ActiveEffects || (function () {
             return WuxDef.GetVariable("Gear_ActiveEffect", effect != undefined ? WuxActiveEffects.GetSuffix(effect) : "");
         },
 
+        // A poison's own fields: "known", "rests"... (Gear_ActiveEffect's description lists them).
+        getPoisonVariable = function (effect, field) {
+            return WuxDef.GetVariable("Gear_ActiveEffect", `${WuxActiveEffects.GetSuffix(effect)}_${field}`);
+        },
+        readPoison = function (charId, effect, field) {
+            let text = getAttrByName(charId, getPoisonVariable(effect, field));
+            return text == undefined ? "" : `${text}`;
+        },
+
+        // A poison as it is now for this character, with its symptoms. shown: what it may be
+        // called, its name only once someone has found it out.
+        readStage = function (charId, effect) {
+            if (effect.poison == undefined) {
+                return effect;
+            }
+            let stage = WuxActiveEffects.GetStage(effect, parseInt(readPoison(charId, effect, "rests")) || 0);
+            stage.isKnown = readPoison(charId, effect, "known") === "on";
+            stage.shown = stage.isKnown ? effect.name : effect.poison.label;
+            return stage;
+        },
+
         getActive = function (charId) {
             if (!charId) {
                 return [];
             }
-            return WuxActiveEffects.GetLasting().filter(effect => getAttrByName(charId, getVariable(effect)) === "on");
+            return WuxActiveEffects.GetLasting().filter(effect => getAttrByName(charId, getVariable(effect)) === "on")
+                .map(effect => readStage(charId, effect));
+        },
+
+        // What their poisons make them feel, each symptom once.
+        getSymptoms = function (charId) {
+            return [...new Set(getActive(charId).flatMap(effect => effect.symptoms || []))];
+        },
+
+        // Everything that counts on their checks: drinks, drugs and symptoms, never a poison's name.
+        getSources = function (charId) {
+            return getActive(charId).filter(effect => effect.poison == undefined).concat(getSymptoms(charId));
         },
 
         // Creates the attribute if the sheet has never stored it.
@@ -1856,8 +1888,9 @@ var ActiveEffects = ActiveEffects || (function () {
 
         // The active one that keeps them from gaining this status, or undefined.
         findBlocking = function (charId, statusDefinitionName) {
-            return WuxActiveEffects.GetAll().some(effect => (effect.blocks || []).includes(statusDefinitionName))
-                ? getActive(charId).find(effect => (effect.blocks || []).includes(statusDefinitionName)) : undefined;
+            let isBlocking = effect => (effect.blocks || []).includes(statusDefinitionName);
+            return WuxActiveEffects.GetAll().concat(WuxActiveEffects.GetSymptoms()).some(isBlocking)
+                ? getSources(charId).find(isBlocking) : undefined;
         },
 
         // The active one that holds off this status, or undefined.
@@ -1865,10 +1898,10 @@ var ActiveEffects = ActiveEffects || (function () {
             return getActive(charId).find(effect => effect.holdsOff === statusDefinitionName);
         },
 
-        // What is active that counts on a check with this skill: [{name, advantage}]. side: "skills"
+        // What is active that counts on a check with this skill: [{name, isSymptom, advantage}]. side: "skills"
         // for their own check, "against" for a technique used against them.
         getCheckAdvantages = function (charId, side, skill) {
-            return getActive(charId).map(effect => ({name: effect.name, advantage: (effect[side] || {})[skill] || 0}))
+            return getSources(charId).map(effect => ({name: effect.name, isSymptom: effect.lasts == undefined, advantage: (effect[side] || {})[skill] || 0}))
                 .filter(entry => entry.advantage != 0);
         },
 
@@ -1879,6 +1912,10 @@ var ActiveEffects = ActiveEffects || (function () {
     ;
     return {
         GetActive: getActive,
+        GetSymptoms: getSymptoms,
+        GetSources: getSources,
+        GetPoisonVariable: getPoisonVariable,
+        ReadPoison: readPoison,
         Start: start,
         End: end,
         SetSheet: setSheet,
@@ -1963,8 +2000,165 @@ var Exhaustion = Exhaustion || (function () {
     };
 }());
 
+// The poisons of WuxActiveEffects: what is kept for each on its victim's sheet, and how they start,
+// change with each rest and end. The commands are in WAPI-Adventure.js (commandUseItem and on).
+var Poisons = Poisons || (function () {
+    'use strict';
+
+    var
+        write = function (charId, effect, field, value) {
+            ActiveEffects.SetSheet(charId, ActiveEffects.GetPoisonVariable(effect, field), value);
+        },
+
+        getActive = function (charId) {
+            return ActiveEffects.GetActive(charId).filter(effect => effect.poison != undefined);
+        },
+
+        // The active one of this key (WuxActiveEffects.GetSuffix), or undefined.
+        find = function (charId, key) {
+            return getActive(charId).find(effect => WuxActiveEffects.GetSuffix(effect) === key);
+        },
+
+        // What the sidebar shows its victim: what they feel, and which poison it is once known.
+        show = function (charId, name) {
+            let effect = getActive(charId).find(active => active.name === name);
+            if (effect == undefined) {
+                return;
+            }
+            write(charId, effect, "title", effect.isKnown ? effect.name : effect.feels);
+            write(charId, effect, "kind", effect.isKnown ? `DC ${effect.poison.dc}, ${effect.lasts.toLowerCase()}` : effect.shown);
+            write(charId, effect, "text", effect.text);
+        },
+
+        // Makes a change to their poisons and brings the rest in line with the symptoms they have
+        // then: statuses on the token in a battle, and Exhausted. Returns {started, stopped}: what symptoms came and went.
+        update = function (charId, change) {
+            let before = ActiveEffects.GetSymptoms(charId);
+            change();
+            let after = ActiveEffects.GetSymptoms(charId);
+            let started = after.filter(symptom => !before.includes(symptom));
+            let stopped = before.filter(symptom => !after.includes(symptom));
+            let had = getStatuses(before);
+            let has = getStatuses(after);
+            changeStatuses(charId, has.filter(status => !had.includes(status)), had.filter(status => !has.includes(status)));
+            if (started.some(symptom => symptom.exhausts)) {
+                Exhaustion.Add(charId);
+            }
+            return {started: started, stopped: stopped};
+        },
+
+        getStatuses = function (symptoms) {
+            return symptoms.flatMap(symptom => symptom.statuses || []);
+        },
+
+        changeStatuses = function (charId, added, removed) {
+            let token = added.length + removed.length > 0 ? Exhaustion.FindToken({charId: charId}) : undefined;
+            if (token == undefined || !TargetReference.IsSetUpForBattle(token.tokenId)) {
+                return;
+            }
+            let attributeHandler = new SandboxAttributeHandler(charId);
+            added.forEach(status => token.setStatus(attributeHandler, status, 1));
+            removed.filter(status => token.hasStatus(attributeHandler, status)).forEach(status => token.removeStatus(attributeHandler, status));
+            attributeHandler.run();
+        },
+
+        // Another dose starts a poison over, except one that lasts until cured: that would undo
+        // how far it has come. Returns what update does.
+        start = function (charId, effect) {
+            return update(charId, () => writeStart(charId, effect));
+        },
+        writeStart = function (charId, effect) {
+            let active = getActive(charId).find(poison => poison.name === effect.name);
+            if (active == undefined) {
+                write(charId, effect, "known", "0");
+                write(charId, effect, "tried", "[]");
+                write(charId, effect, "antidote", "0");
+            }
+            if (active == undefined || effect.poison.rests != undefined) {
+                write(charId, effect, "rests", "0");
+            }
+            ActiveEffects.Start(charId, effect);
+            show(charId, effect.name);
+        },
+
+        end = function (charId, effect) {
+            return update(charId, () => ActiveEffects.End(charId, [effect]));
+        },
+
+        setKnown = function (charId, effect) {
+            write(charId, effect, "known", "on");
+            show(charId, effect.name);
+        },
+
+        // Who has tried what since the last rest: "cure", or "examine" with the examiner's id.
+        getTried = function (charId, effect) {
+            try {
+                let tried = JSON.parse(ActiveEffects.ReadPoison(charId, effect, "tried"));
+                return Array.isArray(tried) ? tried : [];
+            } catch (e) {
+                return [];
+            }
+        },
+        addTried = function (charId, effect, entry) {
+            write(charId, effect, "tried", JSON.stringify(getTried(charId, effect).concat([entry])));
+        },
+
+        hasAntidote = function (charId, effect) {
+            return ActiveEffects.ReadPoison(charId, effect, "antidote") === "on";
+        },
+        setAntidote = function (charId, effect, isOn) {
+            write(charId, effect, "antidote", isOn ? "on" : "0");
+        },
+
+        // One of the GM's Rests: each poison ends or goes on. {lines for the GM, felt: lines for
+        // the victim, exhausts, keepsWounds}.
+        rest = function (charId) {
+            let result = {lines: [], felt: []};
+            result.keepsWounds = ActiveEffects.GetSymptoms(charId).some(symptom => symptom.keepsWounds);
+            let goneNames = [];
+            let changes = update(charId, () => getActive(charId).forEach(function (before) {
+                let rests = (parseInt(ActiveEffects.ReadPoison(charId, before, "rests")) || 0) + 1;
+                if (before.poison.rests != undefined && rests >= before.poison.rests) {
+                    ActiveEffects.End(charId, [before]);
+                    result.lines.push(`${before.name} wears off`);
+                    goneNames = goneNames.concat(before.symptoms.map(symptom => symptom.name));
+                    return;
+                }
+                write(charId, before, "rests", `${rests}`);
+                write(charId, before, "tried", "[]");
+                show(charId, before.name);
+                let after = getActive(charId).find(effect => effect.name === before.name);
+                let isChanged = after.feels !== before.feels;
+                result.lines.push(`${before.name}: rest ${rests}${before.poison.rests != undefined ? ` of ${before.poison.rests}` : ""}${isChanged ? `, it changes. ${after.feels}: ${after.text}` : ""}`);
+            }));
+            // What only made way for the next step isn't said to have passed.
+            result.felt = changes.started.map(formatSymptom)
+                .concat(changes.stopped.filter(symptom => goneNames.includes(symptom.name)).map(symptom => `${symptom.name}: it has passed`));
+            result.exhausts = ActiveEffects.GetSymptoms(charId).some(symptom => symptom.exhausts);
+            return result;
+        },
+
+        formatSymptom = function (symptom) {
+            return `${symptom.name}: ${symptom.text}`;
+        }
+    ;
+    return {
+        GetActive: getActive,
+        Find: find,
+        Start: start,
+        End: end,
+        SetKnown: setKnown,
+        GetTried: getTried,
+        AddTried: addTried,
+        HasAntidote: hasAntidote,
+        SetAntidote: setAntidote,
+        Rest: rest,
+        FormatSymptom: formatSymptom
+    };
+}());
+
 // What a character's own state does to a skill check: Exhausted's +2 Disadvantage, and their active
-// drinks and drugs. Techniques count the same things with their other statuses (getAdvantageBonus,
+// drinks, drugs and poisons. Techniques count the same things with their other statuses (getAdvantageBonus,
 // WAPI-Combat.js); every other check is rolled here.
 var CheckRoll = CheckRoll || (function () {
     'use strict';
@@ -2242,6 +2436,9 @@ var TargetReference = TargetReference || (function () {
                 case "!tempathy":
                     commandRankSkillCheck(msg, "Skill_Empathy");
                     break;
+                case "!tphysique":
+                    commandRankSkillCheck(msg, "Skill_Physique");
+                    break;
                 case "!intro":
                     commandIntroduce(msg, TokenReference.GetTokenTargetDataArray(msg));
                     break;
@@ -2516,24 +2713,33 @@ var TargetReference = TargetReference || (function () {
         commandShowAdventureOptions = function (msg) {
             let sender = msg.who;
             let isGM = playerIsGM(msg.playerid);
-            let location = (state.WuxAdventureState || {}).currentLocation || "";
+            let area = state.WuxAdventureState || {};
 
-            let output = tokenOptionHeader("Adventure Options", location || "No location set");
+            let output = tokenOptionHeader("Adventure Options", "");
 
             if (isGM) {
-                output += tokenOptionSection("Checks") + tokenOptionGrid(3, [
+                output += tokenOptionSection("Checks") + tokenOptionGrid(2, [
                     tokenOptionButton("Notice", "tnotice"),
                     tokenOptionButton("Empathy", "tempathy"),
+                    tokenOptionButton("Physique", "tphysique"),
                     tokenOptionButton("Lore", "tskillgroupcheck Lore")
                 ]);
             }
 
             output += tokenOptionSection("Journey");
+            // The set area, as !explore will post it.
+            const areaLines = [["Location", area.currentLocation || "Not set"]];
+            if (area.currentLocation) {
+                areaLines.push(["Water", area.waterSource || "No Water"], ["Items", area.itemDensity || "Normal"]);
+            }
+            // Laid out as the link rows are, so the values line up with the links.
+            output += areaLines.map(function (line) {
+                return tokenOptionLinks(line[0], [line[1]]);
+            }).join("");
             if (isGM) {
-                const locationTypes = WuxDef.Filter(new DatabaseFilterData("group", "LocationType"));
-                const locationOptions = locationTypes.map(function (lt) { return lt.title; }).join("|");
-                output += tokenOptionGrid(2, [
-                    tokenOptionButton("Explore", `explorationoptions ?{Choose Location|${locationOptions}}|||?{Water Source|No Water|Freshwater|Saltwater}|||?{Item Density|Normal|Plentiful|Scarce|Barren}`, "primary"),
+                output += tokenOptionGrid(3, [
+                    tokenOptionButton("Set Area", "setarea"),
+                    tokenOptionButton("Explore", "explore", "primary"),
                     tokenOptionButton("Rest", "rest")
                 ]);
             }
@@ -2547,6 +2753,7 @@ var TargetReference = TargetReference || (function () {
                     tokenOptionLink("Hungry", "wenthungry"),
                     tokenOptionLink("No Sleep", "nosleep")
                 ]);
+                output += tokenOptionLinks("Health", [tokenOptionLink("Poisons", "poisons")]);
                 output += tokenOptionLinks("Rewards", [
                     tokenOptionLink("Give TP", `tpp ?{Amount of TP|0}`),
                     tokenOptionLink("Give XP", `txp ?{Amount of XP|0}`)
@@ -3334,7 +3541,7 @@ var TargetReference = TargetReference || (function () {
             }
         },
 
-        // !tnotice, !tempathy - GM only: each selected token makes its own check with the skill, and
+        // !tnotice, !tempathy, !tphysique - GM only: each selected token makes its own check with the skill, and
         // the results are whispered to the GM from highest to lowest.
         commandRankSkillCheck = function (msg, skillKey) {
             let skillDef = WuxDef.Get(skillKey);

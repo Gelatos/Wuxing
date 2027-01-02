@@ -1679,6 +1679,7 @@ input.wuxFeatureHeader-flag[value^="Beverage"] + .wuxFeatureHeaderDisplayInfoAct
 input.wuxFeatureHeader-flag[value^="Basic Meal"] + .wuxFeatureHeaderDisplayInfoActionType,
 input.wuxFeatureHeader-flag[value^="Meal"] + .wuxFeatureHeaderDisplayInfoActionType,
 input.wuxFeatureHeader-flag[value^="Drug"] + .wuxFeatureHeaderDisplayInfoActionType,
+input.wuxFeatureHeader-flag[value^="Poison"] + .wuxFeatureHeaderDisplayInfoActionType,
 .wuxFeatureHeader-Item,
 .sheet-rolltemplate-technique .sheet-wuxFeatureHeader-Item
 {

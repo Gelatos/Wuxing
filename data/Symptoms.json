@@ -1,0 +1,127 @@
+{
+  "tab": "Symptoms",
+  "columns": ["Name","Description","Skills","Skills Against Them","Requests","Blocks","Status","Exhausts","Keeps Wounds"],
+  "rows": [
+    {
+      "Name": "Loose tongue",
+      "Description": "+2 Disadvantage on Misdirect checks. Empathy checks against you have +1 Advantage.",
+      "Skills": "Misdirect -2",
+      "Skills Against Them": "Empathy 1"
+    },
+    {
+      "Name": "Foul temper",
+      "Description": "+1 Disadvantage on Empathy and Rationalize checks. Requests made of you lose 5. You can't become Calmed.",
+      "Skills": "Empathy -1; Rationalize -1",
+      "Requests": -5,
+      "Blocks": "Calmed"
+    },
+    {
+      "Name": "Unsteady hands",
+      "Description": "+1 Disadvantage on Aim, Tinker, Medicine and Musicianship checks.",
+      "Skills": "Aim -1; Tinker -1; Medicine -1; Musicianship -1"
+    },
+    {
+      "Name": "Burning throat",
+      "Description": "Your voice is a rasp and food tastes of ash. +1 Disadvantage on Charm and Inspire checks, +2 Disadvantage on Cook checks.",
+      "Skills": "Charm -1; Inspire -1; Cook -2"
+    },
+    {
+      "Name": "Fever",
+      "Description": "+1 Disadvantage on Physique checks. Resting doesn't heal your Wounds.",
+      "Skills": "Physique -1",
+      "Keeps Wounds": true
+    },
+    {
+      "Name": "Deathlike sleep",
+      "Description": "You are Unconscious and seem dead. Only a Medicine check finds your pulse.",
+      "Status": "Unconscious"
+    },
+    {
+      "Name": "Numb fingertips",
+      "Description": "Your fingertips are numb. It doesn't slow you down yet."
+    },
+    {
+      "Name": "Weak limbs",
+      "Description": "+1 Disadvantage on Physique and Agility checks.",
+      "Skills": "Physique -1; Agility -1"
+    },
+    {
+      "Name": "Wasting away",
+      "Description": "You are Exhausted, and resting doesn't remove it.",
+      "Exhausts": true
+    },
+    {
+      "Name": "Blurred sight",
+      "Description": "+1 Disadvantage on Notice, Aim and Pilot checks.",
+      "Skills": "Notice -1; Aim -1; Pilot -1"
+    },
+    {
+      "Name": "Blindness",
+      "Description": "You are Blinded.",
+      "Status": "Blinded"
+    },
+    {
+      "Name": "Ringing ears",
+      "Description": "+1 Disadvantage on Notice checks, +2 Disadvantage on Musicianship checks.",
+      "Skills": "Notice -1; Musicianship -2"
+    },
+    {
+      "Name": "Lost taste",
+      "Description": "You can't taste or smell anything. +2 Disadvantage on Cook checks, +1 Disadvantage on Alchemy checks.",
+      "Skills": "Cook -2; Alchemy -1"
+    },
+    {
+      "Name": "Dizziness",
+      "Description": "+1 Disadvantage on Agility checks, +2 Disadvantage on Pilot checks.",
+      "Skills": "Agility -1; Pilot -2"
+    },
+    {
+      "Name": "Stomach cramps",
+      "Description": "+1 Disadvantage on Physique and Martial checks.",
+      "Skills": "Physique -1; Martial -1"
+    },
+    {
+      "Name": "Slow bleeding",
+      "Description": "Your cuts don't close. Resting doesn't heal your Wounds.",
+      "Keeps Wounds": true
+    },
+    {
+      "Name": "Locked limbs",
+      "Description": "You are Paralyzed.",
+      "Status": "Paralyzed"
+    },
+    {
+      "Name": "Itching rash",
+      "Description": "+1 Disadvantage on Charm and Misdirect checks.",
+      "Skills": "Charm -1; Misdirect -1"
+    },
+    {
+      "Name": "Clouded mind",
+      "Description": "+1 Disadvantage on Analyze, Rationalize and Glyphwork checks.",
+      "Skills": "Analyze -1; Rationalize -1; Glyphwork -1"
+    },
+    {
+      "Name": "Easy trust",
+      "Description": "You believe what you are told. Requests made of you gain +5. Misdirect checks against you have +1 Advantage.",
+      "Skills Against Them": "Misdirect 1",
+      "Requests": 5
+    },
+    {
+      "Name": "Creeping dread",
+      "Description": "Demoralize checks against you have +1 Advantage. You can't become Calmed or Encouraged.",
+      "Skills Against Them": "Demoralize 1",
+      "Blocks": "Calmed; Encouraged"
+    },
+    {
+      "Name": "Hollow mood",
+      "Description": "+1 Disadvantage on Inspire and Empathy checks. You can't become Overjoyed or Encouraged.",
+      "Skills": "Inspire -1; Empathy -1",
+      "Blocks": "Overjoyed; Encouraged"
+    },
+    {
+      "Name": "Scattered Qi",
+      "Description": "+1 Disadvantage on Energize, Flux, Materialize, Physio and Transmute checks.",
+      "Skills": "Energize -1; Flux -1; Materialize -1; Physio -1; Transmute -1"
+    }
+  ]
+}

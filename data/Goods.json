@@ -1,6 +1,6 @@
 {
   "tab": "Goods",
-  "columns": ["Ingredient","Group","Category","Bulk","Value","Traits","Description","Affinity","Location","Rarity","#K","#L","#M","  ","Properties"],
+  "columns": ["Ingredient","Group","Category","Bulk","Value","Traits","Description","Affinity","Location","Rarity","Not Foraged","#K","#L","#M","  ","Properties"],
   "headers": {"#K":"","#L":"","#M":""},
   "rows": [
     {
@@ -14,7 +14,9 @@
       "Traits": "Flammable; Sturdy",
       "Description": "A soft, common wood used for building, furniture, and tool handles. Other ordinary woods use these same statistics.",
       "Affinity": "Wood",
-      "Rarity": 1
+      "Location": "Any",
+      "Rarity": 1,
+      "Not Foraged": true
     },
     {
       "Ingredient": "Cotton",
@@ -24,6 +26,7 @@
       "Traits": "Flammable; Flexible",
       "Description": "Soft plant fiber spun into thread and woven into cloth.",
       "Affinity": "Wood",
+      "Location": "Plains; Tropical",
       "Rarity": 1
     },
     {
@@ -34,6 +37,7 @@
       "Traits": "Flammable; Flexible",
       "Description": "A coarse plant fiber made into rope, sacks, and paper.",
       "Affinity": "Wood",
+      "Location": "Grassland; Plains",
       "Rarity": 1
     },
     {
@@ -54,7 +58,9 @@
       "Traits": "Sturdy",
       "Description": "Soft earth that hardens when fired, used for bricks, tiles, and pottery.",
       "Affinity": "Earth",
-      "Rarity": 1
+      "Location": "Any",
+      "Rarity": 1,
+      "Not Foraged": true
     },
     {
       "Ingredient": "Granite",
@@ -64,7 +70,9 @@
       "Traits": "Sturdy",
       "Description": "A hard, speckled stone used for walls, floors, and foundations.",
       "Affinity": "Earth",
-      "Rarity": 1
+      "Location": "Any",
+      "Rarity": 1,
+      "Not Foraged": true
     },
     {
       "Ingredient": "Iron",
@@ -74,7 +82,9 @@
       "Traits": "Sharp; Sturdy",
       "Description": "A common metal used for tools, weapons, and armor.",
       "Affinity": "Metal",
-      "Rarity": 1
+      "Location": "Any",
+      "Rarity": 1,
+      "Not Foraged": true
     },
     {
       "Ingredient": "Snow",
@@ -84,6 +94,7 @@
       "Traits": "Flexible; Frozen",
       "Description": "Soft, loose ice crystals. When carried as dust it is kept as water, which magic can freeze back into snow.",
       "Affinity": "Water",
+      "Location": "Cold; Mountain",
       "Rarity": 1
     },
     {
@@ -94,6 +105,7 @@
       "Traits": "Frozen; Sharp; Sturdy; Transparent",
       "Description": "Frozen water, hard and clear. When carried as dust it is kept as water, which magic can freeze back into ice.",
       "Affinity": "Water",
+      "Location": "Cold",
       "Rarity": 1
     },
     {
@@ -126,6 +138,7 @@
       "Traits": "Flammable; Sturdy",
       "Description": "Wood from a rare tree that takes up iron as it grows. It is far harder than ordinary wood.",
       "Affinity": "Wood; Metal",
+      "Location": "Tropical",
       "Rarity": 2
     },
     {
@@ -136,6 +149,7 @@
       "Traits": "Sharp; Transparent",
       "Description": "Red-tinted glass found near volcanoes. It is stronger than ordinary glass, and its edge burns what it cuts.",
       "Affinity": "Fire",
+      "Location": "Volcanic",
       "Rarity": 2
     },
     {
@@ -146,6 +160,7 @@
       "Traits": "Sturdy; Transparent",
       "Description": "A clear stone that is much tougher than glass.",
       "Affinity": "Earth",
+      "Location": "Mountain",
       "Rarity": 2
     },
     {
@@ -166,6 +181,7 @@
       "Traits": "Frozen; Sharp; Sturdy",
       "Description": "Thick, blue-white ice that froze all at once. It is much harder than ordinary ice and can't be seen through.",
       "Affinity": "Water",
+      "Location": "Cold",
       "Rarity": 2
     },
     {
@@ -196,7 +212,9 @@
       "Traits": "Sharp; Sturdy",
       "Description": "A pale metal that is stronger than steel and very hard to damage.",
       "Affinity": "Metal",
-      "Rarity": 3
+      "Location": "Mountain",
+      "Rarity": 3,
+      "Not Foraged": true
     },
     {
       "Ingredient": "Adamantine",
@@ -216,7 +234,9 @@
       "Traits": "Sharp; Sturdy",
       "Description": "A rare black stone, the strongest material found in nature.",
       "Affinity": "Metal; Earth",
-      "Rarity": 4
+      "Location": "Volcanic",
+      "Rarity": 4,
+      "Not Foraged": true
     },
     {
       "Ingredient": "Mithral",
@@ -246,7 +266,9 @@
       "Traits": "Sharp; Sturdy",
       "Description": "A pure white crystal that is as cold as ice but never melts.",
       "Affinity": "Water; Earth",
-      "Rarity": 4
+      "Location": "Cold",
+      "Rarity": 4,
+      "Not Foraged": true
     },
     {
       "Ingredient": "Common"
@@ -259,7 +281,9 @@
       "Traits": "Edible",
       "Description": "Clean, fresh water for drinking, cooking, and mixing.",
       "Affinity": "Water",
-      "Rarity": 1
+      "Location": "Any",
+      "Rarity": 1,
+      "Not Foraged": true
     },
     {
       "Ingredient": "Beast Gelatin",
@@ -351,6 +375,7 @@
       "Value": 5,
       "Description": "Soft wax from beehives, used for candles and for waterproofing cloth.",
       "Affinity": "Wood",
+      "Location": "Forest; Grassland",
       "Rarity": 1
     },
     {
@@ -380,7 +405,9 @@
       "Traits": "Sharp; Sturdy",
       "Description": "A common metal with a faint gold color, used in most magitech devices.",
       "Affinity": "Metal",
-      "Rarity": 1
+      "Location": "Any",
+      "Rarity": 1,
+      "Not Foraged": true
     },
     {
       "Ingredient": "Altillite",
@@ -390,6 +417,7 @@
       "Traits": "Sturdy",
       "Description": "A brittle orange crystal that stores magical energy well.",
       "Affinity": "Earth",
+      "Location": "Desert; Mountain",
       "Rarity": 2
     },
     {
@@ -400,7 +428,9 @@
       "Traits": "Sturdy",
       "Description": "A gemstone that takes on the element of the place where it forms: green for Wood, red for Fire, yellow for Earth, violet for Metal, and blue for Water. A spirit of the same element living inside it can make it glow.",
       "Affinity": "Earth",
-      "Rarity": 2
+      "Location": "Any",
+      "Rarity": 2,
+      "Not Foraged": true
     },
     {
       "Ingredient": "Morillite",
@@ -410,6 +440,7 @@
       "Traits": "Sharp; Transparent",
       "Description": "A brittle crystal, usually pale red, that shines when magical energy flows through it. It can hold that energy for a short time.",
       "Affinity": "Earth",
+      "Location": "Mountain",
       "Rarity": 2
     },
     {
@@ -420,6 +451,7 @@
       "Traits": "Sturdy",
       "Description": "A glassy black stone, also called binding stone, that stops magic from forming close to it. It is used in restraints for mages.",
       "Affinity": "Earth",
+      "Location": "Volcanic",
       "Rarity": 2
     },
     {
@@ -429,6 +461,7 @@
       "Value": 30,
       "Description": "A bright, valuable metal used in jewelry and devices.",
       "Affinity": "Metal",
+      "Location": "Mountain",
       "Rarity": 2
     },
     {
@@ -438,6 +471,7 @@
       "Value": 100,
       "Description": "A valuable metal used for money and jewelry. Worked into a magically made item, it keeps the item from breaking down and hides its magic.",
       "Affinity": "Metal",
+      "Location": "Mountain",
       "Rarity": 2
     },
     {
@@ -447,6 +481,7 @@
       "Value": 120,
       "Description": "A green stone with a moving, wind-like core. Someone who knows the stone's resonance can send a communication spell to it, and whoever holds it can use a little magic to hear the message.",
       "Affinity": "Metal",
+      "Location": "Mountain; Coastal",
       "Rarity": 2
     },
     {
@@ -457,7 +492,9 @@
       "Traits": "Transparent",
       "Description": "A violet stone with an amber glow, also called Spirit Stone. Spirits can't come near it unless they are already inside a creature or object. It also stores magical energy, which powers magitech.",
       "Affinity": "Earth",
-      "Rarity": 3
+      "Location": "Mountain; Grassland; Desert; Plains",
+      "Rarity": 3,
+      "Not Foraged": true
     },
     {
       "Ingredient": "Animal Good"
@@ -2715,6 +2752,146 @@
       "Affinity": "Water",
       "Location": "Jungle",
       "Rarity": 2
+    },
+    {
+      "Ingredient": "Henbane",
+      "Group": "Supplement",
+      "Bulk": 1,
+      "Value": 25,
+      "Description": "A weed with sticky leaves and a bad smell. It clouds the mind.",
+      "Affinity": "Wood",
+      "Location": "Plains",
+      "Rarity": 2
+    },
+    {
+      "Ingredient": "Ergot",
+      "Group": "Supplement",
+      "Bulk": 1,
+      "Value": 30,
+      "Description": "A dark fungus that grows on grain. It causes anger and confusion.",
+      "Affinity": "Wood",
+      "Location": "Grassland",
+      "Rarity": 2
+    },
+    {
+      "Ingredient": "Cinnabar",
+      "Group": "Supplement",
+      "Bulk": 1,
+      "Value": 30,
+      "Description": "A bright red mineral used as a pigment. It causes tremors if swallowed and is used to make poison.",
+      "Affinity": "Metal",
+      "Location": "Volcanic",
+      "Rarity": 2
+    },
+    {
+      "Ingredient": "Arum Root",
+      "Group": "Supplement",
+      "Bulk": 1,
+      "Value": 20,
+      "Description": "The root of a swamp flower. It burns the mouth and throat and is used to make poison.",
+      "Affinity": "Wood",
+      "Location": "Swamp",
+      "Rarity": 2
+    },
+    {
+      "Ingredient": "Webcap",
+      "Group": "Supplement",
+      "Bulk": 1,
+      "Value": 40,
+      "Description": "A brown forest mushroom that is easily mistaken for an edible one. It causes a long fever and is used to make poison.",
+      "Affinity": "Wood",
+      "Location": "Forest",
+      "Rarity": 2
+    },
+    {
+      "Ingredient": "Pufferfish Liver",
+      "Group": "Supplement",
+      "Bulk": 1,
+      "Value": 80,
+      "Description": "The most poisonous part of a pufferfish. It stops the body from moving and is used to make poison.",
+      "Affinity": "Water",
+      "Location": "Saltwater",
+      "Rarity": 3
+    },
+    {
+      "Ingredient": "Arsenic",
+      "Group": "Supplement",
+      "Bulk": 1,
+      "Value": 100,
+      "Description": "A gray mineral ground into a powder with no taste. It builds up in the body and is used to make poison.",
+      "Affinity": "Metal",
+      "Location": "Mountain",
+      "Rarity": 3
+    },
+    {
+      "Ingredient": "Datura",
+      "Group": "Supplement",
+      "Bulk": 1,
+      "Value": 25,
+      "Description": "A desert plant with white, trumpet-shaped flowers. It makes people do as they are told and is used to make poison.",
+      "Affinity": "Wood",
+      "Location": "Desert",
+      "Rarity": 2
+    },
+    {
+      "Ingredient": "Wormwood",
+      "Group": "Supplement",
+      "Bulk": 1,
+      "Value": 25,
+      "Description": "A bitter, silver-leafed herb. It brings on dread and is used to make poison.",
+      "Affinity": "Wood",
+      "Location": "Mountain",
+      "Rarity": 2
+    },
+    {
+      "Ingredient": "Oleander",
+      "Group": "Supplement",
+      "Bulk": 1,
+      "Value": 40,
+      "Description": "A seaside shrub with pink flowers. Every part of it harms the eyes, and it is used to make poison.",
+      "Affinity": "Wood",
+      "Location": "Coastal",
+      "Rarity": 2
+    },
+    {
+      "Ingredient": "Viper Venom",
+      "Group": "Supplement",
+      "Bulk": 1,
+      "Value": 45,
+      "Description": "Venom milked from a jungle viper. It stops blood from clotting and is used to make poison.",
+      "Affinity": "Water",
+      "Location": "Jungle",
+      "Rarity": 2
+    },
+    {
+      "Ingredient": "Moonseed",
+      "Group": "Supplement",
+      "Bulk": 1,
+      "Value": 45,
+      "Description": "A cold-weather vine with crescent-shaped seeds. It disturbs the flow of Qi and is used to make poison.",
+      "Affinity": "Wood",
+      "Location": "Cold",
+      "Rarity": 2
+    },
+    {
+      "Ingredient": "Hemlock",
+      "Group": "Supplement",
+      "Bulk": 1,
+      "Value": 80,
+      "Description": "A tall swamp plant with small white flowers. It slowly stops the body from moving and is used to make poison.",
+      "Affinity": "Wood",
+      "Location": "Swamp",
+      "Rarity": 3
+    },
+    {
+      "Ingredient": "Lead",
+      "Group": "Supplement",
+      "Bulk": 1,
+      "Value": 90,
+      "Description": "A soft, heavy, gray metal with a sweet taste. It builds up in the body and is used to make poison.",
+      "Affinity": "Metal",
+      "Location": "Mountain",
+      "Rarity": 3
     },
     {
       "Ingredient": "Jungle Vine Fiber",

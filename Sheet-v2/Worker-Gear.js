@@ -1608,7 +1608,7 @@ var WuxWorkerGear = WuxWorkerGear || (function () {
             for (let i = 0; i < matchedDef.descriptions.length; i++) {
                 let parts = matchedDef.descriptions[i].split(":");
                 if (parts.length === 2) {
-                    filters.push(new DatabaseFilterData(parts[0], parts[1]));
+                    filters.push(new DatabaseFilterData(parts[0], parts[1].split(";")));
                 }
             }
 

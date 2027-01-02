@@ -1145,10 +1145,11 @@ var DisplayGearSheet = DisplayGearSheet || (function () {
 
                 // Use on a drink or drug (!useitem, WAPI-Adventure.js), or None left at 0. The
                 // styles show it only for the items that do something (WuxActiveEffects), by the
-                // row's name, so rows stored before this have it too.
+                // row's name, so rows stored before this have it too, and for every poison.
                 useButton = function () {
                     let itemNameVar = WuxDef.Get("Gear").getVariable(`-${WuxDef.GetVariable("ItemName")}`);
-                    return `<input type="hidden" class="wuxGearUse-flag" name="${getGearAttribute("ItemName")}">
+                    return `<input type="hidden" class="wuxGearUseGroup-flag" name="${getGearAttribute("ItemGroup")}">
+                        <input type="hidden" class="wuxGearUse-flag" name="${getGearAttribute("ItemName")}">
                         <div class="wuxGearUse">
                             <input type="hidden" class="wuxGearUseCount-flag" name="${getGearAttribute("ItemCount")}" value="1">
                             <button class="wuxRepeatingTechActionButton wuxGearHeadButton wuxGearHeadUse" type="roll" value="!useitem @{character_id}|||@{${itemNameVar}}"><span>${WuxDef.GetTitle("Gear_BeltUse")}</span></button>

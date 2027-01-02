@@ -911,6 +911,7 @@ class BaseItemDisplayBuilder extends BaseFeatureDisplayBuilder {
     printInfoBlock() {
         return this.printInfoBlockField(
             `${this.printTraits()}
+            ${this.printLocation()}
             ${this.printCraft()}`);
     }
 
@@ -951,6 +952,10 @@ class BaseItemDisplayBuilder extends BaseFeatureDisplayBuilder {
             <div class="wuxFeatSectionTitle">${title}</div>
             <div class="wuxFeatSectionText">${contents}</div>
         </div>`;
+    }
+    // Where an ingredient is often found.
+    printLocation() {
+        return "";
     }
     // A labelled line in the old Traits look, for the (hidden) crafting line.
     printTagLineField (title, contents) {
@@ -1073,6 +1078,11 @@ class ItemRepeaterDisplayBuilder extends BaseItemDisplayBuilder {
                 this.printSpan(fieldName)
             )
         );
+    }
+    printLocation() {
+        let fieldName = this.getActionTypeAttribute("ItemLocation");
+        return WuxSheetMain.HiddenField(fieldName,
+            this.printTraitsField(WuxDef.GetTitle("ItemLocation"), this.printSpan(fieldName)));
     }
     // The item's crafting recipe (DC/skill check, time, components - see
     // ItemDisplayData.setCrafting, WAPI-Database.js) as its own line, shown only

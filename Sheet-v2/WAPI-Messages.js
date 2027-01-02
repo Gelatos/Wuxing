@@ -575,6 +575,14 @@ class SystemInfoMessage extends InfoMessage {
     }
 }
 
+// What a technique did, in its own window (TechniqueResolverData.getMessageObject).
+class TechniqueMessage extends SimpleMessage {
+    createEmpty() {
+        super.createEmpty();
+        this.template = "techBox";
+    }
+}
+
 class SystemInfoAuxMessage extends InfoMessage {
     createEmpty() {
         super.createEmpty();

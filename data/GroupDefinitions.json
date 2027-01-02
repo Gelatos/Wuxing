@@ -4344,9 +4344,9 @@
     },
     {
       "Name": "Drug",
-      "Title": "Drugs",
+      "Title": "Drugs and Poisons",
       "Group": "FoodType",
-      "Description": "group:Drug"
+      "Description": "group:Drug;Poison"
     },
     {
       "Name": "Compound",

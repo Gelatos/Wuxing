@@ -2548,6 +2548,13 @@
       "Variable": "itemperfive{0}{1}"
     },
     {
+      "Name": "ItemLocation",
+      "Title": "Found In",
+      "Group": "Untyped",
+      "Description": "The areas an ingredient is often found in, as its card shows them",
+      "Variable": "itemlocation{0}{1}"
+    },
+    {
       "Title": "Gear"
     },
     {
@@ -2649,7 +2656,7 @@
       "Name": "ActiveEffect",
       "Title": "Active Effect",
       "Group": "Gear",
-      "Description": "Whether a drink or drug is active in the sidebar's Active Effects, on or 0: one for each by its name, and one without a name for whether any is."
+      "Description": "Whether a drink, drug or poison is active in the sidebar's Active Effects, on or 0: one for each by its name, and one without a name for whether any is. A poison also has what its victim is shown (title, kind and text), whether they know which it is (known), the rests it has lasted (rests), who tried to examine or cure it since the last one (tried) and whether an Antidote helps the next cure (antidote)."
     },
     {
       "Name": "BeltRemove",

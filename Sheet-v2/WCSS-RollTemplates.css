@@ -1897,18 +1897,6 @@ Roll template modified roll button
     color: #ff9ed8 !important;
 }
 
-/* Technique results: the check line's "passed" / "failed" (TechniqueUseResolver.getCheckOutcome). */
-.sheet-rolltemplate-systemInfoBox .sheet-wuxPassed,
-.sheet-rolltemplate-attackBox .sheet-wuxPassed
-{
-    color: #7ee07a;
-}
-.sheet-rolltemplate-systemInfoBox .sheet-wuxFailed,
-.sheet-rolltemplate-attackBox .sheet-wuxFailed
-{
-    color: #ff7b72;
-}
-
 /* Technique results (System Info box only, not the Aux box): hover-text values are bold, with a
    dotted underline to mark them as hoverable. */
 .sheet-rolltemplate-systemInfoBox a.showtip,

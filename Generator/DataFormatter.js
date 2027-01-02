@@ -254,6 +254,126 @@ var SheetsDatabase = SheetsDatabase || (function () {
     }
 }());
 
+// The Symptoms and Illnesses tabs as WuxIllnesses, which WuxActiveEffects (WJS-ActiveEffects.js)
+// reads; its comment lists the columns. A name that isn't in the other tabs stops the build, so a
+// typo doesn't quietly turn a symptom off.
+var IllnessDatabase = IllnessDatabase || (function () {
+    'use strict';
+
+    const
+        fail = function (tab, name, problem) {
+            throw new Error(`${tab} tab, "${name}": ${problem}`);
+        },
+
+        splitList = function (cell) {
+            return ("" + cell).split(";").map(part => part.trim()).filter(part => part !== "");
+        },
+
+        // {name: row's cells by column}. columns: in the tab's order.
+        readRows = function (tab, rows, columns) {
+            let entries = {};
+            rows.forEach(function (row) {
+                let name = ("" + row[0]).trim();
+                if (entries[name] != undefined) fail(tab, name, "is there twice");
+                entries[name] = {};
+                columns.forEach((column, i) => entries[name][column] = row[i]);
+            });
+            return entries;
+        },
+
+        readNumber = function (tab, name, column, cell, isNeeded) {
+            if (cell === "" && !isNeeded) return undefined;
+            let number = Number(cell);
+            if (cell === "" || !Number.isInteger(number)) fail(tab, name, `${column} needs a whole number`);
+            return number;
+        },
+
+        // "Misdirect -2; Charm -1" as {Misdirect: -2, Charm: -1}.
+        readSkills = function (name, column, cell, skillNames) {
+            let skills = {};
+            splitList(cell).forEach(function (part) {
+                let match = /^(.+?)\s+([+-]?\d+)$/.exec(part);
+                if (match == null) fail("Symptoms", name, `${column} has "${part}", but needs a skill and a number, like "Charm -1"`);
+                if (!skillNames.includes(match[1])) fail("Symptoms", name, `${column} has "${match[1]}", which is no skill`);
+                skills[match[1]] = Number(match[2]);
+            });
+            return Object.keys(skills).length > 0 ? skills : undefined;
+        },
+
+        // statuses: {title: definition name}.
+        readStatuses = function (name, column, cell, statuses) {
+            let names = splitList(cell);
+            names.filter(status => statuses[status] == undefined).forEach(status => fail("Symptoms", name, `${column} has "${status}", which is no status`));
+            return names.length > 0 ? names.map(status => statuses[status]) : undefined;
+        },
+
+        readSymptomNames = function (name, column, cell, symptoms) {
+            let names = splitList(cell);
+            names.filter(symptom => symptoms[symptom] == undefined).forEach(symptom => fail("Illnesses", name, `${column} has "${symptom}", which isn't in the Symptoms tab`));
+            return names;
+        },
+
+        // poisonNames: the items of group Poison, each of which gives the illness of its name.
+        create = function (symptomRows, illnessRows, skillNames, statuses, poisonNames) {
+            let symptomCells = readRows("Symptoms", symptomRows,
+                ["name", "text", "skills", "against", "requests", "blocks", "status", "exhausts", "keepsWounds"]);
+            let symptoms = Object.keys(symptomCells).map(function (name) {
+                let cells = symptomCells[name];
+                if (/[,:;]/.test(name)) fail("Symptoms", name, "a name can't have , : or ;");
+                return {
+                    name: name,
+                    text: "" + cells.text,
+                    skills: readSkills(name, "Skills", cells.skills, skillNames),
+                    against: readSkills(name, "Skills Against Them", cells.against, skillNames),
+                    requests: readNumber("Symptoms", name, "Requests", cells.requests),
+                    blocks: readStatuses(name, "Blocks", cells.blocks, statuses),
+                    statuses: readStatuses(name, "Status", cells.status, statuses),
+                    exhausts: cells.exhausts === true ? true : undefined,
+                    keepsWounds: cells.keepsWounds === true ? true : undefined
+                };
+            });
+
+            let illnessCells = readRows("Illnesses", illnessRows,
+                ["name", "dc", "lasts", "rests", "label", "symptoms", "cycle"]);
+            let illnesses = Object.keys(illnessCells).map(function (name) {
+                let cells = illnessCells[name];
+                if (!poisonNames.includes(name)) fail("Illnesses", name, "has no item of this name and the group Poison in the Consumables tab");
+                let stages = [{from: 0, symptoms: readSymptomNames(name, "Symptoms", cells.symptoms, symptomCells)}];
+                if (stages[0].symptoms.length === 0) fail("Illnesses", name, "Symptoms is empty");
+                let rests = readNumber("Illnesses", name, "Rests", cells.rests);
+                splitList(cells.cycle).forEach(function (part) {
+                    let match = /^(\d+)\s*:\s*(.+)$/.exec(part);
+                    if (match == null) fail("Illnesses", name, `Cycle has "${part}", but needs a rest and its symptoms, like "3: Fever, Weak limbs"`);
+                    let from = Number(match[1]);
+                    if (from <= stages[stages.length - 1].from) fail("Illnesses", name, `Cycle has rest ${from}, which has to be later than the step before it`);
+                    if (rests != undefined && from >= rests) fail("Illnesses", name, `Cycle has rest ${from}, but the illness is over at rest ${rests}`);
+                    stages.push({from: from, symptoms: readSymptomNames(name, "Cycle", match[2].split(",").join(";"), symptomCells)});
+                });
+                if (cells.lasts === "") fail("Illnesses", name, "Lasts is empty");
+                return {
+                    name: name,
+                    lasts: "" + cells.lasts,
+                    poison: {
+                        dc: readNumber("Illnesses", name, "DC", cells.dc, true),
+                        rests: rests,
+                        label: "" + cells.label || "Poisoned",
+                        stages: stages
+                    }
+                };
+            });
+            poisonNames.filter(name => illnessCells[name] == undefined).forEach(name => fail("Consumables", name, "is a Poison without a row in the Illnesses tab"));
+
+            let dataClass = new JavascriptDataClass();
+            dataClass.addPublicVariable("symptoms", dataClass.formatJsonForDatabase(symptoms));
+            dataClass.addPublicVariable("illnesses", dataClass.formatJsonForDatabase(illnesses));
+            return dataClass;
+        }
+    ;
+    return {
+        Create: create
+    };
+}());
+
 // Reads the data tabs through a data source (build/datafiles.mjs in the local build):
 //   source.read(sheetName, startRow)              -> rows from startRow down whose first column isn't empty
 //   source.changedVersionRows(sheetName, startRow) -> [[rowNumber], ...] for rows whose Version is "CHANGE"
@@ -999,8 +1119,19 @@ class DatabaseAssessment {
             this.sheetsDb.readDatabase("Names", 2),
             this.sheetsDb.readDatabase("RacesByRegion", 2));
         output += "\n" + nameDatabase.print("WuxNames");
+        output += "\n" + this.createIllnesses().print("WuxIllnesses");
 
         return output;
+    }
+
+    createIllnesses() {
+        let skillNames = [];
+        this.sheetsDb.skills.iterate(skill => skillNames.push(skill.name));
+        let statuses = {};
+        this.sheetsDb.status.iterate(status => statuses[status.name] = status.createDefinition(WuxDef.Get("Status")).name);
+        let poisonNames = this.sheetsDb.readDatabase("Consumables", 2).filter(row => row[1] === "Poison").map(row => row[0]);
+        return IllnessDatabase.Create(this.sheetsDb.readDatabase("Symptoms", 2), this.sheetsDb.readDatabase("Illnesses", 2),
+            skillNames, statuses, poisonNames);
     }
 
     printTechniqueDatabase() {
